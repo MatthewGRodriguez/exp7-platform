@@ -856,6 +856,7 @@ const d91 = (id, n) => { const s = document.getElementById(id).text, o = new Uin
   if (v >= 0 && j < n) o[j] = (b | v << k) & 255; return o; };
 const s0 = performance.now(); navigator.gpu && navigator.gpu.requestAdapter().catch(() => 0); // warm the GPU process while we decode
 let sb = d91('s', 7587), pk = d91('p', 80042), C = []; const dv = new DataView(pk.buffer), N = pk[0], O = [1 + 4 * N], G = [1, 2, 1, 1, 1, 1, 1, 4];
+const TS = window.__jrs || (/[?&]t(=|&|$)/.test(location.search) ? (window.__jrs = {}) : null); TS && (TS.text = performance.now());
 document.getElementById('s').remove(); document.getElementById('p').remove(); // drop the ~250 KB of source text
 for (let i = 0; i < N; i++) O.push(O[i] + dv.getUint32(1 + 4 * i, true));
 for (let i = 0; i < N; i++) C.push(pk.slice(O[i], O[i + 1]));
@@ -873,9 +874,11 @@ const mt = () => new Promise((res, rej) => {
   for (let k = 0; k < n; k++) { const w = new Worker(u); ws.push(w); w.onerror = (e) => fail(Error('worker ' + (e.message || 'error')));
     w.onmessage = (e) => { if (dn) return; const d = e.data; R[d.i] = d.o; MS[d.i] = d.ms; if (!--left) { end(); res('workers x' + n); } else next(w); };
     w.postMessage({ s: sb }); next(w); }
+  TS && (TS.spawn = performance.now());
   setTimeout(() => { if (left === N) fail(Error('no worker reply in 8 s')); }, 8000); });
 const est = sb.length + O[N] * 2 + C.reduce((a, c) => a + c.length, 0); // text-decoded inputs + chunk copies; outputs and per-worker tables added below
 const t1 = performance.now(); let mode; try { mode = await mt(); } catch (e) { mode = 'single thread (' + (e.message || e) + ')'; await st(); }
+TS && (TS.decode = performance.now());
 const D = []; let k = 0; for (const g of G) { const ps = R.slice(k, k += g), o = new Uint8Array(ps.reduce((a, b) => a + b.length, 0)); let j = 0; for (const p of ps) { o.set(p, j); j += p.length; } D.push(o); }
 const out = D.map((o) => o.length), nw = /x(\d)/.test(mode) ? +mode.match(/x(\d)/)[1] : 1, peak = est + 2 * out.reduce((a, b) => a + b, 0) + nw * 184 * 65536, sz = C.map((c) => c.length); if (typeof JRT === 'undefined') { R = C = sb = null; } // keep the packed copy only for the test page's single-thread comparison
 window.__jrd = { mode, out, peak, d91: t1 - s0, wall: performance.now() - t1, ms: MS, sz, G, single: async () => { const z = (await WebAssembly.instantiate(sb)).instance.exports, t = performance.now(); let ok = true; for (let i = 0; i < N; i++) { const o = UP(z, C[i]); ok = ok && o.length === R[i].length && o.every((v, j) => v === R[i][j]); } return [performance.now() - t, ok]; } };
@@ -890,24 +893,27 @@ const uw = (R, P, S) => { const c = [0, 0, 0, 0, 0, 0], out = new Uint8Array(R.l
       if (o == 14) for (let m = rl(d) + 1; m--;) rl(d); else if (o == 28) cp(d, rl(d)); else if (o == 67) cp(d, 4); else if (o == 68) cp(d, 8);
       else for (let m = o == 252 ? [0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 2, 1, 2, 1, 2, 1, 1, 1][rl(0)] : o > 39 && o < 63 || o == 17 ? 2 : o > 1 && o < 5 || o == 12 || o == 13 || o == 16 || o > 31 && o < 39 || o == 63 || o == 64 || o == 65 || o == 66 || o == 208 || o == 210 ? 1 : 0; m--;) rl(d); } }
   out.set(R.subarray(P), n); return out; };
-const wm = WebAssembly.compile(uw(un(1), 749, [2, 3, 4, 5, 6, 7].map(un))), jrb = un(8).buffer, instance = await WebAssembly.instantiate(await wm); // wasm compiles off-thread while the scene unpacks
+const wm = WebAssembly.compile(uw(un(1), 749, [2, 3, 4, 5, 6, 7].map(un))), jrb = un(8).buffer, instance = await WebAssembly.instantiate(await wm.then((m) => (window.__jrs && (__jrs.compile ??= performance.now()), m))); // wasm compiles off-thread while the scene unpacks
+const TS = window.__jrs || (q.has('t') ? (window.__jrs = {}) : null), T = TS ? (k) => { TS[k] ??= performance.now(); } : () => {}; // ?t: stage timestamps (no-op otherwise)
+T('instantiate');
 const x = instance.exports, bytes = (k) => { const p = x.jr_ptr(k), n = x.jr_len(k); return new Uint8Array(x.memory.buffer, p, n); };
-const dev = await (await navigator.gpu.requestAdapter()).requestDevice(), ctx = c.getContext('webgpu'), fmt = navigator.gpu.getPreferredCanvasFormat();
+const dev = await (await navigator.gpu.requestAdapter()).requestDevice(); T('device'); const ctx = c.getContext('webgpu'), fmt = navigator.gpu.getPreferredCanvasFormat();
 const rm = matchMedia('(prefers-reduced-motion: reduce)');
 const ip = x.jr_alloc(jrb.byteLength); new Uint8Array(x.memory.buffer, ip, jrb.byteLength).set(new Uint8Array(jrb));
 if (x.jr_init(1, 1, devicePixelRatio, rm.matches) !== 0) throw Error('bad scene'); // real size arrives via ResizeObserver
-c.style.aspectRatio = x.jr_aspect();
-const mod = dev.createShaderModule({ code: new TextDecoder().decode(bytes(4)) }), V = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT;
+c.style.aspectRatio = x.jr_aspect(); T('scene');
+const mod = dev.createShaderModule({ code: new TextDecoder().decode(bytes(4)) }); T('shader'); const V = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT;
 const bgl = dev.createBindGroupLayout({ entries: [0, 1, 2, 3, 4, 5].map((binding) => ({ binding, visibility: V, buffer: binding ? { type: 'read-only-storage' } : {} })) });
 const layout = dev.createPipelineLayout({ bindGroupLayouts: [bgl] }), DS = 'stencil8'; // only stencil is used (depth is always-pass, never written): 1 B/sample instead of 4
 const blend = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' };
-const pipe = (front, back, mask, rmask = 255) => dev.createRenderPipeline({ layout, multisample: { count: 4 }, primitive: { cullMode: 'none' },
+const pipe = (front, back, mask, rmask = 255) => dev.createRenderPipelineAsync({ layout, multisample: { count: 4 }, primitive: { cullMode: 'none' },
   vertex: { module: mod, entryPoint: 'vs' }, // no vertex buffers: the shader generates vertices from storage records
   fragment: { module: mod, entryPoint: 'fs', targets: [{ format: fmt, writeMask: mask, blend: { color: blend, alpha: blend } }] },
   depthStencil: { format: DS, depthWriteEnabled: false, depthCompare: 'always', stencilFront: front, stencilBack: back, stencilReadMask: rmask } });
 const S = (compare, passOp, failOp = 'keep') => ({ compare, passOp, failOp }), A = S('always', 'keep');
-const P = { direct: pipe(A, A, 15), wind: pipe(S('always', 'increment-wrap'), S('always', 'decrement-wrap'), 0), mark: pipe(S('always', 'replace'), S('always', 'replace'), 0),
-  nz: pipe(S('not-equal', 'zero', 'zero'), S('not-equal', 'zero', 'zero'), 15), eo: pipe(S('not-equal', 'zero', 'zero'), S('not-equal', 'zero', 'zero'), 15, 1) };
+let P = null; Promise.all([pipe(A, A, 15), pipe(S('always', 'increment-wrap'), S('always', 'decrement-wrap'), 0), pipe(S('always', 'replace'), S('always', 'replace'), 0),
+  pipe(S('not-equal', 'zero', 'zero'), S('not-equal', 'zero', 'zero'), 15), pipe(S('not-equal', 'zero', 'zero'), S('not-equal', 'zero', 'zero'), 15, 1)])
+  .then(([direct, wind, mark, nz, eo]) => { P = { direct, wind, mark, nz, eo }; T('pipelines'); if (!raf && !document.hidden) raf = requestAnimationFrame(tick); });
 const B = [4, 4, 4, 2, 0, 4, 4].map(n => ({ u: n * 32, b: null })); // 128 STORAGE, 64 UNIFORM
 let msaa, sten, bg, raf = 0, cmds = new Uint32Array(0);
 const W = [], cp = [], used = [], free = [], back = (b) => () => { if (free.length < 2) free.push(b); else { M.buf -= b.size; b.destroy(); } }; // at most 2 idle staging buffers
@@ -926,11 +932,13 @@ function sync(f) {
       st = dev.createBuffer({ size: Math.max(65536, t * 1.5 + 4095 & ~4095), usage: GPUBufferUsage.MAP_WRITE | GPUBufferUsage.COPY_SRC, mappedAtCreation: true }); M.buf += st.size; }
     const m = new Uint8Array(st.getMappedRange()); let o = 0;
     for (let i = 0; i < W.length; i += 2) { const d = W[i + 1], n = d.byteLength + 3 & ~3; m.set(d, o); cp.push(st, o, W[i], n); o += n; }
-    st.unmap(); used.push(st); W.length = 0; pk(); }
+    st.unmap(); used.push(st); W.length = 0; pk(); T('upload'); }
   if (f & 128) cmds = new Uint32Array(bytes(6).slice().buffer);
   bg ||= dev.createBindGroup({ layout: bgl, entries: [3, 2, 5, 0, 1, 6].map((k, i) => ({ binding: i, resource: { buffer: B[k].b } })) });
 }
+let first = TS ? 1 : 0;
 function draw() {
+  if (!P) return;
   ca.resolveTarget = ctx.getCurrentTexture().createView(); const e = dev.createCommandEncoder();
   for (let i = 0; i < cp.length; i += 4) if (cp[i + 3]) e.copyBufferToBuffer(cp[i], cp[i + 1], cp[i + 2], 0, cp[i + 3]); cp.length = 0;
   const p = e.beginRenderPass(rp);
@@ -940,16 +948,17 @@ function draw() {
     p.setStencilReference(1); p.setPipeline(k == 3 ? P.mark : P.wind); p.draw(n, 1, 0, d);
     p.setStencilReference(0); p.setPipeline(k == 2 ? P.eo : P.nz); p.draw(n, 1, 0, d); }
   p.end(); dev.queue.submit([e.finish()]);
+  if (first) { first = 0; T('submit'); dev.queue.onSubmittedWorkDone().then(() => T('gpu_done')); requestAnimationFrame(() => T('presented')); }
   for (const b of used) b.mapAsync(GPUMapMode.WRITE).then(back(b)); used.length = 0;
 }
-const tick = (t) => { raf = 0; const f = x.jr_frame(t); sync(f); draw(); if (f & 16 && !document.hidden) raf = requestAnimationFrame(tick); };
+const tick = (t) => { raf = 0; if (!P) return; const f = x.jr_frame(t); sync(f); draw(); if (f & 16 && !document.hidden) raf = requestAnimationFrame(tick); };
 const kick = (f) => { if (f & 32) c.style.cursor = f & 64 ? 'pointer' : ''; if (f & 143) sync(f); if (f & 159 && !raf && !document.hidden) raf = requestAnimationFrame(tick); };
 let cw = 0, ch = 0;
 const LIM = dev.limits.maxTextureDimension2D;
 const fit = () => { const r = devicePixelRatio, MP = Math.min(1 << 24, Math.max(1 << 20, screen.width * screen.height * r * r)), s = Math.min(1, LIM / (cw * r), LIM / (ch * r), Math.sqrt(MP / (cw * ch * r * r))), d = r * s; M.cap = s < 1 ? s : 0;
   c.width = Math.max(1, Math.round(cw * d)); c.height = Math.max(1, Math.round(ch * d)); ctx.configure({ device: dev, format: fmt, alphaMode: 'opaque' });
   msaa?.destroy(); sten?.destroy(); const tex = (format) => dev.createTexture({ size: [c.width, c.height], sampleCount: 4, format, usage: GPUTextureUsage.RENDER_ATTACHMENT });
-  msaa = tex(fmt); sten = tex(DS); ca.view = msaa.createView(); rp.depthStencilAttachment.view = sten.createView(); M.tex = c.width * c.height * 20; pk(); kick(x.jr_resize(cw, ch, d)); };
+  msaa = tex(fmt); sten = tex(DS); ca.view = msaa.createView(); rp.depthStencilAttachment.view = sten.createView(); M.tex = c.width * c.height * 20; pk(); T('layout0'); const f = x.jr_resize(cw, ch, d); T('layout'); kick(f); };
 new ResizeObserver(([e]) => { cw = e.contentRect.width; ch = e.contentRect.height; fit(); }).observe(c);
 const dpr = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { if (cw) fit(); dpr(); }, { once: true }); dpr();
 ['pointermove', 'pointerdown', 'pointerup', 'pointerleave'].forEach((n, k) => c.addEventListener(n, (e) => kick(x.jr_pointer(k, e.offsetX, e.offsetY))));

@@ -43,7 +43,7 @@ UW = open(os.path.join(R, 'tools', 'wasm_unsplit.js')).read().strip()
 html = open(os.path.join(R, 'web', 'index.html')).read()
 m = re.search(r'(<script type="module">\n)(.*?)(</script>)', html, re.S)
 glue = m.group(2)
-load = UW + "\nconst wm = WebAssembly.compile(uw(un(1), %d, [2, 3, 4, 5, 6, 7].map(un))), jrb = un(8).buffer, instance = await WebAssembly.instantiate(await wm); // wasm compiles off-thread while the scene unpacks" % wP
+load = UW + "\nconst wm = WebAssembly.compile(uw(un(1), %d, [2, 3, 4, 5, 6, 7].map(un))), jrb = un(8).buffer, instance = await WebAssembly.instantiate(await wm.then((m) => (window.__jrs && (__jrs.compile ??= performance.now()), m))); // wasm compiles off-thread while the scene unpacks" % wP
 glue, n = re.subn(r"const \[\{ instance \}, jrb\] = await Promise\.all\(\[.*?\]\);", lambda _: load, glue, flags=re.S)
 assert n == 1, 'loader line not found'
 HOOKS = os.environ.get('KEEP_HOOKS') == '1'  # test-only twin (dist/jrender_dbg.html) so capture scripts can drive the packed build
