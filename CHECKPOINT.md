@@ -1,3 +1,18 @@
+# CHECKPOINT: JRender M4 iOS Shortcuts build + device test (Nov 2, 2026, CST)
+
+## Done
+- `dist/jrender_ios.html` (116,228 B, base64 154,972 chars): printable ASCII + LF only, classic script, basE91 payloads (decoder skips whitespace and CR), glue as plain JS (no eval). The normal dist is unchanged (sha deb3960a...).
+- `dist/jrtest_ios.html` (124,977 B, base64 166,636 chars): device test with a big on-screen report and Copy/Share. It probes context, wasm, our decoder on the real payloads, SAB/COI, DecompressionStream, blob Worker, OffscreenCanvas WebGPU in a Worker, WebGPU device/render/compute, then real-scene frame interval and CPU med/p95, refresh/throttle, native-px canvas, reduced motion, hidden-tab pause.
+- Base64 roundtrip is byte-identical every way: -w0, 76-wrap, CRLF, URL-safe, Node btoa/atob, browser atob + sha256.
+- Box results: data: URL top-level = opaque + NOT secure, so no WebGPU (decoder fine, clear message). Sandboxed srcdoc in a secure parent = full render, 0 px vs M3 at 1280x800. Sources and the Shortcut steps are in docs/IOS.md.
+
+## Open / decisions
+- The data: URL route has no secure context in WebKit (bug 250418), so WebGPU will very likely be missing. Options: (a) a hosted https copy (needs Matthew's OK), (b) a WebGL2 fallback renderer (new work; must be proven pixel-equal), (c) a third-party WKWebView app (e.g. Scriptable loadHTML with an https baseURL).
+- Unverified until Matthew runs jrtest on hardware: iPhone WebGPU in each route, Text-action size limits, Low Power Mode throttling.
+- Not done: a pixel compare after a live 1280->800 resize; the sandbox capture differed from a fresh 800x600 load by 47,274 px and the matching resized-M3 capture was interrupted.
+
+---
+
 # CHECKPOINT: JRender M3 (Nov 2, 2026, CST)
 
 ## Done (lossless; 0 px vs M2)
