@@ -18,7 +18,7 @@ s0p = os.path.join(PK, 'target', 'stage0_%s.wasm' % os.environ.get('JRP_PROFILE'
 sh(wopt, '-Oz', '--converge', *FL, os.path.join(PK, 'target', PROF, 'wasm32-unknown-unknown', 'release', 'jrpack.wasm'), '-o', s0p)
 stage0 = open(s0p, 'rb').read()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ios_variant
-stage0 = ios_variant.mem_max(stage0, 256)  # memory budget: decoder high-water is 184 pages (11.5 MB); hard cap 16 MB
+stage0 = ios_variant.mem_max(stage0, 256)  # memory budget: decoder high-water is ~149 pages (9.3 MB) at the current chunk sizes; chunks are capped at 2 MB raw so it stays under the 16 MB cap
 def jrp(b):
     with tempfile.TemporaryDirectory() as d:
         i, o = os.path.join(d, 'i'), os.path.join(d, 'o'); open(i, 'wb').write(b)
@@ -75,10 +75,22 @@ html = html[:m.start(2)] + boot + html[m.end(2):]
 html = html.replace('<canvas id="c"></canvas>', '<canvas id="c"></canvas>\n<script type="text/plain" id="s">%s</script>\n<script type="text/plain" id="p">%s</script>' % (S, P))
 os.makedirs(os.path.join(R, 'dist'), exist_ok=True)
 import ios_variant  # iOS Shortcuts twin: printable ASCII only, classic script, glue as plain JS (payload 0 not used)
-CH = {2: 2, 8: 4}  # iOS: split the biggest streams into independently packed chunks so workers can decode them in parallel (lossless; measured -0.5 KB..+0.6 KB)
+# iOS: split big streams into independently packed chunks so workers decode them in parallel (lossless). Policy by size:
+#  - memory cap: a chunk is at most CAP raw bytes, so a decoder worker stays under its 16 MB wasm maximum at any asset size
+#  - parallelism: up to 4 chunks of at least ~24 KB each
+#  - ratio guard: the most chunks whose packed total stays within max(1%, 1 KB) of the unchunked stream (chunks restart the
+#    model, which can cost a lot on large repetitive assets); the memory cap always wins
+CAP, MINC = 2 << 20, 24576
+def split(b, k): c = -(-len(b) // k); return [jrp(b[j:j + c]) for j in range(0, len(b), c)]
 def chunks(i):
-    b, k = PAY[i], CH.get(i, 1); c = -(-len(b) // k); return [PJ[i]] if k == 1 else [jrp(b[j:j + c]) for j in range(0, len(b), c)]
+    b = PAY[i]; kmin = max(1, -(-len(b) // CAP)); kmax = max(kmin, min(4, -(-len(b) // MINC)))
+    whole = PJ[i] if kmin == 1 else None; lim = len(PJ[i]) + max(len(PJ[i]) // 100, 1024)
+    for k in range(kmax, kmin - 1, -1):
+        if k == 1: return [PJ[i]]
+        c = split(b, k)
+        if k == kmin or sum(map(len, c)) <= lim: return c
 GI = [chunks(i) for i in range(1, 9)]
+print('chunks', [len(g) for g in GI], file=sys.stderr)
 hi = ios_variant.build(open(os.path.join(R, 'web', 'index.html')).read(), glue, stage0, GI, wP, UW)
 oi = os.path.join(R, 'dist', 'jrender_ios_dbg.html' if HOOKS else 'jrender_ios.html'); open(oi, 'wb').write(hi)
 ht = ios_variant.build(open(os.path.join(R, 'web', 'index.html')).read(), glue, stage0, GI, wP, UW, test=open(os.path.join(R, 'tools', 'jrtest_harness.js')).read())

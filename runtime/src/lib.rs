@@ -85,7 +85,7 @@ impl State {
         for p in &sc.paints { push_paint(&mut self.paints, p, &IDM); }
         self.stat.clear(); disc_dirs(&mut self.stat);
         let mut cache: Vec<([f32; 6], u32, u32)> = vec![];
-        let mut ctx = Tess { out: &mut self.stat, paints: &mut self.paints, cache: &mut cache, tol, base: sc.paints.len() as u32 };
+        let mut chipc = vec![]; let mut ctx = Tess { out: &mut self.stat, paints: &mut self.paints, cache: &mut cache, chipc: &mut chipc, tol, base: sc.paints.len() as u32 };
         if room { ctx.node(sc, 0, IDM) }
         self.base_paints = self.paints.len() / PW;
         self.shadow_paint = self.base_paints as u32;
@@ -237,7 +237,8 @@ impl State {
         match k { 0 => by(&self.stat), 1 => by(&self.dynv), 2 => by(&self.paints), 3 => by(&self.uni), 5 => by(&self.layers), _ => by(&self.cmds) } }
 }
 
-struct Tess<'a> { out: &'a mut Vec<f32>, paints: &'a mut Vec<f32>, cache: &'a mut Vec<([f32; 6], u32, u32)>, tol: f32, base: u32 }
+type Chips = Vec<(Vec<[f32; 2]>, u32, [f32; 4])>;
+struct Tess<'a> { out: &'a mut Vec<f32>, paints: &'a mut Vec<f32>, cache: &'a mut Vec<([f32; 6], u32, u32)>, chipc: &'a mut Vec<(usize, Chips)>, tol: f32, base: u32 }
 impl<'a> Tess<'a> {
     fn paint_for(&mut self, sc: &Scene, pid: u32, m: &[f32; 6]) -> u32 {
         if matches!(sc.paints[pid as usize], Paint::Solid(_)) || *m == IDM { return pid }
@@ -257,34 +258,53 @@ impl<'a> Tess<'a> {
         }
     }
     fn pattern(&mut self, sc: &Scene, clip_path: u32, tile: usize, pm: [f32; 6], tw: f32, th: f32, m: &[f32; 6]) {
-        // clip region (user space) -> must be convex for v0 (rects in our art); tile chips gathered in tile space
-        let mut chips: Vec<(Vec<[f32; 2]>, u32, [f32; 4])> = vec![];
-        collect(sc, tile, IDM, self.tol, &mut chips);
-        chips.retain(|(_, _, bb)| !(bb[2] <= 0.0 || bb[0] >= tw || bb[3] <= 0.0 || bb[1] >= th)); // never inside a tile cell
+        // clip region (user space) -> must be convex for v0 (rects in our art); tile chips gathered in tile space once per tile
+        // (same tol within one rebuild) and reused by every pattern that shares the tile
+        let mut cc = std::mem::take(self.chipc);
+        let ci = match cc.iter().position(|c| c.0 == tile) { Some(k) => k, None => { let mut v = vec![]; collect(sc, tile, IDM, self.tol, &mut v); cc.push((tile, v)); cc.len() - 1 } };
+        self.pattern_with(sc, clip_path, &cc[ci].1, pm, tw, th, m);
+        *self.chipc = cc;
+    }
+    fn pattern_with(&mut self, sc: &Scene, clip_path: u32, all: &[(Vec<[f32; 2]>, u32, [f32; 4])], pm: [f32; 6], tw: f32, th: f32, m: &[f32; 6]) {
+        let chips: Vec<&(Vec<[f32; 2]>, u32, [f32; 4])> = all.iter().filter(|(_, _, bb)| !(bb[2] <= 0.0 || bb[0] >= tw || bb[3] <= 0.0 || bb[1] >= th)).collect(); // never inside a tile cell
+        if chips.is_empty() { return }
+        let mut ub = [f32::MAX, f32::MAX, f32::MIN, f32::MIN]; // union of chip bboxes (tile space)
+        for c in &chips { let b = c.2; ub = [ub[0].min(b[0]), ub[1].min(b[1]), ub[2].max(b[2]), ub[3].max(b[3])] }
         let Some(inv) = invert(&pm) else { return };
+        let (mut w, mut c1b, mut c2b, mut tmp): (Vec<[f32; 2]>, Vec<[f32; 2]>, Vec<[f32; 2]>, Vec<[f32; 2]>) = (vec![], vec![], vec![], vec![]);
+        let mut clip = vec![];
         for sub in &sc.paths[clip_path as usize] {
-            let clip = flatten(sub, m, self.tol);
+            flatten_into(sub, m, self.tol, &mut clip);
             if clip.len() < 3 { continue }
+            let csg = wsign(&clip);
             let ct: Vec<[f32; 2]> = clip.iter().map(|p| xf(&inv, *p)).collect(); let tb = bounds(&ct);
             // clip edges in tile space with a 0.05-unit margin: a chip whose bbox lies wholly past one is culled before any transform
             let sg = if area(&ct) >= 0.0 { 1.0 } else { -1.0 };
             let ce: Vec<([f32; 2], [f32; 2], f32)> = (0..ct.len()).map(|i| { let (a, b) = (ct[i], ct[(i + 1) % ct.len()]); (a, b, -0.05 * (b[0] - a[0]).hypot(b[1] - a[1])) }).collect();
+            let mut live: Vec<([f32; 2], [f32; 2], f32)> = Vec::with_capacity(ce.len());
             let (i0, i1) = ((tb[0] / tw).floor() as i32, (tb[2] / tw).floor() as i32);
             let (j0, j1) = ((tb[1] / th).floor() as i32, (tb[3] / th).floor() as i32);
             for j in j0..=j1 { for i in i0..=i1 {
                 let (ox, oy) = (i as f32 * tw, j as f32 * th);
                 let cell_ = [[ox, oy], [ox + tw, oy], [ox + tw, oy + th], [ox, oy + th]];
-                let cell: Vec<[f32; 2]> = cell_.iter().map(|p| xf(&pm, *p)).collect();
-                for (poly, pid, bb) in &chips {
+                let cell: Vec<[f32; 2]> = cell_.iter().map(|p| xf(&pm, *p)).collect(); let cs = wsign(&cell);
+                // an edge can cull a chip of this cell only if some corner of the cell's chip-union box is not clearly inside it
+                // (cross is affine in the point; the 0.05-unit margin dwarfs f32 rounding), so the per-chip test below makes
+                // exactly the same decisions with the other edges skipped
+                let r = [[ub[0] + ox, ub[1] + oy], [ub[2] + ox, ub[1] + oy], [ub[2] + ox, ub[3] + oy], [ub[0] + ox, ub[3] + oy]];
+                live.clear(); for &e in &ce { if !r.iter().all(|&p| cross(e.0, e.1, p) * sg >= 0.0) { live.push(e) } }
+                for &&(ref poly, pid, bb) in &chips {
                     if bb[2] + ox < tb[0] || bb[0] + ox > tb[2] || bb[3] + oy < tb[1] || bb[1] + oy > tb[3] { continue }
-                    let q = [[bb[0] + ox, bb[1] + oy], [bb[2] + ox, bb[1] + oy], [bb[2] + ox, bb[3] + oy], [bb[0] + ox, bb[3] + oy]];
-                    if ce.iter().any(|&(a, b, m)| q.iter().all(|&p| cross(a, b, p) * sg < m)) { continue }
-                    let w: Vec<[f32; 2]> = poly.iter().map(|p| xf(&pm, [p[0] + ox, p[1] + oy])).collect();
+                    if !live.is_empty() { let q = [[bb[0] + ox, bb[1] + oy], [bb[2] + ox, bb[1] + oy], [bb[2] + ox, bb[3] + oy], [bb[0] + ox, bb[3] + oy]];
+                        if live.iter().any(|&(a, b, m)| q.iter().all(|&p| cross(a, b, p) * sg < m)) { continue } }
+                    w.clear(); w.extend(poly.iter().map(|p| xf(&pm, [p[0] + ox, p[1] + oy])));
                     // fast path: skip a clip pass whose output would be its input (same predicate, so bit-identical)
-                    let c1 = if inside_all(&w, &cell) { w } else { clip_convex(&w, &cell) }; if c1.len() < 3 { continue }
-                    if outside_any(&c1, &clip) { continue }
-                    let c2 = if inside_all(&c1, &clip) { c1 } else { clip_convex(&c1, &clip) }; if c2.len() < 3 { continue }
-                    fill_recs(self.out, &c2, *pid);
+                    let c1: &Vec<[f32; 2]> = if inside_all_s(&w, &cell, cs) { &w } else { clip_convex_into(&w, &cell, cs, &mut c1b, &mut tmp); &c1b };
+                    if c1.len() < 3 { continue }
+                    if outside_any_s(c1, &clip, csg) { continue }
+                    let c2: &Vec<[f32; 2]> = if inside_all_s(c1, &clip, csg) { c1 } else { clip_convex_into(c1, &clip, csg, &mut c2b, &mut tmp); &c2b };
+                    if c2.len() < 3 { continue }
+                    fill_recs(self.out, c2, pid);
                 }
             }}
         }

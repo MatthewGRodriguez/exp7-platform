@@ -17,11 +17,28 @@ pub fn bounds(p: &[[f32; 2]]) -> [f32; 4] {
 }
 fn dist(a: [f32; 2], b: [f32; 2]) -> f32 { (a[0] - b[0]).hypot(a[1] - b[1]) }
 pub fn flatten(s: &Sub, m: &[f32; 6], tol: f32) -> Vec<[f32; 2]> {
-    let mut out = vec![xf(m, s.start)]; let mut i = 0;
+    let mut out = Vec::with_capacity(s.pts.len() + 8); flatten_into(s, m, tol, &mut out); out
+}
+/// same points as the original allocate-per-sample de Casteljau (identical operations in identical order, so bit-identical),
+/// without the per-sample vectors: the control polygon is reduced in place in a fixed buffer
+pub fn flatten_into(s: &Sub, m: &[f32; 6], tol: f32, out: &mut Vec<[f32; 2]>) {
+    out.clear(); out.push(xf(m, s.start)); let mut i = 0;
+    let mut pts = [[0f32; 2]; 8]; let mut q = [[0f32; 2]; 8];
     for &v in &s.verbs {
         let p0 = *out.last().unwrap();
         match v {
             0 => { out.push(xf(m, s.pts[i])); i += 1 }
+            _ if (v as usize) + 2 <= 8 => {
+                let np = v as usize + 2; pts[0] = p0;
+                for k in 0..=v as usize { pts[k + 1] = xf(m, s.pts[i + k]) } i += v as usize + 1;
+                let mut l = 0f32; for k in 0..np - 1 { l += dist(pts[k], pts[k + 1]) }
+                let n = ((l / tol).sqrt() * 0.5).ceil().clamp(2.0, 128.0) as usize;
+                out.reserve(n);
+                for k in 1..=n { let t = k as f32 / n as f32; q[..np].copy_from_slice(&pts[..np]);
+                    let mut len = np;
+                    while len > 1 { for j in 0..len - 1 { q[j] = [q[j][0] + (q[j + 1][0] - q[j][0]) * t, q[j][1] + (q[j + 1][1] - q[j][1]) * t] } len -= 1 }
+                    out.push(q[0]); }
+            }
             _ => {
                 let c: Vec<[f32; 2]> = (0..=v as usize).map(|k| xf(m, s.pts[i + k])).collect(); i += v as usize + 1;
                 let mut pts = vec![p0]; pts.extend_from_slice(&c);
@@ -35,7 +52,6 @@ pub fn flatten(s: &Sub, m: &[f32; 6], tol: f32) -> Vec<[f32; 2]> {
     }
     out.dedup_by(|a, b| dist(*a, *b) < 1e-6);
     if out.len() > 1 && dist(out[0], *out.last().unwrap()) < 1e-6 { out.pop(); }
-    out
 }
 pub fn cross(o: [f32; 2], a: [f32; 2], b: [f32; 2]) -> f32 { (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]) }
 pub fn area(p: &[[f32; 2]]) -> f32 { let n = p.len(); (0..n).map(|i| { let (a, b) = (p[i], p[(i + 1) % n]); a[0] * b[1] - b[0] * a[1] }).sum::<f32>() * 0.5 }
@@ -50,6 +66,32 @@ pub fn outside_any(subj: &[[f32; 2]], clip: &[[f32; 2]]) -> bool {
     let sgn = if area(clip) >= 0.0 { 1.0 } else { -1.0 };
     (0..clip.len()).any(|i| { let (a, b) = (clip[i], clip[(i + 1) % clip.len()]); let m = -0.01 * ((b[0] - a[0]).hypot(b[1] - a[1]));
         subj.iter().all(|&p| cross(a, b, p) * sgn < m) })
+}
+pub fn wsign(clip: &[[f32; 2]]) -> f32 { if area(clip) >= 0.0 { 1.0 } else { -1.0 } }
+/// inside_all / outside_any / clip_convex with the winding sign precomputed (same predicates and arithmetic)
+pub fn inside_all_s(subj: &[[f32; 2]], clip: &[[f32; 2]], sgn: f32) -> bool {
+    let n = clip.len(); for i in 0..n { let (a, b) = (clip[i], clip[if i + 1 == n { 0 } else { i + 1 }]); for &p in subj { if !(cross(a, b, p) * sgn >= 0.0) { return false } } } true
+}
+pub fn outside_any_s(subj: &[[f32; 2]], clip: &[[f32; 2]], sgn: f32) -> bool {
+    let n = clip.len();
+    'e: for i in 0..n { let (a, b) = (clip[i], clip[if i + 1 == n { 0 } else { i + 1 }]); let m = -0.01 * ((b[0] - a[0]).hypot(b[1] - a[1]));
+        for &p in subj { if !(cross(a, b, p) * sgn < m) { continue 'e } } return true }
+    false
+}
+/// clip_convex into `out` using `tmp` as the ping-pong buffer
+pub fn clip_convex_into(subj: &[[f32; 2]], clip: &[[f32; 2]], sgn: f32, out: &mut Vec<[f32; 2]>, tmp: &mut Vec<[f32; 2]>) {
+    out.clear(); out.extend_from_slice(subj); let n = clip.len();
+    for i in 0..n {
+        if out.is_empty() { break }
+        let (a, b) = (clip[i], clip[if i + 1 == n { 0 } else { i + 1 }]);
+        std::mem::swap(out, tmp); out.clear(); let inp = &*tmp; let k = inp.len();
+        for j in 0..k {
+            let (p, q) = (inp[j], inp[if j + 1 == k { 0 } else { j + 1 }]);
+            let (dp, dq) = (cross(a, b, p), cross(a, b, q)); let (ip, iq) = (dp * sgn >= 0.0, dq * sgn >= 0.0);
+            if ip { out.push(p) }
+            if ip != iq { let t = dp / (dp - dq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]) }
+        }
+    }
 }
 /// Sutherland-Hodgman against a convex clip polygon (either winding).
 pub fn clip_convex(subj: &[[f32; 2]], clip: &[[f32; 2]]) -> Vec<[f32; 2]> {
