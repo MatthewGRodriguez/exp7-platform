@@ -1,3 +1,41 @@
+# CHECKPOINT: JRender M1 (Nov 2, 2026, about 5:45 AM CST)
+
+M1 = option B: the coin loop and the swim-fish, rendered by JRender (JRB + Rust/wasm + WebGPU), in one dist file.
+
+## Done
+- **dist/jrender.html** (one file, works offline): room + button + coin (top-right) + fish, one top light.
+  - total 138,403 B (gzip-9 103,474)
+  - wasm 111,355 raw / 51,754 gz / 69,008 b64 (opt-level z + LTO + strip + wasm-opt -Oz; was 135,892 at opt-level s)
+  - scene.jrbx 81,412 raw / 47,268 gz / 63,024 b64 (room 6,762, coin 24,388, fish 50,243)
+  - html + JS shell 6,371 B; 51 JS lines (was 35 in M0)
+  - test hooks (?dbg, ?manual) are stripped from dist by build_dist.py
+- **JRB v1** (format/JRB.md updated): open subpaths, 8 LAYERS, 5 TIMELINE, 9 DATA, JRBX bundle.
+  - JRB sections, coin: paths 23,048, paints 106, layers 136, timeline 950, data 118.
+  - JRB sections, fish: paths 32,467, paints 666, layers 5,083, data 11,998.
+- **Runtime**: rig.rs (layer rigs, tessellation incl. strokes with round joins/caps), coin.rs (projective rotY loop, CSS keyframe timing, hover tilt), fish.rs (full swim-fish port: idle/follow/arrive/turn, 3D turn keys, blink, turn shadow), stencil-then-cover fills and strokes, post-premultiply IGN dither on gradients and soft shadows.
+- **JS glue added in M1**: explicit bind group layout, 5 pipelines (wind/mark/nz/eo/direct), the draw-list loop, a visibility handler. No logic in JS.
+- **Fidelity**
+  - Coin vs coin_loop.gif (192 frames, sub-pixel aligned, 70 px disc mask): MAE 13.1/255 raw, 5.6 after a 1 px blur; mean colour within 1-3 levels; timing matches frame for frame (motion frames 2..16 best-match gif frames 2..16). The residual is GIF palette dithering + AA edges (the gif differs from itself frame to frame by 1.5).
+  - Fish vs original swim-fish.js (same seed, size, pointer script, 1/60 s steps): fish-pixel MAE 1.8-2.6, silhouette IoU 0.99+ through idle, chase, arrive and the whole 3D turn; after the turn the positions drift 1-3 px (f32 vs f64), shapes still identical (MAE 1.9-2.9 once re-aligned).
+- **Motion rules**: reduced motion = still rest pose, 0 rAF calls once settled (measured); hidden tab = paused. Not reduced: the coin loop keeps rAF running (it is an 8 s loop by design). Fish idle fades its idle wiggle after 2 s and sleeps (deliberate deviation from the original, which wiggles forever).
+- Hover the button: the fish swims above it and looks at it (out/fish_hover_button.png).
+- cargo test: m1 simulation passes (follow, arrive, idle, 3 turns; reduced sleeps).
+
+## Deviations to know
+- Fish size = clamp(0.13 * min(W, 1.8H), 48, 320) px; original fit was 0.3 * min(W, 1.6H) clamped 60..320 (smaller here so it shares the room).
+- All stroke joins render round.
+- Layer names are strings at runtime in v1.
+- Static vertex buffer is about 8 MB (256,782 verts x 32 B) at 1280 px; most is the fish/coin fine detail.
+
+## Open
+- Not yet viewed in Safari / Chrome on the Mac by Matthew.
+- Possible size work: index layer names, smaller vertex format (16 B for non-stroke verts), quantised DATA.
+
+## Outputs (box: /workspace/td/jrender/out)
+coin_compare_sheet.png, coin_diff.json, coin_frames/, coin_loop_jrender.gif, fish_compare_sheet.png, fish_diff.json, fish_cmp/, fish_chase.gif, fish_hover_button.png, dist_normal.png, dist_reduced.png, wall_dither_stretched.png
+
+---
+
 # CHECKPOINT: JRender M0 (Nov 2, 2026, about 5:10 AM CST)
 
 ## Done

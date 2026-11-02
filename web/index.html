@@ -2,38 +2,55 @@
 <style>html,body{margin:0;height:100%;background:#111214;display:grid;place-items:center}canvas{width:min(100vw,100vh*350/195);touch-action:none}</style>
 <canvas id="c"></canvas>
 <script type="module">
-// Setup-only glue: load wasm + .jrb, init WebGPU, forward input/resize, submit what wasm built. No scene logic here.
+// Setup-only glue: load wasm + scene, init WebGPU, forward input/resize/visibility, submit the draw list wasm built. No scene logic here.
 const c = document.getElementById('c'), q = new URLSearchParams(location.search);
-const [{ instance }, jrb] = await Promise.all([WebAssembly.instantiateStreaming(fetch('jrender.wasm')), fetch(q.get('jrb') || 'room.jrb').then(r => r.arrayBuffer())]);
+const [{ instance }, jrb] = await Promise.all([WebAssembly.instantiateStreaming(fetch('jrender.wasm')), fetch(q.get('jrb') || 'scene.jrbx').then(r => r.arrayBuffer())]);
 const x = instance.exports, bytes = (k) => { const p = x.jr_ptr(k), n = x.jr_len(k); return new Uint8Array(x.memory.buffer, p, n); };
 const dev = await (await navigator.gpu.requestAdapter()).requestDevice(), ctx = c.getContext('webgpu'), fmt = navigator.gpu.getPreferredCanvasFormat();
 const rm = matchMedia('(prefers-reduced-motion: reduce)');
 const ip = x.jr_alloc(jrb.byteLength); new Uint8Array(x.memory.buffer, ip, jrb.byteLength).set(new Uint8Array(jrb));
-if (x.jr_init(1, 1, devicePixelRatio, rm.matches) !== 0) throw Error('bad .jrb'); // real size arrives via ResizeObserver
+if (x.jr_init(1, 1, devicePixelRatio, rm.matches) !== 0) throw Error('bad scene'); // real size arrives via ResizeObserver
 c.style.aspectRatio = x.jr_aspect();
-const mod = dev.createShaderModule({ code: new TextDecoder().decode(bytes(4)) });
-const pl = dev.createRenderPipeline({ layout: 'auto', multisample: { count: 4 },
-  vertex: { module: mod, entryPoint: 'vs', buffers: [{ arrayStride: 16, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x2' }, { shaderLocation: 1, offset: 8, format: 'uint32' }, { shaderLocation: 2, offset: 12, format: 'float32' }] }] },
-  fragment: { module: mod, entryPoint: 'fs', targets: [{ format: fmt, blend: { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } } }] } });
-const B = [GPUBufferUsage.VERTEX, GPUBufferUsage.VERTEX, GPUBufferUsage.STORAGE, GPUBufferUsage.UNIFORM].map(u => ({ u, b: null, n: 0 }));
-let msaa, bg, raf = 0;
+const mod = dev.createShaderModule({ code: new TextDecoder().decode(bytes(4)) }), V = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT;
+const bgl = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: V, buffer: {} }, { binding: 1, visibility: V, buffer: { type: 'read-only-storage' } }, { binding: 2, visibility: V, buffer: { type: 'read-only-storage' } }] });
+const layout = dev.createPipelineLayout({ bindGroupLayouts: [bgl] }), DS = 'depth24plus-stencil8';
+const at = (l, o, f) => ({ shaderLocation: l, offset: o, format: f }), blend = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' };
+const pipe = (front, back, mask, rmask = 255) => dev.createRenderPipeline({ layout, multisample: { count: 4 }, primitive: { cullMode: 'none' },
+  vertex: { module: mod, entryPoint: 'vs', buffers: [{ arrayStride: 32, attributes: [at(0, 0, 'float32x2'), at(1, 8, 'uint32'), at(2, 12, 'float32'), at(3, 16, 'float32x2'), at(4, 24, 'float32')] }] },
+  fragment: { module: mod, entryPoint: 'fs', targets: [{ format: fmt, writeMask: mask, blend: { color: blend, alpha: blend } }] },
+  depthStencil: { format: DS, depthWriteEnabled: false, depthCompare: 'always', stencilFront: front, stencilBack: back, stencilReadMask: rmask } });
+const S = (compare, passOp, failOp = 'keep') => ({ compare, passOp, failOp }), A = S('always', 'keep');
+// stencil-then-cover: 1 nonzero winding (front +1, back -1), 2 even-odd, 3 strokes (any coverage); the cover pass zeroes as it paints
+const P = { direct: pipe(A, A, 15), wind: pipe(S('always', 'increment-wrap'), S('always', 'decrement-wrap'), 0), mark: pipe(S('always', 'replace'), S('always', 'replace'), 0),
+  nz: pipe(S('not-equal', 'zero', 'zero'), S('not-equal', 'zero', 'zero'), 15), eo: pipe(S('not-equal', 'zero', 'zero'), S('not-equal', 'zero', 'zero'), 15, 1) };
+const B = [GPUBufferUsage.VERTEX, GPUBufferUsage.VERTEX, GPUBufferUsage.STORAGE, GPUBufferUsage.UNIFORM, 0, GPUBufferUsage.STORAGE].map(u => ({ u, b: null }));
+let msaa, sten, bg, raf = 0, cmds = new Uint32Array(0);
 function sync(f) {
-  B.forEach((s, k) => { if (!(f >> k & 1)) return; const d = bytes(k), n = Math.max(16, d.byteLength);
+  for (const k of [0, 1, 2, 3, 5]) { if (!(f >> (k == 5 ? 7 : k) & 1)) continue; const s = B[k], d = bytes(k), n = Math.max(80, d.byteLength);
     if (!s.b || s.b.size < n) { s.b?.destroy(); s.b = dev.createBuffer({ size: n * 1.25 + 15 & ~15, usage: s.u | GPUBufferUsage.COPY_DST }); if (k > 1) bg = null; }
-    dev.queue.writeBuffer(s.b, 0, d); s.n = d.byteLength / 16; });
-  bg ||= dev.createBindGroup({ layout: pl.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: B[3].b } }, { binding: 1, resource: { buffer: B[2].b } }] });
+    dev.queue.writeBuffer(s.b, 0, d); }
+  if (f & 128) cmds = new Uint32Array(bytes(6).slice().buffer);
+  bg ||= dev.createBindGroup({ layout: bgl, entries: [3, 2, 5].map((k, i) => ({ binding: i, resource: { buffer: B[k].b } })) });
 }
 function draw() {
-  const e = dev.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [{ view: msaa.createView(), resolveTarget: ctx.getCurrentTexture().createView(), loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'discard' }] });
-  p.setPipeline(pl); p.setBindGroup(0, bg); for (const s of B.slice(0, 2)) if (s.n) { p.setVertexBuffer(0, s.b); p.draw(s.n); }
+  const e = dev.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [{ view: msaa.createView(), resolveTarget: ctx.getCurrentTexture().createView(), loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'discard' }],
+    depthStencilAttachment: { view: sten.createView(), depthLoadOp: 'clear', depthClearValue: 1, depthStoreOp: 'discard', stencilLoadOp: 'clear', stencilClearValue: 0, stencilStoreOp: 'discard' } });
+  p.setBindGroup(0, bg); let vb = -1;
+  for (let i = 0; i < cmds.length; i += 4) { const k = cmds[i], first = cmds[i + 1], n = cmds[i + 2], b = k == 4 ? 1 : 0; if (!n) continue;
+    if (b != vb) { p.setVertexBuffer(0, B[b].b); vb = b; }
+    if (k == 0 || k == 4) { p.setPipeline(P.direct); p.draw(n, 1, first); continue; }
+    p.setStencilReference(1); p.setPipeline(k == 3 ? P.mark : P.wind); p.draw(n, 1, first);
+    p.setStencilReference(0); p.setPipeline(k == 2 ? P.eo : P.nz); p.draw(n, 1, first); }
   p.end(); dev.queue.submit([e.finish()]);
 }
-const tick = (t) => { raf = 0; const f = x.jr_frame(t); sync(f); draw(); if (f & 16) raf = requestAnimationFrame(tick); };
-const kick = (f) => { if (f & 32) c.style.cursor = f & 64 ? 'pointer' : ''; if (f & 15) sync(f); if (f & 31 && !raf) raf = requestAnimationFrame(tick); };
+const tick = (t) => { raf = 0; const f = x.jr_frame(t); sync(f); draw(); if (f & 16 && !document.hidden) raf = requestAnimationFrame(tick); };
+const kick = (f) => { if (f & 32) c.style.cursor = f & 64 ? 'pointer' : ''; if (f & 143) sync(f); if (f & 159 && !raf && !document.hidden && !q.has('manual')) raf = requestAnimationFrame(tick); };
 new ResizeObserver(([e]) => { const w = e.contentRect.width, h = e.contentRect.height, d = devicePixelRatio;
   c.width = Math.round(w * d); c.height = Math.round(h * d); ctx.configure({ device: dev, format: fmt, alphaMode: 'opaque' });
-  msaa?.destroy(); msaa = dev.createTexture({ size: [c.width, c.height], sampleCount: 4, format: fmt, usage: GPUTextureUsage.RENDER_ATTACHMENT });
-  kick(x.jr_resize(w, h, d)); }).observe(c);
+  msaa?.destroy(); sten?.destroy(); const tex = (format) => dev.createTexture({ size: [c.width, c.height], sampleCount: 4, format, usage: GPUTextureUsage.RENDER_ATTACHMENT });
+  msaa = tex(fmt); sten = tex(DS); kick(x.jr_resize(w, h, d)); }).observe(c);
 ['pointermove', 'pointerdown', 'pointerup', 'pointerleave'].forEach((n, k) => c.addEventListener(n, (e) => kick(x.jr_pointer(k, e.offsetX, e.offsetY))));
 rm.onchange = () => kick(x.jr_reduced(rm.matches));
+if (q.has('dbg')) Object.assign(window, { jrx: x, jrsync: (f) => { sync(f); draw(); }, jrstop: () => { cancelAnimationFrame(raf); raf = -1; } }); // test hook (capture scripts only)
+document.onvisibilitychange = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } kick(x.jr_visible(!document.hidden)); };
 </script>

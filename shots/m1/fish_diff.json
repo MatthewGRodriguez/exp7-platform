@@ -1,0 +1,93 @@
+[
+ {
+  "lab": "idle",
+  "state": "idle",
+  "mae_fish_px": 1.95,
+  "frac_px_diff_gt32": 0.007,
+  "iou_silhouette": 0.995
+ },
+ {
+  "lab": "chase_a",
+  "state": "follow",
+  "mae_fish_px": 1.95,
+  "frac_px_diff_gt32": 0.006,
+  "iou_silhouette": 0.995
+ },
+ {
+  "lab": "chase_b",
+  "state": "follow",
+  "mae_fish_px": 2.4,
+  "frac_px_diff_gt32": 0.012,
+  "iou_silhouette": 0.98
+ },
+ {
+  "lab": "arrive",
+  "state": "arrive",
+  "mae_fish_px": 1.83,
+  "frac_px_diff_gt32": 0.007,
+  "iou_silhouette": 0.995
+ },
+ {
+  "lab": "turn_0",
+  "state": "turn",
+  "mae_fish_px": 1.91,
+  "frac_px_diff_gt32": 0.008,
+  "iou_silhouette": 0.995
+ },
+ {
+  "lab": "turn_1",
+  "state": "turn",
+  "mae_fish_px": 1.97,
+  "frac_px_diff_gt32": 0.008,
+  "iou_silhouette": 0.996
+ },
+ {
+  "lab": "turn_2",
+  "state": "turn",
+  "mae_fish_px": 1.8,
+  "frac_px_diff_gt32": 0.006,
+  "iou_silhouette": 0.996
+ },
+ {
+  "lab": "turn_3",
+  "state": "turn",
+  "mae_fish_px": 2.13,
+  "frac_px_diff_gt32": 0.007,
+  "iou_silhouette": 0.994
+ },
+ {
+  "lab": "turn_4",
+  "state": "turn",
+  "mae_fish_px": 2.58,
+  "frac_px_diff_gt32": 0.01,
+  "iou_silhouette": 0.993
+ },
+ {
+  "lab": "turn_5",
+  "state": "turn",
+  "mae_fish_px": 3.77,
+  "frac_px_diff_gt32": 0.014,
+  "iou_silhouette": 0.989
+ },
+ {
+  "lab": "chase_c",
+  "state": "follow",
+  "mae_fish_px": 12.51,
+  "frac_px_diff_gt32": 0.131,
+  "iou_silhouette": 0.961
+ },
+ {
+  "lab": "arrive_b",
+  "state": "follow",
+  "mae_fish_px": 18.75,
+  "frac_px_diff_gt32": 0.2,
+  "iou_silhouette": 0.898
+ },
+ {
+  "lab": "idle_b",
+  "state": "arrive",
+  "mae_fish_px": 6.54,
+  "frac_px_diff_gt32": 0.056,
+  "iou_silhouette": 0.979
+ }
+]

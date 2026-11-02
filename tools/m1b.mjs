@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const [,, url, out] = process.argv;
+const b = await puppeteer.launch({ executablePath: process.env.CH, headless: 'new', args: ['--no-sandbox', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage(); await p.setViewport({ width: 1280, height: 713, deviceScaleFactor: 2 });
+p.on('console', m => console.log('C', m.text())); p.on('pageerror', e => console.log('E', e.stack));
+await p.goto(url); await new Promise(r => setTimeout(r, 4000));
+await p.screenshot({ path: out + '_0.png' });
+await p.mouse.move(200, 500); await new Promise(r => setTimeout(r, 1500)); await p.screenshot({ path: out + '_1.png' });
+await p.mouse.move(640, 300); await new Promise(r => setTimeout(r, 6000)); await p.screenshot({ path: out + '_2.png' });
+await b.close();
