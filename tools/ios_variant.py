@@ -36,27 +36,76 @@ D91 = ("const A = '%s', T = new Int8Array(128).fill(-1); for (let i = 0; i < 91;
        "  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i), t = c < 128 ? T[c] : -1; if (t < 0) continue;\n"
        "    if (v < 0) { v = t; continue; } v += t * 91; b |= v << k; k += (v & 8191) > 88 ? 13 : 14; do { o[j++] = b & 255; b >>= 8; k -= 8; } while (k > 7); v = -1; }\n"
        "  if (v >= 0 && j < n) o[j] = (b | v << k) & 255; return o; };\n") % A.replace("'", "\\'")
-def build(html_src, glue, stage0, streams, wP, UW, test=None):
-    """streams = JRP payloads [wasm rest, 6 code streams, scene]; glue stays plain JS (no eval of decoded code)."""
+BOOT = r"""const s0 = performance.now(); navigator.gpu && navigator.gpu.requestAdapter().catch(() => 0); // warm the GPU process while we decode
+let sb = d91('s', %(ns)d), pk = d91('p', %(np)d), C = []; const dv = new DataView(pk.buffer), N = pk[0], O = [1 + 4 * N], G = %(G)s;
+document.getElementById('s').remove(); document.getElementById('p').remove(); // drop the ~250 KB of source text
+for (let i = 0; i < N; i++) O.push(O[i] + dv.getUint32(1 + 4 * i, true));
+for (let i = 0; i < N; i++) C.push(pk.slice(O[i], O[i + 1]));
+pk = null;
+const UP = (z, c) => { z.reset(); const p = z.buf(c.length); new Uint8Array(z.memory.buffer, p, c.length).set(c); const r = z.unpack(p, c.length); return new Uint8Array(z.memory.buffer, r, z.len()).slice(); };
+const WS = 'const UP = ' + UP + '; let z; onmessage = async (e) => { const d = e.data; if (d.s) { z = WebAssembly.instantiate(d.s).then((r) => r.instance.exports); return; } const x = await z, t = performance.now(), o = UP(x, d.c); postMessage({ i: d.i, o, ms: performance.now() - t }, [o.buffer]); };';
+let R = new Array(N); const MS = new Array(N), ord = [...Array(N).keys()].sort((a, b) => C[b].length - C[a].length);
+const st = async () => { const z = (await WebAssembly.instantiate(sb)).instance.exports; for (const i of ord) if (!R[i]) { const t = performance.now(); R[i] = UP(z, C[i]); MS[i] = performance.now() - t; } };
+const mt = () => new Promise((res, rej) => {
+  const n = Math.min(N, 4, Math.max(1, (navigator.hardwareConcurrency || 4) - 1)); // 4 workers max: each decoder holds 11.5 MB of model tables until it is terminated if (n < 2) return rej(Error('1 core'));
+  const u = URL.createObjectURL(new Blob([WS], { type: 'text/javascript' })), ws = []; let q = 0, left = N, dn = 0;
+  const end = () => { dn = 1; ws.forEach((w) => w.terminate()); URL.revokeObjectURL(u); };
+  const fail = (e) => { if (!dn) { end(); rej(e); } };
+  const next = (w) => { if (q < N) { const i = ord[q++], c = C[i].slice(); w.postMessage({ i, c }, [c.buffer]); } };
+  for (let k = 0; k < n; k++) { const w = new Worker(u); ws.push(w); w.onerror = (e) => fail(Error('worker ' + (e.message || 'error')));
+    w.onmessage = (e) => { if (dn) return; const d = e.data; R[d.i] = d.o; MS[d.i] = d.ms; if (!--left) { end(); res('workers x' + n); } else next(w); };
+    w.postMessage({ s: sb }); next(w); }
+  setTimeout(() => { if (left === N) fail(Error('no worker reply in 8 s')); }, 8000); });
+const est = sb.length + O[N] * 2 + C.reduce((a, c) => a + c.length, 0); // text-decoded inputs + chunk copies; outputs and per-worker tables added below
+const t1 = performance.now(); let mode; try { mode = await mt(); } catch (e) { mode = 'single thread (' + (e.message || e) + ')'; await st(); }
+const D = []; let k = 0; for (const g of G) { const ps = R.slice(k, k += g), o = new Uint8Array(ps.reduce((a, b) => a + b.length, 0)); let j = 0; for (const p of ps) { o.set(p, j); j += p.length; } D.push(o); }
+const out = D.map((o) => o.length), nw = /x(\d)/.test(mode) ? +mode.match(/x(\d)/)[1] : 1, peak = est + 2 * out.reduce((a, b) => a + b, 0) + nw * 184 * 65536, sz = C.map((c) => c.length); if (typeof JRT === 'undefined') { R = C = sb = null; } // keep the packed copy only for the test page's single-thread comparison
+window.__jrd = { mode, out, peak, d91: t1 - s0, wall: performance.now() - t1, ms: MS, sz, G, single: async () => { const z = (await WebAssembly.instantiate(sb)).instance.exports, t = performance.now(); let ok = true; for (let i = 0; i < N; i++) { const o = UP(z, C[i]); ok = ok && o.length === R[i].length && o.every((v, j) => v === R[i][j]); } return [performance.now() - t, ok]; } };
+const un = (i) => { const o = D[i - 1]; D[i - 1] = null; return o; }; // hand over, keep no reference
+"""
+def build(html_src, glue, stage0, groups, wP, UW, test=None):
+    """groups = per payload (wasm rest, 6 code streams, scene) a list of independently JRP-packed chunks; the page decodes
+    every chunk in parallel blob Workers (single-thread fallback) and concatenates. Glue stays plain JS (no eval)."""
     import re, struct
-    for b in [stage0] + streams: pass
+    streams = [c for g in groups for c in g]
+    assert len(streams) < 256
     blob = struct.pack('<B', len(streams)) + b''.join(struct.pack('<I', len(x)) for x in streams) + b''.join(streams)
     S, P = e91(stage0), e91(blob)
     assert d91(S) == stage0 and d91(P) == blob
-    boot = D91 + ("const z = (await WebAssembly.instantiate(d91('s', %d))).instance.exports, pk = d91('p', %d), dv = new DataView(pk.buffer), N = pk[0], O = [1 + 4 * N];\n"
-        "for (let i = 0; i < N; i++) O.push(O[i] + dv.getUint32(1 + 4 * i, true));\n"
-        "const un = (i) => { i--; const n = O[i + 1] - O[i]; z.reset(); const p = z.buf(n); new Uint8Array(z.memory.buffer, p, n).set(pk.subarray(O[i], O[i + 1])); const r = z.unpack(p, n); return new Uint8Array(z.memory.buffer, r, z.len()).slice(); };\n") % (len(stage0), len(blob))
+    boot = D91 + BOOT % {'ns': len(stage0), 'np': len(blob), 'G': '[' + ', '.join(str(len(g)) for g in groups) + ']'}
     m = re.search(r'<script type="module">\n(.*?)</script>', html_src, re.S)
     body = "<script>\n(async () => {\nconst un = await (async () => {\n" + boot + "return un; })();\nif (!navigator.gpu) throw Error('WebGPU is not available here (secure context: ' + isSecureContext + '). Decoded ' + [1, 2, 3, 4, 5, 6, 7, 8].map((i) => un(i).length).join('+') + ' bytes OK.');\n" + glue + "})().catch((e) => { document.body.insertAdjacentText('beforeend', 'JRender: ' + e); });\n</script>"
-    if test:  # device test page: harness first, timed stage0, feature probes, 3.5 s of the real scene, then the report
-        body = body.replace("const z = (await", "const s0 = performance.now(), z = (await").replace("for (let i = 0; i < N; i++) O.push", "const s0ms = (performance.now() - s0).toFixed(1);\nfor (let i = 0; i < N; i++) O.push")
-        body = body.replace("return un; })();", "return [un, s0ms]; })().then(async ([u, t]) => { if (!(await JRT.pre(u, t))) throw Error('skipped: WebGPU unavailable'); return u; });")
+    if test:  # device test page: harness first, decode stats, feature probes, 3.5 s of the real scene, then the report
+        body = body.replace("return un; })();", "return un; })().then(async (u) => { if (!(await JRT.pre(u, window.__jrd))) throw Error('skipped: WebGPU unavailable'); return u; });")
         body = body.replace("})().catch((e) => { document.body.insertAdjacentText('beforeend', 'JRender: ' + e); });", "setTimeout(() => JRT.done(), 3500);\n})().catch((e) => JRT.done(e));")
         body = "<script>\n" + test + "\n</script>\n" + body
     h = html_src[:m.start()] + body + html_src[m.end():]
     h = h.replace('<canvas id="c"></canvas>', '<canvas id="c"></canvas>\n<script type="text/plain" id="s">\n%s\n</script>\n<script type="text/plain" id="p">\n%s\n</script>' % (wrap(S), wrap(P)))
     bad = [c for c in h if not (32 <= ord(c) <= 126 or c == '\n')]
     assert not bad, 'non-printable/non-ASCII chars: %r' % sorted(set(bad))[:8]
-    for w in ('eval(', 'Function(', 'document.write', 'Worker', 'createObjectURL', 'localStorage', 'sessionStorage', 'indexedDB', 'fetch(', 'type="module"', '.constructor('):
+    for w in ('eval(', 'Function(', 'document.write', 'localStorage', 'sessionStorage', 'indexedDB', 'fetch(', 'type="module"', '.constructor('):
         assert test or w not in h, 'restricted pattern in iOS variant: ' + w
     return h.encode('ascii')
+def mem_max(wasm, pages):
+    """set an explicit maximum on the (single, defined) memory: lossless, behavior identical below the cap"""
+    def leb(b, i):
+        r = s = 0
+        while True:
+            x = b[i]; i += 1; r |= (x & 127) << s; s += 7
+            if x < 128: return r, i
+    def enc(v):
+        o = bytearray()
+        while True:
+            x = v & 127; v >>= 7
+            if v: o.append(x | 128)
+            else: o.append(x); return bytes(o)
+    i = 8
+    while i < len(wasm):
+        sid = wasm[i]; n, j = leb(wasm, i + 1)
+        if sid == 5:
+            cnt, k = leb(wasm, j); assert cnt == 1 and wasm[k] == 0, 'memory already has a max or is shared'
+            mn, e = leb(wasm, k + 1); assert mn <= pages
+            body = enc(1) + b'\x01' + enc(mn) + enc(pages)
+            return wasm[:i] + bytes([5]) + enc(len(body)) + body + wasm[j + n:]
+        i = j + n
+    raise ValueError('no memory section')

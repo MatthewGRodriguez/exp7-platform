@@ -1,3 +1,57 @@
+# CHECKPOINT: JRender M5 decode speed + memory budget (Nov 2, 2026, CST)
+
+## Why decode was ~50x slower on Matthew's Mac (Safari, data: URL)
+- Reproduced on the box with JavaScriptCore (jsvu build 325431):
+  - JIT on: 7 wasm streams 90 ms, scene 73 ms.
+  - Only `--useJIT=0` (interpreter) gives his numbers: wasm 2346 ms, scene 1639 ms.
+  - Disabling tier-up/OSR alone does not; the decoder is called once per stream already (no per-byte boundary calls, tables are memory.fill, no JS table init).
+- So that WebContent process ran wasm without a JIT. Likely causes, unverified: Lockdown Mode, or memory pressure (his Mac: 8 GB, 6.7 GB swap used).
+- Fixed cost in the interpreter: about 50 ms per unpack (model init).
+
+## Changes (all lossless, pixel-identical: 0 px vs M3 at 1280x800 in the sandbox route)
+- **Parallel decode.** The scene is split into 4 chunks and the ops stream into 2, each packed independently (+0.5 KB total). The 12 chunks are decoded in up to 4 blob Workers, one call per chunk, with ArrayBuffer transfer, largest first. Single-thread fallback if a worker fails or there is no reply in 8 s.
+  - Interpreter estimate: about 4.4 s single thread becomes about 1.2 s wall on 4 workers.
+- **Memory.**
+  - Source text nodes are removed after decoding.
+  - Packed copies, chunk outputs and decoded payloads are dropped as handed over (un() keeps no reference).
+  - Workers are terminated after decode.
+  - Workers are capped at 4: each decoder holds 11.5 MB of tables, so the transient peak is about 46.6 MB.
+  - Wasm memories now have explicit maxima: renderer 512 pages (high-water 93-94 pages, 5.9 MB), decoder 256 pages (high-water 184 pages).
+- **GPU.**
+  - stencil8 replaces depth24plus-stencil8: depth was never used, so this saves 12 B/px. MSAA is 20 B/px instead of 36.
+  - Uploads go through a pool of at most 2 idle mapped staging buffers instead of queue.writeBuffer.
+  - Render pass descriptors are reused every frame.
+  - Pixel cap = the physical screen pixels (lossless by definition), and never above the texture limit or 16.7 MP.
+  - GPU bytes are tracked in `window.__jrm`.
+- **Test page v2.** Adds per-chunk decode ms, worker vs single-thread decode (byte-identical check), time to first frame, a decode peak estimate, JS heap, wasm pages and GPU bytes.
+
+## Box numbers
+- Chrome decode wall, workers x4 vs single thread:
+
+| run | workers x4 | single thread |
+|---|---|---|
+| 1x | 76 ms | 166 ms |
+| 4x CPU throttle | 81 ms | 629 ms |
+| 6x CPU throttle | 103 ms | 1003 ms |
+| liftoff-only, 6x | 126 ms | 1744 ms |
+
+  CDP throttle applies to the main thread only.
+- 5 min soak (400 random resizes/DPR 1-3/hover/clicks, 10 hide/show):
+  - JS heap 0.82 -> 0.91 MB
+  - wasm flat at 5.81 MB
+  - MSAA flat at 17.4 MB at 1280x713 (31.3 MB before)
+  - tracked GPU peak 94 MB (577 MB before at DPR 3)
+  - renderer RSS 143 -> 154 MB, flattening
+- Works with a 16 MB JS heap cap.
+
+## Mac finding (read-only)
+- Safari WebContent processes each hold about 1-1.2 GB of "WebKit Malloc"; the jrtest tab (pid 2038) holds 1051 MB.
+- Our wasm is 86 MB total in that tab. ControlCenter is at 1.25 GB.
+- Upload staging was the main per-frame native allocation we control (now pooled). Whether WebKit's malloc growth stops needs his re-run plus `footprint <pid>`.
+
+## Open
+- Re-run jrtest_ios v2 on the Mac and an iPhone.
+- 800x600 after a live resize still differs by 47,274 px from a fresh 800x600 load (unchanged since M4).
 # CHECKPOINT: JRender M4 iOS Shortcuts build + device test (Nov 2, 2026, CST)
 
 ## Done

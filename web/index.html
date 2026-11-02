@@ -13,7 +13,7 @@ if (x.jr_init(1, 1, devicePixelRatio, rm.matches) !== 0) throw Error('bad scene'
 c.style.aspectRatio = x.jr_aspect();
 const mod = dev.createShaderModule({ code: new TextDecoder().decode(bytes(4)) }), V = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT;
 const bgl = dev.createBindGroupLayout({ entries: [0, 1, 2, 3, 4, 5].map((binding) => ({ binding, visibility: V, buffer: binding ? { type: 'read-only-storage' } : {} })) });
-const layout = dev.createPipelineLayout({ bindGroupLayouts: [bgl] }), DS = 'depth24plus-stencil8';
+const layout = dev.createPipelineLayout({ bindGroupLayouts: [bgl] }), DS = 'stencil8'; // only stencil is used (depth is always-pass, never written): 1 B/sample instead of 4
 const blend = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' };
 const pipe = (front, back, mask, rmask = 255) => dev.createRenderPipeline({ layout, multisample: { count: 4 }, primitive: { cullMode: 'none' },
   vertex: { module: mod, entryPoint: 'vs' }, // no vertex buffers: the shader generates vertices from storage records
@@ -25,31 +25,51 @@ const P = { direct: pipe(A, A, 15), wind: pipe(S('always', 'increment-wrap'), S(
   nz: pipe(S('not-equal', 'zero', 'zero'), S('not-equal', 'zero', 'zero'), 15), eo: pipe(S('not-equal', 'zero', 'zero'), S('not-equal', 'zero', 'zero'), 15, 1) };
 const B = [4, 4, 4, 2, 0, 4, 4].map(n => ({ u: n * 32, b: null })); // 128 STORAGE, 64 UNIFORM
 let msaa, sten, bg, raf = 0, cmds = new Uint32Array(0);
+// memory budget: GPU bytes we create are tracked (buffers exact; textures w*h*4 samples*(4 B color + 1 B stencil), plus the 4 B/px swapchain image the browser owns)
+// uploads: no queue.writeBuffer (WebKit keeps a malloc'd copy per call); a small pool of staging buffers is reused instead
+const W = [], cp = [], used = [], free = [], back = (b) => () => { if (free.length < 2) free.push(b); else { M.buf -= b.size; b.destroy(); } }; // at most 2 idle staging buffers
+const M = window.__jrm = { buf: 0, tex: 0, peak: 0, cap: 0, wm: x.memory }, K = [0, 1, 2, 3, 5, 6], pk = () => { M.peak = Math.max(M.peak, M.buf + M.tex); };
+const ca = { view: null, resolveTarget: null, loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'discard' }, rp = { colorAttachments: [ca],
+  depthStencilAttachment: { view: null, stencilLoadOp: 'clear', stencilClearValue: 0, stencilStoreOp: 'discard' } }; // reused every frame
 function sync(f) {
-  for (const k of [0, 1, 2, 3, 5, 6]) { if (!(f >> (k > 4 ? 7 : k) & 1)) continue; const s = B[k], d = bytes(k), n = Math.max(80, d.byteLength);
-    if (!s.b || s.b.size < n) { s.b?.destroy(); s.b = dev.createBuffer({ size: n * 1.25 + 15 & ~15, usage: s.u | GPUBufferUsage.COPY_DST }); bg = null; }
-    dev.queue.writeBuffer(s.b, 0, d); }
+  for (const k of K) { if (!(f >> (k > 4 ? 7 : k) & 1)) continue; const s = B[k], d = bytes(k), n = Math.max(80, d.byteLength);
+    if (!s.b || s.b.size < n) { if (s.b) { M.buf -= s.b.size; for (let i = 2; i < cp.length; i += 4) if (cp[i] === s.b) cp[i + 1] = 0; s.b.destroy(); } s.b = dev.createBuffer({ size: n * 1.25 + 15 & ~15, usage: s.u | GPUBufferUsage.COPY_DST }); M.buf += s.b.size; pk(); bg = null; }
+    W.push(s.b, d); }
+  if (W.length) { // copy into a recycled mapped staging buffer now (wasm memory may move on), GPU copies are encoded by the next draw
+    let t = 0; for (let i = 1; i < W.length; i += 2) t += W[i].byteLength + 3 & ~3;
+    const j = free.findIndex((b) => b.size >= t); let st;
+    if (j >= 0) st = free.splice(j, 1)[0];
+    else { for (const b of free) { M.buf -= b.size; b.destroy(); } free.length = 0; // outgrown: replace, never accumulate
+      st = dev.createBuffer({ size: Math.max(65536, t * 1.5 + 4095 & ~4095), usage: GPUBufferUsage.MAP_WRITE | GPUBufferUsage.COPY_SRC, mappedAtCreation: true }); M.buf += st.size; }
+    const m = new Uint8Array(st.getMappedRange()); let o = 0;
+    for (let i = 0; i < W.length; i += 2) { const d = W[i + 1], n = d.byteLength + 3 & ~3; m.set(d, o); cp.push(st, o, W[i], n); o += n; }
+    st.unmap(); used.push(st); W.length = 0; pk(); }
   if (f & 128) cmds = new Uint32Array(bytes(6).slice().buffer);
   bg ||= dev.createBindGroup({ layout: bgl, entries: [3, 2, 5, 0, 1, 6].map((k, i) => ({ binding: i, resource: { buffer: B[k].b } })) });
 }
 function draw() {
-  const e = dev.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [{ view: msaa.createView(), resolveTarget: ctx.getCurrentTexture().createView(), loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'discard' }],
-    depthStencilAttachment: { view: sten.createView(), depthLoadOp: 'clear', depthClearValue: 1, depthStoreOp: 'discard', stencilLoadOp: 'clear', stencilClearValue: 0, stencilStoreOp: 'discard' } });
+  ca.resolveTarget = ctx.getCurrentTexture().createView(); const e = dev.createCommandEncoder();
+  for (let i = 0; i < cp.length; i += 4) if (cp[i + 3]) e.copyBufferToBuffer(cp[i], cp[i + 1], cp[i + 2], 0, cp[i + 3]); cp.length = 0;
+  const p = e.beginRenderPass(rp);
   p.setBindGroup(0, bg);
   for (let i = 0; i < cmds.length; i += 8) { const k = cmds[i], n = cmds[i + 2], d = i / 8; if (!n) continue; // instance index = draw-list entry
     if (k == 0 || k == 4) { p.setPipeline(P.direct); p.draw(n, 1, 0, d); continue; }
     p.setStencilReference(1); p.setPipeline(k == 3 ? P.mark : P.wind); p.draw(n, 1, 0, d);
     p.setStencilReference(0); p.setPipeline(k == 2 ? P.eo : P.nz); p.draw(n, 1, 0, d); }
   p.end(); dev.queue.submit([e.finish()]);
+  for (const b of used) b.mapAsync(GPUMapMode.WRITE).then(back(b)); used.length = 0;
 }
 const tick = (t) => { raf = 0; const f = x.jr_frame(t); sync(f); draw(); if (f & 16 && !document.hidden) raf = requestAnimationFrame(tick); };
 const kick = (f) => { if (f & 32) c.style.cursor = f & 64 ? 'pointer' : ''; if (f & 143) sync(f); if (f & 159 && !raf && !document.hidden && !q.has('manual')) raf = requestAnimationFrame(tick); };
 // scaling canvas: CSS letterboxes to the scene aspect; the backing store is re-made at native device pixels and wasm re-lays out (no CSS stretch).
 // ResizeObserver fires at most once per frame; a DPR change (zoom, monitor move) with no CSS size change is caught by the resolution query.
 let cw = 0, ch = 0;
-const fit = () => { const d = devicePixelRatio; c.width = Math.round(cw * d); c.height = Math.round(ch * d); ctx.configure({ device: dev, format: fmt, alphaMode: 'opaque' });
+// pixel cap: native device pixels, but never more than the physical screen has (lossless by definition), the device texture limit, or 16.7 MP
+const LIM = dev.limits.maxTextureDimension2D;
+const fit = () => { const r = devicePixelRatio, MP = Math.min(1 << 24, Math.max(1 << 20, screen.width * screen.height * r * r)), s = Math.min(1, LIM / (cw * r), LIM / (ch * r), Math.sqrt(MP / (cw * ch * r * r))), d = r * s; M.cap = s < 1 ? s : 0;
+  c.width = Math.max(1, Math.round(cw * d)); c.height = Math.max(1, Math.round(ch * d)); ctx.configure({ device: dev, format: fmt, alphaMode: 'opaque' });
   msaa?.destroy(); sten?.destroy(); const tex = (format) => dev.createTexture({ size: [c.width, c.height], sampleCount: 4, format, usage: GPUTextureUsage.RENDER_ATTACHMENT });
-  msaa = tex(fmt); sten = tex(DS); kick(x.jr_resize(cw, ch, d)); };
+  msaa = tex(fmt); sten = tex(DS); ca.view = msaa.createView(); rp.depthStencilAttachment.view = sten.createView(); M.tex = c.width * c.height * 20; pk(); kick(x.jr_resize(cw, ch, d)); };
 new ResizeObserver(([e]) => { cw = e.contentRect.width; ch = e.contentRect.height; fit(); }).observe(c);
 const dpr = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { if (cw) fit(); dpr(); }, { once: true }); dpr();
 ['pointermove', 'pointerdown', 'pointerup', 'pointerleave'].forEach((n, k) => c.addEventListener(n, (e) => kick(x.jr_pointer(k, e.offsetX, e.offsetY))));

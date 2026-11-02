@@ -17,6 +17,8 @@ wopt = os.environ.get('WASM_OPT', 'wasm-opt')
 s0p = os.path.join(PK, 'target', 'stage0_%s.wasm' % os.environ.get('JRP_PROFILE', 'fast'))
 sh(wopt, '-Oz', '--converge', *FL, os.path.join(PK, 'target', PROF, 'wasm32-unknown-unknown', 'release', 'jrpack.wasm'), '-o', s0p)
 stage0 = open(s0p, 'rb').read()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ios_variant
+stage0 = ios_variant.mem_max(stage0, 256)  # memory budget: decoder high-water is 184 pages (11.5 MB); hard cap 16 MB
 def jrp(b):
     with tempfile.TemporaryDirectory() as d:
         i, o = os.path.join(d, 'i'), os.path.join(d, 'o'); open(i, 'wb').write(b)
@@ -32,6 +34,7 @@ def b7(b):
         else: out.append(chr(v[i])); i += 1
     return ''.join(out)
 wasm = open(os.path.join(R, 'web', 'jrender.wasm'), 'rb').read()
+wasm = ios_variant.mem_max(wasm, 512)  # memory budget: renderer high-water 94 pages (5.9 MB) in the 5 min soak incl. DPR 3; hard cap 32 MB
 jrb = open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(R, 'web', 'scene.jrbx'), 'rb').read()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wasm_split as W
@@ -57,6 +60,8 @@ with tempfile.TemporaryDirectory() as d:
 PAY = [glue.encode()] + [wR] + wS + [jrb]  # 0 glue JS, 1 wasm rest, 2-7 code streams (ops, locals, memargs, calls, consts, misc), 8 scene
 PJ = [jrp(x) for x in PAY]
 blob = struct.pack('<B', len(PJ)) + b''.join(struct.pack('<I', len(x)) for x in PJ) + b''.join(PJ)
+if os.environ.get('DUMP'):
+    os.makedirs(os.environ['DUMP'], exist_ok=True); [open(os.path.join(os.environ['DUMP'], 'p%d' % i), 'wb').write(x) for i, x in enumerate(PJ)]; [open(os.path.join(os.environ['DUMP'], 'r%d' % i), 'wb').write(x) for i, x in enumerate(PAY)]; open(os.path.join(os.environ['DUMP'], 's0'), 'wb').write(stage0)
 S, P = b7(stage0), b7(blob)
 assert '<' not in S + P and '\r' not in S + P and '\0' not in S + P
 boot = ("const b7 = (id, n) => { const s = document.getElementById(id).text, o = new Uint8Array(n); let a = 0, k = 0, j = 0;\n"
@@ -70,9 +75,13 @@ html = html[:m.start(2)] + boot + html[m.end(2):]
 html = html.replace('<canvas id="c"></canvas>', '<canvas id="c"></canvas>\n<script type="text/plain" id="s">%s</script>\n<script type="text/plain" id="p">%s</script>' % (S, P))
 os.makedirs(os.path.join(R, 'dist'), exist_ok=True)
 import ios_variant  # iOS Shortcuts twin: printable ASCII only, classic script, glue as plain JS (payload 0 not used)
-hi = ios_variant.build(open(os.path.join(R, 'web', 'index.html')).read(), glue, stage0, PJ[1:], wP, UW)
+CH = {2: 2, 8: 4}  # iOS: split the biggest streams into independently packed chunks so workers can decode them in parallel (lossless; measured -0.5 KB..+0.6 KB)
+def chunks(i):
+    b, k = PAY[i], CH.get(i, 1); c = -(-len(b) // k); return [PJ[i]] if k == 1 else [jrp(b[j:j + c]) for j in range(0, len(b), c)]
+GI = [chunks(i) for i in range(1, 9)]
+hi = ios_variant.build(open(os.path.join(R, 'web', 'index.html')).read(), glue, stage0, GI, wP, UW)
 oi = os.path.join(R, 'dist', 'jrender_ios_dbg.html' if HOOKS else 'jrender_ios.html'); open(oi, 'wb').write(hi)
-ht = ios_variant.build(open(os.path.join(R, 'web', 'index.html')).read(), glue, stage0, PJ[1:], wP, UW, test=open(os.path.join(R, 'tools', 'jrtest_harness.js')).read())
+ht = ios_variant.build(open(os.path.join(R, 'web', 'index.html')).read(), glue, stage0, GI, wP, UW, test=open(os.path.join(R, 'tools', 'jrtest_harness.js')).read())
 if not HOOKS: open(os.path.join(R, 'dist', 'jrtest_ios.html'), 'wb').write(ht)
 import base64 as _b; ios_b64 = len(_b.b64encode(hi))
 out = os.path.join(R, 'dist', 'jrender_dbg.html' if HOOKS else 'jrender.html'); hb = html.encode(); open(out, 'wb').write(hb)

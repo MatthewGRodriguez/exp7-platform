@@ -1,19 +1,24 @@
 // JRender device test harness (test build only). Plain ASCII. Results: big on-screen block + copyable text.
 const JRT = (() => {
+  const c0 = () => document.getElementById('c');
   const L = [], t0 = performance.now(), ms = (a) => (performance.now() - a).toFixed(1);
   const add = (ok, name, info) => L.push((ok === null ? 'INFO' : ok ? 'PASS' : 'FAIL') + ' ' + name + (info ? ': ' + info : ''));
   const to = (p, n) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(Error('timeout ' + n + 'ms')), n))]);
-  const raf = [], cb = [], hid = { n: 0, raf: 0 }; let hiddenNow = false;
+  const raf = [], cb = [], hid = { n: 0, raf: 0 }; let hiddenNow = false, ft = 0;
   const oraf = requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (f) => oraf((t) => { raf.push(t); if (hiddenNow) hid.raf++; const a = performance.now(); f(t); cb.push(performance.now() - a); });
+  window.requestAnimationFrame = (f) => oraf((t) => { raf.push(t); if (hiddenNow) hid.raf++; const a = performance.now(); f(t); cb.push(performance.now() - a); if (cb.length === 1) ft = performance.now(); });
   document.addEventListener('visibilitychange', () => { hiddenNow = document.hidden; if (hiddenNow) hid.n++; });
   const stats = (v) => { const s = [...v].sort((a, b) => a - b), q = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))]; return s.length ? 'med ' + q(0.5).toFixed(1) + ' p95 ' + q(0.95).toFixed(1) + ' ms (n ' + s.length + ')' : 'none'; };
-  async function pre(un, stage0ms) {
+  async function pre(un, J) {
     add(null, 'ctx', 'origin ' + self.origin + ', secure ' + isSecureContext + ', dpr ' + devicePixelRatio + ', screen ' + screen.width + 'x' + screen.height + ', cores ' + (navigator.hardwareConcurrency || '?'));
     add(null, 'ua', navigator.userAgent);
-    add(true, 'wasm instantiate (stage0, inline bytes)', stage0ms + ' ms');
-    let a = performance.now(), tot = 0; for (let i = 1; i < 8; i++) tot += un(i).length; add(true, 'JRP decode wasm (7 streams, ' + tot + ' B)', ms(a) + ' ms');
-    a = performance.now(); const sc = un(8).length; add(sc === 81412, 'JRP decode scene (' + sc + ' B)', ms(a) + ' ms');
+    add(null, 'text decode (basE91, stage0 + payload)', J.d91.toFixed(1) + ' ms');
+    const nm = ['rest', 'ops', 'locals', 'memargs', 'calls', 'consts', 'misc', 'scene']; let k = 0, sum = 0; const per = [];
+    J.G.forEach((g, p) => { for (let c = 0; c < g; c++, k++) { sum += J.ms[k]; per.push(nm[p] + (g > 1 ? c + 1 : '') + ' ' + J.ms[k].toFixed(0)); } });
+    const wb = J.out.slice(0, 7).reduce((a, b) => a + b, 0), sc = J.out[7];
+    add(wb === 105823 && sc === 81412, 'JRP decode, ' + J.mode, 'wall ' + J.wall.toFixed(1) + ' ms (sum of chunks ' + sum.toFixed(0) + ' ms; wasm ' + wb + ' B, scene ' + sc + ' B)');
+    add(null, 'per-chunk decode ms', per.join(', '));
+    try { const [t, ok] = await J.single(); add(ok, 'JRP decode, single thread (comparison)', t.toFixed(1) + ' ms, byte-identical ' + ok); } catch (e) { add(false, 'single-thread decode', String(e.message || e)); }
     add(typeof SharedArrayBuffer === 'function' && crossOriginIsolated, 'SharedArrayBuffer + crossOriginIsolated', 'SAB ' + (typeof SharedArrayBuffer) + ', isolated ' + !!self.crossOriginIsolated);
     try { a = performance.now(); const g = Uint8Array.from(atob('H4sIAAAAAAAC/8sqSs1LSS3KoowCAF1JUIdGAAAA'), (c) => c.charCodeAt(0));
       const o = new Uint8Array(await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); add(o.length === 70, 'DecompressionStream gzip', ms(a) + ' ms'); } catch (e) { add(false, 'DecompressionStream', String(e)); }
@@ -37,6 +42,12 @@ const JRT = (() => {
     return true;
   }
   function done(err) {
+    { const m = window.__jrm, J = window.__jrd, pm = performance.memory, MB = (b) => (b / 1048576).toFixed(1) + ' MB';
+      if (J) add(null, 'decode peak memory (estimate)', MB(J.peak) + ' (' + J.mode + '; each decoder worker holds 11.5 MB until terminated)');
+      add(null, 'JS heap', pm ? MB(pm.usedJSHeapSize) + ' used / ' + MB(pm.totalJSHeapSize) + ' total / limit ' + MB(pm.jsHeapSizeLimit) : 'performance.memory not available (Safari)');
+      if (m) add(null, 'renderer wasm memory', (m.wm.buffer.byteLength / 65536) + ' pages = ' + MB(m.wm.buffer.byteLength));
+      if (m) add(null, 'GPU bytes we created', 'buffers ' + MB(m.buf) + ' + MSAA color+stencil ' + MB(m.tex) + ' (peak ' + MB(m.peak) + ')' + (m.cap ? ', pixel cap scale ' + m.cap.toFixed(3) : ', no pixel cap') + '; swapchain ~' + MB(c0().width * c0().height * 4)); }
+    if (cb.length) add(null, 'time to first frame', ft.toFixed(0) + ' ms after page start (decode wall ' + (window.__jrd ? window.__jrd.wall.toFixed(0) : '?') + ' ms)');
     if (err) add(false, 'JRender scene', String(err.message || err));
     else {
       const iv = raf.slice(1).map((t, i) => t - raf[i]).slice(5); add(iv.length > 10, 'scene frame interval', stats(iv)); add(cb.length > 10, 'scene frame CPU (wasm+encode)', stats(cb.slice(5)));
@@ -46,7 +57,7 @@ const JRT = (() => {
       add(hid.n ? hid.raf === 0 : null, 'hidden-tab pause', hid.n ? 'rAF while hidden ' + hid.raf : 'not exercised (switch apps during the run to test)');
     }
     add(null, 'total', ms(t0) + ' ms');
-    const txt = 'JRender device test v1\n' + L.join('\n'), d = document.createElement('div');
+    const txt = 'JRender device test v2\n' + L.join('\n'), d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:0;right:0;top:0;max-height:100%;overflow:auto;background:rgba(0,0,0,.82);color:#fff;font:16px/1.35 ui-monospace,Menlo,monospace;padding:12px;white-space:pre-wrap;z-index:9';
     d.textContent = txt.replace(/^(PASS|FAIL)/gm, (m) => m === 'PASS' ? '[ok]  ' : '[FAIL]');
     const ta = document.createElement('textarea'); ta.value = txt; ta.readOnly = true; ta.style.cssText = 'width:100%;height:7em;font:12px monospace;margin-top:8px';
