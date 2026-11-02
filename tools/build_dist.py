@@ -69,6 +69,12 @@ boot = ("const b7 = (id, n) => { const s = document.getElementById(id).text, o =
 html = html[:m.start(2)] + boot + html[m.end(2):]
 html = html.replace('<canvas id="c"></canvas>', '<canvas id="c"></canvas>\n<script type="text/plain" id="s">%s</script>\n<script type="text/plain" id="p">%s</script>' % (S, P))
 os.makedirs(os.path.join(R, 'dist'), exist_ok=True)
+import ios_variant  # iOS Shortcuts twin: printable ASCII only, classic script, glue as plain JS (payload 0 not used)
+hi = ios_variant.build(open(os.path.join(R, 'web', 'index.html')).read(), glue, stage0, PJ[1:], wP, UW)
+oi = os.path.join(R, 'dist', 'jrender_ios_dbg.html' if HOOKS else 'jrender_ios.html'); open(oi, 'wb').write(hi)
+ht = ios_variant.build(open(os.path.join(R, 'web', 'index.html')).read(), glue, stage0, PJ[1:], wP, UW, test=open(os.path.join(R, 'tools', 'jrtest_harness.js')).read())
+if not HOOKS: open(os.path.join(R, 'dist', 'jrtest_ios.html'), 'wb').write(ht)
+import base64 as _b; ios_b64 = len(_b.b64encode(hi))
 out = os.path.join(R, 'dist', 'jrender_dbg.html' if HOOKS else 'jrender.html'); hb = html.encode(); open(out, 'wb').write(hb)
 def br(b):
     try: return len(subprocess.run(['node', '-e', "const z=require('zlib');process.stdout.write(z.brotliCompressSync(require('fs').readFileSync(0),{params:{[z.constants.BROTLI_PARAM_QUALITY]:11}}))"], input=b, capture_output=True, check=True).stdout)
@@ -77,4 +83,4 @@ gz = lambda b: gzip.compress(b, 9, mtime=0)
 print(json.dumps({'dist': out[len(R) + 1:], 'total_bytes': len(hb), 'total_gzip9': len(gz(hb)),
   'brotli11': br(hb),
   'payload_raw': [len(x) for x in PAY], 'payload_jrp': [len(x) for x in PJ], 'wasm_raw': len(wasm), 'wasm_jrp': sum(PJ[i].__len__() for i in range(1, 8)), 'glue_jrp': len(PJ[0]), 'jrb_jrp': len(PJ[8]), 'stage0': len(stage0),
-  'b7_stage0': len(S.encode()), 'b7_blob': len(P.encode()), 'html_boot': len(hb) - len(S.encode()) - len(P.encode())}))
+  'b7_stage0': len(S.encode()), 'b7_blob': len(P.encode()), 'ios_bytes': len(hi), 'ios_b64_chars': ios_b64, 'test_bytes': len(ht), 'test_b64_chars': len(_b.b64encode(ht)), 'html_boot': len(hb) - len(S.encode()) - len(P.encode())}))
