@@ -48,7 +48,7 @@ const WS = 'const UP = ' + UP + '; let z; onmessage = async (e) => { const d = e
 let R = new Array(N); const MS = new Array(N), ord = [...Array(N).keys()].sort((a, b) => C[b].length - C[a].length);
 const st = async () => { const z = (await WebAssembly.instantiate(sb)).instance.exports; for (const i of ord) if (!R[i]) { const t = performance.now(); R[i] = UP(z, C[i]); MS[i] = performance.now() - t; } };
 const mt = () => new Promise((res, rej) => {
-  const n = Math.min(N, 4, Math.max(1, (navigator.hardwareConcurrency || 4) - 1)); // 4 workers max: each decoder holds 11.5 MB of model tables until it is terminated if (n < 2) return rej(Error('1 core'));
+  const n = Math.min(N, 6, Math.max(1, (navigator.hardwareConcurrency || 4) - 1)); // 6 workers max: each decoder holds ~9.3 MB (7 MB of model tables) until it is terminated if (n < 2) return rej(Error('1 core'));
   const u = URL.createObjectURL(new Blob([WS], { type: 'text/javascript' })), ws = []; let q = 0, left = N, dn = 0;
   const end = () => { dn = 1; ws.forEach((w) => w.terminate()); URL.revokeObjectURL(u); };
   const fail = (e) => { if (!dn) { end(); rej(e); } };
@@ -62,7 +62,7 @@ const est = sb.length + O[N] * 2 + C.reduce((a, c) => a + c.length, 0); // text-
 const t1 = performance.now(); let mode; try { mode = await mt(); } catch (e) { mode = 'single thread (' + (e.message || e) + ')'; await st(); }
 TS && (TS.decode = performance.now());
 const D = []; let k = 0; for (const g of G) { const ps = R.slice(k, k += g), o = new Uint8Array(ps.reduce((a, b) => a + b.length, 0)); let j = 0; for (const p of ps) { o.set(p, j); j += p.length; } D.push(o); }
-const out = D.map((o) => o.length), nw = /x(\d)/.test(mode) ? +mode.match(/x(\d)/)[1] : 1, peak = est + 2 * out.reduce((a, b) => a + b, 0) + nw * 184 * 65536, sz = C.map((c) => c.length); if (typeof JRT === 'undefined') { R = C = sb = null; } // keep the packed copy only for the test page's single-thread comparison
+const out = D.map((o) => o.length), nw = /x(\d)/.test(mode) ? +mode.match(/x(\d)/)[1] : 1, peak = est + 2 * out.reduce((a, b) => a + b, 0) + nw * 149 * 65536, sz = C.map((c) => c.length); if (typeof JRT === 'undefined') { R = C = sb = null; } // keep the packed copy only for the test page's single-thread comparison
 window.__jrd = { mode, out, peak, d91: t1 - s0, wall: performance.now() - t1, ms: MS, sz, G, single: async () => { const z = (await WebAssembly.instantiate(sb)).instance.exports, t = performance.now(); let ok = true; for (let i = 0; i < N; i++) { const o = UP(z, C[i]); ok = ok && o.length === R[i].length && o.every((v, j) => v === R[i][j]); } return [performance.now() - t, ok]; } };
 const un = (i) => { const o = D[i - 1]; D[i - 1] = null; return o; }; // hand over, keep no reference
 """

@@ -17,7 +17,7 @@ const JRT = (() => {
     const nm = ['rest', 'ops', 'locals', 'memargs', 'calls', 'consts', 'misc', 'scene']; let k = 0, sum = 0; const per = [];
     J.G.forEach((g, p) => { for (let c = 0; c < g; c++, k++) { sum += J.ms[k]; per.push(nm[p] + (g > 1 ? c + 1 : '') + ' ' + J.ms[k].toFixed(0)); } });
     const wb = J.out.slice(0, 7).reduce((a, b) => a + b, 0), sc = J.out[7];
-    add(wb === 105823 && sc === 81412, 'JRP decode, ' + J.mode, 'wall ' + J.wall.toFixed(1) + ' ms (sum of chunks ' + sum.toFixed(0) + ' ms; wasm ' + wb + ' B, scene ' + sc + ' B)');
+    add(wb === 115626 && sc === 81412, 'JRP decode, ' + J.mode, 'wall ' + J.wall.toFixed(1) + ' ms (sum of chunks ' + sum.toFixed(0) + ' ms; wasm ' + wb + ' B, scene ' + sc + ' B)');
     add(null, 'per-chunk decode ms', per.join(', '));
     if (!navigator.gpu) { add(false, 'WebGPU', 'navigator.gpu missing (secure context ' + isSecureContext + ')'); return false; }
     return true;
@@ -50,7 +50,7 @@ const JRT = (() => {
       let prev = 0; const out = []; for (const k of ks.filter((k) => S[k] != null).sort((a, b) => S[a] - S[b])) { out.push(k + ' ' + S[k].toFixed(0) + ' (+' + (S[k] - prev).toFixed(0) + ')'); prev = S[k]; }
       add(null, 'stages, ms since page start (+delta)', out.join(', ') || 'none recorded'); }
     { const m = window.__jrm, J = window.__jrd, pm = performance.memory, MB = (b) => (b / 1048576).toFixed(1) + ' MB';
-      if (J) add(null, 'decode peak memory (estimate)', MB(J.peak) + ' (' + J.mode + '; each decoder worker holds 11.5 MB until terminated)');
+      if (J) add(null, 'decode peak memory (estimate)', MB(J.peak) + ' (' + J.mode + '; each decoder worker holds about 9.3 MB until terminated)');
       add(null, 'JS heap', pm ? MB(pm.usedJSHeapSize) + ' used / ' + MB(pm.totalJSHeapSize) + ' total / limit ' + MB(pm.jsHeapSizeLimit) : 'performance.memory not available (Safari)');
       if (m) add(null, 'renderer wasm memory', (m.wm.buffer.byteLength / 65536) + ' pages = ' + MB(m.wm.buffer.byteLength));
       if (m) add(null, 'GPU bytes we created', 'buffers ' + MB(m.buf) + ' + MSAA color+stencil ' + MB(m.tex) + ' (peak ' + MB(m.peak) + ')' + (m.cap ? ', pixel cap scale ' + m.cap.toFixed(3) : ', no pixel cap') + '; swapchain ~' + MB(c0().width * c0().height * 4)); }
@@ -66,7 +66,7 @@ const JRT = (() => {
     add(null, 'heavy probes below run after the scene test, so they do not delay the first frame', '');
     await post();
     add(null, 'total', ms(t0) + ' ms');
-    const txt = 'JRender device test v3\n' + L.join('\n'), d = document.createElement('div');
+    const txt = 'JRender device test v4\n' + L.join('\n'), d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:0;right:0;top:0;max-height:100%;overflow:auto;background:rgba(0,0,0,.82);color:#fff;font:16px/1.35 ui-monospace,Menlo,monospace;padding:12px;white-space:pre-wrap;z-index:9';
     d.textContent = txt.replace(/^(PASS|FAIL)/gm, (m) => m === 'PASS' ? '[ok]  ' : '[FAIL]');
     const ta = document.createElement('textarea'); ta.value = txt; ta.readOnly = true; ta.style.cssText = 'width:100%;height:7em;font:12px monospace;margin-top:8px';

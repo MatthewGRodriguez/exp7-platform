@@ -14,9 +14,11 @@ pub fn mk<T: Copy>(n: usize, v: T) -> &'static mut [T] { unsafe {
     let s = core::slice::from_raw_parts_mut(p as *mut T, n); for x in s.iter_mut() { *x = v } s } }
 #[cfg(not(target_arch = "wasm32"))]
 pub fn mk<T: Copy>(n: usize, v: T) -> &'static mut [T] { std::vec![v; n].leak() }
-pub const NC: usize = 9;
+pub const NC: usize = 7; // M7: the two weakest orders dropped (measured: -0.07% at 1x, -0.2% scene 10x/50x, +0.07%/+0.38% wasm 10x/50x)
 pub const NI: usize = NC + 2; // inputs: context orders + match + bias
 const TB: u32 = 18;
+/// slots are stored xor TX so the initial state (p = 1/2, n = 0) is all-zero memory: tables are cleared with memory.fill
+const TX: u32 = 1 << 31;
 const LIM: u32 = 255;
 fn squash(d: i32) -> i32 { // 1/(1+e^-d), d scaled by 256, out 12 bits
     if d > 2047 { return 4095 } if d < -2047 { return 1 }
@@ -30,7 +32,7 @@ impl Model {
         for x in -2047..=2047i32 { let v = squash(x) as usize; for j in pi..=v { *gm!(st, j) = x as i16 } pi = v + 1 } for j in pi..4096 { *gm!(st, j) = 2047 }
         let apm = mk(1024 * 33, 0u16); for i in 0..1024 * 33 { *gm!(apm, i) = (squash(((i % 33) as i32 - 16) * 128) * 16) as u16 }
         let mut dt = [0i32; 1024]; for k in 0..1024 { *gm!(dt, k) = 65536 / (k as i32 + 2) }
-        Model { dt, t: mk(NC << TB, 1u32 << 31), st, h: [0; NC], idx: [0; NC], base: [0; NC], w: mk((256 * 4 + 256 * 8) * NI, 1 << 14), x: [0; NI], pr: 2048, mix: 2048, m1: 2048, m2: 2048, ws2: 0,
+        Model { dt, t: mk(NC << TB, 0u32), st, h: [0; NC], idx: [0; NC], base: [0; NC], w: mk((256 * 4 + 256 * 8) * NI, 1 << 14), x: [0; NI], pr: 2048, mix: 2048, m1: 2048, m2: 2048, ws2: 0,
             c0: 1, c4: 0, c8: 0, buf: mk(n + 1, 0u8), bl: 0, mt: mk(1 << 18, 0u32), mp: 0, ml: 0, mbit: 0, apm, ai: 0, pm: 2048, ws: 0 }
     }
     fn stretch(&self, p: i32) -> i32 { g!(self.st, p as usize & 4095) as i32 }
@@ -46,7 +48,7 @@ impl Model {
     }
     fn predict(&mut self) {
         self.ctx();
-        for i in 0..NC { let e = g!(self.t, self.idx[i]); self.x[i] = if e & 1023 == 0 { 0 } else { self.stretch((e >> 20) as i32) } }
+        for i in 0..NC { let e = g!(self.t, self.idx[i]) ^ TX; self.x[i] = if e & 1023 == 0 { 0 } else { self.stretch((e >> 20) as i32) } }
         // match model: predicted bit with confidence from match length
         self.mbit = -1; self.x[NC] = 0;
         if self.ml > 0 { let b = g!(self.buf, self.mp) as u32 | 256; let n = 32 - self.c0.leading_zeros() - 1; // bits known
@@ -66,8 +68,8 @@ impl Model {
     }
     pub fn update(&mut self, bit: u32) {
         let y = bit as i32;
-        for i in 0..NC { let e = gm!(self.t, self.idx[i]); let n = *e & 1023; let p = (*e >> 10) as i32; // 22-bit prob + count
-            let tgt = if bit == 1 { (1 << 22) - 1 } else { 0 }; let p = p + (((tgt - p) as i64 * g!(self.dt, n as usize & 1023) as i64) >> 16) as i32; *e = ((p as u32) << 10) | (n + (n < LIM) as u32) }
+        for i in 0..NC { let e = gm!(self.t, self.idx[i]); let v = *e ^ TX; let n = v & 1023; let p = (v >> 10) as i32; // 22-bit prob + count
+            let tgt = if bit == 1 { (1 << 22) - 1 } else { 0 }; let p = p + (((tgt - p) as i64 * g!(self.dt, n as usize & 1023) as i64) >> 16) as i32; *e = (((p as u32) << 10) | (n + (n < LIM) as u32)) ^ TX }
         let e1 = ((y << 12) - self.m1) * 4; let e2 = ((y << 12) - self.m2) * 4;
         for i in 0..NI { *gm!(self.w, self.ws + i) += (self.x[i] * e1) >> 11; *gm!(self.w, self.ws2 + i) += (self.x[i] * e2) >> 11 }
         let g = (y << 16) + (y << 5) - y - y; let a = gm!(self.apm, self.ai); *a = (*a as i32 + ((g - *a as i32) >> 6)) as u16;
@@ -82,9 +84,9 @@ impl Model {
         let n = self.bl;
         let c4 = self.c4; let c8 = self.c8;
         self.h[0] = 0; self.h[1] = (c4 & 0xff) | 1 << 8; self.h[2] = (c4 & 0xffff) | 2 << 24; self.h[3] = (c4 & 0xffffff).wrapping_mul(0x3001) ^ 3;
-        self.h[4] = c4.wrapping_mul(0x9E37) ^ 4; self.h[5] = (c4.wrapping_mul(0x2F0F1) ^ (c8 & 0xffff).wrapping_mul(0x51ED27)) ^ 5;
-        self.h[6] = ((c4 >> 24) | (c8 & 0xff000000) >> 16 | ((n & 3) as u32) << 16).wrapping_mul(0x6F4F2A1) ^ 6; // stride-4 (f32 lanes)
-        self.h[7] = (c4 & 0xffff00).wrapping_mul(0x1F3D5B79) ^ 7; self.h[8] = (c4.wrapping_mul(0x2F0F1) ^ (c8 & 0xff).wrapping_mul(0x51ED27)).wrapping_mul(0x9E3779B1) ^ 8;
+        self.h[4] = c4.wrapping_mul(0x9E37) ^ 4;
+        self.h[5] = ((c4 >> 24) | (c8 & 0xff000000) >> 16 | ((n & 3) as u32) << 16).wrapping_mul(0x6F4F2A1) ^ 6; // stride-4 (f32 lanes)
+        self.h[6] = (c4 & 0xffff00).wrapping_mul(0x1F3D5B79) ^ 7;
         if n >= 6 { let hh = ((c4.wrapping_mul(0x2F0F1) ^ (c8 & 0xffff).wrapping_mul(0x51ED27)) >> 14) as usize & ((1 << 18) - 1);
             if self.ml == 0 { let cand = g!(self.mt, hh) as usize; if cand > 0 { self.mp = cand; let mut l = 0; while l < 32 && l < cand && g!(self.buf, cand - 1 - l) == g!(self.buf, n - 1 - l) { l += 1 } self.ml = if l >= 6 { l as u32 } else { 0 } } }
             *gm!(self.mt, hh) = n as u32 }
