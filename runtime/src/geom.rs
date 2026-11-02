@@ -1,4 +1,5 @@
-//! Geometry: flattening, clipping, triangulation, emit. Vertex = [x, y, paint_id(u32 bits), alpha] (16 B).
+//! Geometry: flattening, clipping, triangulation, emit. Vertex (32 B) = [x, y, id(u32: paint | layer << 20), alpha, ex, ey, hw, 0].
+//! ex/ey/hw are only used by strokes: the shader offsets the centreline point in output space (non-scaling stroke).
 use crate::jrb::Sub;
 pub fn mul(a: &[f32; 6], b: &[f32; 6]) -> [f32; 6] {
     [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]
@@ -55,7 +56,33 @@ pub fn clip_convex(subj: &[[f32; 2]], clip: &[[f32; 2]]) -> Vec<[f32; 2]> {
     }
     out
 }
-fn v(out: &mut Vec<f32>, p: [f32; 2], id: u32, a: f32) { out.extend_from_slice(&[p[0], p[1], f32::from_bits(id), a]) }
+pub const VW: usize = 8; // f32 per vertex
+pub fn v(out: &mut Vec<f32>, p: [f32; 2], id: u32, a: f32) { out.extend_from_slice(&[p[0], p[1], f32::from_bits(id), a, 0.0, 0.0, 0.0, 0.0]) }
+fn vs(out: &mut Vec<f32>, p: [f32; 2], id: u32, e: [f32; 2], hw: f32) { out.extend_from_slice(&[p[0], p[1], f32::from_bits(id), 1.0, e[0], e[1], hw, 0.0]) }
+/// stencil fan for a (multi-contour) fill: triangles (p0, pi, pi+1) per contour; the GPU counts winding in the stencil
+pub fn fan(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32) {
+    for i in 1..p.len().saturating_sub(1) { v(out, p[0], id, 1.0); v(out, p[i], id, 1.0); v(out, p[i + 1], id, 1.0) }
+}
+/// stroke in local space with output-space width: per segment a quad whose vertices carry ±tangent (the shader turns it
+/// into the projected normal), plus round discs at joins / round caps (e = 2·unit dir: a fixed output-space offset).
+/// Overlaps are harmless: strokes go through stencil-then-cover, so each sample is painted once.
+pub fn stroke(out: &mut Vec<f32>, p: &[[f32; 2]], closed: bool, hw: f32, cap: u8, id: u32) {
+    let n = p.len(); if n < 2 { if n == 1 && cap == 1 { disc(out, p[0], hw, id) } return }
+    let segs = if closed { n } else { n - 1 };
+    for i in 0..segs {
+        let (a, b) = (p[i], p[(i + 1) % n]); let (dx, dy) = (b[0] - a[0], b[1] - a[1]); let l = dx.hypot(dy); if l < 1e-9 { continue }
+        let t = [dx / l, dy / l]; let tn = [-t[0], -t[1]];
+        vs(out, a, id, t, hw); vs(out, a, id, tn, hw); vs(out, b, id, t, hw);
+        vs(out, b, id, t, hw); vs(out, a, id, tn, hw); vs(out, b, id, tn, hw);
+    }
+    for i in 0..n { let end = !closed && (i == 0 || i == n - 1); if !end || cap == 1 { disc(out, p[i], hw, id) } }
+}
+fn disc(out: &mut Vec<f32>, c: [f32; 2], hw: f32, id: u32) {
+    const K: usize = 16;
+    for k in 0..K { let (a0, a1) = (k as f32 * std::f32::consts::TAU / K as f32, (k + 1) as f32 * std::f32::consts::TAU / K as f32);
+        // centre vertex: e = 0 with hw > 0 means "no offset"; rim vertices: |e| = 2 means a fixed output-space direction
+        vs(out, c, id, [0.0, 0.0], hw); vs(out, c, id, [2.0 * a0.cos(), 2.0 * a0.sin()], hw); vs(out, c, id, [2.0 * a1.cos(), 2.0 * a1.sin()], hw) }
+}
 /// Ear clipping for simple polygons (fast fan path for convex). Holes / self-intersection: M1 (stencil-then-cover).
 pub fn fill_poly(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32, a: f32) {
     let n = p.len(); if n < 3 { return }

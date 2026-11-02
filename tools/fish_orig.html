@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}#stage{position:absolute;left:0;top:0;width:100vw;height:100vh;background:url(bg.png) 0 0/100% 100%}</style>
+<div id="stage"></div>
+<script type="module">
+import SwimFish from '../fishsrc/fish/07_finalize/src/swim-fish.js';
+SwimFish.clock.manual = true;
+SwimFish.setAssetsUrl('../fishsrc/fish/07_finalize/dist/swim-fish-assets.json');
+const q = new URLSearchParams(location.search);
+const el = document.createElement('swim-fish'); el.setAttribute('seed', '24301'); el.setAttribute('size', q.get('size')); el.setAttribute('bounds', 'parent');
+document.getElementById('stage').appendChild(el);
+el.addEventListener('ready', () => { window.ready = true; });
+window.step = (dt) => SwimFish.clock.step(dt);
+window.ptr = (x, y) => document.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
+window.info = () => { const f = el._engine.fish; return { state: f.state, x: f.x, y: f.y, facing: f.facing, turnT: f.turnT, fl: f.fl }; };
+</script>

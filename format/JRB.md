@@ -6,7 +6,7 @@ Little-endian. No strings at runtime: names live only in an optional, strippable
 | off | type | field |
 |---|---|---|
 | 0 | u8[4] | magic `JRB\0` |
-| 4 | u8 | version (0) |
+| 4 | u8 | version (0 or 1; v1 adds open subpaths, LAYERS, TIMELINE, DATA) |
 | 5 | u8 | flags (bit0: has state table) |
 | 6 | u16 | Q = quant steps per user unit (64, so 1/64 unit, about 0.06 CSS px at 1440 px wide) |
 | 8 | f32 | viewBox width |
@@ -52,8 +52,22 @@ Sections are repeated as `u8 tag, uv length, payload`.
 - **Subjects**: `uv nsubj`, then for each subject `f32 x y w h r` (rounded-rect hit region and body in user units) and `u8 initial state`.
   - v0 has a single subject. v1 binds subjects to node ids, with any path as the hit region.
 
-## 5 TIMELINE (reserved)
-Keyframe tracks (node, property, `(t_ms, value, easing)*`) for self-running motion. These are always finite, and there is no looping shine on glass.
+## 5 TIMELINE (v1)
+`f32 dur_ms, uv n_eases, (f32 x1 y1 x2 y2)*, uv n_tracks, track*`; track = `str layer, u8 prop (0 rotateY deg, 1 scale, 2 opacity, 3 rotate deg), uv n_keys, (f32 offset 0..1, f32 value, u8 ease)*`.
+Evaluated with CSS keyframe semantics (the ease of a key applies to the segment that starts at it). The coin's 8 s loop is the only looping timeline; it runs only while the tab is visible and not under reduced motion. There is no looping shine on glass.
+
+## 8 LAYERS (v1)
+`uv n, layer*`; layer = `str name, u8 flags, uv n_items, item*`; item = `u8 kind (0 nonzero fill, 1 even-odd fill, 2 stroke), uv path, uv paint, [kind 2: f32 width, u8 cap, u8 join]`.
+Layers are what rigs (coin, fish) transform per frame. Note: layer names are strings at runtime in v1 (rigs look layers up by name); a later version can swap them for indices.
+
+## 9 DATA (v1)
+`uv n, (str name, u8 type, payload)*`; type 1 = string, otherwise `uv count, f32*`. Rig constants (perspective, fish skeleton, turn keys, sizes) live here.
+
+## v1 path change
+In PATHS, each subpath's verb count is stored as `nv << 1 | closed` so strokes can be open.
+
+## JRBX bundle
+`"JRBX"` then repeated `u8 role (0 room, 1 coin, 2 fish), u32 LE length, JRB bytes`. The runtime accepts a plain JRB or a JRBX.
 
 ## 6 HIT (reserved)
 Path-based hit regions. In v0 they live inside STATES.
@@ -70,15 +84,18 @@ Newline-joined node names. The runtime skips this section, and `jrbc.py` writes 
 | `jr_pointer(kind, x, y)` | pointer input; kind is 0 move, 1 down, 2 up, 3 leave |
 | `jr_reduced(on)` | switches reduced motion |
 | `jr_frame(t_ms)` | advances animation |
-| `jr_ptr(k)`, `jr_len(k)` | buffer access: 0 static vertices, 1 dynamic vertices, 2 paints (20 vec4 each), 3 uniform, 4 WGSL source |
+| `jr_visible(on)` | page visibility; hidden stops time (coin pauses, fish freezes) |
+| `jr_seek(ms)` | test only: sets the coin timeline time |
+| `jr_ptr(k)`, `jr_len(k)` | buffer access: 0 static vertices, 1 dynamic vertices, 2 paints (20 vec4 each), 3 uniform, 4 WGSL source, 5 layer table (20 f32 per layer), 6 draw list (u32 x4: kind, first, count, 0) |
 | `jr_aspect()` | aspect ratio of the scene |
 
 - Return bits from the input and frame calls:
   - 1 static dirty, 2 dynamic dirty, 4 paints dirty, 8 uniform dirty
   - 16 needs a frame or is animating
-  - 32 cursor changed, 64 cursor is a pointer
+  - 32 cursor changed, 64 cursor is a pointer, 128 layer table / draw list dirty
 - The host only requests `requestAnimationFrame` while bit 16 is set, so an idle scene does zero work.
-- Vertex layout (16 B): `f32 x, f32 y` (user units), `u32 paint`, `f32 alpha`.
+- Vertex layout (v1, 32 B): `f32 x, f32 y` (user units), `u32 id = paint | layer << 20`, `f32 alpha`, `f32 ex, ey` (stroke extrude direction), `f32 hw` (stroke half width), pad.
+- Draw-list kinds: 0 static direct, 1 nonzero fill, 2 even-odd fill, 3 stroke (1-3 are stencil-then-cover), 4 dynamic direct.
 
 ## Measured sizes
 These were measured, not estimated, with compiler commit 1.

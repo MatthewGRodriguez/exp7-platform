@@ -4,15 +4,19 @@
 #![allow(static_mut_refs)]
 pub mod jrb;
 pub mod geom;
+pub mod rig;
+pub mod coin;
+pub mod fish;
+use rig::*;
 use geom::*;
 use jrb::*;
 
 pub const SHADER: &str = include_str!("shader.wgsl");
-const PW: usize = 80; // f32 per paint (20 vec4)
+pub(crate) const PW: usize = 80; // f32 per paint (20 vec4)
 
 // frame/event return bits
 pub const D_STATIC: u32 = 1; pub const D_DYN: u32 = 2; pub const D_PAINT: u32 = 4; pub const D_UNI: u32 = 8;
-pub const ANIM: u32 = 16; pub const CURSOR: u32 = 32; pub const CURSOR_PTR: u32 = 64;
+pub const ANIM: u32 = 16; pub const CURSOR: u32 = 32; pub const CURSOR_PTR: u32 = 64; pub const D_LAYER: u32 = 128; // layer table + draw list
 
 #[derive(Clone, Copy, Default)]
 pub struct Pose { lift: f32, tilt: f32, scale: f32, op: f32, ring: f32 }
@@ -20,7 +24,7 @@ fn lerp(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
 fn mix(a: Pose, b: Pose, t: f32) -> Pose {
     Pose { lift: lerp(a.lift, b.lift, t), tilt: lerp(a.tilt, b.tilt, t), scale: lerp(a.scale, b.scale, t), op: lerp(a.op, b.op, t), ring: lerp(a.ring, b.ring, t) }
 }
-fn ease(c: [f32; 4], x: f32) -> f32 { // cubic-bezier(x1,y1,x2,y2) like CSS
+pub(crate) fn ease(c: [f32; 4], x: f32) -> f32 { // cubic-bezier(x1,y1,x2,y2) like CSS
     if x <= 0.0 { return 0.0 } if x >= 1.0 { return 1.0 }
     let bz = |a: f32, b: f32, t: f32| { let u = 1.0 - t; 3.0 * u * u * t * a + 3.0 * u * t * t * b + t * t * t };
     let (mut lo, mut hi, mut t) = (0.0f32, 1.0f32, x);
@@ -35,13 +39,30 @@ pub struct State {
     base_paints: usize, shadow_paint: u32,
     cur: usize, from: Pose, to: Pose, pose: Pose, t0: f64, dur: f32, ez: [f32; 4], animating: bool, start_pending: bool,
     inside: bool, pub clicks: u32,
+    pub coin: Option<coin::Coin>, pub fish: Option<fish::Fish>, pub layers: Vec<f32>, pub cmds: Vec<u32>, room_verts: u32,
+    pub visible: bool, last_t: Option<f64>, fit: [f32; 3], ls: Vec<LState>, order: Vec<usize>, ptr: Option<[f32; 2]>,
+}
+/// JRBX bundle: "JRBX" then entries (role u8: 0 room, 1 coin, 2 fish; len u32 LE; JRB bytes). A bare JRB = room only.
+fn unbundle(b: &[u8]) -> Result<Vec<(u8, &[u8])>, &'static str> {
+    if b.len() < 4 || &b[0..4] != b"JRBX" { return Ok(vec![(0, b)]) }
+    let mut i = 4; let mut v = vec![];
+    while i + 5 <= b.len() { let role = b[i]; let n = u32::from_le_bytes([b[i + 1], b[i + 2], b[i + 3], b[i + 4]]) as usize; i += 5;
+        v.push((role, b.get(i..i + n).ok_or("bundle")?)); i += n }
+    Ok(v)
 }
 
 impl State {
     pub fn new(bytes: &[u8], w: f32, h: f32, dpr: f32, reduced: bool) -> Result<State, &'static str> {
-        let scene = parse(bytes)?;
+        let parts = unbundle(bytes)?; let mut scene = None; let mut coin = None; let mut fish = None;
+        for (role, b) in parts { let sc = parse(b)?; match role {
+            0 => scene = Some(sc),
+            1 => coin = Some(coin::Coin::new(Rig::new(sc), [307.0, 9.0, 34.0])),
+            _ => fish = Some(fish::Fish::new(Rig::new(sc), 0x5eed)) } }
+        let scene = scene.ok_or("no room")?;
         let mut s = State { scene, css_w: w, css_h: h, dpr, reduced, stat: vec![], dynv: vec![], paints: vec![], uni: [0.0; 4], base_paints: 0, shadow_paint: 0,
-            cur: 0, from: Pose::default(), to: Pose::default(), pose: Pose::default(), t0: 0.0, dur: 0.0, ez: [0.0, 0.0, 1.0, 1.0], animating: false, start_pending: false, inside: false, clicks: 0 };
+            cur: 0, from: Pose::default(), to: Pose::default(), pose: Pose::default(), t0: 0.0, dur: 0.0, ez: [0.0, 0.0, 1.0, 1.0], animating: false, start_pending: false, inside: false, clicks: 0,
+            coin, fish, layers: vec![], cmds: vec![], room_verts: 0, visible: true, last_t: None, fit: [1.0, 0.0, 0.0], ls: vec![], order: vec![], ptr: None };
+        if let Some(f) = &mut s.fish { f.reduced = reduced }
         if let Some(sm) = &s.scene.sm { s.cur = sm.initial; s.pose = s.target(s.cur); }
         s.rebuild_static();
         Ok(s)
@@ -52,7 +73,7 @@ impl State {
         else { Pose { lift: e.lift, tilt: e.tilt, scale: e.scale, op: e.op, ring: e.ring as f32 } }
     }
     fn k(&self) -> f32 { self.scene.vbw / self.css_w } // user units per CSS px
-    pub fn resize(&mut self, w: f32, h: f32, dpr: f32) -> u32 { self.css_w = w; self.css_h = h; self.dpr = dpr; self.rebuild_static(); D_STATIC | D_DYN | D_PAINT | D_UNI }
+    pub fn resize(&mut self, w: f32, h: f32, dpr: f32) -> u32 { self.css_w = w; self.css_h = h; self.dpr = dpr; self.rebuild_static(); D_STATIC | D_DYN | D_PAINT | D_UNI | D_LAYER | ANIM }
 
     fn rebuild_static(&mut self) {
         let sc = &self.scene;
@@ -69,7 +90,15 @@ impl State {
         self.base_paints = self.paints.len() / PW;
         self.shadow_paint = self.base_paints as u32;
         self.paints.extend(std::iter::repeat(0.0).take(PW * 4)); // shadow, body, highlight, ring
+        self.room_verts = (self.stat.len() / VW) as u32;
+        self.fit = [s, ox, oy];
+        let mut lb = 1u32;
+        if let Some(c) = &mut self.coin { let k = s * self.dpr * c.at[2] / 256.0 * 1.2; c.rig.tess(&mut self.stat, &mut self.paints, lb, 0.2 / k); lb += c.rig.layers.len() as u32 }
+        if let Some(f) = &mut self.fish {
+            let fl = (0.13 * self.css_w.min(1.8 * self.css_h)).clamp(48.0, 320.0); f.layout(self.css_w, self.css_h, fl);
+            let k = fl / 676.0 * self.dpr * 1.1; f.rig.tess(&mut self.stat, &mut self.paints, lb, 0.2 / k); if f.dbg_shadow().is_empty() { f.measure_turn_shadow() } }
         self.build_dyn();
+        self.build_layers(0.0);
     }
 
     // Button: single top light. Layers: soft shadow (analytic), body gradient, top bevel highlight, bottom shade, state ring.
@@ -142,18 +171,66 @@ impl State {
         }
         if kind == 1 && h { r |= self.fire(2) }
         if kind == 2 && h && self.cur == self.press_state() { self.clicks += 1; r |= self.fire(3) }
-        r
+        let [k, ox, oy] = self.fit; let (ux, uy) = ((x - ox) / k, (y - oy) / k);
+        if let Some(c) = &mut self.coin { let inside = kind != 3 && c.hit(ux, uy); if c.pointer(ux, uy, inside, self.reduced) { r |= ANIM } }
+        if kind != 3 { self.ptr = Some([x, y]) }
+        r | self.aim_fish()
+    }
+    /// fish target: the pointer, or (hovering the button) just above the button, looking at its centre (swim-fish _resolve)
+    fn aim_fish(&mut self) -> u32 {
+        let Some(f) = &mut self.fish else { return 0 };
+        let [k, ox, oy] = self.fit;
+        let (t, l) = match (self.inside, &self.scene.sm, self.ptr) {
+            (true, Some(sm), _) => { let b = sm.button; let (cx, top, cy) = (ox + (b[0] + b[2] * 0.5) * k, oy + b[1] * k, oy + (b[1] + b[3] * 0.5) * k);
+                (Some([cx, top - 0.3 * f.fl]), Some([cx, cy])) }
+            (_, _, p) => (p, None) };
+        let was = f.asleep; f.set_target(t, l); if was && !f.asleep { ANIM } else if !f.asleep { ANIM } else { 0 }
+    }
+    /// per-frame: layer table (one 20-f32 record per layer) + draw list [kind, first, count, 0]; kinds 0 static direct, 1 fill
+    /// nonzero, 2 fill evenodd, 3 stroke (1-3: stencil then cover), 4 dynamic direct
+    fn build_layers(&mut self, dt: f32) {
+        self.layers.clear(); self.cmds.clear();
+        put_layer(&mut self.layers, 0, &LState::default(), [0.0; 4]);
+        self.cmds.extend_from_slice(&[0, 0, self.room_verts, 0]);
+        let red = self.reduced;
+        if let Some(c) = &self.coin { self.ls.clear(); c.pose(red, &mut self.ls);
+            for (i, l) in self.ls.iter().enumerate() { put_layer(&mut self.layers, c.rig.lbase as usize + i, l, [0.0; 4]);
+                if l.alpha > 0.002 { for it in &c.rig.layers[i].items { self.cmds.extend_from_slice(&[it.kind as u32, it.first, it.count, 0]) } } } }
+        let nd = (self.dynv.len() / VW) as u32; if nd > 0 { self.cmds.extend_from_slice(&[4, 0, nd, 0]) }
+        if let Some(f) = &mut self.fish {
+            let [k, ox, oy] = self.fit; let room = [1.0 / k, 0.0, -ox / k, 0.0, 1.0 / k, -oy / k, 0.0, 0.0, 1.0];
+            f.render(dt, &room, 1.0 / k, &mut self.ls, &mut self.order);
+            let (lb, sh) = (f.rig.lbase as usize, f.shape());
+            for (i, l) in self.ls.iter().enumerate() { put_layer(&mut self.layers, lb + i, l, sh) }
+            for &i in &self.order { for it in &f.rig.layers[i].items { self.cmds.extend_from_slice(&[it.kind as u32, it.first, it.count, 0]) } }
+            f.settle(&self.layers[lb * 20..]);
+        }
     }
     fn press_state(&self) -> usize { self.scene.sm.as_ref().map(|s| s.pressed).unwrap_or(usize::MAX) }
     pub fn frame(&mut self, t: f64) -> u32 {
-        if !self.animating { return 0 }
-        if self.start_pending { self.t0 = t; self.start_pending = false; }
-        let x = if self.dur <= 0.0 { 1.0 } else { ((t - self.t0) as f32 / self.dur).min(1.0) };
-        self.pose = mix(self.from, self.to, ease(self.ez, x));
-        if x >= 1.0 { self.pose = self.to; self.animating = false; }
-        self.build_dyn();
-        D_DYN | D_PAINT | if self.animating { ANIM } else { 0 }
+        let mut r = 0;
+        if self.animating {
+            if self.start_pending { self.t0 = t; self.start_pending = false; }
+            let x = if self.dur <= 0.0 { 1.0 } else { ((t - self.t0) as f32 / self.dur).min(1.0) };
+            self.pose = mix(self.from, self.to, ease(self.ez, x));
+            if x >= 1.0 { self.pose = self.to; self.animating = false; }
+            self.build_dyn();
+            r |= D_DYN | D_PAINT | if self.animating { ANIM } else { 0 };
+        }
+        let dt = match self.last_t { Some(l) => ((t - l) / 1000.0).clamp(0.0, 0.05) as f32, None => 0.0 };
+        self.last_t = Some(t);
+        let vis = self.visible;
+        let mut moving = false;
+        if let Some(c) = &mut self.coin { moving |= c.step(t, self.reduced, vis) }
+        if let Some(f) = &mut self.fish { f.reduced = self.reduced; if vis && f.step(dt) { moving = true } }
+        if moving || r != 0 || self.fish.as_ref().map(|f| !f.asleep).unwrap_or(false) { self.build_layers(dt); r |= D_LAYER }
+        let fish_on = self.fish.as_ref().map(|f| !f.asleep).unwrap_or(false);
+        if (moving || fish_on) && vis { r |= ANIM } else { self.last_t = None; if let Some(c) = &mut self.coin { c.pause() } }
+        r
     }
+    /// page visibility: hidden = stop advancing (the host also stops calling jr_frame)
+    pub fn set_visible(&mut self, v: bool) -> u32 { self.visible = v; self.last_t = None; if let Some(c) = &mut self.coin { c.pause() }
+        if v { if let Some(f) = &mut self.fish { f.wake() } ANIM } else { 0 } }
     pub fn uni(&self) -> &[f32; 4] { &self.uni }
 }
 
@@ -212,7 +289,7 @@ fn collect(sc: &Scene, i: usize, parent: [f32; 6], tol: f32, out: &mut Vec<(Vec<
         NodeKind::Pattern(..) => {}
     }
 }
-fn push_paint(v: &mut Vec<f32>, p: &Paint, ctm: &[f32; 6]) {
+pub(crate) fn push_paint(v: &mut Vec<f32>, p: &Paint, ctm: &[f32; 6]) {
     let mut w = [0f32; PW];
     match p {
         Paint::Solid(c) => { w[0] = 0.0; w[16..20].copy_from_slice(c); }
@@ -237,10 +314,16 @@ fn st() -> &'static mut State { unsafe { ST.as_mut().unwrap() } }
 }
 #[no_mangle] pub extern "C" fn jr_aspect() -> f32 { st().scene.vbw / st().scene.vbh }
 #[no_mangle] pub extern "C" fn jr_resize(w: f32, h: f32, dpr: f32) -> u32 { st().resize(w, h, dpr) }
-#[no_mangle] pub extern "C" fn jr_reduced(on: u32) -> u32 { let s = st(); s.reduced = on != 0; let to = s.target(s.cur); s.pose = to; s.animating = false; s.build_dyn(); D_DYN | D_PAINT }
+#[no_mangle] pub extern "C" fn jr_reduced(on: u32) -> u32 { let s = st(); s.reduced = on != 0; let to = s.target(s.cur); s.pose = to; s.animating = false; s.build_dyn();
+    if let Some(f) = &mut s.fish { f.reduced = s.reduced; f.wake() } s.build_layers(0.0); D_DYN | D_PAINT | D_LAYER | ANIM }
+/// capture/test only: put the coin loop at an exact time (ms) and rebuild the layer table
+#[no_mangle] pub extern "C" fn jr_seek(ms: f64) -> u32 { let s = st(); if let Some(c) = &mut s.coin { c.set_time(ms) } s.build_layers(0.0); D_LAYER }
+#[no_mangle] pub extern "C" fn jr_visible(on: u32) -> u32 { st().set_visible(on != 0) }
 #[no_mangle] pub extern "C" fn jr_pointer(kind: u32, x: f32, y: f32) -> u32 { st().pointer(kind, x, y) }
 #[no_mangle] pub extern "C" fn jr_frame(t: f64) -> u32 { st().frame(t) }
 #[no_mangle] pub extern "C" fn jr_clicks() -> u32 { st().clicks }
-/// buffers: 0 static verts, 1 dynamic verts, 2 paints, 3 uniform, 4 WGSL source (bytes)
-#[no_mangle] pub extern "C" fn jr_ptr(k: u32) -> *const u8 { let s = st(); match k { 0 => s.stat.as_ptr() as _, 1 => s.dynv.as_ptr() as _, 2 => s.paints.as_ptr() as _, 3 => s.uni.as_ptr() as _, _ => SHADER.as_ptr() } }
-#[no_mangle] pub extern "C" fn jr_len(k: u32) -> u32 { let s = st(); (match k { 0 => s.stat.len() * 4, 1 => s.dynv.len() * 4, 2 => s.paints.len() * 4, 3 => 16, _ => SHADER.len() }) as u32 }
+/// buffers: 0 static verts, 1 dynamic verts, 2 paints, 3 uniform, 4 WGSL source (bytes), 5 layer table, 6 draw list (u32 x4)
+#[no_mangle] pub extern "C" fn jr_ptr(k: u32) -> *const u8 { let s = st(); match k { 0 => s.stat.as_ptr() as _, 1 => s.dynv.as_ptr() as _, 2 => s.paints.as_ptr() as _, 3 => s.uni.as_ptr() as _,
+    5 => s.layers.as_ptr() as _, 6 => s.cmds.as_ptr() as _, _ => SHADER.as_ptr() } }
+#[no_mangle] pub extern "C" fn jr_len(k: u32) -> u32 { let s = st(); (match k { 0 => s.stat.len() * 4, 1 => s.dynv.len() * 4, 2 => s.paints.len() * 4, 3 => 16,
+    5 => s.layers.len() * 4, 6 => s.cmds.len() * 4, _ => SHADER.len() }) as u32 }
