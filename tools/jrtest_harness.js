@@ -1,4 +1,5 @@
 // JRender device test harness (test build only). Plain ASCII. Results: big on-screen block + copyable text.
+window.__jrs = {}; // stage timestamps (performance.now, ms since page start)
 const JRT = (() => {
   const c0 = () => document.getElementById('c');
   const L = [], t0 = performance.now(), ms = (a) => (performance.now() - a).toFixed(1);
@@ -18,6 +19,10 @@ const JRT = (() => {
     const wb = J.out.slice(0, 7).reduce((a, b) => a + b, 0), sc = J.out[7];
     add(wb === 105823 && sc === 81412, 'JRP decode, ' + J.mode, 'wall ' + J.wall.toFixed(1) + ' ms (sum of chunks ' + sum.toFixed(0) + ' ms; wasm ' + wb + ' B, scene ' + sc + ' B)');
     add(null, 'per-chunk decode ms', per.join(', '));
+    if (!navigator.gpu) { add(false, 'WebGPU', 'navigator.gpu missing (secure context ' + isSecureContext + ')'); return false; }
+    return true;
+  }
+  async function post() { let a; const J = window.__jrd;
     try { const [t, ok] = await J.single(); add(ok, 'JRP decode, single thread (comparison)', t.toFixed(1) + ' ms, byte-identical ' + ok); } catch (e) { add(false, 'single-thread decode', String(e.message || e)); }
     add(typeof SharedArrayBuffer === 'function' && crossOriginIsolated, 'SharedArrayBuffer + crossOriginIsolated', 'SAB ' + (typeof SharedArrayBuffer) + ', isolated ' + !!self.crossOriginIsolated);
     try { a = performance.now(); const g = Uint8Array.from(atob('H4sIAAAAAAAC/8sqSs1LSS3KoowCAF1JUIdGAAAA'), (c) => c.charCodeAt(0));
@@ -25,7 +30,7 @@ const JRT = (() => {
     let w = null; try { a = performance.now(); const src = "onmessage=async(e)=>{let g='no gpu';try{if(self.navigator.gpu){const ad=await navigator.gpu.requestAdapter();const c=new OffscreenCanvas(4,4).getContext('webgpu');g=(ad?'adapter':'no adapter')+(c?' + offscreen ctx':' no ctx')}}catch(x){g=String(x)}postMessage([e.data*2,g])}";
       w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); const r = await to(new Promise((res, rej) => { w.onmessage = (e) => res(e.data); w.onerror = (e) => rej(Error('worker error ' + (e.message || ''))); w.postMessage(21); }), 4000);
       add(r[0] === 42, 'Worker from blob URL', ms(a) + ' ms'); add(/adapter \+ offscreen/.test(r[1]), 'WebGPU on OffscreenCanvas in Worker', r[1]); } catch (e) { add(false, 'Worker from blob URL', String(e.message || e)); } finally { w && w.terminate(); }
-    if (!navigator.gpu) { add(false, 'WebGPU', 'navigator.gpu missing (secure context ' + isSecureContext + ')'); return false; }
+    if (!navigator.gpu) return;
     try { a = performance.now(); const ad = await navigator.gpu.requestAdapter(); if (!ad) throw Error('no adapter'); const dev = await ad.requestDevice();
       add(true, 'WebGPU adapter+device', ms(a) + ' ms; ' + ad.features.size + ' features (timestamp-query ' + ad.features.has('timestamp-query') + ', subgroups ' + ad.features.has('subgroups') + '); maxTex ' + ad.limits.maxTextureDimension2D);
       a = performance.now(); const m = dev.createShaderModule({ code: '@vertex fn vs(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{let p=array(vec2f(-1,-3),vec2f(3,1),vec2f(-1,1));return vec4f(p[i],0,1);}@fragment fn fs()->@location(0) vec4f{return vec4f(0,1,0,1);}@group(0) @binding(0) var<storage,read_write> d:array<u32>;@compute @workgroup_size(4) fn cs(@builtin(global_invocation_id) g:vec3u){d[g.x]=d[g.x]*2u;}' });
@@ -39,9 +44,11 @@ const JRT = (() => {
       const rb2 = dev.createBuffer({ size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); e = dev.createCommandEncoder(); const c = e.beginComputePass(); c.setPipeline(cp); c.setBindGroup(0, bg); c.dispatchWorkgroups(1); c.end();
       e.copyBufferToBuffer(sb, 0, rb2, 0, 16); dev.queue.submit([e.finish()]); await rb2.mapAsync(GPUMapMode.READ); const v = [...new Uint32Array(rb2.getMappedRange())]; rb2.unmap();
       add(v.join() === '2,4,6,8', 'WebGPU compute pass', ms(a) + ' ms, ' + v.join(',')); dev.destroy(); } catch (e) { add(false, 'WebGPU', String(e.message || e)); return false; }
-    return true;
   }
-  function done(err) {
+  async function done(err) {
+    { const S = window.__jrs || {}, J = window.__jrd, ks = ['text', 'spawn', 'decode', 'compile', 'instantiate', 'device', 'scene', 'shader', 'layout0', 'layout', 'upload', 'pipelines', 'submit', 'gpu_done', 'presented'];
+      let prev = 0; const out = []; for (const k of ks.filter((k) => S[k] != null).sort((a, b) => S[a] - S[b])) { out.push(k + ' ' + S[k].toFixed(0) + ' (+' + (S[k] - prev).toFixed(0) + ')'); prev = S[k]; }
+      add(null, 'stages, ms since page start (+delta)', out.join(', ') || 'none recorded'); }
     { const m = window.__jrm, J = window.__jrd, pm = performance.memory, MB = (b) => (b / 1048576).toFixed(1) + ' MB';
       if (J) add(null, 'decode peak memory (estimate)', MB(J.peak) + ' (' + J.mode + '; each decoder worker holds 11.5 MB until terminated)');
       add(null, 'JS heap', pm ? MB(pm.usedJSHeapSize) + ' used / ' + MB(pm.totalJSHeapSize) + ' total / limit ' + MB(pm.jsHeapSizeLimit) : 'performance.memory not available (Safari)');
@@ -56,8 +63,10 @@ const JRT = (() => {
       add(null, 'reduced motion', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'on: scene should go still, rAF stops' : 'off: wiggles forever by design (no idle stop)');
       add(hid.n ? hid.raf === 0 : null, 'hidden-tab pause', hid.n ? 'rAF while hidden ' + hid.raf : 'not exercised (switch apps during the run to test)');
     }
+    add(null, 'heavy probes below run after the scene test, so they do not delay the first frame', '');
+    await post();
     add(null, 'total', ms(t0) + ' ms');
-    const txt = 'JRender device test v2\n' + L.join('\n'), d = document.createElement('div');
+    const txt = 'JRender device test v3\n' + L.join('\n'), d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:0;right:0;top:0;max-height:100%;overflow:auto;background:rgba(0,0,0,.82);color:#fff;font:16px/1.35 ui-monospace,Menlo,monospace;padding:12px;white-space:pre-wrap;z-index:9';
     d.textContent = txt.replace(/^(PASS|FAIL)/gm, (m) => m === 'PASS' ? '[ok]  ' : '[FAIL]');
     const ta = document.createElement('textarea'); ta.value = txt; ta.readOnly = true; ta.style.cssText = 'width:100%;height:7em;font:12px monospace;margin-top:8px';

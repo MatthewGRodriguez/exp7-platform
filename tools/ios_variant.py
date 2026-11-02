@@ -38,6 +38,7 @@ D91 = ("const A = '%s', T = new Int8Array(128).fill(-1); for (let i = 0; i < 91;
        "  if (v >= 0 && j < n) o[j] = (b | v << k) & 255; return o; };\n") % A.replace("'", "\\'")
 BOOT = r"""const s0 = performance.now(); navigator.gpu && navigator.gpu.requestAdapter().catch(() => 0); // warm the GPU process while we decode
 let sb = d91('s', %(ns)d), pk = d91('p', %(np)d), C = []; const dv = new DataView(pk.buffer), N = pk[0], O = [1 + 4 * N], G = %(G)s;
+const TS = window.__jrs || (/[?&]t(=|&|$)/.test(location.search) ? (window.__jrs = {}) : null); TS && (TS.text = performance.now());
 document.getElementById('s').remove(); document.getElementById('p').remove(); // drop the ~250 KB of source text
 for (let i = 0; i < N; i++) O.push(O[i] + dv.getUint32(1 + 4 * i, true));
 for (let i = 0; i < N; i++) C.push(pk.slice(O[i], O[i + 1]));
@@ -55,9 +56,11 @@ const mt = () => new Promise((res, rej) => {
   for (let k = 0; k < n; k++) { const w = new Worker(u); ws.push(w); w.onerror = (e) => fail(Error('worker ' + (e.message || 'error')));
     w.onmessage = (e) => { if (dn) return; const d = e.data; R[d.i] = d.o; MS[d.i] = d.ms; if (!--left) { end(); res('workers x' + n); } else next(w); };
     w.postMessage({ s: sb }); next(w); }
+  TS && (TS.spawn = performance.now());
   setTimeout(() => { if (left === N) fail(Error('no worker reply in 8 s')); }, 8000); });
 const est = sb.length + O[N] * 2 + C.reduce((a, c) => a + c.length, 0); // text-decoded inputs + chunk copies; outputs and per-worker tables added below
 const t1 = performance.now(); let mode; try { mode = await mt(); } catch (e) { mode = 'single thread (' + (e.message || e) + ')'; await st(); }
+TS && (TS.decode = performance.now());
 const D = []; let k = 0; for (const g of G) { const ps = R.slice(k, k += g), o = new Uint8Array(ps.reduce((a, b) => a + b.length, 0)); let j = 0; for (const p of ps) { o.set(p, j); j += p.length; } D.push(o); }
 const out = D.map((o) => o.length), nw = /x(\d)/.test(mode) ? +mode.match(/x(\d)/)[1] : 1, peak = est + 2 * out.reduce((a, b) => a + b, 0) + nw * 184 * 65536, sz = C.map((c) => c.length); if (typeof JRT === 'undefined') { R = C = sb = null; } // keep the packed copy only for the test page's single-thread comparison
 window.__jrd = { mode, out, peak, d91: t1 - s0, wall: performance.now() - t1, ms: MS, sz, G, single: async () => { const z = (await WebAssembly.instantiate(sb)).instance.exports, t = performance.now(); let ok = true; for (let i = 0; i < N; i++) { const o = UP(z, C[i]); ok = ok && o.length === R[i].length && o.every((v, j) => v === R[i][j]); } return [performance.now() - t, ok]; } };
