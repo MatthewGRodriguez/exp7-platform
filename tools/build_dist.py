@@ -10,10 +10,12 @@ PK = os.path.join(R, 'pack')
 FL = ['--enable-bulk-memory', '--enable-nontrapping-float-to-int', '--enable-sign-ext', '--enable-mutable-globals', '--strip-debug', '--strip-producers']
 def sh(*a, **k): return subprocess.run(a, check=True, capture_output=True, **k)
 sh('cargo', 'build', '--release', '-q', cwd=PK)
-sh('cargo', 'build', '--release', '-q', '--lib', '--target', 'wasm32-unknown-unknown', cwd=PK)
+PROF = os.environ.get('JRP_PROFILE', 'fast')  # fast: stage0 at opt-level 3 (default); small: opt-level s, ~3.7 KB smaller, ~30 ms slower unpack
+assert PROF in ('fast', 'small')
+sh('cargo', 'build', '--release', '-q', '--lib', '--target', 'wasm32-unknown-unknown', '--target-dir', os.path.join(PK, 'target', PROF), cwd=PK, env={**os.environ, 'CARGO_PROFILE_RELEASE_OPT_LEVEL': '3' if PROF == 'fast' else 's'})
 wopt = os.environ.get('WASM_OPT', 'wasm-opt')
-s0p = os.path.join(PK, 'target', 'stage0.wasm')
-sh(wopt, '-Oz', '--converge', *FL, os.path.join(PK, 'target', 'wasm32-unknown-unknown', 'release', 'jrpack.wasm'), '-o', s0p)
+s0p = os.path.join(PK, 'target', 'stage0_%s.wasm' % os.environ.get('JRP_PROFILE', 'fast'))
+sh(wopt, '-Oz', '--converge', *FL, os.path.join(PK, 'target', PROF, 'wasm32-unknown-unknown', 'release', 'jrpack.wasm'), '-o', s0p)
 stage0 = open(s0p, 'rb').read()
 def jrp(b):
     with tempfile.TemporaryDirectory() as d:
@@ -31,27 +33,48 @@ def b7(b):
     return ''.join(out)
 wasm = open(os.path.join(R, 'web', 'jrender.wasm'), 'rb').read()
 jrb = open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(R, 'web', 'scene.jrbx'), 'rb').read()
-pw, pj = jrp(wasm), jrp(jrb)
-blob = struct.pack('<I', len(pw)) + pw + pj
-S, P = b7(stage0), b7(blob)
-assert '<' not in S + P and '\r' not in S + P and '\0' not in S + P
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wasm_split as W
+wR, wP, wS = W.split_module(wasm)  # lossless: wasm = rest[:P] + code section rebuilt from 6 streams + rest[P:]
+UW = open(os.path.join(R, 'tools', 'wasm_unsplit.js')).read().strip()
 html = open(os.path.join(R, 'web', 'index.html')).read()
-load = ("const b7 = (id, n) => { const s = document.getElementById(id).text, o = new Uint8Array(n); let a = 0, k = 0, j = 0;\n"
-        "  const put = (v) => { a = (a << 7 | v) & 32767; if ((k += 7) >= 8 && j < n) o[j++] = a >> (k -= 8); };\n"
-        "  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c > 255) { put([0, 13, 60][c - 256 >> 7]); put(c & 127); } else put(c); } return o; };\n"
-        "const z = (await WebAssembly.instantiate(b7('s', %d))).instance.exports, pk = b7('p', %d), n1 = new DataView(pk.buffer).getUint32(0, true);\n"
-        "const un = (o, n) => { z.reset(); const p = z.buf(n); new Uint8Array(z.memory.buffer, p, n).set(pk.subarray(o, o + n)); const r = z.unpack(p, n); return new Uint8Array(z.memory.buffer, r, z.len()).slice(); };\n"
-        "const wm = WebAssembly.compile(un(4, n1)), jrb = un(4 + n1, pk.length - 4 - n1).buffer, instance = await WebAssembly.instantiate(await wm); // wasm compiles off-thread while the scene unpacks") % (len(stage0), len(blob))
-html, n = re.subn(r"const \[\{ instance \}, jrb\] = await Promise\.all\(\[.*?\]\);", lambda m: load, html, flags=re.S)
+m = re.search(r'(<script type="module">\n)(.*?)(</script>)', html, re.S)
+glue = m.group(2)
+load = UW + "\nconst wm = WebAssembly.compile(uw(un(1), %d, [2, 3, 4, 5, 6, 7].map(un))), jrb = un(8).buffer, instance = await WebAssembly.instantiate(await wm); // wasm compiles off-thread while the scene unpacks" % wP
+glue, n = re.subn(r"const \[\{ instance \}, jrb\] = await Promise\.all\(\[.*?\]\);", lambda _: load, glue, flags=re.S)
 assert n == 1, 'loader line not found'
 HOOKS = os.environ.get('KEEP_HOOKS') == '1'  # test-only twin (dist/jrender_dbg.html) so capture scripts can drive the packed build
 if not HOOKS:
-    html = re.sub(r"\nif \(q\.has\('dbg'\)\)[^\n]*", '', html).replace(" && !q.has('manual')", '')  # test hooks stay out of dist
-    assert 'dbg' not in html and 'manual' not in html
+    glue = re.sub(r"\nif \(q\.has\('dbg'\)\)[^\n]*", '', glue).replace(" && !q.has('manual')", '')  # test hooks stay out of dist
+    assert 'dbg' not in glue and 'manual' not in glue
+glue = re.sub(r'^\s*//[^\n]*\n', '', glue, flags=re.M)  # whole-line comments only; code untouched
+# bit-exact check of the wasm unsplitter in node before shipping
+with tempfile.TemporaryDirectory() as d:
+    for k, v in [('r', wR)] + [(str(i), x) for i, x in enumerate(wS)]: open(os.path.join(d, k), 'wb').write(v)
+    js = UW + "\nconst f=require('fs'),d=%r,o=uw(f.readFileSync(d+'/r'),%d,[0,1,2,3,4,5].map(i=>f.readFileSync(d+'/'+i)));f.writeFileSync(d+'/w',o);" % (d, wP)
+    open(os.path.join(d, 't.js'), 'w').write(js); sh('node', os.path.join(d, 't.js'))
+    assert open(os.path.join(d, 'w'), 'rb').read() == wasm, 'wasm unsplit mismatch'
+PAY = [glue.encode()] + [wR] + wS + [jrb]  # 0 glue JS, 1 wasm rest, 2-7 code streams (ops, locals, memargs, calls, consts, misc), 8 scene
+PJ = [jrp(x) for x in PAY]
+blob = struct.pack('<B', len(PJ)) + b''.join(struct.pack('<I', len(x)) for x in PJ) + b''.join(PJ)
+S, P = b7(stage0), b7(blob)
+assert '<' not in S + P and '\r' not in S + P and '\0' not in S + P
+boot = ("const b7 = (id, n) => { const s = document.getElementById(id).text, o = new Uint8Array(n); let a = 0, k = 0, j = 0;\n"
+        "  const put = (v) => { a = (a << 7 | v) & 32767; if ((k += 7) >= 8 && j < n) o[j++] = a >> (k -= 8); };\n"
+        "  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); if (c > 255) { put([0, 13, 60][c - 256 >> 7]); put(c & 127); } else put(c); } return o; };\n"
+        "const z = (await WebAssembly.instantiate(b7('s', %d))).instance.exports, pk = b7('p', %d), v = new DataView(pk.buffer), N = pk[0], O = [1 + 4 * N];\n"
+        "for (let i = 0; i < N; i++) O.push(O[i] + v.getUint32(1 + 4 * i, true));\n"
+        "const un = (i) => { const n = O[i + 1] - O[i]; z.reset(); const p = z.buf(n); new Uint8Array(z.memory.buffer, p, n).set(pk.subarray(O[i], O[i + 1])); const r = z.unpack(p, n); return new Uint8Array(z.memory.buffer, r, z.len()).slice(); };\n"
+        "await new (async () => {}).constructor('un', new TextDecoder().decode(un(0)))(un); // the page glue is payload 0\n") % (len(stage0), len(blob))
+html = html[:m.start(2)] + boot + html[m.end(2):]
 html = html.replace('<canvas id="c"></canvas>', '<canvas id="c"></canvas>\n<script type="text/plain" id="s">%s</script>\n<script type="text/plain" id="p">%s</script>' % (S, P))
 os.makedirs(os.path.join(R, 'dist'), exist_ok=True)
 out = os.path.join(R, 'dist', 'jrender_dbg.html' if HOOKS else 'jrender.html'); hb = html.encode(); open(out, 'wb').write(hb)
+def br(b):
+    try: return len(subprocess.run(['node', '-e', "const z=require('zlib');process.stdout.write(z.brotliCompressSync(require('fs').readFileSync(0),{params:{[z.constants.BROTLI_PARAM_QUALITY]:11}}))"], input=b, capture_output=True, check=True).stdout)
+    except Exception: return None
 gz = lambda b: gzip.compress(b, 9, mtime=0)
 print(json.dumps({'dist': out[len(R) + 1:], 'total_bytes': len(hb), 'total_gzip9': len(gz(hb)),
-  'wasm_raw': len(wasm), 'wasm_jrp': len(pw), 'jrb_raw': len(jrb), 'jrb_jrp': len(pj), 'stage0': len(stage0),
-  'b7_stage0': len(S.encode()), 'b7_blob': len(P.encode()), 'html_js_shell': len(hb) - len(S.encode()) - len(P.encode())}))
+  'brotli11': br(hb),
+  'payload_raw': [len(x) for x in PAY], 'payload_jrp': [len(x) for x in PJ], 'wasm_raw': len(wasm), 'wasm_jrp': sum(PJ[i].__len__() for i in range(1, 8)), 'glue_jrp': len(PJ[0]), 'jrb_jrp': len(PJ[8]), 'stage0': len(stage0),
+  'b7_stage0': len(S.encode()), 'b7_blob': len(P.encode()), 'html_boot': len(hb) - len(S.encode()) - len(P.encode())}))

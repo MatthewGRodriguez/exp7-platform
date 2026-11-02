@@ -44,10 +44,14 @@ function draw() {
 }
 const tick = (t) => { raf = 0; const f = x.jr_frame(t); sync(f); draw(); if (f & 16 && !document.hidden) raf = requestAnimationFrame(tick); };
 const kick = (f) => { if (f & 32) c.style.cursor = f & 64 ? 'pointer' : ''; if (f & 143) sync(f); if (f & 159 && !raf && !document.hidden && !q.has('manual')) raf = requestAnimationFrame(tick); };
-new ResizeObserver(([e]) => { const w = e.contentRect.width, h = e.contentRect.height, d = devicePixelRatio;
-  c.width = Math.round(w * d); c.height = Math.round(h * d); ctx.configure({ device: dev, format: fmt, alphaMode: 'opaque' });
+// scaling canvas: CSS letterboxes to the scene aspect; the backing store is re-made at native device pixels and wasm re-lays out (no CSS stretch).
+// ResizeObserver fires at most once per frame; a DPR change (zoom, monitor move) with no CSS size change is caught by the resolution query.
+let cw = 0, ch = 0;
+const fit = () => { const d = devicePixelRatio; c.width = Math.round(cw * d); c.height = Math.round(ch * d); ctx.configure({ device: dev, format: fmt, alphaMode: 'opaque' });
   msaa?.destroy(); sten?.destroy(); const tex = (format) => dev.createTexture({ size: [c.width, c.height], sampleCount: 4, format, usage: GPUTextureUsage.RENDER_ATTACHMENT });
-  msaa = tex(fmt); sten = tex(DS); kick(x.jr_resize(w, h, d)); }).observe(c);
+  msaa = tex(fmt); sten = tex(DS); kick(x.jr_resize(cw, ch, d)); };
+new ResizeObserver(([e]) => { cw = e.contentRect.width; ch = e.contentRect.height; fit(); }).observe(c);
+const dpr = () => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { if (cw) fit(); dpr(); }, { once: true }); dpr();
 ['pointermove', 'pointerdown', 'pointerup', 'pointerleave'].forEach((n, k) => c.addEventListener(n, (e) => kick(x.jr_pointer(k, e.offsetX, e.offsetY))));
 rm.onchange = () => kick(x.jr_reduced(rm.matches));
 if (q.has('dbg')) Object.assign(window, { jrx: x, jrsync: (f, d = 1) => { sync(f); if (d) draw(); }, jrstop: () => { cancelAnimationFrame(raf); raf = -1; } }); // test hook (capture scripts only)
