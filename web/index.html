@@ -12,35 +12,34 @@ const ip = x.jr_alloc(jrb.byteLength); new Uint8Array(x.memory.buffer, ip, jrb.b
 if (x.jr_init(1, 1, devicePixelRatio, rm.matches) !== 0) throw Error('bad scene'); // real size arrives via ResizeObserver
 c.style.aspectRatio = x.jr_aspect();
 const mod = dev.createShaderModule({ code: new TextDecoder().decode(bytes(4)) }), V = GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT;
-const bgl = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: V, buffer: {} }, { binding: 1, visibility: V, buffer: { type: 'read-only-storage' } }, { binding: 2, visibility: V, buffer: { type: 'read-only-storage' } }] });
+const bgl = dev.createBindGroupLayout({ entries: [0, 1, 2, 3, 4, 5].map((binding) => ({ binding, visibility: V, buffer: binding ? { type: 'read-only-storage' } : {} })) });
 const layout = dev.createPipelineLayout({ bindGroupLayouts: [bgl] }), DS = 'depth24plus-stencil8';
-const at = (l, o, f) => ({ shaderLocation: l, offset: o, format: f }), blend = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' };
+const blend = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' };
 const pipe = (front, back, mask, rmask = 255) => dev.createRenderPipeline({ layout, multisample: { count: 4 }, primitive: { cullMode: 'none' },
-  vertex: { module: mod, entryPoint: 'vs', buffers: [{ arrayStride: 32, attributes: [at(0, 0, 'float32x2'), at(1, 8, 'uint32'), at(2, 12, 'float32'), at(3, 16, 'float32x2'), at(4, 24, 'float32')] }] },
+  vertex: { module: mod, entryPoint: 'vs' }, // no vertex buffers: the shader generates vertices from storage records
   fragment: { module: mod, entryPoint: 'fs', targets: [{ format: fmt, writeMask: mask, blend: { color: blend, alpha: blend } }] },
   depthStencil: { format: DS, depthWriteEnabled: false, depthCompare: 'always', stencilFront: front, stencilBack: back, stencilReadMask: rmask } });
 const S = (compare, passOp, failOp = 'keep') => ({ compare, passOp, failOp }), A = S('always', 'keep');
 // stencil-then-cover: 1 nonzero winding (front +1, back -1), 2 even-odd, 3 strokes (any coverage); the cover pass zeroes as it paints
 const P = { direct: pipe(A, A, 15), wind: pipe(S('always', 'increment-wrap'), S('always', 'decrement-wrap'), 0), mark: pipe(S('always', 'replace'), S('always', 'replace'), 0),
   nz: pipe(S('not-equal', 'zero', 'zero'), S('not-equal', 'zero', 'zero'), 15), eo: pipe(S('not-equal', 'zero', 'zero'), S('not-equal', 'zero', 'zero'), 15, 1) };
-const B = [GPUBufferUsage.VERTEX, GPUBufferUsage.VERTEX, GPUBufferUsage.STORAGE, GPUBufferUsage.UNIFORM, 0, GPUBufferUsage.STORAGE].map(u => ({ u, b: null }));
+const B = [4, 4, 4, 2, 0, 4, 4].map(n => ({ u: n * 32, b: null })); // 128 STORAGE, 64 UNIFORM
 let msaa, sten, bg, raf = 0, cmds = new Uint32Array(0);
 function sync(f) {
-  for (const k of [0, 1, 2, 3, 5]) { if (!(f >> (k == 5 ? 7 : k) & 1)) continue; const s = B[k], d = bytes(k), n = Math.max(80, d.byteLength);
-    if (!s.b || s.b.size < n) { s.b?.destroy(); s.b = dev.createBuffer({ size: n * 1.25 + 15 & ~15, usage: s.u | GPUBufferUsage.COPY_DST }); if (k > 1) bg = null; }
+  for (const k of [0, 1, 2, 3, 5, 6]) { if (!(f >> (k > 4 ? 7 : k) & 1)) continue; const s = B[k], d = bytes(k), n = Math.max(80, d.byteLength);
+    if (!s.b || s.b.size < n) { s.b?.destroy(); s.b = dev.createBuffer({ size: n * 1.25 + 15 & ~15, usage: s.u | GPUBufferUsage.COPY_DST }); bg = null; }
     dev.queue.writeBuffer(s.b, 0, d); }
   if (f & 128) cmds = new Uint32Array(bytes(6).slice().buffer);
-  bg ||= dev.createBindGroup({ layout: bgl, entries: [3, 2, 5].map((k, i) => ({ binding: i, resource: { buffer: B[k].b } })) });
+  bg ||= dev.createBindGroup({ layout: bgl, entries: [3, 2, 5, 0, 1, 6].map((k, i) => ({ binding: i, resource: { buffer: B[k].b } })) });
 }
 function draw() {
   const e = dev.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [{ view: msaa.createView(), resolveTarget: ctx.getCurrentTexture().createView(), loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'discard' }],
     depthStencilAttachment: { view: sten.createView(), depthLoadOp: 'clear', depthClearValue: 1, depthStoreOp: 'discard', stencilLoadOp: 'clear', stencilClearValue: 0, stencilStoreOp: 'discard' } });
-  p.setBindGroup(0, bg); let vb = -1;
-  for (let i = 0; i < cmds.length; i += 4) { const k = cmds[i], first = cmds[i + 1], n = cmds[i + 2], b = k == 4 ? 1 : 0; if (!n) continue;
-    if (b != vb) { p.setVertexBuffer(0, B[b].b); vb = b; }
-    if (k == 0 || k == 4) { p.setPipeline(P.direct); p.draw(n, 1, first); continue; }
-    p.setStencilReference(1); p.setPipeline(k == 3 ? P.mark : P.wind); p.draw(n, 1, first);
-    p.setStencilReference(0); p.setPipeline(k == 2 ? P.eo : P.nz); p.draw(n, 1, first); }
+  p.setBindGroup(0, bg);
+  for (let i = 0; i < cmds.length; i += 8) { const k = cmds[i], n = cmds[i + 2], d = i / 8; if (!n) continue; // instance index = draw-list entry
+    if (k == 0 || k == 4) { p.setPipeline(P.direct); p.draw(n, 1, 0, d); continue; }
+    p.setStencilReference(1); p.setPipeline(k == 3 ? P.mark : P.wind); p.draw(n, 1, 0, d);
+    p.setStencilReference(0); p.setPipeline(k == 2 ? P.eo : P.nz); p.draw(n, 1, 0, d); }
   p.end(); dev.queue.submit([e.finish()]);
 }
 const tick = (t) => { raf = 0; const f = x.jr_frame(t); sync(f); draw(); if (f & 16 && !document.hidden) raf = requestAnimationFrame(tick); };
@@ -51,6 +50,6 @@ new ResizeObserver(([e]) => { const w = e.contentRect.width, h = e.contentRect.h
   msaa = tex(fmt); sten = tex(DS); kick(x.jr_resize(w, h, d)); }).observe(c);
 ['pointermove', 'pointerdown', 'pointerup', 'pointerleave'].forEach((n, k) => c.addEventListener(n, (e) => kick(x.jr_pointer(k, e.offsetX, e.offsetY))));
 rm.onchange = () => kick(x.jr_reduced(rm.matches));
-if (q.has('dbg')) Object.assign(window, { jrx: x, jrsync: (f) => { sync(f); draw(); }, jrstop: () => { cancelAnimationFrame(raf); raf = -1; } }); // test hook (capture scripts only)
+if (q.has('dbg')) Object.assign(window, { jrx: x, jrsync: (f, d = 1) => { sync(f); if (d) draw(); }, jrstop: () => { cancelAnimationFrame(raf); raf = -1; } }); // test hook (capture scripts only)
 document.onvisibilitychange = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } kick(x.jr_visible(!document.hidden)); };
 </script>

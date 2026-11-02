@@ -15,7 +15,10 @@ pub fn rot(deg: f32) -> M3 { let (s, c) = deg.to_radians().sin_cos(); [c, -s, 0.
 pub fn about(m: M3, x: f32, y: f32) -> M3 { m3(&m3(&tr(x, y), &m), &tr(-x, -y)) }
 pub fn apply(m: &M3, p: [f32; 2]) -> [f32; 2] { let z = m[6] * p[0] + m[7] * p[1] + m[8]; [(m[0] * p[0] + m[1] * p[1] + m[2]) / z, (m[3] * p[0] + m[4] * p[1] + m[5]) / z] }
 
-#[derive(Clone, Copy)] pub struct RItem { pub kind: u8, pub first: u32, pub count: u32 } // 1 nonzero, 2 evenodd, 3 stroke
+/// draw item: kind 1 nonzero fill, 2 even-odd fill, 3 stroke; first = word offset of its records, count = vertices to draw;
+/// strokes: the first `split` vertices come from segment records, the rest from disc centres at word `df`
+#[derive(Clone, Copy)] pub struct RItem { pub kind: u8, pub first: u32, pub count: u32, pub id: u32, pub hw: f32, pub split: u32, pub df: u32 }
+impl RItem { pub fn cmd(&self, c: &mut Vec<u32>) { c.extend_from_slice(&[self.kind as u32, self.first, self.count, self.id, self.hw.to_bits(), self.split, self.df, 0]) } }
 pub struct RLayer { pub items: Vec<RItem>, pub bb: [f32; 4] }
 pub struct Rig { pub sc: Scene, pub layers: Vec<RLayer>, pub lbase: u32 }
 /// per-layer record written to the GPU layer table (20 f32)
@@ -32,15 +35,22 @@ impl Rig {
         for (li, l) in self.sc.layers.iter().enumerate() {
             let rl = &mut self.layers[li]; rl.items.clear(); let mut bb = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
             for it in &l.items {
-                let id = (pbase + it.paint) | ((lbase + li as u32) << 20); let first = (out.len() / VW) as u32;
+                let id = (pbase + it.paint) | ((lbase + li as u32) << 20); let first = out.len() as u32;
+                let (mut segs, mut discs) = (vec![], vec![]);
                 for sub in &self.sc.paths[it.path as usize] {
                     let p = flatten(sub, &IDM, tol); if p.is_empty() { continue }
                     let b = bounds(&p); let g = if it.kind == 2 { it.w * 0.5 } else { 0.0 };
                     bb = [bb[0].min(b[0] - g), bb[1].min(b[1] - g), bb[2].max(b[2] + g), bb[3].max(b[3] + g)];
-                    if it.kind == 2 { stroke(out, &p, sub.closed, it.w * 0.5, it.cap, id) } else { fan(out, &p, id) }
+                    if it.kind == 2 { stroke_recs(&mut segs, &mut discs, &p, sub.closed, it.cap) } else { fan_pts(out, &p) }
                 }
-                let count = (out.len() / VW) as u32 - first;
-                if count > 0 { rl.items.push(RItem { kind: if it.kind == 2 { 3 } else { it.kind + 1 }, first, count }) }
+                let ri = if it.kind == 2 {
+                    let split = (segs.len() / 4 * 6) as u32; out.extend_from_slice(&segs); let df = out.len() as u32; out.extend_from_slice(&discs);
+                    RItem { kind: 3, first, count: split + (discs.len() / 2 * 48) as u32, id, hw: it.w * 0.5, split, df }
+                } else {
+                    let count = (out.len() as u32 - first) / 3 * 3; out.extend_from_slice(&[0.0, 0.0, f32::from_bits(u32::MAX)]); // sentinel: never an anchor
+                    RItem { kind: it.kind + 1, first, count, id, hw: 0.0, split: 0, df: 0 }
+                };
+                if ri.count > 0 { rl.items.push(ri) }
             }
             rl.bb = bb;
         }
