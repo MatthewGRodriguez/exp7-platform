@@ -1,7 +1,7 @@
 //! Fish: a port of <swim-fish> v1.0.0 (07_finalize) to Wasm. Same parameters, same idle/follow/arrive/turn state machine,
 //! same clip blend (swim loop / chase / arrive, rest-weight during turns), same analytic spine bend (now in the vertex
 //! shader), band-set cross-fades, 11-key 3D turn with hull + band overlays, turn shadow, eye look + blinks.
-//! Difference (deliberate): after ~2 s settled in idle the idle loop fades to a still pose and the frame loop stops
+//! Like the original, the idle loop wiggles forever. Only under reduced motion does it settle to a still pose and stop the frame loop.
 //! (zero work); any pointer change wakes it.
 use crate::rig::*;
 const TAU: f32 = std::f32::consts::TAU;
@@ -218,7 +218,7 @@ impl Fish {
         self.rest_w = if self.state == St::Turn { damp(self.rest_w, 1.0, 3.0 / pre.max(0.02), dt) } else { damp(self.rest_w, 0.0, T_SETTLE, dt) };
         self.phase = (self.phase + self.motor[0] * dt) % 1.0;
         // settle-to-still (JRender): fade the idle loop once idle for 2 s with no motion; any wake restores it
-        let settled = self.state == St::Idle && self.idle_time > 2.0 && self.speed() < 0.01 * self.fl;
+        let settled = self.reduced && self.state == St::Idle && self.idle_time > 2.0 && self.speed() < 0.01 * self.fl;
         self.live = if settled { damp(self.live, 0.0, 2.5, dt) } else { damp(self.live, 1.0, 6.0, dt) };
         if self.live < 2e-3 && settled { self.live = 0.0 }
     }

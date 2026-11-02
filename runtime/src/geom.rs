@@ -1,5 +1,6 @@
-//! Geometry: flattening, clipping, triangulation, emit. Vertex (32 B) = [x, y, id(u32: paint | layer << 20), alpha, ex, ey, hw, 0].
-//! ex/ey/hw are only used by strokes: the shader offsets the centreline point in output space (non-scaling stroke).
+//! Geometry: flattening, clipping, triangulation, emit. Direct vertex (16 B) = [x, y, id(u32: paint | layer << 20), alpha].
+//! Rig fills and strokes are not expanded on the CPU: they are stored as compact point / segment / disc records and the
+//! vertex shader generates the exact same triangles from them (see rig.rs and shader.wgsl).
 use crate::jrb::Sub;
 pub fn mul(a: &[f32; 6], b: &[f32; 6]) -> [f32; 6] {
     [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]
@@ -36,8 +37,20 @@ pub fn flatten(s: &Sub, m: &[f32; 6], tol: f32) -> Vec<[f32; 2]> {
     if out.len() > 1 && dist(out[0], *out.last().unwrap()) < 1e-6 { out.pop(); }
     out
 }
-fn cross(o: [f32; 2], a: [f32; 2], b: [f32; 2]) -> f32 { (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]) }
+pub fn cross(o: [f32; 2], a: [f32; 2], b: [f32; 2]) -> f32 { (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]) }
 pub fn area(p: &[[f32; 2]]) -> f32 { let n = p.len(); (0..n).map(|i| { let (a, b) = (p[i], p[(i + 1) % n]); a[0] * b[1] - b[0] * a[1] }).sum::<f32>() * 0.5 }
+/// true when every point passes every clip edge with the same predicate clip_convex uses, i.e. clip_convex would return subj unchanged
+pub fn inside_all(subj: &[[f32; 2]], clip: &[[f32; 2]]) -> bool {
+    let sgn = if area(clip) >= 0.0 { 1.0 } else { -1.0 };
+    (0..clip.len()).all(|i| { let (a, b) = (clip[i], clip[(i + 1) % clip.len()]); subj.iter().all(|&p| cross(a, b, p) * sgn >= 0.0) })
+}
+/// true when every point is outside one clip edge by a margin (0.01 units, far above f32 rounding at these coordinates):
+/// Sutherland-Hodgman then returns nothing (points it interpolates on the way stay outside that edge too)
+pub fn outside_any(subj: &[[f32; 2]], clip: &[[f32; 2]]) -> bool {
+    let sgn = if area(clip) >= 0.0 { 1.0 } else { -1.0 };
+    (0..clip.len()).any(|i| { let (a, b) = (clip[i], clip[(i + 1) % clip.len()]); let m = -0.01 * ((b[0] - a[0]).hypot(b[1] - a[1]));
+        subj.iter().all(|&p| cross(a, b, p) * sgn < m) })
+}
 /// Sutherland-Hodgman against a convex clip polygon (either winding).
 pub fn clip_convex(subj: &[[f32; 2]], clip: &[[f32; 2]]) -> Vec<[f32; 2]> {
     let sgn = if area(clip) >= 0.0 { 1.0 } else { -1.0 };
@@ -56,32 +69,33 @@ pub fn clip_convex(subj: &[[f32; 2]], clip: &[[f32; 2]]) -> Vec<[f32; 2]> {
     }
     out
 }
-pub const VW: usize = 8; // f32 per vertex
-pub fn v(out: &mut Vec<f32>, p: [f32; 2], id: u32, a: f32) { out.extend_from_slice(&[p[0], p[1], f32::from_bits(id), a, 0.0, 0.0, 0.0, 0.0]) }
-fn vs(out: &mut Vec<f32>, p: [f32; 2], id: u32, e: [f32; 2], hw: f32) { out.extend_from_slice(&[p[0], p[1], f32::from_bits(id), 1.0, e[0], e[1], hw, 0.0]) }
-/// stencil fan for a (multi-contour) fill: triangles (p0, pi, pi+1) per contour; the GPU counts winding in the stencil
-pub fn fan(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32) {
-    for i in 1..p.len().saturating_sub(1) { v(out, p[0], id, 1.0); v(out, p[i], id, 1.0); v(out, p[i + 1], id, 1.0) }
-}
-/// stroke in local space with output-space width: per segment a quad whose vertices carry ±tangent (the shader turns it
-/// into the projected normal), plus round discs at joins / round caps (e = 2·unit dir: a fixed output-space offset).
-/// Overlaps are harmless: strokes go through stencil-then-cover, so each sample is painted once.
-pub fn stroke(out: &mut Vec<f32>, p: &[[f32; 2]], closed: bool, hw: f32, cap: u8, id: u32) {
-    let n = p.len(); if n < 2 { if n == 1 && cap == 1 { disc(out, p[0], hw, id) } return }
-    let segs = if closed { n } else { n - 1 };
-    for i in 0..segs {
-        let (a, b) = (p[i], p[(i + 1) % n]); let (dx, dy) = (b[0] - a[0], b[1] - a[1]); let l = dx.hypot(dy); if l < 1e-9 { continue }
-        let t = [dx / l, dy / l]; let tn = [-t[0], -t[1]];
-        vs(out, a, id, t, hw); vs(out, a, id, tn, hw); vs(out, b, id, t, hw);
-        vs(out, b, id, t, hw); vs(out, a, id, tn, hw); vs(out, b, id, tn, hw);
-    }
-    for i in 0..n { let end = !closed && (i == 0 || i == n - 1); if !end || cap == 1 { disc(out, p[i], hw, id) } }
-}
-fn disc(out: &mut Vec<f32>, c: [f32; 2], hw: f32, id: u32) {
+pub const VW: usize = 4; // f32 per direct vertex
+pub fn v(out: &mut Vec<f32>, p: [f32; 2], id: u32, a: f32) { out.extend_from_slice(&[p[0], p[1], f32::from_bits(id), a]) }
+/// round-join / cap disc rim directions: e = 2 * unit dir (|e| = 2 flags a fixed output-space offset), 16 segments, 17 entries
+/// (entry 16 is computed at angle TAU, exactly as the old CPU disc did, so the GPU-generated rims are bit-identical)
+pub fn disc_dirs(out: &mut Vec<f32>) {
     const K: usize = 16;
-    for k in 0..K { let (a0, a1) = (k as f32 * std::f32::consts::TAU / K as f32, (k + 1) as f32 * std::f32::consts::TAU / K as f32);
-        // centre vertex: e = 0 with hw > 0 means "no offset"; rim vertices: |e| = 2 means a fixed output-space direction
-        vs(out, c, id, [0.0, 0.0], hw); vs(out, c, id, [2.0 * a0.cos(), 2.0 * a0.sin()], hw); vs(out, c, id, [2.0 * a1.cos(), 2.0 * a1.sin()], hw) }
+    for k in 0..=K { let a = k as f32 * std::f32::consts::TAU / K as f32; out.extend_from_slice(&[2.0 * a.cos(), 2.0 * a.sin()]) }
+}
+pub const DISC_WORDS: u32 = 34;
+/// fill contour as point records [x, y, anchor]: the shader draws triangle (anchor, i, i+1) per record (degenerate at the
+/// contour's first and last record), which is the same triangle fan the CPU used to emit
+pub fn fan_pts(out: &mut Vec<f32>, p: &[[f32; 2]]) {
+    if p.len() < 3 { return }
+    let an = f32::from_bits(out.len() as u32);
+    for q in p { out.extend_from_slice(&[q[0], q[1], an]) }
+}
+/// stroke contour as segment records [ax, ay, tx, ty] (b = next record's point; t = 0 marks "no segment") plus disc centres
+pub fn stroke_recs(segs: &mut Vec<f32>, discs: &mut Vec<f32>, p: &[[f32; 2]], closed: bool, cap: u8) {
+    let n = p.len(); if n < 2 { if n == 1 && cap == 1 { discs.extend_from_slice(&p[0]) } return }
+    let ns = if closed { n } else { n - 1 };
+    for i in 0..ns {
+        let (a, b) = (p[i], p[(i + 1) % n]); let (dx, dy) = (b[0] - a[0], b[1] - a[1]); let l = dx.hypot(dy);
+        let t = if l < 1e-9 { [0.0, 0.0] } else { [dx / l, dy / l] };
+        segs.extend_from_slice(&[a[0], a[1], t[0], t[1]]);
+    }
+    let e = p[ns % n]; segs.extend_from_slice(&[e[0], e[1], 0.0, 0.0]);
+    for i in 0..n { let end = !closed && (i == 0 || i == n - 1); if !end || cap == 1 { discs.extend_from_slice(&p[i]) } }
 }
 /// Ear clipping for simple polygons (fast fan path for convex). Holes / self-intersection: M1 (stencil-then-cover).
 pub fn fill_poly(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32, a: f32) {
@@ -102,6 +116,28 @@ pub fn fill_poly(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32, a: f32) {
         if !cut { break }
     }
     if idx.len() == 3 { v(out, p[idx[0]], id, a); v(out, p[idx[1]], id, a); v(out, p[idx[2]], id, a) }
+}
+/// static (room) fill as 4-word records [x, y, anchor, id]: convex polygons become one fan contour, ear-clipped polygons one
+/// 3-record contour per triangle. The shader draws (anchor, i, i+1) per record, so the triangles, their order and their
+/// vertex order are exactly what fill_poly emits (plus zero-area ones that rasterize nothing). Alpha is always 1 here.
+pub fn fill_recs(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32) {
+    let n = p.len(); if n < 3 { return }
+    let fid = f32::from_bits(id);
+    let tri = |out: &mut Vec<f32>, q: &[[f32; 2]]| { let an = f32::from_bits(out.len() as u32); for v in q { out.extend_from_slice(&[v[0], v[1], an, fid]) } };
+    let s = if area(p) >= 0.0 { 1.0 } else { -1.0 };
+    if (0..n).all(|i| cross(p[i], p[(i + 1) % n], p[(i + 2) % n]) * s >= -1e-9) { tri(out, p); return }
+    let mut idx: Vec<usize> = (0..n).collect(); let mut guard = 0;
+    while idx.len() > 3 && guard < n * n {
+        guard += 1; let m = idx.len(); let mut cut = false;
+        for k in 0..m {
+            let (i0, i1, i2) = (idx[(k + m - 1) % m], idx[k], idx[(k + 1) % m]);
+            if cross(p[i0], p[i1], p[i2]) * s <= 0.0 { continue }
+            let ear = idx.iter().all(|&j| j == i0 || j == i1 || j == i2 || !(cross(p[i0], p[i1], p[j]) * s > 0.0 && cross(p[i1], p[i2], p[j]) * s > 0.0 && cross(p[i2], p[i0], p[j]) * s > 0.0));
+            if ear { tri(out, &[p[i0], p[i1], p[i2]]); idx.remove(k); cut = true; break }
+        }
+        if !cut { break }
+    }
+    if idx.len() == 3 { tri(out, &[p[idx[0]], p[idx[1]], p[idx[2]]]) }
 }
 pub fn quad(out: &mut Vec<f32>, x0: f32, y0: f32, x1: f32, y1: f32, id: u32, a: f32) { fill_poly(out, &[[x0, y0], [x1, y0], [x1, y1], [x0, y1]], id, a) }
 pub fn rrect(cx: f32, cy: f32, hw: f32, hh: f32, r: f32, tol: f32) -> Vec<[f32; 2]> {

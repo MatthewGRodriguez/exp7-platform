@@ -11,7 +11,7 @@ use rig::*;
 use geom::*;
 use jrb::*;
 
-pub const SHADER: &str = include_str!("shader.wgsl");
+pub const SHADER: &str = include_str!(concat!(env!("OUT_DIR"), "/shader.min.wgsl"));
 pub(crate) const PW: usize = 80; // f32 per paint (20 vec4)
 
 // frame/event return bits
@@ -39,7 +39,7 @@ pub struct State {
     base_paints: usize, shadow_paint: u32,
     cur: usize, from: Pose, to: Pose, pose: Pose, t0: f64, dur: f32, ez: [f32; 4], animating: bool, start_pending: bool,
     inside: bool, pub clicks: u32,
-    pub coin: Option<coin::Coin>, pub fish: Option<fish::Fish>, pub layers: Vec<f32>, pub cmds: Vec<u32>, room_verts: u32,
+    pub coin: Option<coin::Coin>, pub fish: Option<fish::Fish>, pub layers: Vec<f32>, pub cmds: Vec<u32>, pub room_verts: u32,
     pub visible: bool, last_t: Option<f64>, fit: [f32; 3], ls: Vec<LState>, order: Vec<usize>, ptr: Option<[f32; 2]>,
 }
 /// JRBX bundle: "JRBX" then entries (role u8: 0 room, 1 coin, 2 fish; len u32 LE; JRB bytes). A bare JRB = room only.
@@ -64,7 +64,7 @@ impl State {
             coin, fish, layers: vec![], cmds: vec![], room_verts: 0, visible: true, last_t: None, fit: [1.0, 0.0, 0.0], ls: vec![], order: vec![], ptr: None };
         if let Some(f) = &mut s.fish { f.reduced = reduced }
         if let Some(sm) = &s.scene.sm { s.cur = sm.initial; s.pose = s.target(s.cur); }
-        s.rebuild_static();
+        s.rebuild_static(false); // the host sizes before its first draw: skip the room until resize (rigs still build: the fish measures its turn shadow once, here)
         Ok(s)
     }
     fn target(&self, st: usize) -> Pose {
@@ -73,9 +73,9 @@ impl State {
         else { Pose { lift: e.lift, tilt: e.tilt, scale: e.scale, op: e.op, ring: e.ring as f32 } }
     }
     fn k(&self) -> f32 { self.scene.vbw / self.css_w } // user units per CSS px
-    pub fn resize(&mut self, w: f32, h: f32, dpr: f32) -> u32 { self.css_w = w; self.css_h = h; self.dpr = dpr; self.rebuild_static(); D_STATIC | D_DYN | D_PAINT | D_UNI | D_LAYER | ANIM }
+    pub fn resize(&mut self, w: f32, h: f32, dpr: f32) -> u32 { self.css_w = w; self.css_h = h; self.dpr = dpr; self.rebuild_static(true); D_STATIC | D_DYN | D_PAINT | D_UNI | D_LAYER | ANIM }
 
-    fn rebuild_static(&mut self) {
+    fn rebuild_static(&mut self, room: bool) {
         let sc = &self.scene;
         let s = (self.css_w / sc.vbw).min(self.css_h / sc.vbh); // CSS px per unit
         let tol = 0.2 / (s * self.dpr); // 0.2 device px flattening tolerance
@@ -83,19 +83,19 @@ impl State {
         self.uni = [2.0 * s / self.css_w, -2.0 * s / self.css_h, 2.0 * ox / self.css_w - 1.0, 1.0 - 2.0 * oy / self.css_h];
         self.paints.clear();
         for p in &sc.paints { push_paint(&mut self.paints, p, &IDM); }
-        self.stat.clear();
+        self.stat.clear(); disc_dirs(&mut self.stat);
         let mut cache: Vec<([f32; 6], u32, u32)> = vec![];
         let mut ctx = Tess { out: &mut self.stat, paints: &mut self.paints, cache: &mut cache, tol, base: sc.paints.len() as u32 };
-        ctx.node(sc, 0, IDM);
+        if room { ctx.node(sc, 0, IDM) }
         self.base_paints = self.paints.len() / PW;
         self.shadow_paint = self.base_paints as u32;
         self.paints.extend(std::iter::repeat(0.0).take(PW * 4)); // shadow, body, highlight, ring
-        self.room_verts = (self.stat.len() / VW) as u32;
+        self.room_verts = ((self.stat.len() - DISC_WORDS as usize) / 4 * 3) as u32; self.stat.extend_from_slice(&[0.0, 0.0, f32::from_bits(u32::MAX), 0.0]); // sentinel
         self.fit = [s, ox, oy];
         let mut lb = 1u32;
         if let Some(c) = &mut self.coin { let k = s * self.dpr * c.at[2] / 256.0 * 1.2; c.rig.tess(&mut self.stat, &mut self.paints, lb, 0.2 / k); lb += c.rig.layers.len() as u32 }
         if let Some(f) = &mut self.fish {
-            let fl = (0.13 * self.css_w.min(1.8 * self.css_h)).clamp(48.0, 320.0); f.layout(self.css_w, self.css_h, fl);
+            let fl = (0.3 * self.css_w.min(1.6 * self.css_h)).clamp(60.0, 320.0); f.layout(self.css_w, self.css_h, fl);
             let k = fl / 676.0 * self.dpr * 1.1; f.rig.tess(&mut self.stat, &mut self.paints, lb, 0.2 / k); if f.dbg_shadow().is_empty() { f.measure_turn_shadow() } }
         self.build_dyn();
         self.build_layers(0.0);
@@ -186,23 +186,23 @@ impl State {
             (_, _, p) => (p, None) };
         let was = f.asleep; f.set_target(t, l); if was && !f.asleep { ANIM } else if !f.asleep { ANIM } else { 0 }
     }
-    /// per-frame: layer table (one 20-f32 record per layer) + draw list [kind, first, count, 0]; kinds 0 static direct, 1 fill
+    /// per-frame: layer table (one 20-f32 record per layer) + draw list [kind, first, count, id, hw, split, df, 0]; kinds 0 static direct, 1 fill
     /// nonzero, 2 fill evenodd, 3 stroke (1-3: stencil then cover), 4 dynamic direct
     fn build_layers(&mut self, dt: f32) {
         self.layers.clear(); self.cmds.clear();
         put_layer(&mut self.layers, 0, &LState::default(), [0.0; 4]);
-        self.cmds.extend_from_slice(&[0, 0, self.room_verts, 0]);
+        self.cmds.extend_from_slice(&[0, DISC_WORDS, self.room_verts, 0, 0, 0, 0, 0]);
         let red = self.reduced;
         if let Some(c) = &self.coin { self.ls.clear(); c.pose(red, &mut self.ls);
             for (i, l) in self.ls.iter().enumerate() { put_layer(&mut self.layers, c.rig.lbase as usize + i, l, [0.0; 4]);
-                if l.alpha > 0.002 { for it in &c.rig.layers[i].items { self.cmds.extend_from_slice(&[it.kind as u32, it.first, it.count, 0]) } } } }
-        let nd = (self.dynv.len() / VW) as u32; if nd > 0 { self.cmds.extend_from_slice(&[4, 0, nd, 0]) }
+                if l.alpha > 0.002 { for it in &c.rig.layers[i].items { it.cmd(&mut self.cmds) } } } }
+        let nd = (self.dynv.len() / VW) as u32; if nd > 0 { self.cmds.extend_from_slice(&[4, 0, nd, 0, 0, 0, 0, 0]) }
         if let Some(f) = &mut self.fish {
             let [k, ox, oy] = self.fit; let room = [1.0 / k, 0.0, -ox / k, 0.0, 1.0 / k, -oy / k, 0.0, 0.0, 1.0];
             f.render(dt, &room, 1.0 / k, &mut self.ls, &mut self.order);
             let (lb, sh) = (f.rig.lbase as usize, f.shape());
             for (i, l) in self.ls.iter().enumerate() { put_layer(&mut self.layers, lb + i, l, sh) }
-            for &i in &self.order { for it in &f.rig.layers[i].items { self.cmds.extend_from_slice(&[it.kind as u32, it.first, it.count, 0]) } }
+            for &i in &self.order { for it in &f.rig.layers[i].items { it.cmd(&mut self.cmds) } }
             f.settle(&self.layers[lb * 20..]);
         }
     }
@@ -232,6 +232,9 @@ impl State {
     pub fn set_visible(&mut self, v: bool) -> u32 { self.visible = v; self.last_t = None; if let Some(c) = &mut self.coin { c.pause() }
         if v { if let Some(f) = &mut self.fish { f.wake() } ANIM } else { 0 } }
     pub fn uni(&self) -> &[f32; 4] { &self.uni }
+    /// raw bytes of host buffer k (same numbering as jr_ptr), for byte-for-byte build comparisons
+    pub fn buf_bytes(&self, k: u32) -> &[u8] { fn by<T>(v: &[T]) -> &[u8] { unsafe { std::slice::from_raw_parts(v.as_ptr() as *const u8, std::mem::size_of_val(v)) } }
+        match k { 0 => by(&self.stat), 1 => by(&self.dynv), 2 => by(&self.paints), 3 => by(&self.uni), 5 => by(&self.layers), _ => by(&self.cmds) } }
 }
 
 struct Tess<'a> { out: &'a mut Vec<f32>, paints: &'a mut Vec<f32>, cache: &'a mut Vec<([f32; 6], u32, u32)>, tol: f32, base: u32 }
@@ -248,7 +251,7 @@ impl<'a> Tess<'a> {
             NodeKind::Use(r) => self.node(sc, r, m),
             NodeKind::Fill(path, paint) => {
                 let pid = self.paint_for(sc, paint, &m);
-                for sub in &sc.paths[path as usize] { let poly = flatten(sub, &m, self.tol); fill_poly(self.out, &poly, pid, 1.0); }
+                for sub in &sc.paths[path as usize] { let poly = flatten(sub, &m, self.tol); fill_recs(self.out, &poly, pid); }
             }
             NodeKind::Pattern(path, tile, ptf, tw, th) => self.pattern(sc, path, tile, mul(&m, &ptf), tw, th, &m),
         }
@@ -257,11 +260,15 @@ impl<'a> Tess<'a> {
         // clip region (user space) -> must be convex for v0 (rects in our art); tile chips gathered in tile space
         let mut chips: Vec<(Vec<[f32; 2]>, u32, [f32; 4])> = vec![];
         collect(sc, tile, IDM, self.tol, &mut chips);
+        chips.retain(|(_, _, bb)| !(bb[2] <= 0.0 || bb[0] >= tw || bb[3] <= 0.0 || bb[1] >= th)); // never inside a tile cell
         let Some(inv) = invert(&pm) else { return };
         for sub in &sc.paths[clip_path as usize] {
             let clip = flatten(sub, m, self.tol);
             if clip.len() < 3 { continue }
-            let tb = bounds(&clip.iter().map(|p| xf(&inv, *p)).collect::<Vec<_>>());
+            let ct: Vec<[f32; 2]> = clip.iter().map(|p| xf(&inv, *p)).collect(); let tb = bounds(&ct);
+            // clip edges in tile space with a 0.05-unit margin: a chip whose bbox lies wholly past one is culled before any transform
+            let sg = if area(&ct) >= 0.0 { 1.0 } else { -1.0 };
+            let ce: Vec<([f32; 2], [f32; 2], f32)> = (0..ct.len()).map(|i| { let (a, b) = (ct[i], ct[(i + 1) % ct.len()]); (a, b, -0.05 * (b[0] - a[0]).hypot(b[1] - a[1])) }).collect();
             let (i0, i1) = ((tb[0] / tw).floor() as i32, (tb[2] / tw).floor() as i32);
             let (j0, j1) = ((tb[1] / th).floor() as i32, (tb[3] / th).floor() as i32);
             for j in j0..=j1 { for i in i0..=i1 {
@@ -270,11 +277,14 @@ impl<'a> Tess<'a> {
                 let cell: Vec<[f32; 2]> = cell_.iter().map(|p| xf(&pm, *p)).collect();
                 for (poly, pid, bb) in &chips {
                     if bb[2] + ox < tb[0] || bb[0] + ox > tb[2] || bb[3] + oy < tb[1] || bb[1] + oy > tb[3] { continue }
-                    if bb[2] <= 0.0 || bb[0] >= tw || bb[3] <= 0.0 || bb[1] >= th { continue }
+                    let q = [[bb[0] + ox, bb[1] + oy], [bb[2] + ox, bb[1] + oy], [bb[2] + ox, bb[3] + oy], [bb[0] + ox, bb[3] + oy]];
+                    if ce.iter().any(|&(a, b, m)| q.iter().all(|&p| cross(a, b, p) * sg < m)) { continue }
                     let w: Vec<[f32; 2]> = poly.iter().map(|p| xf(&pm, [p[0] + ox, p[1] + oy])).collect();
-                    let c1 = clip_convex(&w, &cell); if c1.len() < 3 { continue }
-                    let c2 = clip_convex(&c1, &clip); if c2.len() < 3 { continue }
-                    fill_poly(self.out, &c2, *pid, 1.0);
+                    // fast path: skip a clip pass whose output would be its input (same predicate, so bit-identical)
+                    let c1 = if inside_all(&w, &cell) { w } else { clip_convex(&w, &cell) }; if c1.len() < 3 { continue }
+                    if outside_any(&c1, &clip) { continue }
+                    let c2 = if inside_all(&c1, &clip) { c1 } else { clip_convex(&c1, &clip) }; if c2.len() < 3 { continue }
+                    fill_recs(self.out, &c2, *pid);
                 }
             }}
         }
@@ -322,8 +332,33 @@ fn st() -> &'static mut State { unsafe { ST.as_mut().unwrap() } }
 #[no_mangle] pub extern "C" fn jr_pointer(kind: u32, x: f32, y: f32) -> u32 { st().pointer(kind, x, y) }
 #[no_mangle] pub extern "C" fn jr_frame(t: f64) -> u32 { st().frame(t) }
 #[no_mangle] pub extern "C" fn jr_clicks() -> u32 { st().clicks }
-/// buffers: 0 static verts, 1 dynamic verts, 2 paints, 3 uniform, 4 WGSL source (bytes), 5 layer table, 6 draw list (u32 x4)
+/// buffers: 0 static records (words), 1 dynamic verts (16 B), 2 paints, 3 uniform, 4 WGSL source (bytes), 5 layer table, 6 draw list (u32 x8: kind, first word, vertex count, id, hw bits, split, disc word, 0)
 #[no_mangle] pub extern "C" fn jr_ptr(k: u32) -> *const u8 { let s = st(); match k { 0 => s.stat.as_ptr() as _, 1 => s.dynv.as_ptr() as _, 2 => s.paints.as_ptr() as _, 3 => s.uni.as_ptr() as _,
     5 => s.layers.as_ptr() as _, 6 => s.cmds.as_ptr() as _, _ => SHADER.as_ptr() } }
 #[no_mangle] pub extern "C" fn jr_len(k: u32) -> u32 { let s = st(); (match k { 0 => s.stat.len() * 4, 1 => s.dynv.len() * 4, 2 => s.paints.len() * 4, 3 => 16,
     5 => s.layers.len() * 4, 6 => s.cmds.len() * 4, _ => SHADER.len() }) as u32 }
+
+/// wasm heap: power-of-two size classes with per-class free lists on a bump arena (frame-to-frame allocations repeat the same
+/// sizes, so blocks recycle; replaces std's dlmalloc, ~6 KB less code). Values computed are unaffected by the allocator.
+#[cfg(target_arch = "wasm32")]
+mod heap {
+    use std::alloc::{GlobalAlloc, Layout};
+    struct H; static mut FREE: [usize; 40] = [0; 40]; static mut TOP: usize = 0;
+    fn class(l: &Layout) -> (usize, usize) { let s = l.size().max(l.align()).max(8).next_power_of_two(); (s.trailing_zeros() as usize, s) }
+    unsafe impl GlobalAlloc for H {
+        unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+            let (c, s) = class(&l); let f = FREE[c];
+            if f != 0 { FREE[c] = *(f as *const usize); return f as *mut u8 }
+            if TOP == 0 { TOP = core::arch::wasm32::memory_size(0) * 65536 }
+            let a = l.align().max(8); let p = (TOP + a - 1) & !(a - 1); let e = p + s; let have = core::arch::wasm32::memory_size(0) * 65536;
+            if e > have && core::arch::wasm32::memory_grow(0, (e - have + 65535) / 65536) == usize::MAX { return core::ptr::null_mut() }
+            TOP = e; p as *mut u8
+        }
+        unsafe fn dealloc(&self, p: *mut u8, l: Layout) { let (c, _) = class(&l); *(p as *mut usize) = FREE[c]; FREE[c] = p as usize }
+        unsafe fn realloc(&self, p: *mut u8, l: Layout, n: usize) -> *mut u8 {
+            let nl = Layout::from_size_align_unchecked(n, l.align()); if class(&nl).0 == class(&l).0 { return p }
+            let q = self.alloc(nl); if !q.is_null() { core::ptr::copy_nonoverlapping(p, q, l.size().min(n)); self.dealloc(p, l) } q
+        }
+    }
+    #[global_allocator] static A: H = H;
+}

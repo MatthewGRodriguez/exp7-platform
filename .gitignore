@@ -1,4 +1,6 @@
 runtime/target/
 node_modules/
 .DS_Store
+pack/target/
 _xfer/
+target/
