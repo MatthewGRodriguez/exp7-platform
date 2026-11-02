@@ -109,3 +109,16 @@ These were measured, not estimated, with compiler commit 1.
 - After gzip or brotli, the room ties with SVG, because the SVG's repeated chip text compresses very well. The UI slab wins by 24–36%.
 - The JRB room also carries 394 B of state table that the SVG does not have.
 - Next wins, listed in PLAN M1: per-path Q (the tile chips are integer, so Q=1 would save about 1.2 KB), 1-byte palette indices for repeated solids, and delta-coded pattern matrices.
+
+## Dist container (M3): no gzip anywhere
+`dist/jrender.html` is one file with no outer compression. Everything except a ~1.4 KB plain bootstrap is coded with **JRP**, our own codec:
+- **JRP stream:** `u32 length` + arithmetic-coded body (12-bit probabilities). Model: lpaq-style bitwise context mixing, integer-only so the encoder (`pack/`, native) and the decoder (stage0 wasm) agree bit for bit. 9 hashed contexts (orders 0-4, 5, 6, a stride-4 lane, sparse) plus a match model (min 6, 2^18 hash). Two mixers and an order-1 APM. Tables are 2^18 entries per context (~9.4 MB transient, freed by `reset()`). Every payload is roundtripped at build time (`jrpack c` asserts decode(encode(x)) == x).
+- **stage0:** `pack/` built `no_std` for wasm32, with no allocator. Exports `buf`, `unpack`, `len`, `reset`, `memory`. Profiles (env `JRP_PROFILE`): `fast` (default, opt-level 3, 7,585 B) or `small` (opt-level s, 3,855 B, about 30 ms slower unpack in Chrome).
+- **b7 text:** bytes are stored as 7 bits per ASCII char inside `<script type="text/plain">`. The 7-bit values 0, 13 and 60 (NUL, CR, '<') ride in one char `0x100 + (k<<7) + next7`. Lengths are passed explicitly.
+- **Blob (`#p`):** `u8 N`, `N x u32` stream lengths, then N JRP streams:
+  0 page glue JS, 1 wasm without the code-section body, 2 code opcodes, 3 local indices (0x20-0x24), 4 memargs (0x28-0x3e), 5 call targets (0x10/0x11), 6 constants (0x41-0x44), 7 misc (function count, body sizes, locals, other immediates), 8 scene (JRBX).
+  - The wasm split is lossless and byte-for-byte: immediates keep their original LEB bytes.
+  - `tools/wasm_unsplit.js` (shipped inside payload 0) rebuilds the code section; the build checks it in node against the original wasm.
+  - The split saves 2.5 KB over one stream. Splitting ops from all immediates was worse (36.3 vs 33.9 KB), so immediates are split by kind.
+- **Bootstrap:** decodes `#s` and instantiates stage0, decodes payload 0 and runs it as an async function with `un(i)`. The glue starts `WebAssembly.compile` on the rebuilt wasm, then unpacks the scene while it compiles.
+- **Rejected (measured):** a byte-plane transpose of the scene (+21%, since the stride-4 context already models it), a names-to-ids string table, path predictors, and one shared stream for wasm+scene (+0.3 KB).
