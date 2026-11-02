@@ -1,0 +1,94 @@
+# JRB v0: JRender Binary scene format
+
+Little-endian. No strings at runtime: names live only in an optional, strippable section. The format is versioned and readers skip unknown sections. Reference reader: `runtime/src/jrb.rs`. Reference writer: `compiler/jrbc.py`.
+
+## Header (16 B)
+| off | type | field |
+|---|---|---|
+| 0 | u8[4] | magic `JRB\0` |
+| 4 | u8 | version (0) |
+| 5 | u8 | flags (bit0: has state table) |
+| 6 | u16 | Q = quant steps per user unit (64, so 1/64 unit, about 0.06 CSS px at 1440 px wide) |
+| 8 | f32 | viewBox width |
+| 12 | f32 | viewBox height |
+
+Primitives: `uv` is a LEB128 varint. `sv` is a zigzag varint. `f32` is IEEE little-endian.
+
+Sections are repeated as `u8 tag, uv length, payload`.
+
+## 1 PATHS: string-free path table
+- `uv npaths`. Each path is `uv nsub`, then one record per subpath:
+  - `uv nverbs`
+  - verbs packed 2 bits each, LSB first: 0 line (1 point), 1 quad (2 points), 2 cubic (3 points)
+  - points: start point, then each verb's points, all as `sv dx, sv dy` in Q units, delta from the previous point. The delta chain restarts at (0,0) for each path.
+- Subpaths close implicitly (fill only).
+- Identical paths are deduplicated: the room's left-wall group, which is drawn twice, is stored once.
+- Curves stay as curves. The runtime flattens them at draw scale to a 0.2 device px tolerance, so detail scales with DPR and zoom.
+
+## 2 PAINTS
+- `uv n`. Each paint starts with `u8 type`:
+  - type 0 (solid): `rgba8`
+  - types 1 (linear) and 2 (radial):
+    - 4 params as `f32`: linear `x1 y1 x2 y2`, radial `cx cy r 0`
+    - `f32[6]` gradient matrix: the svg `gradientTransform`, with objectBoundingBox already resolved
+    - `u8 nstops` (12 or fewer), then for each stop `u16 offset/65535` and `rgba8`
+- Paints are evaluated per pixel in WGSL, with unpremultiplied sRGB interpolation, which is what SVG does.
+
+## 3 NODES: layer and transform tree
+- `uv n`, in preorder. Each node is `u8 kind, u8 flags, uv parent+1` (0 means no parent). If flags bit0 is set, an `f32[6]` local transform follows.
+- Node 0 is the root.
+- Nodes with no parent other than node 0 are defs, such as pattern tiles and `use` targets.
+- Node kinds:
+  - **0 group**: `u8 def`
+  - **1 fill**: `uv path, uv paint`
+  - **2 pattern fill**: `uv clipPath, uv tileGroup, f32[6] patternTransform, f32 tileW, f32 tileH`. The tile is clipped to its cell and to the clip path, and the runtime expands it into geometry. It is never rasterized into a texture, so there is no resampling blur.
+  - **3 use**: `uv targetNode`
+
+## 4 STATES: element state machine (from pipeline2 `states.json`)
+- **Easings**: `uv ne`, then `ne` entries of `f32[4]` cubic-bezier, in order `out, inout, soft, overshoot, linear`.
+- **States**: `uv ns`, then `ns` entries of `f32 lift(px), f32 tilt(deg), f32 scale, f32 opacity, u8 ring`. The ring is 0 none, 1 focus, 2 gold, or 3 caution.
+- **Transitions**: `uv nt`, then `nt` entries of `u8 from` (255 means any), `u8 to`, `u8 event`, `u16 ms`, `u8 easing`, `u8 click_path`.
+  - Events: 0 pointerenter, 1 pointerleave, 2 pointerdown, 3 pointerup/click, 4 focusin, 5 focusout, 6 keydown, 7 keyup, 8 cancel, 9 select, 10 dragstart, 11 drop.
+- **Subjects**: `uv nsubj`, then for each subject `f32 x y w h r` (rounded-rect hit region and body in user units) and `u8 initial state`.
+  - v0 has a single subject. v1 binds subjects to node ids, with any path as the hit region.
+
+## 5 TIMELINE (reserved)
+Keyframe tracks (node, property, `(t_ms, value, easing)*`) for self-running motion. These are always finite, and there is no looping shine on glass.
+
+## 6 HIT (reserved)
+Path-based hit regions. In v0 they live inside STATES.
+
+## 7 NAMES (optional, debug)
+Newline-joined node names. The runtime skips this section, and `jrbc.py` writes it only with `--names`.
+
+## Host ABI (core wasm exports; no wasm-bindgen, no WASI imports)
+| export | purpose |
+|---|---|
+| `jr_alloc(n)` | gets a pointer to an n-byte input buffer; the host copies the `.jrb` bytes there |
+| `jr_init(w, h, dpr, reduced)` | parses and tessellates; returns 0 on success |
+| `jr_resize(w, h, dpr)` | handles a resize |
+| `jr_pointer(kind, x, y)` | pointer input; kind is 0 move, 1 down, 2 up, 3 leave |
+| `jr_reduced(on)` | switches reduced motion |
+| `jr_frame(t_ms)` | advances animation |
+| `jr_ptr(k)`, `jr_len(k)` | buffer access: 0 static vertices, 1 dynamic vertices, 2 paints (20 vec4 each), 3 uniform, 4 WGSL source |
+| `jr_aspect()` | aspect ratio of the scene |
+
+- Return bits from the input and frame calls:
+  - 1 static dirty, 2 dynamic dirty, 4 paints dirty, 8 uniform dirty
+  - 16 needs a frame or is animating
+  - 32 cursor changed, 64 cursor is a pointer
+- The host only requests `requestAnimationFrame` while bit 16 is set, so an idle scene does zero work.
+- Vertex layout (16 B): `f32 x, f32 y` (user units), `u32 paint`, `f32 alpha`.
+
+## Measured sizes
+These were measured, not estimated, with compiler commit 1.
+
+| scene | SVG raw / gz / br | JRB raw / gz / br |
+|---|---|---|
+| room (`room.svg`, plus button states in JRB) | 9,961 / 3,323 / 2,824 | 6,762 / 3,335 / 2,825 |
+| UI slab (pipeline2 `parts.svg`, cubic rrects, plus states) | 2,620 / 820 / 673 | 1,133 / 524 / 512 |
+
+- Raw size drops 32–57%.
+- After gzip or brotli, the room ties with SVG, because the SVG's repeated chip text compresses very well. The UI slab wins by 24–36%.
+- The JRB room also carries 394 B of state table that the SVG does not have.
+- Next wins, listed in PLAN M1: per-path Q (the tile chips are integer, so Q=1 would save about 1.2 KB), 1-byte palette indices for repeated solids, and delta-coded pattern matrices.

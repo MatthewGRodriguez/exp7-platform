@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JRender</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#111214;display:grid;place-items:center}canvas{width:min(100vw,100vh*350/195);touch-action:none}</style>
+<canvas id="c"></canvas>
+<script type="module">
+// Setup-only glue: load wasm + .jrb, init WebGPU, forward input/resize, submit what wasm built. No scene logic here.
+const c = document.getElementById('c'), q = new URLSearchParams(location.search);
+const [{ instance }, jrb] = await Promise.all([WebAssembly.instantiateStreaming(fetch('jrender.wasm')), fetch(q.get('jrb') || 'room.jrb').then(r => r.arrayBuffer())]);
+const x = instance.exports, bytes = (k) => { const p = x.jr_ptr(k), n = x.jr_len(k); return new Uint8Array(x.memory.buffer, p, n); };
+const dev = await (await navigator.gpu.requestAdapter()).requestDevice(), ctx = c.getContext('webgpu'), fmt = navigator.gpu.getPreferredCanvasFormat();
+const rm = matchMedia('(prefers-reduced-motion: reduce)');
+const ip = x.jr_alloc(jrb.byteLength); new Uint8Array(x.memory.buffer, ip, jrb.byteLength).set(new Uint8Array(jrb));
+if (x.jr_init(1, 1, devicePixelRatio, rm.matches) !== 0) throw Error('bad .jrb'); // real size arrives via ResizeObserver
+c.style.aspectRatio = x.jr_aspect();
+const mod = dev.createShaderModule({ code: new TextDecoder().decode(bytes(4)) });
+const pl = dev.createRenderPipeline({ layout: 'auto', multisample: { count: 4 },
+  vertex: { module: mod, entryPoint: 'vs', buffers: [{ arrayStride: 16, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x2' }, { shaderLocation: 1, offset: 8, format: 'uint32' }, { shaderLocation: 2, offset: 12, format: 'float32' }] }] },
+  fragment: { module: mod, entryPoint: 'fs', targets: [{ format: fmt, blend: { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } } }] } });
+const B = [GPUBufferUsage.VERTEX, GPUBufferUsage.VERTEX, GPUBufferUsage.STORAGE, GPUBufferUsage.UNIFORM].map(u => ({ u, b: null, n: 0 }));
+let msaa, bg, raf = 0;
+function sync(f) {
+  B.forEach((s, k) => { if (!(f >> k & 1)) return; const d = bytes(k), n = Math.max(16, d.byteLength);
+    if (!s.b || s.b.size < n) { s.b?.destroy(); s.b = dev.createBuffer({ size: n * 1.25 + 15 & ~15, usage: s.u | GPUBufferUsage.COPY_DST }); if (k > 1) bg = null; }
+    dev.queue.writeBuffer(s.b, 0, d); s.n = d.byteLength / 16; });
+  bg ||= dev.createBindGroup({ layout: pl.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: B[3].b } }, { binding: 1, resource: { buffer: B[2].b } }] });
+}
+function draw() {
+  const e = dev.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [{ view: msaa.createView(), resolveTarget: ctx.getCurrentTexture().createView(), loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'discard' }] });
+  p.setPipeline(pl); p.setBindGroup(0, bg); for (const s of B.slice(0, 2)) if (s.n) { p.setVertexBuffer(0, s.b); p.draw(s.n); }
+  p.end(); dev.queue.submit([e.finish()]);
+}
+const tick = (t) => { raf = 0; const f = x.jr_frame(t); sync(f); draw(); if (f & 16) raf = requestAnimationFrame(tick); };
+const kick = (f) => { if (f & 32) c.style.cursor = f & 64 ? 'pointer' : ''; if (f & 15) sync(f); if (f & 31 && !raf) raf = requestAnimationFrame(tick); };
+new ResizeObserver(([e]) => { const w = e.contentRect.width, h = e.contentRect.height, d = devicePixelRatio;
+  c.width = Math.round(w * d); c.height = Math.round(h * d); ctx.configure({ device: dev, format: fmt, alphaMode: 'opaque' });
+  msaa?.destroy(); msaa = dev.createTexture({ size: [c.width, c.height], sampleCount: 4, format: fmt, usage: GPUTextureUsage.RENDER_ATTACHMENT });
+  kick(x.jr_resize(w, h, d)); }).observe(c);
+['pointermove', 'pointerdown', 'pointerup', 'pointerleave'].forEach((n, k) => c.addEventListener(n, (e) => kick(x.jr_pointer(k, e.offsetX, e.offsetY))));
+rm.onchange = () => kick(x.jr_reduced(rm.matches));
+</script>

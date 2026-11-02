@@ -1,0 +1,102 @@
+//! Geometry: flattening, clipping, triangulation, emit. Vertex = [x, y, paint_id(u32 bits), alpha] (16 B).
+use crate::jrb::Sub;
+pub fn mul(a: &[f32; 6], b: &[f32; 6]) -> [f32; 6] {
+    [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]
+}
+pub fn invert(m: &[f32; 6]) -> Option<[f32; 6]> {
+    let d = m[0] * m[3] - m[1] * m[2]; if d.abs() < 1e-12 { return None }
+    let (a, b, c, e) = (m[3] / d, -m[1] / d, -m[2] / d, m[0] / d);
+    Some([a, b, c, e, -(a * m[4] + c * m[5]), -(b * m[4] + e * m[5])])
+}
+pub fn xf(m: &[f32; 6], p: [f32; 2]) -> [f32; 2] { [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]] }
+pub fn bounds(p: &[[f32; 2]]) -> [f32; 4] {
+    let mut b = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+    for q in p { b[0] = b[0].min(q[0]); b[1] = b[1].min(q[1]); b[2] = b[2].max(q[0]); b[3] = b[3].max(q[1]); } b
+}
+fn dist(a: [f32; 2], b: [f32; 2]) -> f32 { (a[0] - b[0]).hypot(a[1] - b[1]) }
+pub fn flatten(s: &Sub, m: &[f32; 6], tol: f32) -> Vec<[f32; 2]> {
+    let mut out = vec![xf(m, s.start)]; let mut i = 0;
+    for &v in &s.verbs {
+        let p0 = *out.last().unwrap();
+        match v {
+            0 => { out.push(xf(m, s.pts[i])); i += 1 }
+            _ => {
+                let c: Vec<[f32; 2]> = (0..=v as usize).map(|k| xf(m, s.pts[i + k])).collect(); i += v as usize + 1;
+                let mut pts = vec![p0]; pts.extend_from_slice(&c);
+                let l: f32 = pts.windows(2).map(|w| dist(w[0], w[1])).sum();
+                let n = ((l / tol).sqrt() * 0.5).ceil().clamp(2.0, 128.0) as usize;
+                for k in 1..=n { let t = k as f32 / n as f32; let mut q = pts.clone();
+                    while q.len() > 1 { q = q.windows(2).map(|w| [w[0][0] + (w[1][0] - w[0][0]) * t, w[0][1] + (w[1][1] - w[0][1]) * t]).collect(); }
+                    out.push(q[0]); }
+            }
+        }
+    }
+    out.dedup_by(|a, b| dist(*a, *b) < 1e-6);
+    if out.len() > 1 && dist(out[0], *out.last().unwrap()) < 1e-6 { out.pop(); }
+    out
+}
+fn cross(o: [f32; 2], a: [f32; 2], b: [f32; 2]) -> f32 { (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]) }
+pub fn area(p: &[[f32; 2]]) -> f32 { let n = p.len(); (0..n).map(|i| { let (a, b) = (p[i], p[(i + 1) % n]); a[0] * b[1] - b[0] * a[1] }).sum::<f32>() * 0.5 }
+/// Sutherland-Hodgman against a convex clip polygon (either winding).
+pub fn clip_convex(subj: &[[f32; 2]], clip: &[[f32; 2]]) -> Vec<[f32; 2]> {
+    let sgn = if area(clip) >= 0.0 { 1.0 } else { -1.0 };
+    let mut out = subj.to_vec();
+    for i in 0..clip.len() {
+        if out.is_empty() { break }
+        let (a, b) = (clip[i], clip[(i + 1) % clip.len()]);
+        let inp = std::mem::take(&mut out);
+        let inside = |p: [f32; 2]| cross(a, b, p) * sgn >= 0.0;
+        for j in 0..inp.len() {
+            let (p, q) = (inp[j], inp[(j + 1) % inp.len()]);
+            let (ip, iq) = (inside(p), inside(q));
+            if ip { out.push(p) }
+            if ip != iq { let (dp, dq) = (cross(a, b, p), cross(a, b, q)); let t = dp / (dp - dq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]) }
+        }
+    }
+    out
+}
+fn v(out: &mut Vec<f32>, p: [f32; 2], id: u32, a: f32) { out.extend_from_slice(&[p[0], p[1], f32::from_bits(id), a]) }
+/// Ear clipping for simple polygons (fast fan path for convex). Holes / self-intersection: M1 (stencil-then-cover).
+pub fn fill_poly(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32, a: f32) {
+    let n = p.len(); if n < 3 { return }
+    let s = if area(p) >= 0.0 { 1.0 } else { -1.0 };
+    if (0..n).all(|i| cross(p[i], p[(i + 1) % n], p[(i + 2) % n]) * s >= -1e-9) {
+        for i in 1..n - 1 { v(out, p[0], id, a); v(out, p[i], id, a); v(out, p[i + 1], id, a) } return;
+    }
+    let mut idx: Vec<usize> = (0..n).collect(); let mut guard = 0;
+    while idx.len() > 3 && guard < n * n {
+        guard += 1; let m = idx.len(); let mut cut = false;
+        for k in 0..m {
+            let (i0, i1, i2) = (idx[(k + m - 1) % m], idx[k], idx[(k + 1) % m]);
+            if cross(p[i0], p[i1], p[i2]) * s <= 0.0 { continue }
+            let ear = idx.iter().all(|&j| j == i0 || j == i1 || j == i2 || !(cross(p[i0], p[i1], p[j]) * s > 0.0 && cross(p[i1], p[i2], p[j]) * s > 0.0 && cross(p[i2], p[i0], p[j]) * s > 0.0));
+            if ear { v(out, p[i0], id, a); v(out, p[i1], id, a); v(out, p[i2], id, a); idx.remove(k); cut = true; break }
+        }
+        if !cut { break }
+    }
+    if idx.len() == 3 { v(out, p[idx[0]], id, a); v(out, p[idx[1]], id, a); v(out, p[idx[2]], id, a) }
+}
+pub fn quad(out: &mut Vec<f32>, x0: f32, y0: f32, x1: f32, y1: f32, id: u32, a: f32) { fill_poly(out, &[[x0, y0], [x1, y0], [x1, y1], [x0, y1]], id, a) }
+pub fn rrect(cx: f32, cy: f32, hw: f32, hh: f32, r: f32, tol: f32) -> Vec<[f32; 2]> {
+    let r = r.min(hw).min(hh).max(0.0);
+    let n = if r <= 0.0 { 1 } else { ((std::f32::consts::FRAC_PI_2 / (2.0 * (1.0 - tol.min(r) / r).acos().max(1e-3))).ceil() as usize).clamp(2, 32) };
+    let mut p = vec![];
+    for (k, (sx, sy)) in [(1.0, -1.0), (1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0)].iter().enumerate() {
+        let (ccx, ccy) = (cx + sx * (hw - r), cy + sy * (hh - r));
+        let a0 = -std::f32::consts::FRAC_PI_2 + k as f32 * std::f32::consts::FRAC_PI_2;
+        for i in 0..=n { let t = a0 + std::f32::consts::FRAC_PI_2 * i as f32 / n as f32; p.push([ccx + r * t.cos(), ccy + r * t.sin()]) }
+    }
+    p
+}
+/// strip between two rrects with equal vertex counts (stroke / ring)
+pub fn ring(out: &mut Vec<f32>, o: &[[f32; 2]], i: &[[f32; 2]], id: u32, a: f32) {
+    let n = o.len().min(i.len());
+    for k in 0..n { let j = (k + 1) % n; v(out, o[k], id, a); v(out, o[j], id, a); v(out, i[k], id, a); v(out, o[j], id, a); v(out, i[j], id, a); v(out, i[k], id, a) }
+}
+/// bevel band: only the top (or bottom) half of the ring between body and an offset inner outline
+pub fn band_top(out: &mut Vec<f32>, o: &[[f32; 2]], i: &[[f32; 2]], cy: f32, id: u32, a: f32, top: bool) {
+    if a <= 0.0 { return }
+    let n = o.len().min(i.len());
+    for k in 0..n { let j = (k + 1) % n; let up = o[k][1] < cy && o[j][1] < cy;
+        if up == top { v(out, o[k], id, a); v(out, o[j], id, a); v(out, i[k], id, a); v(out, o[j], id, a); v(out, i[j], id, a); v(out, i[k], id, a) } }
+}
