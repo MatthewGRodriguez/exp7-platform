@@ -1,3 +1,6 @@
 **/target/
+**/node_modules/
 **/*.explore.html
 **/*.cwasm
+loader/package-lock.json
+sm_pose_component/.vscode/

@@ -1,58 +1,18 @@
-# WASI 0.3 component path (JRender) — stage 1
+# WASI 0.3 migration (JRender) — stages 1–2
 
-**WASI version: 0.3 only** (`wasm32-wasip3`). Do not confuse with wasip2 / WASI 0.2.
+**WASI 0.3 only** (`wasm32-wasip3`). Not wasip2.
 
-## What works now (tested)
+## Stage 1 — pose mixer
+- `sm_pose_component/` → `jrender:sm-pose/mixer@0.1.0`
+- `host_multitick/` multi-tick Wasmtime p3 — PASS
 
-| Piece | Evidence |
-|---|---|
-| Guest crate | `sm_pose_component/` — WIT world `sm` exports `jrender:sm-pose/mixer@0.1.0` |
-| Build | `cargo +nightly build --release --target wasm32-wasip3` |
-| Artifact | `artifacts/sm_pose_wasip3.wasm` (~75 313 B; imports wasi:clocks@0.3.0) |
-| Imports | `wasi:clocks/monotonic-clock@0.3.0`, `wasi:clocks/system-clock@0.3.0`, `wasi:cli/*@0.3.0` |
-| Export | `jrender:sm-pose/mixer@0.1.0` (`go` / `tick` / `cur` / `set-edge-ms` / `get-pose`) |
-| Host | `host_multitick/` — Wasmtime **51.0.0-rc.1** + `wasmtime_wasi::p3` |
-| Multi-tick | Same instance: idle→invalid across 0..120 ms, then invalid→pressed; poses match ViewStates `POSES` |
-| Report | `artifacts/multitick_report.json` (`ok: true`) |
+## Stage 2 — tessellation Host ABI + geometry parity + JS loader
+- `jr_component/` → `jrender:runtime/runtime@0.1.0` wrapping real `runtime::host` (load/frame/buf)
+- `host_jr_compare/` — wasip3 component **byte-identical** buffers vs `jrender_core_twin.wasm` on `ui_slab.jrb` and `room.jrb`
+- `loader/` — jco + **preview3-shim** path (JSPI) for demo-usable JS host
 
-Toolchain (Mac, verified this run):
-- rustc 1.101.0-nightly (249c1e4e3 2026-11-05)
-- wasm-tools 1.263.0
-- wasmtime 51.0.0-rc.1
+## Toolchain
+rustc 1.101.0-nightly · wasm-tools 1.263.0 · Wasmtime 51.0.0-rc.1 · jco 1.41.0 · preview3-shim
 
-## Build & test
-
-```sh
-export PATH="$HOME/.cargo/bin:$PATH"
-cd wasi03/sm_pose_component
-cargo component bindings
-cargo +nightly build --release --target wasm32-wasip3
-cp target/wasm32-wasip3/release/sm_pose.wasm ../artifacts/sm_pose_wasip3.wasm
-wasm-tools validate ../artifacts/sm_pose_wasip3.wasm
-wasm-tools component wit ../artifacts/sm_pose_wasip3.wasm   # must show wasi:*@0.3.0 + mixer export
-
-cd ../host_multitick
-cargo build --release
-./target/release/host_multitick ../artifacts/sm_pose_wasip3.wasm ../artifacts/multitick_report.json
-```
-
-## Host glue that remains (honest)
-
-| Concern | In component? | Host |
-|---|---|---|
-| Pose / view.states subset | **Yes** (this stage) | Wasmtime p3 linker |
-| WebGPU / canvas / swapchain / rAF | **No** — no WASI WebGPU world | Custom JS/native host (unchanged) |
-| DOM TextField / IME | **No** | DOM host |
-| Full tessellation `jr_*` / JRB Machine fish·coin·button | **Not yet** | Still core wasm + JS |
-| Atlas eval / proposals / circuits | **Not yet** | Still Exp7 JS |
-
-## Not done (next stages)
-
-1. Expand WIT (`jr-layout`, `jr-dl-patch`, atlas eval slices) with real Rust ports + multi-call tests.
-2. Wire demo/browser via a real component host (Shortcuts / jco preview3 / custom); bare `WebAssembly.instantiate` rejecting components is expected, not a blocker.
-3. Keep shipping core `wasm32-unknown-unknown` baseline until component path covers demo matrix.
-4. Do **not** treat wasip2 artifacts as 0.3 evidence.
-
-## vs prior spike (`deliver/.../wasi03_spike`)
-
-Spike built wasip3 **without** WIT-exported `sm_*` (C ABI on embedded core only; no multi-call component host). This tree lifts mixer into the component world and runs multi-tick Wasmtime calls.
+## Host glue forever
+WebGPU / canvas / rAF / DOM TextField — not in WASI.

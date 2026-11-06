@@ -334,29 +334,65 @@ pub(crate) fn push_paint(v: &mut Vec<f32>, p: &Paint, ctm: &[f32; 6]) {
     v.extend_from_slice(&w);
 }
 
-// ---------------- host ABI ----------------
+// ---------------- host ABI (Rust + C) ----------------
 static mut ST: Option<State> = None;
 static mut INBUF: Vec<u8> = Vec::new();
 fn st() -> &'static mut State { unsafe { ST.as_mut().unwrap() } }
-#[no_mangle] pub extern "C" fn jr_alloc(n: u32) -> *mut u8 { unsafe { INBUF = vec![0; n as usize]; INBUF.as_mut_ptr() } }
-#[no_mangle] pub extern "C" fn jr_init(w: f32, h: f32, dpr: f32, reduced: u32) -> i32 {
-    unsafe { match State::new(&INBUF, w, h, dpr, reduced != 0) { Ok(s) => { ST = Some(s); INBUF = Vec::new(); 0 } Err(_) => -1 } }
+
+/// Safe Rust surface used by the WASI 0.3 component world (and by the legacy C ABI).
+pub mod host {
+    use super::*;
+    pub fn alloc(n: u32) -> *mut u8 { unsafe { INBUF = vec![0; n as usize]; INBUF.as_mut_ptr() } }
+    pub fn load_from_inbuf(w: f32, h: f32, dpr: f32, reduced: bool) -> i32 {
+        unsafe { match State::new(&INBUF, w, h, dpr, reduced) { Ok(s) => { ST = Some(s); INBUF = Vec::new(); 0 } Err(_) => -1 } }
+    }
+    pub fn load_bytes(bytes: &[u8], w: f32, h: f32, dpr: f32, reduced: bool) -> i32 {
+        unsafe { INBUF = bytes.to_vec(); load_from_inbuf(w, h, dpr, reduced) }
+    }
+    pub fn aspect() -> f32 { st().scene.vbw / st().scene.vbh }
+    pub fn resize(w: f32, h: f32, dpr: f32) -> u32 { st().resize(w, h, dpr) }
+    pub fn reduced(on: bool) -> u32 {
+        let s = st(); s.reduced = on; let to = s.target(s.cur); s.pose = to; s.animating = false; s.build_dyn();
+        if let Some(f) = &mut s.fish { f.reduced = s.reduced; f.wake() } s.build_layers(0.0); D_DYN | D_PAINT | D_LAYER | ANIM
+    }
+    pub fn seek(ms: f64) -> u32 { let s = st(); if let Some(c) = &mut s.coin { c.set_time(ms) } s.build_layers(0.0); D_LAYER }
+    pub fn visible(on: bool) -> u32 { st().set_visible(on) }
+    pub fn pointer(kind: u32, x: f32, y: f32) -> u32 { st().pointer(kind, x, y) }
+    pub fn frame(t: f64) -> u32 { st().frame(t) }
+    pub fn clicks() -> u32 { st().clicks }
+    pub fn ptr(k: u32) -> *const u8 {
+        let s = st(); match k {
+            0 => s.stat.as_ptr() as _, 1 => s.dynv.as_ptr() as _, 2 => s.paints.as_ptr() as _, 3 => s.uni.as_ptr() as _,
+            5 => s.layers.as_ptr() as _, 6 => s.cmds.as_ptr() as _, _ => SHADER.as_ptr()
+        }
+    }
+    pub fn len(k: u32) -> u32 {
+        let s = st(); (match k {
+            0 => s.stat.len() * 4, 1 => s.dynv.len() * 4, 2 => s.paints.len() * 4, 3 => 16,
+            5 => s.layers.len() * 4, 6 => s.cmds.len() * 4, _ => SHADER.len()
+        }) as u32
+    }
+    pub fn buf_copy(k: u32) -> Vec<u8> {
+        let n = len(k) as usize; let p = ptr(k);
+        if p.is_null() || n == 0 { return Vec::new(); }
+        unsafe { std::slice::from_raw_parts(p, n).to_vec() }
+    }
 }
-#[no_mangle] pub extern "C" fn jr_aspect() -> f32 { st().scene.vbw / st().scene.vbh }
-#[no_mangle] pub extern "C" fn jr_resize(w: f32, h: f32, dpr: f32) -> u32 { st().resize(w, h, dpr) }
-#[no_mangle] pub extern "C" fn jr_reduced(on: u32) -> u32 { let s = st(); s.reduced = on != 0; let to = s.target(s.cur); s.pose = to; s.animating = false; s.build_dyn();
-    if let Some(f) = &mut s.fish { f.reduced = s.reduced; f.wake() } s.build_layers(0.0); D_DYN | D_PAINT | D_LAYER | ANIM }
+
+#[no_mangle] pub extern "C" fn jr_alloc(n: u32) -> *mut u8 { host::alloc(n) }
+#[no_mangle] pub extern "C" fn jr_init(w: f32, h: f32, dpr: f32, reduced: u32) -> i32 { host::load_from_inbuf(w, h, dpr, reduced != 0) }
+#[no_mangle] pub extern "C" fn jr_aspect() -> f32 { host::aspect() }
+#[no_mangle] pub extern "C" fn jr_resize(w: f32, h: f32, dpr: f32) -> u32 { host::resize(w, h, dpr) }
+#[no_mangle] pub extern "C" fn jr_reduced(on: u32) -> u32 { host::reduced(on != 0) }
 /// capture/test only: put the coin loop at an exact time (ms) and rebuild the layer table
-#[no_mangle] pub extern "C" fn jr_seek(ms: f64) -> u32 { let s = st(); if let Some(c) = &mut s.coin { c.set_time(ms) } s.build_layers(0.0); D_LAYER }
-#[no_mangle] pub extern "C" fn jr_visible(on: u32) -> u32 { st().set_visible(on != 0) }
-#[no_mangle] pub extern "C" fn jr_pointer(kind: u32, x: f32, y: f32) -> u32 { st().pointer(kind, x, y) }
-#[no_mangle] pub extern "C" fn jr_frame(t: f64) -> u32 { st().frame(t) }
-#[no_mangle] pub extern "C" fn jr_clicks() -> u32 { st().clicks }
+#[no_mangle] pub extern "C" fn jr_seek(ms: f64) -> u32 { host::seek(ms) }
+#[no_mangle] pub extern "C" fn jr_visible(on: u32) -> u32 { host::visible(on != 0) }
+#[no_mangle] pub extern "C" fn jr_pointer(kind: u32, x: f32, y: f32) -> u32 { host::pointer(kind, x, y) }
+#[no_mangle] pub extern "C" fn jr_frame(t: f64) -> u32 { host::frame(t) }
+#[no_mangle] pub extern "C" fn jr_clicks() -> u32 { host::clicks() }
 /// buffers: 0 static records (words), 1 dynamic verts (16 B), 2 paints, 3 uniform, 4 WGSL source (bytes), 5 layer table, 6 draw list (u32 x8: kind, first word, vertex count, id, hw bits, split, disc word, 0)
-#[no_mangle] pub extern "C" fn jr_ptr(k: u32) -> *const u8 { let s = st(); match k { 0 => s.stat.as_ptr() as _, 1 => s.dynv.as_ptr() as _, 2 => s.paints.as_ptr() as _, 3 => s.uni.as_ptr() as _,
-    5 => s.layers.as_ptr() as _, 6 => s.cmds.as_ptr() as _, _ => SHADER.as_ptr() } }
-#[no_mangle] pub extern "C" fn jr_len(k: u32) -> u32 { let s = st(); (match k { 0 => s.stat.len() * 4, 1 => s.dynv.len() * 4, 2 => s.paints.len() * 4, 3 => 16,
-    5 => s.layers.len() * 4, 6 => s.cmds.len() * 4, _ => SHADER.len() }) as u32 }
+#[no_mangle] pub extern "C" fn jr_ptr(k: u32) -> *const u8 { host::ptr(k) }
+#[no_mangle] pub extern "C" fn jr_len(k: u32) -> u32 { host::len(k) }
 
 /// wasm heap: power-of-two size classes with per-class free lists on a bump arena (frame-to-frame allocations repeat the same
 /// sizes, so blocks recycle; replaces std's dlmalloc, ~6 KB less code). Values computed are unaffected by the allocator.

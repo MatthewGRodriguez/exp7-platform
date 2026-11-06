@@ -1,0 +1,26 @@
+package jrender:runtime@0.1.0;
+
+/// WASI 0.3 component world wrapping the existing JRender Host ABI (JRB.md).
+/// WebGPU/canvas remain host-side; this exports tessellation load/frame/buffer access.
+interface runtime {
+  /// Copy `.jrb`/`.jrbx` bytes in, parse+tessellate. 0 ok, -1 parse fail.
+  load: func(jrb: list<u8>, w: f32, h: f32, dpr: f32, reduced: bool) -> s32;
+
+  resize: func(w: f32, h: f32, dpr: f32) -> u32;
+  frame: func(t-ms: f64) -> u32;
+  reduced: func(on: bool) -> u32;
+  pointer: func(kind: u32, x: f32, y: f32) -> u32;
+  visible: func(on: bool) -> u32;
+  seek: func(ms: f64) -> u32;
+  aspect: func() -> f32;
+  clicks: func() -> u32;
+
+  /// Buffer k: 0 static, 1 dyn, 2 paints, 3 uniform, 5 layers, 6 cmds, else WGSL.
+  buf-len: func(k: u32) -> u32;
+  /// Copy of buffer k (safe across component boundary; no raw pointers).
+  buf: func(k: u32) -> list<u8>;
+}
+
+world jr {
+  export runtime;
+}
