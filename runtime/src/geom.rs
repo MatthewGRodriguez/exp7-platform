@@ -140,8 +140,12 @@ pub fn stroke_recs(segs: &mut Vec<f32>, discs: &mut Vec<f32>, p: &[[f32; 2]], cl
     for i in 0..n { let end = !closed && (i == 0 || i == n - 1); if !end || cap == 1 { discs.extend_from_slice(&p[i]) } }
 }
 /// Ear clipping for simple polygons (fast fan path for convex). Holes / self-intersection: M1 (stencil-then-cover).
+/// stalled ear clips seen (count, area of the remainder in user units^2); ROBUST = fill the remainder (off for JRB v0/v1)
+pub static mut STALL: (u32, f64) = (0, 0.0);
+pub static mut ROBUST: bool = false;
 pub fn fill_poly(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32, a: f32) {
     let n = p.len(); if n < 3 { return }
+    if unsafe { ROBUST } { for q in ear_robust(p) { v(out, q, id, a) } return }
     let s = if area(p) >= 0.0 { 1.0 } else { -1.0 };
     if (0..n).all(|i| cross(p[i], p[(i + 1) % n], p[(i + 2) % n]) * s >= -1e-9) {
         for i in 1..n - 1 { v(out, p[0], id, a); v(out, p[i], id, a); v(out, p[i + 1], id, a) } return;
@@ -158,6 +162,10 @@ pub fn fill_poly(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32, a: f32) {
         if !cut { break }
     }
     if idx.len() == 3 { v(out, p[idx[0]], id, a); v(out, p[idx[1]], id, a); v(out, p[idx[2]], id, a) }
+    else if idx.len() > 3 { // ear clipping stalled (collinear / duplicate / self-touching input): robust fallback, never drop area
+        let rest: Vec<[f32; 2]> = idx.iter().map(|&i| p[i]).collect(); let mut t = vec![]; crate::tess::tess(&[&rest], false, &mut t);
+        unsafe { STALL.0 += 1; STALL.1 += crate::tess::tri_area(&t); }
+        if unsafe { ROBUST } { for q in t { v(out, q, id, a) } } }
 }
 /// static (room) fill as 4-word records [x, y, anchor, id]: convex polygons become one fan contour, ear-clipped polygons one
 /// 3-record contour per triangle. The shader draws (anchor, i, i+1) per record, so the triangles, their order and their
@@ -166,6 +174,7 @@ pub fn fill_recs(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32) {
     let n = p.len(); if n < 3 { return }
     let fid = f32::from_bits(id);
     let tri = |out: &mut Vec<f32>, q: &[[f32; 2]]| { let an = f32::from_bits(out.len() as u32); for v in q { out.extend_from_slice(&[v[0], v[1], an, fid]) } };
+    if unsafe { ROBUST } { for q in ear_robust(p).chunks_exact(3) { tri(out, q) } return }
     let s = if area(p) >= 0.0 { 1.0 } else { -1.0 };
     if (0..n).all(|i| cross(p[i], p[(i + 1) % n], p[(i + 2) % n]) * s >= -1e-9) { tri(out, p); return }
     let mut idx: Vec<usize> = (0..n).collect(); let mut guard = 0;
@@ -180,6 +189,48 @@ pub fn fill_recs(out: &mut Vec<f32>, p: &[[f32; 2]], id: u32) {
         if !cut { break }
     }
     if idx.len() == 3 { tri(out, &[p[idx[0]], p[idx[1]], p[idx[2]]]) }
+    else if idx.len() > 3 { // ear clipping stalled on collinear / duplicate / self-touching input
+        let rest: Vec<[f32; 2]> = idx.iter().map(|&i| p[i]).collect(); let mut t = vec![]; crate::tess::tess(&[&rest], false, &mut t);
+        let ar = crate::tess::tri_area(&t);
+        unsafe { STALL.0 += 1; STALL.1 += ar; }
+        // JRB v0/v1 (the shipped room) keeps the old behaviour bit for bit: the rest is dropped there and counted in STALL.
+        // JRB v2 scenes and the draw list get the robust fallback.
+        if unsafe { ROBUST } { for q in t.chunks_exact(3) { tri(out, q) } } }
+}
+/// Robust ear clipping (JRB v2 and draw lists): scale-relative convexity test, ear clipping, the stalled rest through the
+/// trapezoid tessellator, and a final check that the triangles cover exactly |area(p)|; if not (self-touching or
+/// self-intersecting input) the whole polygon goes through the tessellator (nonzero rule). Never panics, never drops area.
+pub fn ear_robust(p: &[[f32; 2]]) -> Vec<[f32; 2]> {
+    let mut out: Vec<[f32; 2]> = vec![];
+    let q: Vec<[f32; 2]> = p.iter().copied().filter(|v| v[0].is_finite() && v[1].is_finite()).collect();
+    let n = q.len(); if n < 3 { return out }
+    let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
+    for v in &q { x0 = x0.min(v[0] as f64); y0 = y0.min(v[1] as f64); x1 = x1.max(v[0] as f64); y1 = y1.max(v[1] as f64) }
+    let sc = ((x1 - x0) * (y1 - y0)).max(f64::MIN_POSITIVE);
+    let cr = |a: [f32; 2], b: [f32; 2], c: [f32; 2]| (b[0] as f64 - a[0] as f64) * (c[1] as f64 - a[1] as f64) - (b[1] as f64 - a[1] as f64) * (c[0] as f64 - a[0] as f64);
+    let ar: f64 = (0..n).map(|i| { let (a, b) = (q[i], q[(i + 1) % n]); a[0] as f64 * b[1] as f64 - b[0] as f64 * a[1] as f64 }).sum::<f64>() * 0.5;
+    let s = if ar >= 0.0 { 1.0 } else { -1.0 };
+    if (0..n).all(|i| cr(q[i], q[(i + 1) % n], q[(i + 2) % n]) * s >= -1e-12 * sc) { for i in 1..n - 1 { out.extend_from_slice(&[q[0], q[i], q[i + 1]]) } }
+    else {
+        let mut idx: Vec<usize> = (0..n).collect(); let mut guard = 0;
+        while idx.len() > 3 && guard < n * n { guard += 1; let m = idx.len(); let mut cut = false;
+            for k in 0..m { let (i0, i1, i2) = (idx[(k + m - 1) % m], idx[k], idx[(k + 1) % m]);
+                if cr(q[i0], q[i1], q[i2]) * s <= 0.0 { continue }
+                let ear = idx.iter().all(|&j| j == i0 || j == i1 || j == i2 || !(cr(q[i0], q[i1], q[j]) * s >= 0.0 && cr(q[i1], q[i2], q[j]) * s >= 0.0 && cr(q[i2], q[i0], q[j]) * s >= 0.0));
+                if ear { out.extend_from_slice(&[q[i0], q[i1], q[i2]]); idx.remove(k); cut = true; break } }
+            if !cut { break } }
+        if idx.len() == 3 { out.extend_from_slice(&[q[idx[0]], q[idx[1]], q[idx[2]]]) }
+        else if idx.len() > 3 { let rest: Vec<[f32; 2]> = idx.iter().map(|&i| q[i]).collect(); let mut t = vec![]; crate::tess::tess(&[&rest], false, &mut t); unsafe { STALL.0 += 1 } out.extend(t) }
+    }
+    let got: f64 = out.chunks_exact(3).map(|t| cr(t[0], t[1], t[2]).abs() * 0.5).sum();
+    if (got - ar.abs()).abs() > 1e-6 * sc + 1e-6 * ar.abs() { out.clear(); crate::tess::tess(&[&q], false, &mut out) }
+    out
+}
+/// fill with a rule over all subpaths (JRB v2 node kind 4): robust trapezoid tessellation as 3-record contours
+pub fn fill_rule_recs(out: &mut Vec<f32>, subs: &[Vec<[f32; 2]>], evenodd: bool, id: u32) {
+    let c: Vec<&[[f32; 2]]> = subs.iter().map(|s| &s[..]).collect(); let mut t = vec![]; crate::tess::tess(&c, evenodd, &mut t);
+    let fid = f32::from_bits(id);
+    for q in t.chunks_exact(3) { let an = f32::from_bits(out.len() as u32); for v in q { out.extend_from_slice(&[v[0], v[1], an, fid]) } }
 }
 pub fn quad(out: &mut Vec<f32>, x0: f32, y0: f32, x1: f32, y1: f32, id: u32, a: f32) { fill_poly(out, &[[x0, y0], [x1, y0], [x1, y1], [x0, y1]], id, a) }
 pub fn rrect(cx: f32, cy: f32, hw: f32, hh: f32, r: f32, tol: f32) -> Vec<[f32; 2]> {

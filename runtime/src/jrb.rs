@@ -1,10 +1,10 @@
 //! JRB v0 reader (see ../../format/JRB.md).
 pub const IDM: [f32; 6] = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
 pub enum Paint { Solid([f32; 4]), Grad { lin: bool, prm: [f32; 4], m: [f32; 6], stops: Vec<(f32, [f32; 4])> } }
-#[derive(Clone, Copy, Debug)] pub enum NodeKind { Group, Fill(u32, u32), Pattern(u32, usize, [f32; 6], f32, f32), Use(usize) }
+#[derive(Clone, Copy, Debug)] pub enum NodeKind { Group, Fill(u32, u32), Pattern(u32, usize, [f32; 6], f32, f32), Use(usize), FillRule(u32, u32, bool) }
 pub struct Node { pub kind: NodeKind, pub tf: [f32; 6], pub children: Vec<usize> }
 /// verbs: 0 line(1 pt), 1 quad(2), 2 cubic(3)
-pub struct Sub { pub start: [f32; 2], pub verbs: Vec<u8>, pub pts: Vec<[f32; 2]>, pub closed: bool }
+#[derive(Clone)] pub struct Sub { pub start: [f32; 2], pub verbs: Vec<u8>, pub pts: Vec<[f32; 2]>, pub closed: bool }
 /// rig item: kind 0 fill nonzero, 1 fill evenodd, 2 stroke (w = full width, cap/join codes)
 pub struct Item { pub kind: u8, pub path: u32, pub paint: u32, pub w: f32, pub cap: u8, pub join: u8 }
 pub struct Layer { pub name: String, pub flags: u8, pub items: Vec<Item> }
@@ -15,7 +15,7 @@ pub enum Data { F(Vec<f32>), S(String) }
 pub struct ElState { pub lift: f32, pub tilt: f32, pub scale: f32, pub op: f32, pub ring: u8 }
 pub struct Trans { pub from: u8, pub to: u8, pub ev: u8, pub ms: u16, pub ease: u8, pub click: u8 }
 pub struct Machine { pub eases: Vec<[f32; 4]>, pub states: Vec<ElState>, pub trans: Vec<Trans>, pub button: [f32; 5], pub initial: usize, pub pressed: usize }
-pub struct Scene { pub vbw: f32, pub vbh: f32, pub paths: Vec<Vec<Sub>>, pub paints: Vec<Paint>, pub nodes: Vec<Node>, pub sm: Option<Machine>,
+pub struct Scene { pub ver: u8, pub vbw: f32, pub vbh: f32, pub paths: Vec<Vec<Sub>>, pub paints: Vec<Paint>, pub nodes: Vec<Node>, pub sm: Option<Machine>,
     pub layers: Vec<Layer>, pub tl: Option<Timeline>, pub data: Vec<(String, Data)> }
 impl Scene {
     pub fn f(&self, k: &str) -> &[f32] { for (n, d) in &self.data { if n == k { if let Data::F(v) = d { return v } } } &[] }
@@ -36,9 +36,9 @@ impl<'a> R<'a> {
 }
 pub fn parse(b: &[u8]) -> Res<Scene> {
     if b.len() < 16 || &b[0..4] != b"JRB\0" { return Err("magic") }
-    let ver = b[4]; if ver > 1 { return Err("version") }
+    let ver = b[4]; if ver > 2 { return Err("version") }
     let mut r = R { b, i: 6 }; let q = r.u16()? as f32; let vbw = r.f32()?; let vbh = r.f32()?;
-    let mut sc = Scene { vbw, vbh, paths: vec![], paints: vec![], nodes: vec![], sm: None, layers: vec![], tl: None, data: vec![] };
+    let mut sc = Scene { ver, vbw, vbh, paths: vec![], paints: vec![], nodes: vec![], sm: None, layers: vec![], tl: None, data: vec![] };
     while r.i < b.len() {
         let tag = r.u8()?; let len = r.n()?; let end = r.i + len; if end > b.len() { return Err("section") }
         let mut s = R { b: &b[..end], i: r.i };
@@ -66,7 +66,8 @@ pub fn parse(b: &[u8]) -> Res<Scene> {
                     let k = match kind { 0 => { s.u8()?; NodeKind::Group }
                         1 => NodeKind::Fill(s.n()? as u32, s.n()? as u32),
                         2 => { let p = s.n()? as u32; let t = s.n()?; let m = s.m6()?; let w = s.f32()?; let h = s.f32()?; NodeKind::Pattern(p, t, m, w, h) }
-                        3 => NodeKind::Use(s.n()?), _ => return Err("node kind") };
+                        3 => NodeKind::Use(s.n()?),
+                        4 => NodeKind::FillRule(s.n()? as u32, s.n()? as u32, s.u8()? & 1 == 1), _ => return Err("node kind") };
                     sc.nodes.push(Node { kind: k, tf, children: vec![] }); parents.push(parent);
                 }
                 for (i, p) in parents.iter().enumerate() { if *p >= 0 { sc.nodes[*p as usize].children.push(i) } } }

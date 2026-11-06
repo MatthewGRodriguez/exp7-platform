@@ -1,0 +1,724 @@
+//! Draw-list scenes (DL v1): UI content as nodes with ids (rects, rounded rects, borders, paths with a fill rule, vector text),
+//! clip/scroll groups, hit regions, an event queue, incremental patches and several scenes per instance. Binary formats and
+//! the ABI are in ../../format/JRB.md ("DL v1") and API.md. Nothing here panics on bad input: parse errors reject the whole
+//! list or patch before anything is applied.
+use crate::geom::{flatten_into, rrect};
+use crate::jrb::Sub;
+use crate::tess::tess;
+use std::collections::BTreeMap;
+
+pub const SHADER_DL: &str = include_str!(concat!(env!("OUT_DIR"), "/dl.min.wgsl"));
+// dirty / return bits
+pub const F_VERTS: u32 = 1; pub const F_GROUPS: u32 = 2; pub const F_UNI: u32 = 4; pub const F_RANGES: u32 = 8; pub const F_REALLOC: u32 = 16;
+pub const F_EVENTS: u32 = 32; pub const F_CURSOR: u32 = 64; pub const F_CURSOR_PTR: u32 = 128;
+// event kinds
+pub const EV_ENTER: u32 = 1; pub const EV_LEAVE: u32 = 2; pub const EV_DOWN: u32 = 3; pub const EV_UP: u32 = 4; pub const EV_CLICK: u32 = 5;
+pub const EV_SCROLL: u32 = 6; pub const EV_WHEEL: u32 = 7; pub const EV_KEYDOWN: u32 = 8; pub const EV_KEYUP: u32 = 9; pub const EV_MOVE: u32 = 10; pub const EV_CANCEL: u32 = 11;
+pub const EV_DRAGSTART: u32 = 12; pub const EV_DRAG: u32 = 13; pub const EV_DRAGEND: u32 = 14;
+/// event record: 12 u32 words (kind, id, x, y, buttons, a, b, code, vx, vy, pointer id, modifiers)
+pub const EVW: usize = 12;
+const NONE: u32 = u32::MAX;
+
+// ---------------- font (JRF v1) ----------------
+pub struct Glyph { pub cp: u32, pub adv: f32, subs: Vec<Sub> }
+pub struct Font { pub upm: f32, pub asc: f32, pub desc: f32, pub glyphs: Vec<Glyph>, cache: BTreeMap<(u32, i32), Vec<[f32; 2]>> }
+struct Rd<'a> { b: &'a [u8], i: usize }
+impl<'a> Rd<'a> {
+    fn u8(&mut self) -> Option<u8> { let v = *self.b.get(self.i)?; self.i += 1; Some(v) }
+    fn u16(&mut self) -> Option<u16> { Some(self.u8()? as u16 | (self.u8()? as u16) << 8) }
+    fn uv(&mut self) -> Option<u64> { let mut v = 0u64; let mut sh = 0; loop { let b = self.u8()?; v |= ((b & 0x7f) as u64) << sh; if b & 0x80 == 0 { return Some(v) } sh += 7; if sh > 63 { return None } } }
+    fn sv(&mut self) -> Option<i64> { let u = self.uv()?; Some((u >> 1) as i64 ^ -((u & 1) as i64)) }
+}
+impl Font {
+    /// "JRF\0", u8 version 1, u8 0, u16 upm, i16 ascender, i16 descender, u16 Q, uv n glyphs; glyph: uv codepoint delta, uv advance*Q,
+    /// uv nsub, sub: uv nverbs, verbs 2 bits LSB first (0 line, 1 quad, 2 cubic), points sv dx dy (Q units, y up, chain restarts per glyph)
+    pub fn parse(b: &[u8]) -> Option<Font> {
+        if b.len() < 14 || &b[0..4] != b"JRF\0" || b[4] != 1 { return None }
+        let mut r = Rd { b, i: 6 }; let upm = r.u16()? as f32; let asc = r.u16()? as i16 as f32; let desc = r.u16()? as i16 as f32; let q = r.u16()?.max(1) as f32;
+        let n = r.uv()? as usize; if n > 200_000 { return None } let mut glyphs = Vec::with_capacity(n); let mut cp = 0u32;
+        for _ in 0..n {
+            cp = cp.checked_add(r.uv()? as u32)?; let adv = r.uv()? as f32 / q; let ns = r.uv()? as usize; let mut subs = Vec::with_capacity(ns.min(64));
+            let (mut px, mut py) = (0i64, 0i64);
+            for _ in 0..ns {
+                let nv = r.uv()? as usize; if nv > 100_000 { return None } let mut verbs = Vec::with_capacity(nv); let mut pk = 0u8;
+                for k in 0..nv { if k % 4 == 0 { pk = r.u8()? } let v = (pk >> (2 * (k % 4))) & 3; if v == 3 { return None } verbs.push(v) }
+                let npts = 1 + verbs.iter().map(|v| *v as usize + 1).sum::<usize>(); let mut pts = Vec::with_capacity(npts);
+                for _ in 0..npts { px += r.sv()?; py += r.sv()?; pts.push([px as f32 / q, py as f32 / q]) }
+                subs.push(Sub { start: pts[0], verbs, pts: pts[1..].to_vec(), closed: true });
+            }
+            glyphs.push(Glyph { cp, adv, subs });
+        }
+        // notdef: a hollow box (0.6 em advance), appended with cp u32::MAX so the codepoint order stays sorted
+        if glyphs.last().map(|g| g.cp == u32::MAX).unwrap_or(false) { return None }
+        let u = upm.max(1.0); let (x0, x1, y0, y1, t) = (0.08 * u, 0.52 * u, 0.0, 0.7 * u, 0.06 * u);
+        let bx = |a: [f32; 2], b: [f32; 2], c: [f32; 2], d: [f32; 2]| Sub { start: a, verbs: vec![0, 0, 0], pts: vec![b, c, d], closed: true };
+        let nd = vec![bx([x0, y0], [x1, y0], [x1, y1], [x0, y1]), bx([x0 + t, y0 + t], [x0 + t, y1 - t], [x1 - t, y1 - t], [x1 - t, y0 + t])];
+        glyphs.push(Glyph { cp: u32::MAX, adv: 0.6 * u, subs: nd });
+        Some(Font { upm: u, asc, desc, glyphs, cache: BTreeMap::new() })
+    }
+    pub fn find(&self, cp: u32) -> Option<usize> { self.glyphs.binary_search_by(|g| g.cp.cmp(&cp)).ok() }
+    /// glyph used for cp: control characters (< 32, also DEL) have none (zero advance, no ink); a codepoint the font lacks uses notdef
+    fn gi(&self, cp: u32) -> Option<usize> { if cp < 32 || cp == 127 { return None } Some(self.find(cp).unwrap_or(self.glyphs.len() - 1)) }
+    /// true if the font has a real glyph for cp (space included, notdef and control characters excluded)
+    pub fn has(&self, cp: u32) -> bool { cp >= 32 && cp != 127 && cp != u32::MAX && self.find(cp).is_some() }
+    pub fn adv(&self, cp: u32) -> f32 { match self.gi(cp) { Some(i) => self.glyphs[i].adv, None => 0.0 } }
+    /// greedy word wrap: lines as (start, end, ellipsis) ranges of cps (end excludes trailing spaces). Newline (10) is a hard
+    /// break; lines break after the last space that fits, an overlong word breaks by character (at least one per line).
+    /// maxw <= 0: no width limit. maxl > 0 limits the line count; with ell the last line is cut to fit "..." when text remains.
+    pub fn wrap(&self, cps: &[u32], size: f32, maxw: f32, maxl: u32, ell: bool) -> Vec<(u32, u32, bool)> {
+        let k = size / self.upm; let maxw = if maxw > 0.0 { maxw } else { f32::INFINITY }; let n = cps.len(); let mut out = vec![]; let mut s = 0usize;
+        loop {
+            let (mut i, mut w, mut brk) = (s, 0.0f32, usize::MAX); let (mut end, mut next, mut hard) = (n, n, false);
+            while i < n { let c = cps[i]; if c == 10 { end = i; next = i + 1; hard = true; break }
+                let a = self.adv(c) * k; if c == 32 { brk = i }
+                if w + a > maxw && c != 32 && i > s { if brk != usize::MAX && brk > s { end = brk; next = brk + 1 } else { end = i; next = i } break }
+                w += a; i += 1 }
+            if !hard { while next < n && cps[next] == 32 { next += 1 } }
+            while end > s && cps[end - 1] == 32 { end -= 1 }
+            let more = next < n || (hard && next == n);
+            if maxl > 0 && out.len() as u32 + 1 == maxl && more {
+                if ell { let e = self.ellipsis(); let ew = self.width(&e, size); let mut stop = s; while stop < n && cps[stop] != 10 { stop += 1 }
+                    let mut w = ew; let mut m = s; while m < stop { let a = self.adv(cps[m]) * k; if w + a > maxw { break } w += a; m += 1 }
+                    while m > s && cps[m - 1] == 32 { m -= 1 } out.push((s as u32, m as u32, true)) } else { out.push((s as u32, end as u32, false)) }
+                return out }
+            out.push((s as u32, end as u32, false));
+            if next >= n { if hard { out.push((n as u32, n as u32, false)) } return out }
+            s = next;
+        }
+    }
+    pub fn width(&self, cps: &[u32], size: f32) -> f32 { let mut w = 0.0; for &c in cps { w += self.adv(c) } w * size / self.upm }
+    /// triangles of glyph i in font units (y up), flattened at tolerance 2^bucket font units (nonzero rule, holes included)
+    fn tris(&mut self, i: usize, bucket: i32) -> &Vec<[f32; 2]> { self.tris_x(i, bucket, false) }
+    /// bold = synthetic embolden: every flattened contour is offset by EMB em along its outward normal (outer contours grow,
+    /// holes shrink, mitred corners clamped), then tessellated as usual, so edges stay as sharp as the regular outlines
+    fn tris_x(&mut self, i: usize, bucket: i32, bold: bool) -> &Vec<[f32; 2]> {
+        let key = (i as u32 | if bold { 1 << 31 } else { 0 }, bucket);
+        if !self.cache.contains_key(&key) {
+            let tol = (bucket as f32).exp2(); let mut cs: Vec<Vec<[f32; 2]>> = vec![]; let mut buf = vec![];
+            for s in &self.glyphs[i].subs { flatten_into(s, &crate::jrb::IDM, tol, &mut buf); cs.push(buf.clone()) }
+            if bold { embolden(&mut cs, EMB * self.upm) }
+            let c: Vec<&[[f32; 2]]> = cs.iter().map(|v| &v[..]).collect(); let mut t = vec![]; tess(&c, false, &mut t);
+            if self.cache.len() > 4096 { self.cache.clear() } // bound memory: glyph sets x zoom buckets
+            self.cache.insert(key, t);
+        }
+        &self.cache[&key]
+    }
+    /// how many chars of cps fit in maxw (with the ellipsis width reserved when ell > 0)
+    pub fn fit(&self, cps: &[u32], size: f32, maxw: f32, ell: f32) -> usize {
+        let k = size / self.upm; if self.width(cps, size) <= maxw { return cps.len() }
+        let mut w = ell; for (i, &c) in cps.iter().enumerate() { w += self.adv(c) * k; if w > maxw { return i } } cps.len()
+    }
+    pub fn ellipsis(&self) -> Vec<u32> { if self.find(0x2026).is_some() { vec![0x2026] } else { vec![46, 46, 46] } }
+}
+pub static mut FONTS: Vec<Option<Font>> = Vec::new();
+/// synthetic bold strength per side (em); the advance grows by 2 x EMB em so measure and draw agree
+pub const EMB: f32 = 0.022;
+fn embolden(cs: &mut Vec<Vec<[f32; 2]>>, d: f32) {
+    let area = |c: &Vec<[f32; 2]>| { let mut a = 0.0; for i in 0..c.len() { let p = c[i]; let q = c[(i + 1) % c.len()]; a += p[0] * q[1] - q[0] * p[1] } a * 0.5 };
+    let Some(big) = cs.iter().map(|c| area(c)).fold(None, |m: Option<f32>, a| Some(match m { Some(b) if b.abs() >= a.abs() => b, _ => a })) else { return };
+    let sg = if big >= 0.0 { 1.0 } else { -1.0 };
+    for c in cs.iter_mut() { let n = c.len(); if n < 3 { continue } let src = c.clone();
+        let nrm = |a: [f32; 2], b: [f32; 2]| { let (dx, dy) = (b[0] - a[0], b[1] - a[1]); let l = (dx * dx + dy * dy).sqrt(); if l > 0.0 { [sg * dy / l, -sg * dx / l] } else { [0.0, 0.0] } };
+        for i in 0..n { let a = src[(i + n - 1) % n]; let p = src[i]; let b = src[(i + 1) % n]; let n1 = nrm(a, p); let n2 = nrm(p, b);
+            let dt = (1.0 + n1[0] * n2[0] + n1[1] * n2[1]).max(0.3); c[i] = [p[0] + (n1[0] + n2[0]) * d / dt, p[1] + (n1[1] + n2[1]) * d / dt] } }
+}
+// ---------------- rich text (mixed-style runs, item op 9) ----------------
+pub const RS_BOLD: u32 = 1; pub const RS_ITALIC: u32 = 2; pub const RS_UNDER: u32 = 4; pub const RS_STRIKE: u32 = 8; pub const RS_CHIP: u32 = 16;
+#[derive(Clone)] pub struct Run { pub font: u32, pub size: f32, pub col: u32, pub style: u32, pub bg: u32, pub pad: f32, pub rad: f32, pub hit: u32, pub cps: Vec<u32> }
+#[derive(Clone)] pub struct Rich { pub x: f32, pub y: f32, pub maxw: f32, pub align: u32, pub flags: u32, pub lh: f32, pub maxl: u32, pub runs: Vec<Run> }
+/// one laid-out piece of a run on one line: run index, codepoint range in the run, x of the box start, box width (padding
+/// included), text start x, and whether it carries the trailing ellipsis
+pub struct Frag { pub run: u32, pub a: u32, pub b: u32, pub line: u32, pub x: f32, pub w: f32, pub tx: f32, pub ell: bool }
+pub struct RLine { pub top: f32, pub base: f32, pub h: f32, pub w: f32, pub asc: f32, pub desc: f32 }
+fn rfont(r: &Run) -> Option<&'static Font> { unsafe { match FONTS.get(r.font as usize) { Some(Some(f)) => Some(&*(f as *const Font)), _ => None } } }
+fn radv(r: &Run, fo: &Font, cp: u32) -> f32 { let k = r.size / fo.upm; let a = fo.adv(cp); if a == 0.0 { 0.0 } else { (a + if r.style & RS_BOLD != 0 { 2.0 * EMB * fo.upm } else { 0.0 }) * k } }
+/// greedy wrap across runs (same rules as TEXTBOX: spaces are break points, newline is a hard break, overlong words break
+/// by character, trailing spaces trimmed, ellipsis in the style of the last kept character when maxl cuts text), then per
+/// line baseline alignment: line height = max over its runs of size x lh (lh 0 = 1.25), at least ascent + descent;
+/// the baseline sits at top + half leading + max ascent. Chips add their padding left of a run's first and right of its last char.
+pub fn rich_layout(t: &Rich) -> (Vec<RLine>, Vec<Frag>) {
+    let mut g: Vec<(u32, u32, u32)> = vec![]; // (run, index in run, cp)
+    for (ri, r) in t.runs.iter().enumerate() { if rfont(r).is_none() || !(r.size > 0.0) { continue } for (i, &c) in r.cps.iter().enumerate() { g.push((ri as u32, i as u32, c)) } }
+    let n = g.len(); let maxw = if t.maxw > 0.0 { t.maxw } else { f32::INFINITY };
+    let pads = |j: usize| -> (f32, f32) { let (ri, i, _) = g[j]; let r = &t.runs[ri as usize]; if r.style & RS_CHIP == 0 { return (0.0, 0.0) } (if i == 0 { r.pad } else { 0.0 }, if i as usize + 1 == r.cps.len() { r.pad } else { 0.0 }) };
+    let adv = |j: usize| -> f32 { let (ri, _, c) = g[j]; let r = &t.runs[ri as usize]; let fo = rfont(r).unwrap(); let (l, rr) = pads(j); radv(r, fo, c) + l + rr };
+    let mut lines: Vec<(usize, usize, bool)> = vec![]; let mut s = 0usize;
+    if n > 0 { loop {
+        let (mut i, mut w, mut brk) = (s, 0.0f32, usize::MAX); let (mut end, mut next, mut hard) = (n, n, false);
+        while i < n { let c = g[i].2; if c == 10 { end = i; next = i + 1; hard = true; break }
+            let a = adv(i); if c == 32 { brk = i }
+            if w + a > maxw && c != 32 && i > s { if brk != usize::MAX && brk > s { end = brk; next = brk + 1 } else { end = i; next = i } break }
+            w += a; i += 1 }
+        if !hard { while next < n && g[next].2 == 32 { next += 1 } }
+        while end > s && g[end - 1].2 == 32 { end -= 1 }
+        let more = next < n || (hard && next == n);
+        if t.maxl > 0 && lines.len() as u32 + 1 == t.maxl && more {
+            if t.flags & 1 != 0 { let mut stop = s; while stop < n && g[stop].2 != 10 { stop += 1 }
+                let ew = |j: usize| { let r = &t.runs[g[j].0 as usize]; let fo = rfont(r).unwrap(); fo.ellipsis().iter().map(|&c| radv(r, fo, c)).sum::<f32>() };
+                let mut w = 0.0; let mut m = s; while m < stop { let a = adv(m); if w + a + ew(m) > maxw { break } w += a; m += 1 }
+                while m > s && g[m - 1].2 == 32 { m -= 1 } lines.push((s, m, true)) } else { lines.push((s, end, false)) }
+            break }
+        lines.push((s, end, false));
+        if next >= n { if hard { lines.push((n, n, false)) } break }
+        s = next;
+    } }
+    if lines.is_empty() { lines.push((0, 0, false)) }
+    let lhm = if t.lh > 0.0 { t.lh } else { 1.25 }; let mut out_l = vec![]; let mut out_f = vec![]; let mut top = t.y;
+    for (li, &(a, b, ell)) in lines.iter().enumerate() {
+        // runs present on this line (an empty line uses the run of the next character, else the last run)
+        let pick = if a < n { g[a].0 } else if n > 0 { g[n - 1].0 } else { 0 };
+        let (mut asc, mut desc, mut h) = (0.0f32, 0.0f32, 0.0f32);
+        let mut met = |ri: u32| { if let Some(r) = t.runs.get(ri as usize) { if let Some(fo) = rfont(r) { let k = r.size / fo.upm; let p = if r.style & RS_CHIP != 0 { r.pad } else { 0.0 };
+            asc = asc.max(fo.asc.max(fo.upm * 0.8) * k + p); desc = desc.max(-fo.desc.min(0.0) * k + p); h = h.max(r.size * lhm) } } };
+        if a == b { met(pick) } else { for j in a..b { met(g[j].0) } }
+        h = h.max(asc + desc); let base = top + (h - asc - desc) * 0.5 + asc;
+        // frags: contiguous pieces of one run
+        let mut x = 0.0; let mut j = a; let f0 = out_f.len();
+        while j < b { let ri = g[j].0; let st = j; let mut w = 0.0; while j < b && g[j].0 == ri { w += adv(j); j += 1 }
+            let (lp, _) = pads(st); out_f.push(Frag { run: ri, a: g[st].1, b: g[j - 1].1 + 1, line: li as u32, x, w, tx: x + lp, ell: false }); x += w }
+        if ell { let ri = if b > a { g[b - 1].0 } else { pick }; if let Some(r) = t.runs.get(ri as usize) { if let Some(fo) = rfont(r) { let ew: f32 = fo.ellipsis().iter().map(|&c| radv(r, fo, c)).sum();
+            out_f.push(Frag { run: ri, a: 0, b: 0, line: li as u32, x, w: ew, tx: x, ell: true }); x += ew } } }
+        let dx = if t.maxw > 0.0 { match t.align { 1 => (t.maxw - x) * 0.5, 2 => t.maxw - x, _ => 0.0 } } else { 0.0 };
+        for fr in &mut out_f[f0..] { fr.x += t.x + dx; fr.tx += t.x + dx }
+        out_l.push(RLine { top, base, h, w: x, asc, desc }); top += h;
+    }
+    (out_l, out_f)
+}
+/// box of a frag (chip box when the run is a chip): x, y, w, h
+fn frag_box(t: &Rich, l: &RLine, fr: &Frag) -> [f32; 4] { let r = &t.runs[fr.run as usize]; let Some(fo) = rfont(r) else { return [0.0; 4] }; let k = r.size / fo.upm;
+    let p = if r.style & RS_CHIP != 0 { r.pad } else { 0.0 }; let a = fo.asc.max(fo.upm * 0.8) * k; let d = -fo.desc.min(0.0) * k; [fr.x, l.base - a - p, fr.w, a + d + 2.0 * p] }
+/// per-run hit regions: (hit id, rect) for every frag of a run with a hit id
+pub fn rich_hits(t: &Rich) -> Vec<(u32, [f32; 4])> { let (ls, fs) = rich_layout(t); fs.iter().filter(|f| t.runs[f.run as usize].hit != NONE && t.runs[f.run as usize].hit != 0).map(|f| (t.runs[f.run as usize].hit, frag_box(t, &ls[f.line as usize], f))).collect() }
+
+// ---------------- scene ----------------
+#[derive(Clone)]
+pub enum Item {
+    Rect([f32; 4], u32), RRect([f32; 5], u32), Border([f32; 6], u32),
+    Path { eo: bool, col: u32, subs: Vec<Sub> },
+    Text { x: f32, y: f32, size: f32, col: u32, font: u32, maxw: f32, align: u32, flags: u32, lh: f32, maxl: u32, cps: Vec<u32> },
+    Rich(Rich),
+}
+#[derive(Clone)]
+pub struct Node { pub id: u32, pub group: u32, pub flags: u32, pub xf: [f32; 6], pub items: Vec<Item>, pub hit: Option<[f32; 4]>,
+    pub start: u32, pub len: u32, pub cap: u32, pub bb: [f32; 4], pub lazy: bool, pub ix: Vec<u32>, pub sh: Vec<(u32, [f32; 4])> }
+#[derive(Clone, Copy, PartialEq)] pub enum Ch { N(u32), G(u32) }
+#[derive(Clone)]
+pub struct Group { pub id: u32, pub parent: u32, pub flags: u32, pub rect: [f32; 4], pub content: [f32; 2], pub scroll: [f32; 2], pub kids: Vec<Ch>,
+    off: [f32; 2], clip: [f32; 4] }
+pub const NF_HIT: u32 = 1; pub const NF_HIDDEN: u32 = 2; pub const NF_MOVE: u32 = 4; pub const NF_XF: u32 = 8; pub const NF_DRAG: u32 = 16;
+pub const GF_SX: u32 = 1; pub const GF_SY: u32 = 2;
+
+pub struct DlScene {
+    pub nodes: Vec<Option<Node>>, pub groups: Vec<Option<Group>>, nid: BTreeMap<u32, u32>, gid: BTreeMap<u32, u32>,
+    pub verts: Vec<[u32; 4]>, free: Vec<(u32, u32)>, pub dirty: Vec<[u32; 2]>, pub gtab: Vec<f32>, pub uni: [f32; 8], pub ranges: Vec<u32>,
+    pub events: Vec<u32>, pub flags: u32, pub w: f32, pub h: f32, pub dpr: f32, order: Vec<u32>,
+    hover: u32, press: u32, focus: u32, down: Option<[f32; 2]>, last: [f32; 2], drag: u32, dragging: bool, buttons: u32, cursor: bool,
+    pdrag: bool, pid: u32, mods: u32, vp: [f32; 2], pub thr: f32,
+}
+fn f(v: f32) -> u32 { v.to_bits() }
+fn xf(m: &[f32; 6], p: [f32; 2]) -> [f32; 2] { [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]] }
+const IDM: [f32; 6] = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+
+/// content-space bounds of a node from its items (no tessellation): used for hit testing and for lazy tessellation
+fn est(n: &Node) -> [f32; 4] {
+    let mut bb = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+    let mut add = |x0: f32, y0: f32, x1: f32, y1: f32| { for p in [[x0, y0], [x1, y0], [x0, y1], [x1, y1]] { let q = xf(&n.xf, p); if q[0].is_finite() && q[1].is_finite() { bb = [bb[0].min(q[0]), bb[1].min(q[1]), bb[2].max(q[0]), bb[3].max(q[1])] } } };
+    for it in &n.items { match it {
+        Item::Rect(r, _) => add(r[0], r[1], r[0] + r[2], r[1] + r[3]), Item::RRect(r, _) => add(r[0], r[1], r[0] + r[2], r[1] + r[3]), Item::Border(r, _) => add(r[0], r[1], r[0] + r[2], r[1] + r[3]),
+        Item::Path { subs, .. } => for s in subs { let (mut x0, mut y0, mut x1, mut y1) = (s.start[0], s.start[1], s.start[0], s.start[1]); for p in &s.pts { x0 = x0.min(p[0]); y0 = y0.min(p[1]); x1 = x1.max(p[0]); y1 = y1.max(p[1]) } add(x0, y0, x1, y1) },
+        Item::Text { x, y, size, font, maxw, align, flags, lh, maxl, cps, .. } => unsafe { let Some(Some(fo)) = FONTS.get(*font as usize) else { continue }; let k = size / fo.upm;
+            if flags & 2 != 0 { let nl = fo.wrap(cps, *size, *maxw, *maxl, flags & 1 != 0).len() as f32; let lh = line_h(fo, *size, *lh);
+                let w = if *maxw > 0.0 { *maxw } else { fo.width(cps, *size) }; add(*x, y - fo.asc.max(fo.upm * 0.8) * k, x + w, y + (nl - 1.0).max(0.0) * lh - fo.desc.min(0.0) * k); continue }
+            let mut w = fo.width(cps, *size); if *maxw > 0.0 && flags & 1 != 0 { w = w.min(*maxw) } let x0 = *x + match align { 1 => (maxw - w) * 0.5, 2 => maxw - w, _ => 0.0 };
+            add(x0, y - fo.asc.max(fo.upm * 0.8) * k, x0 + w, y - fo.desc.min(0.0) * k) },
+        Item::Rich(t) => { let (ls, fs) = rich_layout(t); let hh: f32 = ls.iter().map(|l| l.h).sum(); let w = if t.maxw > 0.0 { t.maxw } else { ls.iter().map(|l| l.w).fold(0.0, f32::max) };
+            add(t.x, t.y, t.x + w, t.y + hh); for fr in &fs { let b = frag_box(t, &ls[fr.line as usize], fr); add(b[0], b[1], b[0] + b[2], b[1] + b[3]) } }
+    } }
+    if let Some(r) = n.hit { add(r[0], r[1], r[0] + r[2], r[1] + r[3]) }
+    if bb[0] > bb[2] { [0.0; 4] } else { bb }
+}
+/// bounds and per-run hit regions of a node (call after items or the transform change)
+fn bound(n: &mut Node) { n.bb = est(n); n.sh.clear(); for it in &n.items { if let Item::Rich(t) = it { let h = rich_hits(t); n.sh.extend(h) } } }
+/// line height: explicit, else 1.25 x size
+pub fn line_h(_fo: &Font, size: f32, lh: f32) -> f32 { if lh > 0.0 { lh } else { size * 1.25 } }
+/// tessellate one node into `out` (vertex records); returns the end offset (relative to the node start) of each item's vertices
+fn emit(n: &Node, dpr: f32, out: &mut Vec<[u32; 4]>) -> Vec<u32> {
+    let base = out.len(); let mut ix = Vec::with_capacity(n.items.len());
+    let m = &n.xf; let s = (m[0] * m[3] - m[1] * m[2]).abs().sqrt().max(1e-6); let tol = 0.2 / (dpr.max(0.01) * s); let g = n.group;
+    let mut bb = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+    let mut put = |out: &mut Vec<[u32; 4]>, p: [f32; 2], c: u32| { let q = xf(m, p); if !(q[0].is_finite() && q[1].is_finite()) { out.push([0, 0, 0, g]); return }
+        bb = [bb[0].min(q[0]), bb[1].min(q[1]), bb[2].max(q[0]), bb[3].max(q[1])]; out.push([f(q[0]), f(q[1]), c, g]) };
+    let mut tri = vec![];
+    if n.flags & NF_HIDDEN != 0 { return vec![0; n.items.len()] }
+    for it in &n.items { match it {
+        Item::Rect(r, c) => { let (x0, y0, x1, y1) = (r[0], r[1], r[0] + r[2], r[1] + r[3]); if !(r[2] > 0.0 && r[3] > 0.0) { ix.push((out.len() - base) as u32); continue }
+            for p in [[x0, y0], [x1, y0], [x1, y1], [x0, y0], [x1, y1], [x0, y1]] { put(out, p, *c) } }
+        Item::RRect(r, c) => { if !(r[2] > 0.0 && r[3] > 0.0) { ix.push((out.len() - base) as u32); continue } let p = rrect(r[0] + r[2] * 0.5, r[1] + r[3] * 0.5, r[2] * 0.5, r[3] * 0.5, r[4].max(0.0), tol);
+            for i in 1..p.len().saturating_sub(1) { put(out, p[0], *c); put(out, p[i], *c); put(out, p[i + 1], *c) } }
+        Item::Border(r, c) => { if !(r[2] > 0.0 && r[3] > 0.0 && r[5] > 0.0) { ix.push((out.len() - base) as u32); continue } let (cx, cy, hw, hh, rr, bw) = (r[0] + r[2] * 0.5, r[1] + r[3] * 0.5, r[2] * 0.5, r[3] * 0.5, r[4].max(0.0), r[5]);
+            let o = rrect(cx, cy, hw, hh, rr, tol); let mut cs: Vec<&[[f32; 2]]> = vec![&o]; let ii;
+            if hw > bw && hh > bw { ii = rrect(cx, cy, hw - bw, hh - bw, (rr - bw).max(0.0), tol); cs.push(&ii) }
+            tri.clear(); tess(&cs, true, &mut tri); for &p in &tri { put(out, p, *c) } }
+        Item::Path { eo, col, subs } => { let mut cs: Vec<Vec<[f32; 2]>> = vec![]; let mut b = vec![];
+            for s in subs { flatten_into(s, &IDM, tol, &mut b); cs.push(b.clone()) }
+            let c: Vec<&[[f32; 2]]> = cs.iter().map(|v| &v[..]).collect(); tri.clear(); tess(&c, *eo, &mut tri); for &p in &tri { put(out, p, *col) } }
+        Item::Text { x, y, size, col, font, maxw, align, flags, lh, maxl, cps } => unsafe {
+            let Some(Some(fo)) = FONTS.get_mut(*font as usize) else { ix.push((out.len() - base) as u32); continue }; if !(*size > 0.0) { ix.push((out.len() - base) as u32); continue }
+            let k = size / fo.upm;
+            // tolerance bucket: 2^floor(log2(tol in font units)), so the error stays <= 0.2 device px at this size and zoom
+            let bucket = ((tol / k).max(1e-6).log2().floor() as i32).clamp(-12, 12);
+            let mut lines: Vec<(Vec<u32>, f32)> = vec![];
+            if flags & 2 != 0 { let lhv = line_h(fo, *size, *lh);
+                for (li, (a, b, e)) in fo.wrap(cps, *size, *maxw, *maxl, flags & 1 != 0).into_iter().enumerate() { let mut r = cps[a as usize..b as usize].to_vec(); if e { r.extend(fo.ellipsis()) } lines.push((r, *y + li as f32 * lhv)) } }
+            else if *maxw > 0.0 && flags & 1 != 0 && fo.width(cps, *size) > *maxw {
+                let e = fo.ellipsis(); let ew = fo.width(&e, *size); let nfit = fo.fit(cps, *size, *maxw, ew); let mut r = cps[..nfit].to_vec(); r.extend(e); lines.push((r, *y)) }
+            else { lines.push((cps.clone(), *y)) }
+            for (run, ly) in &lines { let w = fo.width(run, *size);
+                let mut pen = *x + if *maxw > 0.0 { match align { 1 => (maxw - w) * 0.5, 2 => maxw - w, _ => 0.0 } } else { 0.0 };
+                for &cp in run { let Some(gi) = fo.gi(cp) else { continue }; let adv = fo.glyphs[gi].adv;
+                    if cp != 32 { let t = fo.tris(gi, bucket); for &p in t { put(out, [pen + p[0] * k, *ly - p[1] * k], *col) } }
+                    pen += adv * k; } }
+        }
+        Item::Rich(t) => unsafe { let (ls, fs) = rich_layout(t);
+            // 1 chip backgrounds, 2 glyphs (italic = skew 0.2, bold = bold font or synthetic embolden), 3 underline / strike
+            for fr in &fs { let r = &t.runs[fr.run as usize]; if r.style & RS_CHIP == 0 || fr.ell { continue } let b = frag_box(t, &ls[fr.line as usize], fr); if !(b[2] > 0.0 && b[3] > 0.0) { continue }
+                let p = rrect(b[0] + b[2] * 0.5, b[1] + b[3] * 0.5, b[2] * 0.5, b[3] * 0.5, r.rad.max(0.0).min(b[3] * 0.5), tol); for i in 1..p.len().saturating_sub(1) { put(out, p[0], r.bg); put(out, p[i], r.bg); put(out, p[i + 1], r.bg) } }
+            for fr in &fs { let r = &t.runs[fr.run as usize]; let Some(Some(fo)) = FONTS.get_mut(r.font as usize) else { continue }; let k = r.size / fo.upm; let l = &ls[fr.line as usize];
+                let bucket = ((tol / k).max(1e-6).log2().floor() as i32).clamp(-12, 12); let bold = r.style & RS_BOLD != 0; let sk = if r.style & RS_ITALIC != 0 { 0.2 } else { 0.0 };
+                let cps: Vec<u32> = if fr.ell { fo.ellipsis() } else { r.cps[fr.a as usize..fr.b as usize].to_vec() }; let mut pen = fr.tx;
+                for &cp in &cps { let Some(gi) = fo.gi(cp) else { continue }; let ox = if bold { EMB * fo.upm } else { 0.0 };
+                    if cp != 32 { let tr = fo.tris_x(gi, bucket, bold); for &p in tr { put(out, [pen + (p[0] + ox + p[1] * sk) * k, l.base - p[1] * k], r.col) } }
+                    pen += radv(r, fo, cp) } }
+            for fr in &fs { let r = &t.runs[fr.run as usize]; if r.style & (RS_UNDER | RS_STRIKE) == 0 { continue } let l = &ls[fr.line as usize];
+                let (lp, rp) = if r.style & RS_CHIP != 0 { (if fr.tx > fr.x { r.pad } else { 0.0 }, if fr.b as usize == r.cps.len() { r.pad } else { 0.0 }) } else { (0.0, 0.0) };
+                let x0 = fr.x + lp; let w = fr.w - lp - rp; let th = (r.size * 0.07).max(1.0 / dpr.max(0.01)); if !(w > 0.0) { continue }
+                for (on, yy) in [(RS_UNDER, l.base + r.size * 0.12), (RS_STRIKE, l.base - r.size * 0.3)] { if r.style & on == 0 { continue }
+                    let (y0, y1) = (yy - th * 0.5, yy + th * 0.5); for p in [[x0, y0], [x0 + w, y0], [x0 + w, y1], [x0, y0], [x0 + w, y1], [x0, y1]] { put(out, p, r.col) } } } }
+    } ix.push((out.len() - base) as u32) }
+    let _ = bb; ix
+}
+
+impl DlScene {
+    pub fn new() -> DlScene {
+        let root = Group { id: 0, parent: NONE, flags: 0, rect: [-1e9, -1e9, 2e9, 2e9], content: [0.0; 2], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [-1e9, -1e9, 1e9, 1e9] };
+        DlScene { nodes: vec![], groups: vec![Some(root)], nid: BTreeMap::new(), gid: BTreeMap::new(), verts: vec![], free: vec![], dirty: vec![], gtab: vec![], uni: [0.0; 8],
+            ranges: vec![], events: vec![], flags: 0, w: 1.0, h: 1.0, dpr: 1.0, order: vec![], hover: NONE, press: NONE, focus: NONE, down: None, last: [0.0; 2], drag: NONE, dragging: false, buttons: 0, cursor: false, pdrag: false, pid: 0, mods: 0, vp: [0.0; 2], thr: 4.0 }
+    }
+    fn uniform(&mut self) { self.uni = [2.0 / self.w, -2.0 / self.h, -1.0, 1.0, self.dpr, self.w, self.h, 0.0]; self.flags |= F_UNI }
+    pub fn resize(&mut self, w: f32, h: f32, dpr: f32) -> u32 {
+        let (w, h, dpr) = (if w > 0.0 { w } else { 1.0 }, if h > 0.0 { h } else { 1.0 }, if dpr > 0.0 { dpr } else { 1.0 });
+        let redo = dpr != self.dpr; self.w = w; self.h = h; self.dpr = dpr; self.uniform(); self.groups_update();
+        if redo { self.compact() } else { self.sweep() } self.flags
+    }
+    /// paint order of nodes (DFS through groups)
+    fn reorder(&mut self) {
+        self.order.clear(); let mut st: Vec<(u32, usize)> = vec![(0, 0)];
+        while let Some((g, i)) = st.pop() { let Some(Some(gr)) = self.groups.get(g as usize) else { continue };
+            if i < gr.kids.len() { let k = gr.kids[i]; st.push((g, i + 1)); match k { Ch::N(n) => self.order.push(n), Ch::G(c) => st.push((c, 0)) } } }
+    }
+    /// group table: offset and clip (snapped to device px) per group, parents first
+    fn groups_update(&mut self) {
+        let snap = |v: f32, d: f32| (v * d).round() / d; let d = self.dpr;
+        let mut st = vec![0u32]; let mut vis = vec![];
+        while let Some(g) = st.pop() { vis.push(g); if let Some(Some(gr)) = self.groups.get(g as usize) { for k in gr.kids.iter().rev() { if let Ch::G(c) = k { st.push(*c) } } } }
+        for &g in &vis { let (poff, pclip) = match self.groups[g as usize].as_ref().map(|x| x.parent) { Some(p) if p != NONE => { let pg = self.groups[p as usize].as_ref().unwrap(); (pg.off, pg.clip) } _ => ([0.0; 2], [-1e9, -1e9, 1e9, 1e9]) };
+            let gr = self.groups[g as usize].as_mut().unwrap();
+            if g == 0 { gr.off = [0.0; 2]; gr.clip = [-1e9, -1e9, 1e9, 1e9]; continue }
+            let r = gr.rect; let c = [snap(r[0] + poff[0], d), snap(r[1] + poff[1], d), snap(r[0] + r[2] + poff[0], d), snap(r[1] + r[3] + poff[1], d)];
+            gr.clip = [c[0].max(pclip[0]), c[1].max(pclip[1]), c[2].min(pclip[2]), c[3].min(pclip[3])];
+            gr.off = [poff[0] + r[0] - gr.scroll[0], poff[1] + r[1] - gr.scroll[1]]; }
+        self.gtab.clear();
+        for g in &self.groups { match g { Some(g) => self.gtab.extend_from_slice(&[g.off[0], g.off[1], 0.0, 0.0, g.clip[0], g.clip[1], g.clip[2], g.clip[3]]), None => self.gtab.extend_from_slice(&[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0]) } }
+        self.flags |= F_GROUPS;
+    }
+    /// full relayout: every node re-tessellated, packed in paint order with no slack (this is what a fresh load produces)
+    pub fn compact(&mut self) {
+        self.reorder(); self.verts.clear(); self.free.clear(); self.dirty.clear(); let dpr = self.dpr;
+        for k in 0..self.order.len() { let ni = self.order[k]; let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { continue }; bound(n);
+            let vis = { let n = self.nodes[ni as usize].as_ref().unwrap(); self.near(n, 1.0) }; let s = self.verts.len() as u32;
+            let n = self.nodes[ni as usize].as_mut().unwrap(); n.start = s; n.lazy = !vis; n.ix = if vis { emit(n, dpr, &mut self.verts) } else { vec![] }; n.len = self.verts.len() as u32 - s; n.cap = n.len; }
+        // nodes not reachable (none in practice) keep no slot
+        self.flags |= F_REALLOC | F_VERTS | F_RANGES; self.ranges_update();
+    }
+    fn ranges_update(&mut self) {
+        self.ranges.clear(); let (mut a, mut e) = (0u32, 0u32); let mut have = false;
+        for &ni in &self.order { let Some(Some(n)) = self.nodes.get(ni as usize) else { continue }; if n.cap == 0 { continue }
+            if have && n.start == e { e = n.start + n.cap } else { if have && e > a { self.ranges.extend_from_slice(&[a, e - a]) } a = n.start; e = n.start + n.cap; have = true } }
+        if have && e > a { self.ranges.extend_from_slice(&[a, e - a]) }
+        self.flags |= F_RANGES;
+    }
+    fn mark(&mut self, s: u32, n: u32) { if n == 0 { return } self.flags |= F_VERTS;
+        if let Some(l) = self.dirty.last_mut() { if l[0] + l[1] == s { l[1] += n; return } } self.dirty.push([s, n]) }
+    /// re-tessellate one node into its slot (in place when it fits, else a new slot); pads the slot with degenerate zero vertices
+    fn retess(&mut self, ni: u32) {
+        let dpr = self.dpr; let mut tmp = vec![];
+        let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { return }; bound(n);
+        if !self.near(self.nodes[ni as usize].as_ref().unwrap(), 1.0) { self.evict(ni); return }
+        let n = self.nodes[ni as usize].as_mut().unwrap(); n.lazy = false; n.ix = emit(n, dpr, &mut tmp); let len = tmp.len() as u32;
+        let (start, cap) = if len <= n.cap && n.cap > 0 { (n.start, n.cap) } else {
+            if n.cap > 0 { self.free.push((n.start, n.cap)) }
+            let want = if len == 0 { 0 } else { (len + len / 4 + 2) / 3 * 3 };
+            match self.free.iter().position(|&(_, c)| c >= len && c <= want.max(len) * 2 && len > 0) { Some(k) => { let (s, c) = self.free.swap_remove(k); (s, c) }
+                None => { let s = self.verts.len() as u32; if want > 0 { self.verts.resize(self.verts.len() + want as usize, [0; 4]); self.flags |= F_REALLOC } (s, want) } } };
+        let n = self.nodes[ni as usize].as_mut().unwrap(); let moved = n.start != start || n.cap != cap; n.start = start; n.cap = cap; n.len = len;
+        let sl = &mut self.verts[start as usize..(start + cap) as usize]; sl[..len as usize].copy_from_slice(&tmp); for v in &mut sl[len as usize..] { *v = [0; 4] }
+        self.mark(start, cap); if moved { self.ranges_update() }
+    }
+    /// is the node within `k` margins of its visible clip (scene rect and group clips)? margin = half the scene's larger side
+    fn near(&self, n: &Node, k: f32) -> bool {
+        if n.flags & NF_HIDDEN != 0 { return true } let Some(Some(g)) = self.groups.get(n.group as usize) else { return true };
+        let m = self.w.max(self.h) * 0.5 * k; let c = [g.clip[0].max(0.0) - m, g.clip[1].max(0.0) - m, g.clip[2].min(self.w) + m, g.clip[3].min(self.h) + m];
+        let b = [n.bb[0] + g.off[0], n.bb[1] + g.off[1], n.bb[2] + g.off[0], n.bb[3] + g.off[1]];
+        b[0] <= c[2] && b[2] >= c[0] && b[1] <= c[3] && b[3] >= c[1]
+    }
+    /// drop a node's vertices (it is far outside its clip); it is tessellated again when it comes near
+    fn evict(&mut self, ni: u32) { let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { return }; let had = n.cap > 0; let (s, c) = (n.start, n.cap);
+        n.lazy = true; n.start = 0; n.len = 0; n.cap = 0; if had { for v in &mut self.verts[s as usize..(s + c) as usize] { *v = [0; 4] } self.free.push((s, c)); self.mark(s, c); self.ranges_update() } }
+    /// after a scroll / resize / patch: tessellate lazy nodes that came near, evict far ones (bounded memory for long lists)
+    fn sweep(&mut self) {
+        for k in 0..self.order.len() { let ni = self.order[k]; let Some(Some(n)) = self.nodes.get(ni as usize) else { continue };
+            if n.lazy { if self.near(n, 1.0) { self.retess(ni) } } else if n.cap > 0 && !self.near(n, 3.0) { self.evict(ni) } }
+    }
+    fn free_node(&mut self, ni: u32) { if let Some(Some(n)) = self.nodes.get(ni as usize) { if n.cap > 0 { self.free.push((n.start, n.cap)) } if n.id != 0 { self.nid.remove(&n.id); } } self.nodes[ni as usize] = None; }
+    fn remove_group(&mut self, g: u32) { let kids = match self.groups.get(g as usize) { Some(Some(gr)) => gr.kids.clone(), _ => return };
+        for k in kids { match k { Ch::N(n) => self.free_node(n), Ch::G(c) => self.remove_group(c) } }
+        if let Some(gr) = self.groups[g as usize].take() { if gr.id != 0 { self.gid.remove(&gr.id); } } }
+    fn new_node(&mut self, mut n: Node) -> Option<u32> {
+        if n.id != 0 && (self.nid.contains_key(&n.id) || self.gid.contains_key(&n.id)) { return None }
+        n.start = 0; n.len = 0; n.cap = 0; let i = match self.nodes.iter().position(|x| x.is_none()) { Some(i) => i, None => { self.nodes.push(None); self.nodes.len() - 1 } } as u32;
+        if n.id != 0 { self.nid.insert(n.id, i); } self.nodes[i as usize] = Some(n); Some(i)
+    }
+    fn new_group(&mut self, g: Group) -> Option<u32> {
+        if g.id != 0 && (self.nid.contains_key(&g.id) || self.gid.contains_key(&g.id)) { return None }
+        let i = match self.groups.iter().skip(1).position(|x| x.is_none()) { Some(i) => i + 1, None => { self.groups.push(None); self.groups.len() - 1 } } as u32;
+        if g.id != 0 { self.gid.insert(g.id, i); } self.groups[i as usize] = Some(g); Some(i)
+    }
+    /// where a child (node or group by id) sits: (parent group, index)
+    fn locate(&self, id: u32) -> Option<(u32, usize, Ch)> {
+        let ch = if let Some(&n) = self.nid.get(&id) { Ch::N(n) } else if let Some(&g) = self.gid.get(&id) { Ch::G(g) } else { return None };
+        let p = match ch { Ch::N(n) => self.nodes[n as usize].as_ref()?.group, Ch::G(g) => self.groups[g as usize].as_ref()?.parent };
+        let k = self.groups.get(p as usize)?.as_ref()?.kids.iter().position(|&c| c == ch)?; Some((p, k, ch))
+    }
+    /// insert parsed content (list of top-level children with nested groups) into group p at index at
+    fn insert(&mut self, p: u32, mut at: usize, content: Vec<Content>, skipped: &mut i32) {
+        for c in content { match c {
+            Content::N(mut n) => { n.group = p; match self.new_node(n) { Some(i) => { if let Some(Some(g)) = self.groups.get_mut(p as usize) { let at2 = at.min(g.kids.len()); g.kids.insert(at2, Ch::N(i)); at = at2 + 1 } } None => *skipped += 1 } }
+            Content::G(mut g, kids) => { g.parent = p; g.kids.clear(); match self.new_group(g) { Some(i) => { if let Some(Some(gr)) = self.groups.get_mut(p as usize) { let at2 = at.min(gr.kids.len()); gr.kids.insert(at2, Ch::G(i)); at = at2 + 1 } self.insert(i, 0, kids, skipped) } None => *skipped += 1 } }
+        } }
+    }
+    /// replace the whole scene with a draw list. Returns 0 or a negative error (scene unchanged).
+    pub fn load(&mut self, b: &[u8]) -> i32 {
+        let Some(w) = words(b, b"JRDL") else { return -1 }; let mut r = Ops { w: &w, i: 2 };
+        let Some(content) = parse_content(&mut r, false) else { return -2 };
+        let (wd, hd, dd, th) = (self.w, self.h, self.dpr, self.thr); let ev = std::mem::take(&mut self.events);
+        *self = DlScene::new(); self.w = wd; self.h = hd; self.dpr = dd; self.events = ev; self.thr = th; self.uniform();
+        let mut sk = 0; self.insert(0, 0, content, &mut sk); self.groups_update(); self.compact(); sk
+    }
+    /// apply a patch (JRDP). Returns the number of ops skipped (unknown or duplicate ids), or a negative error (nothing applied).
+    pub fn patch(&mut self, b: &[u8]) -> i32 {
+        let Some(w) = words(b, b"JRDP") else { return -1 }; let mut r = Ops { w: &w, i: 2 };
+        let mut ops = vec![];
+        while r.i < w.len() { let Some(op) = parse_patch_op(&mut r) else { return -2 }; ops.push(op) }
+        let mut sk = 0i32; let mut structure = false; let mut gdirty = false; let mut re: Vec<u32> = vec![];
+        for op in ops { match op {
+            P::Remove(id) => { match self.locate(id) { Some((p, k, ch)) => { if let Some(Some(g)) = self.groups.get_mut(p as usize) { g.kids.remove(k); }
+                    match ch { Ch::N(n) => self.free_node(n), Ch::G(g) => { self.remove_group(g); gdirty = true } } structure = true }
+                None => sk += 1 } }
+            P::Insert(before, c) => { let (p, k) = if before == 0 { (0, usize::MAX) } else { match self.locate(before) { Some((p, k, _)) => (p, k), None => { sk += 1; continue } } };
+                let k = if k == usize::MAX { self.groups[0].as_ref().map(|g| g.kids.len()).unwrap_or(0) } else { k };
+                let n0 = self.nodes.len(); let _ = n0; self.insert(p, k, c, &mut sk); structure = true; gdirty = true }
+            P::Append(gidv, c) => { let Some(&g) = self.gid.get(&gidv) else { sk += 1; continue }; let k = self.groups[g as usize].as_ref().map(|x| x.kids.len()).unwrap_or(0); self.insert(g, k, c, &mut sk); structure = true; gdirty = true }
+            // REPLACE: the node's items and hit rect become exactly the new ones (as after a fresh load); REPLACE_F also sets flags
+            P::Replace(id, items, hit, nf) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; let nd = self.nodes[n as usize].as_mut().unwrap();
+                if let Some(fl) = nf { nd.flags = fl & !NF_XF } nd.items = items; nd.hit = hit; if nd.hit.is_some() { nd.flags |= NF_HIT } re.push(n) }
+            P::Xform(id, m) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; self.nodes[n as usize].as_mut().unwrap().xf = m; re.push(n) }
+            P::Flags(id, fl) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; let nd = self.nodes[n as usize].as_mut().unwrap(); let geo = (nd.flags ^ fl) & NF_HIDDEN != 0; nd.flags = fl & !NF_XF;
+                // dropping HIT also drops an explicit hit rect, so the node answers hit() exactly like a freshly loaded one
+                if fl & NF_HIT == 0 && nd.hit.is_some() { nd.hit = None; bound(nd) } if geo { re.push(n) } }
+            P::Color(id, c) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; let nd = self.nodes[n as usize].as_mut().unwrap();
+                for it in &mut nd.items { match it { Item::Rect(_, k) | Item::RRect(_, k) | Item::Border(_, k) => *k = c, Item::Path { col, .. } | Item::Text { col, .. } => *col = c, Item::Rich(t) => for r in &mut t.runs { r.col = c } } }
+                // colour only: rewrite the colour word of the slot in place (no re-tessellation)
+                let (s, l) = (nd.start, nd.len); for v in &mut self.verts[s as usize..(s + l) as usize] { v[2] = c } self.mark(s, l) }
+            P::ColorItem(id, i, c) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; let nd = self.nodes[n as usize].as_mut().unwrap();
+                let Some(it) = nd.items.get_mut(i as usize) else { sk += 1; continue };
+                match it { Item::Rect(_, k) | Item::RRect(_, k) | Item::Border(_, k) => *k = c, Item::Path { col, .. } | Item::Text { col, .. } => *col = c, Item::Rich(t) => for r in &mut t.runs { r.col = c } }
+                // recolour only this item's vertices in place (its range inside the node slot)
+                if nd.ix.len() == nd.items.len() { let a = if i == 0 { 0 } else { nd.ix[i as usize - 1] }; let b = nd.ix[i as usize]; let s = nd.start + a; let l = b - a;
+                    for v in &mut self.verts[s as usize..(s + l) as usize] { v[2] = c } self.mark(s, l) } }
+            P::Scroll(g, x, y) => { if !self.set_scroll(g, x, y, false) { sk += 1 } }
+            P::GRect(g, rc, ct) => { let Some(&gi) = self.gid.get(&g) else { sk += 1; continue }; let gr = self.groups[gi as usize].as_mut().unwrap(); gr.rect = rc; gr.content = ct; gdirty = true; let (x, y) = (gr.scroll[0], gr.scroll[1]); self.set_scroll(g, x, y, false); }
+        } }
+        if structure { self.reorder(); for i in 0..self.order.len() { let n = self.order[i]; if self.nodes[n as usize].as_ref().map(|x| x.cap == 0 && x.len == 0 && !x.lazy).unwrap_or(false) { re.push(n) } } }
+        re.sort(); re.dedup(); for n in re { self.retess(n) }
+        if structure { self.ranges_update() } if gdirty { self.groups_update() } self.sweep();
+        let live: u32 = self.order.iter().filter_map(|&n| self.nodes[n as usize].as_ref()).map(|n| n.cap).sum();
+        if self.ranges.len() > 128 || (self.verts.len() as u32 > 4096 && self.verts.len() as u32 > 2 * live) { self.compact() }
+        sk
+    }
+    fn set_scroll(&mut self, gidv: u32, x: f32, y: f32, ev: bool) -> bool {
+        let Some(&g) = self.gid.get(&gidv) else { return false }; let gr = self.groups[g as usize].as_mut().unwrap();
+        let mx = (gr.content[0] - gr.rect[2]).max(0.0); let my = (gr.content[1] - gr.rect[3]).max(0.0);
+        let nx = if gr.flags & GF_SX != 0 && x.is_finite() { x.clamp(0.0, mx) } else { 0.0 }; let ny = if gr.flags & GF_SY != 0 && y.is_finite() { y.clamp(0.0, my) } else { 0.0 };
+        if nx != gr.scroll[0] || ny != gr.scroll[1] { gr.scroll = [nx, ny]; if ev { self.push_ev(EV_SCROLL, gidv, self.last, f(nx), f(ny), 0) } self.groups_update(); self.sweep() }
+        true
+    }
+    pub fn scroll_of(&self, gidv: u32) -> [f32; 2] { self.gid.get(&gidv).and_then(|&g| self.groups[g as usize].as_ref()).map(|g| g.scroll).unwrap_or([0.0; 2]) }
+    fn push_ev(&mut self, k: u32, id: u32, p: [f32; 2], a: u32, b: u32, c: u32) { if self.events.len() < 1024 * EVW { self.events.extend_from_slice(&[k, id, f(p[0]), f(p[1]), self.buttons, a, b, c, f(self.vp[0]), f(self.vp[1]), self.pid, self.mods]); } self.flags |= F_EVENTS }
+    /// topmost node with a hit region under p (scene px), and the point in that node's content space
+    pub fn hit(&self, p: [f32; 2]) -> (u32, [f32; 2]) {
+        for &ni in self.order.iter().rev() { let Some(Some(n)) = self.nodes.get(ni as usize) else { continue }; if n.flags & NF_HIDDEN != 0 { continue }
+            // per-run hit regions of rich text (their own ids), checked before the node's own region
+            if !n.sh.is_empty() { let Some(Some(g)) = self.groups.get(n.group as usize) else { continue }; let c = g.clip;
+                if p[0] >= c[0] && p[1] >= c[1] && p[0] < c[2] && p[1] < c[3] { let q = [p[0] - g.off[0], p[1] - g.off[1]];
+                    for &(id, r) in n.sh.iter().rev() { let a = xf(&n.xf, [r[0], r[1]]); let b = xf(&n.xf, [r[0] + r[2], r[1] + r[3]]);
+                        if q[0] >= a[0].min(b[0]) && q[1] >= a[1].min(b[1]) && q[0] < a[0].max(b[0]) && q[1] < a[1].max(b[1]) { return (id, q) } } } }
+            if n.flags & NF_HIT == 0 { continue }
+            let hb = match n.hit { Some(r) => { let q = [xf(&n.xf, [r[0], r[1]]), xf(&n.xf, [r[0] + r[2], r[1]]), xf(&n.xf, [r[0], r[1] + r[3]]), xf(&n.xf, [r[0] + r[2], r[1] + r[3]])];
+                    [q.iter().map(|v| v[0]).fold(f32::MAX, f32::min), q.iter().map(|v| v[1]).fold(f32::MAX, f32::min), q.iter().map(|v| v[0]).fold(f32::MIN, f32::max), q.iter().map(|v| v[1]).fold(f32::MIN, f32::max)] }
+                None => n.bb };
+            let Some(Some(g)) = self.groups.get(n.group as usize) else { continue }; let c = g.clip;
+            if !(p[0] >= c[0] && p[1] >= c[1] && p[0] < c[2] && p[1] < c[3]) { continue }
+            let q = [p[0] - g.off[0], p[1] - g.off[1]];
+            if q[0] >= hb[0] && q[1] >= hb[1] && q[0] < hb[2] && q[1] < hb[3] { return (n.id, q) } }
+        (NONE, p)
+    }
+    /// innermost scrollable group under p that can still move by (dx, dy) (or any scrollable when dx = dy = 0)
+    fn scroller(&self, p: [f32; 2], dx: f32, dy: f32) -> Option<u32> {
+        let mut best: Option<(u32, u32)> = None; // (depth, id)
+        for g in self.groups.iter().flatten() { if g.flags & (GF_SX | GF_SY) == 0 || g.id == 0 { continue } let c = g.clip;
+            if !(p[0] >= c[0] && p[1] >= c[1] && p[0] < c[2] && p[1] < c[3]) { continue }
+            let mx = (g.content[0] - g.rect[2]).max(0.0); let my = (g.content[1] - g.rect[3]).max(0.0);
+            let can = (dx == 0.0 && dy == 0.0) || (g.flags & GF_SX != 0 && ((dx > 0.0 && g.scroll[0] < mx) || (dx < 0.0 && g.scroll[0] > 0.0))) || (g.flags & GF_SY != 0 && ((dy > 0.0 && g.scroll[1] < my) || (dy < 0.0 && g.scroll[1] > 0.0)));
+            if !can { continue } let mut d = 0; let mut q = g.parent; while q != NONE && q != 0 { d += 1; q = self.groups[q as usize].as_ref().map(|x| x.parent).unwrap_or(NONE) }
+            if best.map(|b| d >= b.0).unwrap_or(true) { best = Some((d, g.id)) } }
+        best.map(|b| b.1)
+    }
+    fn set_hover(&mut self, id: u32, q: [f32; 2]) {
+        if id != self.hover { if self.hover != NONE { self.push_ev(EV_LEAVE, self.hover, q, 0, 0, 0) } if id != NONE { self.push_ev(EV_ENTER, id, q, 0, 0, 0) } self.hover = id;
+            let c = id != NONE; if c != self.cursor { self.cursor = c; self.flags |= F_CURSOR } }
+    }
+    /// point p (scene px) in the content space of node `id` (its group's offset removed): coordinates for a captured node
+    fn capq(&self, id: u32, p: [f32; 2]) -> [f32; 2] { match self.nid.get(&id).and_then(|&i| self.nodes.get(i as usize)).and_then(|n| n.as_ref()).and_then(|n| self.groups.get(n.group as usize)).and_then(|g| g.as_ref()) {
+        Some(g) => [p[0] - g.off[0], p[1] - g.off[1]], None => p } }
+    fn nflags(&self, id: u32) -> u32 { self.nid.get(&id).and_then(|&i| self.nodes.get(i as usize)).and_then(|n| n.as_ref()).map(|n| n.flags).unwrap_or(0) }
+    /// kind: 0 move, 1 down, 2 up, 3 leave, 4 cancel. While a button is down the node that got DOWN is captured: MOVE (NF_MOVE),
+    /// UP, DRAGSTART / DRAG / DRAGEND (NF_DRAG, after the threshold) go to it with coordinates in its content space, even outside it.
+    /// A press on an NF_DRAG node never scroll-drags a group. mods: 1 shift, 2 ctrl, 4 alt, 8 meta.
+    pub fn pointer(&mut self, kind: u32, x: f32, y: f32, buttons: u32) -> u32 { self.pointer2(kind, x, y, buttons, 1, 0) }
+    pub fn pointer2(&mut self, kind: u32, x: f32, y: f32, buttons: u32, pid: u32, mods: u32) -> u32 {
+        if !(x.is_finite() && y.is_finite()) { return self.flags } let p = [x, y]; self.buttons = buttons; self.pid = pid; self.mods = mods; self.vp = p;
+        match kind {
+            3 | 4 => { if kind == 4 && self.press != NONE { let q = self.capq(self.press, p); if self.dragging && self.pdrag { self.push_ev(EV_DRAGEND, self.press, q, 0, 0, 1) } self.push_ev(EV_CANCEL, self.press, q, 0, 0, 0) }
+                self.press = NONE; self.down = None; self.dragging = false; self.pdrag = false; self.set_hover(NONE, p) }
+            _ => {
+                if kind == 0 { if let Some(d) = self.down {
+                    if self.press != NONE && self.pdrag { let q = self.capq(self.press, p); let (dx, dy) = (x - d[0], y - d[1]);
+                        if !self.dragging && (dx.abs() > self.thr || dy.abs() > self.thr) { self.dragging = true; self.push_ev(EV_DRAGSTART, self.press, q, f(dx), f(dy), 0) }
+                        if self.dragging { self.push_ev(EV_DRAG, self.press, q, f(dx), f(dy), 0) } else if self.nflags(self.press) & NF_MOVE != 0 { self.push_ev(EV_MOVE, self.press, q, 0, 0, 0) }
+                        self.last = p; return self.flags }
+                    if self.drag != NONE {
+                    if !self.dragging && ((x - d[0]).abs() > 4.0 || (y - d[1]).abs() > 4.0) { self.dragging = true; if self.press != NONE { self.push_ev(EV_CANCEL, self.press, p, 0, 0, 0); self.press = NONE } }
+                    if self.dragging { let s = self.scroll_of(self.drag); let (dx, dy) = (self.last[0] - x, self.last[1] - y); self.last = p; self.set_scroll(self.drag, s[0] + dx, s[1] + dy, true); return self.flags } } } }
+                self.last = p;
+                let (id, q) = self.hit(p);
+                self.set_hover(id, q);
+                if kind == 0 { let cap = self.press != NONE && self.down.is_some(); let t = if cap { self.press } else { id };
+                    if t != NONE && self.nflags(t) & NF_MOVE != 0 { let qq = if cap { self.capq(t, p) } else { q }; self.push_ev(EV_MOVE, t, qq, 0, 0, 0) } }
+                if kind == 1 { self.down = Some(p); self.dragging = false; self.press = id; self.pdrag = id != NONE && self.nflags(id) & NF_DRAG != 0;
+                    self.drag = if self.pdrag { NONE } else { self.scroller(p, 0.0, 0.0).unwrap_or(NONE) }; if id != NONE { self.push_ev(EV_DOWN, id, q, 0, 0, 0); self.focus = id } }
+                if kind == 2 { if self.press != NONE { let pr = self.press; let qq = self.capq(pr, p); self.push_ev(EV_UP, pr, qq, 0, 0, 0);
+                        if self.dragging && self.pdrag { self.push_ev(EV_DRAGEND, pr, qq, 0, 0, 0) } else if id == pr && !self.dragging { self.push_ev(EV_CLICK, id, q, 0, 0, 0) } }
+                    else if id != NONE { self.push_ev(EV_UP, id, q, 0, 0, 0) }
+                    self.press = NONE; self.down = None; self.dragging = false; self.pdrag = false }
+            }
+        }
+        self.flags
+    }
+    pub fn wheel(&mut self, x: f32, y: f32, dx: f32, dy: f32) -> u32 {
+        if !(x.is_finite() && y.is_finite() && dx.is_finite() && dy.is_finite()) { return self.flags } self.last = [x, y];
+        match self.scroller([x, y], dx, dy) { Some(g) => { let s = self.scroll_of(g); self.set_scroll(g, s[0] + dx, s[1] + dy, true); }
+            None => { let (id, q) = self.hit([x, y]); self.push_ev(EV_WHEEL, id, q, f(dx), f(dy), 0) } }
+        self.flags
+    }
+    pub fn key(&mut self, down: bool, code: u32) -> u32 { let id = if self.focus != NONE { self.focus } else { self.hover }; let l = self.last; self.push_ev(if down { EV_KEYDOWN } else { EV_KEYUP }, id, l, 0, 0, code); self.flags }
+    pub fn clean(&mut self) { self.dirty.clear(); self.flags &= F_EVENTS; }
+    pub fn take_events(&mut self) { self.events.clear(); self.flags &= !F_EVENTS }
+    pub fn cursor(&self) -> bool { self.cursor }
+}
+
+// ---------------- binary parsing (DL v1 / patches) ----------------
+fn words(b: &[u8], magic: &[u8; 4]) -> Option<Vec<u32>> {
+    if b.len() < 8 || b.len() % 4 != 0 || &b[0..4] != magic { return None }
+    let w: Vec<u32> = b.chunks_exact(4).map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect(); if w[1] != 1 { return None } Some(w)
+}
+struct Ops<'a> { w: &'a [u32], i: usize }
+impl<'a> Ops<'a> {
+    fn peek(&self) -> Option<(u32, usize)> { let h = *self.w.get(self.i)?; Some((h >> 24, (h & 0xFF_FFFF) as usize)) }
+    /// take op header + payload
+    fn take(&mut self) -> Option<(u32, &'a [u32])> { let (op, n) = self.peek()?; let p = self.w.get(self.i + 1..self.i + 1 + n)?; self.i += 1 + n; Some((op, p)) }
+}
+fn fl(p: &[u32], i: usize) -> f32 { f32::from_bits(p[i]) }
+fn need(p: &[u32], n: usize) -> Option<()> { if p.len() >= n { Some(()) } else { None } }
+pub enum Content { N(Node), G(Group, Vec<Content>) }
+fn path_subs(p: &[u32]) -> Option<Vec<Sub>> {
+    let mut subs: Vec<Sub> = vec![]; let mut i = 0; let mut cur: Option<Sub> = None;
+    let fin = |c: &mut Option<Sub>, subs: &mut Vec<Sub>| { if let Some(s) = c.take() { if !s.verbs.is_empty() { subs.push(s) } } };
+    while i < p.len() { let v = p[i]; i += 1;
+        let np = match v { 0 | 1 => 1, 2 => 2, 3 => 3, 4 => 0, _ => return None }; need(&p[i..], np * 2)?;
+        let pts: Vec<[f32; 2]> = (0..np).map(|k| [fl(p, i + 2 * k), fl(p, i + 2 * k + 1)]).collect(); i += np * 2;
+        match v { 0 => { fin(&mut cur, &mut subs); cur = Some(Sub { start: pts[0], verbs: vec![], pts: vec![], closed: true }) }
+            4 => fin(&mut cur, &mut subs),
+            _ => { let s = cur.get_or_insert_with(|| Sub { start: [0.0, 0.0], verbs: vec![], pts: vec![], closed: true }); s.verbs.push(v as u8 - 1); s.pts.extend(pts) } } }
+    fin(&mut cur, &mut subs); Some(subs)
+}
+/// shape item ops: 2 rect, 3 rrect, 4 path, 5 text, 6 border, 7 hit
+fn parse_item(op: u32, p: &[u32], items: &mut Vec<Item>, hit: &mut Option<[f32; 4]>) -> Option<()> {
+    match op {
+        2 => { need(p, 5)?; items.push(Item::Rect([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3)], p[4])) }
+        3 => { need(p, 6)?; items.push(Item::RRect([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4)], p[5])) }
+        6 => { need(p, 7)?; items.push(Item::Border([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5)], p[6])) }
+        4 => { need(p, 2)?; items.push(Item::Path { eo: p[0] & 1 == 1, col: p[1], subs: path_subs(&p[2..])? }) }
+        5 => { need(p, 9)?; let n = p[8] as usize; need(p, 9 + n)?; items.push(Item::Text { x: fl(p, 0), y: fl(p, 1), size: fl(p, 2), col: p[3], font: p[4], maxw: fl(p, 5), align: p[6], flags: p[7] & 1, lh: 0.0, maxl: 0, cps: p[9..9 + n].to_vec() }) }
+        // TEXTBOX: wrapped text (flags bit 1 ellipsis on the last line), line height (0 = 1.25 x size), max lines (0 = no limit)
+        8 => { need(p, 11)?; let n = p[10] as usize; need(p, 11 + n)?; items.push(Item::Text { x: fl(p, 0), y: fl(p, 1), size: fl(p, 2), col: p[3], font: p[4], maxw: fl(p, 5), align: p[6], flags: (p[7] & 1) | 2, lh: fl(p, 8), maxl: p[9], cps: p[11..11 + n].to_vec() }) }
+        7 => { need(p, 4)?; *hit = Some([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3)]) }
+        9 => items.push(Item::Rich(parse_rich(p)?)),
+        _ => return None,
+    } Some(())
+}
+fn is_item(op: u32) -> bool { (2..=9).contains(&op) }
+/// RICH: x, y (top of the first line), maxw, align, flags (bit 0 ellipsis), lh (line height factor, 0 = 1.25), maxl, nruns, then per
+/// run: font, size, rgba, style (RS_*), bg rgba, pad, radius, hit id (0 = none), n, n codepoints
+pub fn parse_rich(p: &[u32]) -> Option<Rich> { need(p, 8)?; let nr = p[7] as usize; if nr > 100_000 { return None } let mut i = 8; let mut runs = Vec::with_capacity(nr.min(256));
+    for _ in 0..nr { need(&p[i..], 9)?; let n = p[i + 8] as usize; need(&p[i..], 9 + n)?;
+        runs.push(Run { font: p[i], size: fl(p, i + 1), col: p[i + 2], style: p[i + 3], bg: p[i + 4], pad: fl(p, i + 5).max(0.0), rad: fl(p, i + 6), hit: p[i + 7], cps: p[i + 9..i + 9 + n].to_vec() }); i += 9 + n }
+    Some(Rich { x: fl(p, 0), y: fl(p, 1), maxw: fl(p, 2), align: p[3], flags: p[4], lh: fl(p, 5), maxl: p[6], runs }) }
+/// NODE (1) / GROUP_BEGIN (0x10) ... GROUP_END (0x11) sequence. In a patch (inner = true) it ends at END (0x2F).
+fn parse_content(r: &mut Ops, inner: bool) -> Option<Vec<Content>> {
+    let mut stack: Vec<(Group, Vec<Content>)> = vec![]; let mut top: Vec<Content> = vec![];
+    loop {
+        let Some((op, _)) = r.peek() else { break };
+        if inner && op == 0x2F { r.take(); break }
+        let (op, p) = r.take()?;
+        let list = match stack.last_mut() { Some(s) => &mut s.1, None => &mut top };
+        match op {
+            1 => { need(p, 2)?; let fl_ = p[1]; let xf_ = if fl_ & NF_XF != 0 { need(p, 8)?; [fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5), fl(p, 6), fl(p, 7)] } else { IDM };
+                let mut n = Node { id: p[0], group: 0, flags: fl_ & !NF_XF, xf: xf_, items: vec![], hit: None, start: 0, len: 0, cap: 0, bb: [0.0; 4], lazy: false, ix: vec![], sh: vec![] };
+                while let Some((o2, _)) = r.peek() { if !is_item(o2) { break } let (o2, p2) = r.take()?; parse_item(o2, p2, &mut n.items, &mut n.hit)? }
+                if n.hit.is_some() { n.flags |= NF_HIT } // a HIT item implies the HIT flag (one source of truth for hit())
+                list.push(Content::N(n)) }
+            0x10 => { need(p, 8)?; stack.push((Group { id: p[0], parent: 0, flags: p[1], rect: [fl(p, 2), fl(p, 3), fl(p, 4).max(0.0), fl(p, 5).max(0.0)], content: [fl(p, 6), fl(p, 7)], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [0.0; 4] }, vec![])) }
+            0x11 => { let (g, k) = stack.pop()?; let list = match stack.last_mut() { Some(s) => &mut s.1, None => &mut top }; list.push(Content::G(g, k)) }
+            _ => return None,
+        }
+    }
+    if !stack.is_empty() { return None } Some(top)
+}
+pub enum P { Remove(u32), Insert(u32, Vec<Content>), Append(u32, Vec<Content>), Replace(u32, Vec<Item>, Option<[f32; 4]>, Option<u32>), ColorItem(u32, u32, u32), Xform(u32, [f32; 6]), Flags(u32, u32), Color(u32, u32), Scroll(u32, f32, f32), GRect(u32, [f32; 4], [f32; 2]) }
+fn parse_patch_op(r: &mut Ops) -> Option<P> {
+    let (op, p) = r.take()?;
+    Some(match op {
+        0x20 => { need(p, 1)?; P::Remove(p[0]) }
+        0x21 => { need(p, 1)?; P::Insert(p[0], parse_content(r, true)?) }
+        0x22 => { need(p, 1)?; P::Append(p[0], parse_content(r, true)?) }
+        0x23 | 0x29 => { need(p, if op == 0x29 { 2 } else { 1 })?; let mut items = vec![]; let mut hit = None;
+            loop { let (o2, _) = r.peek()?; if o2 == 0x2F { r.take(); break } let (o2, p2) = r.take()?; if !is_item(o2) { return None } parse_item(o2, p2, &mut items, &mut hit)? }
+            P::Replace(p[0], items, hit, if op == 0x29 { Some(p[1]) } else { None }) }
+        0x2A => { need(p, 3)?; P::ColorItem(p[0], p[1], p[2]) }
+        0x24 => { need(p, 7)?; P::Xform(p[0], [fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5), fl(p, 6)]) }
+        0x25 => { need(p, 3)?; P::Scroll(p[0], fl(p, 1), fl(p, 2)) }
+        0x26 => { need(p, 2)?; P::Flags(p[0], p[1]) }
+        0x27 => { need(p, 2)?; P::Color(p[0], p[1]) }
+        0x28 => { need(p, 7)?; P::GRect(p[0], [fl(p, 1), fl(p, 2), fl(p, 3).max(0.0), fl(p, 4).max(0.0)], [fl(p, 5), fl(p, 6)]) }
+        _ => return None,
+    })
+}
+
+// ---------------- host ABI (jrd_*) ----------------
+static mut SC: Vec<Option<DlScene>> = Vec::new();
+static mut DIN: Vec<u8> = Vec::new();
+fn sc(h: u32) -> Option<&'static mut DlScene> { unsafe { SC.get_mut((h as usize).wrapping_sub(1)).and_then(|s| s.as_mut()) } }
+/// input buffer for jrd_load / jrd_patch / jrd_font / jrd_measure (n bytes); valid until the next jrd_alloc
+#[no_mangle] pub extern "C" fn jrd_alloc(n: u32) -> *mut u8 { unsafe { DIN = vec![0; n as usize]; DIN.as_mut_ptr() } }
+#[no_mangle] pub extern "C" fn jrd_create(w: f32, h: f32, dpr: f32) -> u32 { unsafe {
+    let mut s = DlScene::new(); s.resize(w, h, dpr); s.compact();
+    let i = match SC.iter().position(|x| x.is_none()) { Some(i) => { SC[i] = Some(s); i } None => { SC.push(Some(s)); SC.len() - 1 } }; i as u32 + 1 } }
+#[no_mangle] pub extern "C" fn jrd_free(h: u32) { unsafe { if let Some(s) = SC.get_mut((h as usize).wrapping_sub(1)) { *s = None } } }
+#[no_mangle] pub extern "C" fn jrd_load(h: u32) -> i32 { match sc(h) { Some(s) => unsafe { s.load(&DIN) }, None => -3 } }
+#[no_mangle] pub extern "C" fn jrd_patch(h: u32) -> i32 { match sc(h) { Some(s) => unsafe { s.patch(&DIN) }, None => -3 } }
+#[no_mangle] pub extern "C" fn jrd_resize(h: u32, w: f32, hh: f32, dpr: f32) -> u32 { sc(h).map(|s| s.resize(w, hh, dpr)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrd_compact(h: u32) -> u32 { sc(h).map(|s| { s.compact(); s.flags }).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrd_pointer(h: u32, kind: u32, x: f32, y: f32, buttons: u32) -> u32 { sc(h).map(|s| s.pointer(kind, x, y, buttons)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrd_pointer2(h: u32, kind: u32, x: f32, y: f32, buttons: u32, pid: u32, mods: u32) -> u32 { sc(h).map(|s| s.pointer2(kind, x, y, buttons, pid, mods)).unwrap_or(0) }
+/// drag threshold in scene px (default 4): a press on an NF_DRAG node becomes a drag once it moves farther than this on x or y
+#[no_mangle] pub extern "C" fn jrd_drag_threshold(h: u32, px: f32) { if let Some(s) = sc(h) { if px.is_finite() && px >= 0.0 { s.thr = px } } }
+#[no_mangle] pub extern "C" fn jrd_wheel(h: u32, x: f32, y: f32, dx: f32, dy: f32) -> u32 { sc(h).map(|s| s.wheel(x, y, dx, dy)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrd_key(h: u32, down: u32, code: u32) -> u32 { sc(h).map(|s| s.key(down != 0, code)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrd_scroll(h: u32, gid: u32, x: f32, y: f32) -> u32 { sc(h).map(|s| { s.set_scroll(gid, x, y, false); s.flags }).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrd_scroll_x(h: u32, gid: u32) -> f32 { sc(h).map(|s| s.scroll_of(gid)[0]).unwrap_or(0.0) }
+#[no_mangle] pub extern "C" fn jrd_scroll_y(h: u32, gid: u32) -> f32 { sc(h).map(|s| s.scroll_of(gid)[1]).unwrap_or(0.0) }
+/// innermost scrollable group (id) under (x, y), or u32::MAX
+#[no_mangle] pub extern "C" fn jrd_scroll_at(h: u32, x: f32, y: f32) -> u32 { sc(h).and_then(|s| s.scroller([x, y], 0.0, 0.0)).unwrap_or(NONE) }
+/// flags of node `id` (0 if unknown)
+#[no_mangle] pub extern "C" fn jrd_node_flags(h: u32, id: u32) -> u32 { sc(h).map(|s| s.nflags(id)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrd_hit(h: u32, x: f32, y: f32) -> u32 { sc(h).map(|s| s.hit([x, y]).0).unwrap_or(NONE) }
+#[no_mangle] pub extern "C" fn jrd_flags(h: u32) -> u32 { sc(h).map(|s| s.flags | if s.cursor { F_CURSOR_PTR } else { 0 }).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrd_clean(h: u32) { if let Some(s) = sc(h) { s.clean() } }
+#[no_mangle] pub extern "C" fn jrd_events_clear(h: u32) { if let Some(s) = sc(h) { s.take_events() } }
+/// k: 0 vertices (16 B each), 1 group table (32 B each), 2 uniform (32 B), 3 draw ranges (u32 first, count), 4 dirty vertex ranges
+/// (u32 first, count), 5 events (32 B each), 6 WGSL source
+#[no_mangle] pub extern "C" fn jrd_ptr(h: u32, k: u32) -> *const u8 {
+    if k == 6 { return SHADER_DL.as_ptr() }
+    match sc(h) { Some(s) => match k { 0 => s.verts.as_ptr() as _, 1 => s.gtab.as_ptr() as _, 2 => s.uni.as_ptr() as _, 3 => s.ranges.as_ptr() as _, 4 => s.dirty.as_ptr() as _, 5 => s.events.as_ptr() as _, _ => core::ptr::null() }, None => core::ptr::null() } }
+#[no_mangle] pub extern "C" fn jrd_len(h: u32, k: u32) -> u32 {
+    if k == 6 { return SHADER_DL.len() as u32 }
+    match sc(h) { Some(s) => (match k { 0 => s.verts.len() * 16, 1 => s.gtab.len() * 4, 2 => 32, 3 => s.ranges.len() * 4, 4 => s.dirty.len() * 8, 5 => s.events.len() * 4, _ => 0 }) as u32, None => 0 } }
+/// load a JRF font from the input buffer; returns a font id (>= 0) or -1
+#[no_mangle] pub extern "C" fn jrd_font() -> i32 { unsafe { match Font::parse(&DIN) { Some(f) => { FONTS.push(Some(f)); FONTS.len() as i32 - 1 } None => -1 } } }
+fn cps_in() -> Vec<u32> { unsafe { DIN.chunks_exact(4).map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect() } }
+/// width in px of the codepoints (u32 LE) in the input buffer at this size
+#[no_mangle] pub extern "C" fn jrd_measure(font: u32, size: f32) -> f32 { unsafe { match FONTS.get(font as usize) { Some(Some(f)) => f.width(&cps_in(), size), _ => -1.0 } } }
+/// number of codepoints from the input buffer that fit in maxw; with ell != 0 the ellipsis width is reserved when truncating
+#[no_mangle] pub extern "C" fn jrd_fit(font: u32, size: f32, maxw: f32, ell: u32) -> u32 { unsafe { match FONTS.get(font as usize) { Some(Some(f)) => {
+    let e = if ell != 0 { f.width(&f.ellipsis(), size) } else { 0.0 }; f.fit(&cps_in(), size, maxw, e) as u32 } _ => 0 } } }
+#[no_mangle] pub extern "C" fn jrd_font_metrics(font: u32, k: u32) -> f32 { unsafe { match FONTS.get(font as usize) { Some(Some(f)) => match k { 0 => f.upm, 1 => f.asc, 2 => f.desc, _ => (f.glyphs.len() - 1) as f32 }, _ => 0.0 } } }
+/// 1 if the font has a real glyph for cp (else text draws the notdef box there)
+#[no_mangle] pub extern "C" fn jrd_has_glyph(font: u32, cp: u32) -> u32 { unsafe { match FONTS.get(font as usize) { Some(Some(f)) => f.has(cp) as u32, _ => 0 } } }
+/// i-th covered codepoint (0 <= i < glyph count, notdef excluded), or u32::MAX past the end
+#[no_mangle] pub extern "C" fn jrd_glyph_cp(font: u32, i: u32) -> u32 { unsafe { match FONTS.get(font as usize) { Some(Some(f)) if (i as usize) + 1 < f.glyphs.len() => f.glyphs[i as usize].cp, _ => u32::MAX } } }
+static mut WOUT: Vec<u32> = Vec::new();
+/// word-wrap the codepoints in the input buffer; returns the line count (0 for an unknown font). Lines are readable at
+/// jrd_wrap_ptr() as 4 u32 each: start, end (codepoint indices, end excludes trailing spaces), ellipsis flag, width (f32 px)
+#[no_mangle] pub extern "C" fn jrd_wrap(font: u32, size: f32, maxw: f32, maxl: u32, ell: u32) -> u32 { unsafe { WOUT.clear(); let Some(Some(f)) = FONTS.get(font as usize) else { return 0 };
+    let c = cps_in(); let ls = f.wrap(&c, size, maxw, maxl, ell != 0); let ew = f.width(&f.ellipsis(), size);
+    for &(a, b, e) in &ls { let w = f.width(&c[a as usize..b as usize], size) + if e { ew } else { 0.0 }; WOUT.extend_from_slice(&[a, b, e as u32, w.to_bits()]) } ls.len() as u32 } }
+/// caret stops: n + 1 cumulative x offsets (f32 px) of the codepoints in the input buffer, at jrd_wrap_ptr(); returns n + 1
+#[no_mangle] pub extern "C" fn jrd_advances(font: u32, size: f32) -> u32 { unsafe { WOUT.clear(); let Some(Some(f)) = FONTS.get(font as usize) else { return 0 }; let k = size / f.upm; let mut x = 0.0f32; WOUT.push(0f32.to_bits());
+    for c in cps_in() { x += f.adv(c) * k; WOUT.push(x.to_bits()) } WOUT.len() as u32 } }
+/// rich text layout of the RICH item payload (u32 words) in the input buffer. Returns the line count L; at jrd_wrap_ptr(): L line
+/// records (top, baseline, height, width as f32, 4 words) then the frag records (run, start, end, line as u32, then box x, y, w, h,
+/// text x as f32, ellipsis u32: 10 words); jrd_rich_frags() gives the frag count
+static mut RFR: u32 = 0;
+#[no_mangle] pub extern "C" fn jrd_rich() -> u32 { unsafe { WOUT.clear(); RFR = 0; let w = cps_in(); let Some(t) = parse_rich(&w) else { return 0 }; let (ls, fs) = rich_layout(&t);
+    for l in &ls { WOUT.extend_from_slice(&[l.top.to_bits(), l.base.to_bits(), l.h.to_bits(), l.w.to_bits()]) }
+    for fr in &fs { let b = frag_box(&t, &ls[fr.line as usize], fr); WOUT.extend_from_slice(&[fr.run, fr.a, fr.b, fr.line, b[0].to_bits(), b[1].to_bits(), b[2].to_bits(), b[3].to_bits(), fr.tx.to_bits(), fr.ell as u32]) }
+    RFR = fs.len() as u32; ls.len() as u32 } }
+#[no_mangle] pub extern "C" fn jrd_rich_frags() -> u32 { unsafe { RFR } }
+#[no_mangle] pub extern "C" fn jrd_wrap_ptr() -> *const u8 { unsafe { WOUT.as_ptr() as _ } }
+#[no_mangle] pub extern "C" fn jrd_mem_pages() -> u32 { core::arch::wasm32::memory_size(0) as u32 }
+/// test hook: tessellate the contours in the input buffer (u32 n contours, then per contour u32 npts + f32 pairs) with rule eo;
+/// returns the triangle point count; triangles are readable at jrd_ptr(0, 7)-like buffer via jrt_ptr/jrt_len
+static mut TOUT: Vec<[f32; 2]> = Vec::new();
+#[no_mangle] pub extern "C" fn jrt_tess(eo: u32) -> i32 { let w = cps_in(); let mut i = 0; let mut cs: Vec<Vec<[f32; 2]>> = vec![];
+    let Some(&n) = w.get(0) else { return -1 }; i += 1;
+    for _ in 0..n { let Some(&m) = w.get(i) else { return -1 }; i += 1; let m = m as usize; let Some(s) = w.get(i..i + 2 * m) else { return -1 };
+        cs.push(s.chunks_exact(2).map(|c| [f32::from_bits(c[0]), f32::from_bits(c[1])]).collect()); i += 2 * m }
+    let c: Vec<&[[f32; 2]]> = cs.iter().map(|v| &v[..]).collect(); unsafe { TOUT.clear(); tess(&c, eo != 0, &mut TOUT); TOUT.len() as i32 } }
+#[no_mangle] pub extern "C" fn jrt_ptr() -> *const u8 { unsafe { TOUT.as_ptr() as _ } }
+static mut EOUT: Vec<f32> = Vec::new();
+/// test hook: ear clip (legacy fill_poly with the robust fallback on) of one contour from the input buffer; returns vertex count,
+/// vertices at jrt_ear_ptr() as [x, y, id, a] f32 records
+#[no_mangle] pub extern "C" fn jrt_ear() -> i32 { let w = cps_in(); let Some(&m) = w.get(0) else { return -1 }; let Some(s) = w.get(1..1 + 2 * m as usize) else { return -1 };
+    let p: Vec<[f32; 2]> = s.chunks_exact(2).map(|c| [f32::from_bits(c[0]), f32::from_bits(c[1])]).collect();
+    unsafe { let r = crate::geom::ROBUST; crate::geom::ROBUST = true; EOUT.clear(); crate::geom::fill_poly(&mut EOUT, &p, 0, 1.0); crate::geom::ROBUST = r; (EOUT.len() / 4) as i32 } }
+#[no_mangle] pub extern "C" fn jrt_ear_ptr() -> *const u8 { unsafe { EOUT.as_ptr() as _ } }
