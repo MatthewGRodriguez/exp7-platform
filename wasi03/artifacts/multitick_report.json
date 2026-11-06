@@ -1,0 +1,102 @@
+{
+  "component": "../artifacts/sm_pose_wasip3.wasm",
+  "bytes": 20154,
+  "wasi": "0.3 (wasm32-wasip3; imports wasi:clocks@0.3.0 + wasi:cli@0.3.0)",
+  "export": "jrender:sm-pose/mixer@0.1.0",
+  "toolchain": {
+    "rustc_nightly": "1.101.0-nightly (249c1e4e3 2026-11-05)",
+    "target": "wasm32-wasip3",
+    "wasm_tools": "1.263.0",
+    "wasmtime": "51.0.0-rc.1"
+  },
+  "samples": [
+    {
+      "t_ms": 0.0,
+      "dirty": 1,
+      "cur": 3,
+      "scale": 1.0,
+      "lift": 0.0,
+      "op": 1.0,
+      "ring": 0.0
+    },
+    {
+      "t_ms": 30.0,
+      "dirty": 1,
+      "cur": 3,
+      "scale": 1.0163625,
+      "lift": 0.0,
+      "op": 1.0,
+      "ring": 0.0
+    },
+    {
+      "t_ms": 60.0,
+      "dirty": 1,
+      "cur": 3,
+      "scale": 1.02805,
+      "lift": 0.0,
+      "op": 1.0,
+      "ring": 3.0
+    },
+    {
+      "t_ms": 90.0,
+      "dirty": 1,
+      "cur": 3,
+      "scale": 1.0350626,
+      "lift": 0.0,
+      "op": 1.0,
+      "ring": 3.0
+    },
+    {
+      "t_ms": 120.0,
+      "dirty": 0,
+      "cur": 3,
+      "scale": 1.0374,
+      "lift": 0.0,
+      "op": 1.0,
+      "ring": 3.0
+    },
+    {
+      "t_ms": 200.0,
+      "dirty": 0,
+      "cur": 3,
+      "scale": 1.0374,
+      "lift": 0.0,
+      "op": 1.0,
+      "ring": 3.0
+    },
+    {
+      "t_ms": 1000.0,
+      "dirty": 1,
+      "cur": 2,
+      "scale": 1.0374,
+      "lift": 0.0,
+      "op": 1.0,
+      "ring": 3.0
+    },
+    {
+      "t_ms": 1060.0,
+      "dirty": 1,
+      "cur": 2,
+      "scale": 0.99810004,
+      "lift": 0.0,
+      "op": 1.0,
+      "ring": 0.0
+    },
+    {
+      "t_ms": 1120.0,
+      "dirty": 0,
+      "cur": 2,
+      "scale": 0.985,
+      "lift": 0.0,
+      "op": 1.0,
+      "ring": 0.0
+    }
+  ],
+  "checks": [
+    "OK settled at edgeMs",
+    "OK invalid pose matches ViewStates POSES",
+    "OK mid-edge still animating",
+    "OK same-instance 2nd transition -> pressed"
+  ],
+  "ok": true
+}

@@ -1,0 +1,22 @@
+package jrender:sm-pose@0.1.0;
+
+/// ViewStates pose subset exported as a WASI 0.3 component world.
+/// Guest built with wasm32-wasip3 (imports wasi:clocks@0.3.0 / wasi:cli@0.3.0 from std).
+/// Host links those imports via wasmtime_wasi::p3 and calls these sync exports across ticks.
+interface mixer {
+  record pose {
+    scale: f32,
+    lift: f32,
+    op: f32,
+    ring: f32,
+  }
+  go: func(state: u32, t-ms: f64) -> s32;
+  tick: func(t-ms: f64) -> u32;
+  cur: func() -> u32;
+  set-edge-ms: func(ms: f32);
+  get-pose: func() -> pose;
+}
+
+world sm {
+  export mixer;
+}
