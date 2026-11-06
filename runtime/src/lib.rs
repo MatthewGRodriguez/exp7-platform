@@ -7,6 +7,8 @@ pub mod geom;
 pub mod rig;
 pub mod coin;
 pub mod fish;
+pub mod tess;
+#[cfg(all(feature = "dl", target_arch = "wasm32"))] pub mod dl;
 use rig::*;
 use geom::*;
 use jrb::*;
@@ -86,7 +88,7 @@ impl State {
         self.stat.clear(); disc_dirs(&mut self.stat);
         let mut cache: Vec<([f32; 6], u32, u32)> = vec![];
         let mut chipc = vec![]; let mut ctx = Tess { out: &mut self.stat, paints: &mut self.paints, cache: &mut cache, chipc: &mut chipc, tol, base: sc.paints.len() as u32 };
-        if room { ctx.node(sc, 0, IDM) }
+        if room && !sc.nodes.is_empty() { unsafe { geom::ROBUST = sc.ver >= 2 }; ctx.node(sc, 0, IDM); unsafe { geom::ROBUST = false } }
         self.base_paints = self.paints.len() / PW;
         self.shadow_paint = self.base_paints as u32;
         self.paints.extend(std::iter::repeat(0.0).take(PW * 4)); // shadow, body, highlight, ring
@@ -255,6 +257,10 @@ impl<'a> Tess<'a> {
                 for sub in &sc.paths[path as usize] { let poly = flatten(sub, &m, self.tol); fill_recs(self.out, &poly, pid); }
             }
             NodeKind::Pattern(path, tile, ptf, tw, th) => self.pattern(sc, path, tile, mul(&m, &ptf), tw, th, &m),
+            NodeKind::FillRule(path, paint, eo) => {
+                let pid = self.paint_for(sc, paint, &m);
+                let subs: Vec<Vec<[f32; 2]>> = sc.paths[path as usize].iter().map(|sub| flatten(sub, &m, self.tol)).collect(); fill_rule_recs(self.out, &subs, eo, pid);
+            }
         }
     }
     fn pattern(&mut self, sc: &Scene, clip_path: u32, tile: usize, pm: [f32; 6], tw: f32, th: f32, m: &[f32; 6]) {
@@ -317,6 +323,9 @@ fn collect(sc: &Scene, i: usize, parent: [f32; 6], tol: f32, out: &mut Vec<(Vec<
         NodeKind::Use(r) => collect(sc, r, m, tol, out),
         NodeKind::Fill(path, paint) => for sub in &sc.paths[path as usize] { let p = flatten(sub, &m, tol); let b = bounds(&p); out.push((p, paint, b)); },
         NodeKind::Pattern(..) => {}
+        NodeKind::FillRule(path, paint, eo) => { let subs: Vec<Vec<[f32; 2]>> = sc.paths[path as usize].iter().map(|sub| flatten(sub, &m, tol)).collect();
+            let c: Vec<&[[f32; 2]]> = subs.iter().map(|s| &s[..]).collect(); let mut t = vec![]; crate::tess::tess(&c, eo, &mut t);
+            for q in t.chunks_exact(3) { let p = q.to_vec(); let b = bounds(&p); out.push((p, paint, b)) } }
     }
 }
 pub(crate) fn push_paint(v: &mut Vec<f32>, p: &Paint, ctm: &[f32; 6]) {
@@ -334,12 +343,36 @@ pub(crate) fn push_paint(v: &mut Vec<f32>, p: &Paint, ctm: &[f32; 6]) {
     v.extend_from_slice(&w);
 }
 
-// ---------------- host ABI (Rust + C) ----------------
+// ---------------- host ABI ----------------
 static mut ST: Option<State> = None;
 static mut INBUF: Vec<u8> = Vec::new();
-fn st() -> &'static mut State { unsafe { ST.as_mut().unwrap() } }
+fn st0() -> Option<&'static mut State> { unsafe { ST.as_mut() } }
+#[no_mangle] pub extern "C" fn jr_alloc(n: u32) -> *mut u8 { unsafe { INBUF = vec![0; n as usize]; INBUF.as_mut_ptr() } }
+#[no_mangle] pub extern "C" fn jr_init(w: f32, h: f32, dpr: f32, reduced: u32) -> i32 {
+    unsafe { match State::new(&INBUF, w, h, dpr, reduced != 0) { Ok(s) => { ST = Some(s); INBUF = Vec::new(); 0 } Err(_) => -1 } }
+}
+#[no_mangle] pub extern "C" fn jr_aspect() -> f32 { st0().map(|s| s.scene.vbw / s.scene.vbh).unwrap_or(0.0) }
+#[no_mangle] pub extern "C" fn jr_resize(w: f32, h: f32, dpr: f32) -> u32 { st0().map(|s| s.resize(w, h, dpr)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jr_reduced(on: u32) -> u32 { let Some(s) = st0() else { return 0 }; s.reduced = on != 0; let to = s.target(s.cur); s.pose = to; s.animating = false; s.build_dyn();
+    if let Some(f) = &mut s.fish { f.reduced = s.reduced; f.wake() } s.build_layers(0.0); D_DYN | D_PAINT | D_LAYER | ANIM }
+/// capture/test only: put the coin loop at an exact time (ms) and rebuild the layer table
+#[no_mangle] pub extern "C" fn jr_seek(ms: f64) -> u32 { let Some(s) = st0() else { return 0 }; if let Some(c) = &mut s.coin { c.set_time(ms) } s.build_layers(0.0); D_LAYER }
+#[no_mangle] pub extern "C" fn jr_visible(on: u32) -> u32 { st0().map(|s| s.set_visible(on != 0)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jr_pointer(kind: u32, x: f32, y: f32) -> u32 { st0().map(|s| s.pointer(kind, x, y)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jr_frame(t: f64) -> u32 { st0().map(|s| s.frame(t)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jr_clicks() -> u32 { st0().map(|s| s.clicks).unwrap_or(0) }
+/// buffers: 0 static records (words), 1 dynamic verts (16 B), 2 paints, 3 uniform, 4 WGSL source (bytes), 5 layer table, 6 draw list (u32 x8: kind, first word, vertex count, id, hw bits, split, disc word, 0)
+/// Before the first successful jr_init (or after a failed one) jr_ptr returns null and jr_len 0 for every k except 4 (the WGSL
+/// source is static and always readable).
+#[no_mangle] pub extern "C" fn jr_ptr(k: u32) -> *const u8 { match unsafe { ST.as_ref() } { Some(s) => sptr(s, k), None => if k == 4 { SHADER.as_ptr() } else { core::ptr::null() } } }
+#[no_mangle] pub extern "C" fn jr_len(k: u32) -> u32 { match unsafe { ST.as_ref() } { Some(s) => slen(s, k), None => if k == 4 { SHADER.len() as u32 } else { 0 } } }
+fn sptr(s: &State, k: u32) -> *const u8 { match k { 0 => s.stat.as_ptr() as _, 1 => s.dynv.as_ptr() as _, 2 => s.paints.as_ptr() as _, 3 => s.uni.as_ptr() as _,
+    5 => s.layers.as_ptr() as _, 6 => s.cmds.as_ptr() as _, _ => SHADER.as_ptr() } }
+fn slen(s: &State, k: u32) -> u32 { (match k { 0 => s.stat.len() * 4, 1 => s.dynv.len() * 4, 2 => s.paints.len() * 4, 3 => 16,
+    5 => s.layers.len() * 4, 6 => s.cmds.len() * 4, _ => SHADER.len() }) as u32 }
 
-/// Safe Rust surface used by the WASI 0.3 component world (and by the legacy C ABI).
+
+/// Safe Rust surface for WASI 0.3 component worlds (jr_* path).
 pub mod host {
     use super::*;
     pub fn alloc(n: u32) -> *mut u8 { unsafe { INBUF = vec![0; n as usize]; INBUF.as_mut_ptr() } }
@@ -349,29 +382,20 @@ pub mod host {
     pub fn load_bytes(bytes: &[u8], w: f32, h: f32, dpr: f32, reduced: bool) -> i32 {
         unsafe { INBUF = bytes.to_vec(); load_from_inbuf(w, h, dpr, reduced) }
     }
-    pub fn aspect() -> f32 { st().scene.vbw / st().scene.vbh }
-    pub fn resize(w: f32, h: f32, dpr: f32) -> u32 { st().resize(w, h, dpr) }
+    pub fn aspect() -> f32 { st0().map(|s| s.scene.vbw / s.scene.vbh).unwrap_or(0.0) }
+    pub fn resize(w: f32, h: f32, dpr: f32) -> u32 { st0().map(|s| s.resize(w, h, dpr)).unwrap_or(0) }
     pub fn reduced(on: bool) -> u32 {
-        let s = st(); s.reduced = on; let to = s.target(s.cur); s.pose = to; s.animating = false; s.build_dyn();
+        let Some(s) = st0() else { return 0 };
+        s.reduced = on; let to = s.target(s.cur); s.pose = to; s.animating = false; s.build_dyn();
         if let Some(f) = &mut s.fish { f.reduced = s.reduced; f.wake() } s.build_layers(0.0); D_DYN | D_PAINT | D_LAYER | ANIM
     }
-    pub fn seek(ms: f64) -> u32 { let s = st(); if let Some(c) = &mut s.coin { c.set_time(ms) } s.build_layers(0.0); D_LAYER }
-    pub fn visible(on: bool) -> u32 { st().set_visible(on) }
-    pub fn pointer(kind: u32, x: f32, y: f32) -> u32 { st().pointer(kind, x, y) }
-    pub fn frame(t: f64) -> u32 { st().frame(t) }
-    pub fn clicks() -> u32 { st().clicks }
-    pub fn ptr(k: u32) -> *const u8 {
-        let s = st(); match k {
-            0 => s.stat.as_ptr() as _, 1 => s.dynv.as_ptr() as _, 2 => s.paints.as_ptr() as _, 3 => s.uni.as_ptr() as _,
-            5 => s.layers.as_ptr() as _, 6 => s.cmds.as_ptr() as _, _ => SHADER.as_ptr()
-        }
-    }
-    pub fn len(k: u32) -> u32 {
-        let s = st(); (match k {
-            0 => s.stat.len() * 4, 1 => s.dynv.len() * 4, 2 => s.paints.len() * 4, 3 => 16,
-            5 => s.layers.len() * 4, 6 => s.cmds.len() * 4, _ => SHADER.len()
-        }) as u32
-    }
+    pub fn seek(ms: f64) -> u32 { let Some(s) = st0() else { return 0 }; if let Some(c) = &mut s.coin { c.set_time(ms) } s.build_layers(0.0); D_LAYER }
+    pub fn visible(on: bool) -> u32 { st0().map(|s| s.set_visible(on)).unwrap_or(0) }
+    pub fn pointer(kind: u32, x: f32, y: f32) -> u32 { st0().map(|s| s.pointer(kind, x, y)).unwrap_or(0) }
+    pub fn frame(t: f64) -> u32 { st0().map(|s| s.frame(t)).unwrap_or(0) }
+    pub fn clicks() -> u32 { st0().map(|s| s.clicks).unwrap_or(0) }
+    pub fn ptr(k: u32) -> *const u8 { match unsafe { ST.as_ref() } { Some(s) => sptr(s, k), None => if k == 4 { SHADER.as_ptr() } else { core::ptr::null() } } }
+    pub fn len(k: u32) -> u32 { match unsafe { ST.as_ref() } { Some(s) => slen(s, k), None => if k == 4 { SHADER.len() as u32 } else { 0 } } }
     pub fn buf_copy(k: u32) -> Vec<u8> {
         let n = len(k) as usize; let p = ptr(k);
         if p.is_null() || n == 0 { return Vec::new(); }
@@ -379,20 +403,101 @@ pub mod host {
     }
 }
 
-#[no_mangle] pub extern "C" fn jr_alloc(n: u32) -> *mut u8 { host::alloc(n) }
-#[no_mangle] pub extern "C" fn jr_init(w: f32, h: f32, dpr: f32, reduced: u32) -> i32 { host::load_from_inbuf(w, h, dpr, reduced != 0) }
-#[no_mangle] pub extern "C" fn jr_aspect() -> f32 { host::aspect() }
-#[no_mangle] pub extern "C" fn jr_resize(w: f32, h: f32, dpr: f32) -> u32 { host::resize(w, h, dpr) }
-#[no_mangle] pub extern "C" fn jr_reduced(on: u32) -> u32 { host::reduced(on != 0) }
-/// capture/test only: put the coin loop at an exact time (ms) and rebuild the layer table
-#[no_mangle] pub extern "C" fn jr_seek(ms: f64) -> u32 { host::seek(ms) }
-#[no_mangle] pub extern "C" fn jr_visible(on: u32) -> u32 { host::visible(on != 0) }
-#[no_mangle] pub extern "C" fn jr_pointer(kind: u32, x: f32, y: f32) -> u32 { host::pointer(kind, x, y) }
-#[no_mangle] pub extern "C" fn jr_frame(t: f64) -> u32 { host::frame(t) }
-#[no_mangle] pub extern "C" fn jr_clicks() -> u32 { host::clicks() }
-/// buffers: 0 static records (words), 1 dynamic verts (16 B), 2 paints, 3 uniform, 4 WGSL source (bytes), 5 layer table, 6 draw list (u32 x8: kind, first word, vertex count, id, hw bits, split, disc word, 0)
-#[no_mangle] pub extern "C" fn jr_ptr(k: u32) -> *const u8 { host::ptr(k) }
-#[no_mangle] pub extern "C" fn jr_len(k: u32) -> u32 { host::len(k) }
+/// Safe list<u8> surface for jrd_* draw-list ABI (WASI 0.3 component world).
+#[cfg(all(feature = "dl", target_arch = "wasm32"))]
+pub mod dl_host {
+    use super::dl;
+    use std::slice;
+
+    fn put_in(bytes: &[u8]) {
+        let p = dl::jrd_alloc(bytes.len() as u32);
+        if !bytes.is_empty() {
+            unsafe { std::ptr::copy_nonoverlapping(bytes.as_ptr(), p, bytes.len()) }
+        }
+    }
+    fn get_buf(h: u32, k: u32) -> Vec<u8> {
+        let n = dl::jrd_len(h, k) as usize;
+        let p = dl::jrd_ptr(h, k);
+        if p.is_null() || n == 0 { return Vec::new(); }
+        unsafe { slice::from_raw_parts(p, n).to_vec() }
+    }
+    fn take_wout(nbytes: usize) -> Vec<u8> {
+        let p = dl::jrd_wrap_ptr();
+        if p.is_null() || nbytes == 0 { return Vec::new(); }
+        unsafe { slice::from_raw_parts(p, nbytes).to_vec() }
+    }
+
+    pub fn create(w: f32, h: f32, dpr: f32) -> u32 { dl::jrd_create(w, h, dpr) }
+    pub fn free(h: u32) { dl::jrd_free(h) }
+    pub fn load(h: u32, bytes: &[u8]) -> i32 { put_in(bytes); dl::jrd_load(h) }
+    pub fn patch(h: u32, bytes: &[u8]) -> i32 { put_in(bytes); dl::jrd_patch(h) }
+    pub fn resize(h: u32, w: f32, hh: f32, dpr: f32) -> u32 { dl::jrd_resize(h, w, hh, dpr) }
+    pub fn compact(h: u32) -> u32 { dl::jrd_compact(h) }
+    pub fn pointer(h: u32, kind: u32, x: f32, y: f32, buttons: u32) -> u32 { dl::jrd_pointer(h, kind, x, y, buttons) }
+    pub fn pointer2(h: u32, kind: u32, x: f32, y: f32, buttons: u32, pid: u32, mods: u32) -> u32 { dl::jrd_pointer2(h, kind, x, y, buttons, pid, mods) }
+    pub fn drag_threshold(h: u32, px: f32) { dl::jrd_drag_threshold(h, px) }
+    pub fn wheel(h: u32, x: f32, y: f32, dx: f32, dy: f32) -> u32 { dl::jrd_wheel(h, x, y, dx, dy) }
+    pub fn key(h: u32, down: bool, code: u32) -> u32 { dl::jrd_key(h, if down {1} else {0}, code) }
+    pub fn scroll(h: u32, gid: u32, x: f32, y: f32) -> u32 { dl::jrd_scroll(h, gid, x, y) }
+    pub fn scroll_x(h: u32, gid: u32) -> f32 { dl::jrd_scroll_x(h, gid) }
+    pub fn scroll_y(h: u32, gid: u32) -> f32 { dl::jrd_scroll_y(h, gid) }
+    pub fn scroll_at(h: u32, x: f32, y: f32) -> u32 { dl::jrd_scroll_at(h, x, y) }
+    pub fn node_flags(h: u32, id: u32) -> u32 { dl::jrd_node_flags(h, id) }
+    pub fn hit(h: u32, x: f32, y: f32) -> u32 { dl::jrd_hit(h, x, y) }
+    pub fn flags(h: u32) -> u32 { dl::jrd_flags(h) }
+    pub fn clean(h: u32) { dl::jrd_clean(h) }
+    pub fn events_clear(h: u32) { dl::jrd_events_clear(h) }
+    pub fn buf_len(h: u32, k: u32) -> u32 { dl::jrd_len(h, k) }
+    pub fn buf(h: u32, k: u32) -> Vec<u8> { get_buf(h, k) }
+    pub fn font(bytes: &[u8]) -> i32 { put_in(bytes); dl::jrd_font() }
+    pub fn measure(font: u32, size: f32, cps: &[u8]) -> f32 { put_in(cps); dl::jrd_measure(font, size) }
+    pub fn fit(font: u32, size: f32, maxw: f32, ell: bool, cps: &[u8]) -> u32 { put_in(cps); dl::jrd_fit(font, size, maxw, if ell {1} else {0}) }
+    pub fn font_metrics(font: u32, k: u32) -> f32 { dl::jrd_font_metrics(font, k) }
+    pub fn has_glyph(font: u32, cp: u32) -> bool { dl::jrd_has_glyph(font, cp) != 0 }
+    pub fn glyph_cp(font: u32, i: u32) -> u32 { dl::jrd_glyph_cp(font, i) }
+    pub fn wrap(font: u32, size: f32, maxw: f32, maxl: u32, ell: bool, cps: &[u8]) -> Vec<u8> {
+        put_in(cps);
+        let n = dl::jrd_wrap(font, size, maxw, maxl, if ell {1} else {0});
+        take_wout((n as usize) * 16)
+    }
+    pub fn advances(font: u32, size: f32, cps: &[u8]) -> Vec<u8> {
+        put_in(cps);
+        let n = dl::jrd_advances(font, size);
+        take_wout((n as usize) * 4)
+    }
+    pub fn rich(cps: &[u8]) -> (u32, u32, Vec<u8>) {
+        put_in(cps);
+        let n = dl::jrd_rich();
+        let fr = dl::jrd_rich_frags();
+        (n, fr, take_wout((n as usize) * 24))
+    }
+    pub fn mem_pages() -> u32 { dl::jrd_mem_pages() }
+}
+
+
+#[cfg(feature = "dl")]
+mod handles {
+use super::*;
+// ---- legacy scenes by handle (several JRB/JRBX scenes per instance). Same State as jr_*; handle = index + 1, 0 = error ----
+pub static mut STS: Vec<Option<State>> = Vec::new();
+fn sth(h: u32) -> Option<&'static mut State> { unsafe { STS.get_mut((h as usize).wrapping_sub(1)).and_then(|s| s.as_mut()) } }
+/// parse the bytes in the jr_alloc buffer into a new scene; returns its handle (>0) or 0 on a bad scene
+#[no_mangle] pub extern "C" fn jrs_new(w: f32, h: f32, dpr: f32, reduced: u32) -> u32 {
+    unsafe { match State::new(&INBUF, w, h, dpr, reduced != 0) { Ok(s) => { INBUF = Vec::new();
+        let i = match STS.iter().position(|x| x.is_none()) { Some(i) => { STS[i] = Some(s); i } None => { STS.push(Some(s)); STS.len() - 1 } }; i as u32 + 1 }
+        Err(_) => 0 } }
+}
+#[no_mangle] pub extern "C" fn jrs_free(h: u32) { unsafe { if let Some(s) = STS.get_mut((h as usize).wrapping_sub(1)) { *s = None } } }
+#[no_mangle] pub extern "C" fn jrs_aspect(h: u32) -> f32 { sth(h).map(|s| s.scene.vbw / s.scene.vbh).unwrap_or(0.0) }
+#[no_mangle] pub extern "C" fn jrs_resize(h: u32, w: f32, hh: f32, dpr: f32) -> u32 { sth(h).map(|s| s.resize(w, hh, dpr)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrs_pointer(h: u32, kind: u32, x: f32, y: f32) -> u32 { sth(h).map(|s| s.pointer(kind, x, y)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrs_frame(h: u32, t: f64) -> u32 { sth(h).map(|s| s.frame(t)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrs_visible(h: u32, on: u32) -> u32 { sth(h).map(|s| s.set_visible(on != 0)).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrs_clicks(h: u32) -> u32 { sth(h).map(|s| s.clicks).unwrap_or(0) }
+#[no_mangle] pub extern "C" fn jrs_ptr(h: u32, k: u32) -> *const u8 { match sth(h) { Some(s) => sptr(s, k), None => core::ptr::null() } }
+#[no_mangle] pub extern "C" fn jrs_len(h: u32, k: u32) -> u32 { match sth(h) { Some(s) => slen(s, k), None => 0 } }
+
+}
 
 /// wasm heap: power-of-two size classes with per-class free lists on a bump arena (frame-to-frame allocations repeat the same
 /// sizes, so blocks recycle; replaces std's dlmalloc, ~6 KB less code). Values computed are unaffected by the allocator.

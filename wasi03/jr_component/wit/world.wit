@@ -21,6 +21,46 @@ interface runtime {
   buf: func(k: u32) -> list<u8>;
 }
 
+/// Newer draw-list / text / hit / patch ABI (jrd_*). Faithful to Artist runtime/src/dl.rs.
+interface drawlist {
+  create: func(w: f32, h: f32, dpr: f32) -> u32;
+  free: func(h: u32);
+  /// Load scene bytes into handle. 0 ok; negative = error code from jrd_load.
+  load: func(h: u32, bytes: list<u8>) -> s32;
+  patch: func(h: u32, bytes: list<u8>) -> s32;
+  resize: func(h: u32, w: f32, hh: f32, dpr: f32) -> u32;
+  compact: func(h: u32) -> u32;
+  pointer: func(h: u32, kind: u32, x: f32, y: f32, buttons: u32) -> u32;
+  pointer2: func(h: u32, kind: u32, x: f32, y: f32, buttons: u32, pid: u32, mods: u32) -> u32;
+  drag-threshold: func(h: u32, px: f32);
+  wheel: func(h: u32, x: f32, y: f32, dx: f32, dy: f32) -> u32;
+  key: func(h: u32, down: bool, code: u32) -> u32;
+  scroll: func(h: u32, gid: u32, x: f32, y: f32) -> u32;
+  scroll-x: func(h: u32, gid: u32) -> f32;
+  scroll-y: func(h: u32, gid: u32) -> f32;
+  scroll-at: func(h: u32, x: f32, y: f32) -> u32;
+  node-flags: func(h: u32, id: u32) -> u32;
+  hit: func(h: u32, x: f32, y: f32) -> u32;
+  scene-flags: func(h: u32) -> u32;
+  clean: func(h: u32);
+  events-clear: func(h: u32);
+  buf-len: func(h: u32, k: u32) -> u32;
+  buf: func(h: u32, k: u32) -> list<u8>;
+  font: func(bytes: list<u8>) -> s32;
+  measure: func(font: u32, size: f32, cps: list<u8>) -> f32;
+  fit: func(font: u32, size: f32, maxw: f32, ell: bool, cps: list<u8>) -> u32;
+  font-metrics: func(font: u32, k: u32) -> f32;
+  has-glyph: func(font: u32, cp: u32) -> bool;
+  glyph-cp: func(font: u32, i: u32) -> u32;
+  /// Returns packed wrap lines (u32×4 each).
+  wrap: func(font: u32, size: f32, maxw: f32, maxl: u32, ell: bool, cps: list<u8>) -> list<u8>;
+  advances: func(font: u32, size: f32, cps: list<u8>) -> list<u8>;
+  /// Returns (line-count, frag-count, packed-lines).
+  rich: func(cps: list<u8>) -> tuple<u32, u32, list<u8>>;
+  mem-pages: func() -> u32;
+}
+
 world jr {
   export runtime;
+  export drawlist;
 }

@@ -1,7 +1,7 @@
 {
-  "jrb": "../../web/room.jrb",
-  "component": "../artifacts/jrender_runtime_wasip3.wasm",
-  "core": "../artifacts/jrender_core_twin.wasm",
+  "jrb": "/Users/user-rodri/Home/Dev/JRender/web/room.jrb",
+  "component": "/Users/user-rodri/Home/Dev/JRender/wasi03/artifacts/jrender_runtime_wasip3.wasm",
+  "core": "/Users/user-rodri/Home/Dev/JRender/wasi03/artifacts/jrender_core_twin.wasm",
   "wasi": "0.3 (wasm32-wasip3; wasi:clocks@0.3.0 + wasi:cli@0.3.0)",
   "export": "jrender:runtime/runtime@0.1.0",
   "equal": true,
