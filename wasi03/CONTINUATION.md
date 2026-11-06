@@ -1,32 +1,21 @@
-# WASI 0.3 continuation (after stage 3 partial)
+# Stage 4 continuation — NOT full migration
 
-## Done this workstream (stage 3)
+## Closed measured discrepancy
+The old jco smoke loaded 800×525 @ DPR1 and never called resize; Wasmtime loaded 400×300 then resize DPR2 and four frames. `State::new` explicitly calls `rebuild_static(false)` and defers room geometry until resize. Thus 152 was the deferred static buffer, 4056 the resized buffer. Corrected same-state comparison produces identical SHA256 for all six buffers (0,1,2,3,5,6), not just matching lengths. Canonical list byte length equals bufLen in every call. See artifacts/jco_wasmtime_parity.json and loader/parity_runtime.mjs. No renderer computation changed to force equality.
 
-| Deliverable | Evidence |
-|---|---|
-| Artist `dl.rs`/`tess.rs`/`dl.wgsl` + geom/jrb merge onto Mac SoT | runtime sources; backup `_backup_runtime_pre_dl_*`; feature `dl` default |
-| `runtime::host` + `dl_host` preserved/added | `runtime/src/lib.rs` |
-| WIT `jrender:runtime/{runtime,drawlist}@0.1.0` | `jr_component/wit/world.wit`; wasip3 exports both |
-| Geometry parity after DL merge | `host_jr_compare` ui_slab + room **equal:true** SHA-identical |
-| jco + preview3-shim async path | `loader/run_jrender_runtime.mjs` **PASS** (counters on runtime+drawlist); Node `--experimental-wasm-jspi` |
-| Core twin rebuilt with DL | `artifacts/jrender_core_twin.wasm` |
+## Implemented / verified
+- Fixed real bug in stage3 rich text wrapper: packed length is L*16 + fragments*40, NOT L*24 (runtime/src/dl.rs authoritative layout).
+- Async instantiation bindings + inline core-module bytes + actual browser preview3-shim bundle (no node imports, network or proxy). loadComponent verified executing in Node JSPI using actual browser shim.
+- loader/parity_drawlist.mjs: 22 checks PASS through inline async component vs core, real rect/text/glyph/font/load/patch/hit/measure/wrap and SHA256 buffer parity. Core no-hit -1 converted to WIT u32 4294967295, not hidden.
+- loader/parity_scenes.mjs: 150 checks PASS (raw button/fish/coin + original scene.jrbx + proper button/coin/fish JRBX roles 0/1/2), four actual frame calls each and six buffer digests per frame.
+- Wasmtime p3 vs core: original scene.jrbx and button_coin_fish.jrbx equal=true; ui_slab fresh equal=true.
+- Single-file component WebGPU render staging authored: artifacts/component-render-staging.html, 979704 bytes at initial build. Actual browser-shim and component-driven geometry/text/hit/patch; export counters; explicit JSPI/WebGPU diagnostics. Source build: loader/build_browser.sh. Browser GPU execution NOT verified here; this is staging, not accepted integrated demo.
 
-### VCS
-- JRender local git: commit this stage (no remotes)
-- Demo HTML: **unchanged** (v11); matrix **not** re-run (demo not wired)
+## Exact remaining
+- Existing private Exp7 demo v11 remains untouched. Rendering staging is not the production calendar/UI integration. No GPU1/0 file/http matrix claimed.
+- Browser-execution validation needed for staging and integration (a browser executor was not available in this executor tool catalog).
+- Rich-text packed length fix built, but dedicated rich test still required (22-check suite tests text/wrap, not rich).
+- Existing Exp7 Lore100 source audit IMPORTANT: prior “20/20” is fixture coverage, NOT production feature coverage. score_item(world_json, ...) ignores world_json and uses world_from_score_fixture; pick_alts/day_map/ledger exported functions also ignore caller world and return fixture paths. circuit_score_blueprint is a hardcoded one-expression lowerer. Do NOT integrate those exports or repeat stage3 broader coverage claim. Replace these with real JSON model/ports or explicit diagnostic errors, remove -cost fallback, implement full formula/deps/SCC/proposals/Best/itemFlags as requested. Lore100 not changed in this stage.
+- No 365/full regression count claimed. Actual checks here: 22 draw-list checks; 150 scene checks; 6 runtime buffer digest comparisons; three fresh Wasmtime/core fixture comparisons.
 
-## Exp7 (JEditor Lore) — parallel stage
-- Expanded `exp7:eval/engine@0.1.0`: scoreItem (blueprint outs.score), pickAlts (user≠Best), occurrences/charges/dayMap/ledger/walkOne, circuit score lowering
-- Goldens **20/20 PASS** (`from_js_engine.json` base+ext) via Wasmtime p3 host
-
-## Remaining (not done — full migration)
-
-1. **Private demo HTML** not wired to wasip3 components. Investigation: default `jco transpile` JS imports `node:fs/promises` to load `*.core.wasm` — browser single-file incompatible without (a) `--instantiation async` + inlined base64 `getCoreModule`, (b) browser `@bytecodealliance/preview3-shim`, (c) **JSPI** (`WebAssembly.Suspending`). No Wasmtime server proxy (standing rule). Demo stays v11 self-contained until that packaging lands.
-2. jco smoke `bufLen(0)` = 152 vs Wasmtime twin 4056 on ui_slab (other k match; aspect matches) — diagnose before demo stamp.
-3. Exp7 still incomplete vs full `atlas/eval.js`: formula compiler (paid/grank/hshare/…), deps/SCC pass scheduling, sync proposal ops, async Best runner, full circuit `on` rules, itemFlags/conflicts measure, moneyPreset end-to-end.
-4. Fish/coin/button: covered by `runtime.frame` when JRBX loaded (jr_*); not separately instrumented in demo.
-5. GPU1/0 file/http matrix: blocked on demo integration.
-6. Reduce wasip3 CLI import surface.
-
-## Host glue forever
-WebGPU · canvas · rAF · TextField/IME — not provided by WASI.
+Mac authoritative source retained; local-only git; backup directory retained; no world edits, ports, remotes, proxy or external messages.

@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {build} from 'esbuild';
+const modules={};for(const f of readdirSync('js_out/browser'))if(f.endsWith('.wasm'))modules[f]=readFileSync('js_out/browser/'+f).toString('base64');
+writeFileSync('browser_modules.json',JSON.stringify(modules));
+writeFileSync('browser_font.json',JSON.stringify(readFileSync('dejavu.jrf').toString('base64')));
+await build({entryPoints:['browser_entry.mjs'],bundle:true,platform:'browser',format:'esm',outfile:'browser_bundle.mjs'});
+await build({entryPoints:['browser_render.mjs'],bundle:true,platform:'browser',format:'esm',outfile:'browser_render_bundle.mjs'});
+const js=readFileSync('browser_render_bundle.mjs','utf8');
+if(/(?:import|from)\s*[(]?\s*['"]node:/.test(js))throw Error('NODE_IMPORT_IN_BROWSER_BUNDLE');
+const html='<!doctype html><meta charset="utf-8"><title>WASI 0.3 component rendering staging</title><canvas width="640" height="300" style="max-width:100%"></canvas><pre>Initializing component…</pre><script type="module">'+js.replaceAll('</script','<\\/script')+'</script>';
+writeFileSync('../artifacts/component-render-staging.html',html);
+console.log('staging bytes',Buffer.byteLength(html));
