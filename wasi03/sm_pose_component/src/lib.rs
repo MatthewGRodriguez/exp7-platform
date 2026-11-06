@@ -3,6 +3,8 @@ mod bindings;
 
 use bindings::exports::jrender::sm_pose::mixer::{Guest, Pose};
 use core::sync::atomic::{AtomicU32, Ordering};
+use std::time::Instant;
+static BOOT: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
 
 static mut FROM: Pose = Pose { scale: 1.0, lift: 0.0, op: 1.0, ring: 0.0 };
 static mut TO: Pose = Pose { scale: 1.0, lift: 0.0, op: 1.0, ring: 0.0 };
@@ -43,6 +45,7 @@ impl Guest for Component {
             T0 = t_ms;
         }
         CUR.store(state, Ordering::SeqCst);
+        let _ = BOOT.get_or_init(Instant::now).elapsed();
         0
     }
 

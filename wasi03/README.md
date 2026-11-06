@@ -8,7 +8,7 @@
 |---|---|
 | Guest crate | `sm_pose_component/` — WIT world `sm` exports `jrender:sm-pose/mixer@0.1.0` |
 | Build | `cargo +nightly build --release --target wasm32-wasip3` |
-| Artifact | `artifacts/sm_pose_wasip3.wasm` (~20 154 B) |
+| Artifact | `artifacts/sm_pose_wasip3.wasm` (~75 313 B; imports wasi:clocks@0.3.0) |
 | Imports | `wasi:clocks/monotonic-clock@0.3.0`, `wasi:clocks/system-clock@0.3.0`, `wasi:cli/*@0.3.0` |
 | Export | `jrender:sm-pose/mixer@0.1.0` (`go` / `tick` / `cur` / `set-edge-ms` / `get-pose`) |
 | Host | `host_multitick/` — Wasmtime **51.0.0-rc.1** + `wasmtime_wasi::p3` |

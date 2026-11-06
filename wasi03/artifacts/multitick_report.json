@@ -1,6 +1,6 @@
 {
   "component": "../artifacts/sm_pose_wasip3.wasm",
-  "bytes": 20154,
+  "bytes": 75313,
   "wasi": "0.3 (wasm32-wasip3; imports wasi:clocks@0.3.0 + wasi:cli@0.3.0)",
   "export": "jrender:sm-pose/mixer@0.1.0",
   "toolchain": {
