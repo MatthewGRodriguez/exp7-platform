@@ -469,7 +469,7 @@ pub mod dl_host {
         put_in(cps);
         let n = dl::jrd_rich();
         let fr = dl::jrd_rich_frags();
-        (n, fr, take_wout((n as usize) * 24))
+        (n, fr, take_wout((n as usize) * 16 + (fr as usize) * 40))
     }
     pub fn mem_pages() -> u32 { dl::jrd_mem_pages() }
 }
