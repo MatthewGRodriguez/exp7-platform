@@ -1,0 +1,47 @@
+{
+  "conditional": {
+    "v33-burst": {
+      "selected": 3110,
+      "invalid": 863,
+      "edit64": 151,
+      "editsTotal": 79514,
+      "committed": 28,
+      "validNonImproving": 2219,
+      "valid": 2247,
+      "meanEditedTasks": 25.567202572347266
+    },
+    "v34": {
+      "selected": 2960,
+      "invalid": 720,
+      "edit64": 122,
+      "editsTotal": 76944,
+      "committed": 34,
+      "validNonImproving": 2206,
+      "valid": 2240,
+      "meanEditedTasks": 25.994594594594595
+    }
+  },
+  "long": {
+    "v33-burst": {
+      "selected": 65105,
+      "invalid": 59789,
+      "edit64": 0,
+      "editsTotal": 311961,
+      "committed": 241,
+      "validNonImproving": 5075,
+      "valid": 5316,
+      "meanEditedTasks": 4.791659626756777
+    },
+    "v34": {
+      "selected": 46261,
+      "invalid": 42375,
+      "edit64": 0,
+      "editsTotal": 258965,
+      "committed": 201,
+      "validNonImproving": 3685,
+      "valid": 3886,
+      "meanEditedTasks": 5.5979118479929095
+    }
+  },
+  "schemaNote": "Commit flags derived from exact final nativeImprovedGoals; initial read incorrectly checked absent committed.improved field, preserved initial-diagnosis-schema-error.json; no raw evidence changed."
+}

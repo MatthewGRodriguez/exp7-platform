@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "model": "v25-observed-tight-family-scaled-1000",
+      "initMs": 23.166124999999994,
+      "count": 1,
+      "iterations": 200,
+      "sparseNativeEvaluateAndPruneMs": 3.4463329999999956,
+      "independentFullOracleMs": 145.895125,
+      "note": "isolated warm SAME delta, excludes stream/Best/JIT/IPC; oracle is correctness comparator, NOT Timefold nor general speedproof"
+    },
+    {
+      "model": "v25-observed-tight-family-scaled-1000",
+      "initMs": 23.166124999999994,
+      "count": 3,
+      "iterations": 200,
+      "sparseNativeEvaluateAndPruneMs": 4.535250000000019,
+      "independentFullOracleMs": 140.270917,
+      "note": "isolated warm SAME delta, excludes stream/Best/JIT/IPC; oracle is correctness comparator, NOT Timefold nor general speedproof"
+    },
+    {
+      "model": "v25-observed-tight-family-scaled-1000",
+      "initMs": 23.166124999999994,
+      "count": 8,
+      "iterations": 200,
+      "sparseNativeEvaluateAndPruneMs": 7.577208999999982,
+      "independentFullOracleMs": 140.55287500000003,
+      "note": "isolated warm SAME delta, excludes stream/Best/JIT/IPC; oracle is correctness comparator, NOT Timefold nor general speedproof"
+    }
+  ]
+}
