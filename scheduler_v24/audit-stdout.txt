@@ -1,0 +1,52 @@
+{
+  "native-audit.jsonl": {
+    "ok": true,
+    "requests": 120,
+    "measuredV24": {
+      "nativeEvents": 615,
+      "completedGains": 571,
+      "calls": 3131,
+      "outer": 3116,
+      "completed": 3108,
+      "interrupted": 8,
+      "preBestInterrupted": 15
+    },
+    "nativeOrigins": {
+      "unscreened multi-step appointment-retention eviction": 25,
+      "unscreened adjacent interval order exchange": 487,
+      "unscreened concurrent-start cohort shift": 30,
+      "unscreened one-grid displacement step": 54,
+      "unscreened previous/window placement": 19
+    },
+    "decidingComponents": {
+      "changedAppointments": 31,
+      "displacement": 584
+    }
+  },
+  "long-native-audit.jsonl": {
+    "ok": true,
+    "requests": 60,
+    "measuredV24": {
+      "nativeEvents": 2407,
+      "completedGains": 2287,
+      "calls": 9519,
+      "outer": 9510,
+      "completed": 9496,
+      "interrupted": 14,
+      "preBestInterrupted": 9
+    },
+    "nativeOrigins": {
+      "unscreened multi-step appointment-retention eviction": 18,
+      "unscreened adjacent interval order exchange": 1758,
+      "unscreened concurrent-start cohort shift": 259,
+      "unscreened one-grid displacement step": 344,
+      "unscreened previous/window placement": 25,
+      "v22 exploratory mode 6": 2,
+      "v22 exploratory mode 4": 1
+    },
+    "decidingComponents": {
+      "changedAppointments": 27,
+      "displacement": 2380
+    }
+  }
+}

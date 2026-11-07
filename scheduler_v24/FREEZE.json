@@ -1,0 +1,16 @@
+{
+  "timeChicago": "2026-11-07T09:25:02.140033-06:00",
+  "files": {
+    "anytime.js": "73e08dd87da2e44e4b6c548cc64ba57ca8d8593415f1ce063e39579b18a905bb",
+    "jfactor-calendar.js": "6b0f4de1d73fbf0aa403134b9b599d77351adae0cfde541887a71c0f8db0061e",
+    "server.mjs": "2107cfea8c3d69ab82778347acaac580719b17fc5d8ca9c1f9374272c8447f8e",
+    "bench-data.json": "ad80b0730be2b9d5bbdffb3ec86424bda9447d66c71cfc81ce312fd82c3382e7",
+    "make-data.py": "48db0d576238a4b80b7049e38c059ad9ad7b59c750c5eaaf6d3785a1d22686ec",
+    "anytime-v23-frozen.js": "b7f3038668b293fc0d56dbed1f6a57de77c07fad267df28e108c7aa973cd7e91",
+    "jfactor-calendar-v23-frozen.js": "3af14aa4968edd080981917c52327f09e951ebe1a6b59d76fdaad4d330ed1338",
+    "src/bench/HighQuality.java": "e0b7afee2b77a183fe15b9ba69c2d668717d579dcfa20a85b1adb0bbe5d83e87",
+    "neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623"
+  },
+  "policy": "Runtime/newmodels frozen before ANY outcomes. Old6families observed. No benchmark tuning afterfreeze. SAME constructor unchanged; actualDLA/jointTabu frozen. Newdenseforkjoin is deliberate compiler stress, not general graph claim; newrouting256 tests maintenance/resource alternatives/disruptedprevious. No witnesses. AuditIO charged.",
+  "preBenchmarkNote": "Final exact counters distinguish interrupted originalBest from interrupted compiler. Dense unit320 uncompressed timed out; kept failurelog, parity profile now36tasks to finish both. Newdense family is observed structural compilerstress; only maintenance-routing256 truly unseen benchmarkfamily. NO benchmark outcomes viewed yet."
+}
