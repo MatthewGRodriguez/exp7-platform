@@ -1,0 +1,291 @@
+{
+  "ok": true,
+  "checks": 71,
+  "rows": [
+    {
+      "name": "reproduced frozen missinghistory reset",
+      "ok": true
+    },
+    {
+      "name": "producerJSON accepted and cumulative",
+      "ok": true
+    },
+    {
+      "name": "missing rejected dispatchStats",
+      "ok": true
+    },
+    {
+      "name": "missing rejected representationStats",
+      "ok": true
+    },
+    {
+      "name": "missing rejected domainStats",
+      "ok": true
+    },
+    {
+      "name": "badcounter started -1",
+      "ok": true
+    },
+    {
+      "name": "badcounter started -0.5",
+      "ok": true
+    },
+    {
+      "name": "badcounter started NaN",
+      "ok": true
+    },
+    {
+      "name": "badcounter started Infinity",
+      "ok": true
+    },
+    {
+      "name": "badcounter started 9007199254740992",
+      "ok": true
+    },
+    {
+      "name": "badcounter completed -1",
+      "ok": true
+    },
+    {
+      "name": "badcounter completed -0.5",
+      "ok": true
+    },
+    {
+      "name": "badcounter completed NaN",
+      "ok": true
+    },
+    {
+      "name": "badcounter completed Infinity",
+      "ok": true
+    },
+    {
+      "name": "badcounter completed 9007199254740992",
+      "ok": true
+    },
+    {
+      "name": "badcounter interrupted -1",
+      "ok": true
+    },
+    {
+      "name": "badcounter interrupted -0.5",
+      "ok": true
+    },
+    {
+      "name": "badcounter interrupted NaN",
+      "ok": true
+    },
+    {
+      "name": "badcounter interrupted Infinity",
+      "ok": true
+    },
+    {
+      "name": "badcounter interrupted 9007199254740992",
+      "ok": true
+    },
+    {
+      "name": "badcounter errors -1",
+      "ok": true
+    },
+    {
+      "name": "badcounter errors -0.5",
+      "ok": true
+    },
+    {
+      "name": "badcounter errors NaN",
+      "ok": true
+    },
+    {
+      "name": "badcounter errors Infinity",
+      "ok": true
+    },
+    {
+      "name": "badcounter errors 9007199254740992",
+      "ok": true
+    },
+    {
+      "name": "badcounter overlayStarted -1",
+      "ok": true
+    },
+    {
+      "name": "badcounter overlayStarted -0.5",
+      "ok": true
+    },
+    {
+      "name": "badcounter overlayStarted NaN",
+      "ok": true
+    },
+    {
+      "name": "badcounter overlayStarted Infinity",
+      "ok": true
+    },
+    {
+      "name": "badcounter overlayStarted 9007199254740992",
+      "ok": true
+    },
+    {
+      "name": "badcounter overlayCompleted -1",
+      "ok": true
+    },
+    {
+      "name": "badcounter overlayCompleted -0.5",
+      "ok": true
+    },
+    {
+      "name": "badcounter overlayCompleted NaN",
+      "ok": true
+    },
+    {
+      "name": "badcounter overlayCompleted Infinity",
+      "ok": true
+    },
+    {
+      "name": "badcounter overlayCompleted 9007199254740992",
+      "ok": true
+    },
+    {
+      "name": "badcounter branchStarted -1",
+      "ok": true
+    },
+    {
+      "name": "badcounter branchStarted -0.5",
+      "ok": true
+    },
+    {
+      "name": "badcounter branchStarted NaN",
+      "ok": true
+    },
+    {
+      "name": "badcounter branchStarted Infinity",
+      "ok": true
+    },
+    {
+      "name": "badcounter branchStarted 9007199254740992",
+      "ok": true
+    },
+    {
+      "name": "badcounter branchCompleted -1",
+      "ok": true
+    },
+    {
+      "name": "badcounter branchCompleted -0.5",
+      "ok": true
+    },
+    {
+      "name": "badcounter branchCompleted NaN",
+      "ok": true
+    },
+    {
+      "name": "badcounter branchCompleted Infinity",
+      "ok": true
+    },
+    {
+      "name": "badcounter branchCompleted 9007199254740992",
+      "ok": true
+    },
+    {
+      "name": "badcounter featureReads -1",
+      "ok": true
+    },
+    {
+      "name": "badcounter featureReads -0.5",
+      "ok": true
+    },
+    {
+      "name": "badcounter featureReads NaN",
+      "ok": true
+    },
+    {
+      "name": "badcounter featureReads Infinity",
+      "ok": true
+    },
+    {
+      "name": "badcounter featureReads 9007199254740992",
+      "ok": true
+    },
+    {
+      "name": "tamperedcounter started",
+      "ok": true
+    },
+    {
+      "name": "tamperedcounter completed",
+      "ok": true
+    },
+    {
+      "name": "tamperedcounter interrupted",
+      "ok": true
+    },
+    {
+      "name": "tamperedcounter errors",
+      "ok": true
+    },
+    {
+      "name": "tamperedcounter overlayStarted",
+      "ok": true
+    },
+    {
+      "name": "tamperedcounter overlayCompleted",
+      "ok": true
+    },
+    {
+      "name": "tamperedcounter branchStarted",
+      "ok": true
+    },
+    {
+      "name": "tamperedcounter branchCompleted",
+      "ok": true
+    },
+    {
+      "name": "tamperedcounter featureReads",
+      "ok": true
+    },
+    {
+      "name": "representation negative started",
+      "ok": true
+    },
+    {
+      "name": "representation negative completed",
+      "ok": true
+    },
+    {
+      "name": "representation negative frames",
+      "ok": true
+    },
+    {
+      "name": "representation negative maxResidentCells",
+      "ok": true
+    },
+    {
+      "name": "trusted external minimum detects rollback",
+      "ok": true
+    },
+    {
+      "name": "repeated cumulativeJSON 0",
+      "ok": true
+    },
+    {
+      "name": "repeated cumulativeJSON 1",
+      "ok": true
+    },
+    {
+      "name": "repeated cumulativeJSON 2",
+      "ok": true
+    },
+    {
+      "name": "bad cumulativebudget -1",
+      "ok": true
+    },
+    {
+      "name": "bad cumulativebudget Infinity",
+      "ok": true
+    },
+    {
+      "name": "bad cumulativebudget NaN",
+      "ok": true
+    },
+    {
+      "name": "actualcancel produced checkpoint resumes",
+      "ok": true
+    }
+  ],
+  "scope": "detect missing/invalid/inconsistent/tampered fields and optional externally trusted minimum; no authenticity claim against coherent forged fullhistory"
+}

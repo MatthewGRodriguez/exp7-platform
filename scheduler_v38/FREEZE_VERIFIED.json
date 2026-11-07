@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "atCST": "2026-11-07T17:29:11.723676 CST",
+  "runtimeInputOpponentMismatches": [],
+  "seedOnlyHarnessAmendment": {
+    "atCST": "2026-11-07T17:15:57.109436 CST",
+    "beforeAnyLongConstructorWarmupOrOutcomes": true,
+    "reason": "Known native RNG0 aliases1: add seed3 before long begins, so four liveconstructor/Timefold repetitions include three distinct native RNGstreams. NOT performance-conditioned. Keep all0/1 outcomes, no replacement/cherry-pick. Native mechanisms/flags, inputs, short/medium protocols unchanged.",
+    "oldHarnessSHA256": "e3822a369cd2d1cb8712a7aba7568ec0bbade7ce2cc821a18d00098b3eb7ff4d",
+    "newHarnessSHA256": "00f42d86be842457b340a9674d433dfa82bf817e07c646379149bb0b76c8e7ed",
+    "runtimeSourceChange": false,
+    "onlySupersededFREEZEEntry": "bench-continuation.mjs",
+    "longSeeds": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "arms": [
+      "v33-burst",
+      "v37-dispatch",
+      "v38-root",
+      "v38-agenda",
+      "timefold-dla"
+    ],
+    "longBudgetMs": 30000
+  },
+  "priorTrackedReferencesUnchanged": true
+}

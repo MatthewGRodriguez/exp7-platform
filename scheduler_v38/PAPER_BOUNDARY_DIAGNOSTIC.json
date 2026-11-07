@@ -1,0 +1,295 @@
+{
+  "ok": true,
+  "checks": 21,
+  "rows": [
+    {
+      "model": "exactoccupancy-not-totals",
+      "groups": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ]
+      ],
+      "count": "2",
+      "compatible": 2,
+      "tuples": 4,
+      "enumeratedRows": [
+        2,
+        2
+      ],
+      "bucketCounts": [
+        2,
+        2
+      ],
+      "unranked": 2,
+      "ms": 2.2954579999999964,
+      "independentFeasibleCount": 2
+    },
+    {
+      "model": "calendar-oracle-0",
+      "groups": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ]
+      ],
+      "count": "1",
+      "compatible": 1,
+      "tuples": 6,
+      "enumeratedRows": [
+        3,
+        2
+      ],
+      "bucketCounts": [
+        3,
+        2
+      ],
+      "unranked": 1,
+      "ms": 0.513417000000004,
+      "independentFeasibleCount": 1
+    },
+    {
+      "model": "calendar-oracle-1",
+      "groups": [
+        [
+          "x"
+        ],
+        [
+          "y"
+        ]
+      ],
+      "count": "4",
+      "compatible": 4,
+      "tuples": 4,
+      "enumeratedRows": [
+        2,
+        2
+      ],
+      "bucketCounts": [
+        2,
+        2
+      ],
+      "unranked": 4,
+      "ms": 1.0050829999999848,
+      "independentFeasibleCount": 4
+    },
+    {
+      "model": "calendar-oracle-2",
+      "groups": [
+        [
+          "x"
+        ],
+        [
+          "y"
+        ]
+      ],
+      "count": "1",
+      "compatible": 1,
+      "tuples": 1,
+      "enumeratedRows": [
+        1,
+        1
+      ],
+      "bucketCounts": [
+        1,
+        1
+      ],
+      "unranked": 1,
+      "ms": 0.04712499999999409,
+      "independentFeasibleCount": 1
+    },
+    {
+      "model": "calendar-oracle-3",
+      "groups": [
+        [
+          "x"
+        ],
+        [
+          "y"
+        ]
+      ],
+      "count": "0",
+      "compatible": 0,
+      "tuples": 0,
+      "enumeratedRows": [
+        0,
+        1
+      ],
+      "bucketCounts": [
+        0,
+        1
+      ],
+      "unranked": 0,
+      "ms": 0.058290999999996984,
+      "independentFeasibleCount": 0
+    },
+    {
+      "model": "calendar-oracle-4",
+      "groups": [
+        [
+          "u"
+        ],
+        [
+          "v"
+        ]
+      ],
+      "count": "4",
+      "compatible": 4,
+      "tuples": 16,
+      "enumeratedRows": [
+        4,
+        4
+      ],
+      "bucketCounts": [
+        4,
+        4
+      ],
+      "unranked": 4,
+      "ms": 0.5605830000000083,
+      "independentFeasibleCount": 4
+    },
+    {
+      "model": "calendar-oracle-5",
+      "groups": [
+        [
+          "t0",
+          "t2"
+        ],
+        [
+          "t1"
+        ]
+      ],
+      "count": "1",
+      "compatible": 1,
+      "tuples": 1,
+      "enumeratedRows": [
+        1,
+        1
+      ],
+      "bucketCounts": [
+        1,
+        1
+      ],
+      "unranked": 1,
+      "ms": 0.22308300000000258,
+      "independentFeasibleCount": 1
+    },
+    {
+      "model": "calendar-oracle-6",
+      "groups": [
+        [
+          "t0",
+          "t2"
+        ],
+        [
+          "t1",
+          "t3"
+        ]
+      ],
+      "count": "1",
+      "compatible": 1,
+      "tuples": 1,
+      "enumeratedRows": [
+        1,
+        1
+      ],
+      "bucketCounts": [
+        1,
+        1
+      ],
+      "unranked": 1,
+      "ms": 0.07591700000000401,
+      "independentFeasibleCount": 1
+    },
+    {
+      "model": "calendar-oracle-7",
+      "groups": [
+        [
+          "t0",
+          "t2",
+          "t4"
+        ],
+        [
+          "t1",
+          "t3"
+        ]
+      ],
+      "count": "1",
+      "compatible": 1,
+      "tuples": 1,
+      "enumeratedRows": [
+        1,
+        1
+      ],
+      "bucketCounts": [
+        1,
+        1
+      ],
+      "unranked": 1,
+      "ms": 0.06895799999998076,
+      "independentFeasibleCount": 1
+    },
+    {
+      "model": "calendar-oracle-8",
+      "groups": [
+        [
+          "rank"
+        ],
+        [
+          "other"
+        ]
+      ],
+      "count": "8",
+      "compatible": 4,
+      "tuples": 4,
+      "enumeratedRows": [
+        4,
+        2
+      ],
+      "bucketCounts": [
+        2,
+        2
+      ],
+      "unranked": 8,
+      "ms": 0.1062920000000247,
+      "independentFeasibleCount": 8
+    }
+  ],
+  "totalsInsufficient": {
+    "exact": {
+      "count": "2",
+      "compatible": 2,
+      "tuples": 4,
+      "enumeratedRows": [
+        2,
+        2
+      ],
+      "bucketCounts": [
+        2,
+        2
+      ],
+      "unranked": 2,
+      "ms": 0.05220899999997641
+    },
+    "bad": {
+      "count": "0",
+      "compatible": 0,
+      "tuples": 1,
+      "enumeratedRows": [
+        2,
+        2
+      ],
+      "bucketCounts": [
+        1,
+        1
+      ],
+      "unranked": 0,
+      "ms": 0.034874999999999545
+    }
+  },
+  "source": "Read primary Oct25preprint p2 selfreduction and section2.4 Def2.1/equation2.6. Inspired ONLY; no polynomial interpolation/tensoralgorithm/asymptotictransfer; known conditional decomposition/counting, not novel bydefault. Exact complete occupancy+all crossdependency endpointref/start/end sufficient here. Toy bounded exhaustive neighborhood diagnostic, not deployed optimizer/nativeBest gain. Uniform unranking bijection proves unbiased discrete uniform counts, not a tested production sampler. Full local candidate storage cost included and capped diagnostic, no global searchcap claimed."
+}

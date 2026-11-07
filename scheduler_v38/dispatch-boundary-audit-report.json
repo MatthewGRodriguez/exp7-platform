@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "checks": 14,
+  "rows": [
+    {
+      "name": "cross backend completejoint parity 4",
+      "ok": true
+    },
+    {
+      "name": "cross backend completejoint parity 5",
+      "ok": true
+    },
+    {
+      "name": "cross backend completejoint parity 4",
+      "ok": true
+    },
+    {
+      "name": "cross backend completejoint parity 6",
+      "ok": true
+    },
+    {
+      "name": "cross backend completejoint parity 0",
+      "ok": true
+    },
+    {
+      "name": "cross backend completejoint parity 5",
+      "ok": true
+    },
+    {
+      "name": "cross backend completejoint parity 1",
+      "ok": true
+    },
+    {
+      "name": "cross backend completejoint parity 7",
+      "ok": true
+    },
+    {
+      "name": "both actual backends exercised",
+      "ok": true
+    },
+    {
+      "name": "actualpubliccommit invalidates privatefork",
+      "ok": true
+    },
+    {
+      "name": "JSONcumulative dispatcher survives 0",
+      "ok": true
+    },
+    {
+      "name": "JSONcumulative dispatcher survives 1",
+      "ok": true
+    },
+    {
+      "name": "JSONcumulative dispatcher survives 2",
+      "ok": true
+    },
+    {
+      "name": "production rejects alternate rule checkpoint",
+      "ok": true
+    }
+  ],
+  "knownUnsupportedGap": {
+    "missingDispatchHistoryAccepted": true,
+    "mayEraseCumulativeDispatcherCounters": true,
+    "scope": "Only complete unmodified snapshots currently supported; must reject malformed histories before production. Not claimed correct/pass for malformed snapshot."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "measured": 146,
+  "warmup": 68,
+  "comparisons": {
+    "v38-agenda": {
+      "W": 7,
+      "L": 9,
+      "T": 6
+    },
+    "v38-joint": {
+      "W": 6,
+      "L": 9,
+      "T": 3
+    },
+    "v37-dispatch": {
+      "W": 5,
+      "L": 14,
+      "T": 3
+    },
+    "v33-burst": {
+      "W": 5,
+      "L": 14,
+      "T": 3
+    },
+    "timefold-dla": {
+      "L": 12,
+      "W": 8,
+      "T": 2
+    },
+    "timefold-cohort-dla-2": {
+      "L": 10,
+      "W": 5,
+      "T": 3
+    }
+  },
+  "failures": 0
+}
