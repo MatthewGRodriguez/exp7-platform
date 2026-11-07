@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "measured": 1300,
+  "headToHead": {
+    "all vs v18": {
+      "ties": 163,
+      "losses": 2,
+      "wins": 95
+    },
+    "all vs v19": {
+      "ties": 140,
+      "wins": 117,
+      "losses": 3
+    },
+    "all vs timefold-original-LA": {
+      "ties": 80,
+      "wins": 176,
+      "losses": 4
+    },
+    "all vs timefold-tabu-joint": {
+      "ties": 80,
+      "wins": 180
+    },
+    "400ms vs v18": {
+      "ties": 40,
+      "wins": 40
+    },
+    "400ms vs v19": {
+      "ties": 40,
+      "wins": 39,
+      "losses": 1
+    },
+    "400ms vs timefold-original-LA": {
+      "ties": 20,
+      "wins": 59,
+      "losses": 1
+    },
+    "400ms vs timefold-tabu-joint": {
+      "ties": 20,
+      "wins": 60
+    }
+  },
+  "contributions": 95
+}

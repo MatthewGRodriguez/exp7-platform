@@ -1,0 +1,35 @@
+MOTION CPU APP PASS 20 [
+  { action: 'initial full app', ms: 536.794125 },
+  { action: 'tab atlas', ms: 34.569875000000025 },
+  { action: 'tab console', ms: 84.251125 },
+  { action: 'tab sync', ms: 310.6592079999999 },
+  { action: 'tab storage', ms: 57.86900000000014 },
+  { action: 'tab circuit', ms: 47.26008300000012 },
+  { action: 'tab paths', ms: 122.46245799999997 },
+  { action: 'tab cal', ms: 63.399458000000095 },
+  { action: 'tab brd', ms: 69.03716600000007 },
+  { action: 'tab plan', ms: 70.01191600000016 },
+  { action: 'tab xmatrix', ms: 88.43545799999993 },
+  { action: 'tab xdelta', ms: 75.18349999999987 },
+  { action: 'tab xgraph', ms: 85.26408300000003 },
+  { action: 'tab xaudit', ms: 123.39558299999999 },
+  { action: 'tab planner', ms: 67.79891700000007 },
+  { action: 'tab about', ms: 64.07837500000005 },
+  { action: 'real circuit fire', ms: 294.2744590000002 },
+  { action: 'native pointer calendar selection', ms: 6.89508399999977 },
+  { action: 'native pointer open day', ms: 93.22175000000016 }
+]
+EXPERIMENTAL PASS 145 [
+  { action: 'two real runtime preview forks', ms: 269.139416 },
+  {
+    action: '350-node engine-resolved hierarchy',
+    ms: 33.62754199999836,
+    nodes: 419,
+    edges: 408
+  },
+  {
+    action: '250-item real proposal + all original views + native graph render settled',
+    ms: 352.11854199999834,
+    nodes: 631
+  }
+]
