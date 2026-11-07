@@ -1,0 +1,13 @@
+{
+  "atCST": "2026-11-07T16:37:52.287472 CST",
+  "sha256": "bfb8db8e049cfd073f12043a50fb321e23b5798000714a221fc54ebfbb94dee1",
+  "selectedRule": 4,
+  "selectedBeforeAnyFreshSolving": true,
+  "ids": [
+    "v37-frozen-layered96-371003",
+    "v37-frozen-staggered128-371009",
+    "v37-frozen-cyclebridge96-371017",
+    "v37-frozen-disruption128-371023"
+  ],
+  "structure": "layered conditionalDAG+mandatoryedges; staggered mixed45m/splitwindows; cyclebridge conditionalcycle graph; previous-calendar disruption. These are new frozen structures, not unrestricted unseen distribution proof. No outcome-guided adjustment permitted."
+}

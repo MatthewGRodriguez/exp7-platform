@@ -1,0 +1,61 @@
+{
+  "ok": true,
+  "operations": 30000,
+  "samples": [
+    {
+      "k": 4999,
+      "heapUsed": 7124208,
+      "residentCells": 128
+    },
+    {
+      "k": 14999,
+      "heapUsed": 7179216,
+      "residentCells": 128
+    },
+    {
+      "k": 29999,
+      "heapUsed": 7172368,
+      "residentCells": 128
+    }
+  ],
+  "stale": "no improving unary in this fixture, explicit stale version rejection separately",
+  "diagnostics": {
+    "started": 29996,
+    "completed": 29996,
+    "interrupted": 0,
+    "errors": 0,
+    "fallbacks": 0,
+    "parentHits": 29995,
+    "parentMisses": 1,
+    "frames": 29996,
+    "deltaTasks": 58128,
+    "dependencyRechecks": 85794,
+    "dependencyReused": 195650,
+    "orderedTaskVisits": 458204,
+    "orderedSlotVisits": 1242615,
+    "slotUpdates": 245254,
+    "chunksCopied": 98709,
+    "cellBuilds": 59068,
+    "cellHits": 506796,
+    "cellEvictions": 58940,
+    "maxResidentCells": 128,
+    "invalidations": 0,
+    "effectiveHits": 0,
+    "residentCells": 128,
+    "unaryIndexTasks": 128,
+    "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks",
+    "dispatch": {
+      "started": 30002,
+      "completed": 30002,
+      "interrupted": 0,
+      "errors": 0,
+      "overlayStarted": 6,
+      "overlayCompleted": 6,
+      "branchStarted": 29996,
+      "branchCompleted": 29996,
+      "featureReads": 30002,
+      "overlayThreshold": 4,
+      "rule": "original overlay iff actual edit cardinality<=globally frozen threshold; otherwise branch; no family/objective features"
+    }
+  }
+}

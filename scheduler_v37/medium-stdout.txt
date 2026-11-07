@@ -1,0 +1,8 @@
+WARM 30
+v27-maintenance-forkjoin-160 5000 0 35
+v28-dualgate-cohort-chain96 5000 0 40
+v37-frozen-layered96-371003 5000 0 45
+v37-frozen-staggered128-371009 5000 0 50
+v37-frozen-cyclebridge96-371017 5000 0 55
+v37-frozen-disruption128-371023 5000 0 60
+COMPLETE 60
