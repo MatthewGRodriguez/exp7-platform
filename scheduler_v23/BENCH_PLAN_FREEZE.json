@@ -1,0 +1,13 @@
+{
+  "timeChicago": "2026-11-07T08:37:12.933511-06:00",
+  "files": {
+    "FREEZE.json": "f5a26a8ccf3b24ca7818c15bbca5d4577b8158e3166d31d1b760a2734f391985",
+    "experiment.mjs": "ddcc68f0e929e01c5a4fa052d79ba2b89f4cd51dfef00799318576fce6ca60a8",
+    "long-run.mjs": "16ecc64ca4f78f4c76698be200b75b13078248532080ed8ea0760498bcc6ce9e",
+    "server.mjs": "49f775e0376c92fe26512a768bf679f99682089861ad1b73d3cf0fe1adc54e5c",
+    "anytime.js": "b7f3038668b293fc0d56dbed1f6a57de77c07fad267df28e108c7aa973cd7e91",
+    "jfactor-calendar.js": "3af14aa4968edd080981917c52327f09e951ebe1a6b59d76fdaad4d330ed1338",
+    "SELECTION.json": "7af4a12ab7b0a98d537f773675fe147461c65783af706dda1753ecf2eac72878"
+  },
+  "plan": "Initial6families x1/5s x2seeds xconstructor/v22/v23/DLA/jointTabu. Then3preselectedfamilies x2seeds at30s constructor/v22/v23/DLA, resumable1+4+10+15s forbothExp7. No new tuning afterfreeze. Current matrix running; no heldout quality read yet."
+}

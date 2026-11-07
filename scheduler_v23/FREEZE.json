@@ -1,0 +1,15 @@
+{
+  "timeChicago": "2026-11-07T08:35:09.932247-06:00",
+  "files": {
+    "anytime.js": "b7f3038668b293fc0d56dbed1f6a57de77c07fad267df28e108c7aa973cd7e91",
+    "jfactor-calendar.js": "3af14aa4968edd080981917c52327f09e951ebe1a6b59d76fdaad4d330ed1338",
+    "server.mjs": "49f775e0376c92fe26512a768bf679f99682089861ad1b73d3cf0fe1adc54e5c",
+    "bench-data.json": "d81f682200cc21e0f685ea7d81d353e0dc97c6b8e7eb912ebf024ebd8f7d467f",
+    "make-data.py": "1303197e5df159055cd4a5e27dcc65239d639e78e7bda949e1901c0e44ac9109",
+    "anytime-v22-frozen.js": "d263c2a1cb2df07292c7d9dfb47825cb1a5b105b902b8a93f078c4b3f9a4ef45",
+    "jfactor-calendar-v22-frozen.js": "47179c184d215723cc6d0c456819d92caa0bc4f01f71ab687b21e53d799d91f6",
+    "src/bench/HighQuality.java": "e0b7afee2b77a183fe15b9ba69c2d668717d579dcfa20a85b1adb0bbe5d83e87",
+    "neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623"
+  },
+  "policy": "Frozen newfamilies/runtime before ANY outcomes. No post-holdout tuning. Prior v22 fourfamilies observed, not unseen. Same constructor per implementation; native final-candidate gains counted separately. TimefoldDLA/jointTabu remain unchanged. Equal heaps/sequential budgets; no witnesses."
+}
