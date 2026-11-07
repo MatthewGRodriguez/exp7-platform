@@ -1,0 +1,16 @@
+embedded-22.js:75
+  const T=M.calendarTemplate(w,'Trip calendar','2027-04'), cid=r=>r.slice(5);
+            ^
+
+TypeError: Cannot read properties of undefined (reading 'calendarTemplate')
+    at mkAtlas (embedded-22.js:75:13)
+    at embedded-22.js:114:7
+    at embedded-22.js:1093:3
+    at Script.runInThisContext (node:vm:137:12)
+    at Object.runInThisContext (node:vm:317:38)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v18/cpu_app_preflight.mjs:12:114
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async file:///Users/user-rodri/Home/Dev/JRender/scheduler_v18/planner_tests.mjs:2:102
+
+Node.js v24.13.0

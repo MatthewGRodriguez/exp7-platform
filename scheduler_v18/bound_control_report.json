@@ -1,0 +1,6708 @@
+{
+  "ok": true,
+  "purpose": "termination-policy sensitivity, same valid componentwise objective bound also supplied to actual stronger Timefold; not substituted for the four-variant matrix",
+  "rows": [
+    {
+      "seed": -2,
+      "phase": "warmup",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 227.405167,
+      "solveMs": 104.067958,
+      "firstFeasibleMs": 98.755,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 5.25675,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 54891192,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": -2,
+      "phase": "warmup",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 13.665667,
+      "solveMs": 9.620708,
+      "firstFeasibleMs": 9.3515,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 2.720208,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 22903800,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": -2,
+      "phase": "warmup",
+      "dataset": "generated24",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "task0": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807160400000,
+          "ref": "item:rail_day",
+          "id": "task0",
+          "end": 1807185600000
+        },
+        "task1": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807185600000,
+          "ref": "item:stay_farm",
+          "id": "task1",
+          "end": 1807192800000
+        },
+        "task2": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807192800000,
+          "ref": "item:mobility_tram",
+          "id": "task2",
+          "end": 1807196400000
+        },
+        "task3": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807246800000,
+          "ref": "item:discovery_archive",
+          "id": "task3",
+          "end": 1807254000000
+        },
+        "task4": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807254000000,
+          "ref": "item:food_market",
+          "id": "task4",
+          "end": 1807264800000
+        },
+        "task5": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807264800000,
+          "ref": "item:learning_talk",
+          "id": "task5",
+          "end": 1807268400000
+        },
+        "task6": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807268400000,
+          "ref": "item:coast_beach",
+          "id": "task6",
+          "end": 1807275600000
+        },
+        "task7": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:evening_stories",
+          "id": "task7",
+          "end": 1807282800000
+        },
+        "task8": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807333200000,
+          "ref": "item:return_route_scenic",
+          "id": "task8",
+          "end": 1807354800000
+        },
+        "task9": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807354800000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task9",
+          "end": 1807358400000
+        },
+        "task10": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807419600000,
+          "ref": "item:rail_day",
+          "id": "task10",
+          "end": 1807444800000
+        },
+        "task11": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807358400000,
+          "ref": "item:stay_farm",
+          "id": "task11",
+          "end": 1807365600000
+        },
+        "task12": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807365600000,
+          "ref": "item:mobility_tram",
+          "id": "task12",
+          "end": 1807369200000
+        },
+        "task13": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807444800000,
+          "ref": "item:discovery_archive",
+          "id": "task13",
+          "end": 1807452000000
+        },
+        "task14": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807282800000,
+          "ref": "item:food_market",
+          "id": "task14",
+          "end": 1807293600000
+        },
+        "task15": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807452000000,
+          "ref": "item:learning_talk",
+          "id": "task15",
+          "end": 1807455600000
+        },
+        "task16": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807506000000,
+          "ref": "item:coast_beach",
+          "id": "task16",
+          "end": 1807513200000
+        },
+        "task17": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807513200000,
+          "ref": "item:evening_stories",
+          "id": "task17",
+          "end": 1807520400000
+        },
+        "task18": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807520400000,
+          "ref": "item:return_route_scenic",
+          "id": "task18",
+          "end": 1807542000000
+        },
+        "task19": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807592400000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task19",
+          "end": 1807596000000
+        },
+        "task20": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807596000000,
+          "ref": "item:rail_day",
+          "id": "task20",
+          "end": 1807621200000
+        },
+        "task21": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:stay_farm",
+          "id": "task21",
+          "end": 1807628400000
+        },
+        "task22": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:mobility_tram",
+          "id": "task22",
+          "end": 1807545600000
+        },
+        "task23": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "task23",
+          "end": 1807635600000
+        }
+      },
+      "buildMs": 7.626042,
+      "solveMs": 404.732541,
+      "firstFeasibleMs": null,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 2.574042,
+      "score": "[-3]hard/[0/-4/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        0,
+        4,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 49469016,
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "resource availability:task14:person",
+          "resource availability:task22:person",
+          "resource availability:task23:person"
+        ],
+        "objective": [
+          0,
+          4,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": -2,
+      "phase": "warmup",
+      "dataset": "generated48",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "task0": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807160400000,
+          "ref": "item:rail_day",
+          "id": "task0",
+          "end": 1807185600000
+        },
+        "task1": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807185600000,
+          "ref": "item:stay_farm",
+          "id": "task1",
+          "end": 1807192800000
+        },
+        "task2": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807192800000,
+          "ref": "item:mobility_tram",
+          "id": "task2",
+          "end": 1807196400000
+        },
+        "task3": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807246800000,
+          "ref": "item:discovery_archive",
+          "id": "task3",
+          "end": 1807254000000
+        },
+        "task4": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807254000000,
+          "ref": "item:food_market",
+          "id": "task4",
+          "end": 1807264800000
+        },
+        "task5": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807264800000,
+          "ref": "item:learning_talk",
+          "id": "task5",
+          "end": 1807268400000
+        },
+        "task6": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807268400000,
+          "ref": "item:coast_beach",
+          "id": "task6",
+          "end": 1807275600000
+        },
+        "task7": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:evening_stories",
+          "id": "task7",
+          "end": 1807282800000
+        },
+        "task8": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807333200000,
+          "ref": "item:return_route_scenic",
+          "id": "task8",
+          "end": 1807354800000
+        },
+        "task9": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807354800000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task9",
+          "end": 1807358400000
+        },
+        "task10": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807419600000,
+          "ref": "item:rail_day",
+          "id": "task10",
+          "end": 1807444800000
+        },
+        "task11": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807358400000,
+          "ref": "item:stay_farm",
+          "id": "task11",
+          "end": 1807365600000
+        },
+        "task12": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807365600000,
+          "ref": "item:mobility_tram",
+          "id": "task12",
+          "end": 1807369200000
+        },
+        "task13": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807444800000,
+          "ref": "item:discovery_archive",
+          "id": "task13",
+          "end": 1807452000000
+        },
+        "task14": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807282800000,
+          "ref": "item:food_market",
+          "id": "task14",
+          "end": 1807293600000
+        },
+        "task15": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807452000000,
+          "ref": "item:learning_talk",
+          "id": "task15",
+          "end": 1807455600000
+        },
+        "task16": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807506000000,
+          "ref": "item:coast_beach",
+          "id": "task16",
+          "end": 1807513200000
+        },
+        "task17": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807513200000,
+          "ref": "item:evening_stories",
+          "id": "task17",
+          "end": 1807520400000
+        },
+        "task18": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807520400000,
+          "ref": "item:return_route_scenic",
+          "id": "task18",
+          "end": 1807542000000
+        },
+        "task19": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807592400000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task19",
+          "end": 1807596000000
+        },
+        "task20": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807596000000,
+          "ref": "item:rail_day",
+          "id": "task20",
+          "end": 1807621200000
+        },
+        "task21": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:stay_farm",
+          "id": "task21",
+          "end": 1807628400000
+        },
+        "task22": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807678800000,
+          "ref": "item:mobility_tram",
+          "id": "task22",
+          "end": 1807682400000
+        },
+        "task23": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807682400000,
+          "ref": "item:discovery_archive",
+          "id": "task23",
+          "end": 1807689600000
+        },
+        "task24": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807689600000,
+          "ref": "item:food_market",
+          "id": "task24",
+          "end": 1807700400000
+        },
+        "task25": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807700400000,
+          "ref": "item:learning_talk",
+          "id": "task25",
+          "end": 1807704000000
+        },
+        "task26": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807704000000,
+          "ref": "item:coast_beach",
+          "id": "task26",
+          "end": 1807711200000
+        },
+        "task27": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807765200000,
+          "ref": "item:evening_stories",
+          "id": "task27",
+          "end": 1807772400000
+        },
+        "task28": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807772400000,
+          "ref": "item:return_route_scenic",
+          "id": "task28",
+          "end": 1807794000000
+        },
+        "task29": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807711200000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task29",
+          "end": 1807714800000
+        },
+        "task30": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:rail_day",
+          "id": "task30",
+          "end": 1807740000000
+        },
+        "task31": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:stay_farm",
+          "id": "task31",
+          "end": 1807801200000
+        },
+        "task32": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807851600000,
+          "ref": "item:mobility_tram",
+          "id": "task32",
+          "end": 1807855200000
+        },
+        "task33": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807855200000,
+          "ref": "item:discovery_archive",
+          "id": "task33",
+          "end": 1807862400000
+        },
+        "task34": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807862400000,
+          "ref": "item:food_market",
+          "id": "task34",
+          "end": 1807873200000
+        },
+        "task35": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807873200000,
+          "ref": "item:learning_talk",
+          "id": "task35",
+          "end": 1807876800000
+        },
+        "task36": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807876800000,
+          "ref": "item:coast_beach",
+          "id": "task36",
+          "end": 1807884000000
+        },
+        "task37": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807938000000,
+          "ref": "item:evening_stories",
+          "id": "task37",
+          "end": 1807945200000
+        },
+        "task38": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807945200000,
+          "ref": "item:return_route_scenic",
+          "id": "task38",
+          "end": 1807966800000
+        },
+        "task39": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807884000000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task39",
+          "end": 1807887600000
+        },
+        "task40": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808024400000,
+          "ref": "item:rail_day",
+          "id": "task40",
+          "end": 1808049600000
+        },
+        "task41": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807966800000,
+          "ref": "item:stay_farm",
+          "id": "task41",
+          "end": 1807974000000
+        },
+        "task42": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808049600000,
+          "ref": "item:mobility_tram",
+          "id": "task42",
+          "end": 1808053200000
+        },
+        "task43": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808053200000,
+          "ref": "item:discovery_archive",
+          "id": "task43",
+          "end": 1808060400000
+        },
+        "task44": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808110800000,
+          "ref": "item:food_market",
+          "id": "task44",
+          "end": 1808121600000
+        },
+        "task45": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808121600000,
+          "ref": "item:learning_talk",
+          "id": "task45",
+          "end": 1808125200000
+        },
+        "task46": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808125200000,
+          "ref": "item:coast_beach",
+          "id": "task46",
+          "end": 1808132400000
+        },
+        "task47": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808132400000,
+          "ref": "item:evening_stories",
+          "id": "task47",
+          "end": 1808139600000
+        }
+      },
+      "buildMs": 7.582959,
+      "solveMs": 407.826833,
+      "firstFeasibleMs": null,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 5.67,
+      "score": "[-2]hard/[0/-6/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        0,
+        6,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 36983944,
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "resource availability:task14:person",
+          "resource availability:task30:person"
+        ],
+        "objective": [
+          0,
+          6,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": -2,
+      "phase": "warmup",
+      "dataset": "generated24-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "task0": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807160400000,
+          "ref": "item:fl_direct",
+          "id": "task0",
+          "end": 1807167600000
+        },
+        "task1": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807167600000,
+          "ref": "item:stay_harbor",
+          "id": "task1",
+          "end": 1807171200000
+        },
+        "task2": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807171200000,
+          "ref": "item:mobility_tram",
+          "id": "task2",
+          "end": 1807174800000
+        },
+        "task3": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807174800000,
+          "ref": "item:discovery_archive",
+          "id": "task3",
+          "end": 1807182000000
+        },
+        "task4": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807182000000,
+          "ref": "item:food_bistro",
+          "id": "task4",
+          "end": 1807189200000
+        },
+        "task5": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:learning_talk",
+          "id": "task5",
+          "end": 1807192800000
+        },
+        "task6": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807246800000,
+          "ref": "item:coast_beach",
+          "id": "task6",
+          "end": 1807254000000
+        },
+        "task7": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807254000000,
+          "ref": "item:evening_stories",
+          "id": "task7",
+          "end": 1807261200000
+        },
+        "task8": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807419600000,
+          "ref": "item:return_route_scenic",
+          "id": "task8",
+          "end": 1807441200000
+        },
+        "task9": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807261200000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task9",
+          "end": 1807264800000
+        },
+        "task10": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807264800000,
+          "ref": "item:car_share",
+          "id": "task10",
+          "end": 1807282800000
+        },
+        "task11": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807333200000,
+          "ref": "item:stay_farm",
+          "id": "task11",
+          "end": 1807340400000
+        },
+        "task12": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807347600000,
+          "ref": "item:mobility_tram",
+          "id": "task12",
+          "end": 1807351200000
+        },
+        "task13": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807340400000,
+          "ref": "item:discovery_archive",
+          "id": "task13",
+          "end": 1807347600000
+        },
+        "task14": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807358400000,
+          "ref": "item:food_market",
+          "id": "task14",
+          "end": 1807369200000
+        },
+        "task15": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807354800000,
+          "ref": "item:learning_talk",
+          "id": "task15",
+          "end": 1807358400000
+        },
+        "task16": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807506000000,
+          "ref": "item:coast_beach",
+          "id": "task16",
+          "end": 1807513200000
+        },
+        "task17": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807513200000,
+          "ref": "item:evening_rest",
+          "id": "task17",
+          "end": 1807516800000
+        },
+        "task18": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807516800000,
+          "ref": "item:return_route_flight",
+          "id": "task18",
+          "end": 1807524000000
+        },
+        "task19": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807524000000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task19",
+          "end": 1807527600000
+        },
+        "task20": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807592400000,
+          "ref": "item:rail_day",
+          "id": "task20",
+          "end": 1807617600000
+        },
+        "task21": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:stay_farm",
+          "id": "task21",
+          "end": 1807542000000
+        },
+        "task22": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807531200000,
+          "ref": "item:mobility_tram",
+          "id": "task22",
+          "end": 1807534800000
+        },
+        "task23": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807617600000,
+          "ref": "item:discovery_archive",
+          "id": "task23",
+          "end": 1807626600000
+        }
+      },
+      "buildMs": 8.071625,
+      "solveMs": 402.869583,
+      "firstFeasibleMs": 15.990708,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 2.199625,
+      "score": "[0]hard/[-12/-4/-8/-5640]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        12,
+        4,
+        8,
+        5640
+      ],
+      "complete": true,
+      "heapUsed": 35805864,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          12,
+          4,
+          8,
+          5640
+        ]
+      }
+    },
+    {
+      "seed": -2,
+      "phase": "warmup",
+      "dataset": "generated48-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "task0": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807160400000,
+          "ref": "item:fl_direct",
+          "id": "task0",
+          "end": 1807167600000
+        },
+        "task1": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807167600000,
+          "ref": "item:stay_harbor",
+          "id": "task1",
+          "end": 1807171200000
+        },
+        "task2": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807171200000,
+          "ref": "item:mobility_tram",
+          "id": "task2",
+          "end": 1807174800000
+        },
+        "task3": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807174800000,
+          "ref": "item:discovery_archive",
+          "id": "task3",
+          "end": 1807182000000
+        },
+        "task4": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807182000000,
+          "ref": "item:food_market",
+          "id": "task4",
+          "end": 1807192800000
+        },
+        "task5": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807254000000,
+          "ref": "item:learning_talk",
+          "id": "task5",
+          "end": 1807257600000
+        },
+        "task6": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807246800000,
+          "ref": "item:coast_beach",
+          "id": "task6",
+          "end": 1807254000000
+        },
+        "task7": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807192800000,
+          "ref": "item:evening_rest",
+          "id": "task7",
+          "end": 1807196400000
+        },
+        "task8": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807425000000,
+          "ref": "item:return_route_scenic",
+          "id": "task8",
+          "end": 1807446600000
+        },
+        "task9": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807261200000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task9",
+          "end": 1807264800000
+        },
+        "task10": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807264800000,
+          "ref": "item:car_share",
+          "id": "task10",
+          "end": 1807282800000
+        },
+        "task11": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807347600000,
+          "ref": "item:stay_farm",
+          "id": "task11",
+          "end": 1807354800000
+        },
+        "task12": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807333200000,
+          "ref": "item:mobility_tram",
+          "id": "task12",
+          "end": 1807336800000
+        },
+        "task13": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807340400000,
+          "ref": "item:discovery_archive",
+          "id": "task13",
+          "end": 1807347600000
+        },
+        "task14": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807358400000,
+          "ref": "item:food_market",
+          "id": "task14",
+          "end": 1807369200000
+        },
+        "task15": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807354800000,
+          "ref": "item:learning_talk",
+          "id": "task15",
+          "end": 1807358400000
+        },
+        "task16": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807506000000,
+          "ref": "item:coast_beach",
+          "id": "task16",
+          "end": 1807513200000
+        },
+        "task17": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807513200000,
+          "ref": "item:evening_rest",
+          "id": "task17",
+          "end": 1807516800000
+        },
+        "task18": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807516800000,
+          "ref": "item:return_route_flight",
+          "id": "task18",
+          "end": 1807524000000
+        },
+        "task19": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807524000000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task19",
+          "end": 1807527600000
+        },
+        "task20": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807592400000,
+          "ref": "item:car_share",
+          "id": "task20",
+          "end": 1807610400000
+        },
+        "task21": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:stay_farm",
+          "id": "task21",
+          "end": 1807628400000
+        },
+        "task22": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807531200000,
+          "ref": "item:mobility_tram",
+          "id": "task22",
+          "end": 1807534800000
+        },
+        "task23": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:discovery_archive",
+          "id": "task23",
+          "end": 1807542000000
+        },
+        "task24": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807610400000,
+          "ref": "item:food_bistro",
+          "id": "task24",
+          "end": 1807617600000
+        },
+        "task25": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807617600000,
+          "ref": "item:learning_talk",
+          "id": "task25",
+          "end": 1807621200000
+        },
+        "task26": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807678800000,
+          "ref": "item:coast_beach",
+          "id": "task26",
+          "end": 1807686000000
+        },
+        "task27": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807686000000,
+          "ref": "item:evening_stories",
+          "id": "task27",
+          "end": 1807693200000
+        },
+        "task28": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807765200000,
+          "ref": "item:return_route_scenic",
+          "id": "task28",
+          "end": 1807786800000
+        },
+        "task29": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807711200000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task29",
+          "end": 1807714800000
+        },
+        "task30": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807693200000,
+          "ref": "item:car_share",
+          "id": "task30",
+          "end": 1807711200000
+        },
+        "task31": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807792200000,
+          "ref": "item:stay_farm",
+          "id": "task31",
+          "end": 1807799400000
+        },
+        "task32": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807851600000,
+          "ref": "item:mobility_tram",
+          "id": "task32",
+          "end": 1807855200000
+        },
+        "task33": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807855200000,
+          "ref": "item:discovery_archive",
+          "id": "task33",
+          "end": 1807862400000
+        },
+        "task34": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807862400000,
+          "ref": "item:food_bistro",
+          "id": "task34",
+          "end": 1807869600000
+        },
+        "task35": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807869600000,
+          "ref": "item:learning_talk",
+          "id": "task35",
+          "end": 1807873200000
+        },
+        "task36": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807873200000,
+          "ref": "item:coast_beach",
+          "id": "task36",
+          "end": 1807880400000
+        },
+        "task37": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807880400000,
+          "ref": "item:evening_rest",
+          "id": "task37",
+          "end": 1807884000000
+        },
+        "task38": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807938000000,
+          "ref": "item:return_route_flight",
+          "id": "task38",
+          "end": 1807945200000
+        },
+        "task39": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807884000000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task39",
+          "end": 1807887600000
+        },
+        "task40": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807945200000,
+          "ref": "item:rail_day",
+          "id": "task40",
+          "end": 1807970400000
+        },
+        "task41": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808040600000,
+          "ref": "item:stay_farm",
+          "id": "task41",
+          "end": 1808047800000
+        },
+        "task42": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808031600000,
+          "ref": "item:mobility_tram",
+          "id": "task42",
+          "end": 1808035200000
+        },
+        "task43": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808024400000,
+          "ref": "item:discovery_archive",
+          "id": "task43",
+          "end": 1808031600000
+        },
+        "task44": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808110800000,
+          "ref": "item:food_market",
+          "id": "task44",
+          "end": 1808121600000
+        },
+        "task45": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807970400000,
+          "ref": "item:learning_talk",
+          "id": "task45",
+          "end": 1807974000000
+        },
+        "task46": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808053200000,
+          "ref": "item:coast_beach",
+          "id": "task46",
+          "end": 1808060400000
+        },
+        "task47": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808125200000,
+          "ref": "item:evening_stories",
+          "id": "task47",
+          "end": 1808134200000
+        }
+      },
+      "buildMs": 11.01625,
+      "solveMs": 406.293167,
+      "firstFeasibleMs": 12.643209,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 3.345958,
+      "score": "[0]hard/[-23/-5/-18/-15390]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        23,
+        5,
+        18,
+        15390
+      ],
+      "complete": true,
+      "heapUsed": 25199160,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          23,
+          5,
+          18,
+          15390
+        ]
+      }
+    },
+    {
+      "seed": -1,
+      "phase": "warmup",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 5.282875,
+      "solveMs": 7.293209,
+      "firstFeasibleMs": 6.006792,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.854084,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 44073528,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": -1,
+      "phase": "warmup",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 5.377208,
+      "solveMs": 2.507917,
+      "firstFeasibleMs": 2.3005,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.60625,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 56132152,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": -1,
+      "phase": "warmup",
+      "dataset": "generated24",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "task0": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807160400000,
+          "ref": "item:rail_day",
+          "id": "task0",
+          "end": 1807185600000
+        },
+        "task1": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807185600000,
+          "ref": "item:stay_farm",
+          "id": "task1",
+          "end": 1807192800000
+        },
+        "task2": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807192800000,
+          "ref": "item:mobility_tram",
+          "id": "task2",
+          "end": 1807196400000
+        },
+        "task3": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807246800000,
+          "ref": "item:discovery_archive",
+          "id": "task3",
+          "end": 1807254000000
+        },
+        "task4": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807254000000,
+          "ref": "item:food_market",
+          "id": "task4",
+          "end": 1807264800000
+        },
+        "task5": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807264800000,
+          "ref": "item:learning_talk",
+          "id": "task5",
+          "end": 1807268400000
+        },
+        "task6": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807268400000,
+          "ref": "item:coast_beach",
+          "id": "task6",
+          "end": 1807275600000
+        },
+        "task7": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:evening_stories",
+          "id": "task7",
+          "end": 1807282800000
+        },
+        "task8": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807333200000,
+          "ref": "item:return_route_scenic",
+          "id": "task8",
+          "end": 1807354800000
+        },
+        "task9": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807354800000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task9",
+          "end": 1807358400000
+        },
+        "task10": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807419600000,
+          "ref": "item:rail_day",
+          "id": "task10",
+          "end": 1807444800000
+        },
+        "task11": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807358400000,
+          "ref": "item:stay_farm",
+          "id": "task11",
+          "end": 1807365600000
+        },
+        "task12": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807365600000,
+          "ref": "item:mobility_tram",
+          "id": "task12",
+          "end": 1807369200000
+        },
+        "task13": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807444800000,
+          "ref": "item:discovery_archive",
+          "id": "task13",
+          "end": 1807452000000
+        },
+        "task14": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807282800000,
+          "ref": "item:food_market",
+          "id": "task14",
+          "end": 1807293600000
+        },
+        "task15": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807452000000,
+          "ref": "item:learning_talk",
+          "id": "task15",
+          "end": 1807455600000
+        },
+        "task16": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807506000000,
+          "ref": "item:coast_beach",
+          "id": "task16",
+          "end": 1807513200000
+        },
+        "task17": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807513200000,
+          "ref": "item:evening_stories",
+          "id": "task17",
+          "end": 1807520400000
+        },
+        "task18": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807520400000,
+          "ref": "item:return_route_scenic",
+          "id": "task18",
+          "end": 1807542000000
+        },
+        "task19": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807592400000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task19",
+          "end": 1807596000000
+        },
+        "task20": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807596000000,
+          "ref": "item:rail_day",
+          "id": "task20",
+          "end": 1807621200000
+        },
+        "task21": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:stay_farm",
+          "id": "task21",
+          "end": 1807628400000
+        },
+        "task22": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:mobility_tram",
+          "id": "task22",
+          "end": 1807545600000
+        },
+        "task23": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "task23",
+          "end": 1807635600000
+        }
+      },
+      "buildMs": 4.138542,
+      "solveMs": 402.151625,
+      "firstFeasibleMs": null,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 1.565459,
+      "score": "[-3]hard/[0/-4/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        0,
+        4,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 66351664,
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "resource availability:task14:person",
+          "resource availability:task22:person",
+          "resource availability:task23:person"
+        ],
+        "objective": [
+          0,
+          4,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": -1,
+      "phase": "warmup",
+      "dataset": "generated48",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "task0": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807160400000,
+          "ref": "item:rail_day",
+          "id": "task0",
+          "end": 1807185600000
+        },
+        "task1": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807185600000,
+          "ref": "item:stay_farm",
+          "id": "task1",
+          "end": 1807192800000
+        },
+        "task2": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807192800000,
+          "ref": "item:mobility_tram",
+          "id": "task2",
+          "end": 1807196400000
+        },
+        "task3": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807246800000,
+          "ref": "item:discovery_archive",
+          "id": "task3",
+          "end": 1807254000000
+        },
+        "task4": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807254000000,
+          "ref": "item:food_market",
+          "id": "task4",
+          "end": 1807264800000
+        },
+        "task5": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807264800000,
+          "ref": "item:learning_talk",
+          "id": "task5",
+          "end": 1807268400000
+        },
+        "task6": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807268400000,
+          "ref": "item:coast_beach",
+          "id": "task6",
+          "end": 1807275600000
+        },
+        "task7": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:evening_stories",
+          "id": "task7",
+          "end": 1807282800000
+        },
+        "task8": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807333200000,
+          "ref": "item:return_route_scenic",
+          "id": "task8",
+          "end": 1807354800000
+        },
+        "task9": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807354800000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task9",
+          "end": 1807358400000
+        },
+        "task10": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807419600000,
+          "ref": "item:rail_day",
+          "id": "task10",
+          "end": 1807444800000
+        },
+        "task11": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807358400000,
+          "ref": "item:stay_farm",
+          "id": "task11",
+          "end": 1807365600000
+        },
+        "task12": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807365600000,
+          "ref": "item:mobility_tram",
+          "id": "task12",
+          "end": 1807369200000
+        },
+        "task13": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807444800000,
+          "ref": "item:discovery_archive",
+          "id": "task13",
+          "end": 1807452000000
+        },
+        "task14": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807282800000,
+          "ref": "item:food_market",
+          "id": "task14",
+          "end": 1807293600000
+        },
+        "task15": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807452000000,
+          "ref": "item:learning_talk",
+          "id": "task15",
+          "end": 1807455600000
+        },
+        "task16": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807506000000,
+          "ref": "item:coast_beach",
+          "id": "task16",
+          "end": 1807513200000
+        },
+        "task17": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807513200000,
+          "ref": "item:evening_stories",
+          "id": "task17",
+          "end": 1807520400000
+        },
+        "task18": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807520400000,
+          "ref": "item:return_route_scenic",
+          "id": "task18",
+          "end": 1807542000000
+        },
+        "task19": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807592400000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task19",
+          "end": 1807596000000
+        },
+        "task20": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807596000000,
+          "ref": "item:rail_day",
+          "id": "task20",
+          "end": 1807621200000
+        },
+        "task21": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:stay_farm",
+          "id": "task21",
+          "end": 1807628400000
+        },
+        "task22": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807678800000,
+          "ref": "item:mobility_tram",
+          "id": "task22",
+          "end": 1807682400000
+        },
+        "task23": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807682400000,
+          "ref": "item:discovery_archive",
+          "id": "task23",
+          "end": 1807689600000
+        },
+        "task24": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807689600000,
+          "ref": "item:food_market",
+          "id": "task24",
+          "end": 1807700400000
+        },
+        "task25": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807700400000,
+          "ref": "item:learning_talk",
+          "id": "task25",
+          "end": 1807704000000
+        },
+        "task26": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807704000000,
+          "ref": "item:coast_beach",
+          "id": "task26",
+          "end": 1807711200000
+        },
+        "task27": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807765200000,
+          "ref": "item:evening_stories",
+          "id": "task27",
+          "end": 1807772400000
+        },
+        "task28": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807772400000,
+          "ref": "item:return_route_scenic",
+          "id": "task28",
+          "end": 1807794000000
+        },
+        "task29": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807711200000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task29",
+          "end": 1807714800000
+        },
+        "task30": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:rail_day",
+          "id": "task30",
+          "end": 1807740000000
+        },
+        "task31": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:stay_farm",
+          "id": "task31",
+          "end": 1807801200000
+        },
+        "task32": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807851600000,
+          "ref": "item:mobility_tram",
+          "id": "task32",
+          "end": 1807855200000
+        },
+        "task33": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807855200000,
+          "ref": "item:discovery_archive",
+          "id": "task33",
+          "end": 1807862400000
+        },
+        "task34": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807862400000,
+          "ref": "item:food_market",
+          "id": "task34",
+          "end": 1807873200000
+        },
+        "task35": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807873200000,
+          "ref": "item:learning_talk",
+          "id": "task35",
+          "end": 1807876800000
+        },
+        "task36": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807876800000,
+          "ref": "item:coast_beach",
+          "id": "task36",
+          "end": 1807884000000
+        },
+        "task37": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807938000000,
+          "ref": "item:evening_stories",
+          "id": "task37",
+          "end": 1807945200000
+        },
+        "task38": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807945200000,
+          "ref": "item:return_route_scenic",
+          "id": "task38",
+          "end": 1807966800000
+        },
+        "task39": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807884000000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task39",
+          "end": 1807887600000
+        },
+        "task40": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808024400000,
+          "ref": "item:rail_day",
+          "id": "task40",
+          "end": 1808049600000
+        },
+        "task41": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807966800000,
+          "ref": "item:stay_farm",
+          "id": "task41",
+          "end": 1807974000000
+        },
+        "task42": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808049600000,
+          "ref": "item:mobility_tram",
+          "id": "task42",
+          "end": 1808053200000
+        },
+        "task43": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808053200000,
+          "ref": "item:discovery_archive",
+          "id": "task43",
+          "end": 1808060400000
+        },
+        "task44": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808110800000,
+          "ref": "item:food_market",
+          "id": "task44",
+          "end": 1808121600000
+        },
+        "task45": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808121600000,
+          "ref": "item:learning_talk",
+          "id": "task45",
+          "end": 1808125200000
+        },
+        "task46": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808125200000,
+          "ref": "item:coast_beach",
+          "id": "task46",
+          "end": 1808132400000
+        },
+        "task47": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808132400000,
+          "ref": "item:evening_stories",
+          "id": "task47",
+          "end": 1808139600000
+        }
+      },
+      "buildMs": 5.784042,
+      "solveMs": 402.978292,
+      "firstFeasibleMs": null,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 3.01875,
+      "score": "[-2]hard/[0/-6/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        0,
+        6,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 99331152,
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "resource availability:task14:person",
+          "resource availability:task30:person"
+        ],
+        "objective": [
+          0,
+          6,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": -1,
+      "phase": "warmup",
+      "dataset": "generated24-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "task0": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807160400000,
+          "ref": "item:fl_direct",
+          "id": "task0",
+          "end": 1807167600000
+        },
+        "task1": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807167600000,
+          "ref": "item:stay_harbor",
+          "id": "task1",
+          "end": 1807171200000
+        },
+        "task2": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807171200000,
+          "ref": "item:mobility_tram",
+          "id": "task2",
+          "end": 1807174800000
+        },
+        "task3": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807174800000,
+          "ref": "item:discovery_archive",
+          "id": "task3",
+          "end": 1807182000000
+        },
+        "task4": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807182000000,
+          "ref": "item:food_bistro",
+          "id": "task4",
+          "end": 1807189200000
+        },
+        "task5": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:learning_talk",
+          "id": "task5",
+          "end": 1807192800000
+        },
+        "task6": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807246800000,
+          "ref": "item:coast_beach",
+          "id": "task6",
+          "end": 1807254000000
+        },
+        "task7": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807254000000,
+          "ref": "item:evening_stories",
+          "id": "task7",
+          "end": 1807261200000
+        },
+        "task8": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807419600000,
+          "ref": "item:return_route_scenic",
+          "id": "task8",
+          "end": 1807441200000
+        },
+        "task9": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807261200000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task9",
+          "end": 1807264800000
+        },
+        "task10": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807264800000,
+          "ref": "item:car_share",
+          "id": "task10",
+          "end": 1807282800000
+        },
+        "task11": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807351200000,
+          "ref": "item:stay_farm",
+          "id": "task11",
+          "end": 1807358400000
+        },
+        "task12": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807336800000,
+          "ref": "item:mobility_tram",
+          "id": "task12",
+          "end": 1807340400000
+        },
+        "task13": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807340400000,
+          "ref": "item:discovery_archive",
+          "id": "task13",
+          "end": 1807347600000
+        },
+        "task14": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807358400000,
+          "ref": "item:food_market",
+          "id": "task14",
+          "end": 1807369200000
+        },
+        "task15": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807347600000,
+          "ref": "item:learning_talk",
+          "id": "task15",
+          "end": 1807351200000
+        },
+        "task16": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807506000000,
+          "ref": "item:coast_beach",
+          "id": "task16",
+          "end": 1807513200000
+        },
+        "task17": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807513200000,
+          "ref": "item:evening_rest",
+          "id": "task17",
+          "end": 1807516800000
+        },
+        "task18": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807516800000,
+          "ref": "item:return_route_flight",
+          "id": "task18",
+          "end": 1807524000000
+        },
+        "task19": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807524000000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task19",
+          "end": 1807527600000
+        },
+        "task20": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807592400000,
+          "ref": "item:rail_day",
+          "id": "task20",
+          "end": 1807617600000
+        },
+        "task21": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807527600000,
+          "ref": "item:stay_farm",
+          "id": "task21",
+          "end": 1807534800000
+        },
+        "task22": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807538400000,
+          "ref": "item:mobility_tram",
+          "id": "task22",
+          "end": 1807542000000
+        },
+        "task23": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807617600000,
+          "ref": "item:discovery_archive",
+          "id": "task23",
+          "end": 1807626600000
+        }
+      },
+      "buildMs": 6.609875,
+      "solveMs": 401.566875,
+      "firstFeasibleMs": 9.227083,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 1.171,
+      "score": "[0]hard/[-12/-4/-9/-5880]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        12,
+        4,
+        9,
+        5880
+      ],
+      "complete": true,
+      "heapUsed": 46504792,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          12,
+          4,
+          9,
+          5880
+        ]
+      }
+    },
+    {
+      "seed": -1,
+      "phase": "warmup",
+      "dataset": "generated48-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "task0": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807160400000,
+          "ref": "item:fl_direct",
+          "id": "task0",
+          "end": 1807167600000
+        },
+        "task1": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807167600000,
+          "ref": "item:stay_harbor",
+          "id": "task1",
+          "end": 1807171200000
+        },
+        "task2": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807171200000,
+          "ref": "item:mobility_tram",
+          "id": "task2",
+          "end": 1807174800000
+        },
+        "task3": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807174800000,
+          "ref": "item:discovery_archive",
+          "id": "task3",
+          "end": 1807182000000
+        },
+        "task4": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807182000000,
+          "ref": "item:food_market",
+          "id": "task4",
+          "end": 1807192800000
+        },
+        "task5": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807192800000,
+          "ref": "item:learning_talk",
+          "id": "task5",
+          "end": 1807196400000
+        },
+        "task6": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807248600000,
+          "ref": "item:coast_beach",
+          "id": "task6",
+          "end": 1807255800000
+        },
+        "task7": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807255800000,
+          "ref": "item:evening_stories",
+          "id": "task7",
+          "end": 1807263000000
+        },
+        "task8": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807434000000,
+          "ref": "item:return_route_scenic",
+          "id": "task8",
+          "end": 1807455600000
+        },
+        "task9": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807335000000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task9",
+          "end": 1807338600000
+        },
+        "task10": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807263000000,
+          "ref": "item:car_share",
+          "id": "task10",
+          "end": 1807281000000
+        },
+        "task11": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807358400000,
+          "ref": "item:stay_farm",
+          "id": "task11",
+          "end": 1807365600000
+        },
+        "task12": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807338600000,
+          "ref": "item:mobility_tram",
+          "id": "task12",
+          "end": 1807342200000
+        },
+        "task13": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807347600000,
+          "ref": "item:discovery_archive",
+          "id": "task13",
+          "end": 1807354800000
+        },
+        "task14": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807423200000,
+          "ref": "item:food_market",
+          "id": "task14",
+          "end": 1807434000000
+        },
+        "task15": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807354800000,
+          "ref": "item:learning_talk",
+          "id": "task15",
+          "end": 1807358400000
+        },
+        "task16": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807506000000,
+          "ref": "item:coast_beach",
+          "id": "task16",
+          "end": 1807513200000
+        },
+        "task17": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807513200000,
+          "ref": "item:evening_rest",
+          "id": "task17",
+          "end": 1807516800000
+        },
+        "task18": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807516800000,
+          "ref": "item:return_route_flight",
+          "id": "task18",
+          "end": 1807524000000
+        },
+        "task19": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807525800000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task19",
+          "end": 1807529400000
+        },
+        "task20": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807592400000,
+          "ref": "item:car_share",
+          "id": "task20",
+          "end": 1807610400000
+        },
+        "task21": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807678800000,
+          "ref": "item:stay_farm",
+          "id": "task21",
+          "end": 1807686000000
+        },
+        "task22": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807531200000,
+          "ref": "item:mobility_tram",
+          "id": "task22",
+          "end": 1807534800000
+        },
+        "task23": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:discovery_archive",
+          "id": "task23",
+          "end": 1807542000000
+        },
+        "task24": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807610400000,
+          "ref": "item:food_market",
+          "id": "task24",
+          "end": 1807621200000
+        },
+        "task25": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807686000000,
+          "ref": "item:learning_talk",
+          "id": "task25",
+          "end": 1807689600000
+        },
+        "task26": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "task26",
+          "end": 1807628400000
+        },
+        "task27": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807786800000,
+          "ref": "item:evening_stories",
+          "id": "task27",
+          "end": 1807794000000
+        },
+        "task28": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807765200000,
+          "ref": "item:return_route_scenic",
+          "id": "task28",
+          "end": 1807786800000
+        },
+        "task29": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807689600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task29",
+          "end": 1807693200000
+        },
+        "task30": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807693200000,
+          "ref": "item:car_share",
+          "id": "task30",
+          "end": 1807711200000
+        },
+        "task31": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:stay_farm",
+          "id": "task31",
+          "end": 1807801200000
+        },
+        "task32": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807851600000,
+          "ref": "item:mobility_tram",
+          "id": "task32",
+          "end": 1807855200000
+        },
+        "task33": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807855200000,
+          "ref": "item:discovery_archive",
+          "id": "task33",
+          "end": 1807862400000
+        },
+        "task34": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807862400000,
+          "ref": "item:food_market",
+          "id": "task34",
+          "end": 1807873200000
+        },
+        "task35": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807880400000,
+          "ref": "item:learning_talk",
+          "id": "task35",
+          "end": 1807884000000
+        },
+        "task36": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807873200000,
+          "ref": "item:coast_beach",
+          "id": "task36",
+          "end": 1807880400000
+        },
+        "task37": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808024400000,
+          "ref": "item:evening_stories",
+          "id": "task37",
+          "end": 1808031600000
+        },
+        "task38": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807938000000,
+          "ref": "item:return_route_scenic",
+          "id": "task38",
+          "end": 1807959600000
+        },
+        "task39": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807884000000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "task39",
+          "end": 1807887600000
+        },
+        "task40": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808112600000,
+          "ref": "item:rail_day",
+          "id": "task40",
+          "end": 1808137800000
+        },
+        "task41": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807959600000,
+          "ref": "item:stay_farm",
+          "id": "task41",
+          "end": 1807966800000
+        },
+        "task42": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807966800000,
+          "ref": "item:mobility_tram",
+          "id": "task42",
+          "end": 1807970400000
+        },
+        "task43": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808031600000,
+          "ref": "item:discovery_archive",
+          "id": "task43",
+          "end": 1808038800000
+        },
+        "task44": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808049600000,
+          "ref": "item:food_market",
+          "id": "task44",
+          "end": 1808060400000
+        },
+        "task45": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807970400000,
+          "ref": "item:learning_talk",
+          "id": "task45",
+          "end": 1807974000000
+        },
+        "task46": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808038800000,
+          "ref": "item:coast_beach",
+          "id": "task46",
+          "end": 1808046000000
+        },
+        "task47": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1808137800000,
+          "ref": "item:evening_stories",
+          "id": "task47",
+          "end": 1808146800000
+        }
+      },
+      "buildMs": 6.435333,
+      "solveMs": 403.837917,
+      "firstFeasibleMs": 7.113042,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 2.722458,
+      "score": "[0]hard/[-15/-6/-27/-22860]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        15,
+        6,
+        27,
+        22860
+      ],
+      "complete": true,
+      "heapUsed": 78942560,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          15,
+          6,
+          27,
+          22860
+        ]
+      }
+    },
+    {
+      "seed": 0,
+      "phase": "measured",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 4.154625,
+      "solveMs": 4.8215,
+      "firstFeasibleMs": 4.176542,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.53675,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 98341216,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 0,
+      "phase": "measured",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 4.8715,
+      "solveMs": 2.210334,
+      "firstFeasibleMs": 1.990667,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.611792,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 19574512,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "phase": "measured",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 3.50975,
+      "solveMs": 5.008708,
+      "firstFeasibleMs": 4.308458,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.56975,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 38448880,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "phase": "measured",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 4.3645,
+      "solveMs": 1.995083,
+      "firstFeasibleMs": 1.785541,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.547333,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 49983216,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "phase": "measured",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 3.247125,
+      "solveMs": 4.35625,
+      "firstFeasibleMs": 3.752917,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.611625,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 68857584,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "phase": "measured",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 4.148667,
+      "solveMs": 2.055625,
+      "firstFeasibleMs": 1.861208,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.516875,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 80916208,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 3,
+      "phase": "measured",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 3.082833,
+      "solveMs": 4.221083,
+      "firstFeasibleMs": 3.645041,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 1.057875,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 9796280,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 3,
+      "phase": "measured",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 4.309208,
+      "solveMs": 1.9005,
+      "firstFeasibleMs": 1.699292,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.522875,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 21854904,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 4,
+      "phase": "measured",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 2.662417,
+      "solveMs": 4.045917,
+      "firstFeasibleMs": 3.445458,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.513708,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 40729272,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 4,
+      "phase": "measured",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 3.619833,
+      "solveMs": 2.497333,
+      "firstFeasibleMs": 2.270125,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.547709,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 52263608,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 5,
+      "phase": "measured",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 3.031042,
+      "solveMs": 4.368333,
+      "firstFeasibleMs": 3.77525,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.51525,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 71137976,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 5,
+      "phase": "measured",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 3.248958,
+      "solveMs": 2.363542,
+      "firstFeasibleMs": 2.159542,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.627625,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 83196600,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 6,
+      "phase": "measured",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 2.697333,
+      "solveMs": 4.020667,
+      "firstFeasibleMs": 3.446334,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.974625,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 12006912,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 6,
+      "phase": "measured",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 3.129125,
+      "solveMs": 1.793666,
+      "firstFeasibleMs": 1.622666,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.519209,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 24065536,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 7,
+      "phase": "measured",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 3.277,
+      "solveMs": 4.200083,
+      "firstFeasibleMs": 3.600708,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.495125,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 42415616,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 7,
+      "phase": "measured",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 2.647875,
+      "solveMs": 1.898375,
+      "firstFeasibleMs": 1.731167,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.545625,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 54474240,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 8,
+      "phase": "measured",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 2.516041,
+      "solveMs": 5.181459,
+      "firstFeasibleMs": 4.468459,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.591708,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 73348608,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 8,
+      "phase": "measured",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 3.304209,
+      "solveMs": 1.788375,
+      "firstFeasibleMs": 1.623792,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.513875,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 85407232,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 9,
+      "phase": "measured",
+      "dataset": "real13",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807628400000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807718400000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807552800000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807635600000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807718400000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807725600000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 4.799875,
+      "solveMs": 5.186334,
+      "firstFeasibleMs": 3.976584,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.622333,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 14232840,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "seed": 9,
+      "phase": "measured",
+      "dataset": "real13-replan",
+      "solver": "timefold2.8.0",
+      "assign": {
+        "packing": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807189200000,
+          "ref": "item:packing",
+          "id": "packing",
+          "end": 1807192800000
+        },
+        "getthere": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807275600000,
+          "ref": "item:fl_direct",
+          "id": "getthere",
+          "end": 1807282800000
+        },
+        "hotel": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807362000000,
+          "ref": "item:hotel",
+          "id": "hotel",
+          "end": 1807365600000
+        },
+        "museum": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807448400000,
+          "ref": "item:museum",
+          "id": "museum",
+          "end": 1807455600000
+        },
+        "stay": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807455600000,
+          "ref": "item:stay_bunk",
+          "id": "stay",
+          "end": 1807459200000
+        },
+        "mobility": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807534800000,
+          "ref": "item:mobility_tram",
+          "id": "mobility",
+          "end": 1807538400000
+        },
+        "discovery": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807628400000,
+          "ref": "item:discovery_archive",
+          "id": "discovery",
+          "end": 1807635600000
+        },
+        "food": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807714800000,
+          "ref": "item:food_market",
+          "id": "food",
+          "end": 1807725600000
+        },
+        "learning": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807542000000,
+          "ref": "item:learning_pottery",
+          "id": "learning",
+          "end": 1807554600000
+        },
+        "coast": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807621200000,
+          "ref": "item:coast_beach",
+          "id": "coast",
+          "end": 1807628400000
+        },
+        "evening": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807707600000,
+          "ref": "item:evening_music",
+          "id": "evening",
+          "end": 1807714800000
+        },
+        "return_route": {
+          "resources": {
+            "person": 1
+          },
+          "start": 1807794000000,
+          "ref": "item:return_route_scenic",
+          "id": "return_route",
+          "end": 1807815600000
+        },
+        "keepsakes": {
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          },
+          "start": 1807635600000,
+          "ref": "item:keepsakes_ceramic",
+          "id": "keepsakes",
+          "end": 1807639200000
+        }
+      },
+      "buildMs": 4.101417,
+      "solveMs": 2.124875,
+      "firstFeasibleMs": 1.932166,
+      "variant": "timefold-tabu-joint",
+      "scoreCheckMs": 0.52,
+      "score": "[0]hard/[-13/0/0/0]soft",
+      "scoreRecomputeEqual": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "heapUsed": 25767176,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

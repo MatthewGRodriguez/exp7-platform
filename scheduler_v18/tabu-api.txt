@@ -1,0 +1,73 @@
+Compiled from "LocalSearchAcceptorConfig.java"
+public final class ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig extends ai.timefold.solver.core.config.AbstractConfig<ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig> {
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig();
+  public java.util.List<ai.timefold.solver.core.config.localsearch.decider.acceptor.AcceptorType> getAcceptorTypeList();
+  public void setAcceptorTypeList(java.util.List<ai.timefold.solver.core.config.localsearch.decider.acceptor.AcceptorType>);
+  public java.lang.Integer getEntityTabuSize();
+  public void setEntityTabuSize(java.lang.Integer);
+  public java.lang.Double getEntityTabuRatio();
+  public void setEntityTabuRatio(java.lang.Double);
+  public java.lang.Integer getFadingEntityTabuSize();
+  public void setFadingEntityTabuSize(java.lang.Integer);
+  public java.lang.Double getFadingEntityTabuRatio();
+  public void setFadingEntityTabuRatio(java.lang.Double);
+  public java.lang.Integer getValueTabuSize();
+  public void setValueTabuSize(java.lang.Integer);
+  public java.lang.Integer getFadingValueTabuSize();
+  public void setFadingValueTabuSize(java.lang.Integer);
+  public java.lang.Integer getMoveTabuSize();
+  public void setMoveTabuSize(java.lang.Integer);
+  public java.lang.Integer getFadingMoveTabuSize();
+  public void setFadingMoveTabuSize(java.lang.Integer);
+  public java.lang.String getSimulatedAnnealingStartingTemperature();
+  public void setSimulatedAnnealingStartingTemperature(java.lang.String);
+  public java.lang.Integer getLateAcceptanceSize();
+  public void setLateAcceptanceSize(java.lang.Integer);
+  public java.lang.String getGreatDelugeWaterLevelIncrementScore();
+  public void setGreatDelugeWaterLevelIncrementScore(java.lang.String);
+  public java.lang.Double getGreatDelugeWaterLevelIncrementRatio();
+  public void setGreatDelugeWaterLevelIncrementRatio(java.lang.Double);
+  public java.lang.Integer getStepCountingHillClimbingSize();
+  public void setStepCountingHillClimbingSize(java.lang.Integer);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.stepcountinghillclimbing.StepCountingHillClimbingType getStepCountingHillClimbingType();
+  public void setStepCountingHillClimbingType(ai.timefold.solver.core.config.localsearch.decider.acceptor.stepcountinghillclimbing.StepCountingHillClimbingType);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withAcceptorTypeList(java.util.List<ai.timefold.solver.core.config.localsearch.decider.acceptor.AcceptorType>);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withEntityTabuSize(java.lang.Integer);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withEntityTabuRatio(java.lang.Double);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withFadingEntityTabuSize(java.lang.Integer);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withFadingEntityTabuRatio(java.lang.Double);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withValueTabuSize(java.lang.Integer);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withFadingValueTabuSize(java.lang.Integer);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withMoveTabuSize(java.lang.Integer);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withFadingMoveTabuSize(java.lang.Integer);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withSimulatedAnnealingStartingTemperature(java.lang.String);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withLateAcceptanceSize(java.lang.Integer);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withStepCountingHillClimbingSize(java.lang.Integer);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig withStepCountingHillClimbingType(ai.timefold.solver.core.config.localsearch.decider.acceptor.stepcountinghillclimbing.StepCountingHillClimbingType);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig inherit(ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig);
+  public ai.timefold.solver.core.config.localsearch.decider.acceptor.LocalSearchAcceptorConfig copyConfig();
+  public void visitReferencedClasses(java.util.function.Consumer<java.lang.Class<?>>);
+  public ai.timefold.solver.core.config.AbstractConfig copyConfig();
+  public ai.timefold.solver.core.config.AbstractConfig inherit(ai.timefold.solver.core.config.AbstractConfig);
+}
+Compiled from "LocalSearchForagerConfig.java"
+public final class ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig extends ai.timefold.solver.core.config.AbstractConfig<ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig> {
+  public ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig();
+  public ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchPickEarlyType getPickEarlyType();
+  public void setPickEarlyType(ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchPickEarlyType);
+  public java.lang.Integer getAcceptedCountLimit();
+  public void setAcceptedCountLimit(java.lang.Integer);
+  public ai.timefold.solver.core.config.localsearch.decider.forager.FinalistPodiumType getFinalistPodiumType();
+  public void setFinalistPodiumType(ai.timefold.solver.core.config.localsearch.decider.forager.FinalistPodiumType);
+  public java.lang.Boolean getBreakTieRandomly();
+  public void setBreakTieRandomly(java.lang.Boolean);
+  public ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig withPickEarlyType(ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchPickEarlyType);
+  public ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig withAcceptedCountLimit(int);
+  public ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig withFinalistPodiumType(ai.timefold.solver.core.config.localsearch.decider.forager.FinalistPodiumType);
+  public ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig withBreakTieRandomly(boolean);
+  public ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig inherit(ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig);
+  public ai.timefold.solver.core.config.localsearch.decider.forager.LocalSearchForagerConfig copyConfig();
+  public void visitReferencedClasses(java.util.function.Consumer<java.lang.Class<?>>);
+  public ai.timefold.solver.core.config.AbstractConfig copyConfig();
+  public ai.timefold.solver.core.config.AbstractConfig inherit(ai.timefold.solver.core.config.AbstractConfig);
+}

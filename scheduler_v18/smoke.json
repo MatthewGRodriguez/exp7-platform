@@ -1,0 +1,361 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "id": "real13",
+      "status": "optimal-proven",
+      "ms": 5.528332999999996,
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "stats": {
+        "nodes": 23,
+        "capacityChecks": 37,
+        "placementChecks": 50,
+        "objectiveCalls": 3,
+        "validationCalls": 4,
+        "incumbentUpdates": 3,
+        "firstFeasibleMs": 4.371208000000003,
+        "staticStarts": 737,
+        "repairAnchors": 0,
+        "lnsAttempts": 5,
+        "repairResourceCompetitors": [],
+        "constructionNodes": 23,
+        "globalNodes": 0,
+        "maxSliceMs": 2.140041999999994,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "proof": "attains componentwise global lower bound"
+      }
+    },
+    {
+      "id": "real13-replan",
+      "status": "optimal-proven",
+      "ms": 0.8138330000000025,
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "stats": {
+        "nodes": 1,
+        "capacityChecks": 0,
+        "placementChecks": 0,
+        "objectiveCalls": 2,
+        "validationCalls": 4,
+        "incumbentUpdates": 1,
+        "firstFeasibleMs": 0.08887500000000159,
+        "staticStarts": 736,
+        "repairAnchors": 0,
+        "lnsAttempts": 0,
+        "repairResourceCompetitors": [],
+        "constructionNodes": 0,
+        "globalNodes": 1,
+        "maxSliceMs": 0.49608300000001293,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "proof": "global supported domains enumerated with admissible pruning"
+      }
+    },
+    {
+      "id": "generated24",
+      "status": "feasible-budget",
+      "ms": 400.094583,
+      "objective": [
+        6,
+        4,
+        0,
+        0
+      ],
+      "complete": true,
+      "stats": {
+        "nodes": 6680,
+        "capacityChecks": 133125,
+        "placementChecks": 389903,
+        "objectiveCalls": 1377,
+        "validationCalls": 1378,
+        "incumbentUpdates": 9,
+        "firstFeasibleMs": 25.34929199999999,
+        "staticStarts": 18354,
+        "repairAnchors": 0,
+        "lnsAttempts": 14,
+        "repairResourceCompetitors": [],
+        "constructionNodes": 2694,
+        "globalNodes": 3986,
+        "maxSliceMs": 12.167417,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "generated48",
+      "status": "feasible-budget",
+      "ms": 400.23566700000003,
+      "objective": [
+        10,
+        5,
+        0,
+        0
+      ],
+      "complete": true,
+      "stats": {
+        "nodes": 10503,
+        "capacityChecks": 66644,
+        "placementChecks": 147988,
+        "objectiveCalls": 240,
+        "validationCalls": 241,
+        "incumbentUpdates": 20,
+        "firstFeasibleMs": 11.946292000000028,
+        "staticStarts": 44027,
+        "repairAnchors": 0,
+        "lnsAttempts": 27,
+        "repairResourceCompetitors": [],
+        "constructionNodes": 3776,
+        "globalNodes": 6727,
+        "maxSliceMs": 10.070875000000001,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "oracle2",
+      "status": "optimal-proven",
+      "ms": 0.15583300000002964,
+      "objective": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "stats": {
+        "nodes": 3,
+        "capacityChecks": 2,
+        "placementChecks": 6,
+        "objectiveCalls": 1,
+        "validationCalls": 2,
+        "incumbentUpdates": 1,
+        "firstFeasibleMs": 0.1426249999999527,
+        "staticStarts": 36,
+        "repairAnchors": 0,
+        "lnsAttempts": 0,
+        "repairResourceCompetitors": [],
+        "constructionNodes": 3,
+        "globalNodes": 0,
+        "maxSliceMs": 0,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "proof": "attains componentwise global lower bound"
+      }
+    },
+    {
+      "id": "oracle3",
+      "status": "optimal-proven",
+      "ms": 0.09275000000002365,
+      "objective": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "stats": {
+        "nodes": 4,
+        "capacityChecks": 5,
+        "placementChecks": 12,
+        "objectiveCalls": 1,
+        "validationCalls": 2,
+        "incumbentUpdates": 1,
+        "firstFeasibleMs": 0.0817499999999427,
+        "staticStarts": 54,
+        "repairAnchors": 0,
+        "lnsAttempts": 0,
+        "repairResourceCompetitors": [],
+        "constructionNodes": 4,
+        "globalNodes": 0,
+        "maxSliceMs": 0,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          3,
+          0,
+          0,
+          0
+        ],
+        "proof": "attains componentwise global lower bound"
+      }
+    },
+    {
+      "id": "oracle4",
+      "status": "optimal-proven",
+      "ms": 0.12312499999995907,
+      "objective": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "stats": {
+        "nodes": 5,
+        "capacityChecks": 8,
+        "placementChecks": 20,
+        "objectiveCalls": 1,
+        "validationCalls": 2,
+        "incumbentUpdates": 1,
+        "firstFeasibleMs": 0.11000000000001364,
+        "staticStarts": 72,
+        "repairAnchors": 0,
+        "lnsAttempts": 0,
+        "repairResourceCompetitors": [],
+        "constructionNodes": 5,
+        "globalNodes": 0,
+        "maxSliceMs": 0,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "proof": "attains componentwise global lower bound"
+      }
+    },
+    {
+      "id": "oracle5",
+      "status": "optimal-proven",
+      "ms": 0.18629199999998036,
+      "objective": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "stats": {
+        "nodes": 6,
+        "capacityChecks": 13,
+        "placementChecks": 30,
+        "objectiveCalls": 1,
+        "validationCalls": 2,
+        "incumbentUpdates": 1,
+        "firstFeasibleMs": 0.1679589999999962,
+        "staticStarts": 90,
+        "repairAnchors": 0,
+        "lnsAttempts": 0,
+        "repairResourceCompetitors": [],
+        "constructionNodes": 6,
+        "globalNodes": 0,
+        "maxSliceMs": 0,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "proof": "attains componentwise global lower bound"
+      }
+    },
+    {
+      "id": "generated24-replan",
+      "status": "feasible-budget",
+      "ms": 400.15537499999994,
+      "objective": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "complete": true,
+      "stats": {
+        "nodes": 7084,
+        "capacityChecks": 147623,
+        "placementChecks": 588591,
+        "objectiveCalls": 408,
+        "validationCalls": 410,
+        "incumbentUpdates": 10,
+        "firstFeasibleMs": 7.34699999999998,
+        "staticStarts": 17446,
+        "repairAnchors": 23,
+        "lnsAttempts": 14,
+        "repairResourceCompetitors": [],
+        "constructionNodes": 2859,
+        "globalNodes": 4225,
+        "maxSliceMs": 13.201166999999941,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          3,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "generated48-replan",
+      "status": "feasible-budget",
+      "ms": 400.1550829999999,
+      "objective": [
+        10,
+        5,
+        32,
+        44040
+      ],
+      "complete": true,
+      "stats": {
+        "nodes": 5456,
+        "capacityChecks": 56895,
+        "placementChecks": 191017,
+        "objectiveCalls": 1782,
+        "validationCalls": 1784,
+        "incumbentUpdates": 18,
+        "firstFeasibleMs": 0.1875,
+        "staticStarts": 43119,
+        "repairAnchors": 0,
+        "lnsAttempts": 26,
+        "repairResourceCompetitors": [],
+        "constructionNodes": 3768,
+        "globalNodes": 1688,
+        "maxSliceMs": 10.848500000000058,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          3,
+          1,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

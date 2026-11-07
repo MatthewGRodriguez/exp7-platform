@@ -1,0 +1,44 @@
+[
+  {
+    groups: 8,
+    leaves: 32,
+    ms: 0.845917,
+    counters: {
+      outerBest: 1,
+      bestCalls: 1,
+      simulatedBestCalls: 21,
+      actionValidate: 198,
+      groupValidate: 21,
+      objectiveCalls: 64
+    },
+    selected: 8
+  },
+  {
+    groups: 32,
+    leaves: 128,
+    ms: 5.647000000000002,
+    counters: {
+      outerBest: 1,
+      bestCalls: 1,
+      simulatedBestCalls: 228,
+      actionValidate: 2240,
+      groupValidate: 228,
+      objectiveCalls: 852
+    },
+    selected: 29
+  },
+  {
+    groups: 64,
+    leaves: 256,
+    ms: 22.6685,
+    counters: {
+      outerBest: 1,
+      bestCalls: 1,
+      simulatedBestCalls: 855,
+      actionValidate: 8526,
+      groupValidate: 855,
+      objectiveCalls: 3320
+    },
+    selected: 57
+  }
+]
