@@ -1,0 +1,1602 @@
+{
+  "generatedChicago": "2026-11-07T10:02:21.463783-06:00",
+  "bench": {
+    "measured": 112,
+    "discardedWarmups": 28,
+    "variants": {
+      "constructor": {
+        "n": 28,
+        "valid": 24,
+        "invalidAssigned": 0,
+        "unscheduled": 4,
+        "errors": [],
+        "solveMedianMs": 12.05727100000695,
+        "solveMaxMs": 5004.687082999997,
+        "maxOverrunMs": 4.687082999997074,
+        "firstFeasibleMedianMs": 7.285479499996654,
+        "firstFeasibleMaxMs": 38.234250000008615
+      },
+      "timefold-dla": {
+        "n": 28,
+        "valid": 16,
+        "invalidAssigned": 12,
+        "unscheduled": 0,
+        "errors": [],
+        "solveMedianMs": 3013.542021,
+        "solveMaxMs": 5026.037042,
+        "maxOverrunMs": 26.03704199999993,
+        "firstFeasibleMedianMs": 167.322875,
+        "firstFeasibleMaxMs": 551.007208
+      },
+      "v24": {
+        "n": 28,
+        "valid": 20,
+        "invalidAssigned": 0,
+        "unscheduled": 8,
+        "errors": [],
+        "solveMedianMs": 3006.557479000003,
+        "solveMaxMs": 5012.3192500000005,
+        "maxOverrunMs": 12.319250000000466,
+        "firstFeasibleMedianMs": 6.996499999997468,
+        "firstFeasibleMaxMs": 37.99349999999686
+      },
+      "v25": {
+        "n": 28,
+        "valid": 24,
+        "invalidAssigned": 0,
+        "unscheduled": 4,
+        "errors": [],
+        "solveMedianMs": 3003.9865619999982,
+        "solveMaxMs": 5008.424375000002,
+        "maxOverrunMs": 8.424375000002328,
+        "firstFeasibleMedianMs": 7.02249999999367,
+        "firstFeasibleMaxMs": 53.87937500000044
+      }
+    },
+    "comparisons": {
+      "constructor": {
+        "counts": {
+          "win": 5,
+          "tie": 19,
+          "both-no-valid": 4
+        },
+        "details": [
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              56,
+              82,
+              0,
+              0
+            ],
+            "otherObjective": [
+              64,
+              83,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              13260
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              86,
+              123,
+              24570
+            ],
+            "otherObjective": [
+              0,
+              86,
+              123,
+              24570
+            ]
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              13260
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              86,
+              123,
+              24570
+            ],
+            "otherObjective": [
+              0,
+              86,
+              123,
+              24570
+            ]
+          },
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              60,
+              80,
+              0,
+              0
+            ],
+            "otherObjective": [
+              62,
+              86,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              56,
+              82,
+              0,
+              0
+            ],
+            "otherObjective": [
+              64,
+              83,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              13260
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              86,
+              122,
+              24570
+            ],
+            "otherObjective": [
+              0,
+              86,
+              123,
+              24570
+            ]
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              13260
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              86,
+              123,
+              24570
+            ],
+            "otherObjective": [
+              0,
+              86,
+              123,
+              24570
+            ]
+          },
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              56,
+              86,
+              0,
+              0
+            ],
+            "otherObjective": [
+              62,
+              86,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "timefold-dla": {
+        "counts": {
+          "win": 12,
+          "tie": 12,
+          "both-no-valid": 4
+        },
+        "details": [
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              56,
+              82,
+              0,
+              0
+            ],
+            "otherObjective": null
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              217050
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              0,
+              86,
+              123,
+              24570
+            ],
+            "otherObjective": null
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              224460
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              0,
+              86,
+              123,
+              24570
+            ],
+            "otherObjective": null
+          },
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              60,
+              80,
+              0,
+              0
+            ],
+            "otherObjective": null
+          },
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              56,
+              82,
+              0,
+              0
+            ],
+            "otherObjective": null
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              74040
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              0,
+              86,
+              122,
+              24570
+            ],
+            "otherObjective": null
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              73470
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              0,
+              86,
+              123,
+              24570
+            ],
+            "otherObjective": null
+          },
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              56,
+              86,
+              0,
+              0
+            ],
+            "otherObjective": null
+          }
+        ]
+      },
+      "v24": {
+        "counts": {
+          "win": 5,
+          "tie": 19,
+          "both-no-valid": 4
+        },
+        "details": [
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              56,
+              82,
+              0,
+              0
+            ],
+            "otherObjective": null
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              13260
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 0,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              86,
+              123,
+              24570
+            ],
+            "otherObjective": [
+              0,
+              86,
+              123,
+              24570
+            ]
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              13260
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              86,
+              123,
+              24570
+            ],
+            "otherObjective": [
+              0,
+              86,
+              123,
+              24570
+            ]
+          },
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 1,
+            "budgetMs": 1000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              60,
+              80,
+              0,
+              0
+            ],
+            "otherObjective": null
+          },
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              56,
+              82,
+              0,
+              0
+            ],
+            "otherObjective": null
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              13260
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 0,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              86,
+              122,
+              24570
+            ],
+            "otherObjective": [
+              0,
+              86,
+              123,
+              24570
+            ]
+          },
+          {
+            "dataset": "heldout-branch-384",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              256,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              256,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-capacity-1000",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              666,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              666,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "heldout-disruption-384",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              10,
+              374,
+              13260
+            ],
+            "otherObjective": [
+              0,
+              10,
+              374,
+              13260
+            ]
+          },
+          {
+            "dataset": "v25-unseen-maintenance-cross-128",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              85,
+              0,
+              0
+            ],
+            "otherObjective": [
+              0,
+              85,
+              0,
+              0
+            ]
+          },
+          {
+            "dataset": "v25-unseen-cross-window-160",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "both-no-valid",
+            "v25valid": false,
+            "otherValid": false,
+            "v25objective": null,
+            "otherObjective": null
+          },
+          {
+            "dataset": "v25-unseen-disrupted-cross-128",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "tie",
+            "v25valid": true,
+            "otherValid": true,
+            "v25objective": [
+              0,
+              86,
+              123,
+              24570
+            ],
+            "otherObjective": [
+              0,
+              86,
+              123,
+              24570
+            ]
+          },
+          {
+            "dataset": "heldout-tight-128",
+            "seed": 1,
+            "budgetMs": 5000,
+            "result": "win",
+            "v25valid": true,
+            "otherValid": false,
+            "v25objective": [
+              56,
+              86,
+              0,
+              0
+            ],
+            "otherObjective": null
+          }
+        ]
+      }
+    }
+  },
+  "independentInfeasibleProofs": [
+    {
+      "dataset": "v25-unseen-cross-window-160",
+      "resources": [
+        "r0",
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "requiredMinResourceMinutes": 9600,
+      "availableResourceMinutes": 6900.0,
+      "conclusion": "infeasible-proven BY INDEPENDENT aggregate work necessity only; not solver timeout proof; case retained in matrix"
+    }
+  ],
+  "qualityPolicy": "Feasibility first; compare exact lex ONLY if valid. Both-no-valid not tie; timeouts not infeasibility. Constructor ablation stops at first valid, not full-budget optimizer. No p95 from two seeds. Original engine unchanged."
+}

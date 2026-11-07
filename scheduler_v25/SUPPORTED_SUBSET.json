@@ -1,0 +1,10 @@
+{
+  "positiveQuantityFieldsVerified": 17392,
+  "files": [
+    "bench-data.json",
+    "scale-data.json"
+  ],
+  "scope": "Finite30min domains, positive integer quantities when resource field present; absent meanszero. No matrixcase dropped. Fullscore/neutral checks eachoutput.",
+  "newBoundaryFromSourceAudit": "Shippingv17 resourcesOK skips zeroquantity availability, whereas frozenneutral and Timefold unaryInvalid check presentzeroquantity availability. Not exercised by positive-quantity matrix; do NOT claim arbitraryzero-field contract equivalence. Needs canonical contract alignment in future, not benchmark relaxation here.",
+  "otherLimits": "Selected conditional cycles may require different construction choices and remain UNKNOWN; no infeasibility claim. JFactor algorithm exact; no UI integration."
+}

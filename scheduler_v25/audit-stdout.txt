@@ -1,0 +1,125 @@
+{
+  "native-audit.jsonl": {
+    "ok": true,
+    "requests": 105,
+    "measuredV25": {
+      "nativeEvents": 12,
+      "completedGains": 10,
+      "calls": 575,
+      "outer": 564,
+      "completed": 552,
+      "interrupted": 12,
+      "preBestInterrupted": 11
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 11,
+      "unscreened adjacent interval order exchange": 1
+    },
+    "decidingComponents": {
+      "rank": 10,
+      "changedAppointments": 1,
+      "preference": 1
+    }
+  },
+  "long-native-audit.jsonl": {
+    "ok": true,
+    "requests": 40,
+    "measuredV25": {
+      "nativeEvents": 13,
+      "completedGains": 12,
+      "calls": 1907,
+      "outer": 1905,
+      "completed": 1892,
+      "interrupted": 13,
+      "preBestInterrupted": 2
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 10,
+      "unscreened adjacent interval order exchange": 3
+    },
+    "decidingComponents": {
+      "rank": 6,
+      "preference": 4,
+      "changedAppointments": 3
+    }
+  },
+  "strong-native-audit.jsonl": {
+    "ok": true,
+    "requests": 21,
+    "measuredV25": {
+      "nativeEvents": 8,
+      "completedGains": 7,
+      "calls": 476,
+      "outer": 469,
+      "completed": 465,
+      "interrupted": 4,
+      "preBestInterrupted": 7
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 7,
+      "unscreened adjacent interval order exchange": 1
+    },
+    "decidingComponents": {
+      "rank": 6,
+      "changedAppointments": 1,
+      "preference": 1
+    }
+  },
+  "replication-native-audit.jsonl": {
+    "ok": true,
+    "requests": 66,
+    "measuredV25": {
+      "nativeEvents": 19,
+      "completedGains": 17,
+      "calls": 293,
+      "outer": 290,
+      "completed": 273,
+      "interrupted": 17,
+      "preBestInterrupted": 3
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 19
+    },
+    "decidingComponents": {
+      "rank": 14,
+      "preference": 5
+    }
+  },
+  "scale-native-audit.jsonl": {
+    "ok": true,
+    "requests": 20,
+    "measuredV25": {
+      "nativeEvents": 0,
+      "completedGains": 0,
+      "calls": 10,
+      "outer": 8,
+      "completed": 2,
+      "interrupted": 6,
+      "preBestInterrupted": 2
+    },
+    "nativeOrigins": {},
+    "decidingComponents": {}
+  },
+  "shared-native-audit.jsonl": {
+    "ok": true,
+    "requests": 24,
+    "measuredV25": {
+      "nativeEvents": 8,
+      "completedGains": 7,
+      "calls": 299,
+      "outer": 299,
+      "completed": 295,
+      "interrupted": 4,
+      "preBestInterrupted": 0
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 7,
+      "unscreened adjacent interval order exchange": 1
+    },
+    "decidingComponents": {
+      "rank": 6,
+      "changedAppointments": 1,
+      "preference": 1
+    }
+  }
+}

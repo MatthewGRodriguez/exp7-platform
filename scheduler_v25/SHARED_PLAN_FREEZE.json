@@ -1,0 +1,6 @@
+{
+  "timeChicago": "2026-11-07T10:03:59.409056-06:00",
+  "sourceSHA256": "97cfaf02da6d2effa551e32b83b88758fb16671c2e341bff53d55e4b23488961",
+  "reason": "Observed Timefold Plan seeds invalid previous assignments and skipsCH; frozenbaseline retained. Diagnostic equal LIVE constructor seed removes initialization confound without changingTimefold model/score/moves. ChargeconstructorforEVERYrow. Two fixedfamilies/two seeds5stotal, v25/DLA/rareRR; not unseen tuning and no frameworksuperiorityclaim.",
+  "budgetPolicy": "Both solvers get floor(5000ms-liveconstructoractualwall), actualoverruns reported. Modelbuild/RPC/neutralpostvalidation separate."
+}

@@ -1,0 +1,15 @@
+{
+  "timeChicago": "2026-11-07T09:51:14.893346-06:00",
+  "files": {
+    "anytime.js": "80ee4df62980a21a216e75a24d01cce9fd0c137f5187e9b2b01ab0360f652994",
+    "jfactor-calendar.js": "6b0f4de1d73fbf0aa403134b9b599d77351adae0cfde541887a71c0f8db0061e",
+    "server.mjs": "0a1bb6ddc63d71beef7c89535803026dc55fafe3908be68788bb3eabc0ade921",
+    "experiment.mjs": "745a12a95a2d92d6cf4952fb2fd5fb3836c0494b6475d7a65a682fe816c1ec5f",
+    "src/bench/HighQuality.java": "e0b7afee2b77a183fe15b9ba69c2d668717d579dcfa20a85b1adb0bbe5d83e87",
+    "HOLDOUT_FREEZE.json": "2a287947425e274ddf751fbd0be67413510535300eee4c33266854008aad1af9",
+    "neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623",
+    "long-run.mjs": "fa298600d8f4760eb83c96fd55b9c7730165ecd1b4891adc4e7177f0940cbd7d"
+  },
+  "selection": "v22 DLA profile preserved; v25 trained ONLY tight128 and tiny/oracle cases; no post-holdout tuning",
+  "matrix": "7families x1/5s x2seeds x4variants, sequential alternating, warmup250ms perworkload/variant; constructoronly stops onfirstfeasible, not full-budget optimizer; longtight128+newdisrupted128 x2seeds x30s v24/v25/DLA+constructor"
+}
