@@ -1,0 +1,34 @@
+MOTION CPU APP PASS 20 [
+  { action: 'initial full app', ms: 533.8234170000001 },
+  { action: 'tab atlas', ms: 36.753917 },
+  { action: 'tab console', ms: 90.12012499999992 },
+  { action: 'tab sync', ms: 307.66154200000005 },
+  { action: 'tab storage', ms: 60.28150000000005 },
+  { action: 'tab circuit', ms: 47.32404199999996 },
+  { action: 'tab paths', ms: 123.08562499999994 },
+  { action: 'tab cal', ms: 66.87049999999999 },
+  { action: 'tab brd', ms: 69.72987499999999 },
+  { action: 'tab plan', ms: 72.23466699999994 },
+  { action: 'tab xmatrix', ms: 89.94237500000008 },
+  { action: 'tab xdelta', ms: 77.89708300000007 },
+  { action: 'tab xgraph', ms: 90.58141699999987 },
+  { action: 'tab xaudit', ms: 135.933 },
+  { action: 'tab planner', ms: 78.33275000000003 },
+  { action: 'tab about', ms: 79.90487500000017 },
+  { action: 'real circuit fire', ms: 293.7489169999999 },
+  {
+    action: 'native pointer calendar selection',
+    ms: 6.184457999999722
+  },
+  { action: 'native pointer open day', ms: 98.59691699999985 }
+]
+EXPORTED [
+  [ 'real13', 13 ],
+  [ 'real13-replan', 13 ],
+  [ 'generated24', 24 ],
+  [ 'generated48', 48 ],
+  [ 'oracle2', 2 ],
+  [ 'oracle3', 3 ],
+  [ 'oracle4', 4 ],
+  [ 'oracle5', 5 ]
+]

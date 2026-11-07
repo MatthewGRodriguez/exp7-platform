@@ -1,0 +1,6300 @@
+[
+  {
+    "tasks": [
+      {
+        "id": "task0",
+        "name": "Generated branch 0 from Getting there",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": "item:car_share",
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": {
+          "enabled": true,
+          "start": 1807160400000,
+          "ref": "item:fl_direct"
+        },
+        "previous": {
+          "id": "task0",
+          "ref": "item:fl_direct",
+          "start": 1807160400000,
+          "end": 1807167600000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": []
+      },
+      {
+        "id": "task1",
+        "name": "Generated branch 1 from Choose a home base",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task0",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task1",
+          "ref": "item:stay_harbor",
+          "start": 1807167600000,
+          "end": 1807171200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task0"
+        ]
+      },
+      {
+        "id": "task2",
+        "name": "Generated branch 2 from Get around the town",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task0",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task2",
+          "ref": "item:mobility_tram",
+          "start": 1807171200000,
+          "end": 1807174800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task0"
+        ]
+      },
+      {
+        "id": "task3",
+        "name": "Generated branch 3 from Discover the historic district",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task1",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task3",
+          "ref": "item:discovery_archive",
+          "start": 1807174800000,
+          "end": 1807182000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task1"
+        ]
+      },
+      {
+        "id": "task4",
+        "name": "Generated branch 4 from Choose the shared evening meal",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task1",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task4",
+          "ref": "item:food_bistro",
+          "start": 1807182000000,
+          "end": 1807189200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task1"
+        ]
+      },
+      {
+        "id": "task5",
+        "name": "Generated branch 5 from Learn a local craft",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [
+              "item:task2#publicBus"
+            ],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task2",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task5",
+          "ref": "item:learning_talk",
+          "start": 1807189200000,
+          "end": 1807192800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task2"
+        ]
+      },
+      {
+        "id": "task6",
+        "name": "Generated branch 6 from Explore the outer coast",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task2",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task6",
+          "ref": "item:coast_beach",
+          "start": 1807246800000,
+          "end": 1807254000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task2"
+        ]
+      },
+      {
+        "id": "task7",
+        "name": "Generated branch 7 from Wind down after the workshops",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task3",
+        "userPick": null,
+        "pref": "item:evening_rest",
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task7",
+          "ref": "item:evening_rest",
+          "start": 1807192800000,
+          "end": 1807196400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task3"
+        ]
+      },
+      {
+        "id": "task8",
+        "name": "Generated branch 8 from Bring the branches together for departure",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task3",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task8",
+          "ref": "item:return_route_flight",
+          "start": 1807254000000,
+          "end": 1807261200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task3"
+        ]
+      },
+      {
+        "id": "task9",
+        "name": "Generated branch 9 from Keep and share something learned",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task4",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task9",
+          "ref": "item:keepsakes_ceramic",
+          "start": 1807261200000,
+          "end": 1807264800000,
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          }
+        },
+        "orderDeps": [
+          "task4"
+        ]
+      },
+      {
+        "id": "task10",
+        "name": "Generated branch 10 from Getting there",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [
+              "item:task4#restaurantSeafood"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task4",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task10",
+          "ref": "item:car_share",
+          "start": 1807264800000,
+          "end": 1807282800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task4"
+        ]
+      },
+      {
+        "id": "task11",
+        "name": "Generated branch 11 from Choose a home base",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task5",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task11",
+          "ref": "item:stay_harbor",
+          "start": 1807333200000,
+          "end": 1807336800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task5"
+        ]
+      },
+      {
+        "id": "task12",
+        "name": "Generated branch 12 from Get around the town",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task5",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task12",
+          "ref": "item:mobility_tram",
+          "start": 1807336800000,
+          "end": 1807340400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task5"
+        ]
+      },
+      {
+        "id": "task13",
+        "name": "Generated branch 13 from Discover the historic district",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task6",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task13",
+          "ref": "item:discovery_archive",
+          "start": 1807340400000,
+          "end": 1807347600000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task6"
+        ]
+      },
+      {
+        "id": "task14",
+        "name": "Generated branch 14 from Choose the shared evening meal",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task6",
+        "userPick": null,
+        "pref": "item:food_tasting",
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task14",
+          "ref": "item:food_bistro",
+          "start": 1807347600000,
+          "end": 1807354800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task6"
+        ]
+      },
+      {
+        "id": "task15",
+        "name": "Generated branch 15 from Learn a local craft",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [
+              "item:task7#earlyCinema"
+            ],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task7",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task15",
+          "ref": "item:learning_talk",
+          "start": 1807354800000,
+          "end": 1807358400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task7"
+        ]
+      },
+      {
+        "id": "task16",
+        "name": "Generated branch 16 from Explore the outer coast",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807678800000
+          ]
+        ],
+        "deadline": 1807678800000,
+        "pin": null,
+        "previous": {
+          "id": "task16",
+          "ref": "item:coast_beach",
+          "start": 1807506000000,
+          "end": 1807513200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": []
+      },
+      {
+        "id": "task17",
+        "name": "Generated branch 17 from Wind down after the workshops",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task16",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807678800000
+          ]
+        ],
+        "deadline": 1807678800000,
+        "pin": null,
+        "previous": {
+          "id": "task17",
+          "ref": "item:evening_rest",
+          "start": 1807513200000,
+          "end": 1807516800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task16"
+        ]
+      },
+      {
+        "id": "task18",
+        "name": "Generated branch 18 from Bring the branches together for departure",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task16",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807678800000
+          ]
+        ],
+        "deadline": 1807678800000,
+        "pin": null,
+        "previous": {
+          "id": "task18",
+          "ref": "item:return_route_flight",
+          "start": 1807516800000,
+          "end": 1807524000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task16"
+        ]
+      },
+      {
+        "id": "task19",
+        "name": "Generated branch 19 from Keep and share something learned",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task17",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807678800000
+          ]
+        ],
+        "deadline": 1807678800000,
+        "pin": null,
+        "previous": {
+          "id": "task19",
+          "ref": "item:keepsakes_ceramic",
+          "start": 1807524000000,
+          "end": 1807527600000,
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          }
+        },
+        "orderDeps": [
+          "task17"
+        ]
+      },
+      {
+        "id": "task20",
+        "name": "Generated branch 20 from Getting there",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [
+              "item:task17#earlyCinema"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task17",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807678800000
+          ]
+        ],
+        "deadline": 1807678800000,
+        "pin": null,
+        "previous": {
+          "id": "task20",
+          "ref": "item:car_share",
+          "start": 1807592400000,
+          "end": 1807610400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task17"
+        ]
+      },
+      {
+        "id": "task21",
+        "name": "Generated branch 21 from Choose a home base",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task18",
+        "userPick": null,
+        "pref": "item:stay_spa",
+        "windows": [
+          [
+            1807506000000,
+            1807678800000
+          ]
+        ],
+        "deadline": 1807678800000,
+        "pin": null,
+        "previous": {
+          "id": "task21",
+          "ref": "item:stay_harbor",
+          "start": 1807527600000,
+          "end": 1807531200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task18"
+        ]
+      },
+      {
+        "id": "task22",
+        "name": "Generated branch 22 from Get around the town",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task18",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807678800000
+          ]
+        ],
+        "deadline": 1807678800000,
+        "pin": null,
+        "previous": {
+          "id": "task22",
+          "ref": "item:mobility_tram",
+          "start": 1807531200000,
+          "end": 1807534800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task18"
+        ]
+      },
+      {
+        "id": "task23",
+        "name": "Generated branch 23 from Discover the historic district",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 210,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 150,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 150,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 150,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 210,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task19",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807678800000
+          ]
+        ],
+        "deadline": 1807678800000,
+        "pin": null,
+        "previous": {
+          "id": "task23",
+          "ref": "item:discovery_archive",
+          "start": 1807534800000,
+          "end": 1807542000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task19"
+        ]
+      }
+    ],
+    "resources": {
+      "person": {
+        "capacity": 1,
+        "availability": [
+          [
+            1807160400000,
+            1807196400000
+          ],
+          [
+            1807246800000,
+            1807282800000
+          ],
+          [
+            1807333200000,
+            1807369200000
+          ],
+          [
+            1807419600000,
+            1807455600000
+          ],
+          [
+            1807506000000,
+            1807542000000
+          ],
+          [
+            1807592400000,
+            1807628400000
+          ]
+        ]
+      },
+      "workshop": {
+        "capacity": 2,
+        "availability": [
+          [
+            1807160400000,
+            1807196400000
+          ],
+          [
+            1807246800000,
+            1807282800000
+          ],
+          [
+            1807333200000,
+            1807369200000
+          ],
+          [
+            1807419600000,
+            1807455600000
+          ],
+          [
+            1807506000000,
+            1807542000000
+          ],
+          [
+            1807592400000,
+            1807628400000
+          ]
+        ]
+      }
+    },
+    "horizon": [
+      1807160400000,
+      1807678800000
+    ],
+    "step": 30,
+    "diagnostics": [],
+    "revision": 1,
+    "id": "generated24-replan",
+    "timezone": "America/Chicago"
+  },
+  {
+    "tasks": [
+      {
+        "id": "task0",
+        "name": "Generated branch 0 from Getting there",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": "item:car_share",
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": {
+          "enabled": true,
+          "start": 1807160400000,
+          "ref": "item:fl_direct"
+        },
+        "previous": {
+          "id": "task0",
+          "ref": "item:fl_direct",
+          "start": 1807160400000,
+          "end": 1807167600000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": []
+      },
+      {
+        "id": "task1",
+        "name": "Generated branch 1 from Choose a home base",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task0",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task1",
+          "ref": "item:stay_harbor",
+          "start": 1807167600000,
+          "end": 1807171200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task0"
+        ]
+      },
+      {
+        "id": "task2",
+        "name": "Generated branch 2 from Get around the town",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task0",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task2",
+          "ref": "item:mobility_tram",
+          "start": 1807171200000,
+          "end": 1807174800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task0"
+        ]
+      },
+      {
+        "id": "task3",
+        "name": "Generated branch 3 from Discover the historic district",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task1",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task3",
+          "ref": "item:discovery_archive",
+          "start": 1807174800000,
+          "end": 1807182000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task1"
+        ]
+      },
+      {
+        "id": "task4",
+        "name": "Generated branch 4 from Choose the shared evening meal",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task1",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task4",
+          "ref": "item:food_bistro",
+          "start": 1807182000000,
+          "end": 1807189200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task1"
+        ]
+      },
+      {
+        "id": "task5",
+        "name": "Generated branch 5 from Learn a local craft",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [
+              "item:task2#publicBus"
+            ],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task2",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task5",
+          "ref": "item:learning_talk",
+          "start": 1807189200000,
+          "end": 1807192800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task2"
+        ]
+      },
+      {
+        "id": "task6",
+        "name": "Generated branch 6 from Explore the outer coast",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task2",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task6",
+          "ref": "item:coast_beach",
+          "start": 1807246800000,
+          "end": 1807254000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task2"
+        ]
+      },
+      {
+        "id": "task7",
+        "name": "Generated branch 7 from Wind down after the workshops",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task3",
+        "userPick": null,
+        "pref": "item:evening_rest",
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task7",
+          "ref": "item:evening_rest",
+          "start": 1807192800000,
+          "end": 1807196400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task3"
+        ]
+      },
+      {
+        "id": "task8",
+        "name": "Generated branch 8 from Bring the branches together for departure",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task3",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task8",
+          "ref": "item:return_route_flight",
+          "start": 1807254000000,
+          "end": 1807261200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task3"
+        ]
+      },
+      {
+        "id": "task9",
+        "name": "Generated branch 9 from Keep and share something learned",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task4",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task9",
+          "ref": "item:keepsakes_ceramic",
+          "start": 1807261200000,
+          "end": 1807264800000,
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          }
+        },
+        "orderDeps": [
+          "task4"
+        ]
+      },
+      {
+        "id": "task10",
+        "name": "Generated branch 10 from Getting there",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [
+              "item:task4#restaurantSeafood"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task4",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task10",
+          "ref": "item:car_share",
+          "start": 1807264800000,
+          "end": 1807282800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task4"
+        ]
+      },
+      {
+        "id": "task11",
+        "name": "Generated branch 11 from Choose a home base",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task5",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task11",
+          "ref": "item:stay_harbor",
+          "start": 1807333200000,
+          "end": 1807336800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task5"
+        ]
+      },
+      {
+        "id": "task12",
+        "name": "Generated branch 12 from Get around the town",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task5",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task12",
+          "ref": "item:mobility_tram",
+          "start": 1807336800000,
+          "end": 1807340400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task5"
+        ]
+      },
+      {
+        "id": "task13",
+        "name": "Generated branch 13 from Discover the historic district",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task6",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task13",
+          "ref": "item:discovery_archive",
+          "start": 1807340400000,
+          "end": 1807347600000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task6"
+        ]
+      },
+      {
+        "id": "task14",
+        "name": "Generated branch 14 from Choose the shared evening meal",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task6",
+        "userPick": null,
+        "pref": "item:food_tasting",
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task14",
+          "ref": "item:food_bistro",
+          "start": 1807347600000,
+          "end": 1807354800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task6"
+        ]
+      },
+      {
+        "id": "task15",
+        "name": "Generated branch 15 from Learn a local craft",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [
+              "item:task7#earlyCinema"
+            ],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task7",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": {
+          "id": "task15",
+          "ref": "item:learning_talk",
+          "start": 1807354800000,
+          "end": 1807358400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task7"
+        ]
+      },
+      {
+        "id": "task16",
+        "name": "Generated branch 16 from Explore the outer coast",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task16",
+          "ref": "item:coast_beach",
+          "start": 1807506000000,
+          "end": 1807513200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": []
+      },
+      {
+        "id": "task17",
+        "name": "Generated branch 17 from Wind down after the workshops",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task16",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task17",
+          "ref": "item:evening_rest",
+          "start": 1807513200000,
+          "end": 1807516800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task16"
+        ]
+      },
+      {
+        "id": "task18",
+        "name": "Generated branch 18 from Bring the branches together for departure",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task16",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task18",
+          "ref": "item:return_route_flight",
+          "start": 1807516800000,
+          "end": 1807524000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task16"
+        ]
+      },
+      {
+        "id": "task19",
+        "name": "Generated branch 19 from Keep and share something learned",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task17",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task19",
+          "ref": "item:keepsakes_ceramic",
+          "start": 1807524000000,
+          "end": 1807527600000,
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          }
+        },
+        "orderDeps": [
+          "task17"
+        ]
+      },
+      {
+        "id": "task20",
+        "name": "Generated branch 20 from Getting there",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [
+              "item:task17#earlyCinema"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task17",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task20",
+          "ref": "item:car_share",
+          "start": 1807592400000,
+          "end": 1807610400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task17"
+        ]
+      },
+      {
+        "id": "task21",
+        "name": "Generated branch 21 from Choose a home base",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task18",
+        "userPick": null,
+        "pref": "item:stay_spa",
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task21",
+          "ref": "item:stay_harbor",
+          "start": 1807527600000,
+          "end": 1807531200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task18"
+        ]
+      },
+      {
+        "id": "task22",
+        "name": "Generated branch 22 from Get around the town",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task18",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task22",
+          "ref": "item:mobility_tram",
+          "start": 1807531200000,
+          "end": 1807534800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task18"
+        ]
+      },
+      {
+        "id": "task23",
+        "name": "Generated branch 23 from Discover the historic district",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task19",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task23",
+          "ref": "item:discovery_archive",
+          "start": 1807534800000,
+          "end": 1807542000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task19"
+        ]
+      },
+      {
+        "id": "task24",
+        "name": "Generated branch 24 from Choose the shared evening meal",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task19",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task24",
+          "ref": "item:food_bistro",
+          "start": 1807610400000,
+          "end": 1807617600000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task19"
+        ]
+      },
+      {
+        "id": "task25",
+        "name": "Generated branch 25 from Learn a local craft",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task20",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task25",
+          "ref": "item:learning_talk",
+          "start": 1807617600000,
+          "end": 1807621200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task20"
+        ]
+      },
+      {
+        "id": "task26",
+        "name": "Generated branch 26 from Explore the outer coast",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task20",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task26",
+          "ref": "item:coast_beach",
+          "start": 1807621200000,
+          "end": 1807628400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task20"
+        ]
+      },
+      {
+        "id": "task27",
+        "name": "Generated branch 27 from Wind down after the workshops",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task21",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task27",
+          "ref": "item:evening_rest",
+          "start": 1807678800000,
+          "end": 1807682400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task21"
+        ]
+      },
+      {
+        "id": "task28",
+        "name": "Generated branch 28 from Bring the branches together for departure",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task21",
+        "userPick": null,
+        "pref": "item:return_route_flight",
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task28",
+          "ref": "item:return_route_flight",
+          "start": 1807682400000,
+          "end": 1807689600000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task21"
+        ]
+      },
+      {
+        "id": "task29",
+        "name": "Generated branch 29 from Keep and share something learned",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task22",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task29",
+          "ref": "item:keepsakes_ceramic",
+          "start": 1807689600000,
+          "end": 1807693200000,
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          }
+        },
+        "orderDeps": [
+          "task22"
+        ]
+      },
+      {
+        "id": "task30",
+        "name": "Generated branch 30 from Getting there",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [
+              "item:task22#publicBus"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task22",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task30",
+          "ref": "item:car_share",
+          "start": 1807693200000,
+          "end": 1807711200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task22"
+        ]
+      },
+      {
+        "id": "task31",
+        "name": "Generated branch 31 from Choose a home base",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task23",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": {
+          "id": "task31",
+          "ref": "item:stay_harbor",
+          "start": 1807711200000,
+          "end": 1807714800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task23"
+        ]
+      },
+      {
+        "id": "task32",
+        "name": "Generated branch 32 from Get around the town",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task32",
+          "ref": "item:mobility_tram",
+          "start": 1807851600000,
+          "end": 1807855200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": []
+      },
+      {
+        "id": "task33",
+        "name": "Generated branch 33 from Discover the historic district",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task32",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task33",
+          "ref": "item:discovery_archive",
+          "start": 1807855200000,
+          "end": 1807862400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task32"
+        ]
+      },
+      {
+        "id": "task34",
+        "name": "Generated branch 34 from Choose the shared evening meal",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task32",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task34",
+          "ref": "item:food_bistro",
+          "start": 1807862400000,
+          "end": 1807869600000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task32"
+        ]
+      },
+      {
+        "id": "task35",
+        "name": "Generated branch 35 from Learn a local craft",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [
+              "item:task33#selfAudio"
+            ],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task33",
+        "userPick": null,
+        "pref": "item:learning_talk",
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task35",
+          "ref": "item:learning_talk",
+          "start": 1807869600000,
+          "end": 1807873200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task33"
+        ]
+      },
+      {
+        "id": "task36",
+        "name": "Generated branch 36 from Explore the outer coast",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task33",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task36",
+          "ref": "item:coast_beach",
+          "start": 1807873200000,
+          "end": 1807880400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task33"
+        ]
+      },
+      {
+        "id": "task37",
+        "name": "Generated branch 37 from Wind down after the workshops",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task34",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task37",
+          "ref": "item:evening_rest",
+          "start": 1807880400000,
+          "end": 1807884000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task34"
+        ]
+      },
+      {
+        "id": "task38",
+        "name": "Generated branch 38 from Bring the branches together for departure",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task34",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task38",
+          "ref": "item:return_route_flight",
+          "start": 1807938000000,
+          "end": 1807945200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task34"
+        ]
+      },
+      {
+        "id": "task39",
+        "name": "Generated branch 39 from Keep and share something learned",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task35",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task39",
+          "ref": "item:keepsakes_ceramic",
+          "start": 1807884000000,
+          "end": 1807887600000,
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          }
+        },
+        "orderDeps": [
+          "task35"
+        ]
+      },
+      {
+        "id": "task40",
+        "name": "Generated branch 40 from Getting there",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [
+              "item:task35#handsBread"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task35",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task40",
+          "ref": "item:car_share",
+          "start": 1807945200000,
+          "end": 1807963200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task35"
+        ]
+      },
+      {
+        "id": "task41",
+        "name": "Generated branch 41 from Choose a home base",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task36",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task41",
+          "ref": "item:stay_harbor",
+          "start": 1807963200000,
+          "end": 1807966800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task36"
+        ]
+      },
+      {
+        "id": "task42",
+        "name": "Generated branch 42 from Get around the town",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task36",
+        "userPick": null,
+        "pref": "item:mobility_walk",
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task42",
+          "ref": "item:mobility_tram",
+          "start": 1807966800000,
+          "end": 1807970400000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task36"
+        ]
+      },
+      {
+        "id": "task43",
+        "name": "Generated branch 43 from Discover the historic district",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task37",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task43",
+          "ref": "item:discovery_archive",
+          "start": 1808024400000,
+          "end": 1808031600000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task37"
+        ]
+      },
+      {
+        "id": "task44",
+        "name": "Generated branch 44 from Choose the shared evening meal",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task37",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task44",
+          "ref": "item:food_bistro",
+          "start": 1808031600000,
+          "end": 1808038800000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task37"
+        ]
+      },
+      {
+        "id": "task45",
+        "name": "Generated branch 45 from Learn a local craft",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [
+              "item:task38#publicCoach"
+            ],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task38",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task45",
+          "ref": "item:learning_talk",
+          "start": 1807970400000,
+          "end": 1807974000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task38"
+        ]
+      },
+      {
+        "id": "task46",
+        "name": "Generated branch 46 from Explore the outer coast",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task38",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task46",
+          "ref": "item:coast_beach",
+          "start": 1808038800000,
+          "end": 1808046000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task38"
+        ]
+      },
+      {
+        "id": "task47",
+        "name": "Generated branch 47 from Wind down after the workshops",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 150,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 150,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 270,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 150,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 90,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "task39",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": {
+          "id": "task47",
+          "ref": "item:evening_rest",
+          "start": 1808046000000,
+          "end": 1808049600000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "orderDeps": [
+          "task39"
+        ]
+      }
+    ],
+    "resources": {
+      "person": {
+        "capacity": 1,
+        "availability": [
+          [
+            1807160400000,
+            1807196400000
+          ],
+          [
+            1807246800000,
+            1807282800000
+          ],
+          [
+            1807333200000,
+            1807369200000
+          ],
+          [
+            1807419600000,
+            1807455600000
+          ],
+          [
+            1807506000000,
+            1807542000000
+          ],
+          [
+            1807592400000,
+            1807628400000
+          ],
+          [
+            1807678800000,
+            1807714800000
+          ],
+          [
+            1807765200000,
+            1807801200000
+          ],
+          [
+            1807851600000,
+            1807887600000
+          ],
+          [
+            1807938000000,
+            1807974000000
+          ],
+          [
+            1808024400000,
+            1808060400000
+          ],
+          [
+            1808110800000,
+            1808146800000
+          ]
+        ]
+      },
+      "workshop": {
+        "capacity": 2,
+        "availability": [
+          [
+            1807160400000,
+            1807196400000
+          ],
+          [
+            1807246800000,
+            1807282800000
+          ],
+          [
+            1807333200000,
+            1807369200000
+          ],
+          [
+            1807419600000,
+            1807455600000
+          ],
+          [
+            1807506000000,
+            1807542000000
+          ],
+          [
+            1807592400000,
+            1807628400000
+          ],
+          [
+            1807678800000,
+            1807714800000
+          ],
+          [
+            1807765200000,
+            1807801200000
+          ],
+          [
+            1807851600000,
+            1807887600000
+          ],
+          [
+            1807938000000,
+            1807974000000
+          ],
+          [
+            1808024400000,
+            1808060400000
+          ],
+          [
+            1808110800000,
+            1808146800000
+          ]
+        ]
+      }
+    },
+    "horizon": [
+      1807160400000,
+      1808197200000
+    ],
+    "step": 30,
+    "diagnostics": [],
+    "revision": 1,
+    "id": "generated48-replan",
+    "timezone": "America/Chicago"
+  }
+]

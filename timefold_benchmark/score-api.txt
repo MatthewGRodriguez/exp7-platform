@@ -1,0 +1,91 @@
+Compiled from "BendableScore.java"
+public final class ai.timefold.solver.core.api.score.BendableScore extends java.lang.Record implements ai.timefold.solver.core.api.score.IBendableScore<ai.timefold.solver.core.api.score.BendableScore> {
+  public ai.timefold.solver.core.api.score.BendableScore(long[], long[]);
+  public ai.timefold.solver.core.api.score.BendableScore(long, long[], long[]);
+  public static ai.timefold.solver.core.api.score.BendableScore parseScore(java.lang.String);
+  public static ai.timefold.solver.core.api.score.BendableScore of(long[], long[]);
+  public static ai.timefold.solver.core.api.score.BendableScore zero(int, int);
+  public static ai.timefold.solver.core.api.score.BendableScore ofHard(int, int, int, long);
+  public static ai.timefold.solver.core.api.score.BendableScore ofSoft(int, int, int, long);
+  public int hardLevelsSize();
+  public long hardScore(int);
+  public int softLevelsSize();
+  public long softScore(int);
+  public long hardOrSoftScore(int);
+  public boolean isFeasible();
+  public ai.timefold.solver.core.api.score.BendableScore add(ai.timefold.solver.core.api.score.BendableScore);
+  public ai.timefold.solver.core.api.score.BendableScore subtract(ai.timefold.solver.core.api.score.BendableScore);
+  public ai.timefold.solver.core.api.score.BendableScore multiply(double);
+  public ai.timefold.solver.core.api.score.BendableScore divide(double);
+  public ai.timefold.solver.core.api.score.BendableScore power(double);
+  public ai.timefold.solver.core.api.score.BendableScore negate();
+  public ai.timefold.solver.core.api.score.BendableScore abs();
+  public ai.timefold.solver.core.api.score.BendableScore zero();
+  public java.lang.Number[] toLevelNumbers();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public int compareTo(ai.timefold.solver.core.api.score.BendableScore);
+  public java.lang.String toShortString();
+  public java.lang.String toString();
+  public long structuralScore();
+  public long[] hardScores();
+  public long[] softScores();
+  public ai.timefold.solver.core.api.score.Score zero();
+  public ai.timefold.solver.core.api.score.Score abs();
+  public ai.timefold.solver.core.api.score.Score negate();
+  public ai.timefold.solver.core.api.score.Score power(double);
+  public ai.timefold.solver.core.api.score.Score divide(double);
+  public ai.timefold.solver.core.api.score.Score multiply(double);
+  public ai.timefold.solver.core.api.score.Score subtract(ai.timefold.solver.core.api.score.Score);
+  public ai.timefold.solver.core.api.score.Score add(ai.timefold.solver.core.api.score.Score);
+  public int compareTo(java.lang.Object);
+}
+Compiled from "PlanningScore.java"
+public interface ai.timefold.solver.core.api.domain.solution.PlanningScore extends java.lang.annotation.Annotation {
+  public abstract int bendableHardLevelsSize();
+  public abstract int bendableSoftLevelsSize();
+}
+Compiled from "ConstructionHeuristicPhaseConfig.java"
+public final class ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig extends ai.timefold.solver.core.config.phase.PhaseConfig<ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig> {
+  public static final java.lang.String XML_ELEMENT_NAME;
+  public ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig();
+  public ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicType getConstructionHeuristicType();
+  public void setConstructionHeuristicType(ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicType);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySorterManner getEntitySorterManner();
+  public void setEntitySorterManner(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySorterManner);
+  public ai.timefold.solver.core.config.heuristic.selector.value.ValueSorterManner getValueSorterManner();
+  public void setValueSorterManner(ai.timefold.solver.core.config.heuristic.selector.value.ValueSorterManner);
+  public ai.timefold.solver.core.config.constructionheuristic.placer.EntityPlacerConfig getEntityPlacerConfig();
+  public void setEntityPlacerConfig(ai.timefold.solver.core.config.constructionheuristic.placer.EntityPlacerConfig);
+  public java.util.List<ai.timefold.solver.core.config.heuristic.selector.move.MoveSelectorConfig> getMoveSelectorConfigList();
+  public void setMoveSelectorConfigList(java.util.List<ai.timefold.solver.core.config.heuristic.selector.move.MoveSelectorConfig>);
+  public ai.timefold.solver.core.config.constructionheuristic.decider.forager.ConstructionHeuristicForagerConfig getForagerConfig();
+  public void setForagerConfig(ai.timefold.solver.core.config.constructionheuristic.decider.forager.ConstructionHeuristicForagerConfig);
+  public ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig withConstructionHeuristicType(ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicType);
+  public ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig withEntitySorterManner(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySorterManner);
+  public ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig withValueSorterManner(ai.timefold.solver.core.config.heuristic.selector.value.ValueSorterManner);
+  public ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig withEntityPlacerConfig(ai.timefold.solver.core.config.constructionheuristic.placer.EntityPlacerConfig<?>);
+  public ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig withMoveSelectorConfigList(java.util.List<ai.timefold.solver.core.config.heuristic.selector.move.MoveSelectorConfig>);
+  public ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig withForagerConfig(ai.timefold.solver.core.config.constructionheuristic.decider.forager.ConstructionHeuristicForagerConfig);
+  public ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig inherit(ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig);
+  public ai.timefold.solver.core.config.constructionheuristic.ConstructionHeuristicPhaseConfig copyConfig();
+  public void visitReferencedClasses(java.util.function.Consumer<java.lang.Class<?>>);
+  public ai.timefold.solver.core.config.phase.PhaseConfig inherit(ai.timefold.solver.core.config.phase.PhaseConfig);
+  public ai.timefold.solver.core.config.AbstractConfig copyConfig();
+  public ai.timefold.solver.core.config.AbstractConfig inherit(ai.timefold.solver.core.config.AbstractConfig);
+}
+Compiled from "SolutionManager.java"
+public interface ai.timefold.solver.core.api.solver.SolutionManager<Solution_, Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> {
+  public static <Solution_, Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.api.solver.SolutionManager<Solution_, Score_> create(ai.timefold.solver.core.api.solver.SolverFactory<Solution_>);
+  public static <Solution_, Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.api.solver.SolutionManager<Solution_, Score_> create(ai.timefold.solver.core.api.solver.SolverManager<Solution_>);
+  public default Score_ update(Solution_);
+  public abstract Score_ update(Solution_, ai.timefold.solver.core.api.solver.SolutionUpdatePolicy);
+  public static <Solution_> void updateShadowVariables(java.lang.Class<Solution_>, java.lang.Object...);
+  public static <Solution_> void updateShadowVariables(Solution_);
+  public default ai.timefold.solver.core.api.score.analysis.ScoreAnalysis<Score_> analyze(Solution_);
+  public default ai.timefold.solver.core.api.score.analysis.ScoreAnalysis<Score_> analyze(Solution_, ai.timefold.solver.core.api.solver.ScoreAnalysisFetchPolicy);
+  public abstract ai.timefold.solver.core.api.score.analysis.ScoreAnalysis<Score_> analyze(Solution_, ai.timefold.solver.core.api.solver.ScoreAnalysisFetchPolicy, ai.timefold.solver.core.api.solver.SolutionUpdatePolicy);
+  public abstract ai.timefold.solver.core.preview.api.domain.solution.diff.PlanningSolutionDiff<Solution_> diff(Solution_, Solution_);
+  public default <EntityOrElement_, Proposition_> java.util.List<ai.timefold.solver.core.api.solver.RecommendedAssignment<Proposition_, Score_>> recommendAssignment(Solution_, EntityOrElement_, java.util.function.Function<EntityOrElement_, Proposition_>);
+  public abstract <EntityOrElement_, Proposition_> java.util.List<ai.timefold.solver.core.api.solver.RecommendedAssignment<Proposition_, Score_>> recommendAssignment(Solution_, EntityOrElement_, java.util.function.Function<EntityOrElement_, Proposition_>, ai.timefold.solver.core.api.solver.ScoreAnalysisFetchPolicy);
+}
