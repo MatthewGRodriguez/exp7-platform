@@ -1,0 +1,63 @@
+Compiled from "PlanningEntity.java"
+public interface ai.timefold.solver.core.api.domain.entity.PlanningEntity extends java.lang.annotation.Annotation {
+  public abstract java.lang.Class<? extends java.util.Comparator> comparatorClass();
+  public abstract java.lang.Class<? extends ai.timefold.solver.core.api.domain.common.ComparatorFactory> comparatorFactoryClass();
+}
+Compiled from "EntitySelectorConfig.java"
+public final class ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig extends ai.timefold.solver.core.config.heuristic.selector.SelectorConfig<ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig> {
+  public static ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig newMimicSelectorConfig(java.lang.String);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig();
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig(java.lang.Class<?>);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig);
+  public java.lang.String getId();
+  public void setId(java.lang.String);
+  public java.lang.String getMimicSelectorRef();
+  public void setMimicSelectorRef(java.lang.String);
+  public java.lang.Class<?> getEntityClass();
+  public void setEntityClass(java.lang.Class<?>);
+  public ai.timefold.solver.core.config.heuristic.selector.common.SelectionCacheType getCacheType();
+  public void setCacheType(ai.timefold.solver.core.config.heuristic.selector.common.SelectionCacheType);
+  public ai.timefold.solver.core.config.heuristic.selector.common.SelectionOrder getSelectionOrder();
+  public void setSelectionOrder(ai.timefold.solver.core.config.heuristic.selector.common.SelectionOrder);
+  public ai.timefold.solver.core.config.heuristic.selector.common.nearby.NearbySelectionConfig getNearbySelectionConfig();
+  public void setNearbySelectionConfig(ai.timefold.solver.core.config.heuristic.selector.common.nearby.NearbySelectionConfig);
+  public java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.common.decorator.SelectionFilter> getFilterClass();
+  public void setFilterClass(java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.common.decorator.SelectionFilter>);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySorterManner getSorterManner();
+  public void setSorterManner(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySorterManner);
+  public java.lang.Class<? extends java.util.Comparator> getComparatorClass();
+  public void setComparatorClass(java.lang.Class<? extends java.util.Comparator>);
+  public java.lang.Class<? extends ai.timefold.solver.core.api.domain.common.ComparatorFactory> getComparatorFactoryClass();
+  public void setComparatorFactoryClass(java.lang.Class<? extends ai.timefold.solver.core.api.domain.common.ComparatorFactory>);
+  public ai.timefold.solver.core.config.heuristic.selector.common.decorator.SelectionSorterOrder getSorterOrder();
+  public void setSorterOrder(ai.timefold.solver.core.config.heuristic.selector.common.decorator.SelectionSorterOrder);
+  public java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.common.decorator.SelectionSorter> getSorterClass();
+  public void setSorterClass(java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.common.decorator.SelectionSorter>);
+  public java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.common.decorator.SelectionProbabilityWeightFactory> getProbabilityWeightFactoryClass();
+  public void setProbabilityWeightFactoryClass(java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.common.decorator.SelectionProbabilityWeightFactory>);
+  public java.lang.Long getSelectedCountLimit();
+  public void setSelectedCountLimit(java.lang.Long);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withId(java.lang.String);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withMimicSelectorRef(java.lang.String);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withEntityClass(java.lang.Class<?>);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withCacheType(ai.timefold.solver.core.config.heuristic.selector.common.SelectionCacheType);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withSelectionOrder(ai.timefold.solver.core.config.heuristic.selector.common.SelectionOrder);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withNearbySelectionConfig(ai.timefold.solver.core.config.heuristic.selector.common.nearby.NearbySelectionConfig);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withFilterClass(java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.common.decorator.SelectionFilter>);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withSorterManner(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySorterManner);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withComparatorClass(java.lang.Class<? extends java.util.Comparator>);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withComparatorFactoryClass(java.lang.Class<? extends ai.timefold.solver.core.api.domain.common.ComparatorFactory>);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withSorterOrder(ai.timefold.solver.core.config.heuristic.selector.common.decorator.SelectionSorterOrder);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withSorterClass(java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.common.decorator.SelectionSorter>);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withProbabilityWeightFactoryClass(java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.common.decorator.SelectionProbabilityWeightFactory>);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig withSelectedCountLimit(long);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig inherit(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig copyConfig();
+  public void visitReferencedClasses(java.util.function.Consumer<java.lang.Class<?>>);
+  public java.lang.String toString();
+  public static <Solution_> boolean hasSorter(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySorterManner, ai.timefold.solver.core.impl.domain.entity.descriptor.EntityDescriptor<Solution_>);
+  public static <Solution_, T> ai.timefold.solver.core.impl.heuristic.selector.common.decorator.SelectionSorter<Solution_, T> determineSorter(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySorterManner, ai.timefold.solver.core.impl.domain.entity.descriptor.EntityDescriptor<Solution_>);
+  public boolean hasNearbySelectionConfig();
+  public ai.timefold.solver.core.config.AbstractConfig copyConfig();
+  public ai.timefold.solver.core.config.AbstractConfig inherit(ai.timefold.solver.core.config.AbstractConfig);
+}

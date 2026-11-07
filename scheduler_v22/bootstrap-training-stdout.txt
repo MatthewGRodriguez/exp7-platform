@@ -1,0 +1,8 @@
+warm 27
+generated24-replan 1000 0 36
+unseen-parallel-capacity16 1000 0 45
+unseen-pinned-rolling16 1000 0 54
+unseen-parallel-capacity16 1000 1 63
+unseen-pinned-rolling16 1000 1 72
+generated24-replan 1000 1 81
+COMPLETE 81
