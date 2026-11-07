@@ -1,0 +1,17 @@
+{
+  "timeCST": "2026-11-07T14:44:34.845375 CST",
+  "sourceSHA256": {
+    "native-temporal.mjs": "9718d39d82fb4e1cd4b1f893b9276a748de6b1784becdb56711b3a682901e267",
+    "native-domains.mjs": "69d89edc015125ff93cc72f835cb1038755b0666f951ec756abd9b59b4ebbaca",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2",
+    "server.mjs": "8dc9831bff805334160625c3de67fc4a7abb91233c432aa419d2bcb5a4aaa656",
+    "matched-client.mjs": "d5715cf18afb5094a9263c514714a55a66fbf9c539c1288cabb3ee3dd1a5aa3d",
+    "bench-temporal.mjs": "4e17c64f5a43dc0797fb9fce3b22a900d40715acc8f3a3c60cca00f07297b3ad",
+    "comparison-data.json": "8f6daa00055644ae332f967d511647ca5d98aae2c03e16338b79b708a889e2d3"
+  },
+  "primaryOpponent": "actual trained/previously strong Timefold DLA; selected cohortDLA2 also retained, no per-case hindsight deployment policy",
+  "plan": "short9OBSERVEDfamilies1sseeds0,1sixarms;mediumtight128/1000/connected1605sseed0sixarms;longtight1000four30sseeds0..3sixarmsforfirst2,fourarms(full32/33/DLA/cohort)last2; warmups500ms same family retained; no fresh heldout claim",
+  "nativeAblations": "frozenv32binaryfull;v32coverage-only8edits;v33wide64edits/rawonly;v33wide+nativefixed-choice-root-anchoredtemporalclosure; no pruning on closure failure; original/v30 core unchanged",
+  "boundaries": "strictCHARGEDsharedprefix warm persistent services, oneactualcommonconstructionpercasechargedallarms; fullperarmIPC/build/solve/independentvalidation/JSONsnapshot charged; latequalitydiscarded; publiccheckpointbeforecutoff; no repeatedphysicalcoldpipeline or hard-real-time claim"
+}

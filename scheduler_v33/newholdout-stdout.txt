@@ -1,0 +1,6 @@
+WARM 12
+v33-preregistered-conditional-expander96-730021 5000 0 18
+v33-preregistered-conditional-expander96-730033 5000 0 24
+v33-preregistered-conditional-expander96-730033 5000 1 30
+v33-preregistered-conditional-expander96-730021 5000 1 36
+COMPLETE 36
