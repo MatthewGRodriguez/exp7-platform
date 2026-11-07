@@ -1,0 +1,56 @@
+PILOT [
+  [
+    'heldout-tight-128',
+    [ 62, 83, 0, 0 ],
+    {
+      validateCalls: 16367,
+      deltaEvaluations: 16367,
+      invalidDeltas: 16283,
+      staleRejected: 0,
+      unaryChecks: 22110,
+      dependencyChecks: 6390,
+      slotUpdates: 2274,
+      chunksCopied: 263,
+      objectiveDeltaTasks: 9341,
+      outerStarted: 681,
+      outerCompleted: 681,
+      outerInterrupted: 0,
+      nestedStarted: 0,
+      nestedCompleted: 0,
+      nestedInterrupted: 0,
+      versionsCreated: 85,
+      maxResidentVersions: 5,
+      committedTransactions: 1,
+      generatedEdits: 16344,
+      batches: 681,
+      generationInterrupted: 0
+    }
+  ],
+  [
+    'v25-observed-tight-family-scaled-1000',
+    [ 472, 658, 0, 0 ],
+    {
+      validateCalls: 7751,
+      deltaEvaluations: 7751,
+      invalidDeltas: 7695,
+      staleRejected: 0,
+      unaryChecks: 10483,
+      dependencyChecks: 3166,
+      slotUpdates: 1223,
+      chunksCopied: 178,
+      objectiveDeltaTasks: 4544,
+      outerStarted: 322,
+      outerCompleted: 322,
+      outerInterrupted: 0,
+      nestedStarted: 0,
+      nestedCompleted: 0,
+      nestedInterrupted: 0,
+      versionsCreated: 57,
+      maxResidentVersions: 8,
+      committedTransactions: 1,
+      generatedEdits: 7728,
+      batches: 322,
+      generationInterrupted: 0
+    }
+  ]
+]

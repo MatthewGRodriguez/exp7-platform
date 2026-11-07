@@ -1,0 +1,116 @@
+DELTA DIAGNOSIS [
+  [
+    'heldout-tight-128',
+    {
+      'window/deadline': 147,
+      precedence: 179,
+      'no-op': 8,
+      'capacity:person': 94,
+      'capacity:machine2': 23,
+      'capacity:machine1': 19,
+      'capacity:machine0': 21,
+      'capacity:machine3': 18
+    }
+  ],
+  [
+    'heldout-branch-384',
+    {
+      precedence: 102,
+      'no-op': 14,
+      gate: 62,
+      'valid-explicit-transaction': 43,
+      'capacity:machine2': 25,
+      'capacity:machine0': 21,
+      'capacity:machine3': 18,
+      'capacity:machine1': 17
+    }
+  ],
+  [
+    'v25-unseen-disrupted-cross-128',
+    {
+      precedence: 155,
+      'capacity:r0': 69,
+      'no-op': 9,
+      'window/deadline': 119,
+      'capacity:r1': 55,
+      'capacity:r2': 68,
+      'capacity:r4': 59,
+      'capacity:r3': 53
+    }
+  ],
+  [
+    'v25-observed-tight-family-scaled-1000',
+    {
+      'window/deadline': 150,
+      precedence: 174,
+      'no-op': 14,
+      'capacity:machine2': 4,
+      'capacity:person': 45,
+      'capacity:machine6': 6,
+      'capacity:machine8': 2,
+      'capacity:machine18': 3,
+      'capacity:machine29': 4,
+      'capacity:machine7': 4,
+      'capacity:machine9': 3,
+      'capacity:machine10': 3,
+      'capacity:machine20': 3,
+      'capacity:machine12': 4,
+      'capacity:machine30': 3,
+      'capacity:machine0': 4,
+      'capacity:machine16': 2,
+      'capacity:machine19': 2,
+      'capacity:machine21': 4,
+      'capacity:machine24': 1,
+      'capacity:machine26': 3,
+      'capacity:machine4': 3,
+      'capacity:machine11': 4,
+      'capacity:machine3': 3,
+      'capacity:machine1': 2,
+      'capacity:machine14': 4,
+      'capacity:machine17': 2,
+      'capacity:machine28': 2,
+      'capacity:machine31': 1,
+      'capacity:machine13': 3,
+      'capacity:machine22': 2,
+      'capacity:machine25': 2,
+      'capacity:machine27': 1
+    }
+  ],
+  [
+    'v27-maintenance-forkjoin-160',
+    {
+      'pick/pin': 7,
+      precedence: 150,
+      'resource availability': 82,
+      'window/deadline': 152,
+      gate: 38,
+      'valid-explicit-transaction': 11,
+      'no-op': 8
+    }
+  ],
+  [
+    'v29-holdout-exclusive-return144',
+    {
+      'window/deadline': 151,
+      'pick/pin': 5,
+      gate: 107,
+      precedence: 124,
+      'valid-explicit-transaction': 10,
+      'no-op': 11,
+      'resource availability': 8
+    }
+  ],
+  [
+    'v29-holdout-compensating-transfer120',
+    {
+      'window/deadline': 153,
+      precedence: 148,
+      'valid-explicit-transaction': 11,
+      'capacity:B': 19,
+      'no-op': 22,
+      'capacity:A': 34,
+      'resource availability': 25,
+      'capacity:T': 14
+    }
+  ]
+]
