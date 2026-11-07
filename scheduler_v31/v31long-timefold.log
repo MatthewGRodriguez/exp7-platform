@@ -1,0 +1,30 @@
+ACTUAL_TIMEFOLD 2.8.0 JVM 22.0.2 initialized_ms=35.828542
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (34), best score ([0]hard/[-62/-86/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 98).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (128), genuine variable count (256), approximate value count (1920), approximate problem scale (1.60937 × 10^199).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (48), environment mode (NO_ASSERT), best score ([0]hard/[-62/-86/0/0]soft), move evaluation speed (0/sec), step total (0).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (110), environment mode (NO_ASSERT), best score ([0]hard/[-61/-86/0/0]soft), move evaluation speed (3520/sec), step total (5).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (110), best score ([0]hard/[-61/-86/0/0]soft), move evaluation speed (1536/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+[Timer-1] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (42), best score ([0]hard/[-476/-666/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 98).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (1000), genuine variable count (2000), approximate value count (15000), approximate problem scale (2.004472 × 10^1556).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (43), best score ([0]hard/[-476/-666/0/0]soft), move evaluation speed (0/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (7), best score ([0]hard/[-64/-83/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 0).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (128), genuine variable count (256), approximate value count (1920), approximate problem scale (1.60937 × 10^199).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (12), environment mode (NO_ASSERT), best score ([0]hard/[-64/-83/0/0]soft), move evaluation speed (0/sec), step total (0).
+[Timer-2] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (29927), environment mode (NO_ASSERT), best score ([0]hard/[-40/-79/0/0]soft), move evaluation speed (69176/sec), step total (71385).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (29927), best score ([0]hard/[-40/-79/0/0]soft), move evaluation speed (69132/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (24), best score ([0]hard/[-476/-663/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 1).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (1000), genuine variable count (2000), approximate value count (15000), approximate problem scale (2.004472 × 10^1556).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (38), environment mode (NO_ASSERT), best score ([0]hard/[-476/-663/0/0]soft), move evaluation speed (0/sec), step total (0).
+[Timer-3] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (29296), environment mode (NO_ASSERT), best score ([0]hard/[-386/-648/0/0]soft), move evaluation speed (10752/sec), step total (14384).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (29297), best score ([0]hard/[-386/-648/0/0]soft), move evaluation speed (10732/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving started: time spent (12), best score ([0]hard/[-62/-86/0/0]soft), default environment mode (NO_ASSERT), move thread count (NONE), random (seed 1).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Problem scale: genuine entity count (128), genuine variable count (256), approximate value count (1920), approximate problem scale (1.60937 × 10^199).
+[main] INFO ai.timefold.solver.core.impl.constructionheuristic.DefaultConstructionHeuristicPhase - Construction Heuristic phase (0) ended: time spent (18), environment mode (NO_ASSERT), best score ([0]hard/[-62/-86/0/0]soft), move evaluation speed (0/sec), step total (0).
+[Timer-4] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Terminating solver early.
+[main] INFO ai.timefold.solver.core.impl.localsearch.DefaultLocalSearchPhase - Local Search phase (1) ended: time spent (29918), environment mode (NO_ASSERT), best score ([0]hard/[-40/-75/0/0]soft), move evaluation speed (72643/sec), step total (73285).
+[main] INFO ai.timefold.solver.core.impl.solver.DefaultSolver - Solving ended: time spent (29918), best score ([0]hard/[-40/-75/0/0]soft), move evaluation speed (72585/sec), phase total (2), environment mode (NO_ASSERT), move thread count (NONE).

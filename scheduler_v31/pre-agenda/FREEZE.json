@@ -1,0 +1,13 @@
+{
+  "timeCST": "2026-11-07T13:39:21.388995",
+  "sourceSHA256": {
+    "native-domains.mjs": "ed8722d1ba60625225b7691668a77a5dbfa224dc4d250c7315d4274b0c3d292a",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2",
+    "server.mjs": "89d8c31eb0afee283760fe666c13587f7c2fc381005a31264bb447da23056ff7",
+    "strict-client.mjs": "1b7b68e8c5951976d50fe2a454bf5df86235c236a52a76e8911b7627214e3f85",
+    "bench-run.mjs": "bd733a5b45c9f2398ee089231e2ee259b8b93c82c9263f04f8e7b6a7225f9f12",
+    "comparison-data.json": "8f6daa00055644ae332f967d511647ca5d98aae2c03e16338b79b708a889e2d3"
+  },
+  "plan": "Observed/training cases only, no new heldout claim. v31short indexes0/3/5/7/8;6 arms constructor,v30,v31,selected cohort-DLA2,DLA,RR;1/5seconds seeds0/1, rotating order. v31long indexes0/3;v30/v31/cohort-DLA2;30seconds seeds0/1 if practical. ALL outcomes retained. Native defaults frozen, Timefold deployment selected v29 remains frozen. Strict same-live constructor, warm-service full pipeline."
+}

@@ -1,0 +1,34 @@
+{
+  "timeCST": "2026-11-07T13:47:26.416322",
+  "sourceSHA256": "af6b99e5b08d626c8f260a6778c22f5187b5b8b58eaf4be10b12f1daae62134a",
+  "allFamilies": [
+    "heldout-tight-128",
+    "heldout-branch-384",
+    "v25-unseen-disrupted-cross-128",
+    "v25-observed-tight-family-scaled-1000",
+    "v26-unseen-braided-160",
+    "v27-maintenance-forkjoin-160",
+    "v28-dualgate-cohort-chain96",
+    "v29-holdout-exclusive-return144",
+    "v29-holdout-compensating-transfer120"
+  ],
+  "budgetsMs": [
+    1000
+  ],
+  "seeds": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "arms": [
+    "v30",
+    "v31",
+    "timefold-cohort-dla-2"
+  ],
+  "classification": "All observed, training/replication, not unseen. No configuration changes. Complete nine-family sweep repeated across seeds; no favorably selected subset. Stage-bound cancellation permitted only whole-seed complete nine-family sweep; partial raw outcomes retained and disclosed."
+}

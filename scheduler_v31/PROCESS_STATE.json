@@ -1,0 +1,24 @@
+{
+  "timeCST": "2026-11-07T14:00:32.788478",
+  "ownedServicePids": [
+    61483,
+    61493,
+    68944,
+    68954,
+    76307,
+    76317,
+    84040,
+    84050,
+    89247,
+    89257,
+    89262,
+    89272,
+    89277,
+    89287,
+    89292,
+    89302
+  ],
+  "remainingOwnedResearchProcesses": [],
+  "allBenchmarkAndTestShellJobsObservedCompleted": true,
+  "note": "No research jobs remaining. Unrelated existing user processes/ports untouched."
+}
