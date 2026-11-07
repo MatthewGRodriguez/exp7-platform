@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "checks": 9,
+  "rows": [
+    {
+      "name": "actual leaf identity readiness and sim remap false",
+      "ok": true
+    },
+    {
+      "name": "actual leaf identity readiness and sim remap true",
+      "ok": true
+    },
+    {
+      "name": "forged leaf hash does not satisfy identity",
+      "ok": true
+    },
+    {
+      "name": "actual leaf identity satisfies",
+      "ok": true
+    },
+    {
+      "name": "cyclic action readiness cannot spuriously execute",
+      "ok": true
+    },
+    {
+      "name": "actual group hash readiness after atomic completion",
+      "ok": true
+    },
+    {
+      "name": "exact lex tie preserves first factor insertion",
+      "ok": true
+    },
+    {
+      "name": "original explicit simulation reentry guard",
+      "ok": true
+    },
+    {
+      "name": "reentry guard original flag ownership",
+      "ok": true
+    }
+  ]
+}

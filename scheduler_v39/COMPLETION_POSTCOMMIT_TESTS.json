@@ -1,0 +1,74 @@
+{
+  "ok": true,
+  "checks": 3,
+  "objective": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "stats": {
+    "compileStarted": 2,
+    "compileCompleted": 2,
+    "compileInterrupted": 0,
+    "compileErrors": 0,
+    "compileMs": 0.467375999999998,
+    "probeStarted": 2,
+    "probeCompleted": 2,
+    "probeInterrupted": 0,
+    "probeErrors": 0,
+    "probeMs": 0.9525839999999981,
+    "buildCandidateAttempts": 8,
+    "dependencyChecks": 0,
+    "resourceChecks": 17,
+    "completedCounts": 2,
+    "partialCalls": 0,
+    "cacheHits": 0,
+    "cacheEvictions": 0,
+    "staleInvalidations": 1,
+    "abandonedPartial": 0,
+    "unrankStarted": 1,
+    "unrankCompleted": 1,
+    "unrankInterrupted": 0,
+    "unrankErrors": 0,
+    "unrankCandidateAttempts": 2,
+    "unrankMs": 0.12795799999999957,
+    "actionsCreated": 1,
+    "actionValidateStarted": 2,
+    "actionValidateCompleted": 2,
+    "actionValidateInterrupted": 0,
+    "actionValidateErrors": 0,
+    "actionProbeCloneValidations": 2,
+    "actionScoreStarted": 2,
+    "actionScoreCompleted": 2,
+    "actionScoreInterrupted": 0,
+    "actionScoreErrors": 0,
+    "exactBoundaryBytes": 226,
+    "maxResidentCells": 4,
+    "maxResidentCounts": 2
+  },
+  "actualTransactions": [
+    {
+      "from": 1,
+      "to": 2,
+      "edits": [
+        {
+          "id": "a",
+          "ref": "anew",
+          "start": 0
+        },
+        {
+          "id": "b",
+          "ref": "bnew",
+          "start": 0
+        }
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

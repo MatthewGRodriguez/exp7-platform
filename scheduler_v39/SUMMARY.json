@@ -1,0 +1,519 @@
+{
+  "ok": true,
+  "atCST": "2026-11-07T17:58:28.607380 CST",
+  "localCases": 24,
+  "localFailures": [],
+  "sourceMedianMs": {
+    "count": 4.2467915000000005,
+    "stream": 3.1966039999999794
+  },
+  "BestVsFirst": {
+    "T": 22,
+    "W": 2
+  },
+  "BestVsSamePrimitives": {
+    "T": 23,
+    "L": 1
+  },
+  "nativeImprovedCases": {
+    "native-Best-all": 6,
+    "native-first-only": 4,
+    "same-individual-primitives": 6
+  },
+  "allNativeTransactionsReplayed": 19,
+  "factorizedMeasured": 144,
+  "factorizedWarmup": 48,
+  "factorizedErrors": [],
+  "factorizationActivationMeasured": 0,
+  "factorizationMedianMs": {
+    "generic": 3.4097914999997556,
+    "factorized": 3.419166500000074
+  },
+  "exactSameCountsAndUnrankPlansAll72Pairs": true,
+  "analytic": [
+    {
+      "mode": "generic",
+      "msIncludingConstructionBuildRestartUnrankSnapshot": 2829.759208,
+      "count": "13824000",
+      "resumes": 2,
+      "stats": {
+        "compileStarted": 3,
+        "compileCompleted": 3,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 1.607042000000547,
+        "probeStarted": 139,
+        "probeCompleted": 139,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 2814.691041999999,
+        "buildCandidateAttempts": 13881840,
+        "dependencyChecks": 0,
+        "resourceChecks": 0,
+        "completedCounts": 1,
+        "partialCalls": 138,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 3,
+        "unrankCompleted": 3,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 57844,
+        "unrankMs": 12.280543000000762,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 147,
+        "maxResidentCells": 0,
+        "maxResidentCounts": 240
+      },
+      "algebra": null,
+      "snapshotBytes": 3853,
+      "offers": [
+        [
+          {
+            "id": "a",
+            "ref": "a0",
+            "start": 0
+          },
+          {
+            "id": "b",
+            "ref": "b0",
+            "start": 0
+          },
+          {
+            "id": "c",
+            "ref": "c0",
+            "start": 0
+          }
+        ],
+        [
+          {
+            "id": "a",
+            "ref": "a1",
+            "start": 36000000
+          },
+          {
+            "id": "b",
+            "ref": "b0",
+            "start": 0
+          },
+          {
+            "id": "c",
+            "ref": "c0",
+            "start": 0
+          }
+        ],
+        [
+          {
+            "id": "a",
+            "ref": "a3",
+            "start": 106200000
+          },
+          {
+            "id": "b",
+            "ref": "b3",
+            "start": 106200000
+          },
+          {
+            "id": "c",
+            "ref": "c3",
+            "start": 106200000
+          }
+        ]
+      ]
+    },
+    {
+      "mode": "factorized",
+      "msIncludingConstructionBuildRestartUnrankSnapshot": 10.572540999999546,
+      "count": "13824000",
+      "resumes": 0,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.32062499999938154,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.4149999999999636,
+        "buildCandidateAttempts": 0,
+        "dependencyChecks": 0,
+        "resourceChecks": 0,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 3,
+        "unrankCompleted": 3,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 57844,
+        "unrankMs": 10.029709999999795,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 49,
+        "maxResidentCells": 0,
+        "maxResidentCounts": 240
+      },
+      "algebra": {
+        "classifications": 1,
+        "dependencyIncidences": 0,
+        "resourceIncidences": 0,
+        "independent": 1,
+        "started": 1,
+        "completed": 1,
+        "interrupted": 0,
+        "errors": 0,
+        "rowWrites": 240,
+        "productOperations": 2,
+        "elapsedMs": 0.08091700000022684
+      },
+      "snapshotBytes": 4098,
+      "offers": [
+        [
+          {
+            "id": "a",
+            "ref": "a0",
+            "start": 0
+          },
+          {
+            "id": "b",
+            "ref": "b0",
+            "start": 0
+          },
+          {
+            "id": "c",
+            "ref": "c0",
+            "start": 0
+          }
+        ],
+        [
+          {
+            "id": "a",
+            "ref": "a1",
+            "start": 36000000
+          },
+          {
+            "id": "b",
+            "ref": "b0",
+            "start": 0
+          },
+          {
+            "id": "c",
+            "ref": "c0",
+            "start": 0
+          }
+        ],
+        [
+          {
+            "id": "a",
+            "ref": "a3",
+            "start": 106200000
+          },
+          {
+            "id": "b",
+            "ref": "b3",
+            "start": 106200000
+          },
+          {
+            "id": "c",
+            "ref": "c3",
+            "start": 106200000
+          }
+        ]
+      ]
+    }
+  ],
+  "closedBoundaryTrap": [
+    {
+      "variant": "v33-burst",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "foundOracle": true,
+      "actualTransactions": 1,
+      "ms": 4.971709000000004,
+      "stats": {
+        "validateCalls": 1,
+        "deltaEvaluations": 1,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 4,
+        "dependencyChecks": 4,
+        "slotUpdates": 4,
+        "chunksCopied": 1,
+        "objectiveDeltaTasks": 4,
+        "outerStarted": 1,
+        "outerCompleted": 1,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 2,
+        "maxResidentVersions": 2,
+        "committedTransactions": 1,
+        "workspaceBestStarted": 4,
+        "workspaceBestCompleted": 4,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 6,
+        "selectedWorkspaceFactors": 4,
+        "agendaTurns": 4,
+        "rootInjections": 1,
+        "generatedWorkspaceFactors": 5,
+        "discardedFrontier": 0,
+        "staleFrontierDiscarded": 1,
+        "rootSeeds": 1,
+        "rootTasksVisited": 1,
+        "completedValidGoals": 1,
+        "nonImprovingValidGoals": 0,
+        "calendarAttempts": 1,
+        "nativeImprovedGoals": 1,
+        "maxResidentNodes": 3,
+        "domainValuesOffered": 10,
+        "truncatedTaskChoices": 0,
+        "closureBranches": 0,
+        "closureSelected": 0,
+        "temporalLineageSelected": 0,
+        "temporalNativeGains": 0,
+        "maxResidentSeen": 5,
+        "propagationCalls": 4,
+        "reliefValuesOffered": 4,
+        "domains": {
+          "domainBuilds": 4,
+          "unaryValues": 8,
+          "assessments": 5,
+          "certificates": 8,
+          "occupancyBuilds": 1,
+          "staleInvalidations": 0,
+          "capacityIncidences": 12,
+          "assessedValid": 1,
+          "assessedInvalid": 4,
+          "reasonCounts": {
+            "gate": 2,
+            "capacity": 4
+          },
+          "binarySupportChecks": 0,
+          "supportBuildStarted": 0,
+          "supportBuildCompleted": 0,
+          "supportBuildInterrupted": 0,
+          "supportCacheHits": 0,
+          "supportCandidatesPruned": 0,
+          "supportResidentValues": 0,
+          "maxSupportResidentValues": 0,
+          "assessmentsInterrupted": 0,
+          "assessmentErrors": 0
+        },
+        "temporal": {
+          "started": 3,
+          "completed": 3,
+          "interrupted": 0,
+          "errors": 0,
+          "failed": 2,
+          "changed": 0,
+          "unchanged": 1,
+          "edgeVisits": 6,
+          "taskVisits": 7,
+          "valueComparisons": 0,
+          "domainsIndexed": 3,
+          "valuesIndexed": 6,
+          "projectedTasks": 2,
+          "maxProjectedTasks": 2,
+          "elapsedMs": 0.5834570000000099,
+          "failReasons": {
+            "gate": 2
+          }
+        },
+        "generationInterrupted": 0,
+        "steps": 4,
+        "scheduler": {
+          "nativeVariant": "v33-burst",
+          "quantumMs": 4,
+          "yields": 1,
+          "completedSteps": 4,
+          "awaitMs": 0.4378329999999835,
+          "maxUnyieldedMs": 3.2925419999999974
+        }
+      }
+    },
+    {
+      "variant": "v37-dispatch",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "foundOracle": true,
+      "actualTransactions": 1,
+      "ms": 2.2138339999999914,
+      "stats": {
+        "validateCalls": 1,
+        "deltaEvaluations": 1,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 4,
+        "dependencyChecks": 4,
+        "slotUpdates": 4,
+        "chunksCopied": 1,
+        "objectiveDeltaTasks": 4,
+        "outerStarted": 1,
+        "outerCompleted": 1,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 2,
+        "maxResidentVersions": 2,
+        "committedTransactions": 1,
+        "workspaceBestStarted": 4,
+        "workspaceBestCompleted": 4,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 6,
+        "selectedWorkspaceFactors": 4,
+        "agendaTurns": 4,
+        "rootInjections": 1,
+        "generatedWorkspaceFactors": 5,
+        "discardedFrontier": 0,
+        "staleFrontierDiscarded": 1,
+        "rootSeeds": 1,
+        "rootTasksVisited": 1,
+        "completedValidGoals": 1,
+        "nonImprovingValidGoals": 0,
+        "calendarAttempts": 1,
+        "nativeImprovedGoals": 1,
+        "maxResidentNodes": 3,
+        "domainValuesOffered": 10,
+        "truncatedTaskChoices": 0,
+        "closureBranches": 0,
+        "closureSelected": 0,
+        "temporalLineageSelected": 0,
+        "temporalNativeGains": 0,
+        "maxResidentSeen": 5,
+        "propagationCalls": 4,
+        "reliefValuesOffered": 4,
+        "domains": {
+          "domainBuilds": 4,
+          "unaryValues": 8,
+          "assessments": 5,
+          "certificates": 8,
+          "occupancyBuilds": 1,
+          "staleInvalidations": 0,
+          "capacityIncidences": 12,
+          "assessedValid": 1,
+          "assessedInvalid": 4,
+          "reasonCounts": {
+            "gate": 2,
+            "capacity": 4
+          },
+          "binarySupportChecks": 0,
+          "supportBuildStarted": 0,
+          "supportBuildCompleted": 0,
+          "supportBuildInterrupted": 0,
+          "supportCacheHits": 0,
+          "supportCandidatesPruned": 0,
+          "supportResidentValues": 0,
+          "maxSupportResidentValues": 0,
+          "assessmentsInterrupted": 0,
+          "assessmentErrors": 0
+        },
+        "representation": {
+          "started": 0,
+          "completed": 0,
+          "interrupted": 0,
+          "errors": 0,
+          "fallbacks": 0,
+          "parentHits": 0,
+          "parentMisses": 0,
+          "frames": 0,
+          "deltaTasks": 0,
+          "dependencyRechecks": 0,
+          "dependencyReused": 0,
+          "orderedTaskVisits": 0,
+          "orderedSlotVisits": 0,
+          "slotUpdates": 0,
+          "chunksCopied": 0,
+          "cellBuilds": 0,
+          "cellHits": 0,
+          "cellEvictions": 0,
+          "maxResidentCells": 0,
+          "invalidations": 0,
+          "effectiveHits": 0,
+          "residentCells": 0,
+          "unaryIndexTasks": 0,
+          "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks",
+          "dispatch": {
+            "started": 5,
+            "completed": 5,
+            "interrupted": 0,
+            "errors": 0,
+            "overlayStarted": 5,
+            "overlayCompleted": 5,
+            "branchStarted": 0,
+            "branchCompleted": 0,
+            "featureReads": 5,
+            "overlayThreshold": 4,
+            "rule": "original overlay iff actual edit cardinality<=globally frozen threshold; otherwise branch; no family/objective features"
+          }
+        },
+        "temporal": {
+          "started": 3,
+          "completed": 3,
+          "interrupted": 0,
+          "errors": 0,
+          "failed": 2,
+          "changed": 0,
+          "unchanged": 1,
+          "edgeVisits": 6,
+          "taskVisits": 7,
+          "valueComparisons": 0,
+          "domainsIndexed": 3,
+          "valuesIndexed": 6,
+          "projectedTasks": 2,
+          "maxProjectedTasks": 2,
+          "elapsedMs": 0.08616599999999153,
+          "failReasons": {
+            "gate": 2
+          }
+        },
+        "generationInterrupted": 0,
+        "steps": 4,
+        "scheduler": {
+          "nativeVariant": "v37-dispatch",
+          "quantumMs": 4,
+          "yields": 1,
+          "completedSteps": 4,
+          "awaitMs": 1.2023329999999817,
+          "maxUnyieldedMs": 0.7203330000000108
+        }
+      }
+    }
+  ],
+  "goalMet": false,
+  "deploymentUpgrade": false,
+  "scope": "Observed local source/engine causal evidence only; no strictIPC/globalTimefold performance claim; no newlyfreshheldouts or newTimefoldmoves trained."
+}

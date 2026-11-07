@@ -1,0 +1,23 @@
+DYNAMIC3000 / RESIDENT4 / GC MEMORY [
+  {
+    query: 300,
+    heapUsed: 5652000,
+    cacheEntries: 4,
+    rowCounts: 16,
+    partitionCells: 8
+  },
+  {
+    query: 1200,
+    heapUsed: 5649024,
+    cacheEntries: 4,
+    rowCounts: 16,
+    partitionCells: 8
+  },
+  {
+    query: 3000,
+    heapUsed: 5677544,
+    cacheEntries: 4,
+    rowCounts: 16,
+    partitionCells: 8
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "ok": true,
+  "checks": 4,
+  "note": "Bounded pre-exploration eligibility phase. Later exploration eligibility was intentionally corrected, NOT claimed trace-equivalent; cache deferral alone does not change these branches."
+}

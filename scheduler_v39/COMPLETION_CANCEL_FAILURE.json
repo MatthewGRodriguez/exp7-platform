@@ -1,0 +1,4 @@
+{
+  "atCST": "2026-11-07T17:41:02.973840 CST",
+  "failure": "cache-hit Probe omitted ctx.check, therefore actual cancellation/reentry callback not consulted. Boundarytest caught it. Added ctx.check after ensure before cache lookup in Probe and Unrank. All public native commits already checked their deadline; no latequalitybenchmark run. Raw initial failure preserved, full suites rerun."
+}
