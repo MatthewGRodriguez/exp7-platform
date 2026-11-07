@@ -1,0 +1,57 @@
+{
+  "expectedDisagreementVerified": true,
+  "shipping": {
+    "ok": true,
+    "errors": []
+  },
+  "neutral": {
+    "valid": false,
+    "complete": true,
+    "missing": [],
+    "errors": [
+      "resource availability:t:zero"
+    ],
+    "objective": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "timefold": {
+    "dataset": "known-zero-boundary",
+    "curve": [],
+    "solver": "timefold2.8.0",
+    "assign": {
+      "t": {
+        "id": "t",
+        "ref": "item:t0",
+        "start": 1800000000000,
+        "resources": {
+          "person": 1,
+          "zero": 0
+        },
+        "end": 1800001800000
+      }
+    },
+    "buildMs": 210.063708,
+    "solveMs": 22.240541,
+    "firstFeasibleMs": null,
+    "variant": "timefold-dla",
+    "scoreCheckMs": 0.925125,
+    "score": "[-1]hard/[0/0/0/0]soft",
+    "scoreRecomputeEqual": true,
+    "hard": [
+      -1
+    ],
+    "objective": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "complete": true,
+    "heapUsed": 25608504
+  },
+  "policy": "EXPLICITLY unsupported presentzero resource fields for shared measuredcontract. All measuredmodels checked >0 perpresentfield. Not silently scored or removed; originalsemantics/Timefoldbaseline unchanged."
+}

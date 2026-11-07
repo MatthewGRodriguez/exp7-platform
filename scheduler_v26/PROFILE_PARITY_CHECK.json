@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "pairedCalls": 21,
+  "allComplete": true,
+  "sameObjectiveAndNativeProbeCounts": true,
+  "note": "Raw timings not asserted; five measured pairs plus two discarded pairs percase. Purefixedcalendar, NOT optimizer quality benchmark."
+}

@@ -1,0 +1,23 @@
+COMPACT PARITY/GAIN PASS 268 [ 0, 0, 1, 30 ] {
+  generated: 362,
+  constructionAttempts: 75,
+  outerBestCalls: 50,
+  nestedSimulatedBestCalls: 800,
+  actionValidateCalls: 3750,
+  globalObjectiveCalls: 330,
+  nativeImprovements: 1,
+  seedImprovements: 0,
+  adaptiveAttempts: 37,
+  adaptiveComplete: 37,
+  indexedReadinessCalls: 2950,
+  readinessIndexBuilds: 800,
+  readinessIndexAppends: 900,
+  evaluatedScenarios: 330,
+  identityLeavesEliminated: 400,
+  maxResidentCandidates: 8,
+  completedBestCalls: 50,
+  interruptedBestCalls: 0,
+  interruptedBeforeBest: 0,
+  connectedTwinLeavesEliminated: 0,
+  completedBestImprovements: 1
+}
