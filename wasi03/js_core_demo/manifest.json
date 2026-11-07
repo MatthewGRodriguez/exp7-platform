@@ -1,0 +1,130 @@
+{
+  "candidateSHA256": "de3fcc93eee923fad7244eb035aca8dc48aca94804d38e6341a75e42efc9f508",
+  "bytes": 2401163,
+  "preservedScripts": [
+    {
+      "script": 0,
+      "sha256": "739ea66791bf795dd938cf33c5f664cb46b24311ce48f1b402b9d2ce02ecd605",
+      "bytes": 166075
+    },
+    {
+      "script": 1,
+      "sha256": "d307257648faab98d73cf47f5a3e206114e27566cbf496e12380c610c3c76760",
+      "bytes": 8926
+    },
+    {
+      "script": 2,
+      "sha256": "ea9e21fb9c261cd07885bc616c44d1b440a87531e6872e01eba28dfa059d8a28",
+      "bytes": 22133
+    },
+    {
+      "script": 3,
+      "sha256": "6ebb648e7c4bf42222e9aa45f9e80243dad4aec9f63cb4fcc36d8bef7ecbfe09",
+      "bytes": 41356
+    },
+    {
+      "script": 4,
+      "sha256": "4d041eb9c7b2cad2713d2f9c66a80dfc53f7a052f165e667f07d4bbda46f0f9f",
+      "bytes": 10984
+    },
+    {
+      "script": 5,
+      "sha256": "fe53413ccda40657659889e5c09ae2d6c8fbb24c7d861b29c7270ac42534b626",
+      "bytes": 15992
+    },
+    {
+      "script": 6,
+      "sha256": "c21a2d12af90186c555866378faf7d6b15e96315d6633af85323a494a28c94e1",
+      "bytes": 11213
+    },
+    {
+      "script": 7,
+      "sha256": "7aa5db2a71ce687d33ee92de659b6a1f48c3f13cdfb0639ce65e2fbdbdb4fb2f",
+      "bytes": 522481
+    },
+    {
+      "script": 8,
+      "sha256": "58d4250fe1671304ab1c4155f60255a14af504928d2cdd90b1bb0a96c7f364a1",
+      "bytes": 54768
+    },
+    {
+      "script": 11,
+      "sha256": "0e138703fc97251a3cc763ce9408cb0ae601ca7de0e150b199df397e48d5f8df",
+      "bytes": 27100
+    },
+    {
+      "script": 12,
+      "sha256": "c65ced081c4e9474ca75bc2b95095609c1148c1b07a8d31cc6751e19f2082eb4",
+      "bytes": 27076
+    },
+    {
+      "script": 13,
+      "sha256": "979eb99a6f96784898dd521a53f3710dd13c78cf8a0a94228d6d899019dfcff5",
+      "bytes": 87
+    },
+    {
+      "script": 15,
+      "sha256": "03cbf590d08a0e69a1960c446c6c21a528b728105f8ea545edc3c924b932f790",
+      "bytes": 136301
+    }
+  ],
+  "originalApplicationScript": 15,
+  "originalBrowserEngineScripts": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "renderer": "actual WASI0.3 component",
+  "Boa": false,
+  "legacyRendererPayload": false,
+  "touchPolicy": "canvas owns gestures (none); desktop QA pending",
+  "sourceChanges": "Renderer bridge + async interop only; original app/controller/core algorithms exact",
+  "rendererComponentSHA256": "2d5020be3225cf4a71f61a90b9bb5adbf96677b4b97504cef476ef9f260887a4",
+  "rendererSourceBaseGit": "b0f65cb336c40860df5ab04bbcfc8f8d556a2beb",
+  "JEditorLoreUnchanged": 111,
+  "checks": {
+    "candidateCPU": 206,
+    "acceptedBaselineCPU": 20,
+    "originalProposalSelftest": "17/17"
+  },
+  "GPU": "UNVERIFIED; CPU command recorder only",
+  "realComponentCounters": {
+    "font": 2,
+    "fontMetrics": 8,
+    "glyphCp": 474,
+    "memPages": 33,
+    "layout": 13,
+    "buf": 252,
+    "create": 10,
+    "dragThreshold": 10,
+    "load": 10,
+    "resize": 9,
+    "sceneFlags": 31,
+    "clean": 31,
+    "layoutPatch": 8,
+    "scroll": 10,
+    "scrollX": 10,
+    "scrollY": 10,
+    "measure": 3,
+    "wrap": 3,
+    "hit": 81,
+    "patch": 40,
+    "free": 5,
+    "pointer2": 6,
+    "eventsClear": 6,
+    "advances": 10
+  },
+  "allFiveOriginalLayoutPacketsEqual": true,
+  "limitations": [
+    "Touch policy: canvas owns gestures; original browser scrolling outside canvas unchanged; mobile UX requires QA",
+    "JS ViewStates motion/patch orchestration and binary encoders retained as renderer-host binding; native geometry/tessellation/text/layout/diff/hit/patch are actual WASI0.3",
+    "Full original 318 browser checks NOT rerun; only explicit CPU coverage reported",
+    "GPU pixels, hardware paths, IME, device loss and actual browser event ordering require desktop QA"
+  ]
+}

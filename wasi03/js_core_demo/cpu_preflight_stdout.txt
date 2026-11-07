@@ -1,0 +1,19 @@
+CPU PASS 206 [
+  { action: 'initial full app', ms: 674.42075 },
+  { action: 'tab atlas', ms: 39.86945800000001 },
+  { action: 'tab console', ms: 47.332416999999964 },
+  { action: 'tab sync', ms: 59.64562500000011 },
+  { action: 'tab storage', ms: 77.6016669999999 },
+  { action: 'tab circuit', ms: 408.247292 },
+  { action: 'tab paths', ms: 39.055417000000034 },
+  { action: 'tab cal', ms: 38.59745900000007 },
+  { action: 'tab brd', ms: 60.86241700000005 },
+  { action: 'tab plan', ms: 37.15754100000004 },
+  { action: 'tab about', ms: 46.99466700000016 },
+  { action: 'real circuit fire', ms: 72.31862499999988 },
+  {
+    action: 'native pointer calendar selection',
+    ms: 222.82112499999994
+  },
+  { action: 'native pointer open day', ms: 101.32470899999998 }
+]
