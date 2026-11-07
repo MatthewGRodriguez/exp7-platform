@@ -1,0 +1,132 @@
+{
+  "ok": true,
+  "checks": 31,
+  "results": [
+    {
+      "name": "pinned v15 input",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 0",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 1",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 2",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 3",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 4",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 5",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 6",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 7",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 8",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 9",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 10",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 11",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 12",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 13",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 14",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 15",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 16",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 17",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 18",
+      "ok": true
+    },
+    {
+      "name": "entire existing embedded script exact 20",
+      "ok": true
+    },
+    {
+      "name": "unique approved seed/lazy patch function refreshPaths(){ if(!$('pBody')) return; renderPaths(); [",
+      "ok": true
+    },
+    {
+      "name": "unique approved seed/lazy patch w.components.reqs.blueprints=['bp:plan_joy'];\n  return w; }",
+      "ok": true
+    },
+    {
+      "name": "unique approved seed/lazy patch function mkAtlas(){",
+      "ok": true
+    },
+    {
+      "name": "entire original controller restored after seed/lazy removal",
+      "ok": true
+    },
+    {
+      "name": "only new-instance sample constructor calls richer seed",
+      "ok": true
+    },
+    {
+      "name": "ASCII new sample code",
+      "ok": true
+    },
+    {
+      "name": "no network or proxy added",
+      "ok": true
+    },
+    {
+      "name": "all original 14 tabs and forms retained",
+      "ok": true
+    },
+    {
+      "name": "transparent alpha0 native panels exact",
+      "ok": true
+    },
+    {
+      "name": "pre-lazy benchmark artifact reconstructed byte exact",
+      "ok": true
+    }
+  ],
+  "candidateSHA256": "7cc80dd66ab12d3ca7edb98b898f97b589c1737b174e0d193d4a6607e3f437f8",
+  "originalMotionThemeAndRenderer": "byte exact v15; v15 numerical contrast minimum5.964:1 unchanged; GPU pixels unverified"
+}

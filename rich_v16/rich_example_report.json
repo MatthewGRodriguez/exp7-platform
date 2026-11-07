@@ -1,0 +1,1699 @@
+{
+  "ok": true,
+  "checks": 354,
+  "before": {
+    "items": 13,
+    "groups": 1,
+    "alternatives": 3,
+    "paths": 291,
+    "maxPathSegments": 6
+  },
+  "after": {
+    "items": 69,
+    "groups": 10,
+    "alternatives": 50,
+    "paths": 1137,
+    "maxPathSegments": 9,
+    "maxJreqEdges": 6,
+    "branchNodes": 7,
+    "needsConjunctions": 2
+  },
+  "chain": "packing -> getthere -> hotel -> stay -> mobility -> coast -> return_route",
+  "performance": [
+    {
+      "action": "rich mobility alternative + joy isolated preview",
+      "ms": 137.28650000000016
+    },
+    {
+      "action": "native rich alternative selection through original proposal + view refresh",
+      "ms": 165.9900000000007
+    },
+    {
+      "action": "native graph selection stay",
+      "ms": 66.7299579999999
+    },
+    {
+      "action": "native graph selection learning",
+      "ms": 46.1616669999994
+    },
+    {
+      "action": "native graph selection coast",
+      "ms": 45.18695799999932
+    },
+    {
+      "action": "native graph selection return_route",
+      "ms": 46.347375000000284
+    },
+    {
+      "action": "native graph selection keepsakes",
+      "ms": 48.3316249999998
+    },
+    {
+      "action": "real deep path proposal + original native view refresh",
+      "ms": 251.50304099999994
+    }
+  ],
+  "candidateSHA256": "7cc80dd66ab12d3ca7edb98b898f97b589c1737b174e0d193d4a6607e3f437f8",
+  "results": [
+    {
+      "name": "new-instance sample has ten coherent groups and fifty unique alternatives",
+      "ok": true,
+      "groups": 10,
+      "alternatives": 50
+    },
+    {
+      "name": "69 actual engine items, not placeholder references",
+      "ok": true
+    },
+    {
+      "name": "fresh example does not seed proposal history",
+      "ok": true
+    },
+    {
+      "name": "existing localStorage data untouched on fresh boot",
+      "ok": true
+    },
+    {
+      "name": "no dangling model references",
+      "ok": true,
+      "broken": []
+    },
+    {
+      "name": "real compiled finite score / complete members getthere",
+      "ok": true
+    },
+    {
+      "name": "actual engine eligibility and full rank getthere",
+      "ok": true
+    },
+    {
+      "name": "genuine feasible choice getthere",
+      "ok": true
+    },
+    {
+      "name": "cal/board/Plan share live seeded group getthere",
+      "ok": true
+    },
+    {
+      "name": "real compiled finite score / complete members stay",
+      "ok": true
+    },
+    {
+      "name": "actual engine eligibility and full rank stay",
+      "ok": true
+    },
+    {
+      "name": "genuine feasible choice stay",
+      "ok": true
+    },
+    {
+      "name": "cal/board/Plan share live seeded group stay",
+      "ok": true
+    },
+    {
+      "name": "real compiled finite score / complete members mobility",
+      "ok": true
+    },
+    {
+      "name": "actual engine eligibility and full rank mobility",
+      "ok": true
+    },
+    {
+      "name": "genuine feasible choice mobility",
+      "ok": true
+    },
+    {
+      "name": "cal/board/Plan share live seeded group mobility",
+      "ok": true
+    },
+    {
+      "name": "real compiled finite score / complete members discovery",
+      "ok": true
+    },
+    {
+      "name": "actual engine eligibility and full rank discovery",
+      "ok": true
+    },
+    {
+      "name": "genuine feasible choice discovery",
+      "ok": true
+    },
+    {
+      "name": "cal/board/Plan share live seeded group discovery",
+      "ok": true
+    },
+    {
+      "name": "real compiled finite score / complete members food",
+      "ok": true
+    },
+    {
+      "name": "actual engine eligibility and full rank food",
+      "ok": true
+    },
+    {
+      "name": "genuine feasible choice food",
+      "ok": true
+    },
+    {
+      "name": "cal/board/Plan share live seeded group food",
+      "ok": true
+    },
+    {
+      "name": "real compiled finite score / complete members learning",
+      "ok": true
+    },
+    {
+      "name": "actual engine eligibility and full rank learning",
+      "ok": true
+    },
+    {
+      "name": "genuine feasible choice learning",
+      "ok": true
+    },
+    {
+      "name": "cal/board/Plan share live seeded group learning",
+      "ok": true
+    },
+    {
+      "name": "real compiled finite score / complete members coast",
+      "ok": true
+    },
+    {
+      "name": "actual engine eligibility and full rank coast",
+      "ok": true
+    },
+    {
+      "name": "genuine feasible choice coast",
+      "ok": true
+    },
+    {
+      "name": "cal/board/Plan share live seeded group coast",
+      "ok": true
+    },
+    {
+      "name": "real compiled finite score / complete members evening",
+      "ok": true
+    },
+    {
+      "name": "actual engine eligibility and full rank evening",
+      "ok": true
+    },
+    {
+      "name": "genuine feasible choice evening",
+      "ok": true
+    },
+    {
+      "name": "cal/board/Plan share live seeded group evening",
+      "ok": true
+    },
+    {
+      "name": "real compiled finite score / complete members return_route",
+      "ok": true
+    },
+    {
+      "name": "actual engine eligibility and full rank return_route",
+      "ok": true
+    },
+    {
+      "name": "genuine feasible choice return_route",
+      "ok": true
+    },
+    {
+      "name": "cal/board/Plan share live seeded group return_route",
+      "ok": true
+    },
+    {
+      "name": "real compiled finite score / complete members keepsakes",
+      "ok": true
+    },
+    {
+      "name": "actual engine eligibility and full rank keepsakes",
+      "ok": true
+    },
+    {
+      "name": "genuine feasible choice keepsakes",
+      "ok": true
+    },
+    {
+      "name": "cal/board/Plan share live seeded group keepsakes",
+      "ok": true
+    },
+    {
+      "name": "initial user/pref example is actually distinct from computed Best",
+      "ok": true,
+      "groups": [
+        "stay",
+        "learning",
+        "evening"
+      ]
+    },
+    {
+      "name": "real pref selection, not a renamed Best",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member getthere",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member hotel",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member hotel",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member museum",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member museum",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member museum",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member rail_day",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member car_share",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_courtyard",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_courtyard",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_courtyard",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_harbor",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_harbor",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_harbor",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_bunk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_bunk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_bunk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_farm",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_farm",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_farm",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_spa",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_spa",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member stay_spa",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_tram",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_tram",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_tram",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_tram",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_bus",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_bus",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_bus",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_bus",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_bike",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_bike",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_bike",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_bike",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_cab",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_cab",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_cab",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_cab",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_walk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_walk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_walk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member mobility_walk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_guide",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_guide",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_guide",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_guide",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_guide",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_audio",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_audio",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_audio",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_audio",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_audio",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_archive",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_archive",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_archive",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_archive",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_archive",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_ferry",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_ferry",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_ferry",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_ferry",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_ferry",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_sketch",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_sketch",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_sketch",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_sketch",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member discovery_sketch",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_market",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_market",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_market",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_market",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_market",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_market",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_seafood",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_seafood",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_seafood",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_seafood",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_seafood",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_seafood",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_picnic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_picnic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_picnic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_picnic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_picnic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_picnic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_bistro",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_bistro",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_bistro",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_bistro",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_bistro",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_bistro",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_tasting",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_tasting",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_tasting",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_tasting",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_tasting",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member food_tasting",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_pottery",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_pottery",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_pottery",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_pottery",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_bread",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_bread",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_bread",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_bread",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_photo",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_photo",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_photo",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_photo",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_weaving",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_weaving",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_weaving",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_weaving",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_talk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_talk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_talk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member learning_talk",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_ferry",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_ferry",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_ferry",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_ferry",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_ferry",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_cliff",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_cliff",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_cliff",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_cliff",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_cliff",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_sail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_sail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_sail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_sail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_sail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_beach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_beach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_beach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_beach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_beach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_hide",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_hide",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_hide",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_hide",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member coast_hide",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_music",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_music",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_music",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_music",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_music",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_cinema",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_cinema",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_cinema",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_cinema",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_cinema",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_stars",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_stars",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_stars",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_stars",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_stars",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_stories",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_stories",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_stories",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_stories",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_stories",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_rest",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_rest",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_rest",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_rest",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member evening_rest",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_rail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_rail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_rail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_rail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_rail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_rail",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_coach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_coach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_coach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_coach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_coach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_coach",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_scenic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_scenic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_scenic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_scenic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_scenic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_scenic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_share",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_share",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_share",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_share",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_share",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_share",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_flight",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_flight",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_flight",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_flight",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_flight",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member return_route_flight",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_journal",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_journal",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_journal",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_journal",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_journal",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_print",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_print",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_print",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_print",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_print",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_recipe",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_recipe",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_recipe",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_recipe",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_recipe",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_ceramic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_ceramic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_ceramic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_ceramic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_ceramic",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_postcard",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_postcard",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_postcard",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_postcard",
+      "ok": true
+    },
+    {
+      "name": "acyclic chain member keepsakes_postcard",
+      "ok": true
+    },
+    {
+      "name": "multilevel engine-resolved dependency graph",
+      "ok": true
+    },
+    {
+      "name": "many actual branch points, not a flat list",
+      "ok": true,
+      "branchNodes": [
+        [
+          "item:packing",
+          3
+        ],
+        [
+          "item:mobility",
+          12
+        ],
+        [
+          "item:learning",
+          12
+        ],
+        [
+          "item:discovery",
+          6
+        ],
+        [
+          "item:stay",
+          12
+        ],
+        [
+          "item:hotel",
+          7
+        ],
+        [
+          "item:coast",
+          6
+        ]
+      ]
+    },
+    {
+      "name": "representative six-edge prerequisite chain is genuine",
+      "ok": true
+    },
+    {
+      "name": "supported conjunction joins current selections at departure",
+      "ok": true
+    },
+    {
+      "name": "mostly feasible, explicit sailing capacity example only",
+      "ok": true
+    },
+    {
+      "name": "real nested editable paths branch from paths",
+      "ok": true
+    },
+    {
+      "name": "deep leaf actually accepted by original proposal checker",
+      "ok": true
+    },
+    {
+      "name": "rich preview keeps live source/log/audit untouched",
+      "ok": true
+    },
+    {
+      "name": "actual preview selection and downstream requirement gating change",
+      "ok": true
+    },
+    {
+      "name": "real joy inputs genuinely reorder multiple group alternatives",
+      "ok": true,
+      "reorderedGroups": [
+        "getthere",
+        "stay",
+        "mobility",
+        "discovery",
+        "food",
+        "learning",
+        "coast",
+        "evening",
+        "return_route",
+        "keepsakes"
+      ]
+    },
+    {
+      "name": "native matrix actually renders all five named members getthere",
+      "ok": true
+    },
+    {
+      "name": "native matrix actually renders all five named members stay",
+      "ok": true
+    },
+    {
+      "name": "native matrix actually renders all five named members mobility",
+      "ok": true
+    },
+    {
+      "name": "native matrix actually renders all five named members discovery",
+      "ok": true
+    },
+    {
+      "name": "native matrix actually renders all five named members food",
+      "ok": true
+    },
+    {
+      "name": "native matrix actually renders all five named members learning",
+      "ok": true
+    },
+    {
+      "name": "native matrix actually renders all five named members coast",
+      "ok": true
+    },
+    {
+      "name": "native matrix actually renders all five named members evening",
+      "ok": true
+    },
+    {
+      "name": "native matrix actually renders all five named members return_route",
+      "ok": true
+    },
+    {
+      "name": "native matrix actually renders all five named members keepsakes",
+      "ok": true
+    },
+    {
+      "name": "native matrix richer alternative hit",
+      "ok": true
+    },
+    {
+      "name": "rich native matrix choice records actual accepted proposal",
+      "ok": true
+    },
+    {
+      "name": "native graph branch target stay",
+      "ok": true
+    },
+    {
+      "name": "native hit on branch stay",
+      "ok": true
+    },
+    {
+      "name": "native selected branch stay",
+      "ok": true
+    },
+    {
+      "name": "native graph branch target learning",
+      "ok": true
+    },
+    {
+      "name": "native hit on branch learning",
+      "ok": true
+    },
+    {
+      "name": "native selected branch learning",
+      "ok": true
+    },
+    {
+      "name": "native graph branch target coast",
+      "ok": true
+    },
+    {
+      "name": "native hit on branch coast",
+      "ok": true
+    },
+    {
+      "name": "native selected branch coast",
+      "ok": true
+    },
+    {
+      "name": "native graph branch target return_route",
+      "ok": true
+    },
+    {
+      "name": "native hit on branch return_route",
+      "ok": true
+    },
+    {
+      "name": "native selected branch return_route",
+      "ok": true
+    },
+    {
+      "name": "native graph branch target keepsakes",
+      "ok": true
+    },
+    {
+      "name": "native hit on branch keepsakes",
+      "ok": true
+    },
+    {
+      "name": "native selected branch keepsakes",
+      "ok": true
+    },
+    {
+      "name": "rich nested paths are visible in real Paths tree",
+      "ok": [
+        1,
+        "details",
+        2,
+        "open",
+        2,
+        "class",
+        2,
+        "data-node",
+        "items/trip/values/itinerary/preparation/documents/tickets/outbound",
+        1,
+        "summary",
+        3,
+        "outbound/ ",
+        1,
+        "span",
+        2,
+        "class",
+        "muted",
+        3,
+        "2",
+        -2,
+        1,
+        "table",
+        2,
+        "style",
+        "margin-left:14px;width:calc(100% - 14px)",
+        1,
+        "tr",
+        2,
+        "class",
+        "prow",
+        1,
+        "td",
+        1,
+        "span",
+        2,
+        "class",
+        "pp mono",
+        2,
+        "data-pclick",
+        "items/trip/values/itinerary/preparation/documents/tickets/outbound/reference",
+        2,
+        "title",
+        "pre-fill console",
+        3,
+        "items/trip/values/itinerary/preparation/documents/tickets/outbound/reference",
+        -1,
+        1,
+        "button",
+        2,
+        "class",
+        "cp",
+        2,
+        "data-copy",
+        "items/trip/values/itinerary/preparation/documents/tickets/outbound/reference",
+        2,
+        "title",
+        "copy path",
+        3,
+        "copy",
+        -2,
+        1,
+        "td",
+        2,
+        "class",
+        "mono",
+        3,
+        "\"",
+        3,
+        "SYNTHETIC-OUTBOUND",
+        3,
+        "\"",
+        -1,
+        1,
+        "td",
+        3,
+        "string",
+        -1,
+        1,
+        "td",
+        3,
+        "—",
+        -1,
+        1,
+        "td",
+        1,
+        "span",
+        2,
+        "class",
+        "muted",
+        3,
+        "—",
+        -2,
+        1,
+        "td",
+        2,
+        "class",
+        "muted",
+        3,
+        "—",
+        -2,
+        1,
+        "tr",
+        2,
+        "class",
+        "prow",
+        1,
+        "td",
+        1,
+        "span",
+        2,
+        "class",
+        "pp mono",
+        2,
+        "data-pclick",
+        "items/trip/values/itinerary/preparation/documents/tickets/outbound/confirmed",
+        2,
+        "title",
+        "pre-fill console",
+        3,
+        "items/trip/values/itinerary/preparation/documents/tickets/outbound/confirmed",
+        -1,
+        1,
+        "button",
+        2,
+        "class",
+        "cp",
+        2,
+        "data-copy",
+        "items/trip/values/itinerary/preparation/documents/tickets/outbound/confirmed",
+        2,
+        "title",
+        "copy path",
+        3,
+        "copy",
+        -2,
+        1,
+        "td",
+        2,
+        "class",
+        "mono",
+        3,
+        "true",
+        -1,
+        1,
+        "td",
+        3,
+        "boolean",
+        -1,
+        1,
+        "td",
+        3,
+        "—",
+        -1,
+        1,
+        "td",
+        1,
+        "span",
+        2,
+        "class",
+        "muted",
+        3,
+        "—",
+        -2,
+        1,
+        "td",
+        2,
+        "class",
+        "muted",
+        3,
+        "—",
+        -4
+      ]
+    },
+    {
+      "name": "unchanged path tree is retained across tab switches",
+      "ok": true
+    },
+    {
+      "name": "real nested edit refreshes visible path tree and truthful audit",
+      "ok": true
+    },
+    {
+      "name": "all fourteen tabs and original text-fit contract survive rich example",
+      "ok": true
+    }
+  ],
+  "hardware": "CPU/native wasm + GPU command recorder; NOT GPU pixels"
+}

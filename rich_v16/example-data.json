@@ -1,0 +1,597 @@
+{
+  "groups": [
+    {
+      "id": "stay",
+      "name": "Choose a home base",
+      "predecessor": "hotel",
+      "date": "2027-04-11",
+      "alternatives": [
+        {
+          "id": "stay_courtyard",
+          "name": "Courtyard guesthouse",
+          "cost": 110,
+          "comfort": 7,
+          "fun": 7,
+          "hours": 1,
+          "key": "sharedCourtyard"
+        },
+        {
+          "id": "stay_harbor",
+          "name": "Harbor-view apartment",
+          "cost": 185,
+          "comfort": 9,
+          "fun": 8,
+          "hours": 1,
+          "key": "privateHarbor"
+        },
+        {
+          "id": "stay_bunk",
+          "name": "Familiar budget bunk",
+          "cost": 75,
+          "comfort": 3,
+          "fun": 2,
+          "hours": 1,
+          "key": "sharedBunk"
+        },
+        {
+          "id": "stay_farm",
+          "name": "Family farm stay",
+          "cost": 95,
+          "comfort": 6,
+          "fun": 9,
+          "hours": 2,
+          "key": "sharedFarm"
+        },
+        {
+          "id": "stay_spa",
+          "name": "Quiet spa hotel",
+          "cost": 260,
+          "comfort": 10,
+          "fun": 5,
+          "hours": 1,
+          "key": "privateSpa"
+        }
+      ]
+    },
+    {
+      "id": "mobility",
+      "name": "Get around the town",
+      "predecessor": "stay",
+      "date": "2027-04-12",
+      "alternatives": [
+        {
+          "id": "mobility_tram",
+          "name": "Public tram day pass",
+          "cost": 18,
+          "comfort": 7,
+          "fun": 7,
+          "hours": 1,
+          "key": "publicTram"
+        },
+        {
+          "id": "mobility_bus",
+          "name": "Coastal bus pass",
+          "cost": 12,
+          "comfort": 5,
+          "fun": 6,
+          "hours": 2,
+          "key": "publicBus"
+        },
+        {
+          "id": "mobility_bike",
+          "name": "Riverside bicycle rental",
+          "cost": 25,
+          "comfort": 4,
+          "fun": 9,
+          "hours": 3,
+          "key": "activeBike"
+        },
+        {
+          "id": "mobility_cab",
+          "name": "Door-to-door electric taxi",
+          "cost": 85,
+          "comfort": 9,
+          "fun": 4,
+          "hours": 1,
+          "key": "privateCab"
+        },
+        {
+          "id": "mobility_walk",
+          "name": "Walk the old-town lanes",
+          "cost": 0,
+          "comfort": 3,
+          "fun": 8,
+          "hours": 4,
+          "key": "activeWalk"
+        }
+      ]
+    },
+    {
+      "id": "discovery",
+      "name": "Discover the historic district",
+      "predecessor": "mobility",
+      "date": "2027-04-13",
+      "alternatives": [
+        {
+          "id": "discovery_guide",
+          "name": "Local historian walking tour",
+          "cost": 45,
+          "comfort": 6,
+          "fun": 9,
+          "hours": 3,
+          "key": "guided"
+        },
+        {
+          "id": "discovery_audio",
+          "name": "Self-paced audio trail",
+          "cost": 10,
+          "comfort": 7,
+          "fun": 7,
+          "hours": 2,
+          "key": "selfAudio"
+        },
+        {
+          "id": "discovery_archive",
+          "name": "Town archive research visit",
+          "cost": 5,
+          "comfort": 8,
+          "fun": 6,
+          "hours": 2,
+          "key": "indoorArchive"
+        },
+        {
+          "id": "discovery_ferry",
+          "name": "Historic harbor ferry loop",
+          "cost": 30,
+          "comfort": 8,
+          "fun": 9,
+          "hours": 2,
+          "key": "publicFerry",
+          "needs": [
+            "item:mobility#public"
+          ]
+        },
+        {
+          "id": "discovery_sketch",
+          "name": "Sketch the old market square",
+          "cost": 8,
+          "comfort": 5,
+          "fun": 8,
+          "hours": 3,
+          "key": "selfSketch"
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "name": "Choose the shared evening meal",
+      "predecessor": "discovery",
+      "date": "2027-04-14",
+      "alternatives": [
+        {
+          "id": "food_market",
+          "name": "Cook a market-produce supper",
+          "cost": 35,
+          "comfort": 7,
+          "fun": 9,
+          "hours": 3,
+          "key": "sharedCooking"
+        },
+        {
+          "id": "food_seafood",
+          "name": "Harbor seafood restaurant",
+          "cost": 90,
+          "comfort": 9,
+          "fun": 8,
+          "hours": 2,
+          "key": "restaurantSeafood"
+        },
+        {
+          "id": "food_picnic",
+          "name": "Lighthouse picnic basket",
+          "cost": 25,
+          "comfort": 4,
+          "fun": 9,
+          "hours": 2,
+          "key": "outdoorPicnic"
+        },
+        {
+          "id": "food_bistro",
+          "name": "Neighborhood vegetarian bistro",
+          "cost": 55,
+          "comfort": 8,
+          "fun": 7,
+          "hours": 2,
+          "key": "restaurantVeg"
+        },
+        {
+          "id": "food_tasting",
+          "name": "Small-plate tasting kitchen",
+          "cost": 125,
+          "comfort": 9,
+          "fun": 10,
+          "hours": 3,
+          "key": "restaurantTasting"
+        }
+      ]
+    },
+    {
+      "id": "learning",
+      "name": "Learn a local craft",
+      "predecessor": "stay",
+      "date": "2027-04-12",
+      "alternatives": [
+        {
+          "id": "learning_pottery",
+          "name": "Beginner pottery workshop",
+          "cost": 65,
+          "comfort": 8,
+          "fun": 9,
+          "hours": 3,
+          "key": "handsPottery"
+        },
+        {
+          "id": "learning_bread",
+          "name": "Sourdough baking class",
+          "cost": 55,
+          "comfort": 9,
+          "fun": 8,
+          "hours": 3,
+          "key": "handsBread"
+        },
+        {
+          "id": "learning_photo",
+          "name": "Dawn photography walk",
+          "cost": 30,
+          "comfort": 4,
+          "fun": 9,
+          "hours": 2,
+          "key": "fieldPhoto"
+        },
+        {
+          "id": "learning_weaving",
+          "name": "Community weaving studio",
+          "cost": 35,
+          "comfort": 7,
+          "fun": 8,
+          "hours": 2,
+          "key": "handsWeaving"
+        },
+        {
+          "id": "learning_talk",
+          "name": "Maritime history lecture",
+          "cost": 12,
+          "comfort": 9,
+          "fun": 5,
+          "hours": 1,
+          "key": "indoorTalk"
+        }
+      ]
+    },
+    {
+      "id": "coast",
+      "name": "Explore the outer coast",
+      "predecessor": "mobility",
+      "date": "2027-04-13",
+      "alternatives": [
+        {
+          "id": "coast_ferry",
+          "name": "Island nature-reserve ferry",
+          "cost": 40,
+          "comfort": 7,
+          "fun": 10,
+          "hours": 4,
+          "key": "publicIsland",
+          "needs": [
+            "item:mobility#public"
+          ]
+        },
+        {
+          "id": "coast_cliff",
+          "name": "Signed clifftop nature trail",
+          "cost": 0,
+          "comfort": 3,
+          "fun": 9,
+          "hours": 5,
+          "key": "activeCliff"
+        },
+        {
+          "id": "coast_sail",
+          "name": "Small-group sheltered sailing",
+          "cost": 120,
+          "comfort": 7,
+          "fun": 10,
+          "hours": 4,
+          "key": "guidedSail"
+        },
+        {
+          "id": "coast_beach",
+          "name": "Accessible beach shuttle",
+          "cost": 20,
+          "comfort": 9,
+          "fun": 7,
+          "hours": 2,
+          "key": "publicBeach",
+          "needs": [
+            "item:mobility#public"
+          ]
+        },
+        {
+          "id": "coast_hide",
+          "name": "Wetland birdwatching hide",
+          "cost": 15,
+          "comfort": 6,
+          "fun": 8,
+          "hours": 3,
+          "key": "quietBirds"
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "name": "Wind down after the workshops",
+      "predecessor": "learning",
+      "date": "2027-04-14",
+      "alternatives": [
+        {
+          "id": "evening_music",
+          "name": "Early acoustic set at the library",
+          "cost": 15,
+          "comfort": 8,
+          "fun": 8,
+          "hours": 2,
+          "key": "earlyMusic"
+        },
+        {
+          "id": "evening_cinema",
+          "name": "Independent cinema matinee",
+          "cost": 14,
+          "comfort": 9,
+          "fun": 7,
+          "hours": 2,
+          "key": "earlyCinema"
+        },
+        {
+          "id": "evening_stars",
+          "name": "Late observatory stargazing",
+          "cost": 25,
+          "comfort": 4,
+          "fun": 10,
+          "hours": 4,
+          "key": "lateStars"
+        },
+        {
+          "id": "evening_stories",
+          "name": "Community storytelling circle",
+          "cost": 5,
+          "comfort": 7,
+          "fun": 9,
+          "hours": 2,
+          "key": "earlyStories"
+        },
+        {
+          "id": "evening_rest",
+          "name": "Read and rest at the guesthouse",
+          "cost": 0,
+          "comfort": 10,
+          "fun": 4,
+          "hours": 1,
+          "key": "earlyRest"
+        }
+      ]
+    },
+    {
+      "id": "return_route",
+      "name": "Bring the branches together for departure",
+      "predecessor": "coast",
+      "date": "2027-04-15",
+      "alternatives": [
+        {
+          "id": "return_route_rail",
+          "name": "Morning through-train home",
+          "cost": 95,
+          "comfort": 9,
+          "fun": 6,
+          "hours": 4,
+          "key": "publicRail"
+        },
+        {
+          "id": "return_route_coach",
+          "name": "Direct budget coach home",
+          "cost": 45,
+          "comfort": 4,
+          "fun": 5,
+          "hours": 7,
+          "key": "publicCoach"
+        },
+        {
+          "id": "return_route_scenic",
+          "name": "Scenic rail-and-ferry connection",
+          "cost": 110,
+          "comfort": 7,
+          "fun": 10,
+          "hours": 6,
+          "key": "publicScenic",
+          "needs": [
+            "item:mobility#public",
+            "item:evening#early"
+          ]
+        },
+        {
+          "id": "return_route_share",
+          "name": "Reserved electric car-share",
+          "cost": 135,
+          "comfort": 8,
+          "fun": 7,
+          "hours": 4,
+          "key": "privateShare"
+        },
+        {
+          "id": "return_route_flight",
+          "name": "Late direct flight home",
+          "cost": 210,
+          "comfort": 8,
+          "fun": 4,
+          "hours": 2,
+          "key": "privateFlight"
+        }
+      ]
+    },
+    {
+      "id": "keepsakes",
+      "name": "Keep and share something learned",
+      "predecessor": "learning",
+      "date": "2027-04-13",
+      "alternatives": [
+        {
+          "id": "keepsakes_journal",
+          "name": "Make a hand-bound trip journal",
+          "cost": 18,
+          "comfort": 8,
+          "fun": 8,
+          "hours": 2,
+          "key": "handsJournal"
+        },
+        {
+          "id": "keepsakes_print",
+          "name": "Print a small photo zine",
+          "cost": 28,
+          "comfort": 7,
+          "fun": 9,
+          "hours": 2,
+          "key": "handsPrint"
+        },
+        {
+          "id": "keepsakes_recipe",
+          "name": "Exchange annotated local recipes",
+          "cost": 8,
+          "comfort": 9,
+          "fun": 7,
+          "hours": 1,
+          "key": "sharedRecipe"
+        },
+        {
+          "id": "keepsakes_ceramic",
+          "name": "Collect the fired workshop bowl",
+          "cost": 12,
+          "comfort": 8,
+          "fun": 9,
+          "hours": 1,
+          "key": "handsCeramic",
+          "needs": [
+            "item:learning#hands"
+          ]
+        },
+        {
+          "id": "keepsakes_postcard",
+          "name": "Send hand-drawn postcards",
+          "cost": 10,
+          "comfort": 6,
+          "fun": 8,
+          "hours": 2,
+          "key": "handsPostcard"
+        }
+      ]
+    }
+  ],
+  "transportExtras": [
+    [
+      "rail_day",
+      "Daytime rail with a coastal connection",
+      195,
+      7,
+      8,
+      7,
+      "publicRail"
+    ],
+    [
+      "car_share",
+      "Shared electric car with friends",
+      240,
+      6,
+      8,
+      5,
+      "privateShare"
+    ]
+  ],
+  "nestedItinerary": {
+    "preparation": {
+      "documents": {
+        "identity": {
+          "status": "checked",
+          "expires": "2030-08-31"
+        },
+        "tickets": {
+          "outbound": {
+            "reference": "SYNTHETIC-OUTBOUND",
+            "confirmed": true
+          },
+          "return": {
+            "reference": "SYNTHETIC-RETURN",
+            "confirmed": false
+          }
+        }
+      },
+      "packing": {
+        "day_bag": {
+          "water_litres": 2,
+          "rain_layer": true
+        },
+        "workshop_kit": {
+          "notebook_pages": 80,
+          "camera_batteries": 2
+        }
+      }
+    },
+    "on_location": {
+      "base": {
+        "arrival": {
+          "meeting_point": "Harbor station clock",
+          "local_hour": 11
+        },
+        "room": {
+          "quiet_requested": true,
+          "key_pickup": "Courtyard reception"
+        }
+      },
+      "branches": {
+        "heritage": {
+          "trail": {
+            "meeting": "Old market fountain",
+            "distance_km": 3.5
+          }
+        },
+        "craft": {
+          "studio": {
+            "apron_required": true,
+            "materials_budget": 35
+          }
+        },
+        "coast": {
+          "island": {
+            "weather_check": "Morning harbor bulletin",
+            "water_litres": 2
+          }
+        }
+      }
+    },
+    "departure": {
+      "connections": {
+        "shared": {
+          "public_transport_required": true,
+          "early_evening_required": true
+        },
+        "backup": {
+          "coach_stop": "Central bus arcade",
+          "reserve_budget": 45
+        }
+      },
+      "handover": {
+        "journal": {
+          "recipient": "Trip group",
+          "copies": 4
+        }
+      }
+    }
+  }
+}

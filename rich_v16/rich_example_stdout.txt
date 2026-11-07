@@ -1,0 +1,67 @@
+MOTION CPU APP PASS 20 [
+  { action: 'initial full app', ms: 442.963292 },
+  { action: 'tab atlas', ms: 30.294374999999945 },
+  { action: 'tab console', ms: 71.09808299999997 },
+  { action: 'tab sync', ms: 239.94899999999996 },
+  { action: 'tab storage', ms: 90.60745799999995 },
+  { action: 'tab circuit', ms: 49.13170899999989 },
+  { action: 'tab paths', ms: 124.7143329999999 },
+  { action: 'tab cal', ms: 78.31345799999986 },
+  { action: 'tab brd', ms: 78.97408300000006 },
+  { action: 'tab plan', ms: 85.82391600000005 },
+  { action: 'tab xmatrix', ms: 73.51375000000007 },
+  { action: 'tab xdelta', ms: 65.04870800000003 },
+  { action: 'tab xgraph', ms: 80.52554099999998 },
+  { action: 'tab xaudit', ms: 102.86416699999995 },
+  { action: 'tab about', ms: 62.02516700000001 },
+  { action: 'real circuit fire', ms: 266.64716599999997 },
+  {
+    action: 'native pointer calendar selection',
+    ms: 6.814875000000029
+  },
+  { action: 'native pointer open day', ms: 103.7342920000001 }
+]
+RICH EXAMPLE PASS 354 {
+  before: {
+    items: 13,
+    groups: 1,
+    alternatives: 3,
+    paths: 291,
+    maxPathSegments: 6
+  },
+  after: {
+    items: 69,
+    groups: 10,
+    alternatives: 50,
+    paths: 1137,
+    maxPathSegments: 9,
+    maxJreqEdges: 6,
+    branchNodes: 7,
+    needsConjunctions: 2
+  },
+  perf: [
+    {
+      action: 'rich mobility alternative + joy isolated preview',
+      ms: 137.28650000000016
+    },
+    {
+      action: 'native rich alternative selection through original proposal + view refresh',
+      ms: 165.9900000000007
+    },
+    { action: 'native graph selection stay', ms: 66.7299579999999 },
+    { action: 'native graph selection learning', ms: 46.1616669999994 },
+    { action: 'native graph selection coast', ms: 45.18695799999932 },
+    {
+      action: 'native graph selection return_route',
+      ms: 46.347375000000284
+    },
+    {
+      action: 'native graph selection keepsakes',
+      ms: 48.3316249999998
+    },
+    {
+      action: 'real deep path proposal + original native view refresh',
+      ms: 251.50304099999994
+    }
+  ]
+}

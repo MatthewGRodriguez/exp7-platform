@@ -1,0 +1,23 @@
+MOTION CPU APP PASS 20 [
+  { action: 'initial full app', ms: 501.237209 },
+  { action: 'tab atlas', ms: 34.994542000000024 },
+  { action: 'tab console', ms: 79.02433299999996 },
+  { action: 'tab sync', ms: 269.550667 },
+  { action: 'tab storage', ms: 101.607708 },
+  { action: 'tab circuit', ms: 59.46675000000005 },
+  { action: 'tab paths', ms: 336.004917 },
+  { action: 'tab cal', ms: 145.07937500000003 },
+  { action: 'tab brd', ms: 95.26533399999994 },
+  { action: 'tab plan', ms: 219.99387500000012 },
+  { action: 'tab xmatrix', ms: 90.46954099999994 },
+  { action: 'tab xdelta', ms: 66.11741600000005 },
+  { action: 'tab xgraph', ms: 141.9614999999999 },
+  { action: 'tab xaudit', ms: 120.87633300000016 },
+  { action: 'tab about', ms: 80.32033300000012 },
+  { action: 'real circuit fire', ms: 298.2712499999998 },
+  {
+    action: 'native pointer calendar selection',
+    ms: 12.749957999999879
+  },
+  { action: 'native pointer open day', ms: 123.37758299999996 }
+]

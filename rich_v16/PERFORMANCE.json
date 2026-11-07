@@ -1,0 +1,202 @@
+{
+  "beforeVisibleInspectorCache": [
+    {
+      "action": "initial full app",
+      "ms": 917.749208
+    },
+    {
+      "action": "tab atlas",
+      "ms": 265.8488339999999
+    },
+    {
+      "action": "tab console",
+      "ms": 237.567
+    },
+    {
+      "action": "tab sync",
+      "ms": 368.174
+    },
+    {
+      "action": "tab storage",
+      "ms": 210.14879099999985
+    },
+    {
+      "action": "tab circuit",
+      "ms": 260.14937499999996
+    },
+    {
+      "action": "tab paths",
+      "ms": 555.9174160000002
+    },
+    {
+      "action": "tab cal",
+      "ms": 219.8587910000001
+    },
+    {
+      "action": "tab brd",
+      "ms": 197.69320900000002
+    },
+    {
+      "action": "tab plan",
+      "ms": 197.3391670000001
+    },
+    {
+      "action": "tab xmatrix",
+      "ms": 211.4172920000001
+    },
+    {
+      "action": "tab xdelta",
+      "ms": 212.52308300000004
+    },
+    {
+      "action": "tab xgraph",
+      "ms": 549.9321250000003
+    },
+    {
+      "action": "tab xaudit",
+      "ms": 325.67062499999975
+    },
+    {
+      "action": "tab about",
+      "ms": 215.8200829999996
+    },
+    {
+      "action": "real circuit fire",
+      "ms": 507.70554100000027
+    },
+    {
+      "action": "native pointer calendar selection",
+      "ms": 7.143584000000374
+    },
+    {
+      "action": "native pointer open day",
+      "ms": 112.51004099999955
+    }
+  ],
+  "afterVisibleInspectorCache": [
+    {
+      "action": "initial full app",
+      "ms": 442.963292
+    },
+    {
+      "action": "tab atlas",
+      "ms": 30.294374999999945
+    },
+    {
+      "action": "tab console",
+      "ms": 71.09808299999997
+    },
+    {
+      "action": "tab sync",
+      "ms": 239.94899999999996
+    },
+    {
+      "action": "tab storage",
+      "ms": 90.60745799999995
+    },
+    {
+      "action": "tab circuit",
+      "ms": 49.13170899999989
+    },
+    {
+      "action": "tab paths",
+      "ms": 124.7143329999999
+    },
+    {
+      "action": "tab cal",
+      "ms": 78.31345799999986
+    },
+    {
+      "action": "tab brd",
+      "ms": 78.97408300000006
+    },
+    {
+      "action": "tab plan",
+      "ms": 85.82391600000005
+    },
+    {
+      "action": "tab xmatrix",
+      "ms": 73.51375000000007
+    },
+    {
+      "action": "tab xdelta",
+      "ms": 65.04870800000003
+    },
+    {
+      "action": "tab xgraph",
+      "ms": 80.52554099999998
+    },
+    {
+      "action": "tab xaudit",
+      "ms": 102.86416699999995
+    },
+    {
+      "action": "tab about",
+      "ms": 62.02516700000001
+    },
+    {
+      "action": "real circuit fire",
+      "ms": 266.64716599999997
+    },
+    {
+      "action": "native pointer calendar selection",
+      "ms": 6.814875000000029
+    },
+    {
+      "action": "native pointer open day",
+      "ms": 103.7342920000001
+    }
+  ],
+  "richRealEvents": [
+    {
+      "action": "rich mobility alternative + joy isolated preview",
+      "ms": 137.28650000000016
+    },
+    {
+      "action": "native rich alternative selection through original proposal + view refresh",
+      "ms": 165.9900000000007
+    },
+    {
+      "action": "native graph selection stay",
+      "ms": 66.7299579999999
+    },
+    {
+      "action": "native graph selection learning",
+      "ms": 46.1616669999994
+    },
+    {
+      "action": "native graph selection coast",
+      "ms": 45.18695799999932
+    },
+    {
+      "action": "native graph selection return_route",
+      "ms": 46.347375000000284
+    },
+    {
+      "action": "native graph selection keepsakes",
+      "ms": 48.3316249999998
+    },
+    {
+      "action": "real deep path proposal + original native view refresh",
+      "ms": 251.50304099999994
+    }
+  ],
+  "experimentalStress": [
+    {
+      "action": "two real runtime preview forks",
+      "ms": 240.22812499999964
+    },
+    {
+      "action": "350-node engine-resolved hierarchy",
+      "ms": 21.6235829999996,
+      "nodes": 419,
+      "edges": 408
+    },
+    {
+      "action": "250-item real proposal + all original views + native graph render settled",
+      "ms": 367.53291700000045,
+      "nodes": 631
+    }
+  ],
+  "CPUOnly": true
+}
