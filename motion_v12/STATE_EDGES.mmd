@@ -1,0 +1,22 @@
+stateDiagram-v2
+  idle --> hover: 120ms out
+  hover --> idle: 180ms soft
+  hover --> pressed: 60ms out
+  idle --> pressed: 60ms out
+  pressed --> hover: 120ms out
+  pressed --> idle: 140ms soft
+  idle --> focus: 100ms out
+  focus --> idle: 120ms soft
+  focus --> pressed: 60ms out
+  hover --> selected: 120ms out
+  selected --> idle: 160ms soft
+  pressed --> dragging: 160ms out
+  dragging --> invalid: 120ms out
+  invalid --> dragging: 120ms out
+  dragging --> drop_pending: 80ms out
+  drop_pending --> settling: 0ms linear
+  settling --> idle: 260ms overshoot
+  dragging --> settling: 240ms inout
+  invalid --> settling: 360ms overshoot
+  any --> disabled: 0ms linear
+  disabled --> idle: 0ms linear

@@ -1,0 +1,21 @@
+{
+  "sha256": "b98f16510a27bdb78faa8cad357164f8c8f56ad3fe07b63af659ae87ea358a21",
+  "bytes": 1435493,
+  "blockBytes": 14191,
+  "blockLines": 28,
+  "blockSHA256": "45cd5990af6c40d209ab97226789c5811458ebcf412e20a25b1f76dddb6b36aa",
+  "changes": [
+    {
+      "script": 15,
+      "onlyChangedFunction": "calVsKick",
+      "originalSHA256": "03cbf590d08a0e69a1960c446c6c21a528b728105f8ea545edc3c924b932f790",
+      "changedSHA256": "76ac0368ebda1d8c1e7ff827598a001e9f7266c4f05908a716f88a1f4e8c37cd"
+    }
+  ],
+  "coreWasm": "unchanged accepted original",
+  "Exp7Algorithms": "unchanged original browser JavaScript",
+  "WASI": false,
+  "Boa": false,
+  "ambientBound": false,
+  "parallaxVisibleBound": false
+}
