@@ -18,7 +18,7 @@ if sha('/Users/user-rodri/Home/Dev/JEditor/engine/vendor/JFactor_exp6.js')!=f['o
 assert not bad,bad
 subprocess.run(['git','diff','--exit-code','--','scheduler_v37','scheduler_v33','scheduler_v30'],cwd=repo,check=True,stdout=subprocess.PIPE)
 Path('FREEZE_VERIFIED.json').write_text(json.dumps({'ok':True,'atCST':datetime.datetime.now().isoformat()+' CST','runtimeInputOpponentMismatches':bad,'seedOnlyHarnessAmendment':am,'priorTrackedReferencesUnchanged':True},indent=2))
-owned=set(j('OWNED_PROCESS_SNAPSHOT.json')['descendants'])|set(j('OWNED_PROCESS_SNAPSHOT.json')['completedEarlierRoots'])|{49981,50193}
+owned=set(j('OWNED_PROCESS_SNAPSHOT.json')['descendants'])|set(j('OWNED_PROCESS_SNAPSHOT.json')['completedEarlierRoots'])|{49981,50193,50454}
 for phase in ['short','medium','long']:owned.update(j(phase+'-progress.json')['pids'])
 for q in j('real-cancel-continuation-report.json')['rows']:owned.update(q['pids'])
 p=subprocess.run(['ps','-p',','.join(map(str,sorted(owned))),'-o','pid=,ppid=,comm='],text=True,stdout=subprocess.PIPE)
@@ -37,11 +37,11 @@ pre=subprocess.check_output(['git','diff','--cached','--name-only'],cwd=repo,tex
 paths=['scheduler_v38/'+x for x in files]+['scheduler_v38/SOURCE_MANIFEST.json']
 subprocess.run(['git','add','--',*paths],cwd=repo,check=True)
 staged=subprocess.check_output(['git','diff','--cached','--name-only'],cwd=repo,text=True).splitlines();assert staged and all(x.startswith('scheduler_v38/') for x in staged)
-subprocess.run(['git','commit','-m','scheduler v38: reject malformed history; native continuation causal rejection and exact boundary oracles'],cwd=repo,check=True)
+subprocess.run(['git','commit','-m','scheduler v38: stable packaging log manifest correction, no runtime or outcomes changed'],cwd=repo,check=True)
 commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
 rev={'sourceCommit':commit,'nativeContinuationSHA256':sha('native-continuation.mjs'),'hardenedDispatchSHA256':sha('native-dispatch-hardened.mjs'),'nativeRunnerSHA256':sha('native-continuation-run.mjs'),'sourceManifestSHA256':sha('SOURCE_MANIFEST.json'),'atCST':datetime.datetime.now().isoformat()+' CST','promotion':False,'goalMet':False}
 Path('REVISION.json').write_text(json.dumps(rev,indent=2))
-archive=repo/'scheduler-v38-evidence.tar.gz'
+archive=repo/'scheduler-v38-evidence-v2.tar.gz'
 with tarfile.open(archive,'w:gz',compresslevel=1) as t:
  for name in list(files)+['SOURCE_MANIFEST.json','REVISION.json']:t.add(root/name,arcname='scheduler-v38/'+name,recursive=False)
 parts=[]
@@ -52,4 +52,4 @@ with archive.open('rb') as fi:
   if not b:break
   part=Path(str(archive)+'.part'+str(k).zfill(2));part.write_bytes(b);parts.append({'path':str(part),'bytes':len(b),'sha256':sha(part)});k+=1
 out={**rev,'archivePath':str(archive),'archiveBytes':archive.stat().st_size,'archiveSHA256':sha(archive),'parts':parts,'manifestFiles':len(files)}
-(repo/'scheduler-v38-export.json').write_text(json.dumps(out,indent=2));print(json.dumps(out,indent=2))
+(repo/'scheduler-v38-export-v2.json').write_text(json.dumps(out,indent=2));print(json.dumps(out,indent=2))

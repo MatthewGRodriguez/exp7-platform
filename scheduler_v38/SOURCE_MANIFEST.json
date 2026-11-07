@@ -33,19 +33,19 @@
       "bytes": 4972
     },
     "FINAL_PROCESS_STATE.json": {
-      "sha256": "b5a160b3a8407f8f0763e2e5412a1aecdc213c90d680e09c0765cd9f8fb53500",
-      "bytes": 726
+      "sha256": "f2c74ddf073145b5e1aa2928292b540278d5c4a006fb89cdaaa206921e924d6e",
+      "bytes": 737
     },
     "FINDINGS.md": {
-      "sha256": "d71da91e78cb0d280768970b83952f9e90c44b099bfd2454e0ec2afdd3df316f",
-      "bytes": 11391
+      "sha256": "a895ad78ccfbfdedcd4ae58bd0d82ce95ea92ea0f07d4a73cdda8d6d66d049a6",
+      "bytes": 11729
     },
     "FREEZE.json": {
       "sha256": "40d1363f2eab256fd2836861cd9dcea551889c5e95c30a69fea29e6fbb16c9c4",
       "bytes": 9658
     },
     "FREEZE_VERIFIED.json": {
-      "sha256": "c7fdb09cf8c6672fdef8a4f0cde689ad3a58e6c85c69bc6322c4fa0d45b870d7",
+      "sha256": "2f0136ed7b28bad535de1a01e01a4fc65e14cb2ffdf50428f5c4b8b966bacabb",
       "bytes": 1075
     },
     "FRESH_FREEZE.json": {
@@ -76,6 +76,10 @@
       "sha256": "6272f28feb18fc6801cef14e7e53469fb146bb0f08a1af671037bc1cc5e4449b",
       "bytes": 197
     },
+    "PACKAGING_CORRECTION.json": {
+      "sha256": "71cb20b17484335443dde01a3474fc4ea2827e4ef137481ca884f85dba030f7a",
+      "bytes": 603
+    },
     "PAPER_BOUNDARY_DIAGNOSTIC.json": {
       "sha256": "76978be379ecd2ebd2da10fc4645aa65632e44fdb0acf41dd892647a6b178930",
       "bytes": 5359
@@ -104,9 +108,17 @@
       "sha256": "63cb6255978b10996f050175ec2e7da80072357d98cb0beb416aee7a0bd0c260",
       "bytes": 458
     },
+    "REVISION.initial.json": {
+      "sha256": "b0a18c829ed658fe4b7dbb6da1f5acbadb52b98abaaabe3ac46fdda2578718e2",
+      "bytes": 531
+    },
     "RUNTIME_RECEIPT_CAVEAT.md": {
       "sha256": "da5b6efd0652b58be8512c64e9d1c914c29fec98e08d0f8081dbee0c2a975f09",
       "bytes": 1290
+    },
+    "SOURCE_MANIFEST.initial.json": {
+      "sha256": "67d68aa640bd776290ee155f4625fe556bed14d6ceac2023f3594934ce6c106e",
+      "bytes": 46338
     },
     "SUMMARY.json": {
       "sha256": "95d117a354ab538d34901d5dea4368d6e150a1b8265bf2cde197f98b630671f5",
@@ -525,12 +537,12 @@
       "bytes": 2158
     },
     "finalization-stdout.txt": {
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "bytes": 0
+      "sha256": "6b714ed9f34b6b9d2820e078cb2cfd8c76d04d681eab6163e381e75d3285b1d0",
+      "bytes": 20277
     },
     "finalize-v38.py": {
-      "sha256": "4c071311b27ec849cc1568f197405ec054a0d19543e7d9a0e6f2a6128c6c163d",
-      "bytes": 4930
+      "sha256": "164493953f384fd04651cb225316ee3674d7984691167c2f92c7685c42f403c0",
+      "bytes": 4925
     },
     "framesverify-stdout.txt": {
       "sha256": "52aca6a5c3f2014d41a2e5afd8c05772a8e421547b2315a08340442f3b75a686",
@@ -1274,5 +1286,5 @@
     }
   },
   "scope": "All newstage source/evidence/raw/tests including every currentoutcome/failure. Excludes pycache/recursiveREVISION/self and duplicate oldv32 historicalraw/logs accidentally copied with pre-audit-fix fixture; includes everyactualfixture code dependency. No priorfiles deleted/modified.",
-  "atCST": "2026-11-07T17:29:13.129957 CST"
+  "atCST": "2026-11-07T17:29:58.376577 CST"
 }

@@ -199,3 +199,5 @@ Reject automatic root/agenda/jointupgrade; retain frozenv37rule4/v33strong. Runt
 
 ## Retained test setup failures (not hidden)
 The retained suite first stopped at audit-fix-trace-parity because its original pre-audit-fix fixture directory was missing. One lookup at v37 also failed; fixture actually resides v32. Genuine immutable v32 fixture code copied to NEWv38, auditparity retry and remaining boundary/memory/all3newrunner postcommit tests passed. Initial stderr and RETAINED_INITIAL_FAILURE.json preserved. Wholefixture copy also contained oldv32raw/logs; these remain untouched but are NOT currentresults and are excluded from export/commit except all5 actualcode dependencies. No native runtime/benchmark failures were reclassified as wins.
+
+Packaging correction: initial manifest included its live own stdout file, so its log hash became stale. Initialmanifest/revision/archive preserved. Corrective normal local commit and v2archive recompute stable hashes with packaging stdout outside stage; runtime/results unchanged. PACKAGING_CORRECTION.json. Only v2delivery is verified.
