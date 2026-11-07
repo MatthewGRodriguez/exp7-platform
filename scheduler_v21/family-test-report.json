@@ -1,0 +1,154 @@
+{
+  "ok": true,
+  "checks": 37,
+  "rows": [
+    {
+      "name": "unseen-parallel-capacity16 unique meaningful options",
+      "ok": true
+    },
+    {
+      "name": "unseen-parallel-capacity16 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-parallel-capacity16 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-parallel-capacity16 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-parallel-capacity16 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-parallel-capacity16 no solver witnesses",
+      "ok": true
+    },
+    {
+      "name": "unseen-parallel-capacity16 exhaustive micro-family native/independent oracle",
+      "ok": true
+    },
+    {
+      "name": "unseen-fragmented-deadlines12 unique meaningful options",
+      "ok": true
+    },
+    {
+      "name": "unseen-fragmented-deadlines12 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-fragmented-deadlines12 no solver witnesses",
+      "ok": true
+    },
+    {
+      "name": "unseen-fragmented-deadlines12 exhaustive micro-family native/independent oracle",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 unique meaningful options",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 no solver witnesses",
+      "ok": true
+    },
+    {
+      "name": "unseen-diamond-conditional20 exhaustive micro-family native/independent oracle",
+      "ok": true
+    },
+    {
+      "name": "unseen-pinned-rolling16 unique meaningful options",
+      "ok": true
+    },
+    {
+      "name": "unseen-pinned-rolling16 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-pinned-rolling16 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-pinned-rolling16 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-pinned-rolling16 acyclic/missing-reference check",
+      "ok": true
+    },
+    {
+      "name": "unseen-pinned-rolling16 no solver witnesses",
+      "ok": true
+    },
+    {
+      "name": "unseen-pinned-rolling16 exhaustive micro-family native/independent oracle",
+      "ok": true
+    },
+    {
+      "name": "new families genuinely distinct",
+      "ok": true
+    }
+  ]
+}

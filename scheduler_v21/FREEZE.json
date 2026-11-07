@@ -1,0 +1,24 @@
+{
+  "timeChicago": "2026-11-07T07:37:33.652133-06:00",
+  "parent": "7b17891ee628fe8cfed2e080f362aab253ef7cb0",
+  "files": {
+    "jfactor-calendar.js": "47179c184d215723cc6d0c456819d92caa0bc4f01f71ab687b21e53d799d91f6",
+    "calendar-job.js": "56c98e7073d6739de268c792bb257c1629e9e3613ec734f9c69589188f7c7244",
+    "broader-search.js": "01ffe01a48a90f0aa3efa46bc06ab4c394603c33579f74bcf0db9af588fc7373",
+    "worker-host.js": "f9f98d329e85b5cb171257da0aa5f7e3b0c2739a6a71b5f51236b19771ac0285",
+    "worker-body.js": "b6a1d5e6cd3b5eda50197f3f97a16d549189a84feec1e09a19c5c95c4e918954",
+    "scheduler-v18.js": "4017ddf488af5a9f2c6b2e4d7bdac9a74005d354c9a2a6f95c2fe3e2ad4bb5bc",
+    "scheduler-v17-frozen.js": "a611518436043193c39831cbc55a5ea73171e4b00c8a4fd07417369910a85210",
+    "datasets.json": "5998143a24e6973e952dafb27cf2c6cd1487faee8e029cf511b0c1699ae4a62c",
+    "datasets-existing-frozen.json": "eea49792a85124b5aa4ee3022d7914f9ac05d684f8611bd6a629f2a08918fcb3",
+    "generate-families.py": "320644c5094dbe33e61e7200e8a491f42956a9be20ff1adaca89f0c1ab2fb54c",
+    "FAMILY_FREEZE.json": "5bd9d93dcf23c3163980266fa421d2869b333a78979225e12d6091cd3e5365cc",
+    "node_server.mjs": "448e4b2a6cf1ca9e94004c38ac4fee400850f3389ca9d63294c3a1f61a6d70df",
+    "neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623",
+    "benchmark-v21.mjs": "9714ea81d2b655b7ddf2f19df710c7973f26ca5430ca22dc196d967595a305cd",
+    "exp7-demo-jfactor-calendar-v21-candidate.html": "033d5b804ce98a4f29c8fe3147a42313d058fec2ee5b651992a05b44b138e1cb"
+  },
+  "originalEngineSHA256": "c65acb90525ad8f502d785d0dc3b90dc319be0d16dbbb56b194d9023e246b87a",
+  "budgetPolicy": "Existing main6 at100/400/500/2000ms10seeds, existing heldout2 at400ms10seeds,4new structural families atall4budgets5seeds;5variants1700outputs +120discarded exact-workload warmups;512MiB heaps;sequential alternating order; frozenv18 shipping30k nodes; no source/kernel/config changes after this freeze",
+  "rankSource": "Existing datasets untouched, actual13 engine-exported ranks. New synthetic families use declared ordinal input ranks0/1/2 (rolling0/0/1) shared verbatim by all solvers, NOT claimed live-atlas-derived scores."
+}
