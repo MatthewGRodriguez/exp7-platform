@@ -1,0 +1,20 @@
+WARM 36
+heldout-tight-128 1000 0 40
+heldout-branch-384 1000 0 44
+v25-unseen-disrupted-cross-128 1000 0 48
+v25-observed-tight-family-scaled-1000 1000 0 52
+v26-unseen-braided-160 1000 0 56
+v27-maintenance-forkjoin-160 1000 0 60
+v28-dualgate-cohort-chain96 1000 0 64
+v29-holdout-exclusive-return144 1000 0 68
+v29-holdout-compensating-transfer120 1000 0 72
+heldout-branch-384 1000 1 76
+v25-unseen-disrupted-cross-128 1000 1 80
+v25-observed-tight-family-scaled-1000 1000 1 84
+v26-unseen-braided-160 1000 1 88
+v27-maintenance-forkjoin-160 1000 1 92
+v28-dualgate-cohort-chain96 1000 1 96
+v29-holdout-exclusive-return144 1000 1 100
+v29-holdout-compensating-transfer120 1000 1 104
+heldout-tight-128 1000 1 108
+COMPLETE 108

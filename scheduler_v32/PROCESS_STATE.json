@@ -1,0 +1,35 @@
+{
+  "timeCST": "2026-11-07T14:38:01.392993 CST",
+  "knownOwnedPIDsChecked": [
+    8284,
+    8326,
+    8336,
+    9475,
+    9485,
+    10923,
+    10933,
+    21604,
+    21667,
+    21677,
+    21682,
+    21692,
+    21697,
+    21707,
+    89865,
+    89875,
+    91815,
+    91825,
+    94676,
+    94686
+  ],
+  "psExit": 1,
+  "remaining": "",
+  "allKnownOwnedResearchProcessesExited": true,
+  "completedJobs": [
+    "962440",
+    "962441",
+    "962442",
+    "962443"
+  ],
+  "scope": "known owned stage services/drivers only; no unrelated process scan or kill; packaging/transfer below are finite administrative work"
+}
