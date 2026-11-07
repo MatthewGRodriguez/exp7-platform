@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "suiteChecks": 10337,
+  "suites": {
+    "native-test-report.json": {
+      "ok": true,
+      "checks": 6961
+    },
+    "large-parity-report.json": {
+      "ok": true,
+      "checks": 1349
+    },
+    "legacy-original-report.json": {
+      "ok": true,
+      "checks": 57
+    },
+    "engine-test-report.json": {
+      "ok": true,
+      "checks": 57
+    },
+    "jvm-parity-report.json": {
+      "ok": true,
+      "checks": 45
+    },
+    "temporal-test-report.json": {
+      "ok": true,
+      "checks": 479
+    },
+    "domain-test-report.json": {
+      "ok": true,
+      "checks": 196
+    },
+    "domain-parity-extra-report.json": {
+      "ok": true,
+      "checks": 374
+    },
+    "domain-boundary-report.json": {
+      "ok": true,
+      "checks": 384
+    },
+    "coupled-test-report.json": {
+      "ok": true,
+      "checks": 239
+    },
+    "coupled-adversarial-report.json": {
+      "ok": true,
+      "checks": 21
+    },
+    "fair-eligibility-budget-report.json": {
+      "ok": true,
+      "checks": 12
+    },
+    "matched-boundary-report.json": {
+      "ok": true,
+      "checks": 14
+    },
+    "burst-test-report.json": {
+      "ok": true,
+      "checks": 16
+    },
+    "choice-test-report.json": {
+      "ok": true,
+      "checks": 53
+    },
+    "choice-adversarial-report.json": {
+      "ok": true,
+      "checks": 21
+    },
+    "choice-boundary-report.json": {
+      "ok": true,
+      "checks": 11
+    },
+    "choice-composition-report.json": {
+      "ok": true,
+      "checks": 17
+    },
+    "jvm-fresh-parity-report.json": {
+      "ok": true,
+      "checks": 28
+    },
+    "real-cancel-choice-report.json": {
+      "ok": true,
+      "checks": 3
+    }
+  },
+  "independentAuditChecks": 511792,
+  "allCommittedTransactionsReplayed": 5265,
+  "matchedSeedDeadlineChecks": 1193,
+  "retainedInitialFailure": "initial-choice-test-failure.json + initial-choice-tests-stdout.txt: incorrect test expected a lex-worsening action to commit; fixture ranks corrected; runtime unchanged. choice-test-failure.json original receipt retained.",
+  "coverage": "Finite explicit supported subset, not proof of unrestricted input or universal completeness."
+}
