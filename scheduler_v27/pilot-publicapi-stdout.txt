@@ -1,0 +1,6 @@
+WARM 8
+real13 100 0 12
+v25-observed-tight-family-scaled-1000 100 0 16
+real13 1000 0 20
+v25-observed-tight-family-scaled-1000 1000 0 24
+COMPLETE 24

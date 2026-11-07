@@ -1,0 +1,509 @@
+{
+  "ok": true,
+  "checks": 125,
+  "produced": 30,
+  "nativeGains": 30,
+  "details": [
+    {
+      "name": "basevalid",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation0",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid0",
+      "ok": true
+    },
+    {
+      "name": "pin0",
+      "ok": true
+    },
+    {
+      "name": "unwind0",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation1",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid1",
+      "ok": true
+    },
+    {
+      "name": "pin1",
+      "ok": true
+    },
+    {
+      "name": "unwind1",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation2",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid2",
+      "ok": true
+    },
+    {
+      "name": "pin2",
+      "ok": true
+    },
+    {
+      "name": "unwind2",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation3",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid3",
+      "ok": true
+    },
+    {
+      "name": "pin3",
+      "ok": true
+    },
+    {
+      "name": "unwind3",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation4",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid4",
+      "ok": true
+    },
+    {
+      "name": "pin4",
+      "ok": true
+    },
+    {
+      "name": "unwind4",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation5",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid5",
+      "ok": true
+    },
+    {
+      "name": "pin5",
+      "ok": true
+    },
+    {
+      "name": "unwind5",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation6",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid6",
+      "ok": true
+    },
+    {
+      "name": "pin6",
+      "ok": true
+    },
+    {
+      "name": "unwind6",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation7",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid7",
+      "ok": true
+    },
+    {
+      "name": "pin7",
+      "ok": true
+    },
+    {
+      "name": "unwind7",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation8",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid8",
+      "ok": true
+    },
+    {
+      "name": "pin8",
+      "ok": true
+    },
+    {
+      "name": "unwind8",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation9",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid9",
+      "ok": true
+    },
+    {
+      "name": "pin9",
+      "ok": true
+    },
+    {
+      "name": "unwind9",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation10",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid10",
+      "ok": true
+    },
+    {
+      "name": "pin10",
+      "ok": true
+    },
+    {
+      "name": "unwind10",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation11",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid11",
+      "ok": true
+    },
+    {
+      "name": "pin11",
+      "ok": true
+    },
+    {
+      "name": "unwind11",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation12",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid12",
+      "ok": true
+    },
+    {
+      "name": "pin12",
+      "ok": true
+    },
+    {
+      "name": "unwind12",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation13",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid13",
+      "ok": true
+    },
+    {
+      "name": "pin13",
+      "ok": true
+    },
+    {
+      "name": "unwind13",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation14",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid14",
+      "ok": true
+    },
+    {
+      "name": "pin14",
+      "ok": true
+    },
+    {
+      "name": "unwind14",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation15",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid15",
+      "ok": true
+    },
+    {
+      "name": "pin15",
+      "ok": true
+    },
+    {
+      "name": "unwind15",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation16",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid16",
+      "ok": true
+    },
+    {
+      "name": "pin16",
+      "ok": true
+    },
+    {
+      "name": "unwind16",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation17",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid17",
+      "ok": true
+    },
+    {
+      "name": "pin17",
+      "ok": true
+    },
+    {
+      "name": "unwind17",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation18",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid18",
+      "ok": true
+    },
+    {
+      "name": "pin18",
+      "ok": true
+    },
+    {
+      "name": "unwind18",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation19",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid19",
+      "ok": true
+    },
+    {
+      "name": "pin19",
+      "ok": true
+    },
+    {
+      "name": "unwind19",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation20",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid20",
+      "ok": true
+    },
+    {
+      "name": "pin20",
+      "ok": true
+    },
+    {
+      "name": "unwind20",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation21",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid21",
+      "ok": true
+    },
+    {
+      "name": "pin21",
+      "ok": true
+    },
+    {
+      "name": "unwind21",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation22",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid22",
+      "ok": true
+    },
+    {
+      "name": "pin22",
+      "ok": true
+    },
+    {
+      "name": "unwind22",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation23",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid23",
+      "ok": true
+    },
+    {
+      "name": "pin23",
+      "ok": true
+    },
+    {
+      "name": "unwind23",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation24",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid24",
+      "ok": true
+    },
+    {
+      "name": "pin24",
+      "ok": true
+    },
+    {
+      "name": "unwind24",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation25",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid25",
+      "ok": true
+    },
+    {
+      "name": "pin25",
+      "ok": true
+    },
+    {
+      "name": "unwind25",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation26",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid26",
+      "ok": true
+    },
+    {
+      "name": "pin26",
+      "ok": true
+    },
+    {
+      "name": "unwind26",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation27",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid27",
+      "ok": true
+    },
+    {
+      "name": "pin27",
+      "ok": true
+    },
+    {
+      "name": "unwind27",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation28",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid28",
+      "ok": true
+    },
+    {
+      "name": "pin28",
+      "ok": true
+    },
+    {
+      "name": "unwind28",
+      "ok": true
+    },
+    {
+      "name": "noinputmutation29",
+      "ok": true
+    },
+    {
+      "name": "nativeindependentvalid29",
+      "ok": true
+    },
+    {
+      "name": "pin29",
+      "ok": true
+    },
+    {
+      "name": "unwind29",
+      "ok": true
+    },
+    {
+      "name": "actualrepackproduced",
+      "ok": true
+    },
+    {
+      "name": "actualBestgain",
+      "ok": true
+    },
+    {
+      "name": "cancelnull",
+      "ok": true
+    },
+    {
+      "name": "publicunsupportedzero",
+      "ok": true
+    }
+  ],
+  "note": "External constructor owned candidate generation/feasibility, actual Best selected full calendar; NOT native combinatorial-generation claim."
+}

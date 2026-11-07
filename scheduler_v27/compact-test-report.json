@@ -1,0 +1,1657 @@
+{
+  "ok": true,
+  "checks": 268,
+  "details": [
+    {
+      "name": "same completed calendar/objective/tie index 0",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 0",
+      "ok": true
+    },
+    {
+      "name": "failed bundle transaction leaves all capacities intact 0",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 1",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 1",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 1",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 2",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 2",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 2",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 3",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 3",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 3",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 4",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 4",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 4",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 5",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 5",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 5",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 6",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 6",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 6",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 7",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 7",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 7",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 8",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 8",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 8",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 9",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 9",
+      "ok": true
+    },
+    {
+      "name": "failed bundle transaction leaves all capacities intact 9",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 10",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 10",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 10",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 11",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 11",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 11",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 12",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 12",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 12",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 13",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 13",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 13",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 14",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 14",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 14",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 15",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 15",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 15",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 16",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 16",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 16",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 17",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 17",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 17",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 18",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 18",
+      "ok": true
+    },
+    {
+      "name": "failed bundle transaction leaves all capacities intact 18",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 19",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 19",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 19",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 20",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 20",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 20",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 21",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 21",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 21",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 22",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 22",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 22",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 23",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 23",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 23",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 24",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 24",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 24",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 25",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 25",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 25",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 26",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 26",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 26",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 27",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 27",
+      "ok": true
+    },
+    {
+      "name": "failed bundle transaction leaves all capacities intact 27",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 28",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 28",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 28",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 29",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 29",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 29",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 30",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 30",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 30",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 31",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 31",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 31",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 32",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 32",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 32",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 33",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 33",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 33",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 34",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 34",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 34",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 35",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 35",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 35",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 36",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 36",
+      "ok": true
+    },
+    {
+      "name": "failed bundle transaction leaves all capacities intact 36",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 37",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 37",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 37",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 38",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 38",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 38",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 39",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 39",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 39",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 40",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 40",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 40",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 41",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 41",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 41",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 42",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 42",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 42",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 43",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 43",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 43",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 44",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 44",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 44",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 45",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 45",
+      "ok": true
+    },
+    {
+      "name": "failed bundle transaction leaves all capacities intact 45",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 46",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 46",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 46",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 47",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 47",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 47",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 48",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 48",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 48",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 49",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 49",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 49",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 50",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 50",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 50",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 51",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 51",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 51",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 52",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 52",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 52",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 53",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 53",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 53",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 54",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 54",
+      "ok": true
+    },
+    {
+      "name": "failed bundle transaction leaves all capacities intact 54",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 55",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 55",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 55",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 56",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 56",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 56",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 57",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 57",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 57",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 58",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 58",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 58",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 59",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 59",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 59",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 60",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 60",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 60",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 61",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 61",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 61",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 62",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 62",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 62",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 63",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 63",
+      "ok": true
+    },
+    {
+      "name": "failed bundle transaction leaves all capacities intact 63",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 64",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 64",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 64",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 65",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 65",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 65",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 66",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 66",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 66",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 67",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 67",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 67",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 68",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 68",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 68",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 69",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 69",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 69",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 70",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 70",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 70",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 71",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 71",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 71",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 72",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 72",
+      "ok": true
+    },
+    {
+      "name": "failed bundle transaction leaves all capacities intact 72",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 73",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 73",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 73",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 74",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 74",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 74",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 75",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 75",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 75",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 76",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 76",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 76",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 77",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 77",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 77",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 78",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 78",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 78",
+      "ok": true
+    },
+    {
+      "name": "same completed calendar/objective/tie index 79",
+      "ok": true
+    },
+    {
+      "name": "source/rollback neutral validity 79",
+      "ok": true
+    },
+    {
+      "name": "projected independent choice identities 79",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 1",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 2",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 3",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 4",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 5",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 6",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 7",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 8",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 9",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 10",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 11",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 12",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 13",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 14",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 15",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 16",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 17",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 18",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 19",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 20",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 21",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 22",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 23",
+      "ok": true
+    },
+    {
+      "name": "adversarial compact cancel/source/capacity 24",
+      "ok": true
+    },
+    {
+      "name": "large native objective parity",
+      "ok": true
+    },
+    {
+      "name": "actual simulation probes reduced on isolated1000",
+      "ok": true
+    },
+    {
+      "name": "bundle cancellation unwinds",
+      "ok": true
+    },
+    {
+      "name": "original Best adds real displacement gain beyond constructor",
+      "ok": true
+    }
+  ],
+  "profile": [
+    {
+      "repeat": 0,
+      "tag": "old",
+      "ms": 1299.898833,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 4534561,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 8021,
+        "joyCount": 1028,
+        "liveResourceWrites": 1003,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 0,
+      "tag": "new",
+      "ms": 17.020209000000023,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 100,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 29,
+        "joyCount": 36,
+        "liveResourceWrites": 4,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 7992,
+        "identityBundleActions": 8,
+        "quotientDependencyEdges": 0,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18,
+        "readinessIndexBuilds": 16,
+        "indexedReadinessCalls": 84,
+        "readinessIndexAppends": 23
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 1,
+      "tag": "new",
+      "ms": 10.825749999999971,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 100,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 29,
+        "joyCount": 36,
+        "liveResourceWrites": 4,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 7992,
+        "identityBundleActions": 8,
+        "quotientDependencyEdges": 0,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18,
+        "readinessIndexBuilds": 16,
+        "indexedReadinessCalls": 84,
+        "readinessIndexAppends": 23
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 1,
+      "tag": "old",
+      "ms": 1302.6549590000002,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 4534561,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 8021,
+        "joyCount": 1028,
+        "liveResourceWrites": 1003,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 2,
+      "tag": "old",
+      "ms": 1275.9380409999999,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 4534561,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 8021,
+        "joyCount": 1028,
+        "liveResourceWrites": 1003,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 2,
+      "tag": "new",
+      "ms": 10.047708000000057,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 100,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 29,
+        "joyCount": 36,
+        "liveResourceWrites": 4,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 7992,
+        "identityBundleActions": 8,
+        "quotientDependencyEdges": 0,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18,
+        "readinessIndexBuilds": 16,
+        "indexedReadinessCalls": 84,
+        "readinessIndexAppends": 23
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 3,
+      "tag": "new",
+      "ms": 8.00912500000004,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 100,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 29,
+        "joyCount": 36,
+        "liveResourceWrites": 4,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 7992,
+        "identityBundleActions": 8,
+        "quotientDependencyEdges": 0,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18,
+        "readinessIndexBuilds": 16,
+        "indexedReadinessCalls": 84,
+        "readinessIndexAppends": 23
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 3,
+      "tag": "old",
+      "ms": 1260.3028750000003,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 4534561,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 8021,
+        "joyCount": 1028,
+        "liveResourceWrites": 1003,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 4,
+      "tag": "old",
+      "ms": 1260.7563330000003,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 4534561,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 8021,
+        "joyCount": 1028,
+        "liveResourceWrites": 1003,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 4,
+      "tag": "new",
+      "ms": 8.700208000000202,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 100,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 29,
+        "joyCount": 36,
+        "liveResourceWrites": 4,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 7992,
+        "identityBundleActions": 8,
+        "quotientDependencyEdges": 0,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18,
+        "readinessIndexBuilds": 16,
+        "indexedReadinessCalls": 84,
+        "readinessIndexAppends": 23
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 5,
+      "tag": "new",
+      "ms": 8.345084000000497,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 100,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 29,
+        "joyCount": 36,
+        "liveResourceWrites": 4,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 7992,
+        "identityBundleActions": 8,
+        "quotientDependencyEdges": 0,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18,
+        "readinessIndexBuilds": 16,
+        "indexedReadinessCalls": 84,
+        "readinessIndexAppends": 23
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    },
+    {
+      "repeat": 5,
+      "tag": "old",
+      "ms": 1268.6857090000003,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 4534561,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 3,
+        "feasibleScenarioEvaluations": 3,
+        "offeredScenarios": 8,
+        "leafActions": 8021,
+        "joyCount": 1028,
+        "liveResourceWrites": 1003,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 4000,
+        "compressedResourceCuts": 18
+      },
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true
+    }
+  ],
+  "nativeGain": {
+    "assign": {
+      "t0": {
+        "id": "t0",
+        "ref": "item:t0_0",
+        "start": 1800000,
+        "end": 7200000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "t1": {
+        "id": "t1",
+        "ref": "item:t1_0",
+        "start": 0,
+        "end": 1800000,
+        "resources": {
+          "person": 1
+        }
+      }
+    },
+    "objective": [
+      0,
+      0,
+      1,
+      30
+    ],
+    "complete": true,
+    "status": "feasible-budget",
+    "ms": 84.53066599999966,
+    "revision": 0,
+    "firstFeasibleMs": 2.5924999999997453,
+    "stats": {
+      "generated": 428,
+      "constructionAttempts": 89,
+      "outerBestCalls": 50,
+      "nestedSimulatedBestCalls": 800,
+      "actionValidateCalls": 3750,
+      "globalObjectiveCalls": 365,
+      "nativeImprovements": 1,
+      "seedImprovements": 0,
+      "broadReconstructionAttempts": 88,
+      "adaptiveAttempts": 44,
+      "adaptiveComplete": 44,
+      "broadReconstructionMs": 1.5644160000028933,
+      "repackAttempts": 66,
+      "repackGeneratorMs": 0.28883099999620754,
+      "indexedReadinessCalls": null,
+      "readinessIndexBuilds": null,
+      "readinessIndexAppends": null,
+      "evaluatedScenarios": 365,
+      "identityLeavesEliminated": 400,
+      "maxResidentCandidates": 8,
+      "completedBestCalls": 50,
+      "interruptedBestCalls": 0,
+      "interruptedBeforeBest": 0,
+      "connectedTwinLeavesEliminated": 0,
+      "completedBestImprovements": 1
+    },
+    "snapshot": {
+      "schema": 3,
+      "fingerprint": "a5a5c7cb208bc71af703d4f665fd36a145331f2609632e30edb5d7fc6141aa9e",
+      "revision": 0,
+      "rng": 2507944578,
+      "cursor": "428",
+      "batches": 50,
+      "elapsedTotal": 84.51237499999934,
+      "best": {
+        "t0": {
+          "id": "t0",
+          "ref": "item:t0_0",
+          "start": 1800000,
+          "end": 7200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "t1": {
+          "id": "t1",
+          "ref": "item:t1_0",
+          "start": 0,
+          "end": 1800000,
+          "resources": {
+            "person": 1
+          }
+        }
+      },
+      "current": {
+        "t0": {
+          "id": "t0",
+          "ref": "item:t0_0",
+          "start": 1800000,
+          "end": 7200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "t1": {
+          "id": "t1",
+          "ref": "item:t1_0",
+          "start": 0,
+          "end": 1800000,
+          "resources": {
+            "person": 1
+          }
+        }
+      },
+      "bestObjective": [
+        0,
+        0,
+        1,
+        30
+      ],
+      "nativeCertified": true,
+      "stats": {
+        "generated": 428,
+        "constructionAttempts": 89,
+        "outerBestCalls": 50,
+        "nestedSimulatedBestCalls": 800,
+        "actionValidateCalls": 3750,
+        "globalObjectiveCalls": 365,
+        "nativeImprovements": 1,
+        "seedImprovements": 0,
+        "broadReconstructionAttempts": 88,
+        "adaptiveAttempts": 44,
+        "adaptiveComplete": 44,
+        "broadReconstructionMs": 1.5644160000028933,
+        "repackAttempts": 66,
+        "repackGeneratorMs": 0.28883099999620754,
+        "indexedReadinessCalls": null,
+        "readinessIndexBuilds": null,
+        "readinessIndexAppends": null,
+        "evaluatedScenarios": 365,
+        "identityLeavesEliminated": 400,
+        "maxResidentCandidates": 8,
+        "completedBestCalls": 50,
+        "interruptedBestCalls": 0,
+        "interruptedBeforeBest": 0,
+        "connectedTwinLeavesEliminated": 0,
+        "completedBestImprovements": 1
+      },
+      "curve": [
+        {
+          "candidateOrigin": null,
+          "ms": 2.612082999999984,
+          "objective": [
+            0,
+            0,
+            1,
+            90
+          ],
+          "source": "external greedy constructive seed; NOT JFactor",
+          "native": false
+        },
+        {
+          "candidateOrigin": "unscreened adjacent interval order exchange",
+          "ms": 4.771665999999641,
+          "objective": [
+            0,
+            0,
+            1,
+            30
+          ],
+          "source": "actual original non-atomic JGroup simulation",
+          "native": true
+        }
+      ],
+      "firstFeasibleMs": 2.5924999999997453
+    },
+    "curve": [
+      {
+        "candidateOrigin": null,
+        "ms": 2.612082999999984,
+        "objective": [
+          0,
+          0,
+          1,
+          90
+        ],
+        "source": "external greedy constructive seed; NOT JFactor",
+        "native": false
+      },
+      {
+        "candidateOrigin": "unscreened adjacent interval order exchange",
+        "ms": 4.771665999999641,
+        "objective": [
+          0,
+          0,
+          1,
+          30
+        ],
+        "source": "actual original non-atomic JGroup simulation",
+        "native": true
+      }
+    ],
+    "receipt": {
+      "method": "external joint feasibility construction + dynamic retention/exchange proposals + original Best",
+      "totalCandidateCeiling": null,
+      "batchMemoryLimit": 8,
+      "nativeCertified": true,
+      "search": "Dynamically generated restricted heuristic trajectory; finite discretized domains; NO completeness/optimality proof",
+      "cursor": "428",
+      "priorElapsedMs": 0
+    }
+  }
+}

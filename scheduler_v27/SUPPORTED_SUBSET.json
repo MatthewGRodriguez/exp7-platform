@@ -1,0 +1,17 @@
+{
+  "files": [
+    "comparison-data.json"
+  ],
+  "cases": [
+    "heldout-tight-128",
+    "heldout-branch-384",
+    "v25-unseen-disrupted-cross-128",
+    "v25-observed-tight-family-scaled-1000",
+    "v26-unseen-braided-160",
+    "v27-maintenance-forkjoin-160"
+  ],
+  "positiveInt32QuantityFieldsVerified": 10056,
+  "productionPolicy": "Present positiveint32 quantities, nonnegativeint32 capacities. Absentmeanszero. Nodepublicrun/protocol/controller/JVMsolve reject unsupported fields. No measuredcase removed. Lowleveloriginalcompiler and read-onlyscoreOnly diagnostics preserve original semantics.",
+  "zeroContract": "Canonical zeroavailability contract unresolved; actual JVM diagnostic hardviolation reproduced. Production0/.5/2147483648 rejected byBOTH engines.",
+  "scope": "Finitegrid domains, same original objective/constraints. Dynamicheuristic trajectory incomplete; UNKNOWN notinfeasibility. Immutablemodel/callerreadonlycheckpoint API, noUIintegration."
+}

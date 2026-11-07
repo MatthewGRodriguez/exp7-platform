@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "checks": 330,
+  "cases": 30,
+  "topologies": "chains/stars/randommulti-parent/conditionalidentity/invalidoverlap; pin/ref/capacityinvalidation,cancel,reentry; debuglinear-readinessassert oneveryindexedlookup",
+  "scope": "Index ONLY original SimulatedBest append-only localoption frames; no crossframe/model cache, no resource score caching or identity contraction"
+}

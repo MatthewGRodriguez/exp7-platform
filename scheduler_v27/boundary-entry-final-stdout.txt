@@ -1,0 +1,11 @@
+{
+  ok: true,
+  additional: [
+    { qty: 0.5, nodeRejected: true, jvmRejected: true },
+    { qty: 2147483648, nodeRejected: true, jvmRejected: true }
+  ],
+  productionNodeRejected: true,
+  productionJVMRejected: true,
+  originalDiagnosticHard: [ -1 ],
+  note: 'Read-only scoreOnly diagnostic intentionally retains original raw score semantics, not production scheduling acceptance.'
+}

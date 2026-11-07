@@ -1,0 +1,18 @@
+{
+  "public static class Constraints": {
+    "same": true,
+    "SHA256": "36d95a147c84446722d7311cdf92c7904ea35361acdd9800b1eb60856b72c968"
+  },
+  "static UnionMoveSelectorConfig neighborhood()": {
+    "same": true,
+    "SHA256": "cb36aadb0187da8e69b5c3c607c5c8515c7c583db76157061bed21d30193e97c"
+  },
+  "static LocalSearchPhaseConfig phase()": {
+    "same": true,
+    "SHA256": "c1bf49d683b2bd672c37c53a5478ad53b8ea8ba6ff46384f5a7b212b2ec7ffcc"
+  },
+  "static SolverFactory<Plan> factory(": {
+    "same": true,
+    "SHA256": "ecead95a3ccf6e5028a110abb8ec42170457d2ef85529e4bebecd9244edfb9f4"
+  }
+}
