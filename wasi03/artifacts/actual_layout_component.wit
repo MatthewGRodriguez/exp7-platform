@@ -1,0 +1,202 @@
+package root:component;
+
+world root {
+  import wasi:cli/environment@0.3.0;
+  import wasi:cli/exit@0.3.0;
+  import wasi:cli/types@0.3.0;
+  import wasi:cli/stdin@0.3.0;
+  import wasi:cli/stdout@0.3.0;
+  import wasi:cli/stderr@0.3.0;
+  import wasi:cli/terminal-input@0.3.0;
+  import wasi:cli/terminal-output@0.3.0;
+  import wasi:cli/terminal-stdin@0.3.0;
+  import wasi:cli/terminal-stdout@0.3.0;
+  import wasi:cli/terminal-stderr@0.3.0;
+  import wasi:clocks/types@0.3.0;
+  import wasi:clocks/monotonic-clock@0.3.0;
+  import wasi:clocks/system-clock@0.3.0;
+  import wasi:random/insecure-seed@0.3.0;
+
+  export jrender:runtime/runtime@0.1.0;
+  export jrender:runtime/drawlist@0.1.0;
+}
+package wasi:cli@0.3.0 {
+  interface environment {
+    get-environment: func() -> list<tuple<string, string>>;
+  }
+  interface exit {
+    exit: func(status: result);
+
+    exit-with-code: func(status-code: u8);
+  }
+  interface types {
+    enum error-code {
+      io,
+      illegal-byte-sequence,
+      pipe,
+    }
+  }
+  interface stdin {
+    use types.{error-code};
+
+    read-via-stream: func() -> tuple<stream<u8>, future<result<_, error-code>>>;
+  }
+  interface stdout {
+    use types.{error-code};
+
+    write-via-stream: func(data: stream<u8>) -> future<result<_, error-code>>;
+  }
+  interface stderr {
+    use types.{error-code};
+
+    write-via-stream: func(data: stream<u8>) -> future<result<_, error-code>>;
+  }
+  interface terminal-input {
+    resource terminal-input;
+  }
+  interface terminal-output {
+    resource terminal-output;
+  }
+  interface terminal-stdin {
+    use terminal-input.{terminal-input};
+
+    get-terminal-stdin: func() -> option<terminal-input>;
+  }
+  interface terminal-stdout {
+    use terminal-output.{terminal-output};
+
+    get-terminal-stdout: func() -> option<terminal-output>;
+  }
+  interface terminal-stderr {
+    use terminal-output.{terminal-output};
+
+    get-terminal-stderr: func() -> option<terminal-output>;
+  }
+}
+
+
+package wasi:clocks@0.3.0 {
+  interface types {
+    type duration = u64;
+  }
+  interface monotonic-clock {
+    use types.{duration};
+
+    type mark = u64;
+
+    now: func() -> mark;
+
+    wait-for: async func(how-long: duration);
+  }
+  interface system-clock {
+    record instant {
+      seconds: s64,
+      nanoseconds: u32,
+    }
+
+    now: func() -> instant;
+  }
+}
+
+
+package wasi:random@0.3.0 {
+  interface insecure-seed {
+    get-insecure-seed: func() -> tuple<u64, u64>;
+  }
+}
+
+
+package jrender:runtime@0.1.0 {
+  interface runtime {
+    load: func(jrb: list<u8>, w: f32, h: f32, dpr: f32, reduced: bool) -> s32;
+
+    resize: func(w: f32, h: f32, dpr: f32) -> u32;
+
+    frame: func(t-ms: f64) -> u32;
+
+    reduced: func(on: bool) -> u32;
+
+    pointer: func(kind: u32, x: f32, y: f32) -> u32;
+
+    visible: func(on: bool) -> u32;
+
+    seek: func(ms: f64) -> u32;
+
+    aspect: func() -> f32;
+
+    clicks: func() -> u32;
+
+    buf-len: func(k: u32) -> u32;
+
+    buf: func(k: u32) -> list<u8>;
+  }
+  interface drawlist {
+    layout: func(request: string) -> result<string, string>;
+
+    layout-patch: func(before: string, after: string) -> result<string, string>;
+
+    create: func(w: f32, h: f32, dpr: f32) -> u32;
+
+    free: func(h: u32);
+
+    load: func(h: u32, bytes: list<u8>) -> s32;
+
+    patch: func(h: u32, bytes: list<u8>) -> s32;
+
+    resize: func(h: u32, w: f32, hh: f32, dpr: f32) -> u32;
+
+    compact: func(h: u32) -> u32;
+
+    pointer: func(h: u32, kind: u32, x: f32, y: f32, buttons: u32) -> u32;
+
+    pointer2: func(h: u32, kind: u32, x: f32, y: f32, buttons: u32, pid: u32, mods: u32) -> u32;
+
+    drag-threshold: func(h: u32, px: f32);
+
+    wheel: func(h: u32, x: f32, y: f32, dx: f32, dy: f32) -> u32;
+
+    key: func(h: u32, down: bool, code: u32) -> u32;
+
+    scroll: func(h: u32, gid: u32, x: f32, y: f32) -> u32;
+
+    scroll-x: func(h: u32, gid: u32) -> f32;
+
+    scroll-y: func(h: u32, gid: u32) -> f32;
+
+    scroll-at: func(h: u32, x: f32, y: f32) -> u32;
+
+    node-flags: func(h: u32, id: u32) -> u32;
+
+    hit: func(h: u32, x: f32, y: f32) -> u32;
+
+    scene-flags: func(h: u32) -> u32;
+
+    clean: func(h: u32);
+
+    events-clear: func(h: u32);
+
+    buf-len: func(h: u32, k: u32) -> u32;
+
+    buf: func(h: u32, k: u32) -> list<u8>;
+
+    font: func(bytes: list<u8>) -> s32;
+
+    measure: func(font: u32, size: f32, cps: list<u8>) -> f32;
+
+    fit: func(font: u32, size: f32, maxw: f32, ell: bool, cps: list<u8>) -> u32;
+
+    font-metrics: func(font: u32, k: u32) -> f32;
+
+    has-glyph: func(font: u32, cp: u32) -> bool;
+
+    glyph-cp: func(font: u32, i: u32) -> u32;
+
+    wrap: func(font: u32, size: f32, maxw: f32, maxl: u32, ell: bool, cps: list<u8>) -> list<u8>;
+
+    advances: func(font: u32, size: f32, cps: list<u8>) -> list<u8>;
+
+    rich: func(cps: list<u8>) -> tuple<u32, u32, list<u8>>;
+
+    mem-pages: func() -> u32;
+  }
+}

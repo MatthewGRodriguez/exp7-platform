@@ -23,6 +23,10 @@ interface runtime {
 
 /// Newer draw-list / text / hit / patch ABI (jrd_*). Faithful to Artist runtime/src/dl.rs.
 interface drawlist {
+  /// Original production HTML/DOM layout, text-fit, stable IDs and JRDL encoding.
+  layout: func(request: string) -> result<string, string>;
+  /// Original production keyed LIS diff and exact JRDP encoding.
+  layout-patch: func(before: string, after: string) -> result<string, string>;
   create: func(w: f32, h: f32, dpr: f32) -> u32;
   free: func(h: u32);
   /// Load scene bytes into handle. 0 ok; negative = error code from jrd_load.

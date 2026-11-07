@@ -5,6 +5,8 @@ edition = "2021"
 description = "WASI 0.3 WIT export of JRender jr_* Host ABI (tessellation/load/frame/buffers)"
 
 [dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+ryu-js = "1.0.3"
 wit-bindgen-rt = { version = "0.44.0", features = ["bitflags"] }
 jrender = { path = "../../runtime" }
 

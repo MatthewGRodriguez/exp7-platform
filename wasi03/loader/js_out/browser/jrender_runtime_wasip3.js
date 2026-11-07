@@ -139,6 +139,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
     return { ptr, len: str.length };
   }
   
+  const TEXT_DECODER_UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
   const TEXT_ENCODER_UTF8 = new TextEncoder();
   
   function _utf8AllocateAndEncode(s, realloc, memory) {
@@ -9050,6 +9051,14 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
       
       const symbolRscHandle = Symbol('handle');
       
+      class ComponentError extends Error {
+        constructor (value) {
+          const enumerable = typeof value !== 'string';
+          super(enumerable ? `${String(value)} (see error.payload)` : value);
+          Object.defineProperty(this, 'payload', { value, enumerable });
+        }
+      }
+      
       function throwInvalidBool() {
         throw new TypeError('invalid variant discriminant for bool');
       }
@@ -9260,6 +9269,14 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
       
       if (now$1=== undefined) {
         const err = new Error("unexpectedly undefined instance import 'now$1', was 'now' available at instantiation?");
+        console.error("ERROR:", err.toString());
+        throw err;
+      }
+      
+      const { getInsecureSeed } = imports["wasi:random/insecure-seed"];
+      
+      if (getInsecureSeed=== undefined) {
+        const err = new Error("unexpectedly undefined instance import 'getInsecureSeed', was 'getInsecureSeed' available at instantiation?");
         console.error("ERROR:", err.toString());
         throw err;
       }
@@ -10075,7 +10092,91 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
         let realloc0;
         let realloc0Async;
         
-        const _trampoline20 = function(arg0) {
+        const _trampoline19 = function(arg0) {
+          _debugLog('[iface="wasi:random/insecure-seed@0.3.0", function="get-insecure-seed"] [Instruction::CallInterface] (sync, @ enter)');
+          const hostProvided = true;
+          
+          let parentTask;
+          let task;
+          let threadID;
+          let subtask;
+          
+          const createTask = () => {
+            ({ task, threadID } = createNewCurrentImplicitThread({
+              componentIdx: -1,
+              isAsync: false,
+              entryFnName: 'getInsecureSeed',
+              getCallbackFn: () => null,
+              callbackFnName: null,
+              errHandling: 'none',
+              callingWasmExport: false,
+            }));
+          };
+          
+          taskCreation: {
+            parentTask = getCurrentTask(
+            0,
+            _getGlobalCurrentThreadMeta(0)?.taskID,
+            )?.task;
+            
+            if (!parentTask) {
+              createTask();
+              break taskCreation;
+            }
+            
+            createTask();
+            
+            if (hostProvided) {
+              subtask = parentTask.getLatestSubtask();
+              if (!subtask) {
+                throw new Error(`Missing subtask (in parent task [${parentTask.id()}]) for host import, has the import been lowered? (ensure asyncImports are set properly)`);
+              }
+              task.setParentSubtask(subtask);
+            }
+          }
+          
+          const started = task.enterSync();
+          let ret;
+          
+          
+          try {
+            ret = _withGlobalCurrentThreadMeta({
+              componentIdx: task.componentIdx(),
+              taskID: task.id(),
+              threadID,
+              fn: () => _trackHostOperation(() => getInsecureSeed()),
+            })
+            ;
+          } catch (err) {
+            
+            _debugLog('[Instruction::CallInterface] error during sync call', {
+              taskID: task.id(),
+              subtaskID: task.getParentSubtask()?.id(),
+              err,
+            });
+            getOrCreateAsyncState(0).markTrapped(err);
+            task.setErrored(err);
+            task.reject(err);
+            task.exit();
+            throw err;
+            
+          }
+          
+          var [tuple0_0, tuple0_1] = ret;
+          dataView(memory0).setBigInt64(((arg0 >>> 0)) + 0, toUint64(tuple0_0), true);
+          dataView(memory0).setBigInt64(((arg0 >>> 0)) + 8, toUint64(tuple0_1), true);
+          _debugLog('[iface="wasi:random/insecure-seed@0.3.0", function="get-insecure-seed"][Instruction::Return]', {
+            funcName: 'get-insecure-seed',
+            paramCount: 0,
+            async: false,
+            postReturn: false
+          });
+          task.resolve([ret]);
+          task.exit();
+        }
+        _trampoline19.fnName = 'wasi:random/insecure-seed@0.3.0#getInsecureSeed';
+        
+        const _trampoline21 = function(arg0) {
           _debugLog('[iface="wasi:cli/stdin@0.3.0", function="read-via-stream"] [Instruction::CallInterface] (sync, @ enter)');
           const hostProvided = true;
           
@@ -10329,9 +10430,9 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           task.resolve([ret]);
           task.exit();
         }
-        _trampoline20.fnName = 'wasi:cli/stdin@0.3.0#readViaStream';
+        _trampoline21.fnName = 'wasi:cli/stdin@0.3.0#readViaStream';
         
-        const _trampoline24 = function(arg0) {
+        const _trampoline25 = function(arg0) {
           _debugLog('[iface="wasi:cli/environment@0.3.0", function="get-environment"] [Instruction::CallInterface] (sync, @ enter)');
           const hostProvided = true;
           
@@ -10506,7 +10607,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           task.resolve([ret]);
           task.exit();
         }
-        _trampoline24.fnName = 'wasi:cli/environment@0.3.0#getEnvironment';
+        _trampoline25.fnName = 'wasi:cli/environment@0.3.0#getEnvironment';
         
         const handleTable0 = [T_FLAG, 0];
         handleTable0._createdReps = new Set();
@@ -10518,7 +10619,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
         
         HANDLE_TABLES[0] = handleTable0;
         
-        const _trampoline25 = function(arg0) {
+        const _trampoline26 = function(arg0) {
           _debugLog('[iface="wasi:cli/terminal-stdin@0.3.0", function="get-terminal-stdin"] [Instruction::CallInterface] (sync, @ enter)');
           const hostProvided = true;
           
@@ -10618,7 +10719,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           task.resolve([ret]);
           task.exit();
         }
-        _trampoline25.fnName = 'wasi:cli/terminal-stdin@0.3.0#getTerminalStdin';
+        _trampoline26.fnName = 'wasi:cli/terminal-stdin@0.3.0#getTerminalStdin';
         
         const handleTable1 = [T_FLAG, 0];
         handleTable1._createdReps = new Set();
@@ -10630,7 +10731,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
         
         HANDLE_TABLES[1] = handleTable1;
         
-        const _trampoline26 = function(arg0) {
+        const _trampoline27 = function(arg0) {
           _debugLog('[iface="wasi:cli/terminal-stdout@0.3.0", function="get-terminal-stdout"] [Instruction::CallInterface] (sync, @ enter)');
           const hostProvided = true;
           
@@ -10730,9 +10831,9 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           task.resolve([ret]);
           task.exit();
         }
-        _trampoline26.fnName = 'wasi:cli/terminal-stdout@0.3.0#getTerminalStdout';
+        _trampoline27.fnName = 'wasi:cli/terminal-stdout@0.3.0#getTerminalStdout';
         
-        const _trampoline27 = function(arg0) {
+        const _trampoline28 = function(arg0) {
           _debugLog('[iface="wasi:cli/terminal-stderr@0.3.0", function="get-terminal-stderr"] [Instruction::CallInterface] (sync, @ enter)');
           const hostProvided = true;
           
@@ -10832,9 +10933,9 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           task.resolve([ret]);
           task.exit();
         }
-        _trampoline27.fnName = 'wasi:cli/terminal-stderr@0.3.0#getTerminalStderr';
+        _trampoline28.fnName = 'wasi:cli/terminal-stderr@0.3.0#getTerminalStderr';
         
-        const _trampoline28 = function(arg0) {
+        const _trampoline29 = function(arg0) {
           _debugLog('[iface="wasi:clocks/system-clock@0.3.0", function="now"] [Instruction::CallInterface] (sync, @ enter)');
           const hostProvided = true;
           
@@ -10916,7 +11017,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           task.resolve([ret]);
           task.exit();
         }
-        _trampoline28.fnName = 'wasi:clocks/system-clock@0.3.0#now$1';
+        _trampoline29.fnName = 'wasi:clocks/system-clock@0.3.0#now$1';
         let exports2;
         let realloc1;
         let realloc1Async;
@@ -10930,7 +11031,11 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
         let postReturn3Async;
         let postReturn4;
         let postReturn4Async;
-        let exports2Hook42;
+        let postReturn5;
+        let postReturn5Async;
+        let postReturn6;
+        let postReturn6Async;
+        let exports2Hook46;
         
         async function load(arg0, arg1, arg2, arg3, arg4) {
           
@@ -10942,7 +11047,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook42',
+            entryFnName: 'exports2Hook46',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -10950,7 +11055,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(14);
+          task.setReturnResultTypeIdx(16);
           
           
           const started = await task.enter();
@@ -11048,7 +11153,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook42(ptr0, len0, +arg1, +arg2, +arg3, arg4 ? 1 : 0),
+                    fn: () => exports2Hook46(ptr0, len0, +arg1, +arg2, +arg3, arg4 ? 1 : 0),
                   });
                 } catch (err) {
                   
@@ -11087,7 +11192,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook45;
+        let exports2Hook49;
         
         async function resize(arg0, arg1, arg2) {
           
@@ -11099,7 +11204,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook45',
+            entryFnName: 'exports2Hook49',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -11107,7 +11212,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -11159,7 +11264,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook45(+arg0, +arg1, +arg2),
+                    fn: () => exports2Hook49(+arg0, +arg1, +arg2),
                   });
                 } catch (err) {
                   
@@ -11198,7 +11303,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook41;
+        let exports2Hook45;
         
         async function frame(arg0) {
           
@@ -11210,7 +11315,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook41',
+            entryFnName: 'exports2Hook45',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -11218,7 +11323,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -11270,7 +11375,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook41(+arg0),
+                    fn: () => exports2Hook45(+arg0),
                   });
                 } catch (err) {
                   
@@ -11309,7 +11414,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook44;
+        let exports2Hook48;
         
         async function reduced(arg0) {
           
@@ -11321,7 +11426,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook44',
+            entryFnName: 'exports2Hook48',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -11329,7 +11434,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -11381,7 +11486,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook44(arg0 ? 1 : 0),
+                    fn: () => exports2Hook48(arg0 ? 1 : 0),
                   });
                 } catch (err) {
                   
@@ -11420,7 +11525,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook43;
+        let exports2Hook47;
         
         async function pointer(arg0, arg1, arg2) {
           
@@ -11432,7 +11537,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook43',
+            entryFnName: 'exports2Hook47',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -11440,7 +11545,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -11492,7 +11597,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook43(toUint32(arg0), +arg1, +arg2),
+                    fn: () => exports2Hook47(toUint32(arg0), +arg1, +arg2),
                   });
                 } catch (err) {
                   
@@ -11531,7 +11636,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook47;
+        let exports2Hook51;
         
         async function visible(arg0) {
           
@@ -11543,7 +11648,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook47',
+            entryFnName: 'exports2Hook51',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -11551,7 +11656,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -11603,7 +11708,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook47(arg0 ? 1 : 0),
+                    fn: () => exports2Hook51(arg0 ? 1 : 0),
                   });
                 } catch (err) {
                   
@@ -11642,7 +11747,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook46;
+        let exports2Hook50;
         
         async function seek(arg0) {
           
@@ -11654,7 +11759,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook46',
+            entryFnName: 'exports2Hook50',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -11662,7 +11767,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -11714,7 +11819,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook46(+arg0),
+                    fn: () => exports2Hook50(+arg0),
                   });
                 } catch (err) {
                   
@@ -11753,7 +11858,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook36;
+        let exports2Hook40;
         
         async function aspect() {
           
@@ -11765,7 +11870,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook36',
+            entryFnName: 'exports2Hook40',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -11773,7 +11878,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(20);
+          task.setReturnResultTypeIdx(22);
           
           
           const started = await task.enter();
@@ -11825,7 +11930,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook36(),
+                    fn: () => exports2Hook40(),
                   });
                 } catch (err) {
                   
@@ -11864,7 +11969,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook40;
+        let exports2Hook44;
         
         async function clicks() {
           
@@ -11876,7 +11981,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook40',
+            entryFnName: 'exports2Hook44',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -11884,7 +11989,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -11936,7 +12041,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook40(),
+                    fn: () => exports2Hook44(),
                   });
                 } catch (err) {
                   
@@ -11975,7 +12080,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook39;
+        let exports2Hook43;
         
         async function bufLen(arg0) {
           
@@ -11987,7 +12092,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook39',
+            entryFnName: 'exports2Hook43',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -11995,7 +12100,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -12047,7 +12152,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook39(toUint32(arg0)),
+                    fn: () => exports2Hook43(toUint32(arg0)),
                   });
                 } catch (err) {
                   
@@ -12086,7 +12191,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook37;
+        let exports2Hook41;
         
         async function buf(arg0) {
           
@@ -12098,7 +12203,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook37',
+            entryFnName: 'exports2Hook41',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -12106,7 +12211,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(21);
+          task.setReturnResultTypeIdx(23);
           
           
           const started = await task.enter();
@@ -12158,7 +12263,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook37(toUint32(arg0)),
+                    fn: () => exports2Hook41(toUint32(arg0)),
                   });
                 } catch (err) {
                   
@@ -12216,6 +12321,407 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
+        let exports2Hook18;
+        
+        async function layout(arg0) {
+          
+          const hostProvided = false;
+          getOrCreateAsyncState(0).throwIfTrapped();
+          
+          const { task, threadID } = createNewCurrentImplicitThread({
+            componentIdx: 0,
+            isAsync: false,
+            isManualAsync: true,
+            preserveFutureResult: false,
+            entryFnName: 'exports2Hook18',
+            getCallbackFn: () => null,
+            callbackFnName: null,
+            errHandling: 'throw-result-err',
+            callingWasmExport: true,
+          });
+          task.setCalleeIsAsync(false);
+          task.setFuncTypeIsAsync(false);
+          task.setReturnResultTypeIdx(25);
+          
+          
+          const started = await task.enter();
+          if (!started) {
+            _debugLog('[Instruction::AsyncTaskReturn] failed to enter task', {
+              taskID: task.id(),
+              subtaskID: task.currentSubtask()?.id(),
+            });
+            // (the deadlock detector records why entry was given up on)
+            throw task.isErrored() ?? new Error("failed to enter task");
+          }
+          // The store may have trapped while this task waited to enter: nothing
+          // runs after a trap (Canonical ABI), so this call fails too.
+          try {
+            getOrCreateAsyncState(0).throwIfInterrupted();
+          } catch (err) {
+            task.setErrored(err);
+            task.reject(err);
+            task.exit({ skipExclusiveLockCheck: true });
+            throw err;
+          }
+          
+          CURRENT_TASK_MAY_BLOCK.value = task.mayBlock() ? 1 : 0;
+          
+          if (0!== null) {
+            task.setReturnMemoryIdx(0);
+            task.setReturnMemory((() => memory0)());
+          }
+          
+          
+          return await _withGlobalCurrentThreadMetaAsync({
+            taskID: task.id(),
+            threadID,
+            componentIdx: task.componentIdx(),
+            fn: async () => {
+              try {
+                
+                
+                var encodeRes = _utf8AllocateAndEncode(arg0, ((...args) => {
+                  const state = getOrCreateAsyncState(0);
+                  const previousMayLeave = state.mayLeave;
+                  const meta = _getGlobalCurrentThreadMeta(0);
+                  const thread = meta && getCurrentThread(meta.componentIdx, meta.threadID, meta.taskID)?.thread;
+                  const previousStorage = thread?.storage;
+                  if (thread) { thread.storage = [0, 0]; }
+                  state.mayLeave = false;
+                  const restore = () => {
+                    state.mayLeave = previousMayLeave;
+                    if (thread) { thread.storage = previousStorage; }
+                  };
+                  let result;
+                  try {
+                    result = realloc1(...args);
+                  } catch (err) {
+                    restore();
+                    throw err;
+                  }
+                  if (result && typeof result.then === 'function') {
+                    return Promise.resolve(result).finally(restore);
+                  }
+                  restore();
+                  return result;
+                }), memory0);
+                var ptr0= encodeRes.ptr;
+                var len0 = encodeRes.len;
+                
+                _debugLog('[iface="jrender:runtime/drawlist@0.1.0", function="layout"][Instruction::CallWasm] enter', {
+                  funcName: 'layout',
+                  paramCount: 2,
+                  async: false,
+                  postReturn: true,
+                });
+                
+                let ret;
+                
+                try {
+                  ret =  await _withGlobalCurrentThreadMeta({
+                    taskID: task.id(),
+                    threadID,
+                    componentIdx: task.componentIdx(),
+                    fn: () => exports2Hook18(ptr0, len0),
+                  });
+                } catch (err) {
+                  
+                  _debugLog('[Instruction::CallWasm] error during async call', {
+                    taskID: task.id(),
+                    err,
+                  });
+                  getOrCreateAsyncState(0).markTrapped(err);
+                  task.setErrored(err);
+                  task.reject(err);
+                  task.exit();
+                  return task.completionPromise();
+                  
+                }
+                task.endFirstSlice();
+                
+                let variant3;
+                switch (dataView(memory0).getUint8(((ret >>> 0)) + 0, true)) {
+                  case 0: {
+                    var ptr1 = dataView(memory0).getUint32(((ret >>> 0)) + 4, true) >>> 0;
+                    var len1 = dataView(memory0).getUint32(((ret >>> 0)) + 8, true);
+                    var result1 = TEXT_DECODER_UTF8.decode(new Uint8Array(memory0.buffer, ptr1, len1));
+                    variant3= {
+                      tag: 'ok',
+                      val: result1
+                    };
+                    break;
+                  }
+                  case 1: {
+                    var ptr2 = dataView(memory0).getUint32(((ret >>> 0)) + 4, true) >>> 0;
+                    var len2 = dataView(memory0).getUint32(((ret >>> 0)) + 8, true);
+                    var result2 = TEXT_DECODER_UTF8.decode(new Uint8Array(memory0.buffer, ptr2, len2));
+                    variant3= {
+                      tag: 'err',
+                      val: result2
+                    };
+                    break;
+                  }
+                  default: {
+                    throw new TypeError('invalid variant discriminant for expected');
+                  }
+                }
+                _debugLog('[iface="jrender:runtime/drawlist@0.1.0", function="layout"][Instruction::Return]', {
+                  funcName: 'layout',
+                  paramCount: 1,
+                  async: false,
+                  postReturn: true
+                });
+                const retCopy = variant3;
+                task.resolve([retCopy]);
+                
+                let cstate = getOrCreateAsyncState(0);
+                cstate.mayLeave = false;
+                try {
+                  postReturn1(ret);
+                } catch (err) {
+                  err = _postReturnTrap(0, err);
+                  // Cleanup can fail after the result was recorded.
+                  task.reject(err);
+                  throw err;
+                }
+                cstate.mayLeave = true;
+                task.exit();
+                
+                
+                
+                if (typeof retCopy === 'object' && retCopy.tag === 'err') {
+                  throw new ComponentError(retCopy.val);
+                }
+                return retCopy.val;
+                
+                
+              } catch (err) {
+                if (!task.isResolvedState()) {
+                  task.setErrored(err);
+                  task.reject(err);
+                }
+                if (!task.isExited()) { task.exit({ skipExclusiveLockCheck: true }); }
+                throw err;
+              }
+            },
+          });
+          
+        }
+        let exports2Hook20;
+        
+        async function layoutPatch(arg0, arg1) {
+          
+          const hostProvided = false;
+          getOrCreateAsyncState(0).throwIfTrapped();
+          
+          const { task, threadID } = createNewCurrentImplicitThread({
+            componentIdx: 0,
+            isAsync: false,
+            isManualAsync: true,
+            preserveFutureResult: false,
+            entryFnName: 'exports2Hook20',
+            getCallbackFn: () => null,
+            callbackFnName: null,
+            errHandling: 'throw-result-err',
+            callingWasmExport: true,
+          });
+          task.setCalleeIsAsync(false);
+          task.setFuncTypeIsAsync(false);
+          task.setReturnResultTypeIdx(25);
+          
+          
+          const started = await task.enter();
+          if (!started) {
+            _debugLog('[Instruction::AsyncTaskReturn] failed to enter task', {
+              taskID: task.id(),
+              subtaskID: task.currentSubtask()?.id(),
+            });
+            // (the deadlock detector records why entry was given up on)
+            throw task.isErrored() ?? new Error("failed to enter task");
+          }
+          // The store may have trapped while this task waited to enter: nothing
+          // runs after a trap (Canonical ABI), so this call fails too.
+          try {
+            getOrCreateAsyncState(0).throwIfInterrupted();
+          } catch (err) {
+            task.setErrored(err);
+            task.reject(err);
+            task.exit({ skipExclusiveLockCheck: true });
+            throw err;
+          }
+          
+          CURRENT_TASK_MAY_BLOCK.value = task.mayBlock() ? 1 : 0;
+          
+          if (0!== null) {
+            task.setReturnMemoryIdx(0);
+            task.setReturnMemory((() => memory0)());
+          }
+          
+          
+          return await _withGlobalCurrentThreadMetaAsync({
+            taskID: task.id(),
+            threadID,
+            componentIdx: task.componentIdx(),
+            fn: async () => {
+              try {
+                
+                
+                var encodeRes = _utf8AllocateAndEncode(arg0, ((...args) => {
+                  const state = getOrCreateAsyncState(0);
+                  const previousMayLeave = state.mayLeave;
+                  const meta = _getGlobalCurrentThreadMeta(0);
+                  const thread = meta && getCurrentThread(meta.componentIdx, meta.threadID, meta.taskID)?.thread;
+                  const previousStorage = thread?.storage;
+                  if (thread) { thread.storage = [0, 0]; }
+                  state.mayLeave = false;
+                  const restore = () => {
+                    state.mayLeave = previousMayLeave;
+                    if (thread) { thread.storage = previousStorage; }
+                  };
+                  let result;
+                  try {
+                    result = realloc1(...args);
+                  } catch (err) {
+                    restore();
+                    throw err;
+                  }
+                  if (result && typeof result.then === 'function') {
+                    return Promise.resolve(result).finally(restore);
+                  }
+                  restore();
+                  return result;
+                }), memory0);
+                var ptr0= encodeRes.ptr;
+                var len0 = encodeRes.len;
+                
+                
+                var encodeRes = _utf8AllocateAndEncode(arg1, ((...args) => {
+                  const state = getOrCreateAsyncState(0);
+                  const previousMayLeave = state.mayLeave;
+                  const meta = _getGlobalCurrentThreadMeta(0);
+                  const thread = meta && getCurrentThread(meta.componentIdx, meta.threadID, meta.taskID)?.thread;
+                  const previousStorage = thread?.storage;
+                  if (thread) { thread.storage = [0, 0]; }
+                  state.mayLeave = false;
+                  const restore = () => {
+                    state.mayLeave = previousMayLeave;
+                    if (thread) { thread.storage = previousStorage; }
+                  };
+                  let result;
+                  try {
+                    result = realloc1(...args);
+                  } catch (err) {
+                    restore();
+                    throw err;
+                  }
+                  if (result && typeof result.then === 'function') {
+                    return Promise.resolve(result).finally(restore);
+                  }
+                  restore();
+                  return result;
+                }), memory0);
+                var ptr1= encodeRes.ptr;
+                var len1 = encodeRes.len;
+                
+                _debugLog('[iface="jrender:runtime/drawlist@0.1.0", function="layout-patch"][Instruction::CallWasm] enter', {
+                  funcName: 'layout-patch',
+                  paramCount: 4,
+                  async: false,
+                  postReturn: true,
+                });
+                
+                let ret;
+                
+                try {
+                  ret =  await _withGlobalCurrentThreadMeta({
+                    taskID: task.id(),
+                    threadID,
+                    componentIdx: task.componentIdx(),
+                    fn: () => exports2Hook20(ptr0, len0, ptr1, len1),
+                  });
+                } catch (err) {
+                  
+                  _debugLog('[Instruction::CallWasm] error during async call', {
+                    taskID: task.id(),
+                    err,
+                  });
+                  getOrCreateAsyncState(0).markTrapped(err);
+                  task.setErrored(err);
+                  task.reject(err);
+                  task.exit();
+                  return task.completionPromise();
+                  
+                }
+                task.endFirstSlice();
+                
+                let variant4;
+                switch (dataView(memory0).getUint8(((ret >>> 0)) + 0, true)) {
+                  case 0: {
+                    var ptr2 = dataView(memory0).getUint32(((ret >>> 0)) + 4, true) >>> 0;
+                    var len2 = dataView(memory0).getUint32(((ret >>> 0)) + 8, true);
+                    var result2 = TEXT_DECODER_UTF8.decode(new Uint8Array(memory0.buffer, ptr2, len2));
+                    variant4= {
+                      tag: 'ok',
+                      val: result2
+                    };
+                    break;
+                  }
+                  case 1: {
+                    var ptr3 = dataView(memory0).getUint32(((ret >>> 0)) + 4, true) >>> 0;
+                    var len3 = dataView(memory0).getUint32(((ret >>> 0)) + 8, true);
+                    var result3 = TEXT_DECODER_UTF8.decode(new Uint8Array(memory0.buffer, ptr3, len3));
+                    variant4= {
+                      tag: 'err',
+                      val: result3
+                    };
+                    break;
+                  }
+                  default: {
+                    throw new TypeError('invalid variant discriminant for expected');
+                  }
+                }
+                _debugLog('[iface="jrender:runtime/drawlist@0.1.0", function="layout-patch"][Instruction::Return]', {
+                  funcName: 'layout-patch',
+                  paramCount: 1,
+                  async: false,
+                  postReturn: true
+                });
+                const retCopy = variant4;
+                task.resolve([retCopy]);
+                
+                let cstate = getOrCreateAsyncState(0);
+                cstate.mayLeave = false;
+                try {
+                  postReturn2(ret);
+                } catch (err) {
+                  err = _postReturnTrap(0, err);
+                  // Cleanup can fail after the result was recorded.
+                  task.reject(err);
+                  throw err;
+                }
+                cstate.mayLeave = true;
+                task.exit();
+                
+                
+                
+                if (typeof retCopy === 'object' && retCopy.tag === 'err') {
+                  throw new ComponentError(retCopy.val);
+                }
+                return retCopy.val;
+                
+                
+              } catch (err) {
+                if (!task.isResolvedState()) {
+                  task.setErrored(err);
+                  task.reject(err);
+                }
+                if (!task.isExited()) { task.exit({ skipExclusiveLockCheck: true }); }
+                throw err;
+              }
+            },
+          });
+          
+        }
         let exports2Hook7;
         
         async function create(arg0, arg1, arg2) {
@@ -12236,7 +12742,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -12437,7 +12943,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook18;
+        let exports2Hook22;
         
         async function load$1(arg0, arg1) {
           
@@ -12449,7 +12955,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook18',
+            entryFnName: 'exports2Hook22',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -12457,7 +12963,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(14);
+          task.setReturnResultTypeIdx(16);
           
           
           const started = await task.enter();
@@ -12555,7 +13061,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook18(toUint32(arg0), ptr0, len0),
+                    fn: () => exports2Hook22(toUint32(arg0), ptr0, len0),
                   });
                 } catch (err) {
                   
@@ -12594,7 +13100,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook22;
+        let exports2Hook26;
         
         async function patch(arg0, arg1) {
           
@@ -12606,7 +13112,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook22',
+            entryFnName: 'exports2Hook26',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -12614,7 +13120,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(14);
+          task.setReturnResultTypeIdx(16);
           
           
           const started = await task.enter();
@@ -12712,7 +13218,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook22(toUint32(arg0), ptr0, len0),
+                    fn: () => exports2Hook26(toUint32(arg0), ptr0, len0),
                   });
                 } catch (err) {
                   
@@ -12751,7 +13257,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook25;
+        let exports2Hook29;
         
         async function resize$1(arg0, arg1, arg2, arg3) {
           
@@ -12763,7 +13269,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook25',
+            entryFnName: 'exports2Hook29',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -12771,7 +13277,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -12823,7 +13329,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook25(toUint32(arg0), +arg1, +arg2, +arg3),
+                    fn: () => exports2Hook29(toUint32(arg0), +arg1, +arg2, +arg3),
                   });
                 } catch (err) {
                   
@@ -12882,7 +13388,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -12973,7 +13479,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook23;
+        let exports2Hook27;
         
         async function pointer$1(arg0, arg1, arg2, arg3, arg4) {
           
@@ -12985,7 +13491,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook23',
+            entryFnName: 'exports2Hook27',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -12993,7 +13499,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -13045,7 +13551,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook23(toUint32(arg0), toUint32(arg1), +arg2, +arg3, toUint32(arg4)),
+                    fn: () => exports2Hook27(toUint32(arg0), toUint32(arg1), +arg2, +arg3, toUint32(arg4)),
                   });
                 } catch (err) {
                   
@@ -13084,7 +13590,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook24;
+        let exports2Hook28;
         
         async function pointer2(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
           
@@ -13096,7 +13602,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook24',
+            entryFnName: 'exports2Hook28',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -13104,7 +13610,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -13156,7 +13662,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook24(toUint32(arg0), toUint32(arg1), +arg2, +arg3, toUint32(arg4), toUint32(arg5), toUint32(arg6)),
+                    fn: () => exports2Hook28(toUint32(arg0), toUint32(arg1), +arg2, +arg3, toUint32(arg4), toUint32(arg5), toUint32(arg6)),
                   });
                 } catch (err) {
                   
@@ -13305,7 +13811,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook33;
+        let exports2Hook37;
         
         async function wheel(arg0, arg1, arg2, arg3, arg4) {
           
@@ -13317,7 +13823,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook33',
+            entryFnName: 'exports2Hook37',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -13325,7 +13831,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -13377,7 +13883,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook33(toUint32(arg0), +arg1, +arg2, +arg3, +arg4),
+                    fn: () => exports2Hook37(toUint32(arg0), +arg1, +arg2, +arg3, +arg4),
                   });
                 } catch (err) {
                   
@@ -13436,7 +13942,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -13527,7 +14033,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook29;
+        let exports2Hook33;
         
         async function scroll(arg0, arg1, arg2, arg3) {
           
@@ -13539,7 +14045,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook29',
+            entryFnName: 'exports2Hook33',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -13547,7 +14053,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -13599,7 +14105,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook29(toUint32(arg0), toUint32(arg1), +arg2, +arg3),
+                    fn: () => exports2Hook33(toUint32(arg0), toUint32(arg1), +arg2, +arg3),
                   });
                 } catch (err) {
                   
@@ -13638,7 +14144,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook31;
+        let exports2Hook35;
         
         async function scrollX(arg0, arg1) {
           
@@ -13650,7 +14156,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook31',
+            entryFnName: 'exports2Hook35',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -13658,7 +14164,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(20);
+          task.setReturnResultTypeIdx(22);
           
           
           const started = await task.enter();
@@ -13710,7 +14216,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook31(toUint32(arg0), toUint32(arg1)),
+                    fn: () => exports2Hook35(toUint32(arg0), toUint32(arg1)),
                   });
                 } catch (err) {
                   
@@ -13749,7 +14255,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook32;
+        let exports2Hook36;
         
         async function scrollY(arg0, arg1) {
           
@@ -13761,7 +14267,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook32',
+            entryFnName: 'exports2Hook36',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -13769,7 +14275,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(20);
+          task.setReturnResultTypeIdx(22);
           
           
           const started = await task.enter();
@@ -13821,7 +14327,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook32(toUint32(arg0), toUint32(arg1)),
+                    fn: () => exports2Hook36(toUint32(arg0), toUint32(arg1)),
                   });
                 } catch (err) {
                   
@@ -13860,7 +14366,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook30;
+        let exports2Hook34;
         
         async function scrollAt(arg0, arg1, arg2) {
           
@@ -13872,7 +14378,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook30',
+            entryFnName: 'exports2Hook34',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -13880,7 +14386,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -13932,7 +14438,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook30(toUint32(arg0), +arg1, +arg2),
+                    fn: () => exports2Hook34(toUint32(arg0), +arg1, +arg2),
                   });
                 } catch (err) {
                   
@@ -13971,7 +14477,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook21;
+        let exports2Hook25;
         
         async function nodeFlags(arg0, arg1) {
           
@@ -13983,7 +14489,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook21',
+            entryFnName: 'exports2Hook25',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -13991,7 +14497,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -14043,7 +14549,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook21(toUint32(arg0), toUint32(arg1)),
+                    fn: () => exports2Hook25(toUint32(arg0), toUint32(arg1)),
                   });
                 } catch (err) {
                   
@@ -14102,7 +14608,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -14193,7 +14699,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook28;
+        let exports2Hook32;
         
         async function sceneFlags(arg0) {
           
@@ -14205,7 +14711,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook28',
+            entryFnName: 'exports2Hook32',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -14213,7 +14719,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -14265,7 +14771,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook28(toUint32(arg0)),
+                    fn: () => exports2Hook32(toUint32(arg0)),
                   });
                 } catch (err) {
                   
@@ -14544,7 +15050,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -14655,7 +15161,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(21);
+          task.setReturnResultTypeIdx(23);
           
           
           const started = await task.enter();
@@ -14741,7 +15247,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                 let cstate = getOrCreateAsyncState(0);
                 cstate.mayLeave = false;
                 try {
-                  postReturn1(ret);
+                  postReturn3(ret);
                 } catch (err) {
                   err = _postReturnTrap(0, err);
                   // Cleanup can fail after the result was recorded.
@@ -14785,7 +15291,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(14);
+          task.setReturnResultTypeIdx(16);
           
           
           const started = await task.enter();
@@ -14922,7 +15428,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook19;
+        let exports2Hook23;
         
         async function measure(arg0, arg1, arg2) {
           
@@ -14934,7 +15440,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook19',
+            entryFnName: 'exports2Hook23',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -14942,7 +15448,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(20);
+          task.setReturnResultTypeIdx(22);
           
           
           const started = await task.enter();
@@ -15040,7 +15546,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook19(toUint32(arg0), +arg1, ptr0, len0),
+                    fn: () => exports2Hook23(toUint32(arg0), +arg1, ptr0, len0),
                   });
                 } catch (err) {
                   
@@ -15099,7 +15605,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -15256,7 +15762,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(20);
+          task.setReturnResultTypeIdx(22);
           
           
           const started = await task.enter();
@@ -15367,7 +15873,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(18);
+          task.setReturnResultTypeIdx(20);
           
           
           const started = await task.enter();
@@ -15479,7 +15985,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -15570,7 +16076,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook34;
+        let exports2Hook38;
         
         async function wrap(arg0, arg1, arg2, arg3, arg4, arg5) {
           
@@ -15582,7 +16088,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook34',
+            entryFnName: 'exports2Hook38',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -15590,7 +16096,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(21);
+          task.setReturnResultTypeIdx(23);
           
           
           const started = await task.enter();
@@ -15688,7 +16194,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook34(toUint32(arg0), +arg1, +arg2, toUint32(arg3), arg4 ? 1 : 0, ptr0, len0),
+                    fn: () => exports2Hook38(toUint32(arg0), +arg1, +arg2, toUint32(arg3), arg4 ? 1 : 0, ptr0, len0),
                   });
                 } catch (err) {
                   
@@ -15722,7 +16228,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                 let cstate = getOrCreateAsyncState(0);
                 cstate.mayLeave = false;
                 try {
-                  postReturn2(ret);
+                  postReturn4(ret);
                 } catch (err) {
                   err = _postReturnTrap(0, err);
                   // Cleanup can fail after the result was recorded.
@@ -15766,7 +16272,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(21);
+          task.setReturnResultTypeIdx(23);
           
           
           const started = await task.enter();
@@ -15898,7 +16404,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                 let cstate = getOrCreateAsyncState(0);
                 cstate.mayLeave = false;
                 try {
-                  postReturn3(ret);
+                  postReturn5(ret);
                 } catch (err) {
                   err = _postReturnTrap(0, err);
                   // Cleanup can fail after the result was recorded.
@@ -15922,7 +16428,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook26;
+        let exports2Hook30;
         
         async function rich(arg0) {
           
@@ -15934,7 +16440,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook26',
+            entryFnName: 'exports2Hook30',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -15942,7 +16448,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(35);
+          task.setReturnResultTypeIdx(39);
           
           
           const started = await task.enter();
@@ -16040,7 +16546,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook26(ptr0, len0),
+                    fn: () => exports2Hook30(ptr0, len0),
                   });
                 } catch (err) {
                   
@@ -16074,7 +16580,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                 let cstate = getOrCreateAsyncState(0);
                 cstate.mayLeave = false;
                 try {
-                  postReturn4(ret);
+                  postReturn6(ret);
                 } catch (err) {
                   err = _postReturnTrap(0, err);
                   // Cleanup can fail after the result was recorded.
@@ -16098,7 +16604,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           
         }
-        let exports2Hook20;
+        let exports2Hook24;
         
         async function memPages() {
           
@@ -16110,7 +16616,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
             isAsync: false,
             isManualAsync: true,
             preserveFutureResult: false,
-            entryFnName: 'exports2Hook20',
+            entryFnName: 'exports2Hook24',
             getCallbackFn: () => null,
             callbackFnName: null,
             errHandling: 'none',
@@ -16118,7 +16624,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           });
           task.setCalleeIsAsync(false);
           task.setFuncTypeIsAsync(false);
-          task.setReturnResultTypeIdx(16);
+          task.setReturnResultTypeIdx(18);
           
           
           const started = await task.enter();
@@ -16170,7 +16676,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                     taskID: task.id(),
                     threadID,
                     componentIdx: task.componentIdx(),
-                    fn: () => exports2Hook20(),
+                    fn: () => exports2Hook24(),
                   });
                 } catch (err) {
                   
@@ -16540,7 +17046,28 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           importFn: _trampoline18,
         },
         ), true, false, false);
-        const trampoline19 = futureRead.bind(null, {
+        let trampoline19 = _lowerImportBackwardsCompat.bind(
+        null,
+        {
+          trampolineIdx: 19,
+          componentIdx: 0,
+          isAsync: false,
+          isManualAsync: _trampoline19.manuallyAsync,
+          paramLiftFns: [],
+          resultLowerFns: [_lowerFlatTuple({ elemLowerMetas: [[_lowerFlatU64, 8, 8],[_lowerFlatU64, 8, 8],], size32: 16, align32: 8 })],
+          hasResultPointer: true,
+          funcTypeIsAsync: false,
+          getCallbackFn: () => null,
+          getPostReturnFn: () => null,
+          isCancellable: false,
+          memoryIdx: 0,
+          stringEncoding: 'utf8',
+          getMemoryFn: () => memory0,
+          getReallocFn: undefined,
+          importFn: _trampoline19,
+        },
+        );
+        const trampoline20 = futureRead.bind(null, {
           componentIdx: 0,
           memoryIdx: 0,
           getMemoryFn: () => memory0,
@@ -16599,13 +17126,13 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           },
           isAsync: true,
         });
-        let trampoline20 = _lowerImportBackwardsCompat.bind(
+        let trampoline21 = _lowerImportBackwardsCompat.bind(
         null,
         {
-          trampolineIdx: 20,
+          trampolineIdx: 21,
           componentIdx: 0,
           isAsync: false,
-          isManualAsync: _trampoline20.manuallyAsync,
+          isManualAsync: _trampoline21.manuallyAsync,
           paramLiftFns: [],
           resultLowerFns: [_lowerFlatTuple({ elemLowerMetas: [[_lowerFlatStream({
             streamTableIdx: 0,
@@ -16687,10 +17214,10 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           stringEncoding: 'utf8',
           getMemoryFn: () => memory0,
           getReallocFn: undefined,
-          importFn: _trampoline20,
+          importFn: _trampoline21,
         },
         );
-        const trampoline21 = streamWrite.bind(null, {
+        const trampoline22 = streamWrite.bind(null, {
           componentIdx: 0,
           memoryIdx: 0,
           getMemoryFn: () => memory0,
@@ -16714,20 +17241,20 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           },
         });
         
-        const trampoline22Wait = waitableSetWait.bind(null, {
+        const trampoline23Wait = waitableSetWait.bind(null, {
           componentIdx: 0,
           isAsync: false,
           isCancellable: false,
           memoryIdx: 0,
           getMemoryFn: () => memory0,
         });
-        const trampoline22 = _conditionalSuspending2I32ToI32(
-        _suspendingImport(0, (waitableSetRep, resultPtr) => trampoline22Wait(waitableSetRep, resultPtr, true), true),
-        _suspendingImport(0, trampoline22Wait),
+        const trampoline23 = _conditionalSuspending2I32ToI32(
+        _suspendingImport(0, (waitableSetRep, resultPtr) => trampoline23Wait(waitableSetRep, resultPtr, true), true),
+        _suspendingImport(0, trampoline23Wait),
         );
         
         
-        const trampoline23 = waitableSetPoll.bind(
+        const trampoline24 = waitableSetPoll.bind(
         null,
         {
           componentIdx: 0,
@@ -16738,13 +17265,13 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
         }
         );
         
-        let trampoline24 = _lowerImportBackwardsCompat.bind(
+        let trampoline25 = _lowerImportBackwardsCompat.bind(
         null,
         {
-          trampolineIdx: 24,
+          trampolineIdx: 25,
           componentIdx: 0,
           isAsync: false,
-          isManualAsync: _trampoline24.manuallyAsync,
+          isManualAsync: _trampoline25.manuallyAsync,
           paramLiftFns: [],
           resultLowerFns: [_lowerFlatList({
             elemLowerFn: _lowerFlatTuple({ elemLowerMetas: [[_lowerFlatStringAny, 8, 4],[_lowerFlatStringAny, 8, 4],], size32: 16, align32: 4 }),
@@ -16760,16 +17287,16 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           stringEncoding: 'utf8',
           getMemoryFn: () => memory0,
           getReallocFn: () => realloc0,
-          importFn: _trampoline24,
+          importFn: _trampoline25,
         },
         );
-        let trampoline25 = _lowerImportBackwardsCompat.bind(
+        let trampoline26 = _lowerImportBackwardsCompat.bind(
         null,
         {
-          trampolineIdx: 25,
+          trampolineIdx: 26,
           componentIdx: 0,
           isAsync: false,
-          isManualAsync: _trampoline25.manuallyAsync,
+          isManualAsync: _trampoline26.manuallyAsync,
           paramLiftFns: [],
           resultLowerFns: [
           _lowerFlatOption({
@@ -16788,56 +17315,6 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
                   const rep = (obj[symbolRscRep] ?? ++captureCnt0) >>> 0;
                   captureTable0.set(rep, obj);
                   handle = rscTableCreateOwn(handleTable0, rep);
-                }
-                return handle;
-              }
-              ,
-            }), 4, 4, 1],
-            ],
-            variantSize32: 8,
-            variantAlign32: 4,
-            variantPayloadOffset32: 4,
-            variantFlatCount: 2,
-            payloadMaybeNull: false,
-          })
-          ],
-          hasResultPointer: true,
-          funcTypeIsAsync: false,
-          getCallbackFn: () => null,
-          getPostReturnFn: () => null,
-          isCancellable: false,
-          memoryIdx: 0,
-          stringEncoding: 'utf8',
-          getMemoryFn: () => memory0,
-          getReallocFn: undefined,
-          importFn: _trampoline25,
-        },
-        );
-        let trampoline26 = _lowerImportBackwardsCompat.bind(
-        null,
-        {
-          trampolineIdx: 26,
-          componentIdx: 0,
-          isAsync: false,
-          isManualAsync: _trampoline26.manuallyAsync,
-          paramLiftFns: [],
-          resultLowerFns: [
-          _lowerFlatOption({
-            caseMetas: [
-            [ 'none', null, 0, 0, 0 ],
-            [ 'some', _lowerFlatOwn({
-              componentIdx: 0,
-              tableIdx: 1,
-              lowerFn: 
-              function lowerImportedOwnedHost_TerminalOutput(obj) {
-                if (!(obj instanceof TerminalOutput)) {
-                  throw new TypeError('Resource error: Not a valid \"TerminalOutput\" resource.');
-                }
-                let handle = obj[symbolRscHandle];
-                if (!handle) {
-                  const rep = (obj[symbolRscRep] ?? ++captureCnt1) >>> 0;
-                  captureTable1.set(rep, obj);
-                  handle = rscTableCreateOwn(handleTable1, rep);
                 }
                 return handle;
               }
@@ -16921,7 +17398,36 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           isAsync: false,
           isManualAsync: _trampoline28.manuallyAsync,
           paramLiftFns: [],
-          resultLowerFns: [_lowerFlatRecord({ fieldMetas: [['seconds', _lowerFlatS64, 8, 8 ],['nanoseconds', _lowerFlatU32, 4, 4 ],], size32: 16, align32: 8 })],
+          resultLowerFns: [
+          _lowerFlatOption({
+            caseMetas: [
+            [ 'none', null, 0, 0, 0 ],
+            [ 'some', _lowerFlatOwn({
+              componentIdx: 0,
+              tableIdx: 1,
+              lowerFn: 
+              function lowerImportedOwnedHost_TerminalOutput(obj) {
+                if (!(obj instanceof TerminalOutput)) {
+                  throw new TypeError('Resource error: Not a valid \"TerminalOutput\" resource.');
+                }
+                let handle = obj[symbolRscHandle];
+                if (!handle) {
+                  const rep = (obj[symbolRscRep] ?? ++captureCnt1) >>> 0;
+                  captureTable1.set(rep, obj);
+                  handle = rscTableCreateOwn(handleTable1, rep);
+                }
+                return handle;
+              }
+              ,
+            }), 4, 4, 1],
+            ],
+            variantSize32: 8,
+            variantAlign32: 4,
+            variantPayloadOffset32: 4,
+            variantFlatCount: 2,
+            payloadMaybeNull: false,
+          })
+          ],
           hasResultPointer: true,
           funcTypeIsAsync: false,
           getCallbackFn: () => null,
@@ -16932,6 +17438,27 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           getMemoryFn: () => memory0,
           getReallocFn: undefined,
           importFn: _trampoline28,
+        },
+        );
+        let trampoline29 = _lowerImportBackwardsCompat.bind(
+        null,
+        {
+          trampolineIdx: 29,
+          componentIdx: 0,
+          isAsync: false,
+          isManualAsync: _trampoline29.manuallyAsync,
+          paramLiftFns: [],
+          resultLowerFns: [_lowerFlatRecord({ fieldMetas: [['seconds', _lowerFlatS64, 8, 8 ],['nanoseconds', _lowerFlatU32, 4, 4 ],], size32: 16, align32: 8 })],
+          hasResultPointer: true,
+          funcTypeIsAsync: false,
+          getCallbackFn: () => null,
+          getPostReturnFn: () => null,
+          isCancellable: false,
+          memoryIdx: 0,
+          stringEncoding: 'utf8',
+          getMemoryFn: () => memory0,
+          getReallocFn: undefined,
+          importFn: _trampoline29,
         },
         );
         let _initTask0;
@@ -16960,8 +17487,8 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
               "[waitable-join]": Object.assign(_guardTrap(0, _guardMayLeave(0, trampoline11), true), { _jcoMaySuspend: false }),
               "[waitable-set-drop]": Object.assign(_guardTrap(0, _guardMayLeave(0, trampoline12), true), { _jcoMaySuspend: false }),
               "[waitable-set-new]": Object.assign(_guardTrap(0, _guardMayLeave(0, trampoline10), true), { _jcoMaySuspend: false }),
-              "[waitable-set-poll]": exports0["5"],
-              "[waitable-set-wait]": exports0["4"],
+              "[waitable-set-poll]": exports0["6"],
+              "[waitable-set-wait]": exports0["5"],
             },
             env: {
               __wasm_get_stack_pointer: contextGet.bind(null, { componentIdx: 0, slot: 0 }),
@@ -16970,7 +17497,7 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
               __wasm_set_tls_base: Object.assign(exports0["$set-tls-base"], { _jcoMaySuspend: false }),
             },
             "wasi:cli/environment@0.3.0": {
-              "get-environment": exports0["6"],
+              "get-environment": exports0["7"],
             },
             "wasi:cli/exit@0.3.0": {
               exit: Object.assign(_guardTrap(0, trampoline13, false), { _jcoMaySuspend: false }),
@@ -16980,14 +17507,14 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
               "write-via-stream": Object.assign(_guardTrap(0, trampoline16, false), { _jcoMaySuspend: false }),
             },
             "wasi:cli/stdin@0.3.0": {
-              "[async-lower][future-read-1]read-via-stream": exports0["0"],
+              "[async-lower][future-read-1]read-via-stream": exports0["1"],
               "[future-drop-readable-1]read-via-stream": Object.assign(_guardTrap(0, trampoline2, true), { _jcoMaySuspend: false }),
               "[stream-drop-readable-0]read-via-stream": Object.assign(_guardTrap(0, _guardMayLeave(0, trampoline1), true), { _jcoMaySuspend: false }),
               "[stream-new-0]read-via-stream": Object.assign(_guardTrap(0, _guardMayLeave(0, trampoline0), true), { _jcoMaySuspend: false }),
-              "read-via-stream": exports0["1"],
+              "read-via-stream": exports0["2"],
             },
             "wasi:cli/stdout@0.3.0": {
-              "[async-lower][future-read-1]write-via-stream": exports0["2"],
+              "[async-lower][future-read-1]write-via-stream": exports0["3"],
               "[future-drop-readable-1]write-via-stream": Object.assign(_guardTrap(0, trampoline2, true), { _jcoMaySuspend: false }),
               "write-via-stream": Object.assign(_guardTrap(0, trampoline15, false), { _jcoMaySuspend: false }),
             },
@@ -16998,34 +17525,37 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
               "[resource-drop]terminal-output": Object.assign(_guardTrap(0, _guardMayLeave(0, trampoline4), true), { _jcoMaySuspend: false }),
             },
             "wasi:cli/terminal-stderr@0.3.0": {
-              "get-terminal-stderr": exports0["10"],
+              "get-terminal-stderr": exports0["11"],
             },
             "wasi:cli/terminal-stdin@0.3.0": {
-              "get-terminal-stdin": exports0["8"],
+              "get-terminal-stdin": exports0["9"],
             },
             "wasi:cli/terminal-stdout@0.3.0": {
-              "get-terminal-stdout": exports0["9"],
+              "get-terminal-stdout": exports0["10"],
             },
             "wasi:clocks/monotonic-clock@0.3.0": {
               "[async-lower]wait-for": trampoline18,
               now: Object.assign(_guardTrap(0, trampoline17, false), { _jcoMaySuspend: false }),
             },
             "wasi:clocks/system-clock@0.3.0": {
-              now: exports0["11"],
+              now: exports0["12"],
             },
             "wasi:filesystem/types@0.3.0": {
-              "[async-lower][stream-write-0][method]descriptor.read-via-stream": exports0["3"],
+              "[async-lower][stream-write-0][method]descriptor.read-via-stream": exports0["4"],
               "[stream-cancel-read-0][method]descriptor.read-via-stream": trampoline5,
               "[stream-cancel-write-0][method]descriptor.read-via-stream": trampoline6,
               "[stream-drop-readable-0][method]descriptor.read-via-stream": Object.assign(_guardTrap(0, _guardMayLeave(0, trampoline1), true), { _jcoMaySuspend: false }),
               "[stream-drop-writable-0][method]descriptor.read-via-stream": Object.assign(_guardTrap(0, _guardMayLeave(0, trampoline7), true), { _jcoMaySuspend: false }),
             },
+            "wasi:random/insecure-seed@0.3.0": {
+              "get-insecure-seed": exports0["0"],
+            },
           })));
           memory0 = exports1.memory;
-          realloc0 = (oldPtr, oldSize, align, newSize) => exports0["7"](oldPtr, oldSize, align, newSize) >>> 0;
+          realloc0 = (oldPtr, oldSize, align, newSize) => exports0["8"](oldPtr, oldSize, align, newSize) >>> 0;
           
           try {
-            const realloc0Promising = WebAssembly.promising(exports0["7"]);
+            const realloc0Promising = WebAssembly.promising(exports0["8"]);
             realloc0Async = async (oldPtr, oldSize, align, newSize) => (await realloc0Promising(oldPtr, oldSize, align, newSize)) >>> 0;
           } catch(err) {
             realloc0Async = realloc0;
@@ -17033,17 +17563,18 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           
           ({ exports: exports2 } = yield instantiateCore(yield module2, (_setGlobalCurrentThreadMeta({ componentIdx: 0, taskID: _initTaskID0, threadID: _initThreadID0 }), {
             actual: {
-              "0": Object.assign(_guardTrap(0, trampoline19, true), { _jcoMaySuspend: false }),
-              "1": Object.assign(_guardTrap(0, trampoline20, false), { _jcoMaySuspend: false }),
+              "0": Object.assign(_guardTrap(0, trampoline19, false), { _jcoMaySuspend: false }),
+              "1": Object.assign(_guardTrap(0, trampoline20, true), { _jcoMaySuspend: false }),
               "10": Object.assign(_guardTrap(0, trampoline27, false), { _jcoMaySuspend: false }),
               "11": Object.assign(_guardTrap(0, trampoline28, false), { _jcoMaySuspend: false }),
-              "2": Object.assign(_guardTrap(0, trampoline19, true), { _jcoMaySuspend: false }),
-              "3": Object.assign(_guardTrap(0, trampoline21, true), { _jcoMaySuspend: false }),
-              "4": trampoline22,
-              "5": Object.assign(_guardTrap(0, _guardMayLeave(0, trampoline23), true), { _jcoMaySuspend: false }),
-              "6": Object.assign(_guardTrap(0, trampoline24, false), { _jcoMaySuspend: false }),
-              "7": Object.assign(exports1.cabi_realloc, { _jcoMaySuspend: false }),
-              "8": Object.assign(_guardTrap(0, trampoline25, false), { _jcoMaySuspend: false }),
+              "12": Object.assign(_guardTrap(0, trampoline29, false), { _jcoMaySuspend: false }),
+              "2": Object.assign(_guardTrap(0, trampoline21, false), { _jcoMaySuspend: false }),
+              "3": Object.assign(_guardTrap(0, trampoline20, true), { _jcoMaySuspend: false }),
+              "4": Object.assign(_guardTrap(0, trampoline22, true), { _jcoMaySuspend: false }),
+              "5": trampoline23,
+              "6": Object.assign(_guardTrap(0, _guardMayLeave(0, trampoline24), true), { _jcoMaySuspend: false }),
+              "7": Object.assign(_guardTrap(0, trampoline25, false), { _jcoMaySuspend: false }),
+              "8": Object.assign(exports1.cabi_realloc, { _jcoMaySuspend: false }),
               "9": Object.assign(_guardTrap(0, trampoline26, false), { _jcoMaySuspend: false }),
             },
             main: {
@@ -17051,6 +17582,8 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
               _initialize: Object.assign(exports1._initialize, { _jcoMaySuspend: false }),
               "cabi_post_jrender:runtime/drawlist@0.1.0#advances": Object.assign(exports1["cabi_post_jrender:runtime/drawlist@0.1.0#advances"], { _jcoMaySuspend: false }),
               "cabi_post_jrender:runtime/drawlist@0.1.0#buf": Object.assign(exports1["cabi_post_jrender:runtime/drawlist@0.1.0#advances"], { _jcoMaySuspend: false }),
+              "cabi_post_jrender:runtime/drawlist@0.1.0#layout": Object.assign(exports1["cabi_post_jrender:runtime/drawlist@0.1.0#layout"], { _jcoMaySuspend: false }),
+              "cabi_post_jrender:runtime/drawlist@0.1.0#layout-patch": Object.assign(exports1["cabi_post_jrender:runtime/drawlist@0.1.0#layout"], { _jcoMaySuspend: false }),
               "cabi_post_jrender:runtime/drawlist@0.1.0#rich": Object.assign(exports1["cabi_post_jrender:runtime/drawlist@0.1.0#rich"], { _jcoMaySuspend: false }),
               "cabi_post_jrender:runtime/drawlist@0.1.0#wrap": Object.assign(exports1["cabi_post_jrender:runtime/drawlist@0.1.0#advances"], { _jcoMaySuspend: false }),
               "cabi_post_jrender:runtime/runtime@0.1.0#buf": Object.assign(exports1["cabi_post_jrender:runtime/drawlist@0.1.0#advances"], { _jcoMaySuspend: false }),
@@ -17071,6 +17604,8 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
               "jrender:runtime/drawlist@0.1.0#has-glyph": Object.assign(exports1["jrender:runtime/drawlist@0.1.0#has-glyph"], { _jcoMaySuspend: false }),
               "jrender:runtime/drawlist@0.1.0#hit": Object.assign(exports1["jrender:runtime/drawlist@0.1.0#hit"], { _jcoMaySuspend: false }),
               "jrender:runtime/drawlist@0.1.0#key": exports1["jrender:runtime/drawlist@0.1.0#key"],
+              "jrender:runtime/drawlist@0.1.0#layout": exports1["jrender:runtime/drawlist@0.1.0#layout"],
+              "jrender:runtime/drawlist@0.1.0#layout-patch": exports1["jrender:runtime/drawlist@0.1.0#layout-patch"],
               "jrender:runtime/drawlist@0.1.0#load": exports1["jrender:runtime/drawlist@0.1.0#load"],
               "jrender:runtime/drawlist@0.1.0#measure": exports1["jrender:runtime/drawlist@0.1.0#measure"],
               "jrender:runtime/drawlist@0.1.0#mem-pages": Object.assign(exports1["jrender:runtime/drawlist@0.1.0#mem-pages"], { _jcoMaySuspend: false }),
@@ -17103,53 +17638,69 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
               $imports: exports0.$imports,
             },
           })));
-          realloc1 = (oldPtr, oldSize, align, newSize) => exports2.hook48(oldPtr, oldSize, align, newSize) >>> 0;
+          realloc1 = (oldPtr, oldSize, align, newSize) => exports2.hook52(oldPtr, oldSize, align, newSize) >>> 0;
           
           try {
-            const realloc1Promising = WebAssembly.promising(exports2.hook48);
+            const realloc1Promising = WebAssembly.promising(exports2.hook52);
             realloc1Async = async (oldPtr, oldSize, align, newSize) => (await realloc1Promising(oldPtr, oldSize, align, newSize)) >>> 0;
           } catch(err) {
             realloc1Async = realloc1;
           }
           
-          postReturn0 = exports2.hook38;
+          postReturn0 = exports2.hook42;
           
           try {
-            postReturn0Async = WebAssembly.promising(exports2.hook38);
+            postReturn0Async = WebAssembly.promising(exports2.hook42);
           } catch(err) {
-            postReturn0Async = exports2.hook38;
+            postReturn0Async = exports2.hook42;
           }
           
-          postReturn1 = exports2.hook3;
+          postReturn1 = exports2.hook19;
           
           try {
-            postReturn1Async = WebAssembly.promising(exports2.hook3);
+            postReturn1Async = WebAssembly.promising(exports2.hook19);
           } catch(err) {
-            postReturn1Async = exports2.hook3;
+            postReturn1Async = exports2.hook19;
           }
           
-          postReturn2 = exports2.hook35;
+          postReturn2 = exports2.hook21;
           
           try {
-            postReturn2Async = WebAssembly.promising(exports2.hook35);
+            postReturn2Async = WebAssembly.promising(exports2.hook21);
           } catch(err) {
-            postReturn2Async = exports2.hook35;
+            postReturn2Async = exports2.hook21;
           }
           
-          postReturn3 = exports2.hook1;
+          postReturn3 = exports2.hook3;
           
           try {
-            postReturn3Async = WebAssembly.promising(exports2.hook1);
+            postReturn3Async = WebAssembly.promising(exports2.hook3);
           } catch(err) {
-            postReturn3Async = exports2.hook1;
+            postReturn3Async = exports2.hook3;
           }
           
-          postReturn4 = exports2.hook27;
+          postReturn4 = exports2.hook39;
           
           try {
-            postReturn4Async = WebAssembly.promising(exports2.hook27);
+            postReturn4Async = WebAssembly.promising(exports2.hook39);
           } catch(err) {
-            postReturn4Async = exports2.hook27;
+            postReturn4Async = exports2.hook39;
+          }
+          
+          postReturn5 = exports2.hook1;
+          
+          try {
+            postReturn5Async = WebAssembly.promising(exports2.hook1);
+          } catch(err) {
+            postReturn5Async = exports2.hook1;
+          }
+          
+          postReturn6 = exports2.hook31;
+          
+          try {
+            postReturn6Async = WebAssembly.promising(exports2.hook31);
+          } catch(err) {
+            postReturn6Async = exports2.hook31;
           }
           
           registerGlobalMemoryForComponent({
@@ -17168,49 +17719,51 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           }
           
         }
-        exports2Hook42 = WebAssembly.promising(exports2.hook42);
+        exports2Hook46 = WebAssembly.promising(exports2.hook46);
+        exports2Hook49 = WebAssembly.promising(exports2.hook49);
         exports2Hook45 = WebAssembly.promising(exports2.hook45);
-        exports2Hook41 = WebAssembly.promising(exports2.hook41);
+        exports2Hook48 = WebAssembly.promising(exports2.hook48);
+        exports2Hook47 = WebAssembly.promising(exports2.hook47);
+        exports2Hook51 = WebAssembly.promising(exports2.hook51);
+        exports2Hook50 = WebAssembly.promising(exports2.hook50);
+        exports2Hook40 = WebAssembly.promising(exports2.hook40);
         exports2Hook44 = WebAssembly.promising(exports2.hook44);
         exports2Hook43 = WebAssembly.promising(exports2.hook43);
-        exports2Hook47 = WebAssembly.promising(exports2.hook47);
-        exports2Hook46 = WebAssembly.promising(exports2.hook46);
-        exports2Hook36 = WebAssembly.promising(exports2.hook36);
-        exports2Hook40 = WebAssembly.promising(exports2.hook40);
-        exports2Hook39 = WebAssembly.promising(exports2.hook39);
-        exports2Hook37 = WebAssembly.promising(exports2.hook37);
+        exports2Hook41 = WebAssembly.promising(exports2.hook41);
+        exports2Hook18 = WebAssembly.promising(exports2.hook18);
+        exports2Hook20 = WebAssembly.promising(exports2.hook20);
         exports2Hook7 = WebAssembly.promising(exports2.hook7);
         exports2Hook13 = WebAssembly.promising(exports2.hook13);
-        exports2Hook18 = WebAssembly.promising(exports2.hook18);
         exports2Hook22 = WebAssembly.promising(exports2.hook22);
-        exports2Hook25 = WebAssembly.promising(exports2.hook25);
-        exports2Hook6 = WebAssembly.promising(exports2.hook6);
-        exports2Hook23 = WebAssembly.promising(exports2.hook23);
-        exports2Hook24 = WebAssembly.promising(exports2.hook24);
-        exports2Hook8 = WebAssembly.promising(exports2.hook8);
-        exports2Hook33 = WebAssembly.promising(exports2.hook33);
-        exports2Hook17 = WebAssembly.promising(exports2.hook17);
+        exports2Hook26 = WebAssembly.promising(exports2.hook26);
         exports2Hook29 = WebAssembly.promising(exports2.hook29);
-        exports2Hook31 = WebAssembly.promising(exports2.hook31);
-        exports2Hook32 = WebAssembly.promising(exports2.hook32);
-        exports2Hook30 = WebAssembly.promising(exports2.hook30);
-        exports2Hook21 = WebAssembly.promising(exports2.hook21);
-        exports2Hook16 = WebAssembly.promising(exports2.hook16);
+        exports2Hook6 = WebAssembly.promising(exports2.hook6);
+        exports2Hook27 = WebAssembly.promising(exports2.hook27);
         exports2Hook28 = WebAssembly.promising(exports2.hook28);
+        exports2Hook8 = WebAssembly.promising(exports2.hook8);
+        exports2Hook37 = WebAssembly.promising(exports2.hook37);
+        exports2Hook17 = WebAssembly.promising(exports2.hook17);
+        exports2Hook33 = WebAssembly.promising(exports2.hook33);
+        exports2Hook35 = WebAssembly.promising(exports2.hook35);
+        exports2Hook36 = WebAssembly.promising(exports2.hook36);
+        exports2Hook34 = WebAssembly.promising(exports2.hook34);
+        exports2Hook25 = WebAssembly.promising(exports2.hook25);
+        exports2Hook16 = WebAssembly.promising(exports2.hook16);
+        exports2Hook32 = WebAssembly.promising(exports2.hook32);
         exports2Hook5 = WebAssembly.promising(exports2.hook5);
         exports2Hook9 = WebAssembly.promising(exports2.hook9);
         exports2Hook4 = WebAssembly.promising(exports2.hook4);
         exports2Hook2 = WebAssembly.promising(exports2.hook2);
         exports2Hook11 = WebAssembly.promising(exports2.hook11);
-        exports2Hook19 = WebAssembly.promising(exports2.hook19);
+        exports2Hook23 = WebAssembly.promising(exports2.hook23);
         exports2Hook10 = WebAssembly.promising(exports2.hook10);
         exports2Hook12 = WebAssembly.promising(exports2.hook12);
         exports2Hook15 = WebAssembly.promising(exports2.hook15);
         exports2Hook14 = WebAssembly.promising(exports2.hook14);
-        exports2Hook34 = WebAssembly.promising(exports2.hook34);
+        exports2Hook38 = WebAssembly.promising(exports2.hook38);
         exports2Hook0 = WebAssembly.promising(exports2.hook0);
-        exports2Hook26 = WebAssembly.promising(exports2.hook26);
-        exports2Hook20 = WebAssembly.promising(exports2.hook20);
+        exports2Hook30 = WebAssembly.promising(exports2.hook30);
+        exports2Hook24 = WebAssembly.promising(exports2.hook24);
         const drawlist010 = {
           advances: advances,
           buf: buf$1,
@@ -17228,6 +17781,8 @@ export function instantiate(getCoreModule, imports, instantiateCore, options) {
           hasGlyph: hasGlyph,
           hit: hit,
           key: key,
+          layout: layout,
+          layoutPatch: layoutPatch,
           load: load$1,
           measure: measure,
           memPages: memPages,

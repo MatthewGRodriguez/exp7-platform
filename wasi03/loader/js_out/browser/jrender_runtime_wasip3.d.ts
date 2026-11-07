@@ -13,6 +13,7 @@ import type * as WasiCliTypes from './interfaces/wasi-cli-types.js'; // wasi:cli
 import type * as WasiClocksMonotonicClock from './interfaces/wasi-clocks-monotonic-clock.js'; // wasi:clocks/monotonic-clock@0.3.0
 import type * as WasiClocksSystemClock from './interfaces/wasi-clocks-system-clock.js'; // wasi:clocks/system-clock@0.3.0
 import type * as WasiClocksTypes from './interfaces/wasi-clocks-types.js'; // wasi:clocks/types@0.3.0
+import type * as WasiRandomInsecureSeed from './interfaces/wasi-random-insecure-seed.js'; // wasi:random/insecure-seed@0.3.0
 import type * as JrenderRuntimeRuntime from './interfaces/jrender-runtime-runtime.js'; // jrender:runtime/runtime@0.1.0
 import type * as JrenderRuntimeDrawlist from './interfaces/jrender-runtime-drawlist.js'; // jrender:runtime/drawlist@0.1.0
 export interface ImportObject {
@@ -30,6 +31,7 @@ export interface ImportObject {
   "wasi:clocks/monotonic-clock@0.3.0": typeof WasiClocksMonotonicClock,
   "wasi:clocks/system-clock@0.3.0": typeof WasiClocksSystemClock,
   "wasi:clocks/types@0.3.0": typeof WasiClocksTypes,
+  "wasi:random/insecure-seed@0.3.0": typeof WasiRandomInsecureSeed,
 }
 export interface Root {
   "jrender:runtime/runtime@0.1.0": typeof JrenderRuntimeRuntime,

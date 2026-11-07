@@ -190,9 +190,101 @@ pub mod drawlist {
   use super::super::super::super::_rt;
   #[doc(hidden)]
   #[allow(non_snake_case)]
-  pub unsafe fn _export_create_cabi<T: Guest>(arg0: f32,arg1: f32,arg2: f32,) -> i32 {#[cfg(target_arch="wasm32")]
-  _rt::run_ctors_once();let result0 = T::create(arg0, arg1, arg2);
-  _rt::as_i32(result0)
+  pub unsafe fn _export_layout_cabi<T: Guest>(arg0: *mut u8,arg1: usize,) -> *mut u8 {#[cfg(target_arch="wasm32")]
+  _rt::run_ctors_once();let len0 = arg1;
+  let bytes0 = _rt::Vec::from_raw_parts(arg0.cast(), len0, len0);
+  let result1 = T::layout(_rt::string_lift(bytes0));
+  let ptr2 = (&raw mut _RET_AREA.0).cast::<u8>();
+  match result1 {
+    Ok(e) => { {
+      *ptr2.add(0).cast::<u8>() = (0i32) as u8;
+      let vec3 = (e.into_bytes()).into_boxed_slice();
+      let ptr3 = vec3.as_ptr().cast::<u8>();
+      let len3 = vec3.len();
+      ::core::mem::forget(vec3);
+      *ptr2.add(2*::core::mem::size_of::<*const u8>()).cast::<usize>() = len3;
+      *ptr2.add(::core::mem::size_of::<*const u8>()).cast::<*mut u8>() = ptr3.cast_mut();
+    } },
+    Err(e) => { {
+      *ptr2.add(0).cast::<u8>() = (1i32) as u8;
+      let vec4 = (e.into_bytes()).into_boxed_slice();
+      let ptr4 = vec4.as_ptr().cast::<u8>();
+      let len4 = vec4.len();
+      ::core::mem::forget(vec4);
+      *ptr2.add(2*::core::mem::size_of::<*const u8>()).cast::<usize>() = len4;
+      *ptr2.add(::core::mem::size_of::<*const u8>()).cast::<*mut u8>() = ptr4.cast_mut();
+    } },
+  };ptr2
+}
+#[doc(hidden)]
+#[allow(non_snake_case)]
+pub unsafe fn __post_return_layout<T: Guest>(arg0: *mut u8,) {
+  let l0 = i32::from(*arg0.add(0).cast::<u8>());
+  match l0 {
+    0 => {
+      let l1 = *arg0.add(::core::mem::size_of::<*const u8>()).cast::<*mut u8>();
+      let l2 = *arg0.add(2*::core::mem::size_of::<*const u8>()).cast::<usize>();
+      _rt::cabi_dealloc(l1, l2, 1);
+    },
+    _ => {
+      let l3 = *arg0.add(::core::mem::size_of::<*const u8>()).cast::<*mut u8>();
+      let l4 = *arg0.add(2*::core::mem::size_of::<*const u8>()).cast::<usize>();
+      _rt::cabi_dealloc(l3, l4, 1);
+    },
+  }
+}
+#[doc(hidden)]
+#[allow(non_snake_case)]
+pub unsafe fn _export_layout_patch_cabi<T: Guest>(arg0: *mut u8,arg1: usize,arg2: *mut u8,arg3: usize,) -> *mut u8 {#[cfg(target_arch="wasm32")]
+_rt::run_ctors_once();let len0 = arg1;
+let bytes0 = _rt::Vec::from_raw_parts(arg0.cast(), len0, len0);
+let len1 = arg3;
+let bytes1 = _rt::Vec::from_raw_parts(arg2.cast(), len1, len1);
+let result2 = T::layout_patch(_rt::string_lift(bytes0), _rt::string_lift(bytes1));
+let ptr3 = (&raw mut _RET_AREA.0).cast::<u8>();
+match result2 {
+  Ok(e) => { {
+    *ptr3.add(0).cast::<u8>() = (0i32) as u8;
+    let vec4 = (e.into_bytes()).into_boxed_slice();
+    let ptr4 = vec4.as_ptr().cast::<u8>();
+    let len4 = vec4.len();
+    ::core::mem::forget(vec4);
+    *ptr3.add(2*::core::mem::size_of::<*const u8>()).cast::<usize>() = len4;
+    *ptr3.add(::core::mem::size_of::<*const u8>()).cast::<*mut u8>() = ptr4.cast_mut();
+  } },
+  Err(e) => { {
+    *ptr3.add(0).cast::<u8>() = (1i32) as u8;
+    let vec5 = (e.into_bytes()).into_boxed_slice();
+    let ptr5 = vec5.as_ptr().cast::<u8>();
+    let len5 = vec5.len();
+    ::core::mem::forget(vec5);
+    *ptr3.add(2*::core::mem::size_of::<*const u8>()).cast::<usize>() = len5;
+    *ptr3.add(::core::mem::size_of::<*const u8>()).cast::<*mut u8>() = ptr5.cast_mut();
+  } },
+};ptr3
+}
+#[doc(hidden)]
+#[allow(non_snake_case)]
+pub unsafe fn __post_return_layout_patch<T: Guest>(arg0: *mut u8,) {
+  let l0 = i32::from(*arg0.add(0).cast::<u8>());
+  match l0 {
+    0 => {
+      let l1 = *arg0.add(::core::mem::size_of::<*const u8>()).cast::<*mut u8>();
+      let l2 = *arg0.add(2*::core::mem::size_of::<*const u8>()).cast::<usize>();
+      _rt::cabi_dealloc(l1, l2, 1);
+    },
+    _ => {
+      let l3 = *arg0.add(::core::mem::size_of::<*const u8>()).cast::<*mut u8>();
+      let l4 = *arg0.add(2*::core::mem::size_of::<*const u8>()).cast::<usize>();
+      _rt::cabi_dealloc(l3, l4, 1);
+    },
+  }
+}
+#[doc(hidden)]
+#[allow(non_snake_case)]
+pub unsafe fn _export_create_cabi<T: Guest>(arg0: f32,arg1: f32,arg2: f32,) -> i32 {#[cfg(target_arch="wasm32")]
+_rt::run_ctors_once();let result0 = T::create(arg0, arg1, arg2);
+_rt::as_i32(result0)
 }
 #[doc(hidden)]
 #[allow(non_snake_case)]
@@ -452,6 +544,10 @@ _rt::run_ctors_once();let result0 = T::mem_pages();
 _rt::as_i32(result0)
 }
 pub trait Guest {
+  /// Original production HTML/DOM layout, text-fit, stable IDs and JRDL encoding.
+  fn layout(request: _rt::String,) -> Result<_rt::String,_rt::String>;
+  /// Original production keyed LIS diff and exact JRDP encoding.
+  fn layout_patch(before: _rt::String,after: _rt::String,) -> Result<_rt::String,_rt::String>;
   fn create(w: f32,h: f32,dpr: f32,) -> u32;
   fn free(h: u32,) -> ();
   /// Load scene bytes into handle. 0 ok; negative = error code from jrd_load.
@@ -493,6 +589,22 @@ pub trait Guest {
 macro_rules! __export_jrender_runtime_drawlist_0_1_0_cabi{
   ($ty:ident with_types_in $($path_to_types:tt)*) => (const _: () = {
 
+    #[unsafe(export_name = "jrender:runtime/drawlist@0.1.0#layout")]
+    unsafe extern "C" fn export_layout(arg0: *mut u8,arg1: usize,) -> *mut u8 {
+      unsafe { $($path_to_types)*::_export_layout_cabi::<$ty>(arg0, arg1) }
+    }
+    #[unsafe(export_name = "cabi_post_jrender:runtime/drawlist@0.1.0#layout")]
+    unsafe extern "C" fn _post_return_layout(arg0: *mut u8,) {
+      unsafe { $($path_to_types)*::__post_return_layout::<$ty>(arg0) }
+    }
+    #[unsafe(export_name = "jrender:runtime/drawlist@0.1.0#layout-patch")]
+    unsafe extern "C" fn export_layout_patch(arg0: *mut u8,arg1: usize,arg2: *mut u8,arg3: usize,) -> *mut u8 {
+      unsafe { $($path_to_types)*::_export_layout_patch_cabi::<$ty>(arg0, arg1, arg2, arg3) }
+    }
+    #[unsafe(export_name = "cabi_post_jrender:runtime/drawlist@0.1.0#layout-patch")]
+    unsafe extern "C" fn _post_return_layout_patch(arg0: *mut u8,) {
+      unsafe { $($path_to_types)*::__post_return_layout_patch::<$ty>(arg0) }
+    }
     #[unsafe(export_name = "jrender:runtime/drawlist@0.1.0#create")]
     unsafe extern "C" fn export_create(arg0: f32,arg1: f32,arg2: f32,) -> i32 {
       unsafe { $($path_to_types)*::_export_create_cabi::<$ty>(arg0, arg1, arg2) }
@@ -769,6 +881,14 @@ mod _rt {
     let layout = alloc::Layout::from_size_align_unchecked(size, align);
     alloc::dealloc(ptr, layout);
   }
+  pub unsafe fn string_lift(bytes: Vec<u8>) -> String {
+    if cfg!(debug_assertions) {
+      String::from_utf8(bytes).unwrap()
+    } else {
+      String::from_utf8_unchecked(bytes)
+    }
+  }
+  pub use alloc_crate::string::String;
   extern crate alloc as alloc_crate;
   pub use alloc_crate::alloc;
 }
@@ -806,8 +926,8 @@ pub(crate) use __export_jr_impl as export;
 #[unsafe(link_section = "component-type:wit-bindgen:0.41.0:jrender:runtime@0.1.0:jr:encoded world")]
 #[doc(hidden)]
 #[allow(clippy::octal_escapes)]
-pub static __WIT_BINDGEN_COMPONENT_TYPE: [u8; 1313] = *b"\
-\0asm\x0d\0\x01\0\0\x19\x16wit-component-encoding\x04\0\x07\xa8\x09\x01A\x02\x01\
+pub static __WIT_BINDGEN_COMPONENT_TYPE: [u8; 1381] = *b"\
+\0asm\x0d\0\x01\0\0\x19\x16wit-component-encoding\x04\0\x07\xec\x09\x01A\x02\x01\
 A\x04\x01B\x16\x01p}\x01@\x05\x03jrb\0\x01wv\x01hv\x03dprv\x07reduced\x7f\0z\x04\
 \0\x04load\x01\x01\x01@\x03\x01wv\x01hv\x03dprv\0y\x04\0\x06resize\x01\x02\x01@\x01\
 \x04t-msu\0y\x04\0\x05frame\x01\x03\x01@\x01\x02on\x7f\0y\x04\0\x07reduced\x01\x04\
@@ -815,30 +935,32 @@ A\x04\x01B\x16\x01p}\x01@\x05\x03jrb\0\x01wv\x01hv\x03dprv\x07reduced\x7f\0z\x04
 \x01@\x01\x02msu\0y\x04\0\x04seek\x01\x06\x01@\0\0v\x04\0\x06aspect\x01\x07\x01@\
 \0\0y\x04\0\x06clicks\x01\x08\x01@\x01\x01ky\0y\x04\0\x07buf-len\x01\x09\x01@\x01\
 \x01ky\0\0\x04\0\x03buf\x01\x0a\x04\0\x1djrender:runtime/runtime@0.1.0\x05\0\x01\
-B<\x01@\x03\x01wv\x01hv\x03dprv\0y\x04\0\x06create\x01\0\x01@\x01\x01hy\x01\0\x04\
-\0\x04free\x01\x01\x01p}\x01@\x02\x01hy\x05bytes\x02\0z\x04\0\x04load\x01\x03\x04\
-\0\x05patch\x01\x03\x01@\x04\x01hy\x01wv\x02hhv\x03dprv\0y\x04\0\x06resize\x01\x04\
-\x01@\x01\x01hy\0y\x04\0\x07compact\x01\x05\x01@\x05\x01hy\x04kindy\x01xv\x01yv\x07\
-buttonsy\0y\x04\0\x07pointer\x01\x06\x01@\x07\x01hy\x04kindy\x01xv\x01yv\x07butt\
-onsy\x03pidy\x04modsy\0y\x04\0\x08pointer2\x01\x07\x01@\x02\x01hy\x02pxv\x01\0\x04\
-\0\x0edrag-threshold\x01\x08\x01@\x05\x01hy\x01xv\x01yv\x02dxv\x02dyv\0y\x04\0\x05\
-wheel\x01\x09\x01@\x03\x01hy\x04down\x7f\x04codey\0y\x04\0\x03key\x01\x0a\x01@\x04\
-\x01hy\x03gidy\x01xv\x01yv\0y\x04\0\x06scroll\x01\x0b\x01@\x02\x01hy\x03gidy\0v\x04\
-\0\x08scroll-x\x01\x0c\x04\0\x08scroll-y\x01\x0c\x01@\x03\x01hy\x01xv\x01yv\0y\x04\
-\0\x09scroll-at\x01\x0d\x01@\x02\x01hy\x02idy\0y\x04\0\x0anode-flags\x01\x0e\x04\
-\0\x03hit\x01\x0d\x04\0\x0bscene-flags\x01\x05\x04\0\x05clean\x01\x01\x04\0\x0ce\
-vents-clear\x01\x01\x01@\x02\x01hy\x01ky\0y\x04\0\x07buf-len\x01\x0f\x01@\x02\x01\
-hy\x01ky\0\x02\x04\0\x03buf\x01\x10\x01@\x01\x05bytes\x02\0z\x04\0\x04font\x01\x11\
-\x01@\x03\x04fonty\x04sizev\x03cps\x02\0v\x04\0\x07measure\x01\x12\x01@\x05\x04f\
-onty\x04sizev\x04maxwv\x03ell\x7f\x03cps\x02\0y\x04\0\x03fit\x01\x13\x01@\x02\x04\
-fonty\x01ky\0v\x04\0\x0cfont-metrics\x01\x14\x01@\x02\x04fonty\x02cpy\0\x7f\x04\0\
-\x09has-glyph\x01\x15\x01@\x02\x04fonty\x01iy\0y\x04\0\x08glyph-cp\x01\x16\x01@\x06\
-\x04fonty\x04sizev\x04maxwv\x04maxly\x03ell\x7f\x03cps\x02\0\x02\x04\0\x04wrap\x01\
-\x17\x01@\x03\x04fonty\x04sizev\x03cps\x02\0\x02\x04\0\x08advances\x01\x18\x01o\x03\
-yy\x02\x01@\x01\x03cps\x02\0\x19\x04\0\x04rich\x01\x1a\x01@\0\0y\x04\0\x09mem-pa\
-ges\x01\x1b\x04\0\x1ejrender:runtime/drawlist@0.1.0\x05\x01\x04\0\x18jrender:run\
-time/jr@0.1.0\x04\0\x0b\x08\x01\0\x02jr\x03\0\0\0G\x09producers\x01\x0cprocessed\
--by\x02\x0dwit-component\x070.227.1\x10wit-bindgen-rust\x060.41.0";
+BA\x01j\x01s\x01s\x01@\x01\x07requests\0\0\x04\0\x06layout\x01\x01\x01@\x02\x06b\
+efores\x05afters\0\0\x04\0\x0clayout-patch\x01\x02\x01@\x03\x01wv\x01hv\x03dprv\0\
+y\x04\0\x06create\x01\x03\x01@\x01\x01hy\x01\0\x04\0\x04free\x01\x04\x01p}\x01@\x02\
+\x01hy\x05bytes\x05\0z\x04\0\x04load\x01\x06\x04\0\x05patch\x01\x06\x01@\x04\x01\
+hy\x01wv\x02hhv\x03dprv\0y\x04\0\x06resize\x01\x07\x01@\x01\x01hy\0y\x04\0\x07co\
+mpact\x01\x08\x01@\x05\x01hy\x04kindy\x01xv\x01yv\x07buttonsy\0y\x04\0\x07pointe\
+r\x01\x09\x01@\x07\x01hy\x04kindy\x01xv\x01yv\x07buttonsy\x03pidy\x04modsy\0y\x04\
+\0\x08pointer2\x01\x0a\x01@\x02\x01hy\x02pxv\x01\0\x04\0\x0edrag-threshold\x01\x0b\
+\x01@\x05\x01hy\x01xv\x01yv\x02dxv\x02dyv\0y\x04\0\x05wheel\x01\x0c\x01@\x03\x01\
+hy\x04down\x7f\x04codey\0y\x04\0\x03key\x01\x0d\x01@\x04\x01hy\x03gidy\x01xv\x01\
+yv\0y\x04\0\x06scroll\x01\x0e\x01@\x02\x01hy\x03gidy\0v\x04\0\x08scroll-x\x01\x0f\
+\x04\0\x08scroll-y\x01\x0f\x01@\x03\x01hy\x01xv\x01yv\0y\x04\0\x09scroll-at\x01\x10\
+\x01@\x02\x01hy\x02idy\0y\x04\0\x0anode-flags\x01\x11\x04\0\x03hit\x01\x10\x04\0\
+\x0bscene-flags\x01\x08\x04\0\x05clean\x01\x04\x04\0\x0cevents-clear\x01\x04\x01\
+@\x02\x01hy\x01ky\0y\x04\0\x07buf-len\x01\x12\x01@\x02\x01hy\x01ky\0\x05\x04\0\x03\
+buf\x01\x13\x01@\x01\x05bytes\x05\0z\x04\0\x04font\x01\x14\x01@\x03\x04fonty\x04\
+sizev\x03cps\x05\0v\x04\0\x07measure\x01\x15\x01@\x05\x04fonty\x04sizev\x04maxwv\
+\x03ell\x7f\x03cps\x05\0y\x04\0\x03fit\x01\x16\x01@\x02\x04fonty\x01ky\0v\x04\0\x0c\
+font-metrics\x01\x17\x01@\x02\x04fonty\x02cpy\0\x7f\x04\0\x09has-glyph\x01\x18\x01\
+@\x02\x04fonty\x01iy\0y\x04\0\x08glyph-cp\x01\x19\x01@\x06\x04fonty\x04sizev\x04\
+maxwv\x04maxly\x03ell\x7f\x03cps\x05\0\x05\x04\0\x04wrap\x01\x1a\x01@\x03\x04fon\
+ty\x04sizev\x03cps\x05\0\x05\x04\0\x08advances\x01\x1b\x01o\x03yy\x05\x01@\x01\x03\
+cps\x05\0\x1c\x04\0\x04rich\x01\x1d\x01@\0\0y\x04\0\x09mem-pages\x01\x1e\x04\0\x1e\
+jrender:runtime/drawlist@0.1.0\x05\x01\x04\0\x18jrender:runtime/jr@0.1.0\x04\0\x0b\
+\x08\x01\0\x02jr\x03\0\0\0G\x09producers\x01\x0cprocessed-by\x02\x0dwit-componen\
+t\x070.227.1\x10wit-bindgen-rust\x060.41.0";
 
 #[inline(never)]
 #[doc(hidden)]

@@ -1,0 +1,2 @@
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs';import{build}from'esbuild';
+const modules={};for(const f of readdirSync('js_out/browser'))if(f.endsWith('.wasm'))modules[f]=readFileSync('js_out/browser/'+f).toString('base64');writeFileSync('browser_modules.json',JSON.stringify(modules));await build({entryPoints:['browser_entry.mjs'],bundle:true,platform:'browser',format:'esm',outfile:'browser_bundle.mjs'});

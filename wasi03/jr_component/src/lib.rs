@@ -1,5 +1,6 @@
 #[allow(warnings)]
 mod bindings;
+mod layout;
 
 use bindings::exports::jrender::runtime::drawlist;
 use bindings::exports::jrender::runtime::runtime;
@@ -24,6 +25,8 @@ impl runtime::Guest for Component {
 }
 
 impl drawlist::Guest for Component {
+    fn layout(request: String) -> Result<String,String> { layout::layout(&request) }
+    fn layout_patch(before: String, after: String) -> Result<String,String> { layout::diff(&before,&after) }
     fn create(w: f32, h: f32, dpr: f32) -> u32 { jrender::dl_host::create(w, h, dpr) }
     fn free(h: u32) { jrender::dl_host::free(h) }
     fn load(h: u32, bytes: Vec<u8>) -> i32 { jrender::dl_host::load(h, &bytes) }

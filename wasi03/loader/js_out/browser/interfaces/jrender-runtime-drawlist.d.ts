@@ -1,4 +1,6 @@
 /** @module Interface jrender:runtime/drawlist@0.1.0 **/
+export function layout(request: string): string;
+export function layoutPatch(before: string, after: string): string;
 export function create(w: number, h: number, dpr: number): number;
 export function free(h: number): void;
 export function load(h: number, bytes: Uint8Array): number;
