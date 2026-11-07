@@ -1,0 +1,17 @@
+{
+  "timeChicago": "2026-11-07T12:35:37.955605-06:00",
+  "profiles": [
+    "dla",
+    "ruin-la",
+    "cohort-dla-2",
+    "cohort-dla-10",
+    "cohort-dla-25",
+    "cohort-rr-10"
+  ],
+  "native": [
+    "v28",
+    "v29"
+  ],
+  "trainingSets": "ALL v28 observed sets only;5families1.5s2seeds,3families5s1seed. Deployment Timefold selected by sum of per-cell pairwise lex tournament points among6TFconfigs; tie lower generation cost then profilelex. No pertest hindsight portfolio. Native architecture fixed, v28 ablation same cells.",
+  "newHeldouts": "none yet viewed/generated"
+}

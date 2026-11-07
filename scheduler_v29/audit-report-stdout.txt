@@ -1,0 +1,113 @@
+{
+  "train-native-audit.jsonl": {
+    "ok": true,
+    "requests": 149,
+    "measuredV29": {
+      "nativeEvents": 68,
+      "completedGains": 44,
+      "calls": 421,
+      "outer": 416,
+      "completed": 412,
+      "interrupted": 4,
+      "preBestInterrupted": 5
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 8,
+      "external coordinated affected-neighborhood resource repack; original Best selection": 21,
+      "v22 exploratory mode 1": 2,
+      "unscreened multi-step appointment-retention eviction": 18,
+      "unscreened one-grid displacement step": 8,
+      "external upstream conditional/cohort choice + resource repack; original Best selection": 7,
+      "unscreened concurrent-start cohort shift": 3,
+      "unscreened previous/window placement": 1
+    },
+    "decidingComponents": {
+      "rank": 28,
+      "preference": 6,
+      "displacement": 13,
+      "changedAppointments": 21
+    }
+  },
+  "train-long-native-audit.jsonl": {
+    "ok": true,
+    "requests": 59,
+    "measuredV29": {
+      "nativeEvents": 13,
+      "completedGains": 12,
+      "calls": 588,
+      "outer": 587,
+      "completed": 586,
+      "interrupted": 1,
+      "preBestInterrupted": 1
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 2,
+      "external coordinated affected-neighborhood resource repack; original Best selection": 3,
+      "external upstream conditional/cohort choice + resource repack; original Best selection": 3,
+      "unscreened multi-step appointment-retention eviction": 4,
+      "unscreened one-grid displacement step": 1
+    },
+    "decidingComponents": {
+      "rank": 5,
+      "preference": 3,
+      "changedAppointments": 4,
+      "displacement": 1
+    }
+  },
+  "heldout-native-audit.jsonl": {
+    "ok": true,
+    "requests": 104,
+    "measuredV29": {
+      "nativeEvents": 96,
+      "completedGains": 61,
+      "calls": 682,
+      "outer": 675,
+      "completed": 672,
+      "interrupted": 3,
+      "preBestInterrupted": 7
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 9,
+      "external coordinated affected-neighborhood resource repack; original Best selection": 25,
+      "unscreened multi-step appointment-retention eviction": 41,
+      "unscreened one-grid displacement step": 8,
+      "external upstream conditional/cohort choice + resource repack; original Best selection": 5,
+      "v22 exploratory mode 1": 6,
+      "unscreened concurrent-start cohort shift": 1,
+      "unscreened previous/window placement": 1
+    },
+    "decidingComponents": {
+      "rank": 33,
+      "preference": 9,
+      "displacement": 10,
+      "changedAppointments": 44
+    }
+  },
+  "long-native-audit.jsonl": {
+    "ok": true,
+    "requests": 62,
+    "measuredV29": {
+      "nativeEvents": 48,
+      "completedGains": 44,
+      "calls": 8058,
+      "outer": 8054,
+      "completed": 8052,
+      "interrupted": 2,
+      "preBestInterrupted": 4
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 8,
+      "external coordinated affected-neighborhood resource repack; original Best selection": 9,
+      "external upstream conditional/cohort choice + resource repack; original Best selection": 13,
+      "unscreened multi-step appointment-retention eviction": 8,
+      "unscreened one-grid displacement step": 7,
+      "unscreened concurrent-start cohort shift": 3
+    },
+    "decidingComponents": {
+      "rank": 22,
+      "preference": 8,
+      "changedAppointments": 9,
+      "displacement": 9
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "timeChicago": "2026-11-07T12:38:19.657239-06:00",
+  "files": {
+    "anytime.js": "218679985ab476b8c9fb65c672a1643d675abe55aa8be1381cc53fcfbb083f0f",
+    "anytime-v28-frozen.js": "45bc49aab455044bbb0a76ec7f01b96e38e1eb64448f9c20e1e118dfe93efc16",
+    "jfactor-calendar.js": "f6c09251b8aa58514c3ac38915a5613606a68c59d4d126e7074e658294a83302",
+    "server.mjs": "9dd19801cf32124f059c7d8f430a2df1a9da225a90b85e785baf038f43cf118e",
+    "strict-client.mjs": "b88ddfc306243c0e329f514e8dd3fe1e6bfd30779191492ba19b8061fecc5d90",
+    "strict-run.mjs": "644b631a21a87a039d45b3d1bb4b2ebcdc8b63b9dfcd18823491634085ec03c1",
+    "src/bench/HighQuality.java": "42a029621dbcf182598681a092695d5835f853e9901a3e0643f473d6ff11309c",
+    "src/bench/CoordinatedMoves.java": "d97d7196e801e2faafa68bac3a4d7ace05b68765ff881540977d8f7cda1a3aa0",
+    "comparison-data.json": "bd3df8b4aafd8d065a15ebff4c3e96e67167e5b77bbb211858b28f6b98a02928",
+    "target/classes/bench/CoordinatedMoves.class": "2f211e514eaf4887fa1efee5f2aaabcdafc73ca5c8deae4972fb3be0c7d5c90b",
+    "target/classes/bench/HighQuality$Constraints.class": "80ab5a87736c2b166829dbc9a5229411e5d1f9a48d1ccafe71ec65b9347b128a",
+    "target/classes/bench/HighQuality$Dependency.class": "45b3ef1e1f20fd31832465db2bb8958419841f353518d3494711e441db1221ae",
+    "target/classes/bench/HighQuality$Opt.class": "f8ce4910f4f351702f9faeb2590dd0aad3218ce034331d9c54a87b9def64ee4b",
+    "target/classes/bench/HighQuality$Difficulty.class": "3f2db20758e7b819b1660ca1dc9180ecd2c2708e620c8da810e15624946a991c",
+    "target/classes/bench/HighQuality$Task.class": "b5cab3d93b29503b84d2749fffbaa3408d5a31c3bc52d374cf9c4209d873030c",
+    "target/classes/bench/CoordinatedMoves$Batch.class": "6eb5438d25091a52c6422ebc3e30976bffd55138560790ffd661ad9702decafa",
+    "target/classes/bench/HighQuality$Plan.class": "ff9c94b3eb2a6acc7b98105d7c1e938683bf83e4a218832ee33d5a6281097b4e",
+    "target/classes/bench/CoordinatedMoves$1.class": "4213e29d98bf28485b4825597dc828279dcfc17b6e26de6b26d9fc5fab85c852",
+    "target/classes/bench/HighQuality$Model.class": "a0c800fde4d859f4982287a7b03b83ea50029050d2b1191423bbb71320981692",
+    "target/classes/bench/HighQuality$Assignment.class": "f00ea8ea1838a213c320d5b9ed1263f8157bf90e03097b6df1af25153cdaadee",
+    "target/classes/bench/HighQuality$Slot.class": "100b430ace1b9dd53567622d02f4db79009da4cceae868729353f38e3d410db7",
+    "target/classes/bench/HighQuality$Resource.class": "67edaa4c4d1b34bafdf4007c3a49a385067c0aaee40c9f2eb0b9f8cb5073d765",
+    "target/classes/bench/CohortMoveTests.class": "ea0da0c8a0bd926a41869afcb0cf55fa29945df5520ad5d99dd4b5dcb105f8cc",
+    "target/classes/bench/HighQuality$Use.class": "c049e2b0c011b7ad4446a6ea0983ab1aaa305d025c3b439a10178c24d4b37616",
+    "target/classes/bench/HighQuality.class": "39d3c7d47a93a81bb0db61572a525043549cd4a4e4b8968f0c7d930cc2b6bfe2",
+    "target/classes/bench/HighQuality$1.class": "baa13cad37f6ab2d6998ade20bf4fe57519c3e14c79403173eee1305cd3e9c8a"
+  },
+  "note": "Source loaded by training processes; runtime not changed during training. Later accounting-only resident/offered distinction documented separately if needed."
+}

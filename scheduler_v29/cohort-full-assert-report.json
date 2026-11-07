@@ -1,0 +1,206 @@
+{
+  "ok": true,
+  "cases": 10,
+  "rows": [
+    {
+      "id": "upstream-0",
+      "valid": true,
+      "objective": [
+        2,
+        0,
+        4,
+        0
+      ],
+      "scoreRecomputeEqual": true,
+      "work": {
+        "failed": 0,
+        "generationMs": 17.82162599999999,
+        "choiceRounds": 295,
+        "changedEntitiesGenerated": 296,
+        "attempted": 74,
+        "executeInvocations": 76,
+        "complete": 74
+      }
+    },
+    {
+      "id": "upstream-3",
+      "valid": true,
+      "objective": [
+        2,
+        0,
+        1,
+        0
+      ],
+      "scoreRecomputeEqual": true,
+      "work": {
+        "failed": 0,
+        "generationMs": 21.446999000000005,
+        "choiceRounds": 627,
+        "changedEntitiesGenerated": 628,
+        "attempted": 209,
+        "executeInvocations": 213,
+        "complete": 209
+      }
+    },
+    {
+      "id": "upstream-4",
+      "valid": true,
+      "objective": [
+        2,
+        0,
+        5,
+        0
+      ],
+      "scoreRecomputeEqual": true,
+      "work": {
+        "failed": 0,
+        "generationMs": 60.121751,
+        "choiceRounds": 1289,
+        "changedEntitiesGenerated": 1290,
+        "attempted": 258,
+        "executeInvocations": 259,
+        "complete": 258
+      }
+    },
+    {
+      "id": "upstream-5",
+      "valid": true,
+      "objective": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "scoreRecomputeEqual": true,
+      "work": {
+        "failed": 357,
+        "generationMs": 14.804336000000003,
+        "choiceRounds": 1071,
+        "changedEntitiesGenerated": 0,
+        "attempted": 357,
+        "executeInvocations": 714,
+        "complete": 0
+      }
+    },
+    {
+      "id": "heldout-tight-128",
+      "valid": true,
+      "objective": [
+        56,
+        84,
+        0,
+        0
+      ],
+      "scoreRecomputeEqual": true,
+      "work": {
+        "failed": 8,
+        "generationMs": 33.38987600000001,
+        "choiceRounds": 10,
+        "changedEntitiesGenerated": 26,
+        "attempted": 10,
+        "executeInvocations": 19,
+        "complete": 2
+      }
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "valid": true,
+      "objective": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "scoreRecomputeEqual": true,
+      "work": {
+        "failed": 23,
+        "generationMs": 33.898084,
+        "choiceRounds": 26,
+        "changedEntitiesGenerated": 31,
+        "attempted": 26,
+        "executeInvocations": 49,
+        "complete": 3
+      }
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "valid": true,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "scoreRecomputeEqual": true,
+      "work": {
+        "failed": 2,
+        "generationMs": 7.05275,
+        "choiceRounds": 3,
+        "changedEntitiesGenerated": 3,
+        "attempted": 3,
+        "executeInvocations": 5,
+        "complete": 1
+      }
+    },
+    {
+      "id": "v26-unseen-braided-160",
+      "valid": true,
+      "objective": [
+        313,
+        104,
+        13,
+        570
+      ],
+      "scoreRecomputeEqual": true,
+      "work": {
+        "failed": 8,
+        "generationMs": 28.333875000000003,
+        "choiceRounds": 74,
+        "changedEntitiesGenerated": 1,
+        "attempted": 9,
+        "executeInvocations": 18,
+        "complete": 1
+      }
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "valid": true,
+      "objective": [
+        314,
+        107,
+        9,
+        90
+      ],
+      "scoreRecomputeEqual": true,
+      "work": {
+        "failed": 12,
+        "generationMs": 17.970084999999997,
+        "choiceRounds": 36,
+        "changedEntitiesGenerated": 2,
+        "attempted": 13,
+        "executeInvocations": 26,
+        "complete": 1
+      }
+    },
+    {
+      "id": "v28-dualgate-cohort-chain96",
+      "valid": true,
+      "objective": [
+        59,
+        41,
+        23,
+        1770
+      ],
+      "scoreRecomputeEqual": true,
+      "work": {
+        "failed": 9,
+        "generationMs": 10.467707999999998,
+        "choiceRounds": 60,
+        "changedEntitiesGenerated": 97,
+        "attempted": 18,
+        "executeInvocations": 30,
+        "complete": 9
+      }
+    }
+  ]
+}

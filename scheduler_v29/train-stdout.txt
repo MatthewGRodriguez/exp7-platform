@@ -1,0 +1,12 @@
+WARM 40
+heldout-tight-128 1500 0 48
+v25-observed-tight-family-scaled-1000 1500 0 56
+v26-unseen-braided-160 1500 0 64
+v27-maintenance-forkjoin-160 1500 0 72
+v28-dualgate-cohort-chain96 1500 0 80
+v25-observed-tight-family-scaled-1000 1500 1 88
+v26-unseen-braided-160 1500 1 96
+v27-maintenance-forkjoin-160 1500 1 104
+v28-dualgate-cohort-chain96 1500 1 112
+heldout-tight-128 1500 1 120
+COMPLETE 120

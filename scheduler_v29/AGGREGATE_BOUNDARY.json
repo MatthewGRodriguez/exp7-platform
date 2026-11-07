@@ -1,0 +1,154 @@
+{
+  "neutralValid": false,
+  "exactOracleInfeasible": true,
+  "actualJVM": [
+    {
+      "scoreOnly": true,
+      "error": null,
+      "hard": [
+        -2500000000
+      ],
+      "complete": true,
+      "scoreRecomputeEqual": true,
+      "neutralValid": false,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "scoreOnly": false,
+      "error": null,
+      "hard": [
+        -2500000000
+      ],
+      "complete": true,
+      "scoreRecomputeEqual": true,
+      "neutralValid": false,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "measuredDataAllOptionAggregateUpperBounds": [
+    {
+      "id": "heldout-tight-128",
+      "resources": {
+        "person": 128,
+        "machine0": 64,
+        "machine1": 64,
+        "machine2": 64,
+        "machine3": 64
+      }
+    },
+    {
+      "id": "heldout-branch-384",
+      "resources": {
+        "person": 384,
+        "machine0": 192,
+        "machine1": 192,
+        "machine2": 192,
+        "machine3": 192
+      }
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "resources": {
+        "person": 128,
+        "r0": 128,
+        "r1": 128,
+        "r2": 129,
+        "r3": 128,
+        "r4": 127
+      }
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "resources": {
+        "person": 1000,
+        "machine0": 64,
+        "machine1": 64,
+        "machine2": 64,
+        "machine3": 64,
+        "machine4": 64,
+        "machine5": 64,
+        "machine6": 64,
+        "machine7": 64,
+        "machine8": 62,
+        "machine9": 62,
+        "machine10": 62,
+        "machine11": 62,
+        "machine12": 62,
+        "machine13": 62,
+        "machine14": 62,
+        "machine15": 62,
+        "machine16": 62,
+        "machine17": 62,
+        "machine18": 62,
+        "machine19": 62,
+        "machine20": 62,
+        "machine21": 62,
+        "machine22": 62,
+        "machine23": 62,
+        "machine24": 62,
+        "machine25": 62,
+        "machine26": 62,
+        "machine27": 62,
+        "machine28": 62,
+        "machine29": 62,
+        "machine30": 62,
+        "machine31": 62
+      }
+    },
+    {
+      "id": "v26-unseen-braided-160",
+      "resources": {
+        "person": 160,
+        "r0": 80,
+        "r1": 81,
+        "r2": 81,
+        "r3": 81,
+        "r4": 79,
+        "r5": 78
+      }
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "resources": {
+        "A": 320,
+        "B": 320
+      }
+    },
+    {
+      "id": "v28-dualgate-cohort-chain96",
+      "resources": {
+        "A": 84,
+        "B": 96
+      }
+    },
+    {
+      "id": "v29-holdout-exclusive-return144",
+      "resources": {
+        "M": 90,
+        "N": 144,
+        "W": 36
+      }
+    },
+    {
+      "id": "v29-holdout-compensating-transfer120",
+      "resources": {
+        "A": 80,
+        "B": 80,
+        "T": 40
+      }
+    }
+  ],
+  "allMeasuredModelsIntSafe": true,
+  "hypothesisOutcome": "FALSIFIED: installed2.8 sum(ToLongFunction) returns Long; 4.5B total vs2B capacity correctly receives -2.5B hard penalty in scoreOnly and production.",
+  "note": "complete indicates initialization, not hard feasibility; neutral validator rejects invalid assignments. Original frozen scorer unchanged."
+}

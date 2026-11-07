@@ -1,0 +1,5 @@
+Compiled from "MoveTestContext.java"
+public interface ai.timefold.solver.core.preview.api.move.test.MoveTestContext<Solution_> {
+  public abstract void execute(ai.timefold.solver.core.preview.api.move.Move<Solution_>);
+  public abstract void executeTemporarily(ai.timefold.solver.core.preview.api.move.Move<Solution_>, java.util.function.Consumer<ai.timefold.solver.core.preview.api.move.SolutionView<Solution_>>);
+}

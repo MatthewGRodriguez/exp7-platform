@@ -1,0 +1,83 @@
+Compiled from "MoveIteratorFactory.java"
+public interface ai.timefold.solver.core.impl.heuristic.selector.move.factory.MoveIteratorFactory<Solution_, Move_ extends ai.timefold.solver.core.preview.api.move.Move<Solution_>> {
+  public default void phaseStarted(ai.timefold.solver.core.impl.score.director.ScoreDirector<Solution_>);
+  public default void phaseEnded(ai.timefold.solver.core.impl.score.director.ScoreDirector<Solution_>);
+  public abstract long getSize(ai.timefold.solver.core.impl.score.director.ScoreDirector<Solution_>);
+  public abstract java.util.Iterator<Move_> createOriginalMoveIterator(ai.timefold.solver.core.impl.score.director.ScoreDirector<Solution_>);
+  public abstract java.util.Iterator<Move_> createRandomMoveIterator(ai.timefold.solver.core.impl.score.director.ScoreDirector<Solution_>, java.util.random.RandomGenerator);
+}
+Error: class not found: ai.timefold.solver.core.api.score.director.ScoreDirector
+Compiled from "Move.java"
+public interface ai.timefold.solver.core.preview.api.move.Move<Solution_> {
+  public abstract void execute(ai.timefold.solver.core.preview.api.move.MutableSolutionView<Solution_>);
+  public default ai.timefold.solver.core.preview.api.move.Move<Solution_> rebase(ai.timefold.solver.core.api.domain.common.Lookup);
+  public default java.util.SequencedCollection<java.lang.Object> getPlanningEntities();
+  public default java.util.SequencedCollection<java.lang.Object> getPlanningValues();
+  public default java.lang.String describe();
+}
+Compiled from "MutableSolutionView.java"
+public interface ai.timefold.solver.core.preview.api.move.MutableSolutionView<Solution_> extends ai.timefold.solver.core.preview.api.move.SolutionView<Solution_> {
+  public abstract <Entity_, Value_> void assignValueAndAdd(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Value_, Entity_, int);
+  public default <Entity_, Value_> void assignValueAndAdd(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Value_, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList);
+  public abstract <Entity_, Value_> void assignValuesAndAdd(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, java.util.List<Value_>, Entity_, int);
+  public default <Entity_, Value_> void assignValuesAndAdd(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, java.util.List<Value_>, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList);
+  public abstract <Entity_, Value_> void assignValueAndSet(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Value_, Entity_, int);
+  public default <Entity_, Value_> void assignValueAndSet(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Value_, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList);
+  public abstract <Entity_, Value_> void unassignValue(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Value_);
+  public abstract <Entity_, Value_> Value_ unassignValue(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int);
+  public default <Entity_, Value_> Value_ unassignValue(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList);
+  public abstract <Entity_, Value_> void changeVariable(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningVariableMetaModel<Solution_, Entity_, Value_>, Entity_, Value_);
+  public abstract <Entity_, Value_> Value_ moveValueBetweenLists(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, Entity_, int);
+  public abstract <Entity_, Value_> Value_ replaceValue(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, Entity_, int);
+  public default <Entity_, Value_> Value_ replaceValue(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList);
+  public default <Entity_, Value_> Value_ moveValueBetweenLists(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList);
+  public abstract <Entity_, Value_> Value_ moveValueInList(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, int);
+  public abstract <Entity_, Value_> Value_ replaceValue(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, int);
+  public default <Entity_, Value_> Value_ replaceValue(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList, int);
+  public abstract <Entity_, Value_> Value_ shiftValue(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, int);
+  public default <Entity_, Value_> Value_ shiftValue(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList, int);
+  public abstract <Entity_, Value_> void swapValuesBetweenLists(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, Entity_, int);
+  public abstract <Entity_, Value_> void swapValuesInList(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, int);
+  public abstract <Entity_, Value_> java.util.List<Value_> moveValuesInList(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, int, int, boolean);
+  public abstract <Entity_, Value_> java.util.List<Value_> moveValuesBetweenLists(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, int, Entity_, int, boolean);
+  public abstract <Entity_, Value_> void swapValuesInList(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, int, int, int, boolean);
+  public abstract <Entity_, Value_> void swapValuesBetweenLists(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, int, Entity_, int, int, boolean);
+  public abstract <Entity_, Value_> java.util.List<Value_> unassignValues(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, Entity_, int, int);
+  public abstract <Entity_, Value_> java.util.List<Value_> massMoveValues(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningListVariableMetaModel<Solution_, Entity_, Value_>, java.lang.Iterable<Value_>, ai.timefold.solver.core.preview.api.domain.metamodel.PositionInList);
+}
+Compiled from "PlanningSolutionMetaModel.java"
+public interface ai.timefold.solver.core.preview.api.domain.metamodel.PlanningSolutionMetaModel<Solution_> {
+  public static <Solution_> ai.timefold.solver.core.preview.api.domain.metamodel.PlanningSolutionMetaModel<Solution_> of(java.lang.Class<Solution_>, java.lang.Class<?>...);
+  public abstract java.lang.Class<Solution_> type();
+  public abstract java.util.List<ai.timefold.solver.core.preview.api.domain.metamodel.PlanningEntityMetaModel<Solution_, ?>> entities();
+  public default java.util.List<ai.timefold.solver.core.preview.api.domain.metamodel.GenuineEntityMetaModel<Solution_, ?>> genuineEntities();
+  public default java.util.List<ai.timefold.solver.core.preview.api.domain.metamodel.ShadowEntityMetaModel<Solution_, ?>> shadowEntities();
+  public default <Entity_> ai.timefold.solver.core.preview.api.domain.metamodel.PlanningEntityMetaModel<Solution_, Entity_> entity(java.lang.Class<Entity_>);
+  public default <Entity_> ai.timefold.solver.core.preview.api.domain.metamodel.GenuineEntityMetaModel<Solution_, Entity_> genuineEntity(java.lang.Class<Entity_>);
+  public default <Entity_> ai.timefold.solver.core.preview.api.domain.metamodel.ShadowEntityMetaModel<Solution_, Entity_> shadowEntity(java.lang.Class<Entity_>);
+  public default boolean hasEntity(java.lang.Class<?>);
+}
+Compiled from "MoveTester.java"
+public interface ai.timefold.solver.core.preview.api.move.test.MoveTester<Solution_> {
+  public static <Solution_> ai.timefold.solver.core.preview.api.move.test.MoveTester<Solution_> build(ai.timefold.solver.core.preview.api.domain.metamodel.PlanningSolutionMetaModel<Solution_>);
+  public abstract ai.timefold.solver.core.preview.api.move.test.MoveTestContext<Solution_> using(Solution_);
+}
+Compiled from "MoveIteratorFactoryConfig.java"
+public final class ai.timefold.solver.core.config.heuristic.selector.move.factory.MoveIteratorFactoryConfig extends ai.timefold.solver.core.config.heuristic.selector.move.MoveSelectorConfig<ai.timefold.solver.core.config.heuristic.selector.move.factory.MoveIteratorFactoryConfig> {
+  public static final java.lang.String XML_ELEMENT_NAME;
+  public ai.timefold.solver.core.config.heuristic.selector.move.factory.MoveIteratorFactoryConfig();
+  public java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.move.factory.MoveIteratorFactory> getMoveIteratorFactoryClass();
+  public void setMoveIteratorFactoryClass(java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.move.factory.MoveIteratorFactory>);
+  public java.util.Map<java.lang.String, java.lang.String> getMoveIteratorFactoryCustomProperties();
+  public void setMoveIteratorFactoryCustomProperties(java.util.Map<java.lang.String, java.lang.String>);
+  public ai.timefold.solver.core.config.heuristic.selector.move.factory.MoveIteratorFactoryConfig withMoveIteratorFactoryClass(java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.move.factory.MoveIteratorFactory>);
+  public ai.timefold.solver.core.config.heuristic.selector.move.factory.MoveIteratorFactoryConfig withMoveIteratorFactoryCustomProperties(java.util.Map<java.lang.String, java.lang.String>);
+  public ai.timefold.solver.core.config.heuristic.selector.move.factory.MoveIteratorFactoryConfig inherit(ai.timefold.solver.core.config.heuristic.selector.move.factory.MoveIteratorFactoryConfig);
+  public ai.timefold.solver.core.config.heuristic.selector.move.factory.MoveIteratorFactoryConfig copyConfig();
+  public void visitReferencedClasses(java.util.function.Consumer<java.lang.Class<?>>);
+  public boolean hasNearbySelectionConfig();
+  public java.lang.String toString();
+  public ai.timefold.solver.core.config.heuristic.selector.move.MoveSelectorConfig inherit(ai.timefold.solver.core.config.heuristic.selector.move.MoveSelectorConfig);
+  public ai.timefold.solver.core.config.AbstractConfig copyConfig();
+  public ai.timefold.solver.core.config.AbstractConfig inherit(ai.timefold.solver.core.config.AbstractConfig);
+}
