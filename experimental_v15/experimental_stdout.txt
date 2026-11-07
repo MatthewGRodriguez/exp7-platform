@@ -1,0 +1,37 @@
+MOTION CPU APP PASS 20 [
+  { action: 'initial full app', ms: 356.95175 },
+  { action: 'tab atlas', ms: 46.630832999999996 },
+  { action: 'tab console', ms: 57.30175000000003 },
+  { action: 'tab sync', ms: 157.27820899999995 },
+  { action: 'tab storage', ms: 72.56883300000004 },
+  { action: 'tab circuit', ms: 69.231 },
+  { action: 'tab paths', ms: 60.754334000000085 },
+  { action: 'tab cal', ms: 69.93108300000006 },
+  { action: 'tab brd', ms: 61.65429199999994 },
+  { action: 'tab plan', ms: 60.90320899999995 },
+  { action: 'tab xmatrix', ms: 88.60004200000003 },
+  { action: 'tab xdelta', ms: 52.1372080000001 },
+  { action: 'tab xgraph', ms: 78.40937499999995 },
+  { action: 'tab xaudit', ms: 65.73841700000003 },
+  { action: 'tab about', ms: 62.572374999999965 },
+  { action: 'real circuit fire', ms: 161.63733399999978 },
+  {
+    action: 'native pointer calendar selection',
+    ms: 11.626167000000123
+  },
+  { action: 'native pointer open day', ms: 30.48416599999996 }
+]
+EXPERIMENTAL PASS 141 [
+  { action: 'two real runtime preview forks', ms: 100.93241699999999 },
+  {
+    action: '350-node engine-resolved hierarchy',
+    ms: 20.834583999999268,
+    nodes: 363,
+    edges: 352
+  },
+  {
+    action: '250-item real proposal + all original views + native graph render settled',
+    ms: 656.5228750000006,
+    nodes: 519
+  }
+]
