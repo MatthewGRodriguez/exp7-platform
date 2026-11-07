@@ -1,0 +1,12 @@
+WARM 5
+heldout-tight-128 1000 0 10
+heldout-tight-128 1000 1 15
+heldout-tight-128 1000 2 20
+heldout-tight-128 1000 3 25
+heldout-tight-128 1000 4 30
+heldout-tight-128 1000 5 35
+heldout-tight-128 1000 6 40
+heldout-tight-128 1000 7 45
+heldout-tight-128 1000 8 50
+heldout-tight-128 1000 9 55
+COMPLETE 55
