@@ -1,0 +1,90 @@
+{
+  "ok": true,
+  "checks": 21,
+  "rows": [
+    {
+      "name": "every single and pair is infeasible, full rotation needed",
+      "ok": true
+    },
+    {
+      "name": "every single and pair is infeasible, full rotation needed",
+      "ok": true
+    },
+    {
+      "name": "every single and pair is infeasible, full rotation needed",
+      "ok": true
+    },
+    {
+      "name": "every single and pair is infeasible, full rotation needed",
+      "ok": true
+    },
+    {
+      "name": "every single and pair is infeasible, full rotation needed",
+      "ok": true
+    },
+    {
+      "name": "every single and pair is infeasible, full rotation needed",
+      "ok": true
+    },
+    {
+      "name": "native Best composes real three-way trap false",
+      "ok": true
+    },
+    {
+      "name": "native Best composes real three-way trap true",
+      "ok": true
+    },
+    {
+      "name": "restart fixture actually has nonempty private frontier",
+      "ok": true
+    },
+    {
+      "name": "JSON queued goals reconstruct with no scenario inflation",
+      "ok": true
+    },
+    {
+      "name": "JSON reconstruction rechecks are in cumulative domain cost",
+      "ok": true
+    },
+    {
+      "name": "resumed private states do not alias exported mutable JSON",
+      "ok": true
+    },
+    {
+      "name": "restarted native transaction reaches same exact joint optimum",
+      "ok": true
+    },
+    {
+      "name": "binary support preserves necessary-but-not-sufficient collective choices",
+      "ok": true
+    },
+    {
+      "name": "full independent constraint rejects collective overload",
+      "ok": true
+    },
+    {
+      "name": "static fixed-root support valid across actual version change",
+      "ok": true
+    },
+    {
+      "name": "model resource mutation rejects stale resume",
+      "ok": true
+    },
+    {
+      "name": "cancelled support build never publishes partial cache 1",
+      "ok": true
+    },
+    {
+      "name": "cancelled support build never publishes partial cache 2",
+      "ok": true
+    },
+    {
+      "name": "cancelled support build never publishes partial cache 4",
+      "ok": true
+    },
+    {
+      "name": "cancelled support build never publishes partial cache 10",
+      "ok": true
+    }
+  ]
+}

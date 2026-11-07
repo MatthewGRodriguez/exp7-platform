@@ -1,0 +1,218 @@
+{
+  "ok": true,
+  "checks": 53,
+  "rows": [
+    {
+      "name": "trap seed independently valid",
+      "ok": true
+    },
+    {
+      "name": "every feasible improving choice mask needsALL5flips",
+      "ok": true
+    },
+    {
+      "name": "independent full Cartesian temporal oracle optimum2",
+      "ok": true
+    },
+    {
+      "name": "nativeBest reaches5choice coordination optimum",
+      "ok": true
+    },
+    {
+      "name": "native operator ancestry selected real improvement",
+      "ok": true
+    },
+    {
+      "name": "actual committed final containsall5choiceflips",
+      "ok": true
+    },
+    {
+      "name": "all15stabletargets offered within3calls",
+      "ok": true
+    },
+    {
+      "name": "failed rawassessments countednotignored",
+      "ok": true
+    },
+    {
+      "name": "targetcursor JSON continuity",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 0",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 0",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 1",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 1",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 2",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 2",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 3",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 3",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 4",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 4",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 5",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 5",
+      "ok": true
+    },
+    {
+      "name": "all2x3compatibleoptionvectors offered",
+      "ok": true
+    },
+    {
+      "name": "factorclonecountercache independent",
+      "ok": true
+    },
+    {
+      "name": "probe no live mutation",
+      "ok": true
+    },
+    {
+      "name": "explicitfactorAction genuine nativecommit",
+      "ok": true
+    },
+    {
+      "name": "staleproposal identityrejected",
+      "ok": true
+    },
+    {
+      "name": "cancel no live changes 1",
+      "ok": true
+    },
+    {
+      "name": "probe startedcompletedinterrupted ledger 1",
+      "ok": true
+    },
+    {
+      "name": "cancel retry complete 1",
+      "ok": true
+    },
+    {
+      "name": "cancel no live changes 3",
+      "ok": true
+    },
+    {
+      "name": "probe startedcompletedinterrupted ledger 3",
+      "ok": true
+    },
+    {
+      "name": "cancel retry complete 3",
+      "ok": true
+    },
+    {
+      "name": "cancel no live changes 8",
+      "ok": true
+    },
+    {
+      "name": "probe startedcompletedinterrupted ledger 8",
+      "ok": true
+    },
+    {
+      "name": "cancel retry complete 8",
+      "ok": true
+    },
+    {
+      "name": "cancel no live changes 25",
+      "ok": true
+    },
+    {
+      "name": "probe startedcompletedinterrupted ledger 25",
+      "ok": true
+    },
+    {
+      "name": "cancel retry complete 25",
+      "ok": true
+    },
+    {
+      "name": "cancel no live changes 60",
+      "ok": true
+    },
+    {
+      "name": "probe startedcompletedinterrupted ledger 60",
+      "ok": true
+    },
+    {
+      "name": "cancel retry complete 60",
+      "ok": true
+    },
+    {
+      "name": "factor reentry rejected",
+      "ok": true
+    },
+    {
+      "name": "reentry outer state remainsvalid",
+      "ok": true
+    },
+    {
+      "name": "nonemptycoordinationfrontier exists",
+      "ok": true
+    },
+    {
+      "name": "resume logicalscenario count not inflated",
+      "ok": true
+    },
+    {
+      "name": "resume actual reassessment cost cumulative",
+      "ok": true
+    },
+    {
+      "name": "JSONfrontiernoalias",
+      "ok": true
+    },
+    {
+      "name": "JSONresumed joint optimum",
+      "ok": true
+    },
+    {
+      "name": "stale model/dependency snapshot rejected",
+      "ok": true
+    },
+    {
+      "name": "cumulative budget no newBest whenexhausted",
+      "ok": true
+    },
+    {
+      "name": "administrative overrun charged",
+      "ok": true
+    },
+    {
+      "name": "actual eventloopcancel validincumbent",
+      "ok": true
+    },
+    {
+      "name": "independent infeasibleconditionalcycle oracle",
+      "ok": true
+    }
+  ]
+}

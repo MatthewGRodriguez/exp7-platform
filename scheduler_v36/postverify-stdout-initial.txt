@@ -1,0 +1,10 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+Error: bounded registered frontier/rolling seen
+    at check (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v36/verify-branch-evidence.mjs:1:456)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v36/verify-branch-evidence.mjs:4:1727
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v24.13.0

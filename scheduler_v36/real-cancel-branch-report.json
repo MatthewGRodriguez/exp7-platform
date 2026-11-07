@@ -1,0 +1,70 @@
+{
+  "ok": true,
+  "checks": 4,
+  "rows": [
+    {
+      "variant": "v36-branch",
+      "immediate": false,
+      "pids": [
+        8352,
+        8362
+      ],
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "errorExpectedFromKilledService": "serviceexit null SIGTERM",
+      "apiResponseMs": 62.04150000000004
+    },
+    {
+      "variant": "v36-cells",
+      "immediate": false,
+      "pids": [
+        8367,
+        8377
+      ],
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "errorExpectedFromKilledService": "serviceexit null SIGTERM",
+      "apiResponseMs": 63.482042999999976
+    },
+    {
+      "variant": "timefold-dla",
+      "immediate": false,
+      "pids": [
+        8382,
+        8392
+      ],
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "errorExpectedFromKilledService": "serviceexit 143 null",
+      "apiResponseMs": 71.54229099999998
+    },
+    {
+      "variant": "v36-branch",
+      "immediate": true,
+      "pids": [
+        8398,
+        8408
+      ],
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "errorExpectedFromKilledService": "serviceexit null SIGTERM",
+      "apiResponseMs": 31.024665999999797
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+[
+  {
+    "model": "heldout-tight-128",
+    "elapsedMs": 332.19995800000004,
+    "timing": {
+      "domains.assess": {
+        "calls": 9909,
+        "ms": 211.52637399999966
+      },
+      "domains.effective": {
+        "calls": 2663,
+        "ms": 1.3532710000008734
+      },
+      "domains.unary": {
+        "calls": 59091,
+        "ms": 10.190099000004395
+      },
+      "placement": {
+        "calls": 89180,
+        "ms": 16.765265000009677
+      },
+      "temporal": {
+        "calls": 494,
+        "ms": 23.86262799999963
+      }
+    }
+  },
+  {
+    "model": "v25-observed-tight-family-scaled-1000",
+    "elapsedMs": 262.48400000000004,
+    "timing": {
+      "domains.assess": {
+        "calls": 10856,
+        "ms": 170.9942450000073
+      },
+      "domains.effective": {
+        "calls": 3198,
+        "ms": 1.3611280000009174
+      },
+      "domains.unary": {
+        "calls": 49961,
+        "ms": 17.686241000000223
+      },
+      "placement": {
+        "calls": 84239,
+        "ms": 8.055436000013458
+      },
+      "temporal": {
+        "calls": 499,
+        "ms": 27.24547199999904
+      }
+    }
+  },
+  {
+    "model": "v27-maintenance-forkjoin-160",
+    "elapsedMs": 127.48754099999996,
+    "timing": {
+      "domains.assess": {
+        "calls": 8251,
+        "ms": 64.63677799999653
+      },
+      "domains.effective": {
+        "calls": 1890,
+        "ms": 0.49586600000429826
+      },
+      "domains.unary": {
+        "calls": 20118,
+        "ms": 11.875966000001654
+      },
+      "placement": {
+        "calls": 31134,
+        "ms": 2.4994840000009617
+      },
+      "temporal": {
+        "calls": 415,
+        "ms": 10.205042000000162
+      }
+    }
+  },
+  {
+    "model": "v33-preregistered-conditional-expander96-730021",
+    "elapsedMs": 1792.959167,
+    "timing": {
+      "domains.assess": {
+        "calls": 21666,
+        "ms": 1477.791182999984
+      },
+      "domains.effective": {
+        "calls": 2658,
+        "ms": 2.9953619999896546
+      },
+      "domains.unary": {
+        "calls": 595932,
+        "ms": 32.998221000034846
+      },
+      "placement": {
+        "calls": 621114,
+        "ms": 57.78242700004921
+      },
+      "temporal": {
+        "calls": 493,
+        "ms": 27.80436899999927
+      }
+    }
+  }
+]

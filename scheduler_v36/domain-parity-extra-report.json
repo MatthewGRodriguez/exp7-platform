@@ -1,0 +1,1502 @@
+{
+  "ok": true,
+  "checks": 374,
+  "rows": [
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "tiny independent infeasibility proven",
+      "ok": true
+    },
+    {
+      "name": "native mechanism refuses nonexistent incumbent, not proof",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "joint certificate iff independent full validator",
+      "ok": true
+    },
+    {
+      "name": "joint incremental objective matches independent full sum",
+      "ok": true
+    },
+    {
+      "name": "joint certificate probe no mutation",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "all conditional edges jointly switch legitimately",
+      "ok": true
+    },
+    {
+      "name": "large joint native transaction objective/replay",
+      "ok": true
+    },
+    {
+      "name": "stale occupancy invalidated exactly",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "all conditional edges jointly switch legitimately",
+      "ok": true
+    },
+    {
+      "name": "large joint native transaction objective/replay",
+      "ok": true
+    },
+    {
+      "name": "stale occupancy invalidated exactly",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "large arbitrary incoming conditional graph parity",
+      "ok": true
+    },
+    {
+      "name": "all conditional edges jointly switch legitimately",
+      "ok": true
+    },
+    {
+      "name": "large joint native transaction objective/replay",
+      "ok": true
+    },
+    {
+      "name": "stale occupancy invalidated exactly",
+      "ok": true
+    },
+    {
+      "name": "cancelled occupancy build is atomic and retries",
+      "ok": true
+    },
+    {
+      "name": "workspace reentry rejected without poisoning flag",
+      "ok": true
+    },
+    {
+      "name": "workspace can continue after rejected reentry",
+      "ok": true
+    },
+    {
+      "name": "many-option current-start head cannot starve other starts",
+      "ok": true
+    }
+  ]
+}

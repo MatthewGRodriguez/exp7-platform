@@ -1,0 +1,299 @@
+{
+  "ok": true,
+  "checks": 73,
+  "states": 64,
+  "rows": [
+    {
+      "name": "genuine valid softworsening private transaction false",
+      "ok": true
+    },
+    {
+      "name": "public stays betterseed false",
+      "ok": true
+    },
+    {
+      "name": "softvalley retain/reset causal outcome false",
+      "ok": true
+    },
+    {
+      "name": "independent oracle optimum false",
+      "ok": true
+    },
+    {
+      "name": "genuine valid softworsening private transaction true",
+      "ok": true
+    },
+    {
+      "name": "public stays betterseed true",
+      "ok": true
+    },
+    {
+      "name": "softvalley retain/reset causal outcome true",
+      "ok": true
+    },
+    {
+      "name": "independent oracle optimum true",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 0",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 1",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 2",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 3",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 4",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 5",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 6",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 7",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 8",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 9",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 10",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 11",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 12",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 13",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 14",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 15",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 16",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 17",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 18",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 19",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 20",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 21",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 22",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 23",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 24",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 25",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 26",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 27",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 28",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 29",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 30",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 31",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 32",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 33",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 34",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 35",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 36",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 37",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 38",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 39",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 40",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 41",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 42",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 43",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 44",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 45",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 46",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 47",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 48",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 49",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 50",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 51",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 52",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 53",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 54",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 55",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 56",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 57",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 58",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 59",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 60",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 61",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 62",
+      "ok": true
+    },
+    {
+      "name": "tinyconditionalcycle hard/valid 63",
+      "ok": true
+    },
+    {
+      "name": "FULL enumerated nativepublic optimum matches independent oracle",
+      "ok": true
+    }
+  ]
+}

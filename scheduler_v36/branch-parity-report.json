@@ -1,0 +1,503 @@
+{
+  "ok": true,
+  "checks": 42007,
+  "rows": [
+    {
+      "model": "heldout-tight-128",
+      "calls": 600,
+      "elapsedAllVariantsMs": 1027.1817919999999,
+      "objective": [
+        57,
+        82,
+        0,
+        0
+      ],
+      "representation": [
+        {
+          "mode": "cells",
+          "diagnostics": {
+            "started": 12080,
+            "completed": 12080,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 0,
+            "parentMisses": 12080,
+            "frames": 12080,
+            "deltaTasks": 69199,
+            "dependencyRechecks": 84325,
+            "dependencyReused": 0,
+            "orderedTaskVisits": 81287,
+            "orderedSlotVisits": 323786,
+            "slotUpdates": 179468,
+            "chunksCopied": 45496,
+            "cellBuilds": 3601,
+            "cellHits": 204481,
+            "cellEvictions": 0,
+            "maxResidentCells": 3601,
+            "invalidations": 6,
+            "effectiveHits": 3283,
+            "residentCells": 3601,
+            "unaryIndexTasks": 128,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        },
+        {
+          "mode": "branch",
+          "diagnostics": {
+            "started": 12080,
+            "completed": 12080,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 11257,
+            "parentMisses": 823,
+            "frames": 12080,
+            "deltaTasks": 13456,
+            "dependencyRechecks": 24849,
+            "dependencyReused": 258,
+            "orderedTaskVisits": 81287,
+            "orderedSlotVisits": 323786,
+            "slotUpdates": 63669,
+            "chunksCopied": 36866,
+            "cellBuilds": 3601,
+            "cellHits": 148762,
+            "cellEvictions": 0,
+            "maxResidentCells": 3601,
+            "invalidations": 6,
+            "effectiveHits": 3283,
+            "residentCells": 3601,
+            "unaryIndexTasks": 128,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        }
+      ]
+    },
+    {
+      "model": "v25-unseen-disrupted-cross-128",
+      "calls": 600,
+      "elapsedAllVariantsMs": 1492.256292,
+      "objective": [
+        0,
+        86,
+        120,
+        24570
+      ],
+      "representation": [
+        {
+          "mode": "cells",
+          "diagnostics": {
+            "started": 12816,
+            "completed": 12816,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 0,
+            "parentMisses": 12816,
+            "frames": 12816,
+            "deltaTasks": 123820,
+            "dependencyRechecks": 153402,
+            "dependencyReused": 0,
+            "orderedTaskVisits": 135155,
+            "orderedSlotVisits": 537094,
+            "slotUpdates": 335110,
+            "chunksCopied": 80074,
+            "cellBuilds": 5198,
+            "cellHits": 364455,
+            "cellEvictions": 0,
+            "maxResidentCells": 5198,
+            "invalidations": 3,
+            "effectiveHits": 3169,
+            "residentCells": 5198,
+            "unaryIndexTasks": 128,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        },
+        {
+          "mode": "branch",
+          "diagnostics": {
+            "started": 12816,
+            "completed": 12816,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 12151,
+            "parentMisses": 665,
+            "frames": 12816,
+            "deltaTasks": 13951,
+            "dependencyRechecks": 26237,
+            "dependencyReused": 355,
+            "orderedTaskVisits": 135155,
+            "orderedSlotVisits": 537094,
+            "slotUpdates": 79237,
+            "chunksCopied": 50796,
+            "cellBuilds": 5198,
+            "cellHits": 254595,
+            "cellEvictions": 0,
+            "maxResidentCells": 5198,
+            "invalidations": 3,
+            "effectiveHits": 3169,
+            "residentCells": 5198,
+            "unaryIndexTasks": 128,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        }
+      ]
+    },
+    {
+      "model": "v25-observed-tight-family-scaled-1000",
+      "calls": 600,
+      "elapsedAllVariantsMs": 1173.157291,
+      "objective": [
+        474,
+        655,
+        0,
+        0
+      ],
+      "representation": [
+        {
+          "mode": "cells",
+          "diagnostics": {
+            "started": 12989,
+            "completed": 12989,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 0,
+            "parentMisses": 12989,
+            "frames": 12989,
+            "deltaTasks": 53196,
+            "dependencyRechecks": 70143,
+            "dependencyReused": 0,
+            "orderedTaskVisits": 66853,
+            "orderedSlotVisits": 254519,
+            "slotUpdates": 157809,
+            "chunksCopied": 79209,
+            "cellBuilds": 6484,
+            "cellHits": 155279,
+            "cellEvictions": 0,
+            "maxResidentCells": 6484,
+            "invalidations": 1,
+            "effectiveHits": 3852,
+            "residentCells": 6484,
+            "unaryIndexTasks": 661,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        },
+        {
+          "mode": "branch",
+          "diagnostics": {
+            "started": 12989,
+            "completed": 12989,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 12190,
+            "parentMisses": 799,
+            "frames": 12989,
+            "deltaTasks": 15245,
+            "dependencyRechecks": 27979,
+            "dependencyReused": 717,
+            "orderedTaskVisits": 66853,
+            "orderedSlotVisits": 254519,
+            "slotUpdates": 71121,
+            "chunksCopied": 40481,
+            "cellBuilds": 6484,
+            "cellHits": 117337,
+            "cellEvictions": 0,
+            "maxResidentCells": 6484,
+            "invalidations": 1,
+            "effectiveHits": 3852,
+            "residentCells": 6484,
+            "unaryIndexTasks": 661,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        }
+      ]
+    },
+    {
+      "model": "v27-maintenance-forkjoin-160",
+      "calls": 600,
+      "elapsedAllVariantsMs": 556.5459169999995,
+      "objective": [
+        203,
+        108,
+        145,
+        7260
+      ],
+      "representation": [
+        {
+          "mode": "cells",
+          "diagnostics": {
+            "started": 10145,
+            "completed": 10145,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 0,
+            "parentMisses": 10145,
+            "frames": 10145,
+            "deltaTasks": 24996,
+            "dependencyRechecks": 34578,
+            "dependencyReused": 0,
+            "orderedTaskVisits": 32528,
+            "orderedSlotVisits": 63567,
+            "slotUpdates": 87004,
+            "chunksCopied": 33289,
+            "cellBuilds": 2652,
+            "cellHits": 59255,
+            "cellEvictions": 0,
+            "maxResidentCells": 2652,
+            "invalidations": 85,
+            "effectiveHits": 2404,
+            "residentCells": 2652,
+            "unaryIndexTasks": 157,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        },
+        {
+          "mode": "branch",
+          "diagnostics": {
+            "started": 10145,
+            "completed": 10145,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 8279,
+            "parentMisses": 1866,
+            "frames": 10145,
+            "deltaTasks": 10173,
+            "dependencyRechecks": 19288,
+            "dependencyReused": 418,
+            "orderedTaskVisits": 32528,
+            "orderedSlotVisits": 63567,
+            "slotUpdates": 51796,
+            "chunksCopied": 30031,
+            "cellBuilds": 2652,
+            "cellHits": 44440,
+            "cellEvictions": 0,
+            "maxResidentCells": 2652,
+            "invalidations": 85,
+            "effectiveHits": 2404,
+            "residentCells": 2652,
+            "unaryIndexTasks": 157,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        }
+      ]
+    },
+    {
+      "model": "v28-dualgate-cohort-chain96",
+      "calls": 600,
+      "elapsedAllVariantsMs": 1405.1229999999996,
+      "objective": [
+        60,
+        42,
+        0,
+        0
+      ],
+      "representation": [
+        {
+          "mode": "cells",
+          "diagnostics": {
+            "started": 18539,
+            "completed": 18539,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 0,
+            "parentMisses": 18539,
+            "frames": 18539,
+            "deltaTasks": 151884,
+            "dependencyRechecks": 222911,
+            "dependencyReused": 0,
+            "orderedTaskVisits": 138996,
+            "orderedSlotVisits": 19672,
+            "slotUpdates": 213403,
+            "chunksCopied": 55446,
+            "cellBuilds": 1779,
+            "cellHits": 312146,
+            "cellEvictions": 0,
+            "maxResidentCells": 1779,
+            "invalidations": 0,
+            "effectiveHits": 2038,
+            "residentCells": 1779,
+            "unaryIndexTasks": 94,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        },
+        {
+          "mode": "branch",
+          "diagnostics": {
+            "started": 18539,
+            "completed": 18539,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 17300,
+            "parentMisses": 1239,
+            "frames": 18539,
+            "deltaTasks": 18527,
+            "dependencyRechecks": 50245,
+            "dependencyReused": 11,
+            "orderedTaskVisits": 138996,
+            "orderedSlotVisits": 19672,
+            "slotUpdates": 38976,
+            "chunksCopied": 46811,
+            "cellBuilds": 1779,
+            "cellHits": 178789,
+            "cellEvictions": 0,
+            "maxResidentCells": 1779,
+            "invalidations": 0,
+            "effectiveHits": 2038,
+            "residentCells": 1779,
+            "unaryIndexTasks": 94,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        }
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "calls": 600,
+      "elapsedAllVariantsMs": 7447.776041,
+      "objective": [
+        68,
+        0,
+        0,
+        0
+      ],
+      "representation": [
+        {
+          "mode": "cells",
+          "diagnostics": {
+            "started": 27527,
+            "completed": 27527,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 0,
+            "parentMisses": 27527,
+            "frames": 27527,
+            "deltaTasks": 781331,
+            "dependencyRechecks": 1571984,
+            "dependencyReused": 0,
+            "orderedTaskVisits": 966214,
+            "orderedSlotVisits": 2300100,
+            "slotUpdates": 957545,
+            "chunksCopied": 138531,
+            "cellBuilds": 2289,
+            "cellHits": 2136247,
+            "cellEvictions": 0,
+            "maxResidentCells": 2289,
+            "invalidations": 7,
+            "effectiveHits": 3242,
+            "residentCells": 2289,
+            "unaryIndexTasks": 96,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        },
+        {
+          "mode": "branch",
+          "diagnostics": {
+            "started": 27527,
+            "completed": 27527,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 26779,
+            "parentMisses": 748,
+            "frames": 27527,
+            "deltaTasks": 27565,
+            "dependencyRechecks": 136192,
+            "dependencyReused": 552,
+            "orderedTaskVisits": 966214,
+            "orderedSlotVisits": 2300100,
+            "slotUpdates": 105332,
+            "chunksCopied": 71452,
+            "cellBuilds": 2289,
+            "cellHits": 1382482,
+            "cellEvictions": 0,
+            "maxResidentCells": 2289,
+            "invalidations": 7,
+            "effectiveHits": 3242,
+            "residentCells": 2289,
+            "unaryIndexTasks": 96,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        }
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "calls": 600,
+      "elapsedAllVariantsMs": 6570.903042000002,
+      "objective": [
+        67,
+        0,
+        0,
+        0
+      ],
+      "representation": [
+        {
+          "mode": "cells",
+          "diagnostics": {
+            "started": 26862,
+            "completed": 26862,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 0,
+            "parentMisses": 26862,
+            "frames": 26862,
+            "deltaTasks": 744396,
+            "dependencyRechecks": 1465719,
+            "dependencyReused": 0,
+            "orderedTaskVisits": 947653,
+            "orderedSlotVisits": 2145552,
+            "slotUpdates": 929943,
+            "chunksCopied": 132530,
+            "cellBuilds": 2304,
+            "cellHits": 2026101,
+            "cellEvictions": 0,
+            "maxResidentCells": 2304,
+            "invalidations": 8,
+            "effectiveHits": 3228,
+            "residentCells": 2304,
+            "unaryIndexTasks": 96,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        },
+        {
+          "mode": "branch",
+          "diagnostics": {
+            "started": 26862,
+            "completed": 26862,
+            "interrupted": 0,
+            "errors": 0,
+            "fallbacks": 0,
+            "parentHits": 26062,
+            "parentMisses": 800,
+            "frames": 26862,
+            "deltaTasks": 26885,
+            "dependencyRechecks": 133084,
+            "dependencyReused": 427,
+            "orderedTaskVisits": 947653,
+            "orderedSlotVisits": 2145552,
+            "slotUpdates": 102768,
+            "chunksCopied": 72723,
+            "cellBuilds": 2304,
+            "cellHits": 1308592,
+            "cellEvictions": 0,
+            "maxResidentCells": 2304,
+            "invalidations": 8,
+            "effectiveHits": 3228,
+            "residentCells": 2304,
+            "unaryIndexTasks": 96,
+            "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks"
+          }
+        }
+      ]
+    }
+  ]
+}
