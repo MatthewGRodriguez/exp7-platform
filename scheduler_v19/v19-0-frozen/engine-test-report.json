@@ -1,0 +1,464 @@
+{
+  "ok": true,
+  "checks": 56,
+  "rows": [
+    {
+      "name": "finite full-space pool materialized",
+      "ok": true,
+      "size": "6"
+    },
+    {
+      "name": "actual original outer Best invoked",
+      "ok": true
+    },
+    {
+      "name": "exact global calendar objective agrees independent oracle",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 12,
+        "actionValidateCalls": 467,
+        "groupValidateCalls": 11,
+        "globalObjectiveCalls": 1,
+        "feasibleScenarioEvaluations": 1,
+        "offeredScenarios": 6,
+        "leafActions": 66,
+        "joyCount": 42,
+        "liveResourceWrites": 8,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1
+      }
+    },
+    {
+      "name": "caller/model untouched",
+      "ok": true
+    },
+    {
+      "name": "native simulation maps/flags unwind",
+      "ok": true
+    },
+    {
+      "name": "coupled duration/placement trap rejects local top alternative",
+      "ok": true
+    },
+    {
+      "name": "exactly one choice token consumed per task",
+      "ok": true
+    },
+    {
+      "name": "only one atomic whole calendar committed",
+      "ok": true
+    },
+    {
+      "name": "overlap rejected by real shared slot Joy, not external prefilter",
+      "ok": true
+    },
+    {
+      "name": "failed atomic scenario leaves all live capacities untouched",
+      "ok": true
+    },
+    {
+      "name": "finite full-space pool materialized",
+      "ok": true,
+      "size": "4"
+    },
+    {
+      "name": "actual original outer Best invoked",
+      "ok": true
+    },
+    {
+      "name": "exact global calendar objective agrees independent oracle",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 305,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 40,
+        "joyCount": 26,
+        "liveResourceWrites": 6,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1
+      }
+    },
+    {
+      "name": "caller/model untouched",
+      "ok": true
+    },
+    {
+      "name": "native simulation maps/flags unwind",
+      "ok": true
+    },
+    {
+      "name": "finite full-space pool materialized",
+      "ok": true,
+      "size": "4"
+    },
+    {
+      "name": "actual original outer Best invoked",
+      "ok": true
+    },
+    {
+      "name": "exact global calendar objective agrees independent oracle",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 249,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 1,
+        "feasibleScenarioEvaluations": 1,
+        "offeredScenarios": 4,
+        "leafActions": 40,
+        "joyCount": 26,
+        "liveResourceWrites": 6,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1
+      }
+    },
+    {
+      "name": "caller/model untouched",
+      "ok": true
+    },
+    {
+      "name": "native simulation maps/flags unwind",
+      "ok": true
+    },
+    {
+      "name": "finite full-space pool materialized",
+      "ok": true,
+      "size": "4"
+    },
+    {
+      "name": "actual original outer Best invoked",
+      "ok": true
+    },
+    {
+      "name": "exact global calendar objective agrees independent oracle",
+      "ok": true,
+      "objective": null,
+      "oracle": null,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 4,
+        "actionValidateCalls": 128,
+        "groupValidateCalls": 4,
+        "globalObjectiveCalls": 0,
+        "feasibleScenarioEvaluations": 0,
+        "offeredScenarios": 4,
+        "leafActions": 40,
+        "joyCount": 26,
+        "liveResourceWrites": 0,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1
+      }
+    },
+    {
+      "name": "caller/model untouched",
+      "ok": true
+    },
+    {
+      "name": "native simulation maps/flags unwind",
+      "ok": true
+    },
+    {
+      "name": "finite full-space pool materialized",
+      "ok": true,
+      "size": "16"
+    },
+    {
+      "name": "actual original outer Best invoked",
+      "ok": true
+    },
+    {
+      "name": "exact global calendar objective agrees independent oracle",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 32,
+        "actionValidateCalls": 1081,
+        "groupValidateCalls": 31,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 16,
+        "leafActions": 176,
+        "joyCount": 102,
+        "liveResourceWrites": 8,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1
+      }
+    },
+    {
+      "name": "caller/model untouched",
+      "ok": true
+    },
+    {
+      "name": "native simulation maps/flags unwind",
+      "ok": true
+    },
+    {
+      "name": "selected conditional branches work despite union cycle",
+      "ok": true
+    },
+    {
+      "name": "finite full-space pool materialized",
+      "ok": true,
+      "size": "1"
+    },
+    {
+      "name": "actual original outer Best invoked",
+      "ok": true
+    },
+    {
+      "name": "exact global calendar objective agrees independent oracle",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 2,
+        "actionValidateCalls": 210,
+        "groupValidateCalls": 1,
+        "globalObjectiveCalls": 1,
+        "feasibleScenarioEvaluations": 1,
+        "offeredScenarios": 1,
+        "leafActions": 14,
+        "joyCount": 13,
+        "liveResourceWrites": 8,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1
+      }
+    },
+    {
+      "name": "caller/model untouched",
+      "ok": true
+    },
+    {
+      "name": "native simulation maps/flags unwind",
+      "ok": true
+    },
+    {
+      "name": "finite full-space pool materialized",
+      "ok": true,
+      "size": "1"
+    },
+    {
+      "name": "actual original outer Best invoked",
+      "ok": true
+    },
+    {
+      "name": "exact global calendar objective agrees independent oracle",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 2,
+        "actionValidateCalls": 342,
+        "groupValidateCalls": 1,
+        "globalObjectiveCalls": 1,
+        "feasibleScenarioEvaluations": 1,
+        "offeredScenarios": 1,
+        "leafActions": 18,
+        "joyCount": 16,
+        "liveResourceWrites": 10,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1
+      }
+    },
+    {
+      "name": "caller/model untouched",
+      "ok": true
+    },
+    {
+      "name": "native simulation maps/flags unwind",
+      "ok": true
+    },
+    {
+      "name": "finite full-space pool materialized",
+      "ok": true,
+      "size": "1"
+    },
+    {
+      "name": "actual original outer Best invoked",
+      "ok": true
+    },
+    {
+      "name": "exact global calendar objective agrees independent oracle",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 2,
+        "actionValidateCalls": 506,
+        "groupValidateCalls": 1,
+        "globalObjectiveCalls": 1,
+        "feasibleScenarioEvaluations": 1,
+        "offeredScenarios": 1,
+        "leafActions": 22,
+        "joyCount": 19,
+        "liveResourceWrites": 12,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1
+      }
+    },
+    {
+      "name": "caller/model untouched",
+      "ok": true
+    },
+    {
+      "name": "native simulation maps/flags unwind",
+      "ok": true
+    },
+    {
+      "name": "finite full-space pool materialized",
+      "ok": true,
+      "size": "8"
+    },
+    {
+      "name": "actual original outer Best invoked",
+      "ok": true
+    },
+    {
+      "name": "exact global calendar objective agrees independent oracle",
+      "ok": true,
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "oracle": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 16,
+        "actionValidateCalls": 565,
+        "groupValidateCalls": 15,
+        "globalObjectiveCalls": 8,
+        "feasibleScenarioEvaluations": 8,
+        "offeredScenarios": 8,
+        "leafActions": 80,
+        "joyCount": 46,
+        "liveResourceWrites": 7,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1
+      }
+    },
+    {
+      "name": "caller/model untouched",
+      "ok": true
+    },
+    {
+      "name": "native simulation maps/flags unwind",
+      "ok": true
+    },
+    {
+      "name": "large lex values compared exactly without mixed-radix rounding",
+      "ok": true
+    },
+    {
+      "name": "equal objective preserves original strict-greater insertion tie",
+      "ok": true
+    },
+    {
+      "name": "mid-simulation cancellation unwinds original finally and scratch",
+      "ok": true
+    },
+    {
+      "name": "duplicate alternatives cannot consume same real exclusive token twice",
+      "ok": true
+    },
+    {
+      "name": "original reentry guard returns empty without recursive mutation",
+      "ok": true
+    }
+  ],
+  "engineSHA256": "c65acb90525ad8f502d785d0dc3b90dc319be0d16dbbb56b194d9023e246b87a"
+}

@@ -1,0 +1,64 @@
+{
+  "status": "optimal-proven",
+  "assign": {
+    "a": {
+      "id": "a",
+      "ref": "item:a_1",
+      "start": 0,
+      "end": 3600000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "b": {
+      "id": "b",
+      "ref": "item:b_0",
+      "start": 3600000,
+      "end": 7200000,
+      "resources": {
+        "person": 1
+      }
+    }
+  },
+  "objective": [
+    1,
+    0,
+    0,
+    0
+  ],
+  "validation": {
+    "ok": true,
+    "errors": []
+  },
+  "unscheduled": [],
+  "diagnostics": [],
+  "nodes": 10,
+  "ms": 0.8417920000001686,
+  "revision": 1,
+  "complete": true,
+  "budgetExhausted": false,
+  "stats": {
+    "nodes": 10,
+    "capacityChecks": 7,
+    "placementChecks": 16,
+    "objectiveCalls": 1,
+    "validationCalls": 2,
+    "incumbentUpdates": 1,
+    "firstFeasibleMs": 0.6071670000001177,
+    "staticStarts": 5,
+    "repairAnchors": 0,
+    "lnsAttempts": 1,
+    "repairResourceCompetitors": [],
+    "constructionNodes": 5,
+    "globalNodes": 5,
+    "maxSliceMs": 0,
+    "jfactorBestCalls": 0,
+    "globalLowerBound": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "proof": "global supported domains enumerated with admissible pruning"
+  }
+}

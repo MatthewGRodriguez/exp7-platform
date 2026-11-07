@@ -1,0 +1,1 @@
+self.onmessage=async function(e){try{const r=await Exp7CalendarJob(e.data.model,{...e.data.opt,onIncumbent:r=>self.postMessage({progress:r})});self.postMessage({result:r})}catch(e){self.postMessage({error:e.stack||String(e)})}};self.postMessage({ready:true});
