@@ -1,0 +1,2 @@
+incremental 15485.259833
+certified 10694.175500000001

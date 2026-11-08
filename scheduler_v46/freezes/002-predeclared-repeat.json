@@ -1,0 +1,69 @@
+{
+  "atCST": "2026-11-07T21:08:41.392219-06:00",
+  "deployment": "Globally fixed ALWAYS exact owned PUBLIC certificate for audit-certified supported GREEDY contract. No family/outcome dispatch or policy changes. Frozen actualv45 incremental and fullinline runners are controls. Changed public states FULL independent oracle; eligible/final/service/caller checks unchanged.",
+  "native": "frozen v44GREEDY/v37rule4/v33; experimental DLA rejected and unchanged",
+  "opponent": "Actual frozen Timefold2.8 HighQuality dla PRIMARY, cohort-dla-2 secondary, no configuration changes/analogue move necessary for validation-only optimization.",
+  "holdoutsSHA256": "00055b09490dc9cf32825824003a8953229e73e0abfa1900c687b232984a3450",
+  "holdouts": "NO training/policy changes; old v45 structures now OBSERVED, no fresh/unseen performance claim. Conditional/connected/disruption strata retained; no easy aggregate.",
+  "plan": {
+    "warmup": [
+      {
+        "ix": 0,
+        "seed": 71,
+        "budgetMs": 500
+      },
+      {
+        "ix": 3,
+        "seed": 71,
+        "budgetMs": 1500
+      }
+    ],
+    "long": [
+      {
+        "ix": 3,
+        "seed": 41,
+        "budgetMs": 30000
+      },
+      {
+        "ix": 3,
+        "seed": 42,
+        "budgetMs": 30000
+      },
+      {
+        "ix": 3,
+        "seed": 43,
+        "budgetMs": 30000
+      }
+    ],
+    "secondary": [],
+    "arms": [
+      "audit-incremental",
+      "audit-certified",
+      "timefold-dla",
+      "timefold-cohort-dla-2"
+    ],
+    "aggregation": "Longtight1000 primary stratum; eachsecondary family separate, no easy aggregatepadding. Allwarmups/losses/bootstrapfailures/lateoverruns explicit."
+  },
+  "runtimeSources": {
+    "scheduler_v46/fixed-parity-cost.mjs": "cb73204ff0cb905aeee9c90830a7f3f081b238957cf48b6c17556e33184ce32a",
+    "scheduler_v46/instrument.mjs": "1d526a59911009aceb3e986a534af6c78b75b0ffbb7a4aba36509a6c295cdd94",
+    "scheduler_v46/runner.mjs": "503ee693da04e67423deb2189375ab257188284c2c9e22672f0edd47004e1c46",
+    "scheduler_v46/jvm-gate.mjs": "1d8224c6673a31590087f0437c1b679fe2692722743dedca90c9ef7df91f4966",
+    "scheduler_v46/runner-tests.mjs": "6fb603bf9084a95077d71bebc814ea357d1edc515915a5f8b4873d77b0cb3c41",
+    "scheduler_v46/strict-tests.mjs": "0d3a1e032a71f8dc9f3dce7665a6d298983eb0d098b5a3cfcfc53627b35222ee",
+    "scheduler_v46/strict-service.mjs": "36c4840b1cba9454e159a265c370af51798ce7ac194c0b7b6de8ac0afad9743c",
+    "scheduler_v46/public-certificate.mjs": "7f2cf17ce1ad40c3d9f6471ef6cd0e0ccc03d1fb4ab71f3fb3ecfe01c5c0f04e",
+    "scheduler_v46/live-bench.mjs": "52bd0f4903193eb9b1de17fe0d7ec40ddf31a80706f5c4eb107ed876732163c0",
+    "scheduler_v46/matched-modern.mjs": "36185439b89802041a6018aeea1b49609ffe1a73c0c09bc9b86727f0b00a159b",
+    "scheduler_v46/owned-replay-cost.mjs": "636a29460c7f2f476516f479e4784e9565156d82c678c270350fcb136257b983",
+    "scheduler_v46/certificate-tests.mjs": "96d316598dc56939f2bdf4a8b583c4ae07d5fd4a9b12d53b047dabdbcbcf2faa",
+    "scheduler_v46/matched-client.mjs": "6b35275211056ad322b27efe46bb514a8f4017997d9bc4a016c3a7ff65e11e5f"
+  },
+  "note": "Before ANY LIVE outcomes: transaction reentry/counter-headroom/checkpoint-inflight guards added; no validation/proposal/score/acceptance policy changed. Replay final fixedcost/proofs before LIVE.",
+  "gate": {
+    "ok": true,
+    "matchedModernRatio": 1.4480087626203626,
+    "proof": "All final-runtime exhaustive/runner/stdIO/actualJVM/FULL_ASSERT/privatechecker proofs and SAME modern fixedwork cost COMPLETED before any LIVE outcomes. All gates failfast."
+  },
+  "repeatReason": "Predeclared second30s repetition of the same3RNGstreams, not new independentstreams/freshholdouts. Fullinline control measured in initial matrix; repeat focuses frozenv45/newcert/primary/cohort globally, no percase selection."
+}

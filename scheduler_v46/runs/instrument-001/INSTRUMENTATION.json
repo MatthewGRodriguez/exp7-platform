@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "dataset": "v25-observed-tight-family-scaled-1000",
+  "seed": 41,
+  "source": "Frozen v45 correctlygated actualLIVE decision tape; no solver rerun/quality claim",
+  "counts": {
+    "selected": 14263,
+    "admissions": 947,
+    "transactions": 86,
+    "sameModel": 947,
+    "sameAssignmentVersion": 860,
+    "assignmentSameVersionDifferent": 1,
+    "changedAssignment": 86
+  },
+  "disjointCostMs": {
+    "initialFullOracle": 15.720625000000013,
+    "privateIndexBuild": 16.98925,
+    "lineDecode": 88.86011899984442,
+    "privateIncrementalAssess": 2913.071363999985,
+    "publicSnapshotCloneStandin": 708.8616500000026,
+    "wholeModelExactEquality": 2114.541835000011,
+    "publicAssignmentExactEquality": 395.061972999978,
+    "publicFullOracle": 5835.417862999973,
+    "eligibleFullOracle": 5749.728618000045,
+    "transactionReconstruction": 68.08237399998688,
+    "transactionFullOracle": 523.9957080000058,
+    "transactionIncrementalAssessCommit": 33.48887900000045,
+    "eligibleCloneOnGain": 63.5203769999971,
+    "prospectiveCertificateAssignmentClone": 61.335165999997116,
+    "checkpointEncode": 2.345666999997775,
+    "finalFullOracle": 6.431124999999156
+  },
+  "totalCallerMs": 18668.492000000002,
+  "unclassifiedLoopReadAssertMs": 71.03940700017847,
+  "scope": "Disjoint explicit measurements. publicSnapshotCloneStandin is NOT original native assignment() timing; source decode scans entire frozen repeat stream. Wholemodel equality measured without trusted ownedmodel identity shortcut; no cache benefit assumption."
+}

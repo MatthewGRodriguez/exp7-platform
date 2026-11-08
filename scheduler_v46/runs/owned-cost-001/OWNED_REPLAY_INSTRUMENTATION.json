@@ -1,0 +1,66 @@
+{
+  "ok": true,
+  "dataset": "v25-observed-tight-family-scaled-1000",
+  "seed": 41,
+  "source": "Frozen v45 correctlygated actualLIVE decision tape; no solver rerun/quality claim",
+  "certificate": {
+    "stats": {
+      "modelBuilds": 1,
+      "verificationStarted": 948,
+      "verificationCompleted": 948,
+      "verificationInterrupted": 0,
+      "verificationErrors": 0,
+      "hits": 860,
+      "misses": 88,
+      "oracleCalls": 88,
+      "invalidResults": 0,
+      "assignmentMismatch": 0,
+      "versionMismatch": 1,
+      "modelMismatch": 0,
+      "invalidations": 87,
+      "explicitInvalidations": 86,
+      "resumes": 0,
+      "clones": 0,
+      "snapshots": 0,
+      "leaseChecks": 0
+    },
+    "costs": {
+      "modelCloneFreezeMs": 13.894334,
+      "modelCompareMs": 0.6462490000130288,
+      "assignmentCompareMs": 0.1898920000033968,
+      "assignmentCloneFreezeMs": 179.20337699999922,
+      "fullOracleMs": 577.1318720000008,
+      "historyValidationMs": 0,
+      "snapshotCopyMs": 0,
+      "verifyTotalMs": 759.8510139999779
+    }
+  },
+  "counts": {
+    "selected": 14263,
+    "admissions": 947,
+    "transactions": 86,
+    "sameModel": 947,
+    "sameAssignmentVersion": 795,
+    "assignmentSameVersionDifferent": 0,
+    "changedAssignment": 152
+  },
+  "disjointCostMs": {
+    "initialFullOracle": 8.88516700000001,
+    "privateIndexBuild": 17.366625000000013,
+    "lineDecode": 83.83159099975455,
+    "privateIncrementalAssess": 2884.218698999941,
+    "wholeModelExactEquality": 0.13945700000112993,
+    "publicAssignmentExactEquality": 0.13956399998096458,
+    "publicCertificateVerify": 747.2681640000101,
+    "eligibleFullOracle": 5953.384,
+    "transactionReconstruction": 67.43841499999871,
+    "transactionFullOracle": 547.2879209999992,
+    "transactionIncrementalAssessCommit": 31.310045000000173,
+    "eligibleCloneOnGain": 64.22212699999727,
+    "checkpointEncode": 2.4787909999995463,
+    "finalFullOracle": 6.8790420000004815
+  },
+  "totalCallerMs": 10509.556208,
+  "unclassifiedLoopReadAssertMs": 94.70660000031785,
+  "scope": "Disjoint explicit measurements. publicSnapshotCloneStandin is NOT original native assignment() timing; source decode scans entire frozen repeat stream. Owned immutable model/capture identity is exact object equality, not a hash or native feasibility proof. Diagnostic repeat check a===last differs from semantic v45 initial instrument; authoritative hits/misses in certificate stats. No external solver or policy change."
+}

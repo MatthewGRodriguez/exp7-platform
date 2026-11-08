@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "checks": 1336,
+  "comparisons": 432,
+  "assignments": 144,
+  "scope": "Tiny exhaustive result equality inclinvalid/conditional/resource/order; exactownedmodel/assignment/version/rebuild/alias/cancel/reentry/descriptoraccessor/counternegative/ownproducerJSON/stalelease/clone. No serialized assertions accepted as proof."
+}

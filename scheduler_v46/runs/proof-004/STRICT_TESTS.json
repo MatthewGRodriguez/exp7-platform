@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "checks": 52,
+  "rows": [
+    {
+      "variant": "audit-full",
+      "actualCallerMs": 44.49937500000001,
+      "moduleMs": 38.912542,
+      "returnTailAndIPC": 5.586833000000006,
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accounting": {
+        "moduleMs": 38.912542,
+        "chargedMs": 38.912542,
+        "auditMs": 1.200087999999969,
+        "totalBudgetMs": 1000
+      },
+      "restartAccounting": {
+        "moduleMs": 39.667334,
+        "chargedMs": 47.254167,
+        "auditMs": 1.2005879999999713,
+        "totalBudgetMs": 1000
+      }
+    },
+    {
+      "variant": "audit-incremental",
+      "actualCallerMs": 43.147249999999985,
+      "moduleMs": 39.97274999999999,
+      "returnTailAndIPC": 3.1744999999999948,
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accounting": {
+        "moduleMs": 39.97274999999999,
+        "chargedMs": 39.97274999999999,
+        "auditMs": 4.627704000000023,
+        "totalBudgetMs": 1000
+      },
+      "restartAccounting": {
+        "moduleMs": 40.53274999999999,
+        "chargedMs": 45.70724999999999,
+        "auditMs": 4.858704000000003,
+        "totalBudgetMs": 1000
+      }
+    },
+    {
+      "variant": "audit-certified",
+      "actualCallerMs": 42.73874999999998,
+      "moduleMs": 39.45224999999999,
+      "returnTailAndIPC": 3.2864999999999895,
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accounting": {
+        "moduleMs": 39.45224999999999,
+        "chargedMs": 39.45224999999999,
+        "auditMs": 1.8295859999999493,
+        "totalBudgetMs": 1000
+      },
+      "restartAccounting": {
+        "moduleMs": 40.108125,
+        "chargedMs": 45.39462499999999,
+        "auditMs": 2.18641999999997,
+        "totalBudgetMs": 1000
+      }
+    }
+  ],
+  "strictLate": {
+    "objective": [
+      20,
+      0,
+      0,
+      0
+    ],
+    "late": 2,
+    "notificationOverrunMs": 11.102666999999997,
+    "cleanupOverrunMs": 11.127083999999996
+  },
+  "closedPid": 64320,
+  "scope": "Actual stdio newvariants, explicit assignment/deadline, ownproducer DEEPJSONfrontier restart, actual RPCreturntail charged on resume; malformed/missing/negative/overflow/zeroquantity rejected. Copied matchedcaller validates+encodes+certifies before cutoff, latequality discarded; no hardrealtime."
+}
