@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "results": [
+    {
+      "name": "frozenUnsafeFacade",
+      "error": "Stale/foreign state"
+    },
+    {
+      "name": "fixedFacade",
+      "error": null,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "improved": true
+    }
+  ],
+  "checks": 370,
+  "models": 8,
+  "scope": "Frozen facade bug reproduced, fixed preparedraw-action lease passes; exact supported delta feasibility/objective matches original native core. Group/search topology unchanged."
+}
