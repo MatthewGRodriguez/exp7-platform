@@ -1,0 +1,360 @@
+ADAPTIVE v25-observed-tight-family-scaled-1000 41 greedy [ 472, 663, 0, 0 ] 18778.5 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 13,
+  admissionStarted: 13,
+  admissionCompleted: 13,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 13,
+  continuationCompleted: 13,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 1,
+  privateChanges: 1
+}
+ADAPTIVE v25-observed-tight-family-scaled-1000 41 dla [ 472, 662, 0, 0 ] 18862.9 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 13,
+  admissionStarted: 13,
+  admissionCompleted: 13,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 13,
+  continuationCompleted: 13,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 2,
+  privateChanges: 3
+}
+TAPE v25-observed-tight-family-scaled-1000 41 greedy [ 472, 663, 0, 0 ] 13 0 0
+TAPE v25-observed-tight-family-scaled-1000 41 dla [ 472, 663, 0, 0 ] 13 0 0
+ADAPTIVE v25-observed-tight-family-scaled-1000 42 dla [ 474, 661, 0, 0 ] 18756.7 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 9,
+  admissionStarted: 9,
+  admissionCompleted: 9,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 9,
+  continuationCompleted: 9,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 1,
+  privateChanges: 3
+}
+ADAPTIVE v25-observed-tight-family-scaled-1000 42 greedy [ 470, 663, 0, 0 ] 18953.8 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 13,
+  admissionStarted: 13,
+  admissionCompleted: 13,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 13,
+  continuationCompleted: 13,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 3,
+  privateChanges: 3
+}
+TAPE v25-observed-tight-family-scaled-1000 42 dla [ 470, 663, 0, 0 ] 13 0 1
+TAPE v25-observed-tight-family-scaled-1000 42 greedy [ 470, 663, 0, 0 ] 13 0 0
+ADAPTIVE v25-observed-tight-family-scaled-1000 43 greedy [ 472, 673, 0, 0 ] 18930.0 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 16,
+  admissionStarted: 16,
+  admissionCompleted: 16,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 16,
+  continuationCompleted: 16,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 5,
+  privateChanges: 5
+}
+ADAPTIVE v25-observed-tight-family-scaled-1000 43 dla [ 472, 678, 0, 0 ] 18814.6 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 18,
+  admissionStarted: 18,
+  admissionCompleted: 18,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 18,
+  continuationCompleted: 18,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 1,
+  privateChanges: 5
+}
+TAPE v25-observed-tight-family-scaled-1000 43 greedy [ 472, 673, 0, 0 ] 16 0 0
+TAPE v25-observed-tight-family-scaled-1000 43 dla [ 472, 673, 0, 0 ] 16 0 0
+ADAPTIVE v33-preregistered-conditional-expander96-730021 41 greedy [ 65, 0, 0, 0 ] 8294.9 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 1595,
+  admissionStarted: 1595,
+  admissionCompleted: 1595,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 1595,
+  continuationCompleted: 1595,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 10,
+  privateChanges: 10
+}
+ADAPTIVE v33-preregistered-conditional-expander96-730021 41 dla [ 68, 0, 0, 0 ] 6024.8 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 1204,
+  admissionStarted: 1204,
+  admissionCompleted: 1204,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 1204,
+  continuationCompleted: 1204,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 7,
+  privateChanges: 111
+}
+TAPE v33-preregistered-conditional-expander96-730021 41 greedy [ 65, 0, 0, 0 ] 1595 0 0
+TAPE v33-preregistered-conditional-expander96-730021 41 dla [ 72, 0, 0, 0 ] 71 1524 4
+ADAPTIVE v33-preregistered-conditional-expander96-730021 42 dla [ 69, 0, 0, 0 ] 5430.0 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 1128,
+  admissionStarted: 1128,
+  admissionCompleted: 1128,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 1128,
+  continuationCompleted: 1128,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 6,
+  privateChanges: 152
+}
+ADAPTIVE v33-preregistered-conditional-expander96-730021 42 greedy [ 67, 0, 0, 0 ] 8091.7 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 1606,
+  admissionStarted: 1606,
+  admissionCompleted: 1606,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 1606,
+  continuationCompleted: 1606,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 8,
+  privateChanges: 8
+}
+TAPE v33-preregistered-conditional-expander96-730021 42 dla [ 72, 0, 0, 0 ] 78 1528 4
+TAPE v33-preregistered-conditional-expander96-730021 42 greedy [ 67, 0, 0, 0 ] 1606 0 0
+ADAPTIVE v33-preregistered-conditional-expander96-730021 43 greedy [ 67, 0, 0, 0 ] 8195.1 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 1635,
+  admissionStarted: 1635,
+  admissionCompleted: 1635,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 1635,
+  continuationCompleted: 1635,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 8,
+  privateChanges: 8
+}
+ADAPTIVE v33-preregistered-conditional-expander96-730021 43 dla [ 70, 0, 0, 0 ] 3461.5 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 804,
+  admissionStarted: 804,
+  admissionCompleted: 804,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 804,
+  continuationCompleted: 804,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 5,
+  privateChanges: 258
+}
+TAPE v33-preregistered-conditional-expander96-730021 43 greedy [ 67, 0, 0, 0 ] 1635 0 0
+TAPE v33-preregistered-conditional-expander96-730021 43 dla [ 72, 0, 0, 0 ] 80 1555 4
+ADAPTIVE v27-maintenance-forkjoin-160 41 greedy [ 194, 94, 131, 4950 ] 1976.6 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 695,
+  admissionStarted: 695,
+  admissionCompleted: 695,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 695,
+  continuationCompleted: 695,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 121,
+  privateChanges: 121
+}
+ADAPTIVE v27-maintenance-forkjoin-160 41 dla [ 210, 95, 128, 3390 ] 2200.3 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 919,
+  admissionStarted: 919,
+  admissionCompleted: 919,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 919,
+  continuationCompleted: 919,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 92,
+  privateChanges: 412
+}
+TAPE v27-maintenance-forkjoin-160 41 greedy [ 194, 94, 131, 4950 ] 695 0 0
+TAPE v27-maintenance-forkjoin-160 41 dla [ 218, 105, 142, 6750 ] 594 101 111
+ADAPTIVE v27-maintenance-forkjoin-160 42 dla [ 204, 104, 109, 3150 ] 2109.4 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 909,
+  admissionStarted: 909,
+  admissionCompleted: 909,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 909,
+  continuationCompleted: 909,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 98,
+  privateChanges: 398
+}
+ADAPTIVE v27-maintenance-forkjoin-160 42 greedy [ 197, 93, 137, 5880 ] 1884.5 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 715,
+  admissionStarted: 715,
+  admissionCompleted: 715,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 715,
+  continuationCompleted: 715,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 111,
+  privateChanges: 111
+}
+TAPE v27-maintenance-forkjoin-160 42 dla [ 217, 105, 140, 6450 ] 578 137 85
+TAPE v27-maintenance-forkjoin-160 42 greedy [ 197, 93, 137, 5880 ] 715 0 0
+ADAPTIVE v27-maintenance-forkjoin-160 43 greedy [ 194, 96, 130, 5100 ] 1904.0 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 756,
+  admissionStarted: 756,
+  admissionCompleted: 756,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 756,
+  continuationCompleted: 756,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 128,
+  privateChanges: 128
+}
+ADAPTIVE v27-maintenance-forkjoin-160 43 dla [ 207, 94, 117, 2970 ] 2218.0 {
+  nextStarted: 2048,
+  nextCompleted: 2048,
+  nextInterrupted: 0,
+  nextErrors: 0,
+  offers: 956,
+  admissionStarted: 956,
+  admissionCompleted: 956,
+  admissionInterrupted: 0,
+  admissionErrors: 0,
+  probes: 0,
+  aborted: 0,
+  continuationStarted: 956,
+  continuationCompleted: 956,
+  continuationInterrupted: 0,
+  continuationErrors: 0,
+  publicGains: 100,
+  privateChanges: 439
+}
+TAPE v27-maintenance-forkjoin-160 43 greedy [ 194, 96, 130, 5100 ] 756 0 0
+TAPE v27-maintenance-forkjoin-160 43 dla [ 219, 105, 138, 6270 ] 621 135 100

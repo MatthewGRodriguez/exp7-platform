@@ -1,0 +1,347 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "policy": "greedy",
+      "calls": 13,
+      "valid": 13,
+      "invalid": 0,
+      "txs": 1,
+      "history": 0,
+      "worse": 0,
+      "objective": [
+        472,
+        663,
+        0,
+        0
+      ],
+      "supplementalActualMs": 357.105125,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "policy": "dla",
+      "calls": 13,
+      "valid": 13,
+      "invalid": 0,
+      "txs": 4,
+      "history": 11,
+      "worse": 0,
+      "objective": [
+        472,
+        663,
+        0,
+        0
+      ],
+      "supplementalActualMs": 325.29712500000005,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "policy": "dla",
+      "calls": 13,
+      "valid": 13,
+      "invalid": 0,
+      "txs": 6,
+      "history": 11,
+      "worse": 1,
+      "objective": [
+        470,
+        663,
+        0,
+        0
+      ],
+      "supplementalActualMs": 365.63316699999996,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "policy": "greedy",
+      "calls": 13,
+      "valid": 13,
+      "invalid": 0,
+      "txs": 3,
+      "history": 0,
+      "worse": 0,
+      "objective": [
+        470,
+        663,
+        0,
+        0
+      ],
+      "supplementalActualMs": 293.1222090000001,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "policy": "greedy",
+      "calls": 16,
+      "valid": 16,
+      "invalid": 0,
+      "txs": 5,
+      "history": 0,
+      "worse": 0,
+      "objective": [
+        472,
+        673,
+        0,
+        0
+      ],
+      "supplementalActualMs": 383.7618329999998,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "policy": "dla",
+      "calls": 16,
+      "valid": 16,
+      "invalid": 0,
+      "txs": 7,
+      "history": 13,
+      "worse": 0,
+      "objective": [
+        472,
+        673,
+        0,
+        0
+      ],
+      "supplementalActualMs": 430.8364589999999,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "policy": "greedy",
+      "calls": 1595,
+      "valid": 1595,
+      "invalid": 0,
+      "txs": 10,
+      "history": 0,
+      "worse": 0,
+      "objective": [
+        65,
+        0,
+        0,
+        0
+      ],
+      "supplementalActualMs": 941.2322920000001,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "policy": "dla",
+      "calls": 1595,
+      "valid": 71,
+      "invalid": 1524,
+      "txs": 41,
+      "history": 1595,
+      "worse": 4,
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "supplementalActualMs": 943.0123330000001,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "policy": "dla",
+      "calls": 1606,
+      "valid": 78,
+      "invalid": 1528,
+      "txs": 41,
+      "history": 1606,
+      "worse": 4,
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "supplementalActualMs": 950.4457499999999,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "policy": "greedy",
+      "calls": 1606,
+      "valid": 1606,
+      "invalid": 0,
+      "txs": 8,
+      "history": 0,
+      "worse": 0,
+      "objective": [
+        67,
+        0,
+        0,
+        0
+      ],
+      "supplementalActualMs": 922.9130840000007,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "policy": "greedy",
+      "calls": 1635,
+      "valid": 1635,
+      "invalid": 0,
+      "txs": 8,
+      "history": 0,
+      "worse": 0,
+      "objective": [
+        67,
+        0,
+        0,
+        0
+      ],
+      "supplementalActualMs": 964.2998749999997,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "policy": "dla",
+      "calls": 1635,
+      "valid": 80,
+      "invalid": 1555,
+      "txs": 44,
+      "history": 1635,
+      "worse": 4,
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "supplementalActualMs": 1136.6761670000005,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "policy": "greedy",
+      "calls": 695,
+      "valid": 695,
+      "invalid": 0,
+      "txs": 121,
+      "history": 0,
+      "worse": 0,
+      "objective": [
+        194,
+        94,
+        131,
+        4950
+      ],
+      "supplementalActualMs": 545.4650419999998,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "policy": "dla",
+      "calls": 695,
+      "valid": 594,
+      "invalid": 101,
+      "txs": 280,
+      "history": 635,
+      "worse": 111,
+      "objective": [
+        218,
+        105,
+        142,
+        6750
+      ],
+      "supplementalActualMs": 631.3482920000006,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "policy": "dla",
+      "calls": 715,
+      "valid": 578,
+      "invalid": 137,
+      "txs": 238,
+      "history": 668,
+      "worse": 85,
+      "objective": [
+        217,
+        105,
+        140,
+        6450
+      ],
+      "supplementalActualMs": 660.841375,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "policy": "greedy",
+      "calls": 715,
+      "valid": 715,
+      "invalid": 0,
+      "txs": 111,
+      "history": 0,
+      "worse": 0,
+      "objective": [
+        197,
+        93,
+        137,
+        5880
+      ],
+      "supplementalActualMs": 504.5674170000002,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "policy": "greedy",
+      "calls": 756,
+      "valid": 756,
+      "invalid": 0,
+      "txs": 128,
+      "history": 0,
+      "worse": 0,
+      "objective": [
+        194,
+        96,
+        130,
+        5100
+      ],
+      "supplementalActualMs": 653.3685420000002,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "policy": "dla",
+      "calls": 756,
+      "valid": 621,
+      "invalid": 135,
+      "txs": 276,
+      "history": 696,
+      "worse": 100,
+      "objective": [
+        219,
+        105,
+        138,
+        6270
+      ],
+      "supplementalActualMs": 1013.8563329999997,
+      "scope": "Separate forensic replay/export of finalsource identical tapes; EVERY private/public tx independentlyvalidated and logged, allpreviouscounts/objectives matched, NO newqualitycredit."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "dataset": "v25-observed-tight-family-scaled-1000",
+    "seed": 43,
+    "policy": "greedy",
+    "tapeSHA256": "113c57ff8de54c3066206befc9903628991cb4d19839ab4d9509e46ed9885f56",
+    "calls": 16,
+    "objective": [
+      472,
+      673,
+      0,
+      0
+    ],
+    "working": [
+      472,
+      673,
+      0,
+      0
+    ],
+    "valid": 16,
+    "invalid": 0,
+    "worse": 0,
+    "txs": 5,
+    "history": 0,
+    "solverMs": 2.636166999960551,
+    "auditMs": 305.61945800000103,
+    "actualCallerMs": 322.4702499999985,
+    "nativeSourceGenerationMs": 19039.49399999999,
+    "chargedFullMs": 19874.255249999987,
+    "scope": "Identical predeclared completed native-frame EDIT tape from native greedy source. Source generation incl its optimization/audits fullycharged to BOTH. All edits freshlyreassessed against eachconsumer private state; no source finalcalendar supplied. Favors control topology, only admission causalprobe, NOT adaptive/fullsolvercomparison."
+  },
+  {
+    "dataset": "v25-observed-tight-family-scaled-1000",
+    "seed": 43,
+    "policy": "dla",
+    "tapeSHA256": "113c57ff8de54c3066206befc9903628991cb4d19839ab4d9509e46ed9885f56",
+    "calls": 16,
+    "objective": [
+      472,
+      673,
+      0,
+      0
+    ],
+    "working": [
+      472,
+      673,
+      0,
+      0
+    ],
+    "valid": 16,
+    "invalid": 0,
+    "worse": 0,
+    "txs": 7,
+    "history": 13,
+    "solverMs": 3.4676259999832837,
+    "auditMs": 332.30487300005916,
+    "actualCallerMs": 351.55783299999894,
+    "nativeSourceGenerationMs": 19039.49399999999,
+    "chargedFullMs": 19903.342832999988,
+    "scope": "Identical predeclared completed native-frame EDIT tape from native greedy source. Source generation incl its optimization/audits fullycharged to BOTH. All edits freshlyreassessed against eachconsumer private state; no source finalcalendar supplied. Favors control topology, only admission causalprobe, NOT adaptive/fullsolvercomparison."
+  }
+]

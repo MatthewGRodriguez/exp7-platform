@@ -1,0 +1,134 @@
+{
+  "ok": true,
+  "checks": 4172,
+  "goals": 148,
+  "rows": [
+    {
+      "policy": "greedy",
+      "sparseBefore": {
+        "nextStarted": 2,
+        "nextCompleted": 2,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 2,
+        "admissionStarted": 1,
+        "admissionCompleted": 1,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 1000,
+        "aborted": 1,
+        "continuationStarted": 0,
+        "continuationCompleted": 0,
+        "continuationInterrupted": 0,
+        "continuationErrors": 0,
+        "publicGains": 1,
+        "privateChanges": 1
+      },
+      "afterCancelRestart": {
+        "nextStarted": 3,
+        "nextCompleted": 3,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 3,
+        "admissionStarted": 1,
+        "admissionCompleted": 1,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 1000,
+        "aborted": 1,
+        "continuationStarted": 2,
+        "continuationCompleted": 1,
+        "continuationInterrupted": 1,
+        "continuationErrors": 0,
+        "publicGains": 1,
+        "privateChanges": 1
+      }
+    },
+    {
+      "policy": "dla",
+      "sparseBefore": {
+        "nextStarted": 2,
+        "nextCompleted": 2,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 2,
+        "admissionStarted": 1,
+        "admissionCompleted": 1,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 1000,
+        "aborted": 1,
+        "continuationStarted": 0,
+        "continuationCompleted": 0,
+        "continuationInterrupted": 0,
+        "continuationErrors": 0,
+        "publicGains": 1,
+        "privateChanges": 1
+      },
+      "afterCancelRestart": {
+        "nextStarted": 3,
+        "nextCompleted": 3,
+        "nextInterrupted": 0,
+        "nextErrors": 0,
+        "offers": 3,
+        "admissionStarted": 1,
+        "admissionCompleted": 1,
+        "admissionInterrupted": 0,
+        "admissionErrors": 0,
+        "probes": 1000,
+        "aborted": 1,
+        "continuationStarted": 2,
+        "continuationCompleted": 1,
+        "continuationInterrupted": 1,
+        "continuationErrors": 0,
+        "publicGains": 1,
+        "privateChanges": 1
+      }
+    }
+  ],
+  "privateRun": {
+    "public": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "private": [
+      8,
+      0,
+      0,
+      0
+    ],
+    "counters": {
+      "segments": 1,
+      "stepsStarted": 6,
+      "stepsCompleted": 5,
+      "stepsInterrupted": 1,
+      "stepsErrors": 0,
+      "selectedAudits": 3,
+      "admissionAudits": 3,
+      "publications": 2,
+      "yields": 0
+    },
+    "boundary": {
+      "nextStarted": 6,
+      "nextCompleted": 6,
+      "nextInterrupted": 0,
+      "nextErrors": 0,
+      "offers": 3,
+      "admissionStarted": 3,
+      "admissionCompleted": 3,
+      "admissionInterrupted": 0,
+      "admissionErrors": 0,
+      "probes": 0,
+      "aborted": 0,
+      "continuationStarted": 3,
+      "continuationCompleted": 2,
+      "continuationInterrupted": 1,
+      "continuationErrors": 0,
+      "publicGains": 2,
+      "privateChanges": 3
+    }
+  },
+  "scope": "Ownproducer pending offer/admitted JSONrestart; postcommitcancel keeps publicbest and NEVER repeats DLA consideration; leaseabort/stale/Probe/Clone/Simulate,noalias, tiny fulloracle + memorybounds. Cancellation run does not guarantee a private-worse occurrence; report actualvectors."
+}

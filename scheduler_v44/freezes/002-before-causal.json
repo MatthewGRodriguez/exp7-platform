@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-07T20:09:08.390552-06:00",
+  "config": {
+    "policy": [
+      "greedy",
+      "dla"
+    ],
+    "history": 5,
+    "batch": 1,
+    "overlayThreshold": 4,
+    "steps": 2048,
+    "seeds": [
+      41,
+      42,
+      43
+    ],
+    "cases": [
+      "tight1000",
+      "conditional96",
+      "forkjoin160",
+      "disruption128"
+    ],
+    "scope": "Observed trainingdiagnosis; no freshholdouts/primaryTimefoldmatrix until causally useful cost/quality."
+  },
+  "files": {
+    "scheduler_v44/parity-live.mjs": "16846e7d0815f21d7177fd35e7c2f16db8cfd619862d4e1fbf57d60c1a4af8d5",
+    "scheduler_v44/group-history.mjs": "e338bee19d89787a0c09dd7529eeaeed3370bbc4530a4d44a3d7ed8b87c04234",
+    "scheduler_v44/frame-goals.mjs": "a07dc9c6c43dc04891c9d451d58d5ad367b959605ebcc55d0744ad615f91f0a0",
+    "scheduler_v44/runner.mjs": "febd65fb2c155d25c08c58e7e48d48d3b78783f73235eefa166d55b3189f3bcd",
+    "scheduler_v44/fixed-causal.mjs": "77e805075b9dd25fbc273be23b87f097997bb569e9098807382b5f671f8927e6",
+    "scheduler_v44/edge-tests.mjs": "d377e6afff13698cd0f1a40a671a3c66af8ed9405c8ab3edcddb7b35bd1536e5",
+    "scheduler_v44/parity-tests.mjs": "d664b9718400ed5bc30e560e4e42dbe81f312025da7e007ee4048f1e7c80e54b"
+  },
+  "note": "Only causal harness literal newline syntax fixed; failed source/log preserved, no algorithm changed/outcomes observed."
+}

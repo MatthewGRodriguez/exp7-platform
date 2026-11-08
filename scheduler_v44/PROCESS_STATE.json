@@ -1,0 +1,18 @@
+{
+  "atCST": "2026-11-07T20:24:09.912503-06:00",
+  "allOwnedShellJobsObservedCompleted": true,
+  "ownedRootPids": [
+    60408,
+    60853,
+    61193,
+    61344,
+    61393,
+    61457,
+    61507,
+    61568,
+    61843,
+    61966
+  ],
+  "remainingRelevantNodeJava": [],
+  "stage": "No browser/GPU/ports/remotes touched; no orphan jobs; manifest follows only after completion."
+}

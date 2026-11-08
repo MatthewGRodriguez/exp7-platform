@@ -1,0 +1,16 @@
+warmup v33-preregistered-conditional-expander96-730021 71 strong-frame-greedy [ 72, 0, 0, 0 ] ok
+warmup v33-preregistered-conditional-expander96-730021 71 strong-frame-dla5 [ 70, 0, 0, 0 ] ok
+warmup v33-preregistered-conditional-expander96-730021 71 timefold-dla [ 74, 0, 0, 0 ] ok
+warmup v33-preregistered-conditional-expander96-730021 71 timefold-cohort-dla-2 [ 73, 0, 0, 0 ] ok
+functional-short v25-observed-tight-family-scaled-1000 41 strong-frame-dla5 [ 472, 664, 0, 0 ] ok
+functional-short v25-observed-tight-family-scaled-1000 41 timefold-dla [ 465, 660, 0, 0 ] ok
+functional-short v25-observed-tight-family-scaled-1000 41 timefold-cohort-dla-2 [ 464, 658, 0, 0 ] ok
+functional-short v25-observed-tight-family-scaled-1000 41 strong-frame-greedy [ 472, 664, 0, 0 ] ok
+functional-short v33-preregistered-conditional-expander96-730021 42 timefold-dla [ 65, 0, 0, 0 ] ok
+functional-short v33-preregistered-conditional-expander96-730021 42 timefold-cohort-dla-2 [ 68, 0, 0, 0 ] ok
+functional-short v33-preregistered-conditional-expander96-730021 42 strong-frame-greedy [ 69, 0, 0, 0 ] ok
+functional-short v33-preregistered-conditional-expander96-730021 42 strong-frame-dla5 [ 70, 0, 0, 0 ] ok
+functional-short v25-unseen-disrupted-cross-128 43 timefold-cohort-dla-2 [ 0, 86, 123, 24570 ] ok
+functional-short v25-unseen-disrupted-cross-128 43 strong-frame-greedy [ 0, 86, 121, 24570 ] ok
+functional-short v25-unseen-disrupted-cross-128 43 strong-frame-dla5 [ 0, 86, 121, 24570 ] ok
+functional-short v25-unseen-disrupted-cross-128 43 timefold-dla [ 0, 86, 123, 24570 ] ok
