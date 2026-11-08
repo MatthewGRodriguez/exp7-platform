@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "checks": 19235,
+  "comparisons": 9600,
+  "validBaselines": 24,
+  "stats": {
+    "buildStarted": 4,
+    "buildCompleted": 4,
+    "buildInterrupted": 0,
+    "buildErrors": 0,
+    "buildEvents": 16,
+    "buildTreeNodes": 12,
+    "maxResidentEvents": 8,
+    "capacityCalls": 2004,
+    "capacityCompleted": 2004,
+    "capacityInterrupted": 0,
+    "capacityErrors": 0,
+    "deltaEndpoints": 16016,
+    "rangeQueries": 4,
+    "binarySteps": 16,
+    "treeNodes": 4,
+    "cacheHits": 2000,
+    "snapshots": 10,
+    "resumes": 0,
+    "clones": 0
+  },
+  "scope": "Negative common-minute horizon, exact int32max quantity/capacity, simultaneous half-open endpoints, sparse/reverse edits, maxquantity +1 rejection, interruption/rebuild/clone/noalias/modelorder/deepJSON/malformed/counterexhaustion,1000repeat bounded current-index test; not a heap leak theorem."
+}

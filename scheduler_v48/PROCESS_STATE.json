@@ -1,0 +1,21 @@
+{
+  "atCST": "2026-11-07T22:24:10.446982-06:00",
+  "sameRecoveredLiveJob": "962571",
+  "originalJobExit": 0,
+  "postFinalExit": 0,
+  "allOwnedJobsFinished": true,
+  "closedExactPidsAbsent": [
+    67665,
+    67670,
+    67680,
+    68106,
+    68111,
+    68121,
+    68326
+  ],
+  "matchingNodeJavaPythonWorkers": [],
+  "matrixRows": 123,
+  "controllerOfflineGapPreserved": "NETWORK_RECOVERY.json",
+  "noDuplicateRelaunch": true,
+  "noBoxHardwarePerformanceSubstitution": true
+}

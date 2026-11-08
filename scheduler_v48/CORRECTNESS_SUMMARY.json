@@ -1,0 +1,23 @@
+{
+  "canonicalPassedChecks": 328607,
+  "reports": {
+    "runs/final-gates-001/RANGE_EXHAUSTIVE.json": 250732,
+    "runs/final-gates-001/RUNNER_TESTS.json": 168,
+    "runs/final-gates-001/EXTRA_RANGE_TESTS.json": 19235,
+    "runs/final-gates-001/STRICT_TESTS.json": 82,
+    "runs/final-gates-001/JVM_GATE.json": 54,
+    "runs/boundaries-001/BOUNDARY_COST.json": 20024,
+    "runs/boundaries-001/RANGE_BOUNDARY_COST.json": 20,
+    "runs/post-final-001/jvm/JVM_OUTPUT_PARITY.json": 340,
+    "retained/native-test-report.json": 6961,
+    "retained/large-parity-report.json": 1349,
+    "retained/jvm-parity-report.json": 45,
+    "retained/jvm-v39-observed-fullassert-report.json": 56,
+    "runs/retained-v43-001/HISTORY_TESTS.json": 19833,
+    "runs/retained-v43-001/CALENDAR_TESTS.json": 31,
+    "runs/retained-v43-001/FULL_TESTS.json": 9623,
+    "runs/retained-v43-001/EXTRA_NATIVE_TESTS.json": 20,
+    "runs/retained-v43-001/SEARCH_EDGE_TESTS.json": 34
+  },
+  "scope": "Canonical final gates + measuredboundary + postretained reports only. Initialsuccessfulreruns retained but NOT summed. Includes repeatedassertions/retained tests, not independentmodels or universalproof."
+}

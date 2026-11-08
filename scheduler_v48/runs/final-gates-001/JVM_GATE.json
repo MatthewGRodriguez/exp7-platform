@@ -1,0 +1,162 @@
+{
+  "ok": true,
+  "checks": 54,
+  "rows": [
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "objective": [
+        472,
+        664,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "fullAssert": "dla",
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "fullAssert": "cohort-dla-2",
+      "objective": [
+        76,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "objective": [
+        308,
+        108,
+        15,
+        750
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "fullAssert": "dla",
+      "objective": [
+        320,
+        107,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "fullAssert": "cohort-dla-2",
+      "objective": [
+        319,
+        108,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "objective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "fullAssert": "dla",
+      "objective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "fullAssert": "cohort-dla-2",
+      "objective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "id": "v45-frozen-crossgate-availability120-451021",
+      "objective": [
+        0,
+        57,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "v45-frozen-crossgate-availability120-451021",
+      "fullAssert": "dla",
+      "objective": [
+        0,
+        57,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "v45-frozen-crossgate-availability120-451021",
+      "fullAssert": "cohort-dla-2",
+      "objective": [
+        0,
+        57,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "v45-frozen-forkmerge-multiresource96-451037",
+      "objective": [
+        82,
+        40,
+        14,
+        14
+      ]
+    },
+    {
+      "id": "v45-frozen-forkmerge-multiresource96-451037",
+      "fullAssert": "dla",
+      "objective": [
+        95,
+        35,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "v45-frozen-forkmerge-multiresource96-451037",
+      "fullAssert": "cohort-dla-2",
+      "objective": [
+        95,
+        35,
+        1,
+        0
+      ]
+    }
+  ],
+  "closedPid": 67611,
+  "scope": "Actual frozenJava score parity of newly integrated certified runner BEFORE livebenchmark; additional actualDLA/cohort FULL_ASSERT+undo from valid prefix. Not matching every internal Java candidate audit."
+}

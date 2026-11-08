@@ -1,0 +1,24 @@
+{
+  "originalFiles": {
+    "scheduler_v48/profile-final.mjs": "8eee55a42f3b7230e59ea87e6fef5eae1a3a5b748150199c1ab7ff1829fe0be0",
+    "scheduler_v47/runner.mjs": "e3e93c7a9f2bfcc8e21dca93a8381c8a7ff829c5de0edeacd916ba8993a5a6b7",
+    "scheduler_v47/eligible-frontier.mjs": "42e4b5e04e05171b19f13598d83c39cd5598892be0a5a3acdf7704a75e901f3e",
+    "scheduler_v41/neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623",
+    "scheduler_v46/public-certificate.mjs": "7f2cf17ce1ad40c3d9f6471ef6cd0e0ccc03d1fb4ab71f3fb3ecfe01c5c0f04e",
+    "scheduler_v45/incremental-checker.mjs": "b35e6980591f71709bfb6b03b8a1673d5352686c1f450bfcfe3c2cf3eca51f9f",
+    "scheduler_v44/frame-goals.mjs": "409d70b9d7cbfb90cca51a2d29d55393a8768507e19da38aee6e4d39306247c2",
+    "scheduler_v41_protocol_fix/native-working-best.mjs": "5aac9c34ce754f0681db176b531a657bdb2f518ecbc7d140f6e2b8f5191f1bd8",
+    "scheduler_v41/native-dispatch-hardened.mjs": "e5c064d6270db57057d124ddb6820c55814cbe2c65d622da3cc5f11107b42ff4",
+    "scheduler_v41/native-domains.mjs": "69d89edc015125ff93cc72f835cb1038755b0666f951ec756abd9b59b4ebbaca",
+    "scheduler_v41/native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "scheduler_v41/native-branch.mjs": "aa80cfa19a3f95c57425e4f7d47b5b3e2fa477e1530b72905bf04c9a5eecdb14",
+    "scheduler_v41/native-temporal.mjs": "9718d39d82fb4e1cd4b1f893b9276a748de6b1784becdb56711b3a682901e267",
+    "scheduler_v43/native-dla-calendar.mjs": "2eddb61a035d8c65afe9b5b29fe54e79e95d9466a154f08ecdb315f264b0c0bf",
+    "scheduler_v43/native-dla-history.mjs": "ff12f03842667e8efe02029c8549a7aa23faf5aae2564a62891f5cd82dc27b28",
+    "scheduler_v44/group-history.mjs": "e338bee19d89787a0c09dd7529eeaeed3370bbc4530a4d44a3d7ed8b87c04234",
+    "scheduler_v48/profile-v47.mjs": "ef856aa980e36581035c3cf4355a530248600e8a1800d7c61fdf544f2db96f1f",
+    "scheduler_v48/exclusive-profiler.mjs": "b60fd51a87e6846762c5f34811176a2ee45bf362394cb10f5d29bc65dde1be1a",
+    "scheduler_v41/jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2"
+  },
+  "changes": "Profile copy only: nativevm gains profiler binding, exact shallow clone body wrapped in exclusive scope; actual frozen baseline imported outside copy graph, methods wrappers same as profile001. No production/reference source edited."
+}
