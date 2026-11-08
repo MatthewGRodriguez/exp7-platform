@@ -1,0 +1,11 @@
+{
+  "timeCST": "2026-11-07T19:25:04.815998",
+  "files": {
+    "working-checked-runner.mjs": "0554ae88004df3d645d483a4908bae43122f01f2cc58324f843e21ed0c431c5e",
+    "working-checked-service.mjs": "08b6eaad7467750e9a7236c0fe87458f98c97398f055a7ec744b4639bacd0acc",
+    "checked-runner-tests.mjs": "dd0c988956fe016260c68524e852da0bb34c1775e93e00b127a7d22cf3e130bb",
+    "checked-service-tests.mjs": "620610eeea65eab2ca9448ec7f38b7928bdf89f3db03894bd72b6b710083bb68",
+    "counter-boundary-tests.mjs": "5793ca878b40b03960953e9adaa88172b5a67b97f75cce452c8dda6bbddbe9db"
+  },
+  "scope": "No new searchpolicy; runner numericexhaustion+crossledgerlowerbound+producer-safeintegers. Main timedmatrix stays pinnedto001; finalchecked source measuredonlyfixedwork correctness, not wallquality."
+}

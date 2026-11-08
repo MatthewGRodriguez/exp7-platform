@@ -1,0 +1,44 @@
+# v42 working-reference integration, not an upgrade
+## Delivered
+Opt-in WorkingBestGroup runner/service consumes corrected facade commit49eb7d7baede4664c31d71452b9cb3beb0199fc3 (SHA5aac9c34ce754f0681db176b531a657bdb2f518ecbc7d140f6e2b8f5191f1bd8). Actual original nativeBest selection/composition; unchanged frozenv37rule4/v33 raw+temporal topology. No relational wrapper, optimizer in score, whole-calendar native misattribution, or policy improvement claimed. Public incumbent independently valid/monotonic; private selected frames independently replayed. NativeEditContract remains ephemeral plain edits only, unsupported dependency options reject.
+
+## Selection evidence (all outcomes retained)
+Seven globally fixed arms: working-best, frozenv37, frozenv33burst, live-seeded externalv18/v20, actual strongest DLA primary and frozen cohortDLA2 secondary. 189cells:42warmup,126short,21long. Zero runtime errors. One physical400ms common bootstrap failure affected all7warm cells; NOT seven optimization losses. Three conditional-expander shortcases per legacy arm unsupported/unrankable due old union-order cycle representation, NOT infeasible or wins.
+
+Short1s native working vs actualDLA:6W0T12L (each6observed families x3independent seeds41/42/43). Families tight128/tight1000/maintenanceforkjoin/conditionalexpander each0W3L; layered96 and bipartite4key96 each3W0L. Old names 'heldout' are OBSERVED now. No genuinely new holdout or policy training claim. Frozenv37/nativev33 also6W12L. Legacyv18/v20 each3W3T9L plus3unrankable. CohortDLA2 vs primary6W2T10L. These are not universal opponent dominance.
+
+30s tight1000, objective vectors lexicographic minimize, seeds41/42/43:
+- integrated working: [455,655,0,0] / [448,660,0,0] / [462,663,0,0]
+- frozenv37: [460,655,0,0] / [461,661,0,0] / [466,668,0,0]
+- v33burst: [460,655,0,0] / [461,661,0,0] / [465,666,0,0]
+- strongest actualDLA: [294,648,0,0] / [298,665,0,0] / [292,649,0,0]
+- cohortDLA2: [376,677,0,0] / [373,641,0,0] / [380,650,0,0]
+- historical30000node v18/v20: [470,664,0,0] / [474,660,0,0] / [470,680,0,0]
+Working vs v37 short1W14T3L and long3W, but representation-only work-trace parity means timed differences NOT evidence of new search capability. Do not replace strongest baseline on this small timing sample.
+
+Historical node cap was binding ALL3longs; v18 returned at12.9/13.6/13.9s. Therefore old capped arms were NOT sufficient to reject the stronger practical legacy mechanism. A separately frozen GLOBAL maxNodes=MAX_SAFE_INTEGER sensitivity retained original DFS/objective/seed and wallbudget, both legacyarms on ALL3same actualLIVEseeds. New vectors BOTH: [468,664,0,0] / [472,661,0,0] / [468,680,0,0],67579–76930nodes, still0W3L vs actualDLA and vs integrated native. Not a free min-per-case portfolio. Follow-on arm chronology, first request cold JIT, no independent warmup, extra read-only receipt copy during follow-on run, and conservative receipt-preparation charge disclosed. Same original physicalLIVEconstructor reused, not rerun or replaced by a stored synthetic optimizer seed. This sensitivity improves legacy results slightly but does not establish best conceivable historical configuration.
+
+## Cost / fairness boundaries
+Actual common validLIVEconstructor physically once/case; its measured encoding/IPC/build/validation/hash/snapshot cost charged identically to every main arm. All perarm encoding/IPC/build/solve/publication/validation/snapshot/returntail charged by caller. Startup/warmup separately retained. Only independently certified public checkpoint received before cutoff eligible. Cleanup/notification overruns separate, not hard realtime. Main matrix maximum API overrun91.82ms(v20), cleanup95.08ms(v33); no late objective credit. One openv18 API overrun1.86ms.
+
+CRITICAL AUDIT ASYMMETRY: all3native mainarms use SAME expensive inline independent FULLCALENDAR validation of EVERY selected private frame plus every public transaction. JVM primary does not independently full-calendar validate every internal private candidate in timed NO_ASSERT mode; correctness FULL_ASSERT separate. Thus native455–466 vs oldv37~310 cannot be called algorithmic regression or intrinsic engine speed comparison. Main evidence ranks this AUDITED experimental pipeline, not isolated algorithm speed. Next causal timing must remove/charge validation asymmetry while retaining full forensic audit and independent eligible public validation. Do not downgrade the opponent.
+
+Measured working21cells:19188scheduledBest started/19187completed/1interrupted,19179selected-privateframes independently audited,366publicnative transactions independently replayed,593706workspaceprobes. Empty Best calls are real completed calls but may not increment original workspace counters. Invalid private assessments411633/420916=97.7946%; reason counts overlap (precedence365623/capacity302379/gate100108), not mutually exclusive. Native maxresidentnodes65, maxheap123137776bytes at sampled returns; not peakRSS/universal leak proof. ANALYSIS.json retains allarm metrics, quality events in raw receipts. Measured working median firstgain139.83ms across18/21gaining cells (not conditional on ignoring failures; other3 have no gain). StrongDLA firstgain194.19ms across15/21gaining cells. No implication firstgain predicts final quality.
+
+Private frontier JSON encoded in module but not transported every quality cell; public calendar checkpoints transported. Full producer privateJSON stdio restart separately tested. Module cannot measure own returntail; caller previousCallerChargedMs REQUIRED and authoritative. IPC resume additionally requires producer assignment companion and deadlineEpochMs. This is prevalidated experimental benchmark service, NOT generic public API: unknown variant currently dispatches legacy path; controller vocabulary precondition explicit.
+
+## Final checked entrypoint / immutability
+Main matrix pinned freeze001 working-runner.mjs, retained byteexact. Afterward NEW working-checked-runner.mjs / working-checked-service.mjs guard runner counter exhaustion, yields/call lowerbounds, unsafe JSON integers, and producer history. SAFE_MAX segments bug reproduced in preserved original (returned9007199254740992); checked rejects before work. Last safe producer segmentMAX is valid; further segment explicitly rejected as exhausted. Native ledgers are structurally validated, NOT authenticated or a proof against arbitrary coherent counterfeit histories / unlimitedprecision. Checked entrypoint passed same704checks/512completed-call traces plus8numericboundary checks and11actualstdio tests. No finalchecked wall-quality matrix claimed; its added snapshot scan/validation cost has NOT been causally benchmarked. ActualBest policy/decision trace parity, not free speed claim.
+
+Initial proposed scheduler==workspace counter equality was FALSIFIED by tinytests:64scheduledBest calls but7workspace-active calls. Failure/source preserved proof004; correct lowerbounds finalproof005. Failedserviceproof001 omitted mandatory deadlineEpochMs and watchdogkilled child; fixedtest proof002 preserved, runtime unchanged. Missingfixture initialsmokes/retained failure retained too.
+
+## Tests (counts separate, not padded aggregate)
+- runnerproof003704 checks including512matched completedcall traces/8tiny fixtures; finalcheckedproof005 repeats704.
+- extra6004 checks:3000ephemeral plain-edit handles, WeakMap reuse/no unbounded candidate retention, finite cold/warm/GC samples; not3000calendar commits.
+- legacy mapping116checks/45completeCartesianassignments incl validity/lex infeasible cases and old/newmapping oracle parity.
+- actualstdio11checks original and11checked: JSONownproducer restart/actualcallercharge/missinghistories/blockingvalidator latequality rejection/closedchild.
+- counterboundary8checks, reproduced original unsafe segment and explicit finalchecked exhaustion.
+- retained native6961, large parity1349, actualJVMparity45, actualJVM FULL_ASSERT56 as separate reports. No claim every historical experimental suite rerun.
+
+## Choice / next action
+Keep frozenv37rule4/v33 as strong native topology/control and checkedworking runner as opt-in integration. Actual trained DLA is strongest observed practical long mechanism, including stronger uncapped old-hybrid sensitivity, but loses all3 layered and all3 bipartite short cells. Choose DLA acceptance/history ideas for NEXT native factorization under t1682u, attribution honest; NOT yet ported and NOT new overall native Timefold advantage. Actual frozen JAR inspected: history mutates on candidate consideration including rejection, not only selectedstep. Must inspect actual forager/history default and use a predeclared identical Java/native move tape before performance. OriginalBest semantics unchanged unless explicitly opt-in new acceptance contract. Acceptedv20 and backups untouched; no promotion.

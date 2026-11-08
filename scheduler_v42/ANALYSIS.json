@@ -1,0 +1,849 @@
+{
+  "sourceSHA256": "8e3d0e4a5b706ff078f7c4d903bd00dccdd6ef35a5468e9eb1b475ac25fa6db8",
+  "rows": 189,
+  "variants": [
+    "working-best",
+    "v37-dispatch",
+    "v33-burst",
+    "v18-live",
+    "v20-live",
+    "timefold-dla",
+    "timefold-cohort-dla-2"
+  ],
+  "errors": [],
+  "commonFailures": [
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "v37-dispatch"
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "v33-burst"
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "v18-live"
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "v20-live"
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "timefold-dla"
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "timefold-cohort-dla-2"
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 71,
+      "variant": "working-best"
+    }
+  ],
+  "comparisons": {
+    "warmup": {
+      "timefold-dla": {
+        "working-best": {
+          "W": 4,
+          "excluded": 1,
+          "L": 1
+        },
+        "v37-dispatch": {
+          "W": 4,
+          "excluded": 1,
+          "L": 1
+        },
+        "v33-burst": {
+          "W": 4,
+          "excluded": 1,
+          "L": 1
+        },
+        "v18-live": {
+          "W": 2,
+          "excluded": 2,
+          "L": 1,
+          "T": 1
+        },
+        "v20-live": {
+          "W": 2,
+          "excluded": 2,
+          "L": 1,
+          "T": 1
+        },
+        "timefold-dla": {
+          "T": 5,
+          "excluded": 1
+        },
+        "timefold-cohort-dla-2": {
+          "W": 2,
+          "excluded": 1,
+          "L": 2,
+          "T": 1
+        }
+      },
+      "timefold-cohort-dla-2": {
+        "working-best": {
+          "L": 2,
+          "excluded": 1,
+          "W": 2,
+          "T": 1
+        },
+        "v37-dispatch": {
+          "L": 2,
+          "excluded": 1,
+          "W": 2,
+          "T": 1
+        },
+        "v33-burst": {
+          "L": 2,
+          "excluded": 1,
+          "W": 2,
+          "T": 1
+        },
+        "v18-live": {
+          "L": 3,
+          "excluded": 2,
+          "W": 1
+        },
+        "v20-live": {
+          "L": 3,
+          "excluded": 2,
+          "W": 1
+        },
+        "timefold-dla": {
+          "L": 2,
+          "excluded": 1,
+          "W": 2,
+          "T": 1
+        },
+        "timefold-cohort-dla-2": {
+          "T": 5,
+          "excluded": 1
+        }
+      },
+      "v37-dispatch": {
+        "working-best": {
+          "T": 3,
+          "excluded": 1,
+          "L": 2
+        },
+        "v37-dispatch": {
+          "T": 5,
+          "excluded": 1
+        },
+        "v33-burst": {
+          "T": 3,
+          "excluded": 1,
+          "L": 2
+        },
+        "v18-live": {
+          "W": 1,
+          "excluded": 2,
+          "L": 2,
+          "T": 1
+        },
+        "v20-live": {
+          "W": 1,
+          "excluded": 2,
+          "L": 2,
+          "T": 1
+        },
+        "timefold-dla": {
+          "L": 4,
+          "excluded": 1,
+          "W": 1
+        },
+        "timefold-cohort-dla-2": {
+          "W": 2,
+          "excluded": 1,
+          "L": 2,
+          "T": 1
+        }
+      }
+    },
+    "measured-short": {
+      "timefold-dla": {
+        "working-best": {
+          "L": 12,
+          "W": 6
+        },
+        "v37-dispatch": {
+          "L": 12,
+          "W": 6
+        },
+        "v33-burst": {
+          "L": 12,
+          "W": 6
+        },
+        "v18-live": {
+          "L": 9,
+          "excluded": 3,
+          "W": 3,
+          "T": 3
+        },
+        "v20-live": {
+          "L": 9,
+          "excluded": 3,
+          "W": 3,
+          "T": 3
+        },
+        "timefold-dla": {
+          "T": 18
+        },
+        "timefold-cohort-dla-2": {
+          "L": 10,
+          "T": 2,
+          "W": 6
+        }
+      },
+      "timefold-cohort-dla-2": {
+        "working-best": {
+          "L": 11,
+          "W": 7
+        },
+        "v37-dispatch": {
+          "W": 9,
+          "L": 9
+        },
+        "v33-burst": {
+          "L": 9,
+          "W": 9
+        },
+        "v18-live": {
+          "W": 3,
+          "L": 11,
+          "excluded": 3,
+          "T": 1
+        },
+        "v20-live": {
+          "W": 3,
+          "L": 11,
+          "excluded": 3,
+          "T": 1
+        },
+        "timefold-dla": {
+          "W": 10,
+          "T": 2,
+          "L": 6
+        },
+        "timefold-cohort-dla-2": {
+          "T": 18
+        }
+      },
+      "v37-dispatch": {
+        "working-best": {
+          "L": 3,
+          "T": 14,
+          "W": 1
+        },
+        "v37-dispatch": {
+          "T": 18
+        },
+        "v33-burst": {
+          "L": 4,
+          "T": 11,
+          "W": 3
+        },
+        "v18-live": {
+          "W": 3,
+          "T": 3,
+          "L": 9,
+          "excluded": 3
+        },
+        "v20-live": {
+          "W": 3,
+          "T": 3,
+          "L": 9,
+          "excluded": 3
+        },
+        "timefold-dla": {
+          "W": 12,
+          "L": 6
+        },
+        "timefold-cohort-dla-2": {
+          "L": 9,
+          "W": 9
+        }
+      }
+    },
+    "measured-long": {
+      "timefold-dla": {
+        "working-best": {
+          "L": 3
+        },
+        "v37-dispatch": {
+          "L": 3
+        },
+        "v33-burst": {
+          "L": 3
+        },
+        "v18-live": {
+          "L": 3
+        },
+        "v20-live": {
+          "L": 3
+        },
+        "timefold-dla": {
+          "T": 3
+        },
+        "timefold-cohort-dla-2": {
+          "L": 3
+        }
+      },
+      "timefold-cohort-dla-2": {
+        "working-best": {
+          "L": 3
+        },
+        "v37-dispatch": {
+          "L": 3
+        },
+        "v33-burst": {
+          "L": 3
+        },
+        "v18-live": {
+          "L": 3
+        },
+        "v20-live": {
+          "L": 3
+        },
+        "timefold-dla": {
+          "W": 3
+        },
+        "timefold-cohort-dla-2": {
+          "T": 3
+        }
+      },
+      "v37-dispatch": {
+        "working-best": {
+          "W": 3
+        },
+        "v37-dispatch": {
+          "T": 3
+        },
+        "v33-burst": {
+          "T": 2,
+          "W": 1
+        },
+        "v18-live": {
+          "L": 3
+        },
+        "v20-live": {
+          "L": 3
+        },
+        "timefold-dla": {
+          "W": 3
+        },
+        "timefold-cohort-dla-2": {
+          "W": 3
+        }
+      }
+    }
+  },
+  "metrics": {
+    "working-best": {
+      "measuredRows": 21,
+      "eligible": 21,
+      "privateAudited": 19179,
+      "publicReplayed": 366,
+      "workspaceBestStarted": 19188,
+      "workspaceBestCompleted": 19187,
+      "workspaceBestInterrupted": 1,
+      "workspaceProbes": 593706,
+      "assessedValid": 9283,
+      "assessedInvalid": 411633,
+      "invalidRatio": 0.9779457183856162,
+      "reasonCounts": {
+        "precedence": 365623,
+        "capacity": 302379,
+        "gate": 100108
+      },
+      "maxHeapUsed": 123137776,
+      "maxAPIResponseOverrunMs": 1.2010000000009313,
+      "maxCleanupOverrunMs": 1.465790999995079,
+      "maxResidentNodes": 65,
+      "firstGainCount": 18,
+      "medianTimeToFirstGainMs": 139.83293750000303
+    },
+    "v37-dispatch": {
+      "measuredRows": 21,
+      "eligible": 21,
+      "privateAudited": 19042,
+      "publicReplayed": 418,
+      "workspaceBestStarted": 19049,
+      "workspaceBestCompleted": 19049,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 597889,
+      "assessedValid": 10026,
+      "assessedInvalid": 408425,
+      "invalidRatio": 0.976040205424291,
+      "reasonCounts": {
+        "precedence": 362355,
+        "capacity": 293120,
+        "gate": 104377
+      },
+      "maxHeapUsed": 107620408,
+      "maxAPIResponseOverrunMs": 0.1428329999998823,
+      "maxCleanupOverrunMs": 4.666707999998835,
+      "maxResidentNodes": 65,
+      "firstGainCount": 17,
+      "medianTimeToFirstGainMs": 131.23083299999416
+    },
+    "v33-burst": {
+      "measuredRows": 21,
+      "eligible": 21,
+      "privateAudited": 18379,
+      "publicReplayed": 418,
+      "workspaceBestStarted": 18390,
+      "workspaceBestCompleted": 18390,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 555442,
+      "assessedValid": 8655,
+      "assessedInvalid": 386924,
+      "invalidRatio": 0.9781206788024642,
+      "reasonCounts": {
+        "precedence": 348417,
+        "capacity": 289569,
+        "gate": 78897
+      },
+      "maxHeapUsed": 94884808,
+      "maxAPIResponseOverrunMs": 37.59870899999805,
+      "maxCleanupOverrunMs": 95.07595899999433,
+      "maxResidentNodes": 65,
+      "firstGainCount": 18,
+      "medianTimeToFirstGainMs": 126.22799950000626
+    },
+    "v18-live": {
+      "measuredRows": 21,
+      "eligible": 18,
+      "privateAudited": 0,
+      "publicReplayed": 0,
+      "workspaceBestStarted": 0,
+      "workspaceBestCompleted": 0,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 0,
+      "assessedValid": 0,
+      "assessedInvalid": 0,
+      "invalidRatio": null,
+      "reasonCounts": {},
+      "maxHeapUsed": 114081456,
+      "maxAPIResponseOverrunMs": 1.185458000007202,
+      "maxCleanupOverrunMs": 27.34983400000783,
+      "maxResidentNodes": 0,
+      "firstGainCount": 12,
+      "medianTimeToFirstGainMs": 220.0720210000036
+    },
+    "v20-live": {
+      "measuredRows": 21,
+      "eligible": 18,
+      "privateAudited": 0,
+      "publicReplayed": 0,
+      "workspaceBestStarted": 0,
+      "workspaceBestCompleted": 0,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 0,
+      "assessedValid": 0,
+      "assessedInvalid": 0,
+      "invalidRatio": null,
+      "reasonCounts": {},
+      "maxHeapUsed": 144760176,
+      "maxAPIResponseOverrunMs": 91.81645899999421,
+      "maxCleanupOverrunMs": 91.92370899999514,
+      "maxResidentNodes": 0,
+      "firstGainCount": 12,
+      "medianTimeToFirstGainMs": 209.64054200000828
+    },
+    "timefold-dla": {
+      "measuredRows": 21,
+      "eligible": 21,
+      "privateAudited": 0,
+      "publicReplayed": 0,
+      "workspaceBestStarted": 0,
+      "workspaceBestCompleted": 0,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 0,
+      "assessedValid": 0,
+      "assessedInvalid": 0,
+      "invalidRatio": null,
+      "reasonCounts": {},
+      "maxHeapUsed": 181756040,
+      "maxAPIResponseOverrunMs": 0.9208329999964917,
+      "maxCleanupOverrunMs": 32.42212400000426,
+      "maxResidentNodes": 0,
+      "firstGainCount": 15,
+      "medianTimeToFirstGainMs": 194.19316600000093
+    },
+    "timefold-cohort-dla-2": {
+      "measuredRows": 21,
+      "eligible": 21,
+      "privateAudited": 0,
+      "publicReplayed": 0,
+      "workspaceBestStarted": 0,
+      "workspaceBestCompleted": 0,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 0,
+      "assessedValid": 0,
+      "assessedInvalid": 0,
+      "invalidRatio": null,
+      "reasonCounts": {},
+      "maxHeapUsed": 170055224,
+      "maxAPIResponseOverrunMs": 1.9017910000111442,
+      "maxCleanupOverrunMs": 10.215666000003694,
+      "maxResidentNodes": 0,
+      "firstGainCount": 19,
+      "medianTimeToFirstGainMs": 86.15004100000078
+    }
+  },
+  "long": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v18-live",
+      "seed": 41,
+      "objective": [
+        470,
+        664,
+        0,
+        0
+      ],
+      "certifiedAtMs": 12069.163874999984,
+      "apiResponseMs": 12905.095874999985,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 12905.134375000009,
+      "commonPrefixCostMs": 1366.5317919999943
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v20-live",
+      "seed": 41,
+      "objective": [
+        470,
+        664,
+        0,
+        0
+      ],
+      "certifiedAtMs": 11940.658041999995,
+      "apiResponseMs": 29986.741249999992,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29986.835667000007,
+      "commonPrefixCostMs": 1366.5317919999943
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-dla",
+      "seed": 41,
+      "objective": [
+        294,
+        648,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29924.030541999993,
+      "apiResponseMs": 29978.21874999997,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29978.307791999978,
+      "commonPrefixCostMs": 1366.5317919999943
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-cohort-dla-2",
+      "seed": 41,
+      "objective": [
+        376,
+        677,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29686.119916999975,
+      "apiResponseMs": 29981.903332999995,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29982.20845799998,
+      "commonPrefixCostMs": 1366.5317919999943
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "working-best",
+      "seed": 41,
+      "objective": [
+        455,
+        655,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29877.106916999997,
+      "apiResponseMs": 29971.70004200001,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29971.73675100002,
+      "commonPrefixCostMs": 1366.5317919999943
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v37-dispatch",
+      "seed": 41,
+      "objective": [
+        460,
+        655,
+        0,
+        0
+      ],
+      "certifiedAtMs": 28665.807082999992,
+      "apiResponseMs": 29976.91149999996,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29976.924874999997,
+      "commonPrefixCostMs": 1366.5317919999943
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v33-burst",
+      "seed": 41,
+      "objective": [
+        460,
+        655,
+        0,
+        0
+      ],
+      "certifiedAtMs": 28870.108624999993,
+      "apiResponseMs": 29973.051917000033,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29973.081208000018,
+      "commonPrefixCostMs": 1366.5317919999943
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v20-live",
+      "seed": 42,
+      "objective": [
+        474,
+        660,
+        0,
+        0
+      ],
+      "certifiedAtMs": 5890.468165999977,
+      "apiResponseMs": 29996.73108300002,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29996.805082999985,
+      "commonPrefixCostMs": 1318.9652079999796
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-dla",
+      "seed": 42,
+      "objective": [
+        298,
+        665,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29271.505292000016,
+      "apiResponseMs": 29980.280458000023,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29980.47433300002,
+      "commonPrefixCostMs": 1318.9652079999796
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-cohort-dla-2",
+      "seed": 42,
+      "objective": [
+        373,
+        641,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29602.114457999996,
+      "apiResponseMs": 29970.836083000002,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29970.860999999975,
+      "commonPrefixCostMs": 1318.9652079999796
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "working-best",
+      "seed": 42,
+      "objective": [
+        448,
+        660,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29855.169040999957,
+      "apiResponseMs": 29975.379124999978,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29975.417832999956,
+      "commonPrefixCostMs": 1318.9652079999796
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v37-dispatch",
+      "seed": 42,
+      "objective": [
+        461,
+        661,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29293.057374999975,
+      "apiResponseMs": 29973.068874999997,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29973.118665999966,
+      "commonPrefixCostMs": 1318.9652079999796
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v33-burst",
+      "seed": 42,
+      "objective": [
+        461,
+        661,
+        0,
+        0
+      ],
+      "certifiedAtMs": 28090.254999999946,
+      "apiResponseMs": 29974.088624999975,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29974.134124999982,
+      "commonPrefixCostMs": 1318.9652079999796
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v18-live",
+      "seed": 42,
+      "objective": [
+        474,
+        660,
+        0,
+        0
+      ],
+      "certifiedAtMs": 5928.118666999973,
+      "apiResponseMs": 13578.021458000003,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 13578.032833000005,
+      "commonPrefixCostMs": 1318.9652079999796
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-dla",
+      "seed": 43,
+      "objective": [
+        292,
+        649,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29965.77020800003,
+      "apiResponseMs": 29970.320624999993,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29970.34358300001,
+      "commonPrefixCostMs": 1314.6163330000127
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-cohort-dla-2",
+      "seed": 43,
+      "objective": [
+        380,
+        650,
+        0,
+        0
+      ],
+      "certifiedAtMs": 28663.29245800001,
+      "apiResponseMs": 29976.887416000012,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29976.922583000036,
+      "commonPrefixCostMs": 1314.6163330000127
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "working-best",
+      "seed": 43,
+      "objective": [
+        462,
+        663,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29983.356540999957,
+      "apiResponseMs": 29983.373874999932,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29983.434583000024,
+      "commonPrefixCostMs": 1314.6163330000127
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v37-dispatch",
+      "seed": 43,
+      "objective": [
+        466,
+        668,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29379.881208000006,
+      "apiResponseMs": 29983.71683300007,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29983.773125000065,
+      "commonPrefixCostMs": 1314.6163330000127
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v33-burst",
+      "seed": 43,
+      "objective": [
+        465,
+        666,
+        0,
+        0
+      ],
+      "certifiedAtMs": 29917.147791000083,
+      "apiResponseMs": 29973.597541000112,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29973.612750000088,
+      "commonPrefixCostMs": 1314.6163330000127
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v18-live",
+      "seed": 43,
+      "objective": [
+        470,
+        680,
+        0,
+        0
+      ],
+      "certifiedAtMs": 2141.4520830000984,
+      "apiResponseMs": 13893.23529099999,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 13893.24233300006,
+      "commonPrefixCostMs": 1314.6163330000127
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v20-live",
+      "seed": 43,
+      "objective": [
+        470,
+        680,
+        0,
+        0
+      ],
+      "certifiedAtMs": 2095.738749000011,
+      "apiResponseMs": 29975.28095799999,
+      "apiResponseOverrunMs": 0,
+      "cleanupMs": 29975.351665999973,
+      "commonPrefixCostMs": 1314.6163330000127
+    }
+  ]
+}
