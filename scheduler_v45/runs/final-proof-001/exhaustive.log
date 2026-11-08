@@ -1,0 +1,30 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /headroom/. Input:
+
+'Error: Independent audit counter exhausted'
+
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v45/checker-tests.mjs:3:2349
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: Error: Independent audit counter exhausted
+      at Object.set (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v45/incremental-checker.mjs:4:246)
+      at IncrementalChecker.resume (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v45/incremental-checker.mjs:21:1127)
+      at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v45/checker-tests.mjs:3:2379
+      at getActual (node:assert:611:5)
+      at strict.throws (node:assert:759:24)
+      at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v45/checker-tests.mjs:3:2349
+      at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5),
+  expected: /headroom/,
+  operator: 'throws',
+  diff: 'simple'
+}
+
+Node.js v24.13.0

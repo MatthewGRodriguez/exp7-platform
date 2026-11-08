@@ -1,0 +1,25 @@
+{
+  "atCST": "2026-11-07T20:31:57.759621-06:00",
+  "plan": {
+    "modes": [
+      "full",
+      "incremental"
+    ],
+    "policy": "UNCHANGED v44GREEDY/v37rule4/v33 topology",
+    "RNG": [
+      41,
+      42,
+      43
+    ],
+    "inputs": "IMMUTABLE v44 causal003 GREEDY decision/provenance tapes, same observed validLIVEseed receipts; not newqualityselection",
+    "publicAudit": "FULL independent neutral oracle in BOTH arms",
+    "independence": "Checker imports only node:crypto. Independent union-of-all-choice reverse dependencies and exact interval events; no native score/domain/cert reused."
+  },
+  "files": {
+    "scheduler_v45/fixed-parity-cost.mjs": "10b14254011fbfed333d4b16582f8035ed89d032d8e295436b348efbf77353b2",
+    "scheduler_v45/runner.mjs": "b9b49c50835f76f1cfcafda1b320e967f651e6dbaac38615a8fd2cb172f892ff",
+    "scheduler_v45/runner-tests.mjs": "75ea846184caa75510a885bd2cff188f97e3db79c39f9d5bad81a565538e3e06",
+    "scheduler_v45/incremental-checker.mjs": "4b968146d8962da4f40fbd02fc436dc3b5e59972ee4ce6e90e0df8271a8adde2",
+    "scheduler_v45/checker-tests.mjs": "ac1abe4a8f6a370f0b3bbafa9b29c1a4ca977dfcba6ca0fef5cecd2007013602"
+  }
+}

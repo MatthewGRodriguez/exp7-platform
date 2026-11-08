@@ -1,0 +1,62 @@
+{
+  "atCST": "2026-11-07T20:45:38.281963-06:00",
+  "deployment": "ALWAYS independent incremental for the supported contract; fullinline retained control. No family/outcome dispatch, thresholds, proposal/policy/RNG changes. Both fulloracle ALLpublic schedules.",
+  "native": "frozen v44GREEDY/v37rule4/v33; experimental DLA rejected and unchanged",
+  "opponent": "Actual frozen Timefold2.8 HighQuality dla PRIMARY, cohort-dla-2 secondary, no configuration changes/analogue move necessary for validation-only optimization.",
+  "holdoutsSHA256": "00055b09490dc9cf32825824003a8953229e73e0abfa1900c687b232984a3450",
+  "holdouts": "New generated structural instances, not a universal unseen-family claim; all outcomes including constructor failures retained; no supplied solver assignment.",
+  "plan": {
+    "warmup": [
+      {
+        "ix": 0,
+        "seed": 71,
+        "budgetMs": 500
+      },
+      {
+        "ix": 3,
+        "seed": 71,
+        "budgetMs": 1500
+      }
+    ],
+    "long": [
+      {
+        "ix": 3,
+        "seed": 41,
+        "budgetMs": 30000
+      },
+      {
+        "ix": 3,
+        "seed": 42,
+        "budgetMs": 30000
+      },
+      {
+        "ix": 3,
+        "seed": 43,
+        "budgetMs": 30000
+      }
+    ],
+    "secondary": [],
+    "arms": [
+      "audit-full",
+      "audit-incremental",
+      "timefold-dla",
+      "timefold-cohort-dla-2"
+    ],
+    "aggregation": "Longtight1000 primary stratum; eachsecondary family separate, no easy aggregatepadding. Allwarmups/losses/bootstrapfailures/lateoverruns explicit."
+  },
+  "runtimeSources": {
+    "scheduler_v45/fixed-parity-cost.mjs": "10b14254011fbfed333d4b16582f8035ed89d032d8e295436b348efbf77353b2",
+    "scheduler_v45/jvm-output-parity.mjs": "67e7019aa499468629efd1124ff9c7ef983221ab4bdfd2be596fde6b1ddddb15",
+    "scheduler_v45/runner.mjs": "b9b49c50835f76f1cfcafda1b320e967f651e6dbaac38615a8fd2cb172f892ff",
+    "scheduler_v45/runner-tests.mjs": "75ea846184caa75510a885bd2cff188f97e3db79c39f9d5bad81a565538e3e06",
+    "scheduler_v45/strict-tests.mjs": "5a776eea1db3ba377dad762b2990509c8308501ea427897a1b428dd75ed992b2",
+    "scheduler_v45/strict-service.mjs": "55407a55fad350c965714e11a20fe5e7289e4f15337a6b88f99c1d7163f0462a",
+    "scheduler_v45/live-bench.mjs": "cf45686bbf791be5cc51312d1eec62ba46bfebc691938c12fa1fa616acc2acba",
+    "scheduler_v45/incremental-checker.mjs": "b35e6980591f71709bfb6b03b8a1673d5352686c1f450bfcfe3c2cf3eca51f9f",
+    "scheduler_v45/checker-tests.mjs": "f081eb4f4698498924df24cb1da15d95fbae8ec5c46dc1eadfcef00392f237c7",
+    "scheduler_v45/matched-client.mjs": "87281fcf23ae709cbc13673dfab0144c679da543d96f19af717d01e821cea563",
+    "scheduler_v45/metamorphic-tests.mjs": "7438e79651cf2b57c7f5fc983cd27a532da398477a61c2c9ef5c464357607d11"
+  },
+  "note": "Before ANY LIVE outcomes: transaction reentry/counter-headroom/checkpoint-inflight guards added; no validation/proposal/score/acceptance policy changed. Replay final fixedcost/proofs before LIVE.",
+  "repeatReason": "Correctly gated PRIMARY long repetition after disclosed LIVE001 shell/testclient deviation. Same global audit implementation/policy/config/opponents, NO tuning. Firstholdout outcomes retained; repeat is observed primary repetition, NOT newholdout."
+}

@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "ratios": [
+    25.912956744354915,
+    25.755761808893265,
+    24.305805241420472
+  ],
+  "proof": "Corrected strictclient tests, metamorphic/actualJVM/FULL_ASSERT and exactfinalfixedcost completed BEFORE repetition; no source policy change."
+}

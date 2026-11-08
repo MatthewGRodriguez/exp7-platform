@@ -1,0 +1,5 @@
+# v45 bounded checkpoint 2026-11-07T20:55:34.117207-06:00 CST
+
+Independent exact incremental selected-private audit is implemented and tested through the real GREEDY native runner/service. No search-policy change. Exact-final fixed-work audit speed24–26x on tight1000, corrected gated LIVE improves native460/461/466→360/352/354, still loses primary actualDLA292/292/290. All289230 checks passed;122809 exhaustive comparisons. Full public validation retained. Initial gate-order/testclient deviation disclosed; second primary repetition correctly gated.
+
+Read FINDINGS.md for vectors/losses/costs/limitations; ANALYSIS.json for all100 rows including warmups/late/overruns/work/heap/time-first-gain; INDEPENDENCE_AND_PROOF.md for exact support/proof boundary; RESEARCH_QUEUE.md for immediate falsifiable next stage. No promotion or universal goal claim. All owned jobs finished, all25 accepted box artifacts and frozen dependency/manifests verified. Mac local commit identity in postcommit REVISION; file hashes in SOURCE_MANIFEST.

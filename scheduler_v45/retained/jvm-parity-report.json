@@ -1,0 +1,591 @@
+{
+  "ok": true,
+  "checks": 45,
+  "rows": [
+    {
+      "model": "calendar-oracle-0",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-0",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-0",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-0",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-0",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-1",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-1",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-1",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-1",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-1",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-2",
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-2",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-2",
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-2",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-2",
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-3",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-3",
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-3",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-3",
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-3",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-4",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-4",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-4",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-4",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-4",
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-5",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-5",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-5",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-5",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-5",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-6",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-6",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-6",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-6",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-6",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-7",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-7",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-7",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-7",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-7",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-8",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        1099511627776,
+        0,
+        1,
+        34359738368
+      ]
+    },
+    {
+      "model": "calendar-oracle-8",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ]
+    },
+    {
+      "model": "calendar-oracle-8",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        1099511627776,
+        0,
+        1,
+        34359738368
+      ]
+    },
+    {
+      "model": "calendar-oracle-8",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ]
+    },
+    {
+      "model": "calendar-oracle-8",
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        1099511627776,
+        0,
+        1,
+        34359738368
+      ]
+    }
+  ]
+}

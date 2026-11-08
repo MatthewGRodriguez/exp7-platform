@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "checks": 37,
+  "rows": [
+    {
+      "variant": "audit-full",
+      "actualCallerMs": 44.410083000000014,
+      "moduleMs": 38.55775,
+      "returnTailAndIPC": 5.852333000000016,
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accounting": {
+        "moduleMs": 38.55775,
+        "chargedMs": 38.55775,
+        "auditMs": 1.3696259999999896,
+        "totalBudgetMs": 1000
+      },
+      "restartAccounting": {
+        "moduleMs": 39.30633400000001,
+        "chargedMs": 47.15866700000002,
+        "auditMs": 1.3698339999999902,
+        "totalBudgetMs": 1000
+      }
+    },
+    {
+      "variant": "audit-incremental",
+      "actualCallerMs": 42.316416000000004,
+      "moduleMs": 39.44183299999999,
+      "returnTailAndIPC": 2.8745830000000154,
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accounting": {
+        "moduleMs": 39.44183299999999,
+        "chargedMs": 39.44183299999999,
+        "auditMs": 1.7702059999999733,
+        "totalBudgetMs": 1000
+      },
+      "restartAccounting": {
+        "moduleMs": 39.94804099999999,
+        "chargedMs": 44.822624000000005,
+        "auditMs": 1.958621999999977,
+        "totalBudgetMs": 1000
+      }
+    }
+  ],
+  "strictLate": {
+    "objective": [
+      20,
+      0,
+      0,
+      0
+    ],
+    "late": 2,
+    "notificationOverrunMs": 11.095500000000015,
+    "cleanupOverrunMs": 11.118375000000015
+  },
+  "closedPid": 62756,
+  "scope": "Actual stdio newvariants, explicit assignment/deadline, ownproducer DEEPJSONfrontier restart, actual RPCreturntail charged on resume; malformed/missing/negative/overflow/zeroquantity rejected. Copied matchedcaller validates+encodes+certifies before cutoff, latequality discarded; no hardrealtime."
+}
