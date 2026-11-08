@@ -1,0 +1,68 @@
+{
+  "ok": true,
+  "checks": 141294,
+  "pairs": 15309,
+  "report": [
+    {
+      "id": "calendar-oracle-0",
+      "validBases": 1,
+      "candidates": 32,
+      "pairs": 96
+    },
+    {
+      "id": "calendar-oracle-1",
+      "validBases": 4,
+      "candidates": 16,
+      "pairs": 192
+    },
+    {
+      "id": "calendar-oracle-2",
+      "validBases": 1,
+      "candidates": 16,
+      "pairs": 48
+    },
+    {
+      "id": "calendar-oracle-3",
+      "validBases": 0,
+      "candidates": 16,
+      "pairs": 0
+    },
+    {
+      "id": "calendar-oracle-4",
+      "validBases": 4,
+      "candidates": 64,
+      "pairs": 768
+    },
+    {
+      "id": "calendar-oracle-5",
+      "validBases": 1,
+      "candidates": 27,
+      "pairs": 189
+    },
+    {
+      "id": "calendar-oracle-6",
+      "validBases": 1,
+      "candidates": 81,
+      "pairs": 1215
+    },
+    {
+      "id": "calendar-oracle-7",
+      "validBases": 1,
+      "candidates": 243,
+      "pairs": 7533
+    },
+    {
+      "id": "calendar-oracle-8",
+      "validBases": 8,
+      "candidates": 32,
+      "pairs": 768
+    },
+    {
+      "id": "negative-maxquantity-conditional2",
+      "validBases": 15,
+      "candidates": 100,
+      "pairs": 4500
+    }
+  ],
+  "scope": "Allvalid tinybaselines×completeoption/startcandidates×nonempty sparse subsets, actualfrozen nativeassessment/certificate/partialobjective parity ALL4variants. Fullindependentoracle validityall; objectiveonlyvalid schedules (frozen native invalid-unary partialobjective convention retained). Negativecommonminute/int32max/conditionalidentity/halfopen endpoints; canonical/noncanonicalmetadata copy/sourcealias/noalias, same-sourcecacheinvalidation/clone/cancel/leaseabort/deepJSON/cumulativeledger negatives."
+}

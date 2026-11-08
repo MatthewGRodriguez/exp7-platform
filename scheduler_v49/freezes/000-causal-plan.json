@@ -1,0 +1,17 @@
+{
+  "atCST": "2026-11-07T22:31:31.145001-06:00",
+  "scope": "Bounded causal stage BEFORE any newqualitymatrix. Native exact representations only, sameoriginalBest/rule4/topology. Machostplatformtests concurrentlypossible, no cleanhost claim.",
+  "arms": [
+    "actual-final-v48",
+    "baseline-wrapper",
+    "membership",
+    "copy",
+    "both"
+  ],
+  "membershipCapacity": {
+    "tasks": 256,
+    "values": 65536
+  },
+  "materialGate": "Before any expensiveLIVE matrix: finalexacttrace/oracle/transaction gates, then at least5percent median fullfixednativecaller improvement with paired repetition and no severe crossfamily fixedwork regression. Keepalllosses. If noisy/inconclusive or belowgate, rejectdeployment and stopatprofile+causalcheckpoint, do NOT tune capacities/thresholds afteroutcomes.",
+  "training": "No policytraining, currentobservedfamilies. No family/witness/outcome predictors."
+}

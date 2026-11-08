@@ -1,0 +1,7 @@
+{
+  "parent": "0bf9687d7dfb328b21ed12b120c86020d54c51b1",
+  "trackedDiffBeforeStaging": "",
+  "preexistingUntrackedOutsideStageLeftUntouched": true,
+  "allNewStagedFilesMustHavePrefix": "scheduler_v49/",
+  "noRemotesPushAmendOrHookSkipping": true
+}

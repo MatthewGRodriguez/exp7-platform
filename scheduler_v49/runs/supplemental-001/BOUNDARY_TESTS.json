@@ -1,0 +1,93 @@
+{
+  "ok": true,
+  "checks": 70,
+  "rows": [
+    {
+      "id": "bounded-native-membership-40000",
+      "owned": {
+        "variant": "both",
+        "stats": {
+          "assessStarted": 3,
+          "assessCompleted": 3,
+          "assessInterrupted": 0,
+          "assessErrors": 0,
+          "membershipQueries": 3,
+          "cacheHits": 0,
+          "cacheMisses": 3,
+          "sourceInvalidations": 0,
+          "oversizeScans": 0,
+          "cacheBuildStarted": 3,
+          "cacheBuildCompleted": 3,
+          "cacheBuildInterrupted": 0,
+          "cacheBuildErrors": 0,
+          "cacheBuildValues": 120000,
+          "cacheEvictions": 2,
+          "maxResidentValues": 40000,
+          "maxResidentTasks": 1,
+          "copyCalls": 3,
+          "fastCopies": 3,
+          "fallbackCopies": 0,
+          "resumes": 0,
+          "clones": 0
+        },
+        "costs": {
+          "compileMs": 21.863583999999975,
+          "ownedCopyMs": 0.03770799999998076
+        },
+        "residentTasks": 1,
+        "residentValues": 40000,
+        "scope": "Exact static unary membership index bounded256tasks/65536values; originalrule4 routing unchanged. Canonical ownedoutput edits newarray, frozenprimitiveentries only; noncanonical payload retains original structuredClone+freeze. No cache/index trusted fromJSON."
+      }
+    },
+    {
+      "id": "bounded-native-membership-70000",
+      "owned": {
+        "variant": "both",
+        "stats": {
+          "assessStarted": 3,
+          "assessCompleted": 3,
+          "assessInterrupted": 0,
+          "assessErrors": 0,
+          "membershipQueries": 3,
+          "cacheHits": 0,
+          "cacheMisses": 3,
+          "sourceInvalidations": 0,
+          "oversizeScans": 3,
+          "cacheBuildStarted": 0,
+          "cacheBuildCompleted": 0,
+          "cacheBuildInterrupted": 0,
+          "cacheBuildErrors": 0,
+          "cacheBuildValues": 0,
+          "cacheEvictions": 0,
+          "maxResidentValues": 0,
+          "maxResidentTasks": 0,
+          "copyCalls": 3,
+          "fastCopies": 3,
+          "fallbackCopies": 0,
+          "resumes": 0,
+          "clones": 0
+        },
+        "costs": {
+          "compileMs": 0,
+          "ownedCopyMs": 0.03870900000001143
+        },
+        "residentTasks": 0,
+        "residentValues": 0,
+        "scope": "Exact static unary membership index bounded256tasks/65536values; originalrule4 routing unchanged. Canonical ownedoutput edits newarray, frozenprimitiveentries only; noncanonical payload retains original structuredClone+freeze. No cache/index trusted fromJSON."
+      }
+    },
+    {
+      "semanticCancelSelectedAt": 1,
+      "all5ArmsExactResumedTrace": true
+    },
+    {
+      "semanticCancelSelectedAt": 8,
+      "all5ArmsExactResumedTrace": true
+    },
+    {
+      "semanticCancelSelectedAt": 64,
+      "all5ArmsExactResumedTrace": true
+    }
+  ],
+  "scope": "Extra rigorous fixedsource AFTER initialfailedmaterialgate, not a repairedtimingarm. Cache task/value eviction+oversize, safe±timestampbounds/MAX+1, genuine nativeatomic/nested commit+simulationunwind, siblingfork/reentry/stale, exactsemantic selected-count cancellation+deepJSON restart traces/allnativecounters5arms, wrongvariantprevalidation. No heapleak theorem/noqualitymatrix."
+}

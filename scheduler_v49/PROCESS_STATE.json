@@ -1,0 +1,42 @@
+{
+  "atCST": "2026-11-07T22:44:27.956927-06:00",
+  "allOwnedJobsFinished": true,
+  "matchingOwnedWorkers": [],
+  "closedExactPidsAbsent": [
+    69195,
+    69206,
+    69283
+  ],
+  "newQualityMatrixStarted": false,
+  "allPerformanceActualMac": true,
+  "possibleConcurrentHostPlatformTests": true,
+  "noCleanHostQuiescenceClaim": true,
+  "noDuplicateRelaunchOrUnrelatedWorkersTouched": true,
+  "completedObservedJobs": [
+    {
+      "receipt": "962575",
+      "exitCode": 0
+    },
+    {
+      "receipt": "962576",
+      "exitCode": 0
+    },
+    {
+      "receipt": "962577",
+      "exitCode": 0
+    },
+    {
+      "receipt": "962578",
+      "exitCode": 0
+    },
+    {
+      "receipt": "962579",
+      "exitCode": 0
+    },
+    {
+      "receipt": "962580",
+      "exitCode": 0
+    }
+  ],
+  "initialHarnessFailureRetained": "runs/proof-001/stdout.txt"
+}
