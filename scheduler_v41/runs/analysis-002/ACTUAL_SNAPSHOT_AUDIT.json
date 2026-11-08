@@ -1,0 +1,1436 @@
+{
+  "ok": true,
+  "snapshots": 102,
+  "checks": 510,
+  "rows": [
+    {
+      "case": 0,
+      "phase": "warmup",
+      "dataset": "heldout-tight-128",
+      "arm": "query",
+      "seed": 39,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 0,
+      "phase": "warmup",
+      "dataset": "heldout-tight-128",
+      "arm": "primitives",
+      "seed": 39,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 0,
+      "phase": "warmup",
+      "dataset": "heldout-tight-128",
+      "arm": "first",
+      "seed": 39,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 0,
+      "phase": "warmup",
+      "dataset": "heldout-tight-128",
+      "arm": "unconditioned",
+      "seed": 39,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 1,
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "query",
+      "seed": 39,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 1,
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "primitives",
+      "seed": 39,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 1,
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "first",
+      "seed": 39,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 1,
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "unconditioned",
+      "seed": 39,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 2,
+      "phase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "query",
+      "seed": 39,
+      "objective": [
+        299,
+        109,
+        27,
+        1380
+      ],
+      "queries": 0
+    },
+    {
+      "case": 2,
+      "phase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "primitives",
+      "seed": 39,
+      "objective": [
+        297,
+        110,
+        29,
+        1500
+      ],
+      "queries": 4
+    },
+    {
+      "case": 2,
+      "phase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "first",
+      "seed": 39,
+      "objective": [
+        294,
+        110,
+        31,
+        1530
+      ],
+      "queries": 0
+    },
+    {
+      "case": 2,
+      "phase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "unconditioned",
+      "seed": 39,
+      "objective": [
+        295,
+        110,
+        34,
+        1800
+      ],
+      "queries": 0
+    },
+    {
+      "case": 3,
+      "phase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "primitives",
+      "seed": 39,
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 3,
+      "phase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "first",
+      "seed": 39,
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 3,
+      "phase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "unconditioned",
+      "seed": 39,
+      "objective": [
+        75,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 3,
+      "phase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "query",
+      "seed": 39,
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 4,
+      "phase": "warmup",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "first",
+      "seed": 39,
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 4,
+      "phase": "warmup",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "unconditioned",
+      "seed": 39,
+      "objective": [
+        85,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 4,
+      "phase": "warmup",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "query",
+      "seed": 39,
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 4,
+      "phase": "warmup",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "primitives",
+      "seed": 39,
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 5,
+      "phase": "warmup",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "unconditioned",
+      "seed": 39,
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 5,
+      "phase": "warmup",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "query",
+      "seed": 39,
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 5,
+      "phase": "warmup",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "primitives",
+      "seed": 39,
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 5,
+      "phase": "warmup",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "first",
+      "seed": 39,
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 6,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "query",
+      "seed": 41,
+      "objective": [
+        61,
+        81,
+        0,
+        0
+      ],
+      "queries": 0
+    },
+    {
+      "case": 6,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "primitives",
+      "seed": 41,
+      "objective": [
+        61,
+        82,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 6,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "first",
+      "seed": 41,
+      "objective": [
+        61,
+        87,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 6,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "unconditioned",
+      "seed": 41,
+      "objective": [
+        59,
+        85,
+        0,
+        0
+      ],
+      "queries": 2
+    },
+    {
+      "case": 7,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "query",
+      "seed": 42,
+      "objective": [
+        62,
+        81,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 7,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "primitives",
+      "seed": 42,
+      "objective": [
+        62,
+        80,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 7,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "first",
+      "seed": 42,
+      "objective": [
+        62,
+        81,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 7,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "unconditioned",
+      "seed": 42,
+      "objective": [
+        55,
+        82,
+        0,
+        0
+      ],
+      "queries": 0
+    },
+    {
+      "case": 8,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "query",
+      "seed": 43,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 8,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "primitives",
+      "seed": 43,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 8,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "first",
+      "seed": 43,
+      "objective": [
+        60,
+        80,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 8,
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "arm": "unconditioned",
+      "seed": 43,
+      "objective": [
+        62,
+        84,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 9,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "primitives",
+      "seed": 41,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 9,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "first",
+      "seed": 41,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 9,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "unconditioned",
+      "seed": 41,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 9,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "query",
+      "seed": 41,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 10,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "first",
+      "seed": 42,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 10,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "unconditioned",
+      "seed": 42,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 10,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "query",
+      "seed": 42,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 10,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "primitives",
+      "seed": 42,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 11,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "unconditioned",
+      "seed": 43,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 11,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "query",
+      "seed": 43,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 11,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "primitives",
+      "seed": 43,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 11,
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "first",
+      "seed": 43,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 12,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "query",
+      "seed": 41,
+      "objective": [
+        202,
+        114,
+        151,
+        7980
+      ],
+      "queries": 4
+    },
+    {
+      "case": 12,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "primitives",
+      "seed": 41,
+      "objective": [
+        202,
+        114,
+        151,
+        7980
+      ],
+      "queries": 4
+    },
+    {
+      "case": 12,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "first",
+      "seed": 41,
+      "objective": [
+        204,
+        109,
+        149,
+        7770
+      ],
+      "queries": 4
+    },
+    {
+      "case": 12,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "unconditioned",
+      "seed": 41,
+      "objective": [
+        211,
+        117,
+        145,
+        7740
+      ],
+      "queries": 4
+    },
+    {
+      "case": 13,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "query",
+      "seed": 42,
+      "objective": [
+        205,
+        104,
+        149,
+        7890
+      ],
+      "queries": 4
+    },
+    {
+      "case": 13,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "primitives",
+      "seed": 42,
+      "objective": [
+        204,
+        101,
+        143,
+        7080
+      ],
+      "queries": 1
+    },
+    {
+      "case": 13,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "first",
+      "seed": 42,
+      "objective": [
+        202,
+        104,
+        148,
+        7740
+      ],
+      "queries": 0
+    },
+    {
+      "case": 13,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "unconditioned",
+      "seed": 42,
+      "objective": [
+        203,
+        102,
+        142,
+        7170
+      ],
+      "queries": 2
+    },
+    {
+      "case": 14,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "query",
+      "seed": 43,
+      "objective": [
+        207,
+        108,
+        144,
+        7200
+      ],
+      "queries": 4
+    },
+    {
+      "case": 14,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "primitives",
+      "seed": 43,
+      "objective": [
+        208,
+        103,
+        141,
+        6810
+      ],
+      "queries": 4
+    },
+    {
+      "case": 14,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "first",
+      "seed": 43,
+      "objective": [
+        207,
+        108,
+        144,
+        7200
+      ],
+      "queries": 4
+    },
+    {
+      "case": 14,
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "arm": "unconditioned",
+      "seed": 43,
+      "objective": [
+        210,
+        103,
+        139,
+        6660
+      ],
+      "queries": 4
+    },
+    {
+      "case": 15,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "primitives",
+      "seed": 41,
+      "objective": [
+        73,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 15,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "first",
+      "seed": 41,
+      "objective": [
+        71,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 15,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "unconditioned",
+      "seed": 41,
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 15,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "query",
+      "seed": 41,
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 16,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "first",
+      "seed": 42,
+      "objective": [
+        71,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 16,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "unconditioned",
+      "seed": 42,
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 16,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "query",
+      "seed": 42,
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 16,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "primitives",
+      "seed": 42,
+      "objective": [
+        73,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 17,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "unconditioned",
+      "seed": 43,
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 17,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "query",
+      "seed": 43,
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 17,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "primitives",
+      "seed": 43,
+      "objective": [
+        73,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 17,
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "arm": "first",
+      "seed": 43,
+      "objective": [
+        71,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 18,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "query",
+      "seed": 41,
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 18,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "primitives",
+      "seed": 41,
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 18,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "first",
+      "seed": 41,
+      "objective": [
+        81,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 18,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "unconditioned",
+      "seed": 41,
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 19,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "query",
+      "seed": 42,
+      "objective": [
+        83,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 19,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "primitives",
+      "seed": 42,
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 19,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "first",
+      "seed": 42,
+      "objective": [
+        81,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 19,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "unconditioned",
+      "seed": 42,
+      "objective": [
+        85,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 20,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "query",
+      "seed": 43,
+      "objective": [
+        83,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 20,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "primitives",
+      "seed": 43,
+      "objective": [
+        85,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 20,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "first",
+      "seed": 43,
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 20,
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "arm": "unconditioned",
+      "seed": 43,
+      "objective": [
+        84,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 21,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "primitives",
+      "seed": 41,
+      "objective": [
+        161,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 21,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "first",
+      "seed": 41,
+      "objective": [
+        151,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 21,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "unconditioned",
+      "seed": 41,
+      "objective": [
+        158,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 21,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "query",
+      "seed": 41,
+      "objective": [
+        150,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 22,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "first",
+      "seed": 42,
+      "objective": [
+        153,
+        0,
+        0,
+        0
+      ],
+      "queries": 0
+    },
+    {
+      "case": 22,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "unconditioned",
+      "seed": 42,
+      "objective": [
+        156,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 22,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "query",
+      "seed": 42,
+      "objective": [
+        148,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 22,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "primitives",
+      "seed": 42,
+      "objective": [
+        158,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 23,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "unconditioned",
+      "seed": 43,
+      "objective": [
+        171,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 23,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "query",
+      "seed": 43,
+      "objective": [
+        144,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 23,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "primitives",
+      "seed": 43,
+      "objective": [
+        161,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 23,
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "arm": "first",
+      "seed": 43,
+      "objective": [
+        173,
+        0,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 24,
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "query",
+      "seed": 41,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 24,
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "primitives",
+      "seed": 41,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 25,
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "query",
+      "seed": 42,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 25,
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "primitives",
+      "seed": 42,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 26,
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "query",
+      "seed": 43,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    },
+    {
+      "case": 26,
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "arm": "primitives",
+      "seed": 43,
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "queries": 4
+    }
+  ],
+  "scope": "All actualnewmechanism producerJSON snapshots independentvalidity/exactobjective + secondrestart, trueprecancel/noaliaspublic, queryhitdecomposition. Correctness audit outside qualitytimings; no performancecredit."
+}

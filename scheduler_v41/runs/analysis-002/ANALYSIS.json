@@ -1,0 +1,4095 @@
+{
+  "scope": "Observed architectural causality diagnostic, NOT finalfair Timefold/globalperformance claim. Same persisted validseed,3distinctRNGs41/42/43, allwarmups/losses/errors retained. Actualsourceencoding/build/search/privateaudit/publicreplay/independentcallbackvalidation/eligibleoutputencoding charged; no latecallbackqualitycredit, returntail/notifications explicit. No actualnewLIVEconstructor/IPC/Timefoldcomparison here.",
+  "failures": [],
+  "cells": 156,
+  "phases": {
+    "measured-short": {
+      "v33-burst": {
+        "queryWTL": [
+          4,
+          7,
+          7
+        ]
+      },
+      "v37-rule4": {
+        "queryWTL": [
+          4,
+          4,
+          10
+        ]
+      },
+      "primitives": {
+        "queryWTL": [
+          9,
+          6,
+          3
+        ]
+      },
+      "first": {
+        "queryWTL": [
+          5,
+          5,
+          8
+        ]
+      },
+      "unconditioned": {
+        "queryWTL": [
+          7,
+          4,
+          7
+        ]
+      }
+    },
+    "measured-long": {
+      "v33-burst": {
+        "queryWTL": [
+          0,
+          1,
+          2
+        ]
+      },
+      "v37-rule4": {
+        "queryWTL": [
+          0,
+          1,
+          2
+        ]
+      },
+      "primitives": {
+        "queryWTL": [
+          0,
+          3,
+          0
+        ]
+      }
+    }
+  },
+  "cost": {
+    "unconditioned": {
+      "rows": 120,
+      "ms": 209.71508800000004,
+      "offers": 228,
+      "stats": {
+        "candidateAttempts": 1530,
+        "pairChecks": 1401,
+        "pairHits": 2136,
+        "pairEvictions": 0,
+        "resourceChecks": 7530,
+        "indexTasks": 192,
+        "indexValues": 17862,
+        "indexOptionQueries": 1080,
+        "rangeComparisons": 9576,
+        "queryHits": 228,
+        "probeQueryHits": 0,
+        "applyQueryHits": 228,
+        "queryEvictions": 60,
+        "partialEvictions": 60,
+        "supportLeavesMaterialized": 228,
+        "supportsReturned": 228,
+        "supportsRejectedByDemand": 0,
+        "staleInvalidations": 0,
+        "cycles": 0,
+        "maxResidentQueries": 60,
+        "maxResidentPairs": 1401,
+        "cloneRestarts": 0,
+        "compileStarted": 120,
+        "compileCompleted": 120,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 8.019421000000534,
+        "probeStarted": 120,
+        "probeCompleted": 120,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 12.886834999999905,
+        "unrankStarted": 0,
+        "unrankCompleted": 0,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankMs": 0,
+        "applyStarted": 228,
+        "applyCompleted": 228,
+        "applyInterrupted": 0,
+        "applyErrors": 0,
+        "applyMs": 3.2305820000000267
+      }
+    },
+    "uncached-query": {
+      "rows": 120,
+      "ms": 209.76141200000075,
+      "offers": 108,
+      "stats": {
+        "candidateAttempts": 1944,
+        "pairChecks": 10329,
+        "pairHits": 0,
+        "pairEvictions": 0,
+        "resourceChecks": 18525,
+        "indexTasks": 192,
+        "indexValues": 17862,
+        "indexOptionQueries": 1080,
+        "rangeComparisons": 8067,
+        "queryHits": 108,
+        "probeQueryHits": 0,
+        "applyQueryHits": 108,
+        "queryEvictions": 60,
+        "partialEvictions": 42,
+        "supportLeavesMaterialized": 108,
+        "supportsReturned": 108,
+        "supportsRejectedByDemand": 0,
+        "staleInvalidations": 0,
+        "cycles": 0,
+        "maxResidentQueries": 60,
+        "maxResidentPairs": 0,
+        "cloneRestarts": 0,
+        "compileStarted": 120,
+        "compileCompleted": 120,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 8.433076999999912,
+        "probeStarted": 120,
+        "probeCompleted": 120,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 16.69769599999995,
+        "unrankStarted": 0,
+        "unrankCompleted": 0,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankMs": 0,
+        "applyStarted": 108,
+        "applyCompleted": 108,
+        "applyInterrupted": 0,
+        "applyErrors": 0,
+        "applyMs": 1.9316290000001572
+      }
+    },
+    "cached-query": {
+      "rows": 120,
+      "ms": 215.79749900000058,
+      "offers": 108,
+      "stats": {
+        "candidateAttempts": 1944,
+        "pairChecks": 3453,
+        "pairHits": 6876,
+        "pairEvictions": 0,
+        "resourceChecks": 18525,
+        "indexTasks": 192,
+        "indexValues": 17862,
+        "indexOptionQueries": 1080,
+        "rangeComparisons": 8067,
+        "queryHits": 108,
+        "probeQueryHits": 0,
+        "applyQueryHits": 108,
+        "queryEvictions": 60,
+        "partialEvictions": 42,
+        "supportLeavesMaterialized": 108,
+        "supportsReturned": 108,
+        "supportsRejectedByDemand": 0,
+        "staleInvalidations": 0,
+        "cycles": 0,
+        "maxResidentQueries": 60,
+        "maxResidentPairs": 3453,
+        "cloneRestarts": 0,
+        "compileStarted": 120,
+        "compileCompleted": 120,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 8.490380999999672,
+        "probeStarted": 120,
+        "probeCompleted": 120,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 18.35033299999975,
+        "unrankStarted": 0,
+        "unrankCompleted": 0,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankMs": 0,
+        "applyStarted": 108,
+        "applyCompleted": 108,
+        "applyInterrupted": 0,
+        "applyErrors": 0,
+        "applyMs": 2.255667000000244
+      }
+    },
+    "pairedTraceParity": 160
+  },
+  "arms": {
+    "v33-burst": {
+      "cells": 21,
+      "completedBest": 8333,
+      "publicTransactions": 369,
+      "privateSelected": 8325,
+      "assessments": 177673,
+      "invalidAssessments": 173401,
+      "reasons": {
+        "precedence": 149982,
+        "capacity": 123435,
+        "gate": 59869
+      },
+      "factor": {},
+      "peakObservedHeapMB": 274.94043731689453,
+      "lateNotifications": 0,
+      "maxCallerOverrunMs": 15.350124999997206,
+      "invalidRatio": 0.9759558289666972
+    },
+    "v37-rule4": {
+      "cells": 21,
+      "completedBest": 8845,
+      "publicTransactions": 380,
+      "privateSelected": 8839,
+      "assessments": 194172,
+      "invalidAssessments": 188936,
+      "reasons": {
+        "precedence": 161128,
+        "capacity": 130854,
+        "gate": 72935
+      },
+      "factor": {},
+      "peakObservedHeapMB": 207.44916534423828,
+      "lateNotifications": 1,
+      "maxCallerOverrunMs": 20.389958999992814,
+      "invalidRatio": 0.9730342170858827
+    },
+    "query": {
+      "cells": 21,
+      "completedBest": 6666,
+      "publicTransactions": 330,
+      "privateSelected": 6659,
+      "assessments": 155107,
+      "invalidAssessments": 150430,
+      "reasons": {
+        "precedence": 127828,
+        "capacity": 116221,
+        "gate": 50443
+      },
+      "factor": {
+        "candidateAttempts": 130861,
+        "pairChecks": 337803,
+        "pairHits": 1382122,
+        "pairEvictions": 295788,
+        "resourceChecks": 1342474,
+        "indexTasks": 2459,
+        "indexValues": 149563,
+        "indexOptionQueries": 54303,
+        "rangeComparisons": 386493,
+        "queryHits": 7961,
+        "probeQueryHits": 0,
+        "applyQueryHits": 7961,
+        "queryEvictions": 5089,
+        "partialEvictions": 4632,
+        "supportLeavesMaterialized": 7962,
+        "supportsReturned": 7962,
+        "supportsRejectedByDemand": 7815,
+        "staleInvalidations": 250,
+        "cycles": 0,
+        "maxResidentQueries": 84,
+        "maxResidentPairs": 42015,
+        "cloneRestarts": 0,
+        "compileStarted": 5860,
+        "compileCompleted": 5860,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 189.02450299983684,
+        "probeStarted": 5860,
+        "probeCompleted": 5860,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 1359.8268719999433,
+        "unrankStarted": 0,
+        "unrankCompleted": 0,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankMs": 0,
+        "applyStarted": 7961,
+        "applyCompleted": 7960,
+        "applyInterrupted": 1,
+        "applyErrors": 0,
+        "applyMs": 281.0278889996416
+      },
+      "peakObservedHeapMB": 233.1120834350586,
+      "lateNotifications": 1,
+      "maxCallerOverrunMs": 19.441500000000815,
+      "invalidRatio": 0.9698466220093226
+    },
+    "primitives": {
+      "cells": 21,
+      "completedBest": 6171,
+      "publicTransactions": 312,
+      "privateSelected": 6160,
+      "assessments": 154643,
+      "invalidAssessments": 150974,
+      "reasons": {
+        "precedence": 130261,
+        "capacity": 113298,
+        "gate": 48686
+      },
+      "factor": {
+        "candidateAttempts": 125829,
+        "pairChecks": 315754,
+        "pairHits": 1260452,
+        "pairEvictions": 275010,
+        "resourceChecks": 1317549,
+        "indexTasks": 2273,
+        "indexValues": 140054,
+        "indexOptionQueries": 48857,
+        "rangeComparisons": 335460,
+        "queryHits": 6898,
+        "probeQueryHits": 0,
+        "applyQueryHits": 6898,
+        "queryEvictions": 4609,
+        "partialEvictions": 4205,
+        "supportLeavesMaterialized": 6898,
+        "supportsReturned": 6898,
+        "supportsRejectedByDemand": 7624,
+        "staleInvalidations": 227,
+        "cycles": 0,
+        "maxResidentQueries": 84,
+        "maxResidentPairs": 40744,
+        "cloneRestarts": 0,
+        "compileStarted": 5307,
+        "compileCompleted": 5307,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 164.88588800012076,
+        "probeStarted": 5307,
+        "probeCompleted": 5307,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 1237.5568579999535,
+        "unrankStarted": 0,
+        "unrankCompleted": 0,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankMs": 0,
+        "applyStarted": 6898,
+        "applyCompleted": 6898,
+        "applyInterrupted": 0,
+        "applyErrors": 0,
+        "applyMs": 209.7330549992248
+      },
+      "peakObservedHeapMB": 208.8419189453125,
+      "lateNotifications": 0,
+      "maxCallerOverrunMs": 18.350916999999754,
+      "invalidRatio": 0.9762743868134994
+    },
+    "first": {
+      "cells": 18,
+      "completedBest": 5443,
+      "publicTransactions": 324,
+      "privateSelected": 5433,
+      "assessments": 123425,
+      "invalidAssessments": 119235,
+      "reasons": {
+        "precedence": 98441,
+        "capacity": 80479,
+        "gate": 56702
+      },
+      "factor": {
+        "candidateAttempts": 103767,
+        "pairChecks": 215391,
+        "pairHits": 696349,
+        "pairEvictions": 179094,
+        "resourceChecks": 887974,
+        "indexTasks": 1705,
+        "indexValues": 125076,
+        "indexOptionQueries": 43041,
+        "rangeComparisons": 314279,
+        "queryHits": 2778,
+        "probeQueryHits": 0,
+        "applyQueryHits": 2778,
+        "queryEvictions": 3842,
+        "partialEvictions": 3283,
+        "supportLeavesMaterialized": 2778,
+        "supportsReturned": 2778,
+        "supportsRejectedByDemand": 10098,
+        "staleInvalidations": 243,
+        "cycles": 0,
+        "maxResidentQueries": 72,
+        "maxResidentPairs": 36297,
+        "cloneRestarts": 0,
+        "compileStarted": 4579,
+        "compileCompleted": 4579,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 133.61861399982627,
+        "probeStarted": 4579,
+        "probeCompleted": 4577,
+        "probeInterrupted": 2,
+        "probeErrors": 0,
+        "probeMs": 801.1110089998701,
+        "unrankStarted": 0,
+        "unrankCompleted": 0,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankMs": 0,
+        "applyStarted": 2778,
+        "applyCompleted": 2778,
+        "applyInterrupted": 0,
+        "applyErrors": 0,
+        "applyMs": 82.95460999980878
+      },
+      "peakObservedHeapMB": 248.9835662841797,
+      "lateNotifications": 1,
+      "maxCallerOverrunMs": 18.20233300000109,
+      "invalidRatio": 0.9660522584565525
+    },
+    "unconditioned": {
+      "cells": 18,
+      "completedBest": 5773,
+      "publicTransactions": 330,
+      "privateSelected": 5763,
+      "assessments": 131006,
+      "invalidAssessments": 127456,
+      "reasons": {
+        "precedence": 108216,
+        "capacity": 94724,
+        "gate": 56160
+      },
+      "factor": {
+        "candidateAttempts": 60849,
+        "pairChecks": 54857,
+        "pairHits": 95881,
+        "pairEvictions": 30709,
+        "resourceChecks": 321546,
+        "indexTasks": 1720,
+        "indexValues": 123627,
+        "indexOptionQueries": 45606,
+        "rangeComparisons": 387039,
+        "queryHits": 9422,
+        "probeQueryHits": 0,
+        "applyQueryHits": 9422,
+        "queryEvictions": 4218,
+        "partialEvictions": 4218,
+        "supportLeavesMaterialized": 9422,
+        "supportsReturned": 9422,
+        "supportsRejectedByDemand": 0,
+        "staleInvalidations": 252,
+        "cycles": 0,
+        "maxResidentQueries": 72,
+        "maxResidentPairs": 24148,
+        "cloneRestarts": 0,
+        "compileStarted": 4973,
+        "compileCompleted": 4973,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 108.46147399998063,
+        "probeStarted": 4973,
+        "probeCompleted": 4973,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 324.9576800003415,
+        "unrankStarted": 0,
+        "unrankCompleted": 0,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankMs": 0,
+        "applyStarted": 9422,
+        "applyCompleted": 9422,
+        "applyInterrupted": 0,
+        "applyErrors": 0,
+        "applyMs": 150.74599100052
+      },
+      "peakObservedHeapMB": 258.451171875,
+      "lateNotifications": 0,
+      "maxCallerOverrunMs": 19.297708000001876,
+      "invalidRatio": 0.9729020044883441
+    }
+  },
+  "qualityVectors": [
+    {
+      "phase": "warmup",
+      "dataset": "heldout-tight-128",
+      "seed": 39,
+      "arm": "v33-burst",
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 1.1509159999999952,
+      "actualCallerMs": 102.06758299999998,
+      "callerOverrunMs": 2.067582999999985,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        64,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "heldout-tight-128",
+      "seed": 39,
+      "arm": "v37-rule4",
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.7999580000000037,
+      "actualCallerMs": 101.544083,
+      "callerOverrunMs": 1.5440830000000005,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        64,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "heldout-tight-128",
+      "seed": 39,
+      "arm": "query",
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.883041999999989,
+      "actualCallerMs": 101.83754199999998,
+      "callerOverrunMs": 1.837541999999985,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        64,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "heldout-tight-128",
+      "seed": 39,
+      "arm": "primitives",
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 1.1247079999999983,
+      "actualCallerMs": 102.23175000000003,
+      "callerOverrunMs": 2.2317500000000337,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        64,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "heldout-tight-128",
+      "seed": 39,
+      "arm": "first",
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.7413750000000618,
+      "actualCallerMs": 101.70608300000004,
+      "callerOverrunMs": 1.706083000000035,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        64,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "heldout-tight-128",
+      "seed": 39,
+      "arm": "unconditioned",
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 1.0295839999999998,
+      "actualCallerMs": 102.54429199999993,
+      "callerOverrunMs": 2.5442919999999276,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        64,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 39,
+      "arm": "v37-rule4",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 14.677332999999976,
+      "actualCallerMs": 116.07133299999998,
+      "callerOverrunMs": 16.07133299999998,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 39,
+      "arm": "query",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.578209000000015,
+      "actualCallerMs": 114.85037499999999,
+      "callerOverrunMs": 14.850374999999985,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 39,
+      "arm": "primitives",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.466082999999912,
+      "actualCallerMs": 115.87304200000005,
+      "callerOverrunMs": 15.873042000000055,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 39,
+      "arm": "first",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.076917000000094,
+      "actualCallerMs": 115.01604199999997,
+      "callerOverrunMs": 15.01604199999997,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 39,
+      "arm": "unconditioned",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.875250000000051,
+      "actualCallerMs": 109.29933299999993,
+      "callerOverrunMs": 9.299332999999933,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 39,
+      "arm": "v33-burst",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.654332999999951,
+      "actualCallerMs": 112.08033300000011,
+      "callerOverrunMs": 12.08033300000011,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 39,
+      "arm": "query",
+      "objective": [
+        299,
+        109,
+        27,
+        1380
+      ],
+      "firstGainMs": 5.914166000000023,
+      "eligibleAtMs": 99.20195799999988,
+      "actualCallerMs": 100.73379099999988,
+      "callerOverrunMs": 0.7337909999998828,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        299,
+        109,
+        27,
+        1380
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 39,
+      "arm": "primitives",
+      "objective": [
+        297,
+        110,
+        29,
+        1500
+      ],
+      "firstGainMs": 4.3878749999998945,
+      "eligibleAtMs": 85.79224999999997,
+      "actualCallerMs": 100.89295799999991,
+      "callerOverrunMs": 0.8929579999999078,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        297,
+        110,
+        29,
+        1500
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 39,
+      "arm": "first",
+      "objective": [
+        296,
+        111,
+        30,
+        1500
+      ],
+      "firstGainMs": 3.5894999999998163,
+      "eligibleAtMs": 98.2690419999999,
+      "actualCallerMs": 101.91370799999982,
+      "callerOverrunMs": 1.913707999999815,
+      "lateNotifications": 1,
+      "finalModuleObjective": [
+        294,
+        110,
+        31,
+        1530
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 39,
+      "arm": "unconditioned",
+      "objective": [
+        295,
+        110,
+        34,
+        1800
+      ],
+      "firstGainMs": 3.326374999999871,
+      "eligibleAtMs": 98.97866699999986,
+      "actualCallerMs": 100.58954199999994,
+      "callerOverrunMs": 0.5895419999999376,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        295,
+        110,
+        34,
+        1800
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 39,
+      "arm": "v33-burst",
+      "objective": [
+        290,
+        108,
+        38,
+        1950
+      ],
+      "firstGainMs": 3.3986660000000484,
+      "eligibleAtMs": 99.29533300000003,
+      "actualCallerMs": 100.81483299999991,
+      "callerOverrunMs": 0.8148329999999078,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        290,
+        108,
+        38,
+        1950
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 39,
+      "arm": "v37-rule4",
+      "objective": [
+        288,
+        109,
+        39,
+        1980
+      ],
+      "firstGainMs": 3.388582999999926,
+      "eligibleAtMs": 98.21037500000011,
+      "actualCallerMs": 100.95720799999981,
+      "callerOverrunMs": 0.9572079999998095,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        288,
+        109,
+        39,
+        1980
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 39,
+      "arm": "primitives",
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.555000000000291,
+      "actualCallerMs": 100.90554199999997,
+      "callerOverrunMs": 0.9055419999999685,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 39,
+      "arm": "first",
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.49795799999992596,
+      "actualCallerMs": 102.2277079999999,
+      "callerOverrunMs": 2.227707999999893,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 39,
+      "arm": "unconditioned",
+      "objective": [
+        75,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 91.49983299999985,
+      "eligibleAtMs": 91.49983299999985,
+      "actualCallerMs": 100.69758300000012,
+      "callerOverrunMs": 0.6975830000001224,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        75,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 39,
+      "arm": "v33-burst",
+      "objective": [
+        74,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 70.55333399999972,
+      "eligibleAtMs": 70.55333399999972,
+      "actualCallerMs": 101.24487499999987,
+      "callerOverrunMs": 1.2448749999998654,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        74,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 39,
+      "arm": "v37-rule4",
+      "objective": [
+        73,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 72.07016699999986,
+      "eligibleAtMs": 95.94512499999973,
+      "actualCallerMs": 100.46366699999999,
+      "callerOverrunMs": 0.46366699999998673,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        73,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 39,
+      "arm": "query",
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.36816700000008495,
+      "actualCallerMs": 100.88745800000015,
+      "callerOverrunMs": 0.8874580000001515,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 39,
+      "arm": "first",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 51.513124999999945,
+      "eligibleAtMs": 51.513124999999945,
+      "actualCallerMs": 100.81445799999983,
+      "callerOverrunMs": 0.8144579999998314,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 39,
+      "arm": "unconditioned",
+      "objective": [
+        85,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 42.3130000000001,
+      "eligibleAtMs": 74.76195800000005,
+      "actualCallerMs": 100.76062499999989,
+      "callerOverrunMs": 0.7606249999998909,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        85,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 39,
+      "arm": "v33-burst",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 31.9623330000004,
+      "eligibleAtMs": 31.9623330000004,
+      "actualCallerMs": 100.67545800000016,
+      "callerOverrunMs": 0.6754580000001624,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 39,
+      "arm": "v37-rule4",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 31.547500000000127,
+      "eligibleAtMs": 31.547500000000127,
+      "actualCallerMs": 100.70274999999992,
+      "callerOverrunMs": 0.7027499999999236,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 39,
+      "arm": "query",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 46.99612500000012,
+      "eligibleAtMs": 46.99612500000012,
+      "actualCallerMs": 100.68158300000005,
+      "callerOverrunMs": 0.681583000000046,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 39,
+      "arm": "primitives",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 45.875,
+      "eligibleAtMs": 45.875,
+      "actualCallerMs": 100.61829200000011,
+      "callerOverrunMs": 0.6182920000001104,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 39,
+      "arm": "unconditioned",
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.5088329999998678,
+      "actualCallerMs": 101.21149999999989,
+      "callerOverrunMs": 1.2114999999998872,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        187,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 39,
+      "arm": "v33-burst",
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.5005000000001019,
+      "actualCallerMs": 100.72279100000014,
+      "callerOverrunMs": 0.722791000000143,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        187,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 39,
+      "arm": "v37-rule4",
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.5178329999998823,
+      "actualCallerMs": 101.36099999999988,
+      "callerOverrunMs": 1.3609999999998763,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        187,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 39,
+      "arm": "query",
+      "objective": [
+        187,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.5007920000002741,
+      "actualCallerMs": 100.7643750000002,
+      "callerOverrunMs": 0.7643750000002001,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        187,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 39,
+      "arm": "primitives",
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 90.88354200000003,
+      "eligibleAtMs": 90.88354200000003,
+      "actualCallerMs": 100.5272500000001,
+      "callerOverrunMs": 0.5272500000000946,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "warmup",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 39,
+      "arm": "first",
+      "objective": [
+        185,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 54.36454100000037,
+      "eligibleAtMs": 54.36454100000037,
+      "actualCallerMs": 101.2147500000001,
+      "callerOverrunMs": 1.2147500000000946,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        185,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 41,
+      "arm": "v33-burst",
+      "objective": [
+        54,
+        77,
+        0,
+        0
+      ],
+      "firstGainMs": 266.03229199999987,
+      "eligibleAtMs": 413.387917,
+      "actualCallerMs": 501.317959,
+      "callerOverrunMs": 1.3179589999999735,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        54,
+        77,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 41,
+      "arm": "v37-rule4",
+      "objective": [
+        54,
+        77,
+        0,
+        0
+      ],
+      "firstGainMs": 298.558,
+      "eligibleAtMs": 464.30612500000007,
+      "actualCallerMs": 501.03620800000044,
+      "callerOverrunMs": 1.0362080000004426,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        54,
+        77,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 41,
+      "arm": "query",
+      "objective": [
+        64,
+        81,
+        0,
+        0
+      ],
+      "firstGainMs": 217.30637500000012,
+      "eligibleAtMs": 217.30637500000012,
+      "actualCallerMs": 502.46070899999995,
+      "callerOverrunMs": 2.4607089999999516,
+      "lateNotifications": 1,
+      "finalModuleObjective": [
+        61,
+        81,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 41,
+      "arm": "primitives",
+      "objective": [
+        61,
+        82,
+        0,
+        0
+      ],
+      "firstGainMs": 253.79741600000034,
+      "eligibleAtMs": 310.6412499999997,
+      "actualCallerMs": 501.52237500000047,
+      "callerOverrunMs": 1.5223750000004657,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        61,
+        82,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 41,
+      "arm": "first",
+      "objective": [
+        61,
+        87,
+        0,
+        0
+      ],
+      "firstGainMs": 409.2178750000003,
+      "eligibleAtMs": 470.7579999999998,
+      "actualCallerMs": 500.98570800000016,
+      "callerOverrunMs": 0.9857080000001588,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        61,
+        87,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 41,
+      "arm": "unconditioned",
+      "objective": [
+        59,
+        85,
+        0,
+        0
+      ],
+      "firstGainMs": 441.58920899999976,
+      "eligibleAtMs": 497.6399170000004,
+      "actualCallerMs": 500.61383399999977,
+      "callerOverrunMs": 0.6138339999997697,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        59,
+        85,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 42,
+      "arm": "v37-rule4",
+      "objective": [
+        57,
+        83,
+        0,
+        0
+      ],
+      "firstGainMs": 298.8445409999995,
+      "eligibleAtMs": 409.60470799999985,
+      "actualCallerMs": 501.39287499999955,
+      "callerOverrunMs": 1.392874999999549,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        57,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 42,
+      "arm": "query",
+      "objective": [
+        62,
+        81,
+        0,
+        0
+      ],
+      "firstGainMs": 102.2480830000004,
+      "eligibleAtMs": 441.7326670000002,
+      "actualCallerMs": 501.1870830000007,
+      "callerOverrunMs": 1.1870830000007118,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        62,
+        81,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 42,
+      "arm": "primitives",
+      "objective": [
+        62,
+        80,
+        0,
+        0
+      ],
+      "firstGainMs": 491.32770900000014,
+      "eligibleAtMs": 491.32770900000014,
+      "actualCallerMs": 500.7077500000005,
+      "callerOverrunMs": 0.7077500000004875,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        62,
+        80,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 42,
+      "arm": "first",
+      "objective": [
+        62,
+        81,
+        0,
+        0
+      ],
+      "firstGainMs": 145.35570899999948,
+      "eligibleAtMs": 145.35570899999948,
+      "actualCallerMs": 501.6525419999998,
+      "callerOverrunMs": 1.652541999999812,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        62,
+        81,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 42,
+      "arm": "unconditioned",
+      "objective": [
+        55,
+        82,
+        0,
+        0
+      ],
+      "firstGainMs": 310.55229099999997,
+      "eligibleAtMs": 499.9940000000006,
+      "actualCallerMs": 501.91762500000004,
+      "callerOverrunMs": 1.9176250000000437,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        55,
+        82,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 42,
+      "arm": "v33-burst",
+      "objective": [
+        57,
+        83,
+        0,
+        0
+      ],
+      "firstGainMs": 329.70279200000004,
+      "eligibleAtMs": 441.46891700000015,
+      "actualCallerMs": 501.39658300000156,
+      "callerOverrunMs": 1.3965830000015558,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        57,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 43,
+      "arm": "query",
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.7694159999991825,
+      "actualCallerMs": 503.2028329999994,
+      "callerOverrunMs": 3.202832999999373,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        64,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 43,
+      "arm": "primitives",
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 0.9697919999998703,
+      "actualCallerMs": 503.13787499999853,
+      "callerOverrunMs": 3.1378749999985303,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        64,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 43,
+      "arm": "first",
+      "objective": [
+        60,
+        80,
+        0,
+        0
+      ],
+      "firstGainMs": 428.5693330000013,
+      "eligibleAtMs": 431.3686660000003,
+      "actualCallerMs": 501.2704580000009,
+      "callerOverrunMs": 1.2704580000008718,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        60,
+        80,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 43,
+      "arm": "unconditioned",
+      "objective": [
+        62,
+        84,
+        0,
+        0
+      ],
+      "firstGainMs": 469.54604199999994,
+      "eligibleAtMs": 469.54604199999994,
+      "actualCallerMs": 501.0706250000003,
+      "callerOverrunMs": 1.070625000000291,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        62,
+        84,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 43,
+      "arm": "v33-burst",
+      "objective": [
+        50,
+        81,
+        0,
+        0
+      ],
+      "firstGainMs": 281.4703329999993,
+      "eligibleAtMs": 408.85000000000036,
+      "actualCallerMs": 501.2149580000005,
+      "callerOverrunMs": 1.214958000000479,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        50,
+        81,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "heldout-tight-128",
+      "seed": 43,
+      "arm": "v37-rule4",
+      "objective": [
+        50,
+        81,
+        0,
+        0
+      ],
+      "firstGainMs": 302.71287499999926,
+      "eligibleAtMs": 443.0864169999986,
+      "actualCallerMs": 501.1459999999988,
+      "callerOverrunMs": 1.1459999999988213,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        50,
+        81,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "primitives",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.962666999999783,
+      "actualCallerMs": 516.4037499999995,
+      "callerOverrunMs": 16.40374999999949,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "first",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.384792000000743,
+      "actualCallerMs": 518.2023330000011,
+      "callerOverrunMs": 18.20233300000109,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "unconditioned",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.936624999998457,
+      "actualCallerMs": 509.70137499999873,
+      "callerOverrunMs": 9.701374999998734,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "v33-burst",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.177957999998398,
+      "actualCallerMs": 509.7303749999992,
+      "callerOverrunMs": 9.730374999999185,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "v37-rule4",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.017625000000407,
+      "actualCallerMs": 517.2220829999987,
+      "callerOverrunMs": 17.222082999998747,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "query",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.016041999999288,
+      "actualCallerMs": 515.4577089999984,
+      "callerOverrunMs": 15.457708999998431,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "first",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.000082999998995,
+      "actualCallerMs": 514.692583,
+      "callerOverrunMs": 14.692583000000013,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "unconditioned",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.891374999999243,
+      "actualCallerMs": 519.2977080000019,
+      "callerOverrunMs": 19.297708000001876,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "v33-burst",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.723916999999346,
+      "actualCallerMs": 509.9302080000016,
+      "callerOverrunMs": 9.930208000001585,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "v37-rule4",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.60112499999741,
+      "actualCallerMs": 513.2010840000003,
+      "callerOverrunMs": 13.201084000000264,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "query",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.430000000000291,
+      "actualCallerMs": 519.4415000000008,
+      "callerOverrunMs": 19.441500000000815,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "primitives",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.041917000002286,
+      "actualCallerMs": 515.4168329999993,
+      "callerOverrunMs": 15.416832999999315,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "unconditioned",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.124374999999418,
+      "actualCallerMs": 513.1909579999992,
+      "callerOverrunMs": 13.190957999999227,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "v33-burst",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.110375000000204,
+      "actualCallerMs": 515.1109170000018,
+      "callerOverrunMs": 15.110917000001791,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "v37-rule4",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.869500000000698,
+      "actualCallerMs": 515.4814590000024,
+      "callerOverrunMs": 15.48145900000236,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "query",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.46729200000118,
+      "actualCallerMs": 517.127625000001,
+      "callerOverrunMs": 17.12762500000099,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "primitives",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.578292000001966,
+      "actualCallerMs": 518.3509169999998,
+      "callerOverrunMs": 18.350916999999754,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "first",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.059583000002021,
+      "actualCallerMs": 517.3711670000012,
+      "callerOverrunMs": 17.37116700000115,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "arm": "v33-burst",
+      "objective": [
+        203,
+        109,
+        148,
+        7650
+      ],
+      "firstGainMs": 4.359416999999667,
+      "eligibleAtMs": 470.6248330000017,
+      "actualCallerMs": 501.33920800000124,
+      "callerOverrunMs": 1.3392080000012356,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        203,
+        109,
+        148,
+        7650
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "arm": "v37-rule4",
+      "objective": [
+        203,
+        109,
+        148,
+        7650
+      ],
+      "firstGainMs": 3.960000000002765,
+      "eligibleAtMs": 461.19750000000204,
+      "actualCallerMs": 501.6407910000016,
+      "callerOverrunMs": 1.6407910000016273,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        203,
+        109,
+        148,
+        7650
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "arm": "query",
+      "objective": [
+        202,
+        114,
+        151,
+        7980
+      ],
+      "firstGainMs": 3.4399999999986903,
+      "eligibleAtMs": 467.00579199999993,
+      "actualCallerMs": 500.87258400000064,
+      "callerOverrunMs": 0.8725840000006428,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        202,
+        114,
+        151,
+        7980
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "arm": "primitives",
+      "objective": [
+        202,
+        114,
+        151,
+        7980
+      ],
+      "firstGainMs": 3.6105829999978596,
+      "eligibleAtMs": 470.95695799999885,
+      "actualCallerMs": 500.82445799999914,
+      "callerOverrunMs": 0.8244579999991402,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        202,
+        114,
+        151,
+        7980
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "arm": "first",
+      "objective": [
+        204,
+        109,
+        149,
+        7770
+      ],
+      "firstGainMs": 3.65545800000109,
+      "eligibleAtMs": 484.5589170000021,
+      "actualCallerMs": 500.79566700000214,
+      "callerOverrunMs": 0.7956670000021404,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        204,
+        109,
+        149,
+        7770
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 41,
+      "arm": "unconditioned",
+      "objective": [
+        211,
+        117,
+        145,
+        7740
+      ],
+      "firstGainMs": 4.0598749999990105,
+      "eligibleAtMs": 487.06375000000116,
+      "actualCallerMs": 501.00837500000125,
+      "callerOverrunMs": 1.0083750000012515,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        211,
+        117,
+        145,
+        7740
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "arm": "v37-rule4",
+      "objective": [
+        199,
+        99,
+        143,
+        6960
+      ],
+      "firstGainMs": 3.8049170000012964,
+      "eligibleAtMs": 477.9692920000016,
+      "actualCallerMs": 502.174417000002,
+      "callerOverrunMs": 2.174417000001995,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        199,
+        99,
+        143,
+        6960
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "arm": "query",
+      "objective": [
+        205,
+        104,
+        149,
+        7890
+      ],
+      "firstGainMs": 3.38012499999968,
+      "eligibleAtMs": 454.2277499999982,
+      "actualCallerMs": 501.2147499999992,
+      "callerOverrunMs": 1.214749999999185,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        205,
+        104,
+        149,
+        7890
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "arm": "primitives",
+      "objective": [
+        204,
+        101,
+        143,
+        7080
+      ],
+      "firstGainMs": 3.928915999997116,
+      "eligibleAtMs": 496.29116599999907,
+      "actualCallerMs": 500.65137499999764,
+      "callerOverrunMs": 0.6513749999976426,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        204,
+        101,
+        143,
+        7080
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "arm": "first",
+      "objective": [
+        203,
+        104,
+        148,
+        7740
+      ],
+      "firstGainMs": 3.3232909999969706,
+      "eligibleAtMs": 491.1612909999967,
+      "actualCallerMs": 501.60562500000015,
+      "callerOverrunMs": 1.6056250000001455,
+      "lateNotifications": 1,
+      "finalModuleObjective": [
+        202,
+        104,
+        148,
+        7740
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "arm": "unconditioned",
+      "objective": [
+        203,
+        102,
+        142,
+        7170
+      ],
+      "firstGainMs": 3.325124999999389,
+      "eligibleAtMs": 496.3124590000007,
+      "actualCallerMs": 500.82154199999786,
+      "callerOverrunMs": 0.8215419999978621,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        203,
+        102,
+        142,
+        7170
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 42,
+      "arm": "v33-burst",
+      "objective": [
+        199,
+        98,
+        141,
+        6690
+      ],
+      "firstGainMs": 3.2849999999998545,
+      "eligibleAtMs": 498.65250000000015,
+      "actualCallerMs": 500.86508400000093,
+      "callerOverrunMs": 0.8650840000009339,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        199,
+        98,
+        141,
+        6690
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "arm": "query",
+      "objective": [
+        207,
+        108,
+        144,
+        7200
+      ],
+      "firstGainMs": 3.4014579999966372,
+      "eligibleAtMs": 446.06920799999716,
+      "actualCallerMs": 501.04729099999895,
+      "callerOverrunMs": 1.0472909999989497,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        207,
+        108,
+        144,
+        7200
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "arm": "primitives",
+      "objective": [
+        208,
+        103,
+        141,
+        6810
+      ],
+      "firstGainMs": 3.355875000001106,
+      "eligibleAtMs": 442.9000410000008,
+      "actualCallerMs": 500.94525000000067,
+      "callerOverrunMs": 0.9452500000006694,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        208,
+        103,
+        141,
+        6810
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "arm": "first",
+      "objective": [
+        207,
+        108,
+        144,
+        7200
+      ],
+      "firstGainMs": 3.415166999999201,
+      "eligibleAtMs": 442.3512919999994,
+      "actualCallerMs": 500.97329199999876,
+      "callerOverrunMs": 0.9732919999987644,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        207,
+        108,
+        144,
+        7200
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "arm": "unconditioned",
+      "objective": [
+        210,
+        103,
+        139,
+        6660
+      ],
+      "firstGainMs": 3.4911659999997937,
+      "eligibleAtMs": 419.47820800000045,
+      "actualCallerMs": 501.237165999999,
+      "callerOverrunMs": 1.2371659999989788,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        210,
+        103,
+        139,
+        6660
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "arm": "v33-burst",
+      "objective": [
+        207,
+        103,
+        139,
+        6570
+      ],
+      "firstGainMs": 3.2926249999982247,
+      "eligibleAtMs": 494.40329199999906,
+      "actualCallerMs": 501.24912499999846,
+      "callerOverrunMs": 1.2491249999984575,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        207,
+        103,
+        139,
+        6570
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v27-maintenance-forkjoin-160",
+      "seed": 43,
+      "arm": "v37-rule4",
+      "objective": [
+        207,
+        103,
+        139,
+        6600
+      ],
+      "firstGainMs": 4.719292000001587,
+      "eligibleAtMs": 496.7848750000012,
+      "actualCallerMs": 502.44887500000186,
+      "callerOverrunMs": 2.4488750000018626,
+      "lateNotifications": 1,
+      "finalModuleObjective": [
+        207,
+        103,
+        139,
+        6570
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "arm": "primitives",
+      "objective": [
+        73,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 90.06104200000118,
+      "eligibleAtMs": 113.69808399999965,
+      "actualCallerMs": 505.3805840000023,
+      "callerOverrunMs": 5.380584000002273,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        73,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "arm": "first",
+      "objective": [
+        71,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 84.77729100000215,
+      "eligibleAtMs": 213.9945000000007,
+      "actualCallerMs": 505.47129100000166,
+      "callerOverrunMs": 5.471291000001656,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        71,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "arm": "unconditioned",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 83.16391700000167,
+      "eligibleAtMs": 207.51158299999952,
+      "actualCallerMs": 504.12016700000095,
+      "callerOverrunMs": 4.120167000000947,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        69,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "arm": "v33-burst",
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 61.21870900000067,
+      "eligibleAtMs": 119.32712499999616,
+      "actualCallerMs": 505.2852500000008,
+      "callerOverrunMs": 5.285250000000815,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        72,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "arm": "v37-rule4",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 60.86291699999856,
+      "eligibleAtMs": 440.99104200000147,
+      "actualCallerMs": 501.5510839999988,
+      "callerOverrunMs": 1.5510839999988093,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        69,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 41,
+      "arm": "query",
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 111.05066699999588,
+      "eligibleAtMs": 133.3327089999948,
+      "actualCallerMs": 504.7424170000013,
+      "callerOverrunMs": 4.742417000001296,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        72,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "arm": "first",
+      "objective": [
+        71,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 92.90062499999476,
+      "eligibleAtMs": 215.62295900000026,
+      "actualCallerMs": 504.3781669999953,
+      "callerOverrunMs": 4.378166999995301,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        71,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "arm": "unconditioned",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 84.45491700000275,
+      "eligibleAtMs": 207.76350000000093,
+      "actualCallerMs": 504.32187500000146,
+      "callerOverrunMs": 4.321875000001455,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        69,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "arm": "v33-burst",
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 58.516875000001164,
+      "eligibleAtMs": 116.04683400000067,
+      "actualCallerMs": 507.3682919999992,
+      "callerOverrunMs": 7.368291999999201,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        72,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "arm": "v37-rule4",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 63.315041000001656,
+      "eligibleAtMs": 459.18562499999825,
+      "actualCallerMs": 501.32458300000144,
+      "callerOverrunMs": 1.3245830000014394,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        69,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "arm": "query",
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 133.74791600000026,
+      "eligibleAtMs": 160.25891599999886,
+      "actualCallerMs": 505.77887499999633,
+      "callerOverrunMs": 5.778874999996333,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        72,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 42,
+      "arm": "primitives",
+      "objective": [
+        73,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 90.08629199999996,
+      "eligibleAtMs": 115.06608399999823,
+      "actualCallerMs": 506.1428339999984,
+      "callerOverrunMs": 6.142833999998402,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        73,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "arm": "unconditioned",
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 84.07354199999827,
+      "eligibleAtMs": 208.8046669999967,
+      "actualCallerMs": 504.05191699999705,
+      "callerOverrunMs": 4.051916999997047,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        69,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "arm": "v33-burst",
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 64.54879200000141,
+      "eligibleAtMs": 122.98520799999824,
+      "actualCallerMs": 507.765542000001,
+      "callerOverrunMs": 7.765542000001005,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        72,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "arm": "v37-rule4",
+      "objective": [
+        68,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 71.87958300000173,
+      "eligibleAtMs": 473.74208299999736,
+      "actualCallerMs": 501.0361669999984,
+      "callerOverrunMs": 1.036166999998386,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        68,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "arm": "query",
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 108.74495799999568,
+      "eligibleAtMs": 132.54245799999626,
+      "actualCallerMs": 504.7144169999956,
+      "callerOverrunMs": 4.714416999995592,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        72,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "arm": "primitives",
+      "objective": [
+        73,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 83.5824169999978,
+      "eligibleAtMs": 106.66066699999647,
+      "actualCallerMs": 504.9762499999997,
+      "callerOverrunMs": 4.976249999999709,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        73,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v33-preregistered-conditional-expander96-730021",
+      "seed": 43,
+      "arm": "first",
+      "objective": [
+        71,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 88.98845799999981,
+      "eligibleAtMs": 216.09454099999857,
+      "actualCallerMs": 505.6322500000024,
+      "callerOverrunMs": 5.6322500000023865,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        71,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 41,
+      "arm": "v33-burst",
+      "objective": [
+        84,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 34.92108400000143,
+      "eligibleAtMs": 87.8988340000069,
+      "actualCallerMs": 503.12558400000125,
+      "callerOverrunMs": 3.125584000001254,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        84,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 41,
+      "arm": "v37-rule4",
+      "objective": [
+        82,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 34.50100000000384,
+      "eligibleAtMs": 449.17391599999974,
+      "actualCallerMs": 501.0709580000039,
+      "callerOverrunMs": 1.070958000003884,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        82,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 41,
+      "arm": "query",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 47.131750000000466,
+      "eligibleAtMs": 47.131750000000466,
+      "actualCallerMs": 502.6211659999972,
+      "callerOverrunMs": 2.6211659999971744,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 41,
+      "arm": "primitives",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 40.9207499999975,
+      "eligibleAtMs": 40.9207499999975,
+      "actualCallerMs": 502.09779100000014,
+      "callerOverrunMs": 2.097791000000143,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 41,
+      "arm": "first",
+      "objective": [
+        81,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 39.62895900000149,
+      "eligibleAtMs": 419.8732499999969,
+      "actualCallerMs": 501.2114999999976,
+      "callerOverrunMs": 1.2114999999976135,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        81,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 41,
+      "arm": "unconditioned",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 37.38979200000176,
+      "eligibleAtMs": 37.38979200000176,
+      "actualCallerMs": 502.70387499999924,
+      "callerOverrunMs": 2.7038749999992433,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 42,
+      "arm": "v37-rule4",
+      "objective": [
+        83,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 27.54058300000179,
+      "eligibleAtMs": 76.97249999999622,
+      "actualCallerMs": 503.02254099999845,
+      "callerOverrunMs": 3.022540999998455,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        83,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 42,
+      "arm": "query",
+      "objective": [
+        83,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 41.21195799999987,
+      "eligibleAtMs": 250.95620799999597,
+      "actualCallerMs": 502.2605829999957,
+      "callerOverrunMs": 2.260582999995677,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        83,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 42,
+      "arm": "primitives",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 40.84837499999412,
+      "eligibleAtMs": 40.84837499999412,
+      "actualCallerMs": 503.002999999997,
+      "callerOverrunMs": 3.002999999996973,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 42,
+      "arm": "first",
+      "objective": [
+        81,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 42.174041999998735,
+      "eligibleAtMs": 323.1408749999973,
+      "actualCallerMs": 504.51900000000023,
+      "callerOverrunMs": 4.519000000000233,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        81,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 42,
+      "arm": "unconditioned",
+      "objective": [
+        85,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 40.05670800000371,
+      "eligibleAtMs": 60.4354170000006,
+      "actualCallerMs": 505.9496670000008,
+      "callerOverrunMs": 5.9496670000007725,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        85,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 42,
+      "arm": "v33-burst",
+      "objective": [
+        83,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 33.429041999996116,
+      "eligibleAtMs": 82.2264589999977,
+      "actualCallerMs": 501.6073749999996,
+      "callerOverrunMs": 1.6073749999995925,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        83,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 43,
+      "arm": "query",
+      "objective": [
+        83,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 38.96187500000087,
+      "eligibleAtMs": 219.78395900000032,
+      "actualCallerMs": 502.77695899999526,
+      "callerOverrunMs": 2.7769589999952586,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        83,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 43,
+      "arm": "primitives",
+      "objective": [
+        85,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 61.45020800000202,
+      "eligibleAtMs": 449.7685410000049,
+      "actualCallerMs": 500.6942909999998,
+      "callerOverrunMs": 0.6942909999997937,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        85,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 43,
+      "arm": "first",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 53.5098749999961,
+      "eligibleAtMs": 53.5098749999961,
+      "actualCallerMs": 502.43204200000037,
+      "callerOverrunMs": 2.432042000000365,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 43,
+      "arm": "unconditioned",
+      "objective": [
+        84,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 229.5455409999995,
+      "eligibleAtMs": 399.12024999999994,
+      "actualCallerMs": 501.3735000000015,
+      "callerOverrunMs": 1.3735000000015134,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        84,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 43,
+      "arm": "v33-burst",
+      "objective": [
+        86,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 40.567833000000974,
+      "eligibleAtMs": 40.567833000000974,
+      "actualCallerMs": 503.640790999998,
+      "callerOverrunMs": 3.6407909999979893,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        86,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v37-frozen-layered96-371003",
+      "seed": 43,
+      "arm": "v37-rule4",
+      "objective": [
+        85,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 46.709499999997206,
+      "eligibleAtMs": 403.44033299999865,
+      "actualCallerMs": 501.92412499999773,
+      "callerOverrunMs": 1.92412499999773,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        85,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 41,
+      "arm": "primitives",
+      "objective": [
+        161,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 88.31083300000319,
+      "eligibleAtMs": 387.5630830000009,
+      "actualCallerMs": 500.9886250000054,
+      "callerOverrunMs": 0.9886250000054133,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        161,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 41,
+      "arm": "first",
+      "objective": [
+        151,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 53.176040999998804,
+      "eligibleAtMs": 469.8012499999968,
+      "actualCallerMs": 500.6482909999977,
+      "callerOverrunMs": 0.6482909999976982,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        151,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 41,
+      "arm": "unconditioned",
+      "objective": [
+        158,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 100.0824999999968,
+      "eligibleAtMs": 298.47379199999705,
+      "actualCallerMs": 501.1757499999949,
+      "callerOverrunMs": 1.1757499999948777,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        158,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 41,
+      "arm": "v33-burst",
+      "objective": [
+        147,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 102.68929100000241,
+      "eligibleAtMs": 458.5850829999981,
+      "actualCallerMs": 500.6753329999992,
+      "callerOverrunMs": 0.6753329999992275,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        147,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 41,
+      "arm": "v37-rule4",
+      "objective": [
+        147,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 86.10045900000114,
+      "eligibleAtMs": 419.1840000000011,
+      "actualCallerMs": 500.6914590000015,
+      "callerOverrunMs": 0.6914590000014869,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        147,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 41,
+      "arm": "query",
+      "objective": [
+        150,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 130.5989580000023,
+      "eligibleAtMs": 478.2516250000044,
+      "actualCallerMs": 501.78312500000175,
+      "callerOverrunMs": 1.7831250000017462,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        150,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 42,
+      "arm": "first",
+      "objective": [
+        153,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 54.9564160000009,
+      "eligibleAtMs": 499.4740410000013,
+      "actualCallerMs": 500.973791000004,
+      "callerOverrunMs": 0.9737910000039847,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        153,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 42,
+      "arm": "unconditioned",
+      "objective": [
+        156,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 103.14016699999775,
+      "eligibleAtMs": 495.84624999999505,
+      "actualCallerMs": 500.55295900000056,
+      "callerOverrunMs": 0.5529590000005555,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        156,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 42,
+      "arm": "v33-burst",
+      "objective": [
+        152,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 106.52529199999844,
+      "eligibleAtMs": 485.0447919999933,
+      "actualCallerMs": 500.5229999999938,
+      "callerOverrunMs": 0.5229999999937718,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        152,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 42,
+      "arm": "v37-rule4",
+      "objective": [
+        152,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 95.08704099999886,
+      "eligibleAtMs": 476.4193749999977,
+      "actualCallerMs": 500.64483299999847,
+      "callerOverrunMs": 0.6448329999984708,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        152,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 42,
+      "arm": "query",
+      "objective": [
+        148,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 150.37966600000073,
+      "eligibleAtMs": 484.26470800000243,
+      "actualCallerMs": 500.7963329999984,
+      "callerOverrunMs": 0.7963329999984126,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        148,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 42,
+      "arm": "primitives",
+      "objective": [
+        158,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 82.99716600000102,
+      "eligibleAtMs": 379.952833000003,
+      "actualCallerMs": 501.231458000002,
+      "callerOverrunMs": 1.2314580000020214,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        158,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 43,
+      "arm": "unconditioned",
+      "objective": [
+        171,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 296.14791700000205,
+      "eligibleAtMs": 407.9880419999972,
+      "actualCallerMs": 501.18125000000146,
+      "callerOverrunMs": 1.1812500000014552,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        171,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 43,
+      "arm": "v33-burst",
+      "objective": [
+        166,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 160.12874999999622,
+      "eligibleAtMs": 474.8374579999945,
+      "actualCallerMs": 500.88333299999795,
+      "callerOverrunMs": 0.8833329999979469,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        166,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 43,
+      "arm": "v37-rule4",
+      "objective": [
+        164,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 149.4052920000031,
+      "eligibleAtMs": 496.9143750000003,
+      "actualCallerMs": 500.52587499999936,
+      "callerOverrunMs": 0.5258749999993597,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        164,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 43,
+      "arm": "query",
+      "objective": [
+        144,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 142.2747920000038,
+      "eligibleAtMs": 495.8509170000034,
+      "actualCallerMs": 501.3600839999999,
+      "callerOverrunMs": 1.3600839999999152,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        144,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 43,
+      "arm": "primitives",
+      "objective": [
+        161,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 84.27191600000515,
+      "eligibleAtMs": 372.17375000000175,
+      "actualCallerMs": 500.9783329999991,
+      "callerOverrunMs": 0.978332999999111,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        161,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-short",
+      "dataset": "v38-frozen-bipartite4key96-381007",
+      "seed": 43,
+      "arm": "first",
+      "objective": [
+        173,
+        0,
+        0,
+        0
+      ],
+      "firstGainMs": 47.1875,
+      "eligibleAtMs": 321.58341700000165,
+      "actualCallerMs": 501.30425000000105,
+      "callerOverrunMs": 1.3042500000010477,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        173,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "v33-burst",
+      "objective": [
+        473,
+        656,
+        0,
+        0
+      ],
+      "firstGainMs": 3530.283000000003,
+      "eligibleAtMs": 3530.283000000003,
+      "actualCallerMs": 5014.050750000002,
+      "callerOverrunMs": 14.050750000002154,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        473,
+        656,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "v37-rule4",
+      "objective": [
+        473,
+        656,
+        0,
+        0
+      ],
+      "firstGainMs": 3476.7869999999966,
+      "eligibleAtMs": 3476.7869999999966,
+      "actualCallerMs": 5019.484292000008,
+      "callerOverrunMs": 19.48429200000828,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        473,
+        656,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "query",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.135083999994094,
+      "actualCallerMs": 5018.300833999994,
+      "callerOverrunMs": 18.30083399999421,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "primitives",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.057416000010562,
+      "actualCallerMs": 5016.633500000011,
+      "callerOverrunMs": 16.633500000010827,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "v37-rule4",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.732624999989639,
+      "actualCallerMs": 5020.389958999993,
+      "callerOverrunMs": 20.389958999992814,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "query",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.053041000006488,
+      "actualCallerMs": 5016.254750000007,
+      "callerOverrunMs": 16.254750000007334,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "primitives",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 12.284874999997555,
+      "actualCallerMs": 5014.761916000003,
+      "callerOverrunMs": 14.761916000003112,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "v33-burst",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 10.437042000005022,
+      "actualCallerMs": 5014.853667000003,
+      "callerOverrunMs": 14.853667000003043,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "query",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.136582999999519,
+      "actualCallerMs": 5015.880707999997,
+      "callerOverrunMs": 15.880707999996957,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "primitives",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "eligibleAtMs": 11.085458000001381,
+      "actualCallerMs": 5018.104791000005,
+      "callerOverrunMs": 18.104791000005207,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "v33-burst",
+      "objective": [
+        474,
+        654,
+        0,
+        0
+      ],
+      "firstGainMs": 2735.9092910000036,
+      "eligibleAtMs": 2735.9092910000036,
+      "actualCallerMs": 5015.350124999997,
+      "callerOverrunMs": 15.350124999997206,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        654,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "measured-long",
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "v37-rule4",
+      "objective": [
+        474,
+        654,
+        0,
+        0
+      ],
+      "firstGainMs": 2744.7062920000026,
+      "eligibleAtMs": 2744.7062920000026,
+      "actualCallerMs": 5013.5561670000025,
+      "callerOverrunMs": 13.55616700000246,
+      "lateNotifications": 0,
+      "finalModuleObjective": [
+        474,
+        654,
+        0,
+        0
+      ]
+    }
+  ],
+  "audit": {
+    "private": 43853,
+    "public": 2168,
+    "relationalPrivate": 8059,
+    "relationalPrivateValid": 488
+  }
+}

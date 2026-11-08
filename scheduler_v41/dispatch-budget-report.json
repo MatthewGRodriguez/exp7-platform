@@ -1,0 +1,70 @@
+{
+  "ok": true,
+  "checks": 16,
+  "rows": [
+    {
+      "name": "same64completed native trace v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "genuine native validity v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "scheduler completed count v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "JSONmode persisted no unintendedalgorithmchange v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "exhausted cumulativebudget no newBest v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "reconstructionoverrun charged v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "same64completed native trace v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "genuine native validity v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "scheduler completed count v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "JSONmode persisted no unintendedalgorithmchange v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "exhausted cumulativebudget no newBest v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "reconstructionoverrun charged v37-dispatch",
+      "ok": true
+    },
+    {
+      "name": "real eventloop cancellation with bounded yields",
+      "ok": true
+    },
+    {
+      "name": "realcancel exact native workspace count",
+      "ok": true
+    },
+    {
+      "name": "no falsehardrealtime bound",
+      "ok": true
+    },
+    {
+      "name": "invalid quantum rejected",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "ok": true,
+  "checks": 17,
+  "rows": [
+    {
+      "name": "native multiplefactor composition {}",
+      "ok": true
+    },
+    {
+      "name": "simulation unwound {}",
+      "ok": true
+    },
+    {
+      "name": "inputnoalias {}",
+      "ok": true
+    },
+    {
+      "name": "native multiplefactor composition {\"nest\":true}",
+      "ok": true
+    },
+    {
+      "name": "simulation unwound {\"nest\":true}",
+      "ok": true
+    },
+    {
+      "name": "inputnoalias {\"nest\":true}",
+      "ok": true
+    },
+    {
+      "name": "native multiplefactor composition {\"atomic\":true}",
+      "ok": true
+    },
+    {
+      "name": "simulation unwound {\"atomic\":true}",
+      "ok": true
+    },
+    {
+      "name": "inputnoalias {\"atomic\":true}",
+      "ok": true
+    },
+    {
+      "name": "injected cancellation actually after successful operator",
+      "ok": true
+    },
+    {
+      "name": "cursorrollback on unpublished operator",
+      "ok": true
+    },
+    {
+      "name": "completedcancelledwork stillcharged",
+      "ok": true
+    },
+    {
+      "name": "cancelled composed operator retains valid incumbent",
+      "ok": true
+    },
+    {
+      "name": "JSONretry aftercancelled completedprobe reaches optimum",
+      "ok": true
+    },
+    {
+      "name": "fair-only native48call semantic parity when no targetstarvation",
+      "ok": true
+    },
+    {
+      "name": "postconditionalcommit audit exact despite immediatecancel",
+      "ok": true
+    },
+    {
+      "name": "actualpostcancel conditional5flip nativecommit",
+      "ok": true
+    }
+  ]
+}

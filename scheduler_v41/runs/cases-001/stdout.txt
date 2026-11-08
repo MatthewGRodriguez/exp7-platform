@@ -1,0 +1,7 @@
+QUERY CASES 40 {
+  'heldout-tight-128': 8,
+  'v25-observed-tight-family-scaled-1000': 8,
+  'v33-preregistered-conditional-expander96-730021': 8,
+  'v37-frozen-layered96-371003': 8,
+  'v38-frozen-bipartite4key96-381007': 8
+}
