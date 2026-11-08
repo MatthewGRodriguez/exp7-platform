@@ -1,0 +1,806 @@
+{
+  "ok": true,
+  "checks": 31,
+  "trace": [
+    {
+      "before": 1,
+      "after": 2,
+      "executedVersion": 2,
+      "incumbentRollback": false,
+      "selectedTransactions": [
+        {
+          "from": 1,
+          "to": 2,
+          "edits": [
+            {
+              "id": "a",
+              "ref": "a8",
+              "start": 0
+            }
+          ],
+          "objective": [
+            18,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "improved": true,
+      "stopped": false,
+      "objective": [
+        18,
+        0,
+        0,
+        0
+      ],
+      "receipt": {
+        "outerCompleted": true,
+        "experimentalExactLexEngine": true,
+        "nativeEditFactors": true,
+        "externalWholeCalendars": false,
+        "simulationUnwound": true
+      },
+      "stats": {
+        "validateCalls": 1,
+        "deltaEvaluations": 1,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 1,
+        "dependencyChecks": 0,
+        "slotUpdates": 0,
+        "chunksCopied": 1,
+        "objectiveDeltaTasks": 1,
+        "outerStarted": 1,
+        "outerCompleted": 1,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 2,
+        "maxResidentVersions": 2,
+        "committedTransactions": 1,
+        "resumeBuilds": 0
+      },
+      "workingVersion": 2,
+      "workingObjective": [
+        18,
+        0,
+        0,
+        0
+      ],
+      "workingAssignment": {
+        "a": {
+          "id": "a",
+          "ref": "a8",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        },
+        "b": {
+          "id": "b",
+          "ref": "b10",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        }
+      },
+      "publicObjective": [
+        18,
+        0,
+        0,
+        0
+      ],
+      "publicAssignment": {
+        "a": {
+          "id": "a",
+          "ref": "a8",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        },
+        "b": {
+          "id": "b",
+          "ref": "b10",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        }
+      },
+      "historyTransitions": [
+        {
+          "from": 1,
+          "to": 2,
+          "calendar": 2,
+          "accepted": true,
+          "invalid": false,
+          "edits": [
+            {
+              "id": "a",
+              "ref": "a8",
+              "start": 0
+            }
+          ],
+          "history": {
+            "history": [
+              [
+                "0",
+                "18",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "worst": [
+              "0",
+              "20",
+              "0",
+              "0",
+              "0"
+            ],
+            "occurrences": 4,
+            "index": 1
+          },
+          "working": [
+            "0",
+            "18",
+            "0",
+            "0",
+            "0"
+          ],
+          "rollback": false
+        }
+      ]
+    },
+    {
+      "before": 2,
+      "after": 2,
+      "executedVersion": 3,
+      "incumbentRollback": true,
+      "selectedTransactions": [
+        {
+          "from": 2,
+          "to": 3,
+          "edits": [
+            {
+              "id": "a",
+              "ref": "a9",
+              "start": 0
+            }
+          ],
+          "objective": [
+            19,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "improved": false,
+      "stopped": false,
+      "objective": [
+        18,
+        0,
+        0,
+        0
+      ],
+      "receipt": {
+        "outerCompleted": true,
+        "experimentalExactLexEngine": true,
+        "nativeEditFactors": true,
+        "externalWholeCalendars": false,
+        "simulationUnwound": true
+      },
+      "stats": {
+        "validateCalls": 2,
+        "deltaEvaluations": 2,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 2,
+        "dependencyChecks": 0,
+        "slotUpdates": 0,
+        "chunksCopied": 2,
+        "objectiveDeltaTasks": 2,
+        "outerStarted": 2,
+        "outerCompleted": 2,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 3,
+        "maxResidentVersions": 2,
+        "committedTransactions": 2,
+        "resumeBuilds": 0
+      },
+      "workingVersion": 3,
+      "workingObjective": [
+        19,
+        0,
+        0,
+        0
+      ],
+      "workingAssignment": {
+        "a": {
+          "id": "a",
+          "ref": "a9",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        },
+        "b": {
+          "id": "b",
+          "ref": "b10",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        }
+      },
+      "publicObjective": [
+        18,
+        0,
+        0,
+        0
+      ],
+      "publicAssignment": {
+        "a": {
+          "id": "a",
+          "ref": "a8",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        },
+        "b": {
+          "id": "b",
+          "ref": "b10",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        }
+      },
+      "historyTransitions": [
+        {
+          "from": 2,
+          "to": 3,
+          "calendar": 3,
+          "accepted": true,
+          "invalid": false,
+          "edits": [
+            {
+              "id": "a",
+              "ref": "a9",
+              "start": 0
+            }
+          ],
+          "history": {
+            "history": [
+              [
+                "0",
+                "18",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "worst": [
+              "0",
+              "20",
+              "0",
+              "0",
+              "0"
+            ],
+            "occurrences": 4,
+            "index": 2
+          },
+          "working": [
+            "0",
+            "19",
+            "0",
+            "0",
+            "0"
+          ],
+          "rollback": false
+        }
+      ]
+    },
+    {
+      "before": 3,
+      "after": 4,
+      "executedVersion": 4,
+      "incumbentRollback": false,
+      "selectedTransactions": [
+        {
+          "from": 3,
+          "to": 4,
+          "edits": [
+            {
+              "id": "a",
+              "ref": "a0",
+              "start": 0
+            }
+          ],
+          "objective": [
+            10,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "improved": true,
+      "stopped": false,
+      "objective": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "receipt": {
+        "outerCompleted": true,
+        "experimentalExactLexEngine": true,
+        "nativeEditFactors": true,
+        "externalWholeCalendars": false,
+        "simulationUnwound": true
+      },
+      "stats": {
+        "validateCalls": 3,
+        "deltaEvaluations": 3,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 3,
+        "dependencyChecks": 0,
+        "slotUpdates": 0,
+        "chunksCopied": 3,
+        "objectiveDeltaTasks": 3,
+        "outerStarted": 3,
+        "outerCompleted": 3,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 4,
+        "maxResidentVersions": 3,
+        "committedTransactions": 3,
+        "resumeBuilds": 0
+      },
+      "workingVersion": 4,
+      "workingObjective": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "workingAssignment": {
+        "a": {
+          "id": "a",
+          "ref": "a0",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        },
+        "b": {
+          "id": "b",
+          "ref": "b10",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        }
+      },
+      "publicObjective": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "publicAssignment": {
+        "a": {
+          "id": "a",
+          "ref": "a0",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        },
+        "b": {
+          "id": "b",
+          "ref": "b10",
+          "start": 0,
+          "end": 60000,
+          "resources": {}
+        }
+      },
+      "historyTransitions": [
+        {
+          "from": 3,
+          "to": 4,
+          "calendar": 4,
+          "accepted": true,
+          "invalid": false,
+          "edits": [
+            {
+              "id": "a",
+              "ref": "a0",
+              "start": 0
+            }
+          ],
+          "history": {
+            "history": [
+              [
+                "0",
+                "18",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "10",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "20",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "worst": [
+              "0",
+              "20",
+              "0",
+              "0",
+              "0"
+            ],
+            "occurrences": 3,
+            "index": 3
+          },
+          "working": [
+            "0",
+            "10",
+            "0",
+            "0",
+            "0"
+          ],
+          "rollback": false
+        }
+      ]
+    }
+  ],
+  "composition": {
+    "before": 7,
+    "after": 10,
+    "executedVersion": 10,
+    "incumbentRollback": false,
+    "selectedTransactions": [
+      {
+        "from": 7,
+        "to": 8,
+        "edits": [
+          {
+            "id": "a",
+            "ref": "a8",
+            "start": 0
+          }
+        ],
+        "objective": [
+          18,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": 8,
+        "to": 10,
+        "edits": [
+          {
+            "id": "b",
+            "ref": "b8",
+            "start": 0
+          }
+        ],
+        "objective": [
+          16,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "improved": true,
+    "stopped": false,
+    "objective": [
+      16,
+      0,
+      0,
+      0
+    ],
+    "receipt": {
+      "outerCompleted": true,
+      "experimentalExactLexEngine": true,
+      "nativeEditFactors": true,
+      "externalWholeCalendars": false,
+      "simulationUnwound": true
+    },
+    "stats": {
+      "validateCalls": 3,
+      "deltaEvaluations": 3,
+      "invalidDeltas": 0,
+      "staleRejected": 0,
+      "unaryChecks": 3,
+      "dependencyChecks": 0,
+      "slotUpdates": 0,
+      "chunksCopied": 3,
+      "objectiveDeltaTasks": 3,
+      "outerStarted": 1,
+      "outerCompleted": 1,
+      "outerInterrupted": 0,
+      "nestedStarted": 0,
+      "nestedCompleted": 0,
+      "nestedInterrupted": 0,
+      "versionsCreated": 4,
+      "maxResidentVersions": 4,
+      "committedTransactions": 2,
+      "resumeBuilds": 0
+    },
+    "workingVersion": 10,
+    "workingObjective": [
+      16,
+      0,
+      0,
+      0
+    ],
+    "workingAssignment": {
+      "a": {
+        "id": "a",
+        "ref": "a8",
+        "start": 0,
+        "end": 60000,
+        "resources": {}
+      },
+      "b": {
+        "id": "b",
+        "ref": "b8",
+        "start": 0,
+        "end": 60000,
+        "resources": {}
+      }
+    },
+    "publicObjective": [
+      16,
+      0,
+      0,
+      0
+    ],
+    "publicAssignment": {
+      "a": {
+        "id": "a",
+        "ref": "a8",
+        "start": 0,
+        "end": 60000,
+        "resources": {}
+      },
+      "b": {
+        "id": "b",
+        "ref": "b8",
+        "start": 0,
+        "end": 60000,
+        "resources": {}
+      }
+    },
+    "historyTransitions": [
+      {
+        "from": 7,
+        "to": 8,
+        "calendar": 8,
+        "accepted": true,
+        "invalid": false,
+        "edits": [
+          {
+            "id": "a",
+            "ref": "a8",
+            "start": 0
+          }
+        ],
+        "history": {
+          "history": [
+            [
+              "0",
+              "18",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "20",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "20",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "20",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "20",
+              "0",
+              "0",
+              "0"
+            ]
+          ],
+          "worst": [
+            "0",
+            "20",
+            "0",
+            "0",
+            "0"
+          ],
+          "occurrences": 4,
+          "index": 1
+        },
+        "working": [
+          "0",
+          "18",
+          "0",
+          "0",
+          "0"
+        ],
+        "rollback": false
+      },
+      {
+        "from": 8,
+        "to": 10,
+        "calendar": 10,
+        "accepted": true,
+        "invalid": false,
+        "edits": [
+          {
+            "id": "b",
+            "ref": "b8",
+            "start": 0
+          }
+        ],
+        "history": {
+          "history": [
+            [
+              "0",
+              "18",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "16",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "20",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "20",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "20",
+              "0",
+              "0",
+              "0"
+            ]
+          ],
+          "worst": [
+            "0",
+            "20",
+            "0",
+            "0",
+            "0"
+          ],
+          "occurrences": 3,
+          "index": 2
+        },
+        "working": [
+          "0",
+          "16",
+          "0",
+          "0",
+          "0"
+        ],
+        "rollback": false
+      }
+    ]
+  },
+  "scope": "OriginalnativeBest realtwoJoy actions select/compose orderedcalendar+history. privatevalidworse/publicbest distinct. Primitive stream/forager policy NOT wholeTimefold port."
+}

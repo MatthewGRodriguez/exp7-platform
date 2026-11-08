@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "mode": "certified",
+      "selected": 18015,
+      "admissions": 1193,
+      "commits": 94,
+      "objective": [
+        352,
+        644,
+        0,
+        0
+      ],
+      "decisionProvenanceSHA256": "0cbe0f9cd2a361c24aa3d85bf38501458ac02013c7e0d5e0e3123005bc6cec6b",
+      "fullCallerMs": 14554.819542,
+      "eligibleChanges": 94,
+      "eligibleRepeats": 1099,
+      "disjointMeasuredMs": {
+        "selectedPrivateIndexAssess": 3902.0123669999903,
+        "publicCertificateVerify": 906.1082919999808,
+        "eligibleFullOracle": 8315.141272999905,
+        "transactionClone": 83.72453999999925,
+        "changedPublicFullOracle": 665.316541999995,
+        "privateIndexCommitAndAssess": 39.696961999998166,
+        "eligibleClone": 76.14946400000008
+      },
+      "certificate": {
+        "stats": {
+          "modelBuilds": 1,
+          "verificationStarted": 1194,
+          "verificationCompleted": 1194,
+          "verificationInterrupted": 0,
+          "verificationErrors": 0,
+          "hits": 1098,
+          "misses": 96,
+          "oracleCalls": 96,
+          "invalidResults": 0,
+          "assignmentMismatch": 0,
+          "versionMismatch": 1,
+          "modelMismatch": 0,
+          "invalidations": 95,
+          "explicitInvalidations": 94,
+          "resumes": 0,
+          "clones": 0,
+          "snapshots": 1,
+          "leaseChecks": 0
+        },
+        "costs": {
+          "modelCloneFreezeMs": 21.88575,
+          "modelCompareMs": 1.4789909999974782,
+          "assignmentCompareMs": 0.415408999969884,
+          "assignmentCloneFreezeMs": 212.6671249999995,
+          "fullOracleMs": 694.3964979999982,
+          "historyValidationMs": 0,
+          "snapshotCopyMs": 0.005124999999679858,
+          "verifyTotalMs": 915.5422720000398
+        }
+      },
+      "scope": "Same frozen modernLIVE full selected/admission tape; identical replay/private/fullchangedpublic/eligible/final/checkpoint work. No speculative comparator/clone timing in baseline. Common native generation and IPC not rerun, not quality proof."
+    }
+  ]
+}

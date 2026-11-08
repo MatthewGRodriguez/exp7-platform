@@ -1,0 +1,37 @@
+{
+  id: 'v25-observed-tight-family-scaled-1000',
+  steps: 4096,
+  objective: [ 416, 651, 0, 0 ],
+  profile: {
+    exclusiveMs: {
+      runnerOther: 36.29785600001924,
+      nativeConstructResume: 18.61141699999996,
+      initialEligibleFullOracle: 9.193208000000027,
+      privateIndexBuild: 12.542957999999999,
+      nativeBestExclusive: 1900.8320429999667,
+      selectedOther: 4.858033000012256,
+      privateSelectedCheck: 943.9561590000358,
+      auditLogging: 0.41980399998465145,
+      yieldWait: 900.9742119999964,
+      admissionOther: 3.264762000018891,
+      exactReplayNativeEquality: 156.28571200000442,
+      publicCertificateVerify: 410.504952999996,
+      eligibleFullOracle: 1726.5309199999947,
+      transactionReplayClone: 46.035376999999244,
+      changedTransactionFullOracle: 352.4064210000024,
+      privateIndexPublicAssess: 11.555953999994927,
+      privateIndexCommit: 6.145956999996088,
+      publicationEncoding: 22.566751999999724,
+      publicationCallback: 326.2424119999969,
+      eligibleCloneOnGain: 33.81204899999466,
+      publicCertificateCheckpoint: 0.031792000000677945,
+      privateIndexCheckpoint: 0.2027909999997064,
+      nativeCheckpointBuild: 0.34158300000035524,
+      checkpointEncoding: 2.0450000000000728,
+      finalFullOracle: 8.057874999999513
+    },
+    totalMs: 6933.716000000013,
+    scope: 'Explicit exclusive nested wall categories, no module-minus-audit attribution. nativeBestExclusive includes native topology/kernel/framework outside observer callbacks, not pure arithmetic-only kernel. Process load/import/IPC/service/caller outside this function separately unmeasured here.'
+  },
+  scope: 'Actual nativeBest fixedwork exclusive timings, native decisions parity64work established; not the full30s trace and not pure kernel arithmetic. IPC/callertransport not inside module profiler.'
+}

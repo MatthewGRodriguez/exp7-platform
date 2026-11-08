@@ -1,0 +1,120 @@
+{
+  "ok": true,
+  "checks": 20024,
+  "rows": [
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "disjointOperationMs": {
+        "frontierOwnModelAssignmentAndFullOracle": 46.084542,
+        "tenThousandRetainedObjectiveComparisons": 6.564042000000001,
+        "cloneIndependentFullRebuild": 26.678916999999984,
+        "checkpointBuild": 0.04766599999999244,
+        "checkpointJSONEncode": 1.184500000000014,
+        "checkpointJSONDecode": 1.6974580000000117,
+        "resumeFullRecompute": 29.439875,
+        "stageIndependentFullOwnedCapture": 40.18874999999997,
+        "eligibleCommit": 0.154166000000032
+      },
+      "checkpointBytes": 535908,
+      "stats": {
+        "builds": 1,
+        "oracleCalls": 2,
+        "initialOracleCalls": 1,
+        "stageStarted": 1,
+        "stageCompleted": 1,
+        "stageInterrupted": 0,
+        "stageErrors": 0,
+        "commitStarted": 1,
+        "commitCompleted": 1,
+        "commitInterrupted": 0,
+        "commitErrors": 0,
+        "abortedStages": 0,
+        "invalidations": 0,
+        "resumes": 0,
+        "clones": 1,
+        "snapshots": 2,
+        "compares": 10000,
+        "modelChecks": 1
+      },
+      "costs": {
+        "modelOwnershipMs": 22.883916999999997,
+        "initialOwnershipMs": 7.087084000000004,
+        "initialFullOracleMs": 15.92504199999999,
+        "modelEqualityMs": 4.999750000000006,
+        "stageOwnershipMs": 19.33612499999998,
+        "stageFullOracleMs": 15.446500000000015,
+        "stageTotalMs": 40.077999999999975,
+        "commitTotalMs": 0.026749999999992724,
+        "snapshotCopyMs": 0.016291999999992868,
+        "resumeAdminMs": 0
+      },
+      "scope": "Sequential top-level categories disjoint; nested stageTotal/commitTotal overlap and not summed. One currentfrontier +weakstages, no held history.10000checks not10000independentmodels; no wholeheap leak theorem."
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "disjointOperationMs": {
+        "frontierOwnModelAssignmentAndFullOracle": 5.71875,
+        "tenThousandRetainedObjectiveComparisons": 13.121874999999989,
+        "cloneIndependentFullRebuild": 2.1140000000000327,
+        "checkpointBuild": 0.042875000000037744,
+        "checkpointJSONEncode": 0.114750000000015,
+        "checkpointJSONDecode": 0.21283299999998917,
+        "resumeFullRecompute": 3.3462499999999977
+      },
+      "checkpointBytes": 32423,
+      "stats": {
+        "builds": 1,
+        "oracleCalls": 1,
+        "initialOracleCalls": 1,
+        "stageStarted": 0,
+        "stageCompleted": 0,
+        "stageInterrupted": 0,
+        "stageErrors": 0,
+        "commitStarted": 0,
+        "commitCompleted": 0,
+        "commitInterrupted": 0,
+        "commitErrors": 0,
+        "abortedStages": 0,
+        "invalidations": 0,
+        "resumes": 0,
+        "clones": 1,
+        "snapshots": 2,
+        "compares": 10000,
+        "modelChecks": 0
+      },
+      "costs": {
+        "modelOwnershipMs": 3.4694169999999644,
+        "initialOwnershipMs": 0.5343340000000012,
+        "initialFullOracleMs": 1.6663750000000164,
+        "modelEqualityMs": 0,
+        "stageOwnershipMs": 0,
+        "stageFullOracleMs": 0,
+        "stageTotalMs": 0,
+        "commitTotalMs": 0,
+        "snapshotCopyMs": 0.05258400000002439,
+        "resumeAdminMs": 0
+      },
+      "scope": "Sequential top-level categories disjoint; nested stageTotal/commitTotal overlap and not summed. One currentfrontier +weakstages, no held history.10000checks not10000independentmodels; no wholeheap leak theorem."
+    }
+  ],
+  "rpc": {
+    "modelTasks": 1000,
+    "firstActualCallerMs": 217.46508300000005,
+    "firstProducerMs": 148.92024999999998,
+    "firstServiceCallerMs": 203.069458,
+    "firstCombinedServiceTransportTailMs": 68.54483300000007,
+    "deepOwnProducerCloneMs": 7.075249999999983,
+    "encodedCheckpointBytes": 895682,
+    "restartActualCallerMs": 181.91779100000008,
+    "restartProducerMs": 136.32129099999997,
+    "previousCharge": 217.46508300000005,
+    "newAccounting": {
+      "moduleMs": 285.241541,
+      "chargedMs": 355.786374,
+      "auditMs": 168.60541700000002,
+      "totalBudgetMs": 10000
+    },
+    "scope": "Actual1000taskproducerJSON/stdio roundtrip and FULLresume. Combined caller-minus-producer residual is NOT isolated IPC: includes service validation, queue, encode/decode and returntail. All actualcaller elapsed charged on resume."
+  },
+  "closedPid": 66168
+}

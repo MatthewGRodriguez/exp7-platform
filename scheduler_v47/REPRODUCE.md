@@ -1,0 +1,12 @@
+# v47 reproduction (existing authorized Mac source/dependencies)
+
+Authoritative /Users/user-rodri/Home/Dev/JRender/scheduler_v47. Use NEW OUT folders; existing immutable evidence intentionally fails mkdir/open-x. No clone/remotes/cloud dependency replacement.
+
+1. OUT=<new> node final-v46-tape.mjs and native-profile.mjs : FIRST final v46 eligible repeats/disjoint audit categories and explicitly exclusive native fixed-work timing, parity64 on4families. No module-minus-audit kernel claim.
+2. OUT=<new> node frontier-tests.mjs; runner-tests.mjs; strict-tests.mjs; jvm-gate.mjs : exhaustive ownership/fullobjective/native decision-counter-composition/restart/cancel/cutoff/actualJVM FULL_ASSERT gates. Retained ../scheduler_v45/checker-tests.mjs and ../scheduler_v46/certificate-tests.mjs also completed before LIVE.
+3. OUT=<new> node matched-final-v46.mjs : exact SAME final v46 actual decisions/provenance/public/private transitions with v46 vs eligible metadata; all extra full staging/build/checkpoint costs included, no search or IPC rerun here.
+4. Read freezes/001-final-before-live.json and 002-predeclared-repeat.json. All runtime/repeat/driver sources hashed BEFORE first outcome (unlike prior v46 generated-file map omission), all correctness+final-cost gates completed first. run-live.py uses subprocess.run(check=True) failfast unique roots. Reproduce with new output roots only, not edits to policy/opponent configs.
+
+Warm strict CHARGED shared-prefix experiment: one actual valid live constructor per case, actual measured cost charged equally to each arm, NOT repeated physical cold pipelines. All per-arm model encode/IPC/build/solve/inlineaudit/checkpoint/strict validation/returntail included in actual caller cutoff. Warm startup separate, notifications/cleanup overrun reported, no hard-real-time claim. Three RNG41/42/43 repeated, not6independent streams. Existing observed conditional/connected/disruption families, no new generalization/training claim. JVM internal candidate audit asymmetry explicit. Late quality discarded.
+
+Snapshot has no trusted objective proof; FULL resume recomputes. Standalone producer clock remains lower bound; actual strict caller authoritative. Manifest after all owned jobs finish, local commit only, postcommit REVISION, external box verification receipt. Frozen v46 descriptor regression and seed41 cold-start loss retained in prior immutable evidence, never silently dropped.
