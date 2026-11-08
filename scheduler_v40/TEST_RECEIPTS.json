@@ -1,0 +1,162 @@
+{
+  "jvm-parity-report.json": {
+    "checks": 45,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "private-test-report.json": {
+    "checks": 2394,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "domain-test-report.json": {
+    "checks": 196,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "COMPONENT_OFFLINE_REPLAY.json": {
+    "checks": 96508,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "burst-test-report.json": {
+    "checks": 16,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "dispatch-tiny-report.json": {
+    "checks": 153,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "choice-composition-report.json": {
+    "checks": 17,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "TRAP_FACTOR_CONTROLS.json": {
+    "checks": 8,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "fair-eligibility-budget-report.json": {
+    "checks": 12,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "audit-fix-trace-parity-report.json": {
+    "checks": 4,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "dispatch-budget-report.json": {
+    "checks": 16,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "DEEP_PRODUCER_FINAL.json": {
+    "checks": 1,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "GLOBAL_ROOT_CONTROL.json": {
+    "checks": 4,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "private-soft-valley-report.json": {
+    "checks": 73,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "OPEN_BOUNDARY_RANDOM_TESTS.json": {
+    "checks": 20894,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "resume-boundary-report.json": {
+    "checks": 5,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "native-test-report.json": {
+    "checks": 6961,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "OPEN_CONTRACT_EXTRA.json": {
+    "checks": 3029,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "branch-contract-report.json": {
+    "checks": 6087,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "OPEN_COMPONENT_TESTS.json": {
+    "checks": 568,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "coupled-test-report.json": {
+    "checks": 239,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "dispatch-contract-report.json": {
+    "checks": 6087,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "temporal-boundary-report.json": {
+    "checks": 11,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "dispatch-boundary-audit-report.json": {
+    "checks": 14,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "engine-test-report.json": {
+    "checks": 57,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "temporal-test-report.json": {
+    "checks": 479,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "COMPONENT_OFFLINE_REPLAY.pre-depth-fix.json": {
+    "checks": 96508,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "branch-budget-report.json": {
+    "checks": 16,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "large-parity-report.json": {
+    "checks": 1349,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "choice-test-report.json": {
+    "checks": 53,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "OPEN_SUBSET_BOUNDARIES.json": {
+    "checks": 6547,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "additional-contract-report.json": {
+    "checks": 9,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "branch-tiny-report.json": {
+    "checks": 153,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "jvm-v39-observed-fullassert-report.json": {
+    "checks": 56,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "matched-boundary-report.json": {
+    "checks": 14,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "COMPONENT_FINAL_PUBLIC_OFFLINE_REPLAY.json": {
+    "checks": 4660,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "engine-exact4-test-report.json": {
+    "checks": 57,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "CONTINUATION_EXTRA_TESTS.json": {
+    "checks": 36,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "engine-original-test-report.json": {
+    "checks": 57,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  },
+  "domain-parity-extra-report.json": {
+    "checks": 374,
+    "scope": "Namedreport only; duplicated retainedruns NOT additive newcase counts"
+  }
+}

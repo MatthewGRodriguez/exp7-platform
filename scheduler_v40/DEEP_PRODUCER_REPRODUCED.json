@@ -1,0 +1,9 @@
+{
+  "parentDepth": 128,
+  "generatedDepths": [
+    131
+  ],
+  "producerAccepted": false,
+  "error": "Workspace frontier schema",
+  "scope": "Valid native expansion at inherited raw cutoff can create a deeper coordinated component; originalvalidator imposed unjustified depth<=2maxTasks, potential ownproducer rejection. Unit controls only, no productionwitness."
+}

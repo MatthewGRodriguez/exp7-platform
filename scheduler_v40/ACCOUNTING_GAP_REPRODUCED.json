@@ -1,0 +1,13 @@
+{
+  "accepted": true,
+  "error": null,
+  "mutated": "accounting.snapshotEncodingMs=-1",
+  "returned": {
+    "activeMs": 0.8324159999999949,
+    "segments": 1,
+    "snapshotEncodingMs": -0.9871669999999995,
+    "totalBudgetMs": null,
+    "budgetOverrunMs": 0
+  },
+  "scope": "Structuralhistory validationgap, not authentication"
+}

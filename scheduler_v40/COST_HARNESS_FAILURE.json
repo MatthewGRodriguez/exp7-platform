@@ -1,0 +1,6 @@
+{
+  "atCST": "2026-11-07T18:12:04.999064 CST",
+  "failure": "Paired cost arms create separate CalendarContexts, whose legitimate runtime version identities differ. Harness compared concrete namespace-specific boundary bytes including baseVersion.",
+  "fix": "For ONLY cross-context parity comparison, remove baseVersion before comparing exact remaining JSON. Each binding actual version validation remains unchanged. Same-context oracle already proves exact byte parity. No mechanism/config/sourcepolicy changed. Initialfailure retained.",
+  "raw": "component-cost-initial-failure.txt"
+}

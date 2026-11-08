@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "atCST": "2026-11-07T18:28:56.561193 CST",
+  "files": {
+    "source-history/native-component-group.initial-bench.mjs": "05e72b7181829d055444d4650e8ae376c48101c09f1bbfb586b0d1d29bf6bfbf",
+    "source-history/native-component-group.pre-depth-fix.mjs": "7341cb21393b1f72b6e2dddbb377ad437ac3a4659b5d8e785cc56dedf8873557",
+    "source-history/component-bench.initial.mjs": "60ed97bc10c32c7fd1a8201d59b2ebbafc1cd4f9ee492f430bfed195353bb064"
+  },
+  "scope": "Exacthistorical measured sources, matchedfrozenhashes, no unverified reconstruction"
+}

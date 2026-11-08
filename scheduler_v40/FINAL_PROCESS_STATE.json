@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "atCST": "2026-11-07T18:30:20.863769 CST",
+  "ownedRootPIDs": [
+    53119,
+    53207,
+    53370,
+    53457,
+    53657,
+    54014,
+    54387,
+    54559,
+    54748
+  ],
+  "allOwnedRootPIDsAbsent": true,
+  "all9AsyncShellJobsObservedCompletedExit0": true,
+  "JVMServices": "RetainedactualJVMtests finallyclose; no persistentstage service started",
+  "scope": "Exact ownedstage roots only checked; otherworkers untouched. Foregroundfinalizer exits beforeexport. Allmicro/quality phases sequential; no timingoverlapwithtestloads."
+}

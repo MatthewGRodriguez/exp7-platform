@@ -1,0 +1,6 @@
+{
+  "atCST": "2026-11-07T18:08:02.512292 CST",
+  "reproduced": "Exactindexed outsideprofile retained [S,[]] when no outsideuser ofS; scan omitted resource. Semantically equalzero occupancy but canonical byte parity failed.",
+  "fix": "Canonical bound outsideoccupancy omits empty resource event profiles in both arms. No feasibility/count/searchpolicy change.",
+  "evidence": "BOUNDARY_PARITY_INITIAL_FAILURE.json; open-boundary-random-initial-failure.txt"
+}

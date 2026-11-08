@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "checks": 4660,
+  "rows": [
+    {
+      "round": "final",
+      "privateN": 45562,
+      "publicN": 2177,
+      "componentValid": 144,
+      "componentInvalid": 4091
+    }
+  ],
+  "resumedFinalComponentSnapshots": 102,
+  "privateAuditMode": "Finalprivate alreadyindependentlyvalidated inline; offline rereplays ALLpublic plusallproducer snapshots",
+  "scope": "Independent offline secondimplementation public/private log replay includingallinitial warmups/losses and allfinal snapshots; eligiblepublictimes verified; no latefinalsnapshotqualitycredit"
+}
