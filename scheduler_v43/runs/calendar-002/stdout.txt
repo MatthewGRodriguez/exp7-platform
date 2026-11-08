@@ -1,0 +1,17 @@
+file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/native-dla-calendar.mjs:16
+ candidate(){const c=this.ctx;if(this.epoch!==c.epoch)return null;c.check();const key=this.jX.jmax+'/'+this.jY.jmax;if(this.memo.has(key))return this.memo.get(key);const b=c.state(this.jX.jmax),prior=c.histories.get(this.jY.jmax);if(!prior||cmp(prior.state.working,exact(b))!==0)throw Error('Stale history/calendar pair');if(this.edits.every(e=>{const i=c.ids.get(e.id),p=i===undefined?null:b.placements.get(i);return p&&p.ref===e.ref&&p.start===e.start})){c.dlaStats.noops++;this.memo.set(key,null);return null}c.dlaStats.factorAssessments++;const s=c.evaluate(b,this.edits);if(!s)c.dlaStats.invalidCandidates++;try{const h=prior.state.Clone();h.deadline=c.deadline;h.cancel=c.cancel;const decision=h.factor(s?exact(s):['1',...exact(b).slice(1)]).Commit();if(!s&&decision.accepted)throw Error('Invalid candidate unexpectedlyaccepted');const id=next(),n={id,state:h,parent:this.jY.jmax,calendar:decision.accepted?s.id:b.id,accepted:decision.accepted,invalid:!s,edits:structuredClone(this.edits)};c.histories.set(id,n);c.dlaStats.maxResidentHistories=Math.max(c.dlaStats.maxResidentHistories,c.histories.size);this.memo.set(key,n);return n}catch(e){if(e instanceof DLAStop)throw new NativeStop(e.message);throw e}}
+                                                                                                                                                                                                                                                                                             ^
+
+Error: Stale history/calendar pair
+    at DLACalendarFactor.candidate (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/native-dla-calendar.mjs:16:286)
+    at get y (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/native-dla-calendar.mjs:15:76)
+    at commitLeafWithRelationGate (evalmachine.<anonymous>:1695:46)
+    at NativeGroup.Best (evalmachine.<anonymous>:2127:20)
+    at DLAWorkingContext.run (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v41/native-edit.mjs:31:487)
+    at DLAWorkingContext.run (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/native-dla-calendar.mjs:8:264)
+    at DLACalendarFactor.Commit (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/native-dla-calendar.mjs:21:27)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/calendar-tests.mjs:1:834
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+
+Node.js v24.13.0

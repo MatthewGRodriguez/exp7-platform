@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "checks": 7,
+  "receipts": [
+    "Error: Unsupported service variant\n    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/checked-working-service.mjs:1:871\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+    "Error: Explicit assignment/deadline/budget required\n    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/checked-working-service.mjs:1:1078\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+    "Error: Explicit assignment/deadline/budget required\n    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/checked-working-service.mjs:1:1078\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+    "Error: Explicit assignment/deadline/budget required\n    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/checked-working-service.mjs:1:1078\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+    "Error: Snapshot variant mismatch\n    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/checked-working-service.mjs:1:1199\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+  ],
+  "closedChildPid": 59921,
+  "exit": {
+    "code": 0,
+    "signal": null
+  },
+  "scope": "Actualserver malformedrequest rejection with independent fixed2000ms transport timeout, NOT oldstrictclient NaNwatchdog; no falsepositive timeoutrejection."
+}

@@ -1,0 +1,148 @@
+Compiled from "DiversifiedLateAcceptanceAcceptor.java"
+public class ai.timefold.solver.core.impl.localsearch.decider.acceptor.lateacceptance.DiversifiedLateAcceptanceAcceptor<Solution_> extends ai.timefold.solver.core.impl.localsearch.decider.acceptor.AbstractAcceptor<Solution_> {
+  protected ai.timefold.solver.core.impl.score.director.InnerScore<?> lateWorseScore;
+  protected int lateWorseOccurrences;
+  protected int lateAcceptanceSize;
+  protected ai.timefold.solver.core.impl.score.director.InnerScore<?>[] previousScores;
+  protected int lateScoreIndex;
+  public ai.timefold.solver.core.impl.localsearch.decider.acceptor.lateacceptance.DiversifiedLateAcceptanceAcceptor();
+  public void setLateAcceptanceSize(int);
+  public void phaseStarted(ai.timefold.solver.core.impl.localsearch.scope.LocalSearchPhaseScope<Solution_>);
+  private void validate();
+  public boolean isStructurallyValidSolutionAccepted(ai.timefold.solver.core.impl.localsearch.scope.LocalSearchMoveScope<Solution_>);
+  private <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> void updateLateScore(ai.timefold.solver.core.impl.score.director.InnerScore<Score_>);
+  private <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScore<Score_> getLateWorseScore();
+  private <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScore<Score_> getPreviousScore(int);
+  public void phaseEnded(ai.timefold.solver.core.impl.localsearch.scope.LocalSearchPhaseScope<Solution_>);
+}
+Compiled from "LocalSearchStepScope.java"
+public final class ai.timefold.solver.core.impl.localsearch.scope.LocalSearchStepScope<Solution_> extends ai.timefold.solver.core.impl.phase.scope.AbstractStepScope<Solution_> {
+  private final ai.timefold.solver.core.impl.localsearch.scope.LocalSearchPhaseScope<Solution_> phaseScope;
+  private double timeGradient;
+  private ai.timefold.solver.core.preview.api.move.Move<Solution_> step;
+  private java.lang.String stepString;
+  private java.lang.Long selectedMoveCount;
+  private java.lang.Long acceptedMoveCount;
+  public ai.timefold.solver.core.impl.localsearch.scope.LocalSearchStepScope(ai.timefold.solver.core.impl.localsearch.scope.LocalSearchPhaseScope<Solution_>);
+  public ai.timefold.solver.core.impl.localsearch.scope.LocalSearchStepScope(ai.timefold.solver.core.impl.localsearch.scope.LocalSearchPhaseScope<Solution_>, int);
+  public ai.timefold.solver.core.impl.localsearch.scope.LocalSearchPhaseScope<Solution_> getPhaseScope();
+  public double getTimeGradient();
+  public void setTimeGradient(double);
+  public ai.timefold.solver.core.preview.api.move.Move<Solution_> getStep();
+  public void setStep(ai.timefold.solver.core.preview.api.move.Move<Solution_>);
+  public java.lang.String getStepString();
+  public void setStepString(java.lang.String);
+  public java.lang.Long getSelectedMoveCount();
+  public void setSelectedMoveCount(java.lang.Long);
+  public java.lang.Long getAcceptedMoveCount();
+  public void setAcceptedMoveCount(java.lang.Long);
+  public ai.timefold.solver.core.impl.phase.scope.AbstractPhaseScope getPhaseScope();
+}
+Compiled from "LocalSearchMoveScope.java"
+public final class ai.timefold.solver.core.impl.localsearch.scope.LocalSearchMoveScope<Solution_> extends ai.timefold.solver.core.impl.phase.scope.AbstractMoveScope<Solution_> {
+  private java.lang.Boolean accepted;
+  public ai.timefold.solver.core.impl.localsearch.scope.LocalSearchMoveScope(ai.timefold.solver.core.impl.localsearch.scope.LocalSearchStepScope<Solution_>, int, ai.timefold.solver.core.preview.api.move.Move<Solution_>);
+  public ai.timefold.solver.core.impl.localsearch.scope.LocalSearchStepScope<Solution_> getStepScope();
+  public java.lang.Boolean getAccepted();
+  public void setAccepted(java.lang.Boolean);
+  public ai.timefold.solver.core.impl.phase.scope.AbstractStepScope getStepScope();
+}
+Compiled from "LocalSearchPhaseScope.java"
+public final class ai.timefold.solver.core.impl.localsearch.scope.LocalSearchPhaseScope<Solution_> extends ai.timefold.solver.core.impl.phase.scope.AbstractPhaseScope<Solution_> {
+  private ai.timefold.solver.core.impl.localsearch.scope.LocalSearchStepScope<Solution_> lastCompletedStepScope;
+  public ai.timefold.solver.core.impl.localsearch.scope.LocalSearchPhaseScope(ai.timefold.solver.core.impl.solver.scope.SolverScope<Solution_>, int);
+  public ai.timefold.solver.core.impl.localsearch.scope.LocalSearchStepScope<Solution_> getLastCompletedStepScope();
+  public void setLastCompletedStepScope(ai.timefold.solver.core.impl.localsearch.scope.LocalSearchStepScope<Solution_>);
+  public ai.timefold.solver.core.impl.phase.scope.AbstractStepScope getLastCompletedStepScope();
+}
+Compiled from "SolverScope.java"
+public class ai.timefold.solver.core.impl.solver.scope.SolverScope<Solution_> {
+  private final java.time.Clock clock;
+  private final java.util.concurrent.atomic.AtomicReference<ai.timefold.solver.core.api.solver.ProblemSizeStatistics> problemSizeStatistics;
+  private final java.util.concurrent.atomic.AtomicReference<Solution_> bestSolution;
+  private final java.util.concurrent.atomic.AtomicReference<ai.timefold.solver.core.impl.score.director.InnerScore<?>> bestScore;
+  private final java.util.concurrent.atomic.AtomicLong startingSystemTimeMillis;
+  private final java.util.concurrent.atomic.AtomicLong endingSystemTimeMillis;
+  private Solution_ initialSolution;
+  private java.util.Set<ai.timefold.solver.core.config.solver.monitoring.SolverMetric> solverMetricSet;
+  private boolean anyMetricConstraintMatchBased;
+  private io.micrometer.core.instrument.Tags monitoringTags;
+  private int startingSolverCount;
+  private ai.timefold.solver.core.impl.solver.random.RandomSource workingRandom;
+  private ai.timefold.solver.core.impl.score.director.InnerScoreDirector<Solution_, ?> scoreDirector;
+  private ai.timefold.solver.core.impl.solver.AbstractSolver<Solution_> solver;
+  private ai.timefold.solver.core.impl.solver.change.DefaultProblemChangeDirector<Solution_> problemChangeDirector;
+  private java.util.concurrent.Semaphore runnableThreadSemaphore;
+  private long childThreadsScoreCalculationCount;
+  private long moveEvaluationCount;
+  private ai.timefold.solver.core.api.score.Score<?> startingInitializedScore;
+  private java.lang.Long bestSolutionTimeMillis;
+  private final java.util.Map<io.micrometer.core.instrument.Tags, ai.timefold.solver.core.impl.solver.monitoring.ScoreLevels> stepScoreMap;
+  private final java.util.Map<java.lang.String, java.lang.Long> moveEvaluationCountPerTypeMap;
+  private static java.util.concurrent.atomic.AtomicLong resetAtomicLongTimeMillis(java.util.concurrent.atomic.AtomicLong);
+  private static java.lang.Long readAtomicLongTimeMillis(java.util.concurrent.atomic.AtomicLong);
+  public ai.timefold.solver.core.impl.solver.scope.SolverScope();
+  public ai.timefold.solver.core.impl.solver.scope.SolverScope(java.time.Clock);
+  public java.time.Clock getClock();
+  public ai.timefold.solver.core.impl.solver.AbstractSolver<Solution_> getSolver();
+  public void setSolver(ai.timefold.solver.core.impl.solver.AbstractSolver<Solution_>);
+  public ai.timefold.solver.core.impl.solver.change.DefaultProblemChangeDirector<Solution_> getProblemChangeDirector();
+  public void setProblemChangeDirector(ai.timefold.solver.core.impl.solver.change.DefaultProblemChangeDirector<Solution_>);
+  public io.micrometer.core.instrument.Tags getMonitoringTags();
+  public void setMonitoringTags(io.micrometer.core.instrument.Tags);
+  public java.util.Map<io.micrometer.core.instrument.Tags, ai.timefold.solver.core.impl.solver.monitoring.ScoreLevels> getStepScoreMap();
+  public java.util.Set<ai.timefold.solver.core.config.solver.monitoring.SolverMetric> getSolverMetricSet();
+  public void setSolverMetricSet(java.util.EnumSet<ai.timefold.solver.core.config.solver.monitoring.SolverMetric>);
+  public boolean isAnyMetricConstraintMatchBased();
+  public int getStartingSolverCount();
+  public void setStartingSolverCount(int);
+  public ai.timefold.solver.core.impl.solver.random.RandomSource getWorkingRandom();
+  public void setWorkingRandom(ai.timefold.solver.core.impl.solver.random.RandomSource);
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScoreDirector<Solution_, Score_> getScoreDirector();
+  public void setScoreDirector(ai.timefold.solver.core.impl.score.director.InnerScoreDirector<Solution_, ?>);
+  public void setRunnableThreadSemaphore(java.util.concurrent.Semaphore);
+  public java.lang.Long getStartingSystemTimeMillis();
+  public java.lang.Long getEndingSystemTimeMillis();
+  public ai.timefold.solver.core.impl.domain.solution.descriptor.SolutionDescriptor<Solution_> getSolutionDescriptor();
+  public ai.timefold.solver.core.impl.score.definition.ScoreDefinition getScoreDefinition();
+  public Solution_ getWorkingSolution();
+  public Solution_ cloneWorkingSolution();
+  public int getWorkingEntityCount();
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScore<Score_> calculateScore();
+  public void assertScoreFromScratch(Solution_);
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> Score_ getStartingInitializedScore();
+  public void setStartingInitializedScore(ai.timefold.solver.core.api.score.Score<?>);
+  public void addChildThreadsScoreCalculationCount(long);
+  public long getScoreCalculationCount();
+  public void addMoveEvaluationCount(long);
+  public long getMoveEvaluationCount();
+  public Solution_ getBestSolution();
+  public void setBestSolution(Solution_);
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> ai.timefold.solver.core.impl.score.director.InnerScore<Score_> getBestScore();
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> void setInitializedBestScore(Score_);
+  public <Score_ extends ai.timefold.solver.core.api.score.Score<Score_>> void setBestScore(ai.timefold.solver.core.impl.score.director.InnerScore<Score_>);
+  public java.lang.Long getBestSolutionTimeMillis();
+  public void setBestSolutionTimeMillis(java.lang.Long);
+  public java.util.Set<java.lang.String> getMoveCountTypes();
+  public java.util.Map<java.lang.String, java.lang.Long> getMoveEvaluationCountPerType();
+  public boolean isMetricEnabled(ai.timefold.solver.core.config.solver.monitoring.SolverMetric);
+  public void startingNow();
+  public java.lang.Long getBestSolutionTimeMillisSpent();
+  public void endingNow();
+  public boolean isBestSolutionInitialized();
+  public long calculateTimeMillisSpentUpToNow();
+  public long getTimeMillisSpent();
+  public ai.timefold.solver.core.api.solver.ProblemSizeStatistics getProblemSizeStatistics();
+  public void setProblemSizeStatistics(ai.timefold.solver.core.api.solver.ProblemSizeStatistics);
+  public long getScoreCalculationSpeed();
+  public long getMoveEvaluationSpeed();
+  public void setWorkingSolutionFromBestSolution();
+  public void setInitialSolution(Solution_, boolean);
+  public Solution_ getInitialSolution();
+  public ai.timefold.solver.core.impl.solver.scope.SolverScope<Solution_> createChildThreadSolverScope(ai.timefold.solver.core.impl.solver.thread.ChildThreadType);
+  public void initializeYielding();
+  public void checkYielding();
+  public void destroyYielding();
+  public void addMoveEvaluationCountPerType(java.lang.String, long);
+  private static java.lang.Long lambda$addMoveEvaluationCountPerType$0(long, java.lang.String, java.lang.Long);
+}

@@ -1,0 +1,13 @@
+file:///Users/user-rodri/Home/Dev/JRender/scheduler_v41/native-edit.mjs:14
+ const v=neutral(m,assign);if(!v.valid)throw Error('Feasible incumbent required:'+v.errors.join(';'));const rows=m.tasks.map((t,i)=>this.placement(i,assign[t.id].ref,assign[t.id].start)),loads=Array(this.keys.length*this.slots).fill(0);for(const p of rows)this.eachSlot(p,(i,q)=>loads[i]+=q);let obj=[0n,0n,0n,0n];rows.forEach((p,i)=>{const q=this.contribution(i,p);obj=obj.map((z,j)=>z+q[j])});const s=this.register(Table.from(rows),Table.from(loads),Object.freeze(obj));this.joy=new VersionJoy(s.id);this.bestVersion=s.id;
+                                             ^
+
+Error: Feasible incumbent required:duration:a;window/deadline:a;duration:b;window/deadline:b
+    at new CalendarContext (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v41/native-edit.mjs:14:46)
+    at new DLAWorkingContext (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/native-dla-calendar.mjs:5:35)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v43/calendar-tests.mjs:1:567
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.13.0

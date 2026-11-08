@@ -1,0 +1,35 @@
+{
+  "phase": "measured-fixedwork",
+  "seed": 42,
+  "mode": "original-inline",
+  "calls": 256,
+  "privateAudited": 256,
+  "publicReplayed": 0,
+  "traceSHA256": "6850999795f82291ed9d6110cb8e0cd9809dfd2a2c101015dd41591019ac6b54",
+  "objective": [
+    476,
+    660,
+    0,
+    0
+  ],
+  "solvePhaseMs": 2207.785417,
+  "forensicPhaseMs": 0.00016700000014679972,
+  "validationMs": 1672.3359969999983,
+  "fullPipelineMs": 2218.501374999999,
+  "chargedOriginalCommonPrefixMs": 1318.9652079999796,
+  "totalChargedMs": 3537.4665829999785,
+  "snapshotAndReturnEncodingMs": 1.2684580000004644,
+  "snapshotBytes": 777480,
+  "scheduler": {
+    "bestStarted": 256,
+    "bestCompleted": 256,
+    "bestInterrupted": 0,
+    "bestErrors": 0,
+    "completedSteps": 256,
+    "yields": 256,
+    "awaitMs": 324.7602930000003,
+    "maxUnyieldedMs": 8.99829200000022
+  },
+  "heapUsed": 230726896,
+  "scope": "Fixedwork noqualitydeadline. ALL raw selectedprivateframes+publictransactions independentlyvalidated. Same JSONL writes BOTH modes. Buffering moves auditcost, never makes it free; postsolve validation includedtotal. Caller returnencoding/finalvalidation included, transport/notifications NOT measured; not LIVEqualitymatrix."
+}
