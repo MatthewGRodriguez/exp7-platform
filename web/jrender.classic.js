@@ -41,28 +41,47 @@ class Words {
 const MAGIC_DL = 0x4c44524a, MAGIC_P = 0x5044524a; // "JRDL", "JRDP" little-endian
 // shape items shared by DL nodes and Patch.replace
 const Items = (B) => class extends B {
-  rect(x, y, w, h, c) { return this.op(2, 5).fl(x).fl(y).fl(w).fl(h).w(c); }
-  rrect(x, y, w, h, r, c) { return this.op(3, 6).fl(x).fl(y).fl(w).fl(h).fl(r).w(c); }
-  border(x, y, w, h, r, bw, c) { return this.op(6, 7).fl(x).fl(y).fl(w).fl(h).fl(r).fl(bw).w(c); }
+  // Any colour argument may be a gradient (JRender.linear / radial / conic): a PAINT op goes before the item and colours it
+  // in the item's own space. Patch.color / colorItem (numbers only) turn a painted item solid; use replace to paint it again.
+  pc(c) { if (c && typeof c === 'object' && c.gradient) { const s = c.stops; this.op(11, 9 + 2 * s.length).w(c.kind).w(c.spread); for (let i = 0; i < 6; i++) this.fl(c.p[i] || 0);
+      this.w(s.length); for (const k of s) this.fl(k[0]).w(k[1]); return s[0][1]; } return c; }
+  rect(x, y, w, h, c) { c = this.pc(c); return this.op(2, 5).fl(x).fl(y).fl(w).fl(h).w(c); }
+  rrect(x, y, w, h, r, c) { c = this.pc(c); return this.op(3, 6).fl(x).fl(y).fl(w).fl(h).fl(r).w(c); }
+  border(x, y, w, h, r, bw, c) { c = this.pc(c); return this.op(6, 7).fl(x).fl(y).fl(w).fl(h).fl(r).fl(bw).w(c); }
   // cmds: [['M',x,y],['L',x,y],['Q',cx,cy,x,y],['C',c1x,c1y,c2x,c2y,x,y],['Z']]; evenodd: true for the even-odd rule (else nonzero)
-  path(cmds, c, evenodd = false) { const V = { M: 0, L: 1, Q: 2, C: 3, Z: 4 }; let n = 2; for (const k of cmds) n += k.length; this.op(4, n).w(evenodd ? 1 : 0).w(c);
+  path(cmds, c, evenodd = false) { c = this.pc(c); const V = { M: 0, L: 1, Q: 2, C: 3, Z: 4 }; let n = 2; for (const k of cmds) n += k.length; this.op(4, n).w(evenodd ? 1 : 0).w(c);
     for (const k of cmds) { this.w(V[k[0]]); for (let i = 1; i < k.length; i++) this.fl(k[i]); } return this; }
   // text run: x, baseline y, px size, colour, font id; opts { maxw, align: 0 left | 1 center | 2 right, ellipsis }
-  text(x, y, size, c, font, str, o = {}) { const cp = []; for (const ch of String(str)) cp.push(ch.codePointAt(0));
+  text(x, y, size, c, font, str, o = {}) { c = this.pc(c); const cp = []; for (const ch of String(str)) cp.push(ch.codePointAt(0));
     this.op(5, 9 + cp.length).fl(x).fl(y).fl(size).w(c).w(font).fl(o.maxw || 0).w(o.align || 0).w(o.ellipsis ? 1 : 0).w(cp.length); for (const v of cp) this.w(v); return this; }
   // wrapped text box: greedy word wrap in wasm within maxw; opts { align, ellipsis (on the last line), lineHeight (0 = 1.25 x size),
   // maxLines (0 = no limit) }. Newline is a hard break; overlong words break by character. y is the first baseline.
-  textBox(x, y, size, c, font, str, maxw, o = {}) { const cp = []; for (const ch of String(str)) cp.push(ch.codePointAt(0));
+  textBox(x, y, size, c, font, str, maxw, o = {}) { c = this.pc(c); const cp = []; for (const ch of String(str)) cp.push(ch.codePointAt(0));
     this.op(8, 11 + cp.length).fl(x).fl(y).fl(size).w(c).w(font).fl(maxw).w(o.align || 0).w(o.ellipsis ? 1 : 0).fl(o.lineHeight || 0).w(o.maxLines || 0).w(cp.length); for (const v of cp) this.w(v); return this; }
   // mixed-style wrapped text: runs [{ text, font, size, color, bold, italic, underline, strike, bg, pad, radius, hit }], y = top of the
   // first line. opts { maxWidth, align: 0|1|2 or 'left'|'center'|'right', ellipsis, lineHeight (FACTOR default 1.25, NOT px; >4 treated as absolute px / max-run-size), maxLines,
   // font, size, color (run defaults), boldFont (font used by bold runs; without it bold is a synthetic embolden in wasm) }.
   // A run with hit: id gets its own hit region per line piece (events carry that id).
-  richText(x, y, runs, o = {}) { const p = richWords(x, y, runs, o); this.op(9, p.length); for (const v of p) v[0] ? this.fl(v[1]) : this.w(v[1]); return this; }
+  richText(x, y, runs, o = {}) { if (o.paint) this.pc(o.paint); const p = richWords(x, y, runs, o); this.op(9, p.length); for (const v of p) v[0] ? this.fl(v[1]) : this.w(v[1]); return this; }
+  // stroked path (cmds as path()); o { width = 1, join: 'miter' | 'round' | 'bevel', cap: 'butt' | 'round' | 'square', miterLimit = 10,
+  // dash: [on, off, ...] (canvas setLineDash rules), dashOffset = 0 }. Subpaths are open unless closed with 'Z'. Overlaps cover once.
+  stroke(cmds, c, o = {}) { c = this.pc(c); const V = { M: 0, L: 1, Q: 2, C: 3, Z: 4 }, J = { miter: 0, round: 1, bevel: 2 }, K = { butt: 0, round: 1, square: 2 };
+    const d = (o.dash || []).map(Number); let n = 7 + d.length; for (const k of cmds) n += k.length;
+    this.op(10, n).fl(o.width ?? 1).w(J[o.join] ?? (+o.join || 0)).w(K[o.cap] ?? (+o.cap || 0)).fl(o.miterLimit ?? 10).w(c).w(d.length).fl(o.dashOffset || 0); for (const v of d) this.fl(v);
+    for (const k of cmds) { this.w(V[k[0]]); for (let i = 1; i < k.length; i++) this.fl(k[i]); } return this; }
   // explicit hit rect (node content space). A HIT item also sets the node's HIT flag.
   hit(x, y, w, h) { return this.op(7, 4).fl(x).fl(y).fl(w).fl(h); }
 };
 const ALIGN = { left: 0, center: 1, right: 2 };
+// gradients: plain data (safe to JSON / diff), usable wherever a colour is. stops: [[offset 0..1, rgba], ...] or [{ offset, color }];
+// o.spread: 'pad' (default) | 'repeat' | 'reflect'. Geometry is in the item's space (before the node transform).
+const SPREAD = { pad: 0, repeat: 1, reflect: 2 };
+function gstops(st) { const s = (st || []).map(x => Array.isArray(x) ? [+x[0], x[1] >>> 0] : [+x.offset, x.color >>> 0]); if (!s.length) throw new Error('JRender gradient: no stops'); return s; }
+const gpaint = (kind, p, stops, o) => ({ gradient: 1, kind, spread: SPREAD[o && o.spread] || 0, p, stops: gstops(stops) });
+// linear from (x0, y0) to (x1, y1); radial between two circles (canvas createRadialGradient); conic around (cx, cy) from angle (radians, clockwise)
+const linear = (x0, y0, x1, y1, stops, o) => gpaint(1, [x0, y0, x1, y1, 0, 0], stops, o);
+const radial = (x0, y0, r0, x1, y1, r1, stops, o) => gpaint(2, [x0, y0, r0, x1, y1, r1], stops, o);
+const conic = (angle, cx, cy, stops, o) => gpaint(3, [angle, cx, cy, 0, 0, 0], stops, o);
 // richText/richLayout lineHeight is a FACTOR (default 1.25), unlike textBox/wrap which use absolute CSS px.
 // Values > 4 are almost always host misuse (passing px); convert to factor using the max run size so layout stays sane.
 function richLineHeight(runs, o) {
@@ -275,7 +294,7 @@ class Renderer {
       this.M.buf += nb.size - g.vb.size; g.vb.destroy(); g.vb = nb; this.pk(); if (fl & F.VERTS) dirty(); }
     else if (fl & F.VERTS) dirty();
     if (!g.gb || fl & F.GROUPS) { const n = x.jrd_len(h, 1), nb = this.buffer(g.gb, n, GPUBufferUsage.STORAGE); if (nb !== g.gb) g.bg = null; g.gb = nb; q.writeBuffer(g.gb, 0, mem, x.jrd_ptr(h, 1), n); }
-    if (!g.ub || fl & F.UNI) { const nb = this.buffer(g.ub, 32, GPUBufferUsage.UNIFORM); if (nb !== g.ub) g.bg = null; g.ub = nb; q.writeBuffer(g.ub, 0, mem, x.jrd_ptr(h, 2), 32); }
+    if (!g.ub || fl & F.UNI) { const nb = this.buffer(g.ub, 32, GPUBufferUsage.UNIFORM); if (nb !== g.ub) g.bg = null; g.ub = nb; q.writeBuffer(g.ub, 0, mem, x.jrd_ptr(h, 2), 32); g.u0 = new Float32Array(mem, x.jrd_ptr(h, 2), 8).slice(); g.mapped = 0; }
     if (fl & (F.RANGES | F.REALLOC) || !g.ranges.length) g.ranges = new Uint32Array(mem, x.jrd_ptr(h, 3), x.jrd_len(h, 3) >> 2).slice();
     g.bg ||= this.dev.createBindGroup({ layout: this.bgl, entries: [{ binding: 0, resource: { buffer: g.ub } }, { binding: 1, resource: { buffer: g.gb } }] });
     x.jrd_clean(h); }
@@ -286,9 +305,19 @@ class Renderer {
     for (const e of this.entries) { const g = e.scene.gpu; if (!e.scene.h || !g || !g.ranges.length) continue;
       const vx = Math.round(e.x * d), vy = Math.round(e.y * d), vw = Math.round(e.w * d), vh = Math.round(e.h * d);
       const cx = Math.max(0, vx), cy = Math.max(0, vy), cw = Math.min(this.c.width, vx + vw) - cx, chh = Math.min(this.c.height, vy + vh) - cy; if (cw <= 0 || chh <= 0) continue;
-      p.setViewport(vx, vy, vw, vh, 0, 1); p.setScissorRect(cx, cy, cw, chh); p.setPipeline(this.pipe); p.setBindGroup(0, g.bg); p.setVertexBuffer(0, g.vb);
+      this.place(p, g, vx, vy, vw, vh); p.setScissorRect(cx, cy, cw, chh); p.setPipeline(this.pipe); p.setBindGroup(0, g.bg); p.setVertexBuffer(0, g.vb);
       for (let i = 0; i < g.ranges.length; i += 2) { p.draw(g.ranges[i + 1], 1, g.ranges[i], 0); n++; } }
-    p.end(); this.dev.queue.submit([enc.finish()]); this.draws = n; this.cursorSync(); if (more) this.request(); return n; }
+    const life = []; if (this.overlay) n += this.overlay(p, d, life) || 0; /* extra layers (jrender-images) draw in the same pass */
+    p.end(); this.dev.queue.submit([enc.finish()]); for (const b of life) { try { b.destroy(); } catch (_) {} }
+    this.draws = n; this.cursorSync(); if (more) this.request(); return n; }
+  // A WebGPU viewport must lie inside the attachment. A scene inside the canvas uses its own rect, as the core's uniform expects.
+  // A scene that reaches past an edge uses the whole canvas instead, with the uniform remapped by the same affine change
+  // (NDC' = NDC*vw/W + (vw + 2vx)/W - 1, and likewise for y), so each scene px lands on the same device px with no stretch.
+  place(p, g, vx, vy, vw, vh) { const W = this.c.width, H = this.c.height, q = this.dev.queue;
+    if (vx >= 0 && vy >= 0 && vx + vw <= W && vy + vh <= H) { if (g.mapped) { q.writeBuffer(g.ub, 0, g.u0); g.mapped = 0; } p.setViewport(vx, vy, vw, vh, 0, 1); return; }
+    const u = g.u0.slice(), kx = vw / W, ky = vh / H;
+    u[0] = g.u0[0] * kx; u[2] = g.u0[2] * kx + (vw + 2 * vx) / W - 1; u[1] = g.u0[1] * ky; u[3] = g.u0[3] * ky + 1 - (2 * vy + vh) / H;
+    q.writeBuffer(g.ub, 0, u); g.mapped = 1; p.setViewport(0, 0, W, H, 0, 1); }
   // cursor from the current hit state under the last pointer position (after patches, scrolls and layout changes too)
   cursorSync() { const q = this.ptr; if (!q || !this.attached) return; let cur = '', t = null;
     if (q.cap) { const e = this.entries.find(t => t.scene === q.s && t.scene.h); if (e) { const X = q.X - e.x, Y = q.Y - e.y; if (X >= 0 && Y >= 0 && X < e.w && Y < e.h) t = [e.scene, X, Y, e]; } }
@@ -698,7 +727,7 @@ class TextField {
   remove() { this.blur(); this.off(); clearInterval(this.bt); const F = this.r.fields, k = F.indexOf(this); if (k >= 0) F.splice(k, 1); if (this.s.h) this.s.patch(new Patch().remove(this.id).remove(this.gid)); this.r.request(); }
 }
 
-root.JRender = { EV, EVNAME, NF, MOD, RS, GF, F, rgba, hex, b64ToBytes, b91ToBytes, embedded, DL, Patch, Core, DLScene, GPUContext, Renderer, ANIM, SMNAME, POSES, ViewStates, graphemeBounds, TextEdit, TextField };
+root.JRender = { EV, linear, radial, conic, EVNAME, NF, MOD, RS, GF, F, rgba, hex, b64ToBytes, b91ToBytes, embedded, DL, Patch, Core, DLScene, GPUContext, Renderer, ANIM, SMNAME, POSES, ViewStates, graphemeBounds, TextEdit, TextField };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 

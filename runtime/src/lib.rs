@@ -8,6 +8,8 @@ pub mod rig;
 pub mod coin;
 pub mod fish;
 pub mod tess;
+#[cfg(feature = "dl")] pub mod paint;
+#[cfg(feature = "dl")] pub mod stroke;
 #[cfg(feature = "dl")] pub mod dl;
 use rig::*;
 use geom::*;
