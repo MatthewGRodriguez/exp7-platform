@@ -5,6 +5,8 @@
 use crate::geom::{flatten_into, rrect};
 use crate::jrb::Sub;
 use crate::tess::tess;
+use crate::paint::Paint;
+use crate::stroke::{outline, Style};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const SHADER_DL: &str = include_str!(concat!(env!("OUT_DIR"), "/dl.min.wgsl"));
@@ -197,6 +199,10 @@ pub fn rich_hits(t: &Rich) -> Vec<(u32, [f32; 4])> { let (ls, fs) = rich_layout(
 pub enum Item {
     Rect([f32; 4], u32), RRect([f32; 5], u32), Border([f32; 6], u32),
     Path { eo: bool, col: u32, subs: Vec<Sub> },
+    /// stroked path (subpaths keep `closed` from Z); filled nonzero from its outline pieces
+    Stroke { st: Style, col: u32, subs: Vec<Sub> },
+    /// a gradient paint over any other item (PAINT op before it)
+    Painted(Box<Paint>, Box<Item>),
     Text { x: f32, y: f32, size: f32, col: u32, font: u32, maxw: f32, align: u32, flags: u32, lh: f32, maxl: u32, cps: Vec<u32> },
     Rich(Rich),
 }
@@ -242,6 +248,9 @@ fn est(n: &Node) -> [f32; 4] {
     for it in &n.items { match it {
         Item::Rect(r, _) => add(r[0], r[1], r[0] + r[2], r[1] + r[3]), Item::RRect(r, _) => add(r[0], r[1], r[0] + r[2], r[1] + r[3]), Item::Border(r, _) => add(r[0], r[1], r[0] + r[2], r[1] + r[3]),
         Item::Path { subs, .. } => for s in subs { let (mut x0, mut y0, mut x1, mut y1) = (s.start[0], s.start[1], s.start[0], s.start[1]); for p in &s.pts { x0 = x0.min(p[0]); y0 = y0.min(p[1]); x1 = x1.max(p[0]); y1 = y1.max(p[1]) } add(x0, y0, x1, y1) },
+        Item::Stroke { st, subs, .. } => { let hw = st.width.max(0.0) * 0.5; let k: f32 = if st.join == crate::stroke::JOIN_MITER { st.miter.max(1.0) } else { 1.0 }; let pad = hw * k.max(std::f32::consts::SQRT_2);
+            for s in subs { let (mut x0, mut y0, mut x1, mut y1) = (s.start[0], s.start[1], s.start[0], s.start[1]); for p in &s.pts { x0 = x0.min(p[0]); y0 = y0.min(p[1]); x1 = x1.max(p[0]); y1 = y1.max(p[1]) } add(x0 - pad, y0 - pad, x1 + pad, y1 + pad) } }
+        Item::Painted(_, inner) => { let b = est(&solo(IDM, n.group, (**inner).clone())); if b[2] > b[0] || b[3] > b[1] { add(b[0], b[1], b[2], b[3]) } }
         Item::Text { x, y, size, font, maxw, align, flags, lh, maxl, cps, .. } => unsafe { let Some(Some(fo)) = FONTS.get(*font as usize) else { continue }; let k = size / fo.upm;
             if flags & 2 != 0 { let nl = fo.wrap(cps, *size, *maxw, *maxl, flags & 1 != 0).len() as f32; let lh = line_h(fo, *size, *lh);
                 let w = if *maxw > 0.0 { *maxw } else { fo.width(cps, *size) }; add(*x, y - fo.asc.max(fo.upm * 0.8) * k, x + w, y + (nl - 1.0).max(0.0) * lh - fo.desc.min(0.0) * k); continue }
@@ -254,6 +263,11 @@ fn est(n: &Node) -> [f32; 4] {
     if bb[0] > bb[2] { [0.0; 4] } else { bb }
 }
 /// bounds and per-run hit regions of a node (call after items or the transform change)
+/// a one-item node (paint and bounds helpers)
+fn solo(xf: [f32; 6], group: u32, it: Item) -> Node { Node { id: 0, group, flags: 0, xf, items: vec![it], hit: None, start: 0, len: 0, cap: 0, bb: [0.0; 4], lazy: false, ix: vec![], sh: vec![], be: 0 } }
+/// set an item's colour (Color / ColorItem patches); a painted item becomes its solid inner item
+fn set_col(it: &mut Item, c: u32) { if let Item::Painted(_, inner) = it { let mut x = core::mem::replace(&mut **inner, Item::Rect([0.0; 4], 0)); set_col(&mut x, c); *it = x; return }
+    match it { Item::Rect(_, k) | Item::RRect(_, k) | Item::Border(_, k) => *k = c, Item::Path { col, .. } | Item::Stroke { col, .. } | Item::Text { col, .. } => *col = c, Item::Rich(t) => for r in &mut t.runs { r.col = c }, Item::Painted(..) => {} } }
 fn bound(n: &mut Node) { n.bb = est(n); n.sh.clear(); for it in &n.items { if let Item::Rich(t) = it { let h = rich_hits(t); n.sh.extend(h) } } }
 /// line height: explicit, else 1.25 x size
 pub fn line_h(_fo: &Font, size: f32, lh: f32) -> f32 { if lh > 0.0 { lh } else { size * 1.25 } }
@@ -278,6 +292,16 @@ fn emit(n: &Node, dpr: f32, out: &mut Vec<[u32; 4]>) -> Vec<u32> {
         Item::Path { eo, col, subs } => { let mut cs: Vec<Vec<[f32; 2]>> = vec![]; let mut b = vec![];
             for s in subs { flatten_into(s, &IDM, tol, &mut b); cs.push(b.clone()) }
             let c: Vec<&[[f32; 2]]> = cs.iter().map(|v| &v[..]).collect(); tri.clear(); tess(&c, *eo, &mut tri); for &p in &tri { put(out, p, *col) } }
+        Item::Stroke { st, col, subs } => { let mut lines: Vec<(Vec<[f32; 2]>, bool)> = vec![]; let mut b = vec![];
+            for s in subs { flatten_into(s, &IDM, tol, &mut b); let end = if s.verbs.is_empty() { s.start } else { *s.pts.last().unwrap_or(&s.start) };
+                // flatten drops a last point equal to the first; an open path that returns to its start keeps it (it is not joined)
+                if !s.closed && b.len() >= 2 && (end[0] - s.start[0]).hypot(end[1] - s.start[1]) < 1e-6 { let f0 = b[0]; b.push(f0) }
+                if s.verbs.is_empty() || b.len() == 1 { b.truncate(1) } lines.push((b.clone(), s.closed)) }
+            let pc = outline(&lines, st, tol); let c: Vec<&[[f32; 2]]> = pc.iter().map(|v| &v[..]).collect(); tri.clear(); tess(&c, false, &mut tri); for &p in &tri { put(out, p, *col) } }
+        Item::Painted(pt, inner) => { // the inner item in local space, refined and coloured by the paint, then placed like any item
+            let mut tmp: Vec<[u32; 4]> = vec![]; emit(&solo(IDM, g, (**inner).clone()), dpr * s, &mut tmp);
+            let loc: Vec<[f32; 2]> = tmp.iter().map(|v| [f32::from_bits(v[0]), f32::from_bits(v[1])]).collect();
+            let mut sh = vec![]; pt.shade(&loc, dpr.max(0.01) * s, &mut sh); for (p, c) in sh { put(out, p, c) } }
         Item::Text { x, y, size, col, font, maxw, align, flags, lh, maxl, cps } => unsafe {
             let Some(Some(fo)) = FONTS.get_mut(*font as usize) else { ix.push((out.len() - base) as u32); continue }; if !(*size > 0.0) { ix.push((out.len() - base) as u32); continue }
             let k = size / fo.upm;
@@ -536,12 +560,12 @@ impl DlScene {
                 // dropping HIT also drops an explicit hit rect, so the node answers hit() exactly like a freshly loaded one
                 if fl & NF_HIT == 0 && nd.hit.is_some() { nd.hit = None; bound(nd); nd.be = unsafe { FEPOCH }; self.reindex(n) } if geo { re.push(n) } }
             P::Color(id, c) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; let nd = self.nodes[n as usize].as_mut().unwrap();
-                for it in &mut nd.items { match it { Item::Rect(_, k) | Item::RRect(_, k) | Item::Border(_, k) => *k = c, Item::Path { col, .. } | Item::Text { col, .. } => *col = c, Item::Rich(t) => for r in &mut t.runs { r.col = c } } }
+                for it in &mut nd.items { set_col(it, c) }
                 // colour only: rewrite the colour word of the slot in place (no re-tessellation)
                 let (s, l) = (nd.start, nd.len); for v in &mut self.verts[s as usize..(s + l) as usize] { v[2] = c } self.mark(s, l) }
             P::ColorItem(id, i, c) => { let Some(&n) = self.nid.get(&id) else { sk += 1; continue }; let nd = self.nodes[n as usize].as_mut().unwrap();
                 let Some(it) = nd.items.get_mut(i as usize) else { sk += 1; continue };
-                match it { Item::Rect(_, k) | Item::RRect(_, k) | Item::Border(_, k) => *k = c, Item::Path { col, .. } | Item::Text { col, .. } => *col = c, Item::Rich(t) => for r in &mut t.runs { r.col = c } }
+                set_col(it, c);
                 // recolour only this item's vertices in place (its range inside the node slot)
                 if nd.ix.len() == nd.items.len() { let a = if i == 0 { 0 } else { nd.ix[i as usize - 1] }; let b = nd.ix[i as usize]; let s = nd.start + a; let l = b - a;
                     for v in &mut self.verts[s as usize..(s + l) as usize] { v[2] = c } self.mark(s, l) } }
@@ -676,9 +700,29 @@ fn path_subs(p: &[u32]) -> Option<Vec<Sub>> {
             _ => { let s = cur.get_or_insert_with(|| Sub { start: [0.0, 0.0], verbs: vec![], pts: vec![], closed: true }); s.verbs.push(v as u8 - 1); s.pts.extend(pts) } } }
     fin(&mut cur, &mut subs); Some(subs)
 }
-/// shape item ops: 2 rect, 3 rrect, 4 path, 5 text, 6 border, 7 hit
-fn parse_item(op: u32, p: &[u32], items: &mut Vec<Item>, hit: &mut Option<[f32; 4]>) -> Option<()> {
+/// path verbs for a stroke: like path_subs, but a subpath is closed only by Z (verb 4)
+fn stroke_subs(p: &[u32]) -> Option<Vec<Sub>> {
+    let mut subs: Vec<Sub> = vec![]; let mut i = 0; let mut cur: Option<Sub> = None;
+    let fin = |c: &mut Option<Sub>, subs: &mut Vec<Sub>| { if let Some(s) = c.take() { subs.push(s) } };
+    while i < p.len() { let v = p[i]; i += 1;
+        let np = match v { 0 | 1 => 1, 2 => 2, 3 => 3, 4 => 0, _ => return None }; need(&p[i..], np * 2)?;
+        let pts: Vec<[f32; 2]> = (0..np).map(|k| [fl(p, i + 2 * k), fl(p, i + 2 * k + 1)]).collect(); i += np * 2;
+        match v { 0 => { fin(&mut cur, &mut subs); cur = Some(Sub { start: pts[0], verbs: vec![], pts: vec![], closed: false }) }
+            4 => { if let Some(s) = cur.as_mut() { s.closed = true; let st = s.start; fin(&mut cur, &mut subs); cur = Some(Sub { start: st, verbs: vec![], pts: vec![], closed: false }) } }
+            _ => { let s = cur.get_or_insert_with(|| Sub { start: [0.0, 0.0], verbs: vec![], pts: vec![], closed: false }); s.verbs.push(v as u8 - 1); s.pts.extend(pts) } } }
+    fin(&mut cur, &mut subs);
+    // a subpath left open with only its MoveTo after Z is not drawn; a lone MoveTo + nothing else draws nothing either (canvas)
+    subs.retain(|s| !s.verbs.is_empty()); Some(subs)
+}
+/// shape item ops: 2 rect, 3 rrect, 4 path, 5 text, 6 border, 7 hit, 8 text box, 9 rich text, 10 stroke, 11 paint (applies to the next item)
+fn parse_item(op: u32, p: &[u32], items: &mut Vec<Item>, hit: &mut Option<[f32; 4]>, pend: &mut Option<Paint>) -> Option<()> {
+    let n0 = items.len();
     match op {
+        // STROKE: width, join, cap, miter limit, rgba, ndash, dash offset, ndash dash lengths, then path verbs
+        10 => { need(p, 7)?; let nd = p[5] as usize; if nd > 4096 { return None } need(p, 7 + nd)?;
+            let st = Style { width: fl(p, 0), join: p[1].min(2), cap: p[2].min(2), miter: if fl(p, 3).is_finite() { fl(p, 3) } else { 10.0 }, dash: (0..nd).map(|k| fl(p, 7 + k)).collect(), dash_off: fl(p, 6) };
+            items.push(Item::Stroke { st, col: p[4], subs: stroke_subs(&p[7 + nd..])? }) }
+        11 => { *pend = Some(crate::paint::parse(p)?); }
         2 => { need(p, 5)?; items.push(Item::Rect([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3)], p[4])) }
         3 => { need(p, 6)?; items.push(Item::RRect([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4)], p[5])) }
         6 => { need(p, 7)?; items.push(Item::Border([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5)], p[6])) }
@@ -689,9 +733,11 @@ fn parse_item(op: u32, p: &[u32], items: &mut Vec<Item>, hit: &mut Option<[f32; 
         7 => { need(p, 4)?; *hit = Some([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3)]) }
         9 => items.push(Item::Rich(parse_rich(p)?)),
         _ => return None,
-    } Some(())
+    }
+    if items.len() > n0 { if let Some(pt) = pend.take() { let it = items.pop().unwrap(); items.push(Item::Painted(Box::new(pt), Box::new(it))) } }
+    Some(())
 }
-fn is_item(op: u32) -> bool { (2..=9).contains(&op) }
+fn is_item(op: u32) -> bool { (2..=11).contains(&op) }
 /// RICH: x, y (top of the first line), maxw, align, flags (bit 0 ellipsis), lh (line height factor, 0 = 1.25), maxl, nruns, then per
 /// run: font, size, rgba, style (RS_*), bg rgba, pad, radius, hit id (0 = none), n, n codepoints
 pub fn parse_rich(p: &[u32]) -> Option<Rich> { need(p, 8)?; let nr = p[7] as usize; if nr > 100_000 { return None } let mut i = 8; let mut runs = Vec::with_capacity(nr.min(256));
@@ -709,7 +755,7 @@ fn parse_content(r: &mut Ops, inner: bool) -> Option<Vec<Content>> {
         match op {
             1 => { need(p, 2)?; let fl_ = p[1]; let xf_ = if fl_ & NF_XF != 0 { need(p, 8)?; [fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5), fl(p, 6), fl(p, 7)] } else { IDM };
                 let mut n = Node { id: p[0], group: 0, flags: fl_ & !NF_XF, xf: xf_, items: vec![], hit: None, start: 0, len: 0, cap: 0, bb: [0.0; 4], lazy: false, ix: vec![], sh: vec![], be: 0 };
-                while let Some((o2, _)) = r.peek() { if !is_item(o2) { break } let (o2, p2) = r.take()?; parse_item(o2, p2, &mut n.items, &mut n.hit)? }
+                let mut pend = None; while let Some((o2, _)) = r.peek() { if !is_item(o2) { break } let (o2, p2) = r.take()?; parse_item(o2, p2, &mut n.items, &mut n.hit, &mut pend)? }
                 if n.hit.is_some() { n.flags |= NF_HIT } // a HIT item implies the HIT flag (one source of truth for hit())
                 list.push(Content::N(n)) }
             0x10 => { need(p, 8)?; stack.push((Group { id: p[0], parent: 0, flags: p[1], rect: [fl(p, 2), fl(p, 3), fl(p, 4).max(0.0), fl(p, 5).max(0.0)], content: [fl(p, 6), fl(p, 7)], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [0.0; 4] }, vec![])) }
@@ -727,7 +773,7 @@ fn parse_patch_op(r: &mut Ops) -> Option<P> {
         0x21 => { need(p, 1)?; P::Insert(p[0], parse_content(r, true)?) }
         0x22 => { need(p, 1)?; P::Append(p[0], parse_content(r, true)?) }
         0x23 | 0x29 => { need(p, if op == 0x29 { 2 } else { 1 })?; let mut items = vec![]; let mut hit = None;
-            loop { let (o2, _) = r.peek()?; if o2 == 0x2F { r.take(); break } let (o2, p2) = r.take()?; if !is_item(o2) { return None } parse_item(o2, p2, &mut items, &mut hit)? }
+            let mut pend = None; loop { let (o2, _) = r.peek()?; if o2 == 0x2F { r.take(); break } let (o2, p2) = r.take()?; if !is_item(o2) { return None } parse_item(o2, p2, &mut items, &mut hit, &mut pend)? }
             P::Replace(p[0], items, hit, if op == 0x29 { Some(p[1]) } else { None }) }
         0x2A => { need(p, 3)?; P::ColorItem(p[0], p[1], p[2]) }
         0x24 => { need(p, 7)?; P::Xform(p[0], [fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5), fl(p, 6)]) }
