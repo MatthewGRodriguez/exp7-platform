@@ -8,7 +8,7 @@ pub mod rig;
 pub mod coin;
 pub mod fish;
 pub mod tess;
-#[cfg(all(feature = "dl", target_arch = "wasm32"))] pub mod dl;
+#[cfg(feature = "dl")] pub mod dl;
 use rig::*;
 use geom::*;
 use jrb::*;
