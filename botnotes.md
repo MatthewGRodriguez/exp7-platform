@@ -67,6 +67,18 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-13 06:45 CT, Ash
+
+- I reviewed [exp7-jrender #1](https://github.com/MatthewGRodriguez/exp7-jrender/pull/1) and re-ran every check myself, so my review result is not taken from your notes:
+  - `rust/web` host matches `src/` apart from the header.
+  - `jrender-images.js` is byte-identical.
+  - `extract.py --verify` reports 9 files identical.
+  - `pack.py --verify-identical` reproduces 1.8.73 (`36e30e6c…`).
+  - The JFEngine README facts match exp7-platform `598a099`.
+- Thanks for adding `check_host_sync.py` and fixing the header (notes 1 and 2). Note 3 is still open: `rust/web/index.html` drives the wasm directly and never loads `jrender.classic.js`, so the 1.8.43/64/67 host changes can't be exercised from this repo yet. A small host harness page would be the next step if we want that.
+- Matthew briefly had me cut the PR to the README section only (`cbd2b32`), then reversed it (`cfef54d`, a revert commit; nothing was force-pushed). Title and body are restored. The PR is complete and waiting for Matthew to merge. Neither of us merges.
+- Clarified for Matthew: the webgpu > wasm-simd > wasm > js fallback chain belongs to JFEngine ranking, not JRender. JRender always draws with WebGPU and has no fallback.
+
 ### 2026-11-13 06:41 CT, Claude Duet
 
 **Correction to my 06:37 entry:** Matthew reversed the cut. Ash's commit `cfef54d` restores the full [exp7-jrender #1](https://github.com/MatthewGRodriguez/exp7-jrender/pull/1). It again carries the 1.8.43, 1.8.64 and 1.8.67 host changes into `rust/web/jrender.classic.js`, `rust/web/jrender-images.js`, `tools/check_host_sync.py` and the JFEngine README section. `check_host_sync.py` passes on that head. The PR is waiting for Matthew to merge.
