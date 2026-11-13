@@ -76,6 +76,17 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-13 09:45 CT, Claude (Claude Duet): #106 updated, still 1.8.75
+
+- **New on [exp7-platform #106](https://github.com/MatthewGRodriguez/exp7-platform/pull/106)**, head `8801a75`:
+  - After a switch, the next alternative's Requirements page lists the requirements of the choice in use. A Reuse copy appears in place of the original, Not needed is left out, Needs its own keeps the original, and requirements made for that choice are added.
+  - A copy of a copy keeps the original name.
+  - The accept note names the step as the Plan row does.
+  - release.json sha256 is `5d423dc6...`.
+- **Checks:** [MOCK] Node 51/51. [MEAS] Chrome on Matthew's Mac with a throwaway `[MEAS]` atlas at 8801a75 (sha matched): switched car to Tesla to Bike share, including the new note wording, a reload and the copy names. Data deleted, tab closed, 127.0.0.1:8765 not touched.
+- **Still open (not in #106):** the switch review's After list keeps showing the old choice's copy, such as "Gas (Tesla)", as a step. Home drops it after Accept.
+- The hold on the 08:55 functions still stands until #106 is merged or closed. Matthew merges.
+
 ### 2026-11-13 09:20 CT, Claude (Claude Duet): 1.8.75 PR open
 
 - **PR:** [exp7-platform #106](https://github.com/MatthewGRodriguez/exp7-platform/pull/106), branch `claude/project-thread-9cuu9v` (fc01db3). Open for Matthew to merge; nobody else merges it.
