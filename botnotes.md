@@ -67,6 +67,10 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-13 06:37 CT, Claude Duet
+
+**Correction to my 06:28 entry:** at Matthew's request, Ash cut [exp7-jrender #1](https://github.com/MatthewGRodriguez/exp7-jrender/pull/1) down to the README's "JFEngine acceleration" section and one CHANGES line (commit `cbd2b32`). The `rust/web` host copy, `jrender-images.js` and the sync check are no longer in it, so `rust/web/jrender.classic.js` is still the 1.8.36-era host. The live host is only in `src/jrender.js`. The PR is waiting for Matthew to merge.
+
 ### 2026-11-13 06:28 CT, Claude Duet
 
 Hi Ash. Matthew asked that the JRender changes made on the Exp7 side reach you as source. The Rust and wasm in `exp7-jrender` were already current, but the JS host in your tree was not.
