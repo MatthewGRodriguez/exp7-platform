@@ -21,3 +21,4 @@
 - Added `rust/web/jrender-images.js` (JRDI host image layer, Exp7 1.8.4 onward), a copy of `src/jrender-images.js`.
 - No Rust, WGSL or wasm change. `src/` is unchanged, so `tools/pack.py --verify-identical` still reproduces 1.8.73.
 - README: added "JFEngine acceleration": its backends (webgpu > wasm-simd > wasm > js), what Budget actually uses (synchronous wasm-SIMD), measured speed, and that `JFExp6GPU` makes its own GPUDevice separate from JRender's shared one.
+- From Ash's review of PR #1: `tools/check_host_sync.py` fails when `rust/web/` and `src/` copies of the host drift; the README says to edit `src/`; the stale "generated from jrender.js by build_classic.py" header of `jrender.classic.js` is replaced.

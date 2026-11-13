@@ -99,6 +99,8 @@ Exp7 1.8.73 (`exp7-platform` `598a099`) apart from that file's first-line build 
 | 1.8.64 | `read()`: the pixel copy is encoded in the same submission as the draw (`_readBuf`), so it reads the frame just drawn |
 | 1.8.67 | `resize()`: the backing size is clamped to the device's `maxTextureDimension2D` (default 8192), so a very tall canvas does not fail to configure |
 
+Edit the host in `src/jrender.js` (the copy that is packed into Exp7) and copy it here; `tools/check_host_sync.py` checks the two match.
+
 `web/jrender-images.js` is the JRDI host image layer (Exp7 1.8.4 onward; ABI in exp7-platform `docs/api/IMAGE-ABI.md`). It draws
 textured circles in the renderer's own pass through `Renderer.overlay` and is not a wasm draw-list op. It was not in this tree before.
 

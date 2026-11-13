@@ -1,5 +1,5 @@
-/* jrender.classic.js: generated from jrender.js by tools/exp7/build_classic.py, then edited by hand for the indexed DL core
-   (buffer growth by GPU copy, frame budget); jrender.js was not on this machine. See runtime/DL-INDEX.md. */
+/* jrender.classic.js: the JRender JS host that Exp7 ships (copied from src/jrender.js, Exp7 1.8.73). Edit src/jrender.js, then copy it
+   here; tools/check_host_sync.py fails if the two differ after this comment. History: runtime/DL-INDEX.md. */
 (function (root) {
 "use strict";
 // jrender.js: reusable JS glue for JRender (Rust -> Wasm + WebGPU). ES module, no dependencies, ASCII only.
