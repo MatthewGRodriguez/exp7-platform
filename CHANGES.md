@@ -22,3 +22,8 @@
 - No Rust, WGSL or wasm change. `src/` is unchanged, so `tools/pack.py --verify-identical` still reproduces 1.8.73.
 - README: added "JFEngine acceleration": its backends (webgpu > wasm-simd > wasm > js), what Budget actually uses (synchronous wasm-SIMD), measured speed, and that `JFExp6GPU` makes its own GPUDevice separate from JRender's shared one.
 - From Ash's review of PR #1: `tools/check_host_sync.py` fails when `rust/web/` and `src/` copies of the host drift; the README says to edit `src/`; the stale "generated from jrender.js by build_classic.py" header of `jrender.classic.js` is replaced.
+
+## 2026-11-13 — test page
+
+- Added `testpage/index.html`: the real Budget journal views (Home, Day schedule, Alternatives, Requirements) drawn with the renderer in `src/`, at 390×844 or 840 wide. The other scripts come from the exp7-platform lean HTML at the manifest revision (or `?lean=`). Sample data is in memory only.
+- README: "Test page" section. No change to `src/`, `rust/` or `tools/`.

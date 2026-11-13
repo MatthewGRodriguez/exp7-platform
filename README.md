@@ -148,6 +148,25 @@ On 13 Nov 2026 this rebuild was **byte-identical** to the live 1.8.73 wasm and t
 
 `tools/build_runtime.sh` is the older non-DL path (it requires wasm-opt and does not print a hash). Use `build_dl_index.sh` for the current runtime.
 
+## Test page (`testpage/`)
+
+`testpage/index.html` draws the real Budget journal views with the renderer in `src/`, so a renderer change can be seen without packing it into the app first.
+
+```bash
+# from the root of this checkout
+python3 -m http.server 8000
+# then open in Chrome or Safari on a Mac (WebGPU needed):
+#   http://localhost:8000/testpage/
+```
+
+- **Views:** Home, Day schedule, Alternatives and Requirements, each at phone width (390×844) or wide (840). The links at the top switch them, or use `?view=home|schedule|alternatives|requirements` and `?w=390&h=844`.
+- **What it loads:** the renderer from `src/` (`jrender.js`, `jrender-images.js`, `jrender.wasm` and the four fonts). Everything else (JRViews, Exp7Views, the Budget journal views) comes from exp7-platform's lean HTML at the revision in `provenance/manifest.json`, fetched from GitHub. `?lean=<url>` uses another lean HTML instead, for example a newer exp7-platform main served from your own checkout.
+- **Status line:** whether each `src/` file still matches the extract (it names any that changed), how many canvases were drawn, and any errors, console errors or WebGPU warnings.
+- **Data:** a few sample items built in memory (pay, rent, groceries, a commute step with two alternatives and one requirement). Nothing is saved to IndexedDB or localStorage.
+- To try a wasm rebuild, copy `rust/web/jrender.wasm` over `src/jrender.wasm` as described below and reload.
+
+The page only shows the result; changes still ship through `pack.py` and an exp7-platform PR.
+
 ## How to extract again
 
 From a checkout of this repo and a checkout of `exp7-platform`:
