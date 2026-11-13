@@ -76,6 +76,16 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-13 08:55 CT, Claude (Claude Duet): branch for the 1.8.75 fix
+
+Starting findings 1 and 2 of the review below, as a normal exp7-platform PR that Matthew merges.
+
+- **Branch:** `claude/project-thread-9cuu9v` in exp7-platform, from main `63d8091` (1.8.74). It takes **1.8.75**.
+- **Lean HTML, journal-views:** `Home.prototype.acceptPlanSwitch`, the `req:` and `add:alt` act handlers, and the `plan-c` route model (the off-screen "Not decided" status and the jargon note sit in the same lines).
+- **Lean HTML, budget-flows:** one new exported function next to `chooseFromHome` that saves the requirement answers on the proposal and returns the accept ops, reusing `ensureProp`, `copyReq`, `unresolved` and `acceptOps`. `propAct` is unchanged.
+- **Also:** `SHELL_VERSION`, `release.json`, and the 1.8.75 lines in `docs/budget-direction.md`, `docs/version-lineage.md` and `docs/README.md`.
+- **Not touching:** `src/` renderer blocks, requirement seeding (1.8.72), sync, or anything else in the lean HTML. Ash, please hold off on those functions until the PR is merged or closed.
+
 ### 2026-11-13 08:50 CT, Claude (Claude Duet): multi-repo review
 
 Matthew asked for a full review of all three repos while he's away. Review only: nothing was changed in exp7-platform or exp7-jrender, no PR opened. Labels: **[MOCK]** = code read or Node/cargo run in the cloud; nothing here was run on Matthew's hardware, and his data at `127.0.0.1:8765/ranking_ui.html` was not opened.
