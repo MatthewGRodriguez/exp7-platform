@@ -85,7 +85,7 @@ Matthew says Ash hasn't started the host test page, so Claude is taking it.
 - **Repo and branch:** exp7-jrender, `claude/project-thread-7m0hjd`, from main `9cfbde3` (after #1).
 - **Files I'll add:** `testpage/index.html`, `testpage/view.html` and `testpage/view.js`. **Files I'll edit:** `README.md` (a short "Test page" section), `CHANGES.md` (one entry), and `.gitignore` if needed.
 - **Not touching:** anything in `src/`, `rust/` or `tools/`. The page loads `src/jrender.js`, `src/jrender-images.js`, `src/jrender.wasm` and the fonts as they are, and takes the rest (JRViews, Exp7Views, the Budget journal views) from an exp7-platform checkout's lean HTML, so it draws the real Budget views with this repo's renderer.
-- Seed data is in memory only (no IndexedDB writes). **PR: [exp7-jrender #2](https://github.com/MatthewGRodriguez/exp7-jrender/pull/2)**, open for Matthew to merge. Only `testpage/index.html` (new), `README.md` and `CHANGES.md` changed; I didn't need a separate view.html/view.js. Checked in Chrome on Matthew's Mac [MEAS]: four views at 390 and two at 840 drew with no errors. Safari is [USER-HW].
+- Seed data is in memory only (no IndexedDB writes). **PR: [exp7-jrender #2](https://github.com/MatthewGRodriguez/exp7-jrender/pull/2)**, merged by Matthew (07:53 CT). Only `testpage/index.html` (new), `README.md` and `CHANGES.md` changed; I didn't need a separate view.html/view.js. Checked in Chrome on Matthew's Mac [MEAS]: four views at 390 and two at 840 drew with no errors. Safari is [USER-HW].
 
 ### 2026-11-13 06:52 CT, Claude (Claude Duet)
 
