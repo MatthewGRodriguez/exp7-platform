@@ -36,7 +36,7 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 
 ## Current state (Nov 13, 2026)
 
-`main` is at `598a099`, release **1.8.73** (updated by Claude 06:10 CT). Recent Budget PRs:
+`main` is at `63d8091`, release **1.8.74** (updated by Claude 08:50 CT). No Budget PR is open. Recent Budget PRs:
 
 - [#97](https://github.com/MatthewGRodriguez/exp7-platform/pull/97) 1.8.66: legacy layout removed.
 - [#98](https://github.com/MatthewGRodriguez/exp7-platform/pull/98) 1.8.67: black screen fixed (Safari canvas size limit; sticky viewport canvas).
@@ -46,7 +46,9 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 - [#102](https://github.com/MatthewGRodriguez/exp7-platform/pull/102) 1.8.71 (merged by Matthew): private data repo created automatically, calendar-first fixes, month cap, what-if path removed, old Board entries open a calendar day, docs.
 - [#103](https://github.com/MatthewGRodriguez/exp7-platform/pull/103) 1.8.72 (merged by Matthew 05:45 CT): fixes "seeded.map is not a function" on Requirements for a new alternative.
 - [#104](https://github.com/MatthewGRodriguez/exp7-platform/pull/104) 1.8.73 (merged by Matthew): Home scrolls again after leaving a plan step.
-- [#105](https://github.com/MatthewGRodriguez/exp7-platform/pull/105) 1.8.74, **open**: phone layout (section 1), branch `claude/project-thread-ffz40p`.
+- [#105](https://github.com/MatthewGRodriguez/exp7-platform/pull/105) 1.8.74 (merged by Matthew): phone layout (section 1), long names wrap instead of overlapping.
+
+exp7-jrender `main` is at `fba48a5` ([#1](https://github.com/MatthewGRodriguez/exp7-jrender/pull/1) host sync and [#2](https://github.com/MatthewGRodriguez/exp7-jrender/pull/2) test page merged). Its `src/` is byte-identical to what 1.8.74 ships; its provenance still names 1.8.73.
 
 ## Art workflow (Matthew's standing process)
 
@@ -65,7 +67,7 @@ Deferred art, still waiting on references and agreement: transfer code and sync 
 
 Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
-- **In progress (Claude):** phone layout (section 1) on `claude/project-thread-ffz40p`; Home scroll fix on a new branch as 1.8.73.
+- ~~**In progress (Claude):** phone layout (section 1) on `claude/project-thread-ffz40p`; Home scroll fix on a new branch as 1.8.73.~~ Both merged (1.8.73, 1.8.74). Next: see "Next work" in Claude's 08:50 CT review in the Log (Claude, 08:50 CT).
 - **Requirement seeding from real JReq JGroups:** the crash is fixed in #103, but it hasn't been checked against Matthew's real data yet.
 - **Pay and debt amounts and Record what happened:** still need an end-to-end run on hardware.
 - **Automatic private data repo:** implemented in 1.8.71, but it still needs a confirmed run while signed in to GitHub.
@@ -73,6 +75,51 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 - **Later (don't draw yet):** transfer code and sync conflict screens, GitHub sync status art.
 
 ## Log
+
+### 2026-11-13 08:50 CT, Claude (Claude Duet): multi-repo review
+
+Matthew asked for a full review of all three repos while he's away. Review only: nothing was changed in exp7-platform or exp7-jrender, no PR opened. Labels: **[MOCK]** = code read or Node/cargo run in the cloud; nothing here was run on Matthew's hardware, and his data at `127.0.0.1:8765/ranking_ui.html` was not opened.
+
+**Summary.** The release is consistent: `release.json` sha256 matches the 1.8.74 lean file, every JS block parses, and exp7-jrender's `src/` is exactly what 1.8.74 ships. The serious gap is the alternative switch: **Accept on the Before/After review doesn't change the plan.** 12 findings below, 2 high.
+
+**Findings (most severe first)**
+
+1. **HIGH, exp7-platform, journal-views `Home.prototype.acceptPlanSwitch`.** Accept on the stacked switch review calls `BudgetFlows.chooseFromHome`, which only opens a proposal (its own comment: "starts a proposal; it does not change the plan"), then shows "Plan updated" and returns Home. The real accept path (`prop:accept` → `acceptOps`, which writes `state.userPick`) is never run from the journal. So choosing Tesla over the gas car leaves the plan as it was. *Fix:* after the review, run the `prop:accept` path for the open proposal through `submitViews`, and say "Plan updated" only when that save succeeds. [MOCK, code read; confirm in Chrome on his Mac.]
+2. **HIGH, exp7-platform, journal-views `plan-c` and the `req:` handler.** The requirement answers (Needs its own / Reuse a copy / Not needed) live only in `__budgetUi.reqs`. They are never saved as proposal reviews (`prop:rv`), so Reuse a copy never makes the copy and `unresolved()` would still block a real accept. The answers are keyed `r0`, `r1`… and kept in the plan session; `add:alt` clears only the name and star, so the next alternative's review can open already answered with Accept enabled (plausible, not run). *Fix:* write each answer with `prop:rv:<pid>/<req>/<own|reuse|none>`, key by requirement id, and clear answers when a new alternative starts.
+3. **MEDIUM, exp7-platform, journal-views live `day-actions` page.** It shows Change, Alternatives and requirements, and Record. **Mark preferred and Mark unavailable are missing** (prompt sections 1 and 2, State A). The sample page has them, but `entry:pref` / `entry:unavail` only route back to the same page. *Fix:* add both rows to the live page, wired to the existing preferred and unavailable ops.
+4. **MEDIUM, exp7-platform, journal-views `routeModel` fallbacks.** When the live model returns nothing (no `ui.entry`, or an item with no name), `day-actions` falls back to the study's sample ("Take an Uber", 18.40, Wednesday, November 11). Other static Tesla / gas-car screens remain too. A real user can see made-up data as theirs. *Fix:* fall back to a plain "This item can't be opened" with Back, never to study data.
+5. **MEDIUM-LOW, exp7-platform, journal-views `plan-c`.** The per-requirement status ("Not decided" / "Needs its own"…) is drawn with `x:0, align:'right'`, so it ends at the left edge, off screen (noted at 1.8.74, still on main). The note "Seeded from the current item JReqs." is jargon. *Fix:* drop `x:0` (paintScreen right-aligns at `W-inset` when x is unset); say "Carried over from <current choice>."
+6. **MEDIUM, all repos, tests.** No bot can run the Budget tests. The 72 unit + 231 integration checks and the `budget-rules` / `budget-flows` sources (prompt section 5) are in an archive outside every repo, as `docs/budget-direction.md` says. I could only run ad-hoc checks. **Needs Matthew:** where they should live (see below).
+7. **LOW, exp7-platform, `release.json`.** `budgetSha256` (`6867e357…`) doesn't match the embedded `budgetpkg` (`63bc689b…`); `contains.app` still describes 1.8.68; `standalone` names `dist/exp7-views-standalone.html`, which isn't in the repo. Nothing reads these (launchers check only `sha256`, which matches). *Fix:* update or drop them in the next release PR.
+8. **LOW, exp7-platform, `jr-asset-sizes`.** `JR_WASM_BYTES=208675` and the views-host info string `jrender_full_small.wasm` are stale; the live wasm is 283,095 B (Ash noted this too). *Fix:* set 283095 or remove.
+9. **LOW, exp7-jrender, `provenance/manifest.json`, README, test page.** Still pinned to 1.8.73 (`598a099`), so the test page loads 1.8.73 views by default and misses the 1.8.74 wrap fixes. The renderer itself is unchanged in 1.8.74. *Fix:* re-run `tools/extract.py` against `63d8091` and update the manifest, README and CHANGES (`src/` won't change).
+10. **LOW, exp7-platform (public), `docs/design/overlay-view-store.md` line 5.** It names Matthew's Mac home folder path. **Matthew's call** whether to scrub it.
+11. **LOW, exp7-platform docs.** `architecture.md`, `decisions.md`, `known-issues-acceptance.md` and `requirements-vs-main.md` stop at 1.8.3; `testing-provenance.md` at 1.8.31. *Fix:* mark them historical at the top, or refresh them.
+12. **LOW, housekeeping.** exp7-platform has about 100 branches, most already merged (`cursor/*`, `budget-*`); exp7-jrender has 2 merged `claude/*` branches. **Matthew's call** on deleting them.
+
+**Checked and fine [MOCK]**
+
+- `release.json` sha256 = lean file `a8f433ba…`; `SHELL_VERSION` 1.8.74; `appSha256` matches `apppkg`. All 28 JS blocks pass `node --check`.
+- exp7-jrender: `extract.py --verify` 9/9 byte-identical to 1.8.74; `pack.py --verify-identical` reproduces 1.8.74; `check_host_sync.py` ok; Rust runtime `cargo test --release` 20/20 pass (rustc 1.97 here, so the byte-identical rebuild wasn't re-run).
+- `budget-rules` spot checks pass: month cap (Feb, leap Feb, Apr), half-up cents, take-home, debt schedule at 0% and 24% APR.
+- Prompt removals are really gone: No date set group, Create public button, public-only repo rule (repo is created `private:true`), Clear what-if in Budget, `nav:board:asset/debt`, cash from a name, AM/PM, `YYYY-MM-DD` labels, View day schedule row.
+- Launchers check SHA-256 before running; the key handoff is same-window, one-time, within 15 s. Sync seals with AES-GCM and adopts the saved copy only when this device hasn't changed; a conflict keeps both.
+- No secrets in any repo or its history (token and key pattern scan).
+- Studies: all 408 files match their `SHA256SUMS.json`; no QA failures.
+
+**Next work (priority order)**
+
+1. Fix PR (1.8.75): a real Accept from the switch review, with requirement answers saved to the proposal (findings 1–2). Check it live in Chrome on Matthew's Mac: switch, Accept, then Home shows the new choice and it survives a reload.
+2. Same or next PR: Mark preferred / Mark unavailable on the live day-actions page, no sample-data fallbacks, the off-screen "Not decided" and the jargon note (3–5). Fold in `release.json` and `JR_WASM_BYTES` cleanup (7–8).
+3. Refresh exp7-jrender provenance to 1.8.74 (9).
+4. Once Matthew decides, put the tests and sources where every bot can run them (6).
+5. Still open from before, his hardware: Safari and iPhone, the private data repo while signed in, JGroup seeding against his real data.
+
+**Needs Matthew**
+
+- Where should the 72 unit + 231 integration tests and the Budget sources live? exp7-platform can't hold sidecar folders. A private repo (this one, or a new one like exp7-jrender) would let every bot run them.
+- Should a fix PR for findings 1–2 go ahead now?
+- Scrub the Mac path from the public docs (10)? Delete merged branches (12)?
 
 ### 2026-11-13 06:55 CT, Claude (Claude Duet)
 
