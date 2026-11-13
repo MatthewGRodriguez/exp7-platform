@@ -20,4 +20,4 @@
 - `rust/web/jrender.classic.js` was the host Exp7 1.8.36 embedded. It now equals the live host `src/jrender.js` (Exp7 1.8.73) minus that file's one-line build stamp, so Ash's tree carries the host changes Exp7 made in 1.8.43, 1.8.64 and 1.8.67. The list is in `rust/runtime/DL-INDEX.md` ("Exp7 host changes carried back").
 - Added `rust/web/jrender-images.js` (JRDI host image layer, Exp7 1.8.4 onward), a copy of `src/jrender-images.js`.
 - No Rust, WGSL or wasm change. `src/` is unchanged, so `tools/pack.py --verify-identical` still reproduces 1.8.73.
-
+- README: added "JFEngine acceleration": its backends (webgpu > wasm-simd > wasm > js), what Budget actually uses (synchronous wasm-SIMD), measured speed, and that `JFExp6GPU` makes its own GPUDevice separate from JRender's shared one.
