@@ -80,6 +80,25 @@ The recorded Exp7 Board trace uploads 72 MB instead of 294 MB. Its CPU time chan
 `sh tools/build_dl_index.sh` builds `web/jrender.wasm` the way `tools/build_runtime.sh` does: opt-level s, then
 `wasm-opt -Oz` if it is installed, otherwise the cargo output is copied. The script prints the size and SHA-256.
 
-`web/jrender.classic.js` is the host that Exp7 1.8.36 embeds, with the host changes above edited in by hand. Its
+`web/jrender.classic.js` was the host that Exp7 1.8.36 embeds, with the host changes above edited in by hand. Since
+2026-11-13 it is the host Exp7 1.8.73 ships, so it also carries Exp7's later host changes; see "Exp7 host changes" below. Its
 source, `jrender.js`, was not on this machine. Exp7's copy is newer than `wasi03/js_core_demo/original-jrender.classic.js`:
 687 lines against 668, including alpha modes, scene hit policies and `pick()`.
+
+## Exp7 host changes carried back (2026-11-13)
+
+Exp7 changed the JS host after this tree's last copy. These changes are now in `web/jrender.classic.js`, which equals the host in
+Exp7 1.8.73 (`exp7-platform` `598a099`) apart from that file's first-line build stamp. Nothing in `runtime/` changed.
+
+| Exp7 release | Change |
+|---|---|
+| 1.8.43 (from Ash's review of 1.8.42) | `Items.rp`: a gradient colour on a rich-text run becomes the item's paint (one paint per item; the other runs keep their colours) |
+| 1.8.43 | Gradients throw on a non-finite stop offset or parameter, instead of writing it as 0 |
+| 1.8.43 | `Renderer.place`: a scene that reaches past the canvas edge writes its remapped uniform to a buffer of its own placement (`mapU`, freed by `dropMapU` on destroy), so two placements of the same scene no longer overwrite each other's uniform. `g.mapped` is gone |
+| 1.8.43 | `TextField` at rest (single line, unfocused): shows the start of the value with an ellipsis inside the box instead of a scrolled value spilling out |
+| 1.8.64 | `read()`: the pixel copy is encoded in the same submission as the draw (`_readBuf`), so it reads the frame just drawn |
+| 1.8.67 | `resize()`: the backing size is clamped to the device's `maxTextureDimension2D` (default 8192), so a very tall canvas does not fail to configure |
+
+`web/jrender-images.js` is the JRDI host image layer (Exp7 1.8.4 onward; ABI in exp7-platform `docs/api/IMAGE-ABI.md`). It draws
+textured circles in the renderer's own pass through `Renderer.overlay` and is not a wasm draw-list op. It was not in this tree before.
+
