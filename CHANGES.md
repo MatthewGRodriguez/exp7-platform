@@ -14,3 +14,11 @@
 - Imported path-filtered history from Matthew's Mac repo `~/Home/Dev/JRender` HEAD `58e98cba54b69ea6e96003ba9949808369aedb8f` (branch `dl-index`, no remote). Tracked files were clean; untracked evidence tarballs were not imported.
 - The full repo was too large for a complete bundle (working tree ~17 GB, `.git` 975 MB, huge tracked `scheduler_v*` audit logs). The import keeps renderer source dirs only. Filtered tip `b4b8f6dbe5a5893ba1db2ba4e7d174958cf0e095` (13 commits; hashes rewritten by the filter).
 - Rebuild with rustc 1.99.1 (`58cf8f9c35b355199727627d07ae34a4e2846d67`), `wasm32-unknown-unknown`, and `wasm-opt` version 133 via `rust/tools/build_dl_index.sh` produced a wasm byte-identical to live 1.8.73 (`7a384729...`, 283,095 bytes).
+
+## 2026-11-13 — Exp7 JS host changes carried into `rust/web/`
+
+- `rust/web/jrender.classic.js` was the host Exp7 1.8.36 embedded. It now equals the live host `src/jrender.js` (Exp7 1.8.73) minus that file's one-line build stamp, so Ash's tree carries the host changes Exp7 made in 1.8.43, 1.8.64 and 1.8.67. The list is in `rust/runtime/DL-INDEX.md` ("Exp7 host changes carried back").
+- Added `rust/web/jrender-images.js` (JRDI host image layer, Exp7 1.8.4 onward), a copy of `src/jrender-images.js`.
+- No Rust, WGSL or wasm change. `src/` is unchanged, so `tools/pack.py --verify-identical` still reproduces 1.8.73.
+- README: added "JFEngine acceleration": its backends (webgpu > wasm-simd > wasm > js), what Budget actually uses (synchronous wasm-SIMD), measured speed, and that `JFExp6GPU` makes its own GPUDevice separate from JRender's shared one.
+- From Ash's review of PR #1: `tools/check_host_sync.py` fails when `rust/web/` and `src/` copies of the host drift; the README says to edit `src/`; the stale "generated from jrender.js by build_classic.py" header of `jrender.classic.js` is replaced.

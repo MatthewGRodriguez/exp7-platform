@@ -49,6 +49,46 @@ Not used as JRender, and not extracted:
 - The third `createShaderModule` in the lean HTML (line 1260) is `JFExp6GPU`, a JFactor ranking compute shader, not JRender.
 - `apppkg` and `budgetpkg` are embedded app HTML packages. They do not contain `jr-wasm` or the JRender scripts. The shell's package inject path keeps the existing `jr-wasm` / font payloads rather than replacing them.
 
+## JFEngine acceleration (not JRender, but it uses the GPU too)
+
+JFEngine ranks alternatives (Board categories, calendar choices, plan steps). It is not part of JRender and is not in `src/`, but it is the other WebGPU user in the page, so it matters to anyone working on the renderer. Facts from exp7-platform 1.8.73 (`598a099`); background and measurements are in exp7-platform `docs/ranking-jfengine.md`.
+
+**Where it lives in the lean HTML**
+
+| Script | Role |
+|---|---|
+| `data-exp7-shared="jfactor"` | The Exp6 bundle: `JFExp6SIMD` (wasm and wasm-SIMD batch scorer), `JFExp6GPU` (WebGPU compute), `JFExp6Workers` |
+| `data-exp7-shared="jf-engine"` | `JFEngine` from Lore jeditor r29 (`jf_engine.js`, md5 `f9149946…`), verbatim apart from one marked `scoreSync` export |
+| `data-exp7-shared="exp7-rank"` | `Exp7Rank`: batches rows through JFEngine (`jfactorRows`, sync; `scoreRowsAsync`, async) |
+
+**Backends.** The chain is `webgpu > wasm-simd > wasm > js`. All four run the same Exp6 kernel (method 2 for ranking), and they give the same winner.
+
+- **wasm-SIMD / wasm:** `JFExp6SIMD`. A batch under 8 rows is padded with skip rows so it still runs in wasm.
+- **WebGPU:** `JFExp6GPU`. One compute pass (`@compute` entry `main`) scores a batch. The WGSL is an inline string array in the `jfactor` block; it is the `createShaderModule` that is not JRender (the third one in the page).
+- **Workers:** `scoreAsync` sends a batch of 256 rows or more to a Blob-URL worker pool by default.
+
+**What Budget actually uses.** Ranking runs inside the evaluator's synchronous passes (`JAtlasModel.rankAlts` → `Exp7Rank.jfactorRows` → `JFEngine.scoreSync`), so it uses wasm-SIMD where available, else wasm, else JS. WebGPU is reached only by async callers (`scoreRowsAsync` / `scoreAsync`) with batches of 64 rows or more (`gpuMinRows`). Real alternative groups have about 4 or 5 choices, so on Matthew's Mac ranking runs on wasm-SIMD **[USER-HW]**.
+
+**Measured speed** (from exp7-platform `docs/ranking-jfengine.md`):
+
+| | Old `Best()` (1.8.32) | JFEngine (1.8.33) |
+|---|---:|---:|
+| One group, 5,000 alternatives | 2,364 ms | 1.3 ms |
+| One group, 50,000 alternatives | 315,000 ms | 31 ms |
+| 100,000 groups of 5, one pass | about 1,200 ms | 122 ms |
+
+Those three rows are headless Chromium **[MEAS]**. On Matthew's Mac (Apple, Metal), 50,000 alternatives ranked in 28 ms on wasm-SIMD with the same winner **[USER-HW]**.
+
+**GPU device: not shared with JRender.**
+
+- JRender's views share one `GPUContext` device (since 1.8.67), but `JFExp6GPU.init()` calls `navigator.gpu.requestAdapter()` and `requestDevice()` itself. That makes a second `GPUDevice`, owned by JFEngine.
+- It is created when the first atlas view runtime starts. That runtime calls `JFEngine.detect()`, which awaits `JFExp6GPU.init()` with a 4 s timeout. JFEngine caches the result, so there is one such device per page, even though Budget's normal ranking never dispatches work to it.
+- Nothing here changes that. If the renderer work wants a single device for the whole page, the options are:
+  - pass JRender's `GPUContext` device into `JFExp6GPU`;
+  - make JFEngine's WebGPU probe lazy, on the first async batch of 64 rows or more.
+
+  Either is a change to the `jfactor` / `jf-engine` scripts in exp7-platform, not to this repo.
+
 JRViews, the views host, Budget journal views, and similar modules boot and use JRender. They are not the renderer, so they are not in `src/`.
 
 ## Rust source (`rust/`)
@@ -145,7 +185,7 @@ python3 tools/pack.py \
 
 `--verify-identical` is for an unmodified extract: the packed HTML must match the input byte-for-byte. That check passed for this 1.8.73 checkout (output SHA-256 `36e30e6c98769dadcaaf64cc5d66e3151cdf9a623091d3d9fa3cf500bb8659dc`).
 
-To change the core wasm, edit the Rust sources under `rust/runtime/`, rebuild with `rust/tools/build_dl_index.sh`, copy `rust/web/jrender.wasm` over `src/jrender.wasm`, then pack. To change only the JS host or image ABI, edit `src/jrender.js` or `src/jrender-images.js` and pack. After packing, copy the result into an `exp7-platform` branch and open a normal PR that Matthew merges. **Changes must ultimately land in `exp7-platform-lean.html`.** This repository is a working source mirror, not the shipping tree.
+To change the core wasm, edit the Rust sources under `rust/runtime/`, rebuild with `rust/tools/build_dl_index.sh`, copy `rust/web/jrender.wasm` over `src/jrender.wasm`, then pack. To change only the JS host or image ABI, edit `src/jrender.js` or `src/jrender-images.js` and pack. The host also has a copy beside the Rust runtime (`rust/web/jrender.classic.js`, `rust/web/jrender-images.js`). **Edit `src/`**, copy the change into `rust/web/`, and run `python3 tools/check_host_sync.py`; it fails if the two copies differ after each file's header comment. After packing, copy the result into an `exp7-platform` branch and open a normal PR that Matthew merges. **Changes must ultimately land in `exp7-platform-lean.html`.** This repository is a working source mirror, not the shipping tree.
 
 Pack replaces only the JRender JS and the five basE91 payloads. It does not write the derived WGSL files back as extra tags: core WGSL stays inside the wasm, and the image WGSL stays the string array in `jrender-images.js`. If you edit `src/shaders/jrender-images.wgsl`, update that array (or extend the packer) so the two cannot drift. Editing `src/shaders/jrender.wgsl` alone will not change the wasm; change `rust/runtime/src/dl.wgsl` and rebuild.
 
