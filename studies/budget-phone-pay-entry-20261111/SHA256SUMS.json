@@ -1,0 +1,78 @@
+{
+  "SPEC.md": {
+    "sha256": "29262f9950c4fe17a691fc83e0afdc730fed34e6d38a794af1ebf75c6cf91cd4",
+    "bytes": 14158
+  },
+  "author_designcraft.py": {
+    "sha256": "cab0790ddcac24af17c79a93b96907c5e67bff68b5d7ac0d883beedae23aad78",
+    "bytes": 11041
+  },
+  "budget-phone-pay-entry-closeup-bottom.png": {
+    "sha256": "8ab438f94f681b6377570bcfbd7e5fbbab06d98d826a1f9f32b8a8be0597a584",
+    "bytes": 54323
+  },
+  "budget-phone-pay-entry-closeup-fold.png": {
+    "sha256": "edbb712ce86f42dc4e086a98a2c997b8d22743606572fd4510fe3b9e31d4a411",
+    "bytes": 29846
+  },
+  "budget-phone-pay-entry-closeup-mid.png": {
+    "sha256": "a5393c52bc57269c55ee37de0ae012636428008fc467cea1bb7613257b465afe",
+    "bytes": 54566
+  },
+  "budget-phone-pay-entry-closeup-top.png": {
+    "sha256": "89fc3759a2b3484bb56b61cea3584a23acba4ef26988d14540edf13b27e317f1",
+    "bytes": 69848
+  },
+  "budget-phone-pay-entry-native.pdf": {
+    "sha256": "8534023a78bf7f877f8d32f52d1de289d222301f0fe96a9f7ca081d2edea9457",
+    "bytes": 25210
+  },
+  "budget-phone-pay-entry-native.png": {
+    "sha256": "99001bb4ccc7ef68a8c51550247d561c8523f537f6dc6ace6077aee429913297",
+    "bytes": 161020
+  },
+  "budget-phone-pay-entry-native@2x.png": {
+    "sha256": "2202ca11a5e8e75e5827e9c57ed1d1f44a36c9486e443ad84c608c2ed0820e51",
+    "bytes": 384850
+  },
+  "budget-phone-pay-entry-reopen.png": {
+    "sha256": "99001bb4ccc7ef68a8c51550247d561c8523f537f6dc6ace6077aee429913297",
+    "bytes": 161020
+  },
+  "budget-phone-pay-entry.designcraft": {
+    "sha256": "100ed58793bdeb2fd1ee2d83890782745d304a31b7e94be9442c0f9055685fce",
+    "bytes": 30859
+  },
+  "budget-phone-pay-entry.png": {
+    "sha256": "8555472d2efaeb7ce79332a54623e2324f1ec9724bfcf889dfd28a190703c053",
+    "bytes": 84199
+  },
+  "budget-phone-pay-entry.svg": {
+    "sha256": "17dfb34f4f820c8b7b295179d0e34a1006d1aaf12712d39d6c98baa1d9a91d8a",
+    "bytes": 9699
+  },
+  "budget-phone-pay-entry@2x.png": {
+    "sha256": "32a5cd1c29071a14007159f9b8bb20cd9c2f7ee48a253daf8e8fb4f1a82b903f",
+    "bytes": 193609
+  },
+  "build_study.py": {
+    "sha256": "a66b5dfa14618d2917bcb74144ee0fab2bbd6b178480c9c2bf83d6e2bae40111",
+    "bytes": 18581
+  },
+  "designcraft-objects.json": {
+    "sha256": "d8bf03017ac682242e62b4f44bee47f5be6ee62346ac117079fc938eb6102666",
+    "bytes": 27376
+  },
+  "metrics.json": {
+    "sha256": "dd7e9bf4f139af6fcc36634706785d5fb28496090563fee7a827f114c2db8fe0",
+    "bytes": 19463
+  },
+  "qa-results.json": {
+    "sha256": "c16f8b1a81da3cc1bd8724ab9b489114ce59c62c10eda0fa62b0f715badf5a33",
+    "bytes": 1522
+  },
+  "qa_check.py": {
+    "sha256": "26445c360c140a7a23a247c7723411ddeb7174d7a0d47fc3048726a3eaaa1042",
+    "bytes": 10509
+  }
+}

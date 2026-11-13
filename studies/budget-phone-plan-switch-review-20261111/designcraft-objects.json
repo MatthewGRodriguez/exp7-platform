@@ -1,0 +1,1379 @@
+{
+  "canvas": {
+    "w": 936,
+    "h": 1072,
+    "title": "Budget phone Plan switch review"
+  },
+  "swatches": [
+    {
+      "name": "Desk",
+      "color": "#F3F3F5"
+    },
+    {
+      "name": "Page",
+      "color": "#FFFFFF"
+    },
+    {
+      "name": "PageEdge",
+      "color": "#D6D6DC"
+    },
+    {
+      "name": "Ink",
+      "color": "#24232B"
+    },
+    {
+      "name": "Ink2",
+      "color": "#4D4C57"
+    },
+    {
+      "name": "Ink3",
+      "color": "#5C5B66"
+    },
+    {
+      "name": "Rule",
+      "color": "#DCDCE3"
+    },
+    {
+      "name": "RuleSoft",
+      "color": "#ECECF1"
+    },
+    {
+      "name": "Divider",
+      "color": "#E3E3EA"
+    },
+    {
+      "name": "Wash",
+      "color": "#ECEAF3"
+    },
+    {
+      "name": "Accent",
+      "color": "#7D74A8"
+    },
+    {
+      "name": "MintFill",
+      "color": "#DDF0E6"
+    },
+    {
+      "name": "MintInk",
+      "color": "#1E5640"
+    },
+    {
+      "name": "YellowFill",
+      "color": "#F3EFD8"
+    },
+    {
+      "name": "RedFill",
+      "color": "#F3E6E8"
+    }
+  ],
+  "layers": [
+    "Page",
+    "Header",
+    "State A Before",
+    "State B After",
+    "Study annotations"
+  ],
+  "layer_ids": [
+    "page",
+    "header",
+    "before",
+    "after",
+    "annotations"
+  ],
+  "objects": [
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        0,
+        0,
+        936,
+        1072
+      ],
+      "fill": "#F3F3F5",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        24.45,
+        309.84375,
+        50.75
+      ],
+      "text": "Phone Plan switch review",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        54.4,
+        581.140625,
+        72.5
+      ],
+      "text": "Two portrait journal pages. Full plan before and after switching Family car to Tesla.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        76.1,
+        360.125,
+        92.5
+      ],
+      "text": "Illustrative data - sample household, not real finances.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        94.1,
+        670.578125,
+        110.5
+      ],
+      "text": "Affected earlier and later steps use muted lavender (before) and mint (after). The current plan stays until Accept.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        66,
+        148,
+        456,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        480,
+        148,
+        870,
+        992
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        122.4,
+        172.0,
+        140.5
+      ],
+      "text": "State A  -  Before",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        478,
+        122.4,
+        575.03125,
+        140.5
+      ],
+      "text": "State B  -  After",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        173.78,
+        131.6875,
+        194.33
+      ],
+      "text": "< Plan",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "before",
+      "a": [
+        86,
+        208
+      ],
+      "b": [
+        436,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        220.45,
+        172.21875,
+        246.75
+      ],
+      "text": "Proposal",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        252.4,
+        323.59375,
+        270.5
+      ],
+      "text": "Family car switches from Used gas car",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        272.4,
+        374.546875,
+        290.5
+      ],
+      "text": "to Tesla from Wednesday, November 11, 2026.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        296.4,
+        331.125,
+        314.5
+      ],
+      "text": "Every affected requirement is resolved.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        316.4,
+        384.671875,
+        334.5
+      ],
+      "text": "The current plan is unchanged until you Accept.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "before",
+      "a": [
+        86,
+        353.6
+      ],
+      "b": [
+        436,
+        353.6
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        360.34000000000003,
+        205.875,
+        380.89000000000004
+      ],
+      "text": "Before  -  5 steps",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        398.72,
+        293.015625,
+        416.82000000000005
+      ],
+      "text": "Amounts are for November 2026,",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        418.72,
+        230.328125,
+        436.82000000000005
+      ],
+      "text": "the month Tesla starts.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "before",
+      "a": [
+        86,
+        448.32000000000005
+      ],
+      "b": [
+        436,
+        448.32000000000005
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "before",
+      "a": [
+        86,
+        448.32000000000005
+      ],
+      "b": [
+        436,
+        448.32000000000005
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        458.1,
+        201.90625,
+        478.65000000000003
+      ],
+      "text": "Get to the clinic",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        395.9375,
+        458.1,
+        438.0,
+        478.65000000000003
+      ],
+      "text": "36.80",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        482.72,
+        169.53125,
+        500.82000000000005
+      ],
+      "text": "Take an Uber",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "before",
+      "rect": [
+        66,
+        512.32,
+        456,
+        576.32
+      ],
+      "fill": "#ECEAF3",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "before",
+      "a": [
+        86,
+        512.32
+      ],
+      "b": [
+        436,
+        512.32
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        522.1000000000001,
+        163.0,
+        542.6500000000001
+      ],
+      "text": "Family car",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        546.72,
+        351.265625,
+        564.82
+      ],
+      "text": "Used gas car  -  Requires Gas, Maintenance",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "before",
+      "rect": [
+        66,
+        576.32,
+        456,
+        640.32
+      ],
+      "fill": "#ECEAF3",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "before",
+      "a": [
+        86,
+        576.32
+      ],
+      "b": [
+        436,
+        576.32
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        586.1000000000001,
+        114.796875,
+        606.6500000000001
+      ],
+      "text": "Gas",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        395.9375,
+        586.1000000000001,
+        438.0,
+        606.6500000000001
+      ],
+      "text": "90.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        610.72,
+        183.65625,
+        628.82
+      ],
+      "text": "Of Used gas car",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "before",
+      "rect": [
+        66,
+        640.32,
+        456,
+        704.32
+      ],
+      "fill": "#ECEAF3",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "before",
+      "a": [
+        86,
+        640.32
+      ],
+      "b": [
+        436,
+        640.32
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        650.1000000000001,
+        181.90625,
+        670.6500000000001
+      ],
+      "text": "Maintenance",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        395.9375,
+        650.1000000000001,
+        438.0,
+        670.6500000000001
+      ],
+      "text": "45.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        674.72,
+        183.65625,
+        692.82
+      ],
+      "text": "Of Used gas car",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "before",
+      "a": [
+        86,
+        704.32
+      ],
+      "b": [
+        436,
+        704.32
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        714.1000000000001,
+        217.890625,
+        734.6500000000001
+      ],
+      "text": "Weeknight dinner",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        738.72,
+        174.828125,
+        756.82
+      ],
+      "text": "Cook at home",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "before",
+      "a": [
+        86,
+        768.32
+      ],
+      "b": [
+        436,
+        768.32
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "before",
+      "rect": [
+        84,
+        778.72,
+        330.390625,
+        796.82
+      ],
+      "text": "Lavender marks steps that will change.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        173.78,
+        545.6875,
+        194.33
+      ],
+      "text": "< Plan",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "after",
+      "a": [
+        500,
+        208
+      ],
+      "b": [
+        850,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        220.45,
+        586.21875,
+        246.75
+      ],
+      "text": "Proposal",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        252.4,
+        737.59375,
+        270.5
+      ],
+      "text": "Family car switches from Used gas car",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        272.4,
+        788.546875,
+        290.5
+      ],
+      "text": "to Tesla from Wednesday, November 11, 2026.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        296.4,
+        745.125,
+        314.5
+      ],
+      "text": "Every affected requirement is resolved.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        316.4,
+        798.671875,
+        334.5
+      ],
+      "text": "The current plan is unchanged until you Accept.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "after",
+      "a": [
+        500,
+        353.6
+      ],
+      "b": [
+        850,
+        353.6
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        360.34000000000003,
+        700.53125,
+        380.89000000000004
+      ],
+      "text": "After  -  5 steps  -  3 changed",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        398.72,
+        707.015625,
+        416.82000000000005
+      ],
+      "text": "Amounts are for November 2026,",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        418.72,
+        644.328125,
+        436.82000000000005
+      ],
+      "text": "the month Tesla starts.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "after",
+      "a": [
+        500,
+        448.32000000000005
+      ],
+      "b": [
+        850,
+        448.32000000000005
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "after",
+      "a": [
+        500,
+        448.32000000000005
+      ],
+      "b": [
+        850,
+        448.32000000000005
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        458.1,
+        615.90625,
+        478.65000000000003
+      ],
+      "text": "Get to the clinic",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        809.9375,
+        458.1,
+        852.0,
+        478.65000000000003
+      ],
+      "text": "36.80",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        482.72,
+        583.53125,
+        500.82000000000005
+      ],
+      "text": "Take an Uber",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "after",
+      "rect": [
+        480,
+        512.32,
+        870,
+        576.32
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "after",
+      "a": [
+        500,
+        512.32
+      ],
+      "b": [
+        850,
+        512.32
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        522.1000000000001,
+        577.0,
+        542.6500000000001
+      ],
+      "text": "Family car",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        546.72,
+        752.421875,
+        564.82
+      ],
+      "text": "Tesla  -  Requires Charging, Maintenance",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "after",
+      "rect": [
+        480,
+        576.32,
+        870,
+        640.32
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "after",
+      "a": [
+        500,
+        576.32
+      ],
+      "b": [
+        850,
+        576.32
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        586.1000000000001,
+        568.015625,
+        606.6500000000001
+      ],
+      "text": "Charging",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        809.9375,
+        586.1000000000001,
+        852.0,
+        606.6500000000001
+      ],
+      "text": "40.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        610.72,
+        666.078125,
+        628.82
+      ],
+      "text": "Of Tesla, new requirement",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "after",
+      "rect": [
+        480,
+        640.32,
+        870,
+        704.32
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "line",
+      "layer": "after",
+      "a": [
+        500,
+        640.32
+      ],
+      "b": [
+        850,
+        640.32
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        650.1000000000001,
+        595.90625,
+        670.6500000000001
+      ],
+      "text": "Maintenance",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        809.9375,
+        650.1000000000001,
+        852.0,
+        670.6500000000001
+      ],
+      "text": "45.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        674.72,
+        633.890625,
+        692.82
+      ],
+      "text": "Of Tesla, reused copy",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "after",
+      "a": [
+        500,
+        704.32
+      ],
+      "b": [
+        850,
+        704.32
+      ],
+      "color": "#ECECF1",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        714.1000000000001,
+        631.890625,
+        734.6500000000001
+      ],
+      "text": "Weeknight dinner",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        738.72,
+        588.828125,
+        756.82
+      ],
+      "text": "Cook at home",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "after",
+      "a": [
+        500,
+        768.32
+      ],
+      "b": [
+        850,
+        768.32
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        776.72,
+        813.328125,
+        794.82
+      ],
+      "text": "Gas is no longer a step. It is not needed with Tesla.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "after",
+      "rect": [
+        480,
+        810.32,
+        870,
+        854.32
+      ],
+      "fill": "#DDF0E6",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        820.1000000000001,
+        550.4375,
+        840.6500000000001
+      ],
+      "text": "Accept",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        864.1000000000001,
+        593.609375,
+        884.6500000000001
+      ],
+      "text": "Keep current",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        892.72,
+        753.859375,
+        910.82
+      ],
+      "text": "Accept makes Tesla the accepted choice.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "after",
+      "rect": [
+        498,
+        912.72,
+        772.140625,
+        930.82
+      ],
+      "text": "Keep current leaves the used gas car in use.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    }
+  ],
+  "output_stem": "budget-phone-plan-switch-review",
+  "native_font": {
+    "family": "Source Sans 3",
+    "regular": "Regular",
+    "semibold": "Semibold"
+  }
+}

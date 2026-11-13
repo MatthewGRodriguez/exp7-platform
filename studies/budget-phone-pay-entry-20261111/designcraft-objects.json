@@ -1,0 +1,1637 @@
+{
+  "output_stem": "budget-phone-pay-entry",
+  "canvas": {
+    "w": 522,
+    "h": 1436,
+    "title": "Budget phone pay entry"
+  },
+  "swatches": [
+    {
+      "name": "Desk",
+      "color": "#F3F3F5"
+    },
+    {
+      "name": "Page",
+      "color": "#FFFFFF"
+    },
+    {
+      "name": "PageEdge",
+      "color": "#D6D6DC"
+    },
+    {
+      "name": "Ink",
+      "color": "#24232B"
+    },
+    {
+      "name": "Ink2",
+      "color": "#4D4C57"
+    },
+    {
+      "name": "Ink3",
+      "color": "#5C5B66"
+    },
+    {
+      "name": "Rule",
+      "color": "#DCDCE3"
+    },
+    {
+      "name": "RuleSoft",
+      "color": "#ECECF1"
+    },
+    {
+      "name": "Divider",
+      "color": "#E3E3EA"
+    },
+    {
+      "name": "Wash",
+      "color": "#ECEAF3"
+    },
+    {
+      "name": "Accent",
+      "color": "#7D74A8"
+    },
+    {
+      "name": "MintFill",
+      "color": "#DDF0E6"
+    },
+    {
+      "name": "MintInk",
+      "color": "#1E5640"
+    }
+  ],
+  "layers": [
+    "Page",
+    "Header",
+    "Pay entry",
+    "Study annotations"
+  ],
+  "layer_ids": [
+    "page",
+    "header",
+    "editor",
+    "annotations"
+  ],
+  "objects": [
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        0,
+        0,
+        522,
+        1436
+      ],
+      "fill": "#F3F3F5",
+      "stroke": null,
+      "sw": 1,
+      "rx": 0
+    },
+    {
+      "kind": "rect",
+      "layer": "page",
+      "rect": [
+        66,
+        148,
+        456,
+        1388
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#D6D6DC",
+      "sw": 1,
+      "rx": 4
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        24.45,
+        223.03125,
+        50.75
+      ],
+      "text": "Phone pay entry",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        54.4,
+        438.625,
+        72.5
+      ],
+      "text": "One portrait journal page. The form continues past the fold.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        76.1,
+        360.125,
+        92.5
+      ],
+      "text": "Illustrative data - sample household, not real finances.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        94.1,
+        319.109375,
+        110.5
+      ],
+      "text": "Take-home is calculated from the fields above.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "header",
+      "rect": [
+        64,
+        122.4,
+        196.578125,
+        140.5
+      ],
+      "text": "Full-page pay editor",
+      "size": 15,
+      "weight": 600,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        173.78,
+        134.59375,
+        194.33
+      ],
+      "text": "< Back",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        335.3125,
+        173.78,
+        438.0,
+        194.33
+      ],
+      "text": "Save changes",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        208
+      ],
+      "b": [
+        436,
+        208
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        216.45,
+        164.0625,
+        242.75
+      ],
+      "text": "Add pay",
+      "size": 22,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        244.4,
+        373.453125,
+        262.5
+      ],
+      "text": "A scheduled payday. Take-home is calculated.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        264.1,
+        376.875,
+        280.5
+      ],
+      "text": "Illustrative data - sample household, not real finances",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        280.1,
+        178.8125,
+        296.5
+      ],
+      "text": "Amounts in USD.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        300
+      ],
+      "b": [
+        436,
+        300
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        321.2,
+        125.25,
+        339.3
+      ],
+      "text": "Payee",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        325.828125,
+        319.78,
+        438.0,
+        340.33
+      ],
+      "text": "Riverside Clinic",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        364
+      ],
+      "b": [
+        436,
+        364
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        385.2,
+        141.4375,
+        403.3
+      ],
+      "text": "Pay date",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        208.765625,
+        383.78,
+        438.0,
+        404.33
+      ],
+      "text": "Wednesday, November 11, 2026",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        428
+      ],
+      "b": [
+        436,
+        428
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        420.7,
+        139.28125,
+        441.25
+      ],
+      "text": "Repeat",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        446
+      ],
+      "b": [
+        436,
+        446
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "ellipse",
+      "layer": "editor",
+      "rect": [
+        86,
+        478,
+        102,
+        494
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        112,
+        473.78,
+        227.984375,
+        494.33
+      ],
+      "text": "Does not repeat",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "editor",
+      "rect": [
+        86,
+        522,
+        102,
+        538
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#5C5B66",
+      "sw": 1.25
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        112,
+        517.7800000000001,
+        302.296875,
+        538.33
+      ],
+      "text": "Specific dates each month",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "ellipse",
+      "layer": "editor",
+      "rect": [
+        86,
+        566,
+        102,
+        582
+      ],
+      "fill": "#7D74A8",
+      "stroke": null,
+      "sw": 0
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        112,
+        561.7800000000001,
+        215.53125,
+        582.33
+      ],
+      "text": "Every 14 days",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        605.7800000000001,
+        127.40625,
+        626.33
+      ],
+      "text": "Every",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        144,
+        596,
+        216,
+        640
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        182.53125,
+        605.7800000000001,
+        204.0,
+        626.33
+      ],
+      "text": "14",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        226,
+        605.7800000000001,
+        263.078125,
+        626.33
+      ],
+      "text": "days",
+      "size": 17,
+      "weight": 400,
+      "fill": "#4D4C57",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        667.1999999999999,
+        148.703125,
+        685.3
+      ],
+      "text": "Gross pay",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        372.15625,
+        665.7800000000001,
+        438.0,
+        686.33
+      ],
+      "text": "2,800.00",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        710
+      ],
+      "b": [
+        436,
+        710
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        700.7,
+        170.90625,
+        721.25
+      ],
+      "text": "Deductions",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        726
+      ],
+      "b": [
+        436,
+        726
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        763.7800000000001,
+        165.875,
+        784.33
+      ],
+      "text": "Federal tax",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        402.203125,
+        763.7800000000001,
+        438.0,
+        784.33
+      ],
+      "text": "12%",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        280.34375,
+        754.0,
+        332.34375,
+        798.0
+      ],
+      "fill": "#ECEAF3",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        279.5546875,
+        765.1999999999999,
+        333.1328125,
+        783.3
+      ],
+      "text": "Percent",
+      "size": 15,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        332.34375,
+        754.0,
+        384.34375,
+        798.0
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        339.671875,
+        765.1999999999999,
+        377.015625,
+        783.3
+      ],
+      "text": "Fixed",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        808
+      ],
+      "b": [
+        436,
+        808
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        827.7800000000001,
+        207.671875,
+        848.33
+      ],
+      "text": "Health insurance",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        394.34375,
+        827.7800000000001,
+        438.0,
+        848.33
+      ],
+      "text": "85.00",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        280.34375,
+        818.0,
+        332.34375,
+        862.0
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        280.3984375,
+        829.1999999999999,
+        332.2890625,
+        847.3
+      ],
+      "text": "Percent",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        332.34375,
+        818.0,
+        384.34375,
+        862.0
+      ],
+      "fill": "#ECEAF3",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        339.0234375,
+        829.1999999999999,
+        377.6640625,
+        847.3
+      ],
+      "text": "Fixed",
+      "size": 15,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        872
+      ],
+      "b": [
+        436,
+        872
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        891.7800000000001,
+        121.78125,
+        912.33
+      ],
+      "text": "401k",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        410.9375,
+        891.7800000000001,
+        438.0,
+        912.33
+      ],
+      "text": "5%",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        280.34375,
+        882.0,
+        332.34375,
+        926.0
+      ],
+      "fill": "#ECEAF3",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        279.5546875,
+        893.1999999999999,
+        333.1328125,
+        911.3
+      ],
+      "text": "Percent",
+      "size": 15,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "rect",
+      "layer": "editor",
+      "rect": [
+        332.34375,
+        882.0,
+        384.34375,
+        926.0
+      ],
+      "fill": "#FFFFFF",
+      "stroke": "#DCDCE3",
+      "sw": 1,
+      "rx": 3
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        339.671875,
+        893.1999999999999,
+        377.015625,
+        911.3
+      ],
+      "text": "Fixed",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "center",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        936
+      ],
+      "b": [
+        436,
+        936
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        945.7800000000001,
+        204.015625,
+        966.33
+      ],
+      "text": "+ Add deduction",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        980
+      ],
+      "b": [
+        436,
+        980
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "annotations",
+      "rect": [
+        84,
+        996.1,
+        252.609375,
+        1012.5
+      ],
+      "text": "844 pt fold - content continues",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        86,
+        992
+      ],
+      "b": [
+        94,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        100,
+        992
+      ],
+      "b": [
+        108,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        114,
+        992
+      ],
+      "b": [
+        122,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        128,
+        992
+      ],
+      "b": [
+        136,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        142,
+        992
+      ],
+      "b": [
+        150,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        156,
+        992
+      ],
+      "b": [
+        164,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        170,
+        992
+      ],
+      "b": [
+        178,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        184,
+        992
+      ],
+      "b": [
+        192,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        198,
+        992
+      ],
+      "b": [
+        206,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        212,
+        992
+      ],
+      "b": [
+        220,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        226,
+        992
+      ],
+      "b": [
+        234,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        240,
+        992
+      ],
+      "b": [
+        248,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        254,
+        992
+      ],
+      "b": [
+        262,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        268,
+        992
+      ],
+      "b": [
+        276,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        282,
+        992
+      ],
+      "b": [
+        290,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        296,
+        992
+      ],
+      "b": [
+        304,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        310,
+        992
+      ],
+      "b": [
+        318,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        324,
+        992
+      ],
+      "b": [
+        332,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        338,
+        992
+      ],
+      "b": [
+        346,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        352,
+        992
+      ],
+      "b": [
+        360,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        366,
+        992
+      ],
+      "b": [
+        374,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        380,
+        992
+      ],
+      "b": [
+        388,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        394,
+        992
+      ],
+      "b": [
+        402,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        408,
+        992
+      ],
+      "b": [
+        416,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "line",
+      "layer": "annotations",
+      "a": [
+        422,
+        992
+      ],
+      "b": [
+        430,
+        992
+      ],
+      "color": "#7D74A8",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1026.7,
+        165.828125,
+        1047.25
+      ],
+      "text": "Calculated",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        1052
+      ],
+      "b": [
+        436,
+        1052
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1060.4,
+        411.8125,
+        1078.5
+      ],
+      "text": "Resolved dollar amounts. This group is not editable.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1109.2,
+        156.703125,
+        1127.3
+      ],
+      "text": "Federal tax",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        387.484375,
+        1107.78,
+        438.0,
+        1128.33
+      ],
+      "text": "336.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        1148
+      ],
+      "b": [
+        436,
+        1148
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1165.2,
+        193.578125,
+        1183.3
+      ],
+      "text": "Health insurance",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        395.9375,
+        1163.78,
+        438.0,
+        1184.33
+      ],
+      "text": "85.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        1204
+      ],
+      "b": [
+        436,
+        1204
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1221.2,
+        117.78125,
+        1239.3
+      ],
+      "text": "401k",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        387.484375,
+        1219.78,
+        438.0,
+        1240.33
+      ],
+      "text": "140.00",
+      "size": 17,
+      "weight": 400,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        1260
+      ],
+      "b": [
+        436,
+        1260
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1275.78,
+        199.5625,
+        1296.33
+      ],
+      "text": "Take-home pay",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        372.15625,
+        1275.78,
+        438.0,
+        1296.33
+      ],
+      "text": "2,239.00",
+      "size": 17,
+      "weight": 600,
+      "fill": "#24232B",
+      "align": "right",
+      "boxed": false
+    },
+    {
+      "kind": "line",
+      "layer": "editor",
+      "a": [
+        86,
+        1316
+      ],
+      "b": [
+        436,
+        1316
+      ],
+      "color": "#DCDCE3",
+      "weight": 1
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1322.4,
+        389.359375,
+        1340.5
+      ],
+      "text": "Take-home is gross pay minus these deductions.",
+      "size": 15,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    },
+    {
+      "kind": "text",
+      "layer": "editor",
+      "rect": [
+        84,
+        1344.1,
+        378.8125,
+        1360.5
+      ],
+      "text": "Illustrative sample. Arithmetic is exact for these fields.",
+      "size": 13,
+      "weight": 400,
+      "fill": "#5C5B66",
+      "align": "left",
+      "boxed": false
+    }
+  ],
+  "native_font": {
+    "family": "Source Sans 3",
+    "regular": "Regular",
+    "semibold": "Semibold",
+    "note": "DesignCraft on the Mac has Source Sans 3, not Source Sans Pro. The live-text SVG uses Source Sans Pro to match the approved Home study."
+  }
+}

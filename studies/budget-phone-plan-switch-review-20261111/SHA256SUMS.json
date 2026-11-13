@@ -1,0 +1,142 @@
+{
+  "SPEC.md": {
+    "sha256": "7e6ef2b58680baa6fe59527ad40ff6f873859ca099ab76c68c734ae27b4493c8",
+    "bytes": 8170
+  },
+  "author_designcraft.py": {
+    "sha256": "7e25bfd3210012bb77a88e394801399f824d0269f31aed430ea74ee1285db4fc",
+    "bytes": 11380
+  },
+  "budget-phone-plan-switch-review-closeup-a-top.png": {
+    "sha256": "7c7487d948147a38b98a56a95fc17c95791fe3b0b2d2eabf96d211442e5ef7ed",
+    "bytes": 85378
+  },
+  "budget-phone-plan-switch-review-closeup-a.png": {
+    "sha256": "c9eb2b2df07d75c7f11babdbfc5209910462605bd3f04355bf9059fb8895c5a3",
+    "bytes": 104913
+  },
+  "budget-phone-plan-switch-review-closeup-b-top.png": {
+    "sha256": "b8aed5e53f063b311355192fda357a2522c5b191f67892dfccd78b49b50e5be9",
+    "bytes": 90039
+  },
+  "budget-phone-plan-switch-review-closeup-b.png": {
+    "sha256": "ce718c07e1c6253c503cec89efeeaf452fdda89dde8ec8f8a2d60d45942a2fa3",
+    "bytes": 125912
+  },
+  "budget-phone-plan-switch-review-native-closeup-a-top.png": {
+    "sha256": "4e56d21f234fc468bc5bb39b4bfaf944df2569ff5fff65656bd8c27fd29fae43",
+    "bytes": 132199
+  },
+  "budget-phone-plan-switch-review-native-closeup-a.png": {
+    "sha256": "99e86504e34ae68bd1a2da0b3ef9227694382904eb9c9ac7db5600bdcfd9f1a8",
+    "bytes": 160944
+  },
+  "budget-phone-plan-switch-review-native-closeup-b-top.png": {
+    "sha256": "3fed22efea2596586572d12557abccf87132e2c56b3d0a0aa2d322c61df3cb1d",
+    "bytes": 139612
+  },
+  "budget-phone-plan-switch-review-native-closeup-b.png": {
+    "sha256": "dcf148bf5a8ad38cee1bfcb13280df07d794e8df04fcc3eeea3991d7954ef75b",
+    "bytes": 201283
+  },
+  "budget-phone-plan-switch-review-native.pdf": {
+    "sha256": "b4daf88285264932e3531bc3c27338911de552693be23bb592d413d8673e058b",
+    "bytes": 24485
+  },
+  "budget-phone-plan-switch-review-native.png": {
+    "sha256": "09846ca5b9856555375ba673e7be64818faca7946f95ceae112106c533987776",
+    "bytes": 236510
+  },
+  "budget-phone-plan-switch-review-native@2x.png": {
+    "sha256": "4a4b0a3bde5cc9b933cda00b19c29c0d1ec0b56f94b5808a42b7d27cb8446d7b",
+    "bytes": 563623
+  },
+  "budget-phone-plan-switch-review-preview@1x.png": {
+    "sha256": "63cf2aad3eb92dcdc310936e58ace5576c0586c35887d8cf2b6d4d592c77523b",
+    "bytes": 92153
+  },
+  "budget-phone-plan-switch-review-preview@2x.png": {
+    "sha256": "790cc0ab44282953e3d240bd91f58112221609c2f081b7d6b67ae94374e888e8",
+    "bytes": 204690
+  },
+  "budget-phone-plan-switch-review-reopen.png": {
+    "sha256": "09846ca5b9856555375ba673e7be64818faca7946f95ceae112106c533987776",
+    "bytes": 236510
+  },
+  "budget-phone-plan-switch-review.designcraft": {
+    "sha256": "41daecfd15744671a7d5e5acc44fbed7ec949f68c3280bfcea00d7125c3f9990",
+    "bytes": 51897
+  },
+  "budget-phone-plan-switch-review.png": {
+    "sha256": "63cf2aad3eb92dcdc310936e58ace5576c0586c35887d8cf2b6d4d592c77523b",
+    "bytes": 92153
+  },
+  "budget-phone-plan-switch-review.svg": {
+    "sha256": "f5379d340ad1a8136527687c9627c2fff412c3119785a3ee5de52e831a3b8f5f",
+    "bytes": 8287
+  },
+  "budget-phone-plan-switch-review@2x.png": {
+    "sha256": "790cc0ab44282953e3d240bd91f58112221609c2f081b7d6b67ae94374e888e8",
+    "bytes": 204690
+  },
+  "build_study.py": {
+    "sha256": "89f6160c7d73f1dc15192545b2bcf4d959b6879814887e00aacf7c4b8fe9d870",
+    "bytes": 9871
+  },
+  "designcraft-objects.json": {
+    "sha256": "334a17efb41a517f1b92a3ad765e8a9b7665e4ab41ec7d083db86de12956e3d7",
+    "bytes": 24440
+  },
+  "font-warnings.json": {
+    "sha256": "bcbedf96d0f6ffad1587e0e97b32b6009b0f93fcfb82fc46c978367cd0769e83",
+    "bytes": 1095
+  },
+  "journal_common.py": {
+    "sha256": "ba777068e7a9573b5aee007ca3cc6643d7e6f6f5561d44b9b86a27ff754dc8d9",
+    "bytes": 9284
+  },
+  "metrics.json": {
+    "sha256": "e501f687ca2b50f6a67d92564cda808b47a08b212bb19df1cddcb2d057dd5905",
+    "bytes": 19530
+  },
+  "qa-results.json": {
+    "sha256": "6899bd0f93923d6c02c868d0e0caef6380dd0afbcc72813066f4c1ebf86eb6df",
+    "bytes": 482
+  },
+  "qa_check.py": {
+    "sha256": "985ac9330922738ad5ee72a186cc2cbf269914a61bf2d42224bcf0a1158dd597",
+    "bytes": 3928
+  },
+  "versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  },
+  "native/budget-phone-plan-switch-review-native.pdf": {
+    "sha256": "b4daf88285264932e3531bc3c27338911de552693be23bb592d413d8673e058b",
+    "bytes": 24485
+  },
+  "native/budget-phone-plan-switch-review-native.png": {
+    "sha256": "09846ca5b9856555375ba673e7be64818faca7946f95ceae112106c533987776",
+    "bytes": 236510
+  },
+  "native/budget-phone-plan-switch-review-native@2x.png": {
+    "sha256": "4a4b0a3bde5cc9b933cda00b19c29c0d1ec0b56f94b5808a42b7d27cb8446d7b",
+    "bytes": 563623
+  },
+  "native/budget-phone-plan-switch-review-reopen.png": {
+    "sha256": "09846ca5b9856555375ba673e7be64818faca7946f95ceae112106c533987776",
+    "bytes": 236510
+  },
+  "native/budget-phone-plan-switch-review.designcraft": {
+    "sha256": "41daecfd15744671a7d5e5acc44fbed7ec949f68c3280bfcea00d7125c3f9990",
+    "bytes": 51897
+  },
+  "native/font-warnings.json": {
+    "sha256": "bcbedf96d0f6ffad1587e0e97b32b6009b0f93fcfb82fc46c978367cd0769e83",
+    "bytes": 1095
+  },
+  "native/versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  }
+}

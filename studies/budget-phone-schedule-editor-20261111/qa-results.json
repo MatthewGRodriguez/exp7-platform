@@ -1,0 +1,230 @@
+{
+  "banned_constructs_found": [],
+  "non_ascii_chars": [],
+  "xml_parses": true,
+  "layers": [
+    "page",
+    "header",
+    "schedule",
+    "editor",
+    "annotations"
+  ],
+  "element_counts": {
+    "text": 52,
+    "rect": 10,
+    "line": 39,
+    "circle": 5,
+    "path": 0,
+    "g": 5
+  },
+  "text_out_of_bounds": [],
+  "text_overlaps": [],
+  "contrast_min": 6.03,
+  "contrast_min_text": [
+    "Wider screens use the existing side-by-side study.",
+    "#5C5B66",
+    "header"
+  ],
+  "contrast_below_4_5": [],
+  "min_font_pt": 13,
+  "type_size_issues": [],
+  "body_below_17": [],
+  "tap_targets": [
+    {
+      "name": "schedule-row-7am",
+      "x": 66,
+      "y": 248,
+      "w": 390,
+      "h": 56,
+      "meets_44": true,
+      "note": "Full-width hour row."
+    },
+    {
+      "name": "schedule-row-8am",
+      "x": 66,
+      "y": 304,
+      "w": 390,
+      "h": 56,
+      "meets_44": true,
+      "note": "Full-width hour row. Selected row is Take an Uber."
+    },
+    {
+      "name": "schedule-row-9am",
+      "x": 66,
+      "y": 360,
+      "w": 390,
+      "h": 56,
+      "meets_44": true,
+      "note": "Full-width hour row."
+    },
+    {
+      "name": "schedule-row-10am",
+      "x": 66,
+      "y": 416,
+      "w": 390,
+      "h": 56,
+      "meets_44": true,
+      "note": "Full-width hour row."
+    },
+    {
+      "name": "schedule-row-11am",
+      "x": 66,
+      "y": 472,
+      "w": 390,
+      "h": 56,
+      "meets_44": true,
+      "note": "Full-width hour row."
+    },
+    {
+      "name": "schedule-row-12pm",
+      "x": 66,
+      "y": 528,
+      "w": 390,
+      "h": 56,
+      "meets_44": true,
+      "note": "Full-width hour row."
+    },
+    {
+      "name": "schedule-row-1pm",
+      "x": 66,
+      "y": 584,
+      "w": 390,
+      "h": 56,
+      "meets_44": true,
+      "note": "Full-width hour row."
+    },
+    {
+      "name": "back-today",
+      "x": 504,
+      "y": 164,
+      "w": 180,
+      "h": 44,
+      "meets_44": true,
+      "note": "Text back control: '< Today' returns to the schedule."
+    },
+    {
+      "name": "save-changes",
+      "x": 714,
+      "y": 164,
+      "w": 180,
+      "h": 44,
+      "meets_44": true,
+      "note": "Save changes action, top right of the editor page."
+    },
+    {
+      "name": "field-item-name",
+      "x": 524,
+      "y": 370,
+      "w": 350,
+      "h": 44,
+      "meets_44": true,
+      "note": "Editor field, 44 pt tall."
+    },
+    {
+      "name": "field-date",
+      "x": 524,
+      "y": 476,
+      "w": 350,
+      "h": 44,
+      "meets_44": true,
+      "note": "Editor field, 44 pt tall."
+    },
+    {
+      "name": "field-time",
+      "x": 524,
+      "y": 550,
+      "w": 180,
+      "h": 44,
+      "meets_44": true,
+      "note": "Editor field, 44 pt tall."
+    },
+    {
+      "name": "repeat-none",
+      "x": 504,
+      "y": 646,
+      "w": 390,
+      "h": 44,
+      "meets_44": true,
+      "note": "Full-width repeat or scope option."
+    },
+    {
+      "name": "repeat-monthly-dates",
+      "x": 504,
+      "y": 690,
+      "w": 390,
+      "h": 44,
+      "meets_44": true,
+      "note": "Full-width repeat or scope option."
+    },
+    {
+      "name": "repeat-every-14",
+      "x": 504,
+      "y": 734,
+      "w": 390,
+      "h": 44,
+      "meets_44": true,
+      "note": "Full-width repeat or scope option."
+    },
+    {
+      "name": "field-interval-days",
+      "x": 582,
+      "y": 778,
+      "w": 72,
+      "h": 44,
+      "meets_44": true,
+      "note": "Every X days interval field, 44 pt tall."
+    },
+    {
+      "name": "field-amount",
+      "x": 524,
+      "y": 882,
+      "w": 160,
+      "h": 44,
+      "meets_44": true,
+      "note": "Amount field, 44 pt tall, right-aligned value."
+    },
+    {
+      "name": "scope-this-time",
+      "x": 504,
+      "y": 1040,
+      "w": 390,
+      "h": 44,
+      "meets_44": true,
+      "note": "Full-width repeat or scope option."
+    },
+    {
+      "name": "scope-this-and-future",
+      "x": 504,
+      "y": 1084,
+      "w": 390,
+      "h": 44,
+      "meets_44": true,
+      "note": "Full-width repeat or scope option."
+    }
+  ],
+  "tap_targets_short": [],
+  "phone_logical": {
+    "w": 390,
+    "h": 844,
+    "editor_page_h": 1040,
+    "fold_local": 844
+  },
+  "fold_at_844": true,
+  "editor_taller_than_phone": true,
+  "schedule_page_844": true,
+  "phone_width_390": true,
+  "date_is_wednesday": true,
+  "sample_item_ok": true,
+  "repeat_wording_ok": true,
+  "illustrative_label_present": true,
+  "schedule_amount_count": 1,
+  "schedule_amount_x": 436.0,
+  "amount_column_aligned": true,
+  "editor_has_same_amount": true,
+  "editor_has_same_item": true,
+  "has_back_today": true,
+  "has_save": true,
+  "has_fold_label": true,
+  "has_wide_note": true,
+  "FAILS": []
+}

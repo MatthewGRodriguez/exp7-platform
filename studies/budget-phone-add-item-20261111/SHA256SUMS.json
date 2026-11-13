@@ -1,0 +1,166 @@
+{
+  "SPEC.md": {
+    "sha256": "9327533d83112397cfd4195c0947393ba6ad4fd0df3b088c97a332d1dd7ee3e6",
+    "bytes": 11154
+  },
+  "author_designcraft.py": {
+    "sha256": "7e25bfd3210012bb77a88e394801399f824d0269f31aed430ea74ee1285db4fc",
+    "bytes": 11380
+  },
+  "budget-phone-add-item-closeup-all-fold.png": {
+    "sha256": "f586ef568ab1272a4cb302dbd8c09776cb6982ed13214b32c1e7f87d1fdb77ed",
+    "bytes": 257688
+  },
+  "budget-phone-add-item-closeup-choose.png": {
+    "sha256": "a3c12fdba5f1ae1cd91e90f26e0627b438186c408e54b153ab26370993f67fcb",
+    "bytes": 46629
+  },
+  "budget-phone-add-item-closeup-form-repeat.png": {
+    "sha256": "91ecc1dfd6d74b78f855a3a910f9798f644dd2e39c043f5da0fa06a143dda0ab",
+    "bytes": 49816
+  },
+  "budget-phone-add-item-closeup-form-top.png": {
+    "sha256": "bd4247474fc24ec84dd58e153bd35d2bc7a2b2f454fdc447d6a53fa471f853c4",
+    "bytes": 51236
+  },
+  "budget-phone-add-item-closeup-form.png": {
+    "sha256": "899165716978962850a95363b6d59c18da6732692b4fce9a1f3eb54da699632b",
+    "bytes": 78359
+  },
+  "budget-phone-add-item-closeup-home-day.png": {
+    "sha256": "0c6ade076a0bc0e820a514cbdb06a88fb52d0e60faabfbe850fd4c997aa69585",
+    "bytes": 65504
+  },
+  "budget-phone-add-item-closeup-home-month.png": {
+    "sha256": "5108f8096fcbd40200d56cb0d9ab5f9ef54819a4be6f1f2e8903387e5a3f06de",
+    "bytes": 79844
+  },
+  "budget-phone-add-item-closeup-home.png": {
+    "sha256": "9014a8894fc800e5ee0688f38d04b4f582f8f24937239bdc5d178491a765e809",
+    "bytes": 126751
+  },
+  "budget-phone-add-item-native-closeup-all-fold.png": {
+    "sha256": "69a4225b0433bc794b7cc5dd93a709a29e748689c64054bca8eccca26a9430f8",
+    "bytes": 370876
+  },
+  "budget-phone-add-item-native-closeup-choose.png": {
+    "sha256": "dac3b441769e587c625470aa18d6efc09d303e104c7ff13e1ffa98b26563712a",
+    "bytes": 62812
+  },
+  "budget-phone-add-item-native-closeup-form.png": {
+    "sha256": "82a407c971da0ae9d9ffbd67bb5618300d11d6ac5d129d98e1dc9f7bfcb659a0",
+    "bytes": 105333
+  },
+  "budget-phone-add-item-native-closeup-home-day.png": {
+    "sha256": "893f335646725e2002ce3c27affada1f4b3040b89e5eaa762309ade17a6e9d19",
+    "bytes": 103312
+  },
+  "budget-phone-add-item-native-closeup-home-month.png": {
+    "sha256": "24612f6c17a8c2ea1ed3f9b565f34b75cbb26b8e4285319573e9743db53768c4",
+    "bytes": 99312
+  },
+  "budget-phone-add-item-native-closeup-home.png": {
+    "sha256": "bd2968756e46bff271e5870145d30f563d517a54a2bba587b26c14b883d392a4",
+    "bytes": 176031
+  },
+  "budget-phone-add-item-native.pdf": {
+    "sha256": "eb9449bce56dfe290dc6ed31e569ad00973694b88e55eec3237b1a040d801d27",
+    "bytes": 28207
+  },
+  "budget-phone-add-item-native.png": {
+    "sha256": "88fd7bcf8348d1e6a2dbb58d0bec73e367fdf6302893031d16618cba5a31e977",
+    "bytes": 239802
+  },
+  "budget-phone-add-item-native@2x.png": {
+    "sha256": "4013fc5cd82acc3bfe52509fe7e43b744f657cecb8121ddb7d72b46332c283e5",
+    "bytes": 576443
+  },
+  "budget-phone-add-item-preview@1x.png": {
+    "sha256": "158ba74ecd5bcc1da602cae15e2a9be3656ef116975dd241db64d14bb497e38a",
+    "bytes": 123715
+  },
+  "budget-phone-add-item-preview@2x.png": {
+    "sha256": "4d439511ab3d008cb8783ecf59730762126ed82c687d2f26224c118f940e015a",
+    "bytes": 289219
+  },
+  "budget-phone-add-item-reopen.png": {
+    "sha256": "88fd7bcf8348d1e6a2dbb58d0bec73e367fdf6302893031d16618cba5a31e977",
+    "bytes": 239802
+  },
+  "budget-phone-add-item.designcraft": {
+    "sha256": "1cebfb72bd2008d97b7471b5ef223bce6cab8250fd4d9b0960e70e1e7a307b04",
+    "bytes": 57161
+  },
+  "budget-phone-add-item.png": {
+    "sha256": "158ba74ecd5bcc1da602cae15e2a9be3656ef116975dd241db64d14bb497e38a",
+    "bytes": 123715
+  },
+  "budget-phone-add-item.svg": {
+    "sha256": "27cbcb4aa6283250939596bbb57bbc8852260202457cdec5e9261bf9cb9a679e",
+    "bytes": 19201
+  },
+  "budget-phone-add-item@2x.png": {
+    "sha256": "4d439511ab3d008cb8783ecf59730762126ed82c687d2f26224c118f940e015a",
+    "bytes": 289219
+  },
+  "build_study.py": {
+    "sha256": "7aac64db21fa07a1070512d02795831a5c6425f930901b6f7ce5ac30217319ac",
+    "bytes": 16284
+  },
+  "designcraft-objects.json": {
+    "sha256": "7fa6636eb717d26e27f673bf2be65475a5799b819cf18e36c49697d682241aaf",
+    "bytes": 56016
+  },
+  "font-warnings.json": {
+    "sha256": "7d5cedf99f6828b25b609cae00bc0e68fcd88a771b10913fd92ab60f55fcc556",
+    "bytes": 1094
+  },
+  "journal_common.py": {
+    "sha256": "ba777068e7a9573b5aee007ca3cc6643d7e6f6f5561d44b9b86a27ff754dc8d9",
+    "bytes": 9284
+  },
+  "metrics.json": {
+    "sha256": "5041dd07d8dd06a6061a7051e6c3934f975114a896d7854e7744db2087a4a817",
+    "bytes": 36745
+  },
+  "native/budget-phone-add-item-native.pdf": {
+    "sha256": "eb9449bce56dfe290dc6ed31e569ad00973694b88e55eec3237b1a040d801d27",
+    "bytes": 28207
+  },
+  "native/budget-phone-add-item-native.png": {
+    "sha256": "88fd7bcf8348d1e6a2dbb58d0bec73e367fdf6302893031d16618cba5a31e977",
+    "bytes": 239802
+  },
+  "native/budget-phone-add-item-native@2x.png": {
+    "sha256": "4013fc5cd82acc3bfe52509fe7e43b744f657cecb8121ddb7d72b46332c283e5",
+    "bytes": 576443
+  },
+  "native/budget-phone-add-item-reopen.png": {
+    "sha256": "88fd7bcf8348d1e6a2dbb58d0bec73e367fdf6302893031d16618cba5a31e977",
+    "bytes": 239802
+  },
+  "native/budget-phone-add-item.designcraft": {
+    "sha256": "1cebfb72bd2008d97b7471b5ef223bce6cab8250fd4d9b0960e70e1e7a307b04",
+    "bytes": 57161
+  },
+  "native/font-warnings.json": {
+    "sha256": "7d5cedf99f6828b25b609cae00bc0e68fcd88a771b10913fd92ab60f55fcc556",
+    "bytes": 1094
+  },
+  "native/versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  },
+  "qa-results.json": {
+    "sha256": "8d972893e6be564bc90e67790b271562939cb9f4e4c01d45b0545782ce44fd98",
+    "bytes": 443
+  },
+  "qa_check.py": {
+    "sha256": "985ac9330922738ad5ee72a186cc2cbf269914a61bf2d42224bcf0a1158dd597",
+    "bytes": 3928
+  },
+  "versions.txt": {
+    "sha256": "445e7d8118973ee0f2cce08da5900e7c9fdc0ef1bb9c8707025069db842fd528",
+    "bytes": 23
+  }
+}
