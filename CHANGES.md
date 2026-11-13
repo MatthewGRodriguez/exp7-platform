@@ -8,3 +8,9 @@
 - `tools/extract.py --verify` reproduces `src/` byte-for-byte.
 - `tools/pack.py --verify-identical` writes a lean HTML byte-identical to that revision.
 - Original compilable Wasm source was not found; it is not included.
+
+## 2026-11-13 — add Rust runtime source under rust/
+
+- Imported path-filtered history from Matthew's Mac repo `~/Home/Dev/JRender` HEAD `58e98cba54b69ea6e96003ba9949808369aedb8f` (branch `dl-index`, no remote). Tracked files were clean; untracked evidence tarballs were not imported.
+- The full repo was too large for a complete bundle (working tree ~17 GB, `.git` 975 MB, huge tracked `scheduler_v*` audit logs). The import keeps renderer source dirs only. Filtered tip `b4b8f6dbe5a5893ba1db2ba4e7d174958cf0e095` (13 commits; hashes rewritten by the filter).
+- Rebuild with rustc 1.99.1 (`58cf8f9c35b355199727627d07ae34a4e2846d67`), `wasm32-unknown-unknown`, and `wasm-opt` version 133 via `rust/tools/build_dl_index.sh` produced a wasm byte-identical to live 1.8.73 (`7a384729...`, 283,095 bytes).

@@ -2,7 +2,10 @@
 
 Working source mirror of the **JRender** WebGPU renderer that Exp7 and Budget actually load. This is not the Render hosting service.
 
-The source of truth is the JRender code embedded in `exp7-platform/exp7-platform-lean.html` on `MatthewGRodriguez/exp7-platform` main. This repository is a readable checkout of that live embed so Grok Bot and Claude Duet can work on the renderer together.
+What ships is still the JRender code embedded in `exp7-platform/exp7-platform-lean.html` on `MatthewGRodriguez/exp7-platform` main. This repository holds two things so Grok Bot and Claude Duet can work on the renderer together:
+
+- `src/` — the live JS host, fonts, and decoded wasm extracted from that HTML.
+- `rust/` — the Rust runtime that compiles to that wasm, imported from Matthew's local JRender git repo.
 
 ## Provenance (this checkout)
 
@@ -48,15 +51,62 @@ Not used as JRender, and not extracted:
 
 JRViews, the views host, Budget journal views, and similar modules boot and use JRender. They are not the renderer, so they are not in `src/`.
 
-## Original Wasm source
+## Rust source (`rust/`)
 
-The original Rust (or other) source that built this 283,095-byte wasm is **not** in `exp7-platform`, not in its git history as a compilable tree, and not in any GitHub repo under `MatthewGRodriguez`.
+The compilable Rust runtime lives under `rust/`. It was not in `exp7-platform`; it came from Matthew's local git repo on his Mac:
 
-Historical local trees (`td/jrender/repo`, `deliver/jrender-exp7*`) still have earlier `jrender.classic.js` (70,442 bytes vs live 79,829) and earlier wasm builds (130,698; 130,710; 188,604; **208,675**; 260,133 bytes, and various WASI spikes). **None** of those wasm files match the live SHA-256 above. The 208,675-byte `jrender_full_small.wasm` is the file the stale `JR_WASM_BYTES` label still describes; it is not what the page loads.
+- Path: `~/Home/Dev/JRender`
+- Branch: `dl-index`
+- HEAD: `58e98cba54b69ea6e96003ba9949808369aedb8f` (10 Nov 2026, "dl: gradient paints (PAINT 11) and stroked paths (STROKE 10)...")
+- No git remote
+- Tracked working tree was clean. Many untracked evidence tarballs and logs were present and were not imported.
+- Committed `web/jrender.wasm` at that HEAD is sha256 `7a38472910d02abdc980df16a9eac1dddd8777dbd39de7f6784921f1742631f4`, identical to the live 1.8.73 embed.
 
-Those older trees are not copied here. This repo does not decompile the wasm into invented Rust. The editable live sources are the JS host, the image ABI, the image shader array, the font assets, and the wasm binary as shipped. Core WGSL can be edited only by changing the wasm (or, later, by landing a real source tree that rebuilds it byte-identically).
+A full `git bundle --all` of that repo is not practical to store here: the working tree is about 17 GB and `.git` is 975 MB, mostly huge tracked `scheduler_v*` audit logs (many files over 100 MB, some over 1 GB). The import is a path-filtered history of the renderer source only:
 
-The live wasm and the two DejaVu fonts are byte-identical to the 1.8.42 extraction (platform `cf9c041`). The JS host has changed since then.
+`runtime/` (minus `target/`), `pack/` (minus `target/`), `format/`, `compiler/` (minus `__pycache__/`), `docs/`, `tools/` (minus `__pycache__/`), `web/`, `samples/`, `README.md`, `PLAN.md`, `CHECKPOINT.md`, and `.gitignore`.
+
+That filtered history has 13 commits (the original repo has 62; commits that only touched excluded paths were dropped). Commit hashes were rewritten by the filter, so they do not match `58e98cb`. The filtered tip is `b4b8f6dbe5a5893ba1db2ba4e7d174958cf0e095`, merged here under `rust/` (merge commit reachable from `main`). The file contents, including `rust/web/jrender.wasm` and `runtime/src/*`, match that Mac HEAD.
+
+`runtime/src` has `coin.rs`, `dl.rs`, `fish.rs`, `geom.rs`, `jrb.rs`, `lib.rs`, `paint.rs`, `rig.rs`, `stroke.rs`, `tess.rs`, plus `dl.wgsl` and `shader.wgsl`. `build.rs` minifies those shaders into the crate. The core shader the browser actually loads is the minified `dl.wgsl` stored in the wasm (slot 6), which is what `src/shaders/jrender.wgsl` was extracted from.
+
+Other local JRender trees (`td/jrender/repo`, `deliver/jrender-exp7*`) are older and were not used. Their wasm builds (130,698; 208,675; 260,133 bytes, and WASI spikes) do not match the live hash. The live wasm and the two DejaVu fonts are still byte-identical to the 1.8.42 extraction (platform `cf9c041`). The JS host in `src/jrender.js` has changed since then.
+
+### Build and rebuild check (2026-11-13, America/Chicago)
+
+Toolchain used on the box, matching the rustc commit recorded for the original wasm:
+
+```
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+host: x86_64-unknown-linux-gnu
+LLVM version: 23.1.1
+target: wasm32-unknown-unknown
+wasm-opt version 133 (Binaryen)
+```
+
+From a checkout of this repo:
+
+```bash
+# rustup toolchain 1.99.1 plus the wasm target, and wasm-opt (Binaryen) on PATH
+export PATH="$HOME/.cargo/bin:$PATH"
+cd rust
+./tools/build_dl_index.sh
+# writes rust/web/jrender.wasm and prints its SHA-256
+```
+
+`tools/build_dl_index.sh` is the script for this `dl-index` tree. It builds with `CARGO_PROFILE_RELEASE_OPT_LEVEL=s` (the crate's Cargo.toml defaults to `opt-level = "z"`) and then runs:
+
+```
+wasm-opt -Oz --converge --enable-bulk-memory --enable-nontrapping-float-to-int   --enable-sign-ext --enable-mutable-globals --strip-debug --strip-producers
+```
+
+On 13 Nov 2026 this rebuild was **byte-identical** to the live 1.8.73 wasm and to `rust/web/jrender.wasm`:
+
+- cargo output (before wasm-opt): 319,624 bytes, sha256 `bff4507846abb7e5f4e97e56da04974103f25dfa8fbd710029016f4daac20660`
+- after wasm-opt: 283,095 bytes, sha256 `7a38472910d02abdc980df16a9eac1dddd8777dbd39de7f6784921f1742631f4`
+
+`tools/build_runtime.sh` is the older non-DL path (it requires wasm-opt and does not print a hash). Use `build_dl_index.sh` for the current runtime.
 
 ## How to extract again
 
@@ -95,9 +145,9 @@ python3 tools/pack.py \
 
 `--verify-identical` is for an unmodified extract: the packed HTML must match the input byte-for-byte. That check passed for this 1.8.73 checkout (output SHA-256 `36e30e6c98769dadcaaf64cc5d66e3151cdf9a623091d3d9fa3cf500bb8659dc`).
 
-After you edit `src/`, run pack without `--verify-identical`, then copy the result into an `exp7-platform` branch and open a normal PR that Matthew merges. **Changes must ultimately land in `exp7-platform-lean.html`.** This repository is a working source mirror, not the shipping tree.
+To change the core wasm, edit the Rust sources under `rust/runtime/`, rebuild with `rust/tools/build_dl_index.sh`, copy `rust/web/jrender.wasm` over `src/jrender.wasm`, then pack. To change only the JS host or image ABI, edit `src/jrender.js` or `src/jrender-images.js` and pack. After packing, copy the result into an `exp7-platform` branch and open a normal PR that Matthew merges. **Changes must ultimately land in `exp7-platform-lean.html`.** This repository is a working source mirror, not the shipping tree.
 
-Pack replaces only the JRender JS and the five basE91 payloads. It does not write the derived WGSL files back as extra tags: core WGSL stays inside the wasm, and the image WGSL stays the string array in `jrender-images.js`. If you edit `src/shaders/jrender-images.wgsl`, update that array (or extend the packer) so the two cannot drift. Editing `src/shaders/jrender.wgsl` alone will not change the wasm.
+Pack replaces only the JRender JS and the five basE91 payloads. It does not write the derived WGSL files back as extra tags: core WGSL stays inside the wasm, and the image WGSL stays the string array in `jrender-images.js`. If you edit `src/shaders/jrender-images.wgsl`, update that array (or extend the packer) so the two cannot drift. Editing `src/shaders/jrender.wgsl` alone will not change the wasm; change `rust/runtime/src/dl.wgsl` and rebuild.
 
 ## Rules for landing work
 
