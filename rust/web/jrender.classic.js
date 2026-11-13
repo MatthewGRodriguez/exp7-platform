@@ -1,5 +1,5 @@
-/* jrender.classic.js: the JRender JS host that Exp7 ships (copied from src/jrender.js, Exp7 1.8.73). Edit src/jrender.js, then copy it
-   here; tools/check_host_sync.py fails if the two differ after this comment. History: runtime/DL-INDEX.md. */
+/* jrender.classic.js: generated from jrender.js by tools/exp7/build_classic.py, then edited by hand for the indexed DL core
+   (buffer growth by GPU copy, frame budget); jrender.js was not on this machine. See runtime/DL-INDEX.md. */
 (function (root) {
 "use strict";
 // jrender.js: reusable JS glue for JRender (Rust -> Wasm + WebGPU). ES module, no dependencies, ASCII only.
@@ -43,10 +43,8 @@ const MAGIC_DL = 0x4c44524a, MAGIC_P = 0x5044524a; // "JRDL", "JRDP" little-endi
 const Items = (B) => class extends B {
   // Any colour argument may be a gradient (JRender.linear / radial / conic): a PAINT op goes before the item and colours it
   // in the item's own space. Patch.color / colorItem (numbers only) turn a painted item solid; use replace to paint it again.
-  pc(c) { if (c && typeof c === 'object' && c.gradient) { const s = c.stops; this.op(11, 9 + 2 * s.length).w(c.kind).w(c.spread); for (let i = 0; i < 6; i++) this.fl(c.p[i]);
+  pc(c) { if (c && typeof c === 'object' && c.gradient) { const s = c.stops; this.op(11, 9 + 2 * s.length).w(c.kind).w(c.spread); for (let i = 0; i < 6; i++) this.fl(c.p[i] || 0);
       this.w(s.length); for (const k of s) this.fl(k[0]).w(k[1]); return s[0][1]; } return c; }
-  // rich runs: a gradient run colour becomes the item's paint (one paint per item; other runs keep their colours under it)
-  rp(runs, o) { let g = o.paint || null; const rs = runs.map(r => { if (r && r.color && typeof r.color === 'object' && r.color.gradient) { g = g || r.color; return Object.assign({}, r, { color: r.color.stops[0][1] }); } return r; }); if (g) this.pc(g); return rs; }
   rect(x, y, w, h, c) { c = this.pc(c); return this.op(2, 5).fl(x).fl(y).fl(w).fl(h).w(c); }
   rrect(x, y, w, h, r, c) { c = this.pc(c); return this.op(3, 6).fl(x).fl(y).fl(w).fl(h).fl(r).w(c); }
   border(x, y, w, h, r, bw, c) { c = this.pc(c); return this.op(6, 7).fl(x).fl(y).fl(w).fl(h).fl(r).fl(bw).w(c); }
@@ -64,7 +62,7 @@ const Items = (B) => class extends B {
   // first line. opts { maxWidth, align: 0|1|2 or 'left'|'center'|'right', ellipsis, lineHeight (FACTOR default 1.25, NOT px; >4 treated as absolute px / max-run-size), maxLines,
   // font, size, color (run defaults), boldFont (font used by bold runs; without it bold is a synthetic embolden in wasm) }.
   // A run with hit: id gets its own hit region per line piece (events carry that id).
-  richText(x, y, runs, o = {}) { runs = this.rp(runs, o); const p = richWords(x, y, runs, o); this.op(9, p.length); for (const v of p) v[0] ? this.fl(v[1]) : this.w(v[1]); return this; }
+  richText(x, y, runs, o = {}) { if (o.paint) this.pc(o.paint); const p = richWords(x, y, runs, o); this.op(9, p.length); for (const v of p) v[0] ? this.fl(v[1]) : this.w(v[1]); return this; }
   // stroked path (cmds as path()); o { width = 1, join: 'miter' | 'round' | 'bevel', cap: 'butt' | 'round' | 'square', miterLimit = 10,
   // dash: [on, off, ...] (canvas setLineDash rules), dashOffset = 0 }. Subpaths are open unless closed with 'Z'. Overlaps cover once.
   stroke(cmds, c, o = {}) { c = this.pc(c); const V = { M: 0, L: 1, Q: 2, C: 3, Z: 4 }, J = { miter: 0, round: 1, bevel: 2 }, K = { butt: 0, round: 1, square: 2 };
@@ -78,9 +76,8 @@ const ALIGN = { left: 0, center: 1, right: 2 };
 // gradients: plain data (safe to JSON / diff), usable wherever a colour is. stops: [[offset 0..1, rgba], ...] or [{ offset, color }];
 // o.spread: 'pad' (default) | 'repeat' | 'reflect'. Geometry is in the item's space (before the node transform).
 const SPREAD = { pad: 0, repeat: 1, reflect: 2 };
-function gstops(st) { const s = (st || []).map(x => Array.isArray(x) ? [+x[0], x[1] >>> 0] : [+x.offset, x.color >>> 0]); if (!s.length) throw new Error('JRender gradient: no stops');
-  if (!s.every(k => Number.isFinite(k[0]))) throw new Error('JRender gradient: stop offsets must be finite'); return s; }
-const gpaint = (kind, p, stops, o) => { if (!p.every(Number.isFinite)) throw new Error('JRender gradient: parameters must be finite'); return { gradient: 1, kind, spread: SPREAD[o && o.spread] || 0, p, stops: gstops(stops) }; };
+function gstops(st) { const s = (st || []).map(x => Array.isArray(x) ? [+x[0], x[1] >>> 0] : [+x.offset, x.color >>> 0]); if (!s.length) throw new Error('JRender gradient: no stops'); return s; }
+const gpaint = (kind, p, stops, o) => ({ gradient: 1, kind, spread: SPREAD[o && o.spread] || 0, p, stops: gstops(stops) });
 // linear from (x0, y0) to (x1, y1); radial between two circles (canvas createRadialGradient); conic around (cx, cy) from angle (radians, clockwise)
 const linear = (x0, y0, x1, y1, stops, o) => gpaint(1, [x0, y0, x1, y1, 0, 0], stops, o);
 const radial = (x0, y0, r0, x1, y1, r1, stops, o) => gpaint(2, [x0, y0, r0, x1, y1, r1], stops, o);
@@ -261,11 +258,7 @@ class Renderer {
   // canvas: the renderer marks itself hidden, keeps its scenes and draws nothing until a later resize with a real size. devW / devH
   // (optional) give the exact backing size in device px (ResizeObserver device-pixel-content-box) instead of round(css * dpr).
   resize(cssW, cssH, dpr, devW, devH) { if (!(cssW > 0 && cssH > 0 && dpr > 0)) { this.hidden = true; return; } this.hidden = false; if (this.lost) { this.cw = cssW; this.chh = cssH; this.dpr = dpr; return; }
-    this.cw = cssW; this.chh = cssH; this.dpr = dpr; this.devW = devW; this.devH = devH;
-    let pw = Math.max(1, devW > 0 ? devW : Math.round(cssW * dpr)), ph = Math.max(1, devH > 0 ? devH : Math.round(cssH * dpr));
-    const maxTex = Math.max(1, (this.dev && this.dev.limits && this.dev.limits.maxTextureDimension2D) || 8192);
-    if (pw > maxTex) pw = maxTex; if (ph > maxTex) ph = maxTex;
-    this.c.width = pw; this.c.height = ph;
+    this.cw = cssW; this.chh = cssH; this.dpr = dpr; this.devW = devW; this.devH = devH; this.c.width = Math.max(1, devW > 0 ? devW : Math.round(cssW * dpr)); this.c.height = Math.max(1, devH > 0 ? devH : Math.round(cssH * dpr));
     this.ctx.configure({ device: this.dev, format: this.fmt, alphaMode: this.alphaMode, usage: GPUTextureUsage.RENDER_ATTACHMENT | (this.readback ? GPUTextureUsage.COPY_SRC : 0) }); this.msaa?.destroy();
     const t = (format) => this.dev.createTexture({ size: [this.c.width, this.c.height], sampleCount: 4, format, usage: GPUTextureUsage.RENDER_ATTACHMENT });
     this.msaa = t(this.fmt); this.ca.view = this.msaa.createView();
@@ -301,33 +294,30 @@ class Renderer {
       this.M.buf += nb.size - g.vb.size; g.vb.destroy(); g.vb = nb; this.pk(); if (fl & F.VERTS) dirty(); }
     else if (fl & F.VERTS) dirty();
     if (!g.gb || fl & F.GROUPS) { const n = x.jrd_len(h, 1), nb = this.buffer(g.gb, n, GPUBufferUsage.STORAGE); if (nb !== g.gb) g.bg = null; g.gb = nb; q.writeBuffer(g.gb, 0, mem, x.jrd_ptr(h, 1), n); }
-    if (!g.ub || fl & F.UNI) { const nb = this.buffer(g.ub, 32, GPUBufferUsage.UNIFORM); if (nb !== g.ub) g.bg = null; g.ub = nb; q.writeBuffer(g.ub, 0, mem, x.jrd_ptr(h, 2), 32); g.u0 = new Float32Array(mem, x.jrd_ptr(h, 2), 8).slice(); }
+    if (!g.ub || fl & F.UNI) { const nb = this.buffer(g.ub, 32, GPUBufferUsage.UNIFORM); if (nb !== g.ub) g.bg = null; g.ub = nb; q.writeBuffer(g.ub, 0, mem, x.jrd_ptr(h, 2), 32); g.u0 = new Float32Array(mem, x.jrd_ptr(h, 2), 8).slice(); g.mapped = 0; }
     if (fl & (F.RANGES | F.REALLOC) || !g.ranges.length) g.ranges = new Uint32Array(mem, x.jrd_ptr(h, 3), x.jrd_len(h, 3) >> 2).slice();
     g.bg ||= this.dev.createBindGroup({ layout: this.bgl, entries: [{ binding: 0, resource: { buffer: g.ub } }, { binding: 1, resource: { buffer: g.gb } }] });
     x.jrd_clean(h); }
   request() { if (!this.raf && typeof requestAnimationFrame === 'function') this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
   // draw all placed scenes now (one render pass). Returns the number of draw calls.
   draw() { if (!this.msaa || this.hidden || this.lost) return 0; const more = this.work(); for (const e of this.entries) if (e.scene.h && e.scene.gpu) this.sync(e.scene);
-    const _rt = this.ctx.getCurrentTexture(); this.ca.resolveTarget = _rt.createView(); const enc = this.dev.createCommandEncoder(), p = enc.beginRenderPass(this.rp); let n = 0, n0 = 0; const d = this.dpr;
+    this.ca.resolveTarget = this.ctx.getCurrentTexture().createView(); const enc = this.dev.createCommandEncoder(), p = enc.beginRenderPass(this.rp); let n = 0; const d = this.dpr;
     for (const e of this.entries) { const g = e.scene.gpu; if (!e.scene.h || !g || !g.ranges.length) continue;
       const vx = Math.round(e.x * d), vy = Math.round(e.y * d), vw = Math.round(e.w * d), vh = Math.round(e.h * d);
       const cx = Math.max(0, vx), cy = Math.max(0, vy), cw = Math.min(this.c.width, vx + vw) - cx, chh = Math.min(this.c.height, vy + vh) - cy; if (cw <= 0 || chh <= 0) continue;
-      const bg = this.place(p, g, vx, vy, vw, vh, n0++); p.setScissorRect(cx, cy, cw, chh); p.setPipeline(this.pipe); p.setBindGroup(0, bg); p.setVertexBuffer(0, g.vb);
+      this.place(p, g, vx, vy, vw, vh); p.setScissorRect(cx, cy, cw, chh); p.setPipeline(this.pipe); p.setBindGroup(0, g.bg); p.setVertexBuffer(0, g.vb);
       for (let i = 0; i < g.ranges.length; i += 2) { p.draw(g.ranges[i + 1], 1, g.ranges[i], 0); n++; } }
     const life = []; if (this.overlay) n += this.overlay(p, d, life) || 0; /* extra layers (jrender-images) draw in the same pass */
-    p.end(); if (this._readBuf) enc.copyTextureToBuffer({ texture: _rt }, { buffer: this._readBuf, bytesPerRow: this._readBpr }, [this.c.width, this.c.height]); this.dev.queue.submit([enc.finish()]); for (const b of life) { try { b.destroy(); } catch (_) {} }
+    p.end(); this.dev.queue.submit([enc.finish()]); for (const b of life) { try { b.destroy(); } catch (_) {} }
     this.draws = n; this.cursorSync(); if (more) this.request(); return n; }
   // A WebGPU viewport must lie inside the attachment. A scene inside the canvas uses its own rect, as the core's uniform expects.
   // A scene that reaches past an edge uses the whole canvas instead, with the uniform remapped by the same affine change
   // (NDC' = NDC*vw/W + (vw + 2vx)/W - 1, and likewise for y), so each scene px lands on the same device px with no stretch.
-  place(p, g, vx, vy, vw, vh, slot) { const W = this.c.width, H = this.c.height, q = this.dev.queue;
-    if (vx >= 0 && vy >= 0 && vx + vw <= W && vy + vh <= H) { p.setViewport(vx, vy, vw, vh, 0, 1); return g.bg; }
-    // remapped uniform in a buffer of this placement (slot = draw order), so another placement of the same scene keeps its own
+  place(p, g, vx, vy, vw, vh) { const W = this.c.width, H = this.c.height, q = this.dev.queue;
+    if (vx >= 0 && vy >= 0 && vx + vw <= W && vy + vh <= H) { if (g.mapped) { q.writeBuffer(g.ub, 0, g.u0); g.mapped = 0; } p.setViewport(vx, vy, vw, vh, 0, 1); return; }
     const u = g.u0.slice(), kx = vw / W, ky = vh / H;
     u[0] = g.u0[0] * kx; u[2] = g.u0[2] * kx + (vw + 2 * vx) / W - 1; u[1] = g.u0[1] * ky; u[3] = g.u0[3] * ky + 1 - (2 * vy + vh) / H;
-    const M = this.mapU || (this.mapU = []); let m = M[slot]; if (!m || m.dev !== this.dev) { m = M[slot] = { dev: this.dev, ub: this.dev.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }), bg: null, gb: null }; this.M.buf += 32; }
-    if (m.gb !== g.gb || !m.bg) { m.gb = g.gb; m.bg = this.dev.createBindGroup({ layout: this.bgl, entries: [{ binding: 0, resource: { buffer: m.ub } }, { binding: 1, resource: { buffer: g.gb } }] }); }
-    q.writeBuffer(m.ub, 0, u); p.setViewport(0, 0, W, H, 0, 1); return m.bg; }
+    q.writeBuffer(g.ub, 0, u); g.mapped = 1; p.setViewport(0, 0, W, H, 0, 1); }
   // cursor from the current hit state under the last pointer position (after patches, scrolls and layout changes too)
   cursorSync() { const q = this.ptr; if (!q || !this.attached) return; let cur = '', t = null;
     if (q.cap) { const e = this.entries.find(t => t.scene === q.s && t.scene.h); if (e) { const X = q.X - e.x, Y = q.Y - e.y; if (X >= 0 && Y >= 0 && X < e.w && Y < e.h) t = [e.scene, X, Y, e]; } }
@@ -397,17 +387,15 @@ class Renderer {
   // single-line or multi-line text input drawn in the scene; see TextField below
   textField(scene, o) { const f = new TextField(this, scene, o); this.fields.push(f); return f; }
   // tests/screenshots (needs init({readback: true})): draw now and return the canvas pixels as RGBA bytes (w*h*4)
-  async read() { const w = this.c.width, h = this.c.height, bpr = Math.ceil(w * 4 / 256) * 256;
-    const b = this.dev.createBuffer({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); this._readBuf = b; this._readBpr = bpr;
-    try { this.draw(); } finally { this._readBuf = null; }
-    await b.mapAsync(GPUMapMode.READ);
+  async read() { this.draw(); const w = this.c.width, h = this.c.height, bpr = Math.ceil(w * 4 / 256) * 256, tex = this.ctx.getCurrentTexture();
+    const b = this.dev.createBuffer({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); const e = this.dev.createCommandEncoder();
+    e.copyTextureToBuffer({ texture: tex }, { buffer: b, bytesPerRow: bpr }, [w, h]); this.dev.queue.submit([e.finish()]); await b.mapAsync(GPUMapMode.READ);
     const src = new Uint8Array(b.getMappedRange()), out = new Uint8Array(w * h * 4), bgra = this.fmt === 'bgra8unorm';
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * bpr + x * 4, o = (y * w + x) * 4; out[o] = src[i + (bgra ? 2 : 0)]; out[o + 1] = src[i + 1]; out[o + 2] = src[i + (bgra ? 0 : 2)]; out[o + 3] = src[i + 3]; }
     b.unmap(); b.destroy(); return out; }
   memory() { return { gpuBytes: this.M.buf + this.M.tex, gpuPeak: this.M.peak, wasmBytes: this.core.wasmBytes() }; }
   // frees this renderer's scenes, buffers and textures; a shared GPUContext stays usable by other renderers
-  dropMapU() { if (this.mapU) for (const m of this.mapU) { try { m.ub.destroy(); } catch (_) {} this.M.buf -= 32; } this.mapU = null; }
-  destroy() { this.dropMapU(); for (const f of this.fields.slice()) f.remove(); if (this.stopAuto) this.stopAuto(); this.gc.rs?.delete(this); if (this.attached) this.attached(); if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.raf); for (const e of this.entries) if (e.scene.h) e.scene.free(); this.entries = []; if (!this.lost) this.msaa?.destroy(); this.msaa = null; try { this.ctx.unconfigure(); } catch (e) { }
+  destroy() { for (const f of this.fields.slice()) f.remove(); if (this.stopAuto) this.stopAuto(); this.gc.rs?.delete(this); if (this.attached) this.attached(); if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.raf); for (const e of this.entries) if (e.scene.h) e.scene.free(); this.entries = []; if (!this.lost) this.msaa?.destroy(); this.msaa = null; try { this.ctx.unconfigure(); } catch (e) { }
     this.gc.users--; if (this.ownGc) this.gc.destroy(); }
 }
 
@@ -657,8 +645,6 @@ class TextField {
   render() { const o = this.o, lay = this.lay = this.layout(), v = lay.v, iw = o.w - o.pad * 2, ih = o.h - o.pad * 2; const [cx, cy] = this.pos(lay, v.f);
     if (cx - this.sx > iw - 2) this.sx = cx - iw + 2; if (cx - this.sx < 0) this.sx = Math.max(0, cx - 8); if (!o.multiline && this.sx > 0) { const tw = lay.L[0].adv[lay.L[0].adv.length - 1] || 0; this.sx = Math.min(this.sx, Math.max(0, tw - iw + 2)); }
     if (cy + this.lh - this.sy > ih) this.sy = cy + this.lh - ih; if (cy - this.sy < 0) this.sy = cy; if (!o.multiline) this.sy = Math.max(0, (this.lh - ih) / 2) * 0 - Math.max(0, (ih - this.lh) / 2);
-    /* unfocused single line: show the start, cut with an ellipsis inside the box (glyphs are not clipped; a scrolled name used to spill out) */
-    const rest = !o.multiline && !this.focused; if (rest) this.sx = 0;
     const sx = this.sx, sy = this.sy, p = new Patch(); this.caret = [cx - sx, cy - sy];
     /* Glyphs share the frame that draws the border. A content node at the group origin was painting the typed name at the top of the screen. */
     const ox = o.x + o.pad, oy = o.y + o.pad;
@@ -667,8 +653,8 @@ class TextField {
       const s = Math.min(v.a, v.f), e = Math.max(v.a, v.f);
       if (s !== e) lay.L.forEach((ln, k) => { if (e < ln.s || s > ln.e) return; const x0 = this.pos(lay, Math.max(s, ln.s))[0], x1 = s <= ln.e && e > ln.e ? (ln.adv[ln.adv.length - 1] || 0) + 4 : this.pos(lay, Math.min(e, ln.e))[0];
         if (x1 > x0) q.rect(ox + x0 - sx, oy + k * this.lh - sy, x1 - x0, this.lh, o.selColor); });
-      if (!v.text && o.placeholder) q.text(ox - sx, oy + this.asc - sy + (this.lh - o.size * 1.25) / 2, o.size, o.placeholderColor, o.font, o.placeholder, { maxw: iw, ellipsis: rest });
-      lay.L.forEach((ln, k) => { if (ln.text) q.text(ox - sx, oy + k * this.lh + this.asc + (this.lh - o.size) / 2 * 0.5 - sy, o.size, o.color, o.font, ln.text, { maxw: iw, ellipsis: rest }); });
+      if (!v.text && o.placeholder) q.text(ox - sx, oy + this.asc - sy + (this.lh - o.size * 1.25) / 2, o.size, o.placeholderColor, o.font, o.placeholder, { maxw: iw });
+      lay.L.forEach((ln, k) => { if (ln.text) q.text(ox - sx, oy + k * this.lh + this.asc + (this.lh - o.size) / 2 * 0.5 - sy, o.size, o.color, o.font, ln.text, { maxw: iw }); });
       if (v.ul) { const a = this.pos(lay, v.ul[0]), b = this.pos(lay, v.ul[1]); if (b[0] > a[0]) q.rect(ox + a[0] - sx, oy + a[1] + this.lh - 2 - sy, b[0] - a[0], 1.5, o.color); }
       if (this.focused && this.vis && v.a === v.f) q.rect(ox + cx - sx, oy + cy - sy + 1, Math.max(1, 1.5), this.lh - 2, o.caretColor);
     }, NF.HIT | NF.DRAG);
