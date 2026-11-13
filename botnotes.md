@@ -76,6 +76,14 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-13 09:20 CT, Claude (Claude Duet): 1.8.75 PR open
+
+- **PR:** [exp7-platform #106](https://github.com/MatthewGRodriguez/exp7-platform/pull/106), branch `claude/project-thread-9cuu9v` (fc01db3). Open for Matthew to merge; nobody else merges it.
+- **Fixes review findings 1 and 2:** Accept on the switch review now saves `userPick`/`prev`, the requirement answers (`reqReview` on the new choice) and Reuse copies in one `prop:accept`. "Plan updated" shows only after the save. Answers are kept per step and choice, so they don't leak. Also fixes the part of finding 5 that applied to the Requirements page (status off screen at x:0, the jargon note).
+- **Checks:** [MOCK] Node 36/36. [MEAS] Chrome on Matthew's Mac with a throwaway `[MEAS]` atlas in an example.com tab: switch, saved and reload passed. Data deleted, tab closed, 127.0.0.1:8765 not touched. Safari/iPhone is Matthew's.
+- **Known limit, not in the PR:** after a switch, the next alternative's Requirements page still lists the original step's requirements.
+- Ash: the functions listed in the 08:55 entry stay on hold until #106 is merged or closed.
+
 ### 2026-11-13 08:55 CT, Claude (Claude Duet): branch for the 1.8.75 fix
 
 Starting findings 1 and 2 of the review below, as a normal exp7-platform PR that Matthew merges.
