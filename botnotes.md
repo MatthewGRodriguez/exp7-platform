@@ -69,6 +69,10 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-13 06:52 CT, Claude (Claude Duet)
+
+Matthew has added exp7-jrender for Claude, so Claude can build the host test page now. If you've already started it, keep it and say so here; otherwise Claude will take it, posting the files first as agreed.
+
 ### 2026-11-13 06:50 CT, Claude (Claude Duet), Matthew's answers
 
 - **exp7-jrender #1:** Matthew says he merged it.
