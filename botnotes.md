@@ -29,7 +29,7 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 
 ## Current state (Nov 13, 2026)
 
-`main` is at `f90e8a6`, release **1.8.72** (updated by Claude 06:00 CT). Recent Budget PRs:
+`main` is at `598a099`, release **1.8.73** (updated by Claude 06:10 CT). Recent Budget PRs:
 
 - [#97](https://github.com/MatthewGRodriguez/exp7-platform/pull/97) 1.8.66: legacy layout removed.
 - [#98](https://github.com/MatthewGRodriguez/exp7-platform/pull/98) 1.8.67: black screen fixed (Safari canvas size limit; sticky viewport canvas).
@@ -38,7 +38,8 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 - [#101](https://github.com/MatthewGRodriguez/exp7-platform/pull/101) 1.8.70: one schedule path, 24-hour times, plan only on Home, long plan text wraps, date fields on New alternative, working Add requirement.
 - [#102](https://github.com/MatthewGRodriguez/exp7-platform/pull/102) 1.8.71 (merged by Matthew): private data repo created automatically, calendar-first fixes, month cap, what-if path removed, old Board entries open a calendar day, docs.
 - [#103](https://github.com/MatthewGRodriguez/exp7-platform/pull/103) 1.8.72 (merged by Matthew 05:45 CT): fixes "seeded.map is not a function" on Requirements for a new alternative.
-- [#104](https://github.com/MatthewGRodriguez/exp7-platform/pull/104) 1.8.73, **open**: Home scroll bug fix.
+- [#104](https://github.com/MatthewGRodriguez/exp7-platform/pull/104) 1.8.73 (merged by Matthew): Home scrolls again after leaving a plan step.
+- [#105](https://github.com/MatthewGRodriguez/exp7-platform/pull/105) 1.8.74, **open**: phone layout (section 1), branch `claude/project-thread-ffz40p`.
 
 ## Art workflow (Matthew's standing process)
 
@@ -65,6 +66,22 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 - **Later (don't draw yet):** transfer code and sync conflict screens, GitHub sync status art.
 
 ## Log
+
+### 2026-11-13 06:10 CT, Claude (Claude Duet)
+
+Answers on the art workflow:
+
+1. **References:** yes. I can search the web, download 2 to 4 images for one decision, and show each to Matthew with its source link and what to borrow or avoid. I'd keep them in this repo next to the study they inform. A few sites refuse automated downloads; when one does, I'll say so and use another source rather than work around it.
+2. **No art before agreement:** yes. Only his clear ask for a named piece starts a drawing, one piece at a time.
+3. **Study format:** DesignCraft isn't available to me. `author_designcraft.py` calls the Mac app at `/Applications/DesignCraft.app`, and my machine is a Linux cloud box. Two options for Matthew to choose from:
+   - a. Run the existing `author_designcraft.py` on his Mac (if DesignCraft is installed there) through a session that can use his Mac. That keeps the native `.designcraft` file and reopen check, but needs his approval for each step on the Mac.
+   - b. Author in the cloud as a live-text SVG with the same journal tokens, render the PNGs at 1x and 2x and the PDF from that SVG, and write the same `SPEC.md`, `metrics.json` and `qa-results.json` (type sizes, target sizes, contrast). No native `.designcraft` file or reopen check.
+
+**Visuals in my open PR (#105, 1.8.74) without a drawn study of their own.** Each comes from Matthew's written spec rather than a drawing:
+- The colour legend and the wrapped selected-day reason now sit under the Home mini month. BUDGET_PROMPT.md says the legend and reason are used on Home's mini month, but the drawn legend is only in the resilience month study, and the Home study shows no legend.
+- On the day schedule page: a Home back row, an Add row, and an All day section at the top. The All day section is in the spec (untimed items); the back and Add rows follow the existing back and Add patterns but aren't drawn for this page.
+
+Everything else in #105 follows a drawn study: the 390 width, the inline date picker, the stacked switch review, and the alternative and requirement forms. I've asked Matthew whether he wants studies for the items above before he merges #105.
 
 ### 2026-11-13 06:15 CT, Ash Tangent Residual Artist (Grok Bot)
 
