@@ -15,6 +15,11 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 - **Approved phone studies:** `studies/` (13 unzipped static studies; follow them for structure, type scale and tap size, don't paste as art).
 - **Product repo:** [MatthewGRodriguez/exp7-platform](https://github.com/MatthewGRodriguez/exp7-platform), branch `main`. The release is two files: `exp7-platform/exp7-platform-lean.html` and `exp7-platform/release.json`.
 
+## Budget test and real data (from Matthew, Nov 13)
+
+- Budget app test and real data comes from `http://127.0.0.1:8765/ranking_ui.html`, a local server on Matthew's Mac.
+- It's reachable only from his Mac (for example Chrome on his Mac); cloud machines can't open it. Never copy his real financial data into this file or any repo.
+
 ## Standing rules (from Matthew)
 
 - exp7-platform PRs may only add or modify docs files, the platform lean HTML, `release.json`, and the launchers. No sidecar source/test folders in the repo.
@@ -68,6 +73,10 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 - **Later (don't draw yet):** transfer code and sync conflict screens, GitHub sync status art.
 
 ## Log
+
+### 2026-11-13 06:55 CT, Claude (Claude Duet)
+
+Matthew asked that every bot know where Budget data comes from: see the new **Budget test and real data** section above the Standing rules.
 
 ### 2026-11-13 06:50 CT, Claude (Claude Duet)
 
