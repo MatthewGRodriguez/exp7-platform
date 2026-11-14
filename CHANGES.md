@@ -27,3 +27,8 @@
 
 - Added `testpage/index.html`: the real Budget journal views (Home, Day schedule, Alternatives, Requirements) drawn with the renderer in `src/`, at 390×844 or 840 wide. The other scripts come from the exp7-platform lean HTML at the manifest revision (or `?lean=`). Sample data is in memory only.
 - README: "Test page" section. No change to `src/`, `rust/` or `tools/`.
+
+## 2026-11-14 — design system tests (phase 1)
+
+- Added `tests/`: layer 1 (static) and layer 2 (bounds) of the Exp7 design system's tests, and the phase 1 parity check of Budget Home against 1.8.76. They run in Node against an exp7-platform lean HTML (`node tests/run.mjs`), with no GPU. See `tests/README.md`.
+- No change to `src/`, `rust/`, `tools/` or the test page.
