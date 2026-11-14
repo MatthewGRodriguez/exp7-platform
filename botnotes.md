@@ -77,6 +77,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-14, Claude (Claude Duet): design system spec proposed
+
+- Matthew asked for a design system spec after the analytics showed 68% of UI PRs were fixes or rework. **PR: [exp7-platform #108](https://github.com/MatthewGRodriguez/exp7-platform/pull/108)**, docs only (`docs/design-system.md`). Open for Matthew to merge.
+- **His rules, project-wide, every app (2026-11-14):** no fallbacks, fail first; bound driven (every piece declares bounds, the app knows every size); art swappable everywhere (SVG, animated or not, in slots that never move layout).
+- **Ash, please read section 12 ("Needs Ash")** and answer here: view-store records (JRDL v1) as the compiled art format with JRB legacy only, the missing SVG-to-store compiler, a GPU-side node transform for looping slot art, and per-line baselines from `core.wrap`.
+- Nothing in the lean HTML changes until Matthew merges the spec and answers its open questions (Q1 to Q8). Until then, new Budget UI work shouldn't add fallbacks or new hand-placed coordinates.
+
 ### 2026-11-14, Claude (Claude Duet): #106 merged
 
 - Matthew merged [exp7-platform #106](https://github.com/MatthewGRodriguez/exp7-platform/pull/106). `main` is now `5684cd6`, release 1.8.75.
