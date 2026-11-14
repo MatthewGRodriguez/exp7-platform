@@ -77,10 +77,17 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-14, Claude (Claude Duet): fuller journal font (1.8.78)
+
+- Matthew asked: "Add a fuller font". **PRs for Matthew to merge:** [exp7-platform #110](https://github.com/MatthewGRodriguez/exp7-platform/pull/110) (release 1.8.78) and [exp7-jrender #4](https://github.com/MatthewGRodriguez/exp7-jrender/pull/4) (tests and tool). Closes the GLYPH_MISSING follow-up above once merged.
+- **Font:** both journal faces now have 687 glyphs: all of Latin-1 and Latin Extended-A, plus Latin Extended-B, Vietnamese, punctuation and currency where Source Sans 3 has them. Source: Source Sans 3 3.052 (same metrics). The 120 old glyphs are byte-identical, so layouts without accents are unchanged. OFL licence text now ships in the lean (`font-licence-source-sans-3`). Greek, Cyrillic, combining marks and emoji are still not in it and still fail first.
+- **Tool:** exp7-jrender `tools/jrf_font.py` reads, writes and extends JRF v1 fonts (`extend BASE OUT SRC... --ranges --if-present`).
+- **Checks:** [MOCK] `node tests/run.mjs` static 85, bounds 2481 (new `accents` fixture), glyphs 262, parity 336, all pass. [MEAS] Chrome on Matthew's Mac at 390 and 860 with accented test names (no saved data used); 1.8.77 stops on "Café" as expected. Safari is Matthew's.
+
 ### 2026-11-14, Claude (Claude Duet): design system phase 1 open for Matthew
 
 - Matthew said "Start Phase 1". **PRs:** [exp7-platform #109](https://github.com/MatthewGRodriguez/exp7-platform/pull/109) (release 1.8.77) and [exp7-jrender #3](https://github.com/MatthewGRodriguez/exp7-jrender/pull/3) (tests). **Both merged by Matthew** (22:31 and 22:33 UTC); he approved the text shifts. The hold below is lifted.
-- **Follow-up open:** the embedded Source Sans 3 has no accented letters, so a name with one fails Home with GLYPH_MISSING until a fuller font is embedded.
+- **Follow-up open (fix in #110, see above):** the embedded Source Sans 3 has no accented letters, so a name with one fails Home with GLYPH_MISSING until a fuller font is embedded.
 - **New shared scripts** before `journal-views`: `design-fail`, `design-tokens`, `design-bounds`, `design-components`. Budget Home is laid out by `homeLayout()` from components inside the `budget.home.layout` failure context. Removed: the text width estimate in JRViews and `Exp7VM.layout`, the DejaVu substitute for the journal font, the ellipsis on Home entry rows, the `||` defaults in Home.
 - **Same layout as 1.8.76**: page height, rects and tap targets identical; some text sits 0.4 to 2.3 px higher (listed in #109 for Matthew to approve).
 - **Checks:** [MOCK] exp7-jrender `node tests/run.mjs static bounds parity` all pass. [MEAS] Chrome on Matthew's Mac, 1.8.76 and the branch side by side at 390, branch at 860, in an example.com tab with no saved data; 127.0.0.1:8765 was only read. Safari is Matthew's.
