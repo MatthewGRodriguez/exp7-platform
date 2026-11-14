@@ -5,7 +5,7 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layer 1 (static) and layer 2 (bounds)
+node tests/run.mjs                    # layer 1 (static), layer 2 (bounds) and glyphs
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -22,6 +22,12 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   failure records, views inside the page and apart, component rects nest or stay apart, tap targets inside their
   component and at least 44 px, text inside its box, its view and the column, one centred column on wide screens, the same
   layout twice; and fault injection (forced failure, missing data, missing font).
+- `glyphs.mjs` (1.8.78): both journal fonts have every Latin-1 and Latin Extended-A character, share their metrics, and keep
+  every glyph's ink between descent and ascent; Budget Home with the `accents` fixture (names such as "Café Ñandú" and
+  "Łucja Żółć") lays out in every state and width with no failure, each accented name whole and inside its box, view and
+  column; against the previous release (`EXP7_PREV` or `EXP7_PREV_REF`, default 1.8.77's `43b9700`) every old character
+  keeps its width and Home's layout for the ordinary and stress fixtures is identical. Layer 2 runs the `accents` fixture
+  too.
 - `parity.mjs`: the ordinary fixture laid out by 1.8.76's journal code and by the design components, item by item. Same
   page height, view positions, non-text geometry, tap targets, strings, colours and x. Text that moved or shrank is listed
   as a difference to approve. `EXP7_BASE` (a lean path) or `EXP7_BASE_REF` (a git ref, default 1.8.76's `a0c38c3`) picks

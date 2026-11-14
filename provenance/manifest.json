@@ -122,8 +122,8 @@
     },
     {
       "path": "fonts/jr-font-ss3.jrf",
-      "bytes": 10612,
-      "sha256": "76eccb87756c195d1ad5b17ca9a42578239a1e62a833dde33d4c27dec282facb",
+      "bytes": 80676,
+      "sha256": "97358f7a654ced6528eaf57e81784ad2d257591ed0d17890640d6e4585eec995",
       "kind": "binary",
       "id": "jr-font-ss3",
       "format": "wrap120",
@@ -136,12 +136,13 @@
       "html_body_start_offset": 837094,
       "html_body_end_offset": 850101,
       "open_tag": "<script type=\"text/plain\" id=\"jr-font-ss3\" data-enc=\"b91\" data-exp7-shared=\"jr-font-ss3\">",
-      "magic": "JRF\u0000"
+      "magic": "JRF\u0000",
+      "note": "Replaced by the fuller font of exp7-platform 1.8.78 (Latin-1, Latin Extended-A and more; made with tools/jrf_font.py extend). The html_* offsets and b91_chars still describe 1.8.73."
     },
     {
       "path": "fonts/jr-font-ss3-semibold.jrf",
-      "bytes": 10702,
-      "sha256": "e8900022e4a2ab673e2dfb3488762869fa71289f262e44f248aa881ae2ac8591",
+      "bytes": 81405,
+      "sha256": "7a6cbba4963ca3f47716ba5bf6a5b3b071c01fa61b79dd51e2ec3f5d313ed136",
       "kind": "binary",
       "id": "jr-font-ss3-semibold",
       "format": "wrap120",
@@ -154,7 +155,8 @@
       "html_body_start_offset": 850218,
       "html_body_end_offset": 863333,
       "open_tag": "<script type=\"text/plain\" id=\"jr-font-ss3-semibold\" data-enc=\"b91\" data-exp7-shared=\"jr-font-ss3-semibold\">",
-      "magic": "JRF\u0000"
+      "magic": "JRF\u0000",
+      "note": "Replaced by the fuller font of exp7-platform 1.8.78 (Latin-1, Latin Extended-A and more; made with tools/jrf_font.py extend). The html_* offsets and b91_chars still describe 1.8.73."
     },
     {
       "path": "shaders/jrender.wgsl",

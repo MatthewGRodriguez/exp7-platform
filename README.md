@@ -26,8 +26,8 @@ Ranges below are inclusive line numbers and byte offsets of the `<script>…</sc
 | `jrender.wasm` | Core renderer, `wasm32-unknown-unknown`, **zero imports**. Decoded from basE91 | `id="jr-wasm"` line 7849 (offsets 439623–782636), unwrapped b91 | 283,095 |
 | `fonts/jr-font.jrf` | Default DejaVu regular, loaded by `JRViews.core()` | `id="jr-font"` lines 7850–8075, b91 wrapped at 120 | 22,193 |
 | `fonts/jr-font-bold.jrf` | Default DejaVu bold, loaded by `JRViews.core()` | `id="jr-font-bold"` lines 8076–8301, b91 wrapped at 120 | 22,173 |
-| `fonts/jr-font-ss3.jrf` | Source Sans 3 regular (Budget journal) | `id="jr-font-ss3"` lines 8302–8411, b91 wrapped at 120 | 10,612 |
-| `fonts/jr-font-ss3-semibold.jrf` | Source Sans 3 semibold (Budget journal) | `id="jr-font-ss3-semibold"` lines 8412–8522, b91 wrapped at 120 | 10,702 |
+| `fonts/jr-font-ss3.jrf` | Source Sans 3 regular (Budget journal); the fuller 1.8.78 font, 687 characters (see CHANGES) | `id="jr-font-ss3"` lines 8302–8411, b91 wrapped at 120 | 80,676 |
+| `fonts/jr-font-ss3-semibold.jrf` | Source Sans 3 semibold (Budget journal); the fuller 1.8.78 font, 687 characters (see CHANGES) | `id="jr-font-ss3-semibold"` lines 8412–8522, b91 wrapped at 120 | 81,405 |
 | `shaders/jrender.wgsl` | Core paint shader. **Derived** from wasm memory slot 6; not a separate HTML block | `GPUContext` `createShaderModule` at line 6433 | 608 |
 | `shaders/jrender-images.wgsl` | Circular-clipped image shader. **Derived** from the `var code = […]` array | `JRender.Images` `createShaderModule` at line 7340 | 828 |
 
