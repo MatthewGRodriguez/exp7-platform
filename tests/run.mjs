@@ -1,17 +1,21 @@
 /* Runs the Exp7 design-system test layers (docs/design-system.md section 9) against an exp7-platform lean file.
- *   node tests/run.mjs [static|bounds|glyphs|parity ...]     (default: static bounds glyphs)
+ *   node tests/run.mjs [static|bounds|screens|rollback|journeys|glyphs|parity ...]
+ *   (default: static bounds screens rollback journeys glyphs)
  * EXP7_LEAN picks the lean file (default: ../exp7-platform/exp7-platform/exp7-platform-lean.html).
  * Exit code 1 when any check fails. */
 import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
 import { print } from './lib/check.mjs';
 
-const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'glyphs'];
+const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs'];
 const file = leanPath(), load = () => loadLean(file, { patch: exposeEntries });
 console.log('Lean under test: ' + file);
 let failed = 0;
 for (const layer of want) {
   if (layer === 'static') { const { layer1 } = await import('./layer1-static.mjs'); const c = await layer1(await load()); print(c); failed += c.failed().length; }
   else if (layer === 'bounds') { const { layer2 } = await import('./layer2-bounds.mjs'); const c = await layer2(load); print(c); failed += c.failed().length; }
+  else if (layer === 'screens') { const { layer2screens } = await import('./layer2-screens.mjs'); const c = await layer2screens(load); print(c); failed += c.failed().length; }
+  else if (layer === 'rollback') { const { layer3 } = await import('./layer3-rollback.mjs'); const c = await layer3(load); print(c); failed += c.failed().length; }
+  else if (layer === 'journeys') { const { layer5 } = await import('./layer5-journeys.mjs'); const c = await layer5(load); print(c); failed += c.failed().length; }
   else if (layer === 'glyphs') { const { glyphs } = await import('./glyphs.mjs'); const c = await glyphs(load); print(c); failed += c.failed().length; }
   else if (layer === 'parity') { const { parity } = await import('./parity.mjs'); const c = await parity(load); print(c); failed += c.failed().length; }
   else { console.log('Unknown layer ' + layer); failed++; }

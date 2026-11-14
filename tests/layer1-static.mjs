@@ -5,7 +5,10 @@
 import { Checks, attempt } from './lib/check.mjs';
 
 const DESIGN = ['design-fail', 'design-tokens', 'design-bounds', 'design-components'];
-const COMPONENTS = ['Page', 'Heading', 'DateHeading', 'DatePicker', 'MiniMonth', 'Legend', 'Note', 'Row', 'LinkRow'];
+const COMPONENTS = ['Page', 'Heading', 'DateHeading', 'DatePicker', 'MiniMonth', 'Legend', 'Note', 'Row', 'LinkRow',
+  /* phase 2: the forms and the other screens */
+  'BackBar', 'Title', 'Section', 'Divider', 'Field', 'Choice', 'Every', 'Toggle', 'Pair', 'PrimaryBand', 'TimePicker', 'FieldDatePicker', 'HourRow',
+  'AmountRow', 'MonthHeading', 'BeforeAfter'];
 /* code without comments, strings and regex bodies, for the lint checks */
 export function codeOnly(src) {
   let out = '', i = 0; const n = src.length;
@@ -35,6 +38,8 @@ export async function layer1(W) {
   DESIGN.forEach(k => C.ok('design script present: ' + k, !!src[k]));
   const homeSrc = W.Exp7Journal.homeLayout ? W.Exp7Journal.homeLayout.toString() : '';
   C.ok('Budget Home is laid out by homeLayout', !!homeSrc);
+  const screenSrc = W.Exp7Journal.screenLayout ? W.Exp7Journal.screenLayout.toString() : '';
+  C.ok('Budget\'s other screens are laid out by screenLayout', !!screenSrc && typeof W.Exp7Journal.screenModel === 'function');
   const jv = W.__blocks.find(b => b.key === 'journal-views').code;
   const renderSrc = (/Home\.prototype\.render=function\(\)\{[\s\S]*?\n  \};/.exec(jv) || [''])[0];
 
@@ -71,7 +76,8 @@ export async function layer1(W) {
     C.ok(k + ': no || defaults', !defaults, defaults && defaults.join(' ')); }
   for (const k of ['design-components', 'homeLayout', 'design-bounds']) { const raw = lintable[k], code = codeOnly(raw);
     C.ok(k + ': no literal colours', !/#[0-9a-fA-F]{6}\b/.test(raw.replace(/\/\*[\s\S]*?\*\//g, ''))); }
-  for (const k of ['design-components', 'homeLayout']) { const code = stripFixtures(codeOnly(k === 'homeLayout' ? homeSrc : lintable[k])).replace(/var WEEK = 7, HALF = 2, NO_ROOM = 0;/, '').replace(/var DAY_HOURS=24, HOUR_MINUTES=60;/, '')
+  for (const k of ['design-components', 'homeLayout', 'screenLayout']) { const code = stripFixtures(codeOnly(k === 'homeLayout' ? homeSrc : k === 'screenLayout' ? screenSrc : lintable[k]))
+      .replace(/var WEEK = 7, HALF = 2, NO_ROOM = 0, DAY_HOURS = 24, STAR_POINTS = 5;/, '').replace(/var DAY_HOURS=24, HOUR_MINUTES=60;/, '')
       .replace(/\[\d+\]/g, '[i]').replace(/\.slice\(\d+(,\s*\d+)?\)/g, '.slice(i)');
     const nums = (code.match(/(?<![\w$.])\d+(\.\d+)?(e-?\d+)?(?![\w$])/g) || []).filter(v => !['0', '1', '2', '1e-6'].includes(v));
     C.ok(k + ': no literal sizes (0, 1 and 2 aside)', nums.length === 0, nums.join(' ')); }
@@ -88,6 +94,12 @@ export async function layer1(W) {
     const { calls, withLogic } = contextArgs(code);
     if (calls) C.ok(k + ': every failure context has fail logic', calls === withLogic, calls + ' contexts, ' + withLogic + ' with fail logic'); }
   C.ok('Home.render lays Home out in a failure context', /context\('budget\.home\.layout'/.test(renderSrc));
+  /* phase 2: every other screen too, every action rolls back, and the fixed-coordinate painter is gone */
+  C.ok('Home.render lays the other screens out in a failure context', /context\('budget\.screen\.layout'/.test(renderSrc));
+  const actSrc = (/Home\.prototype\.act=function[\s\S]*?\n  Home\.prototype\.transact=/.exec(jv) || [''])[0];
+  C.ok('every action is a failure context that rolls back (Home.act runs in transact)', /this\.transact\(/.test(actSrc) && /Home\.prototype\.transact=/.test(jv) && /self\.restore\(snap\)/.test(jv));
+  ['paintScreen', 'flowShift', 'liveFormScreen', 'routeModel', 'formPickerHeight', 'fillStr'].forEach(n =>
+    C.ok('phase 2 deleted ' + n, !new RegExp('\\b' + n + '\\b').test(codeOnly(jv)), (codeOnly(jv).match(new RegExp('.{0,40}\\b' + n + '\\b.{0,40}')) || [''])[0]));
 
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };

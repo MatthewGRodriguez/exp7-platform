@@ -5,7 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layer 1 (static), layer 2 (bounds) and glyphs
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 5 (journeys) and glyphs
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -22,6 +23,19 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   failure records, views inside the page and apart, component rects nest or stay apart, tap targets inside their
   component and at least 44 px, text inside its box, its view and the column, one centred column on wide screens, the same
   layout twice; and fault injection (forced failure, missing data, missing font).
+- `layer2-screens.mjs` (1.8.79, phase 2): every other Budget screen, 31 states in `fixtures/screens.mjs` (schedule, day
+  item, add an item, the four forms with pickers open, edit, record, alternatives, category, requirements, the switch
+  review, monthly expenses, cash and owned) x three fixtures x seven widths, laid out by `screenModel` and `screenLayout`
+  with the same checks as Home (`checkLayout` in `layer2-bounds.mjs`); every route has a case; a removed route, a missing
+  font and a forced failure record why and draw nothing.
+- `layer3-rollback.mjs` (1.8.79): on Home and every screen state, each tap is made twice on a Home with no DOM
+  (`lib/home.mjs`), once with the layout forced to fail: forced, it fails, its fail logic runs, nothing is repainted and
+  the route, open field, screen state and plan session are byte-equal to before; unforced, it succeeds. Taps that save,
+  open a text editor or the month popup are counted and skipped.
+- `layer5-journeys.mjs` (1.8.79): twelve journeys tap by tap (add an activity on a later date, pay with a deduction, a
+  debt, an owned item, record a cost, change one occurrence, a first alternative, switch the commute, pick a day, monthly
+  expenses, cash, set a time) at 390 and 1024 on the ordinary and stress fixtures. Each tap must be on the screen showing,
+  land on the expected route and leave the expected draft; every screen on the way passes the layer-2 checks.
 - `glyphs.mjs` (1.8.78): both journal fonts have every Latin-1 and Latin Extended-A character, share their metrics, and keep
   every glyph's ink between descent and ascent; Budget Home with the `accents` fixture (names such as "Café Ñandú" and
   "Łucja Żółć") lays out in every state and width with no failure, each accented name whole and inside its box, view and
@@ -32,4 +46,5 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   page height, view positions, non-text geometry, tap targets, strings, colours and x. Text that moved or shrank is listed
   as a difference to approve. `EXP7_BASE` (a lean path) or `EXP7_BASE_REF` (a git ref, default 1.8.76's `a0c38c3`) picks
   the release.
-- `lib/lean.mjs` loads a lean file; `lib/check.mjs` holds the result list; `fixtures/budget.mjs` the Budget fixtures.
+- `lib/lean.mjs` loads a lean file; `lib/check.mjs` holds the result list; `lib/home.mjs` a Budget Home with no DOM;
+  `fixtures/budget.mjs` the Budget fixtures and `fixtures/screens.mjs` the screen states.
