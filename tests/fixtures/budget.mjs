@@ -1,10 +1,19 @@
 /* Budget fixtures: made-up data, never Matthew's real data (docs/design-system.md 9.2).
  * ordinary: a normal month, used for the parity check against the last release.
  * stress: the cases that broke before: very long item and step names, seven-digit amounts, 24-hour times, a day with twenty
- * items, a day with none. August 2026 is the month of 31 days that starts on a Saturday. */
-export const VARIANTS = ['ordinary', 'stress'];
+ * items, a day with none. August 2026 is the month of 31 days that starts on a Saturday.
+ * accents: the ordinary month with every name in Latin-1 and Latin Extended-A letters (1.8.78, the fuller journal font). */
+export const VARIANTS = ['ordinary', 'stress', 'accents'];
+/* made-up names for the accents fixture: capitals with marks above (Å, É, Ž), marks below (Ç, Ş, Ą), ligatures and
+ * letters that are not a base letter with a mark (Æ, Ø, Œ, ß, Ł, Đ, Ħ, ı), and one long enough to wrap at 320 */
+export const ACCENT_NAMES = {
+  pay: 'Paycheck from Café Ñandú', rent: 'Rent to Señora Łucja Żółć', groceries: 'Groceries at Ærøskøbing Købmand',
+  lunch: 'Crème brûlée with Zoë and Đorđe at the crêperie on Šafaříkova', cash: 'Compte chèque Ålesund',
+  busPass: 'Měsíční jízdenka', drive: 'Drive to Ŝtupel via Çeşme', commute: 'Œuvre du matin, Straße und Ħamrun',
+  bus: 'Take the bus to Ísafjörður'
+};
 export function fixtureAtlas(W, variant) {
-  const EV = W.Exp7Views, J = W.Exp7Journal, stress = variant === 'stress';
+  const EV = W.Exp7Views, J = W.Exp7Journal, stress = variant === 'stress', N = variant === 'accents' ? ACCENT_NAMES : null;
   const A = EV.blankMoneyAtlas('Budget'); EV.normalizeDemoViews(A); EV.ensureBudgetBoards(A);
   const R = EV.rootsFor(A), ids = (A.meta && A.meta.boardIds) || {};
   A.joys = A.joys || {};
@@ -19,19 +28,19 @@ export function fixtureAtlas(W, variant) {
   }
   for (const month of ['2026-08', '2026-11']) {
     const d = n => month + '-' + String(n).padStart(2, '0'), m = month.slice(5);
-    item('pay' + m, 'Paycheck', { type: 'income', flow: 'in', amount: stress ? 1800000 : 1800, gross: 2000, deductions: [], date: d(1), repeat: 'every', every: 14, allDay: true }, ids.income || 'board_income');
-    item('rent' + m, 'Rent', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -1200, date: d(1), repeat: 'monthdays', on: [1], allDay: true }, exp);
-    item('groceries' + m, 'Groceries', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -90, date: d(2), repeat: 'every', every: 7, time: '17:30', allDay: false }, exp);
-    item('lunch' + m, stress ? 'Lunch out with a very long name that keeps going past the edge of a phone' : 'Lunch out',
+    item('pay' + m, N ? N.pay : 'Paycheck', { type: 'income', flow: 'in', amount: stress ? 1800000 : 1800, gross: 2000, deductions: [], date: d(1), repeat: 'every', every: 14, allDay: true }, ids.income || 'board_income');
+    item('rent' + m, N ? N.rent : 'Rent', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -1200, date: d(1), repeat: 'monthdays', on: [1], allDay: true }, exp);
+    item('groceries' + m, N ? N.groceries : 'Groceries', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -90, date: d(2), repeat: 'every', every: 7, time: '17:30', allDay: false }, exp);
+    item('lunch' + m, stress ? 'Lunch out with a very long name that keeps going past the edge of a phone' : N ? N.lunch : 'Lunch out',
       { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: stress ? -1234567 : -12.5, date: d(14), repeat: 'once', time: '12:30', allDay: false }, exp);
     if (stress) for (let i = 0; i < 20; i++) item('busy' + m + i, 'Errand ' + (i + 1) + (i % 3 ? '' : ' with a longer name than most'),
       { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -(i + 1) * 1111.11, date: d(20), repeat: 'once', time: String(i).padStart(2, '0') + ':' + (i % 2 ? '45' : '05'), allDay: false }, exp);
   }
-  item('cash', 'Checking account', { type: 'asset', assetKind: 'cash', amount: 2400, asOf: '2026-08-01', date: '2026-08-01' }, ids.asset || 'board_asset');
-  item('bus_pass', 'Monthly bus pass', { type: 'expense', flow: 'out', amount: -50, date: '2026-08-01', repeat: 'monthdays', on: [1], allDay: true }, null);
-  item('drive', stress ? 'Drive to work along the long way round every weekday' : 'Drive to work', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -60, date: '2026-08-03', repeat: 'every', every: 7, allDay: true }, exp,
-    { jreq: 'item:bus_pass', alts: { name: stress ? 'Commute to the office every weekday morning and evening' : 'Commute', members: ['item:drive', 'item:bus'], pref: 'item:bus' } });
-  item('bus', 'Take the bus', { type: 'expense', flow: 'out', amount: -25, date: '2026-08-03', repeat: 'every', every: 7, allDay: true }, null);
+  item('cash', N ? N.cash : 'Checking account', { type: 'asset', assetKind: 'cash', amount: 2400, asOf: '2026-08-01', date: '2026-08-01' }, ids.asset || 'board_asset');
+  item('bus_pass', N ? N.busPass : 'Monthly bus pass', { type: 'expense', flow: 'out', amount: -50, date: '2026-08-01', repeat: 'monthdays', on: [1], allDay: true }, null);
+  item('drive', stress ? 'Drive to work along the long way round every weekday' : N ? N.drive : 'Drive to work', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -60, date: '2026-08-03', repeat: 'every', every: 7, allDay: true }, exp,
+    { jreq: 'item:bus_pass', alts: { name: stress ? 'Commute to the office every weekday morning and evening' : N ? N.commute : 'Commute', members: ['item:drive', 'item:bus'], pref: 'item:bus' } });
+  item('bus', N ? N.bus : 'Take the bus', { type: 'expense', flow: 'out', amount: -25, date: '2026-08-03', repeat: 'every', every: 7, allDay: true }, null);
   ops.push({ path: 'components/reqs/items', op: 'add', value: 'item:drive' });
   J.journalApplyOps(ops, A); A.rev = (A.rev || 0) + 1; return A;
 }

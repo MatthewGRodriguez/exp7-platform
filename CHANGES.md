@@ -32,3 +32,9 @@
 
 - Added `tests/`: layer 1 (static) and layer 2 (bounds) of the Exp7 design system's tests, and the phase 1 parity check of Budget Home against 1.8.76. They run in Node against an exp7-platform lean HTML (`node tests/run.mjs`), with no GPU. See `tests/README.md`.
 - No change to `src/`, `rust/`, `tools/` or the test page.
+
+## 2026-11-14 — fuller journal font (exp7-platform 1.8.78) and glyph tests
+
+- `src/fonts/jr-font-ss3.jrf` and `jr-font-ss3-semibold.jrf` are now 1.8.78's fuller Source Sans 3: every Latin-1 and Latin Extended-A letter and more, 687 characters each (was 120). The 120 old glyph records are byte-identical and the header (upm 1000, ascent 1024, descent -400) is unchanged. The manifest entries for these two files carry the new size and hash and a note; their HTML offsets still describe 1.8.73, so `extract.py --verify` against 1.8.73 reports these two files until the next full re-extract.
+- `tools/jrf_font.py`: reads and writes JRF v1, and `extend` adds glyphs from TrueType sources to an existing JRF without touching its glyphs. Source used: Source Sans 3 3.052, the Google Fonts build (`@fontsource/source-sans-3` 5.3.1 `latin`, `latin-ext` and `vietnamese` files), the build the 120-glyph embed came from. SIL Open Font License 1.1.
+- `tests/glyphs.mjs` and the `accents` fixture (see `tests/README.md`). On 1.8.77 the new checks fail as they should: Home stops with `GLYPH_MISSING` on "Crème brûlée".
