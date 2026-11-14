@@ -1,0 +1,120 @@
+/* Layer 1, static (docs/design-system.md 9.1): Node, no GPU. Components registered with bounds, slots, states and fixtures;
+ * token sets complete and above the floors; no literal colours or sizes, no || defaults, no throw or try/catch in design
+ * code; every failable result checked; every failure context has fail logic; failure contexts roll back; the measure
+ * estimates and the journal's substitute font are gone; remaining fallbacks listed. */
+import { Checks, attempt } from './lib/check.mjs';
+
+const DESIGN = ['design-fail', 'design-tokens', 'design-bounds', 'design-components'];
+const COMPONENTS = ['Page', 'Heading', 'DateHeading', 'DatePicker', 'MiniMonth', 'Legend', 'Note', 'Row', 'LinkRow'];
+/* code without comments, strings and regex bodies, for the lint checks */
+export function codeOnly(src) {
+  let out = '', i = 0; const n = src.length;
+  while (i < n) {
+    const c = src[i], d = src[i + 1];
+    if (c === '/' && d === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; out += ' '; continue; }
+    if (c === '/' && d === '/') { const e = src.indexOf('\n', i); i = e < 0 ? n : e; continue; }
+    if (c === "'" || c === '"' || c === '`') { let j = i + 1; while (j < n && src[j] !== c) { if (src[j] === '\\') j++; j++; } out += c + c; i = j + 1; continue; }
+    if (c === '/' && /[=(,:!&|?{};]\s*$/.test(out.slice(-3))) { let j = i + 1, cls = false; while (j < n && (src[j] !== '/' || cls)) { if (src[j] === '\\') j++; else if (src[j] === '[') cls = true; else if (src[j] === ']') cls = false; j++; } out += '/r/'; i = j + 1; continue; }
+    out += c; i++;
+  }
+  return out;
+}
+/* drop fixtures: [...] (test data, not sizes) */
+function stripFixtures(code) { let out = code, i;
+  while ((i = out.search(/fixtures\s*:\s*\[/)) >= 0) { let j = out.indexOf('[', i), d = 0; for (; j < out.length; j++) { if (out[j] === '[') d++; else if (out[j] === ']' && --d === 0) break; } out = out.slice(0, i) + out.slice(j + 1); }
+  return out; }
+/* every F.context( call and how many top-level arguments it has: fail logic is the third */
+function contextArgs(code) { let calls = 0, withLogic = 0; const re = /\b(F|FL|Fail|Exp7Fail)\.context\(/g; let m;
+  while ((m = re.exec(code))) { calls++; let d = 0, commas = 0; for (let j = m.index + m[0].length - 1; j < code.length; j++) { const c = code[j];
+      if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) { d--; if (d === 0) break; } else if (c === ',' && d === 1) commas++; }
+    if (commas >= 2) withLogic++; }
+  return { calls, withLogic }; }
+export async function layer1(W) {
+  const C = Checks(1), F = W.Exp7Fail, T = W.Exp7Tokens, D = W.Exp7Components, B = W.Exp7Bounds;
+  const src = {}; W.__blocks.forEach(b => { if (DESIGN.includes(b.key)) src[b.key] = b.code; });
+  DESIGN.forEach(k => C.ok('design script present: ' + k, !!src[k]));
+  const homeSrc = W.Exp7Journal.homeLayout ? W.Exp7Journal.homeLayout.toString() : '';
+  C.ok('Budget Home is laid out by homeLayout', !!homeSrc);
+  const jv = W.__blocks.find(b => b.key === 'journal-views').code;
+  const renderSrc = (/Home\.prototype\.render=function\(\)\{[\s\S]*?\n  \};/.exec(jv) || [''])[0];
+
+  /* components */
+  C.ok('components registered', COMPONENTS.every(n => D.get(n)), 'missing: ' + COMPONENTS.filter(n => !D.get(n)).join(', '));
+  D.names().forEach(n => { const d = D.get(n);
+    C.ok(n + ' declares bounds, slots, states and fixtures', typeof d.bounds === 'function' && Array.isArray(d.slots) && d.states.length > 0 && d.fixtures.length > 0); });
+  F.clear(); D.register({ name: 'Broken', bounds: () => null, slots: ['x'], states: ['idle'] });
+  C.ok('a component without fixtures is refused', !D.get('Broken') && F.records().some(r => r.code === 'COMPONENT_INVALID'));
+
+  /* tokens */
+  for (const name of ['BUDGET_JOURNAL', 'EXP7_LIGHT']) { const r = attempt(W, 'tokens', () => T.check(name, T[name])); C.ok(name + ' tokens are complete and above the floors', !r.failed, JSON.stringify(r.records)); }
+  const broken = [
+    ['a missing key', o => { delete o.inset; }, 'TOKEN_MISSING'], ['an unknown key', o => { o.shadow = 2; }, 'TOKEN_UNKNOWN'],
+    ['body under 17', o => { o.body = 16; }, 'TOKEN_FLOOR'], ['a target under 44', o => { o.target = 40; }, 'TOKEN_FLOOR'],
+    ['a colour that is not #rrggbb', o => { o.ink = 'black'; }, 'TOKEN_TYPE'], ['a line height missing a role', o => { o.lineHeight = { title: 28, body: 21, secondary: 19 }; }, 'TOKEN_TYPE']];
+  for (const [what, edit, code] of broken) { const o = Object.assign({}, T.BUDGET_JOURNAL); edit(o); const r = attempt(W, 'tokens', () => T.check('broken', o));
+    C.ok('a token set with ' + what + ' fails with ' + code, r.failed && r.records[0] && r.records[0].code === code, JSON.stringify(r.records)); }
+  const budget = attempt(W, 'tokens', () => T.check('budget', T.BUDGET_JOURNAL)).value;
+
+  /* every component's fixtures lay out with no failure at phone widths */
+  const core = W.JRViews.__core(), fonts = W.Exp7Journal.fonts(), fontIds = {}; fontIds[budget.font] = fonts[0]; fontIds[budget.fontStrong] = fonts[1];
+  for (const n of D.names()) for (const [fi, fx] of D.get(n).fixtures.entries()) for (const w of [320, 390]) {
+    const r = attempt(W, 'fixture', () => { const S = B.session({ core, tokens: budget, fonts: fontIds, app: 'budget', screen: 'fixture' }); return D.measure(n, S, fx, { maxW: w }); });
+    C.ok(n + ' fixture ' + (fi + 1) + ' lays out at ' + w, !r.failed && r.records.length === 0, JSON.stringify(r.records)); }
+
+  /* lint: design code, and Home's layout and render */
+  const region = (/\/\* -{10} Budget Home on design components[\s\S]*?(?=\n  function Home\(opts\))/.exec(jv) || [''])[0];
+  C.ok('the Home layout section is found in journal-views', region.length > 0);
+  const lintable = Object.assign({}, src, { homeLayout: region });
+  for (const [k, s] of Object.entries(lintable)) { const code = codeOnly(s);
+    C.ok(k + ': no throw, try or catch', !/\b(throw|try|catch)\b/.test(code), (code.match(/.{0,40}\b(throw|try|catch)\b.{0,40}/) || [''])[0]);
+    const defaults = code.match(/\|\|\s*(null|undefined|true|false|\{\s*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
+    C.ok(k + ': no || defaults', !defaults, defaults && defaults.join(' ')); }
+  for (const k of ['design-components', 'homeLayout', 'design-bounds']) { const raw = lintable[k], code = codeOnly(raw);
+    C.ok(k + ': no literal colours', !/#[0-9a-fA-F]{6}\b/.test(raw.replace(/\/\*[\s\S]*?\*\//g, ''))); }
+  for (const k of ['design-components', 'homeLayout']) { const code = stripFixtures(codeOnly(k === 'homeLayout' ? homeSrc : lintable[k])).replace(/var WEEK = 7, HALF = 2, NO_ROOM = 0;/, '').replace(/var DAY_HOURS=24, HOUR_MINUTES=60;/, '')
+      .replace(/\[\d+\]/g, '[i]').replace(/\.slice\(\d+(,\s*\d+)?\)/g, '.slice(i)');
+    const nums = (code.match(/(?<![\w$.])\d+(\.\d+)?(e-?\d+)?(?![\w$])/g) || []).filter(v => !['0', '1', '2', '1e-6'].includes(v));
+    C.ok(k + ': no literal sizes (0, 1 and 2 aside)', nums.length === 0, nums.join(' ')); }
+  /* every failable result is checked: a name bound to a failable call is compared with FAIL before it is used again */
+  const SHARED = 'place|tokens|colours|field|glyphs|rule|hit|control|D\\.place|D\\.tokens|D\\.field|S\\.token|S\\.color|S\\.font|S\\.line|S\\.para|S\\.centred|S\\.fit|this\\.fit|this\\.font|this\\.token|this\\.color|homeLayout|TK\\.check|T\\.check|entryRow|choiceRow|bounds';
+  const FAILABLE = { 'design-components': new RegExp('\\b(' + SHARED + ')\\('), 'design-bounds': new RegExp('\\b(' + SHARED + '|axis)\\('), homeLayout: new RegExp('\\b(' + SHARED + '|at)\\(') };
+  for (const k of ['design-components', 'design-bounds', 'homeLayout']) { const code = codeOnly(lintable[k]), bad = [];
+    const re = /\b(?:var\s+)?([A-Za-z_$][\w$]*)\s*(?<![=!<>])=(?!=)\s*([^;,]*?)[;,]/g; let m;
+    while ((m = re.exec(code))) { if (!FAILABLE[k].test(m[2]) || /^\s*(function|\[|\{)/.test(m[2])) continue; const after = code.slice(m.index + m[0].length, m.index + m[0].length + 700);
+      if (!new RegExp('\\b' + m[1].replace('$', '\\$') + '\\s*===\\s*(F\\.)?(FL\\.)?FAIL').test(after) && !/^\s*return\b/.test(after) && !new RegExp('return\\s+' + m[1] + '\\b').test(after.slice(0, 60))) bad.push(m[1] + ' = ' + m[2].slice(0, 50)); }
+    C.ok(k + ': every failable result is checked', bad.length === 0, bad.join(' | ')); }
+  /* every failure context declares its fail logic */
+  for (const [k, s] of Object.entries(Object.assign({}, lintable, { 'Home.render': renderSrc }))) { const code = codeOnly(s);
+    const { calls, withLogic } = contextArgs(code);
+    if (calls) C.ok(k + ': every failure context has fail logic', calls === withLogic, calls + ' contexts, ' + withLogic + ' with fail logic'); }
+  C.ok('Home.render lays Home out in a failure context', /context\('budget\.home\.layout'/.test(renderSrc));
+
+  /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
+  { F.clear(); const state = { a: 0, after: 0 };
+    const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
+    C.ok('a context that succeeds applies its staged work and then its after effects', r1 === 'v' && state.a === 1 && state.after === 1);
+    let ran = 0; const r2 = F.context('t.fail', tx => { tx.stage(() => { state.a = 2; }); tx.after(() => { state.after = 2; }); return F.with('BOX_EMPTY', { detail: 'test' }); }, f => { ran = f.code; });
+    C.ok('a context that fails drops its staged work and after effects', r2 === F.FAIL && state.a === 1 && state.after === 1);
+    C.ok('a failing context runs its own fail logic with the failure', ran === 'BOX_EMPTY');
+    const r3 = F.context('t.outer', tx => { tx.stage(() => { state.a = 3; }); const inner = F.context('t.inner', () => F.with('DATA_MISSING', {}), () => {}); return inner === F.FAIL ? 'outer goes on' : 'x'; }, () => {});
+    C.ok('a failure goes no further than its context', r3 === 'outer goes on' && state.a === 3);
+    const r4 = F.context('t.nest', () => { F.context('t.child', tx => { tx.stage(() => { state.a = 4; }); return true; }, () => {}); return F.with('FORCED', {}); }, () => {});
+    C.ok('a nested context that succeeds hands its work to the one around it, which drops it on failure', r4 === F.FAIL && state.a === 3);
+    F.clear(); F.context('t.nologic', () => true);
+    C.ok('a context without fail logic is refused', F.records().some(r => r.code === 'CONTEXT_FAILED'));
+    F.clear(); F.with('BOX_EMPTY', {});
+    C.ok('a failable step outside a context is recorded as an error', F.records().length === 1 && /outside a failure context/.test(F.records()[0].detail));
+    F.force('t.forced'); const r5 = F.context('t.forced', tx => { tx.stage(() => { state.a = 5; }); return true; }, () => {}); F.unforce();
+    C.ok('a test can force a context to fail, and nothing it staged applies', r5 === F.FAIL && state.a === 3); F.clear(); }
+
+  /* text only through JRender; no substitute font */
+  const lean = W.__blocks.map(b => b.code).join('\n');
+  C.ok('no text width estimate (length x size x 0.55) is left', !/length\s*\*\s*sz\s*\*\s*0\.55/.test(lean));
+  C.ok('the journal has no substitute font', !/fallback=\[JV\.font\(\)/.test(jv) && !/journalFonts\.ids=fallback/.test(jv));
+  C.ok('the journal fonts are Source Sans 3', fonts !== F.FAIL && fonts[0] >= 0 && fonts[1] >= 0);
+
+  /* remaining fallbacks: listed, as the spec's inventory (8.5) */
+  const left = []; W.__blocks.forEach(b => { if (b.type) return; (b.code.split('\n')).forEach((ln, i) => { if (/fallback/i.test(ln)) left.push((b.key || b.id || 'script') + ':' + (i + 1)); }); });
+  C.info('mentions of fallback left in the lean scripts', left.length + (left.length ? ' (' + left.slice(0, 12).join(', ') + (left.length > 12 ? ', ...' : '') + ')' : ''));
+  return C;
+}

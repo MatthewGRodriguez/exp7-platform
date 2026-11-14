@@ -215,3 +215,7 @@ Pack replaces only the JRender JS and the five basE91 payloads. It does not writ
 - Keep this repository private.
 
 See `CHANGES.md` for a log of extracts and `BOTNOTES.md` for how the bots use this repo.
+
+## Design system tests
+
+`tests/` holds the Exp7 design system's static and bounds tests and the phase 1 parity check (`docs/design-system.md` in exp7-platform). Run `node tests/run.mjs` with an exp7-platform checkout next to this one, or set `EXP7_LEAN`. Details are in `tests/README.md`.
