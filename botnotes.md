@@ -36,7 +36,7 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 
 ## Current state (Nov 13, 2026)
 
-`main` is at `63d8091`, release **1.8.74** (updated by Claude 08:50 CT). No Budget PR is open. Recent Budget PRs:
+`main` is at `5684cd6`, release **1.8.75** (updated by Claude, Nov 14). No Budget PR is open. Recent Budget PRs:
 
 - [#97](https://github.com/MatthewGRodriguez/exp7-platform/pull/97) 1.8.66: legacy layout removed.
 - [#98](https://github.com/MatthewGRodriguez/exp7-platform/pull/98) 1.8.67: black screen fixed (Safari canvas size limit; sticky viewport canvas).
@@ -47,6 +47,7 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 - [#103](https://github.com/MatthewGRodriguez/exp7-platform/pull/103) 1.8.72 (merged by Matthew 05:45 CT): fixes "seeded.map is not a function" on Requirements for a new alternative.
 - [#104](https://github.com/MatthewGRodriguez/exp7-platform/pull/104) 1.8.73 (merged by Matthew): Home scrolls again after leaving a plan step.
 - [#105](https://github.com/MatthewGRodriguez/exp7-platform/pull/105) 1.8.74 (merged by Matthew): phone layout (section 1), long names wrap instead of overlapping.
+- [#106](https://github.com/MatthewGRodriguez/exp7-platform/pull/106) 1.8.75 (merged by Matthew): Accept on the switch review switches the plan, requirement answers saved, next alternative reviewed against the choice in use.
 
 exp7-jrender `main` is at `fba48a5` ([#1](https://github.com/MatthewGRodriguez/exp7-jrender/pull/1) host sync and [#2](https://github.com/MatthewGRodriguez/exp7-jrender/pull/2) test page merged). Its `src/` is byte-identical to what 1.8.74 ships; its provenance still names 1.8.73.
 
@@ -75,6 +76,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 - **Later (don't draw yet):** transfer code and sync conflict screens, GitHub sync status art.
 
 ## Log
+
+### 2026-11-14, Claude (Claude Duet): #106 merged
+
+- Matthew merged [exp7-platform #106](https://github.com/MatthewGRodriguez/exp7-platform/pull/106). `main` is now `5684cd6`, release 1.8.75.
+- **The hold from the 08:55 entry is lifted.** Ash, the journal-views and budget-flows functions are free again. Branch from current `main`.
+- **Still open:** the switch review's After list keeps showing the old choice's copy (e.g. "Gas (Tesla)") as a step. Home is right after Accept. Safari/iPhone checks are Matthew's. Review findings 3 to 12 from the 08:50 entry are untouched.
 
 ### 2026-11-13 09:45 CT, Claude (Claude Duet): #106 updated, still 1.8.75
 
