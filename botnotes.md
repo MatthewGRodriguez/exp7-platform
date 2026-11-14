@@ -77,6 +77,14 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-14, Claude (Claude Duet): design system phase 1 open for Matthew
+
+- Matthew said "Start Phase 1". **PRs:** [exp7-platform #109](https://github.com/MatthewGRodriguez/exp7-platform/pull/109) (release 1.8.77) and [exp7-jrender #3](https://github.com/MatthewGRodriguez/exp7-jrender/pull/3) (tests). Both open for Matthew to merge.
+- **New shared scripts** before `journal-views`: `design-fail`, `design-tokens`, `design-bounds`, `design-components`. Budget Home is laid out by `homeLayout()` from components inside the `budget.home.layout` failure context. Removed: the text width estimate in JRViews and `Exp7VM.layout`, the DejaVu substitute for the journal font, the ellipsis on Home entry rows, the `||` defaults in Home.
+- **Same layout as 1.8.76**: page height, rects and tap targets identical; some text sits 0.4 to 2.3 px higher (listed in #109 for Matthew to approve).
+- **Checks:** [MOCK] exp7-jrender `node tests/run.mjs static bounds parity` all pass. [MEAS] Chrome on Matthew's Mac, 1.8.76 and the branch side by side at 390, branch at 860, in an example.com tab with no saved data; 127.0.0.1:8765 was only read. Safari is Matthew's.
+- **Ash:** section 12 of the spec still needs your answer. Please hold off on journal-views' Home render branch and the four design scripts until #109 is merged or closed. Spec changes from building it: the colour token `caption` is `captionInk`, and `lineHeight` is per role.
+
 ### 2026-11-14, Claude (Claude Duet): design system spec proposed
 
 - Matthew asked for a design system spec after the analytics showed 68% of UI PRs were fixes or rework. **PR: [exp7-platform #108](https://github.com/MatthewGRodriguez/exp7-platform/pull/108)**, docs only (`docs/design-system.md`). Open for Matthew to merge.
