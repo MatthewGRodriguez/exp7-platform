@@ -7,7 +7,8 @@
  * - nothing changes on screen (the phase 4 gate): against the previous release (EXP7_VIEWS_PREV, a lean path, or
  *   EXP7_VIEWS_PREV_REF, a git ref in the exp7-platform checkout, default 1.8.80's c860a07), every view state in
  *   fixtures/views.mjs (Budget's look and the stock look, three fixtures) at 320, 390 and 1024 lays out to the same height,
- *   draw-list bytes, hover bytes, node fields and entrance list, with no failure records; and Budget's keyboard focus ring
+ *   draw-list bytes, hover bytes, node fields and entrance list, with no failure records (Budget's plan, ledger and cash
+ *   journal views are compared in layer4-journal.mjs, against 1.8.82); and Budget's keyboard focus ring
  *   draws the same bytes on every tap target of every full Budget view;
  * - fail first: a view model with no view token set, a component theme that names only some of bg, fg and accent, an ink
  *   that is not a token, an app with no pack, and a forced failure each fail the layout with the right code and return FAIL;
@@ -37,8 +38,9 @@ function prevPath() {
 /* every view state laid out at every width: key -> capture (or the failure records) */
 async function captures(W) {
   const out = new Map(), states = await viewStates(W, VARIANTS);
-  for (const s of states) for (const w of VIEW_WIDTHS) { W.Exp7Fail.clear(); const L = W.Exp7VM.layout(await s.model(), w);
-    const recs = W.Exp7Fail.records(); out.set(s.key + ' @' + w, L === W.Exp7Fail.FAIL || recs.length ? { failed: recs.map(r => r.code + ' ' + (r.detail || '')) } : captureLayout(W, L, w)); }
+  for (const s of states) { const m0 = await s.model(); if (m0.__vm && m0.kids && m0.kids.filter(k => k && k.t === 'journal').length === 1) continue; /* Budget's journal views: layer4-journal.mjs */
+    for (const w of VIEW_WIDTHS) { W.Exp7Fail.clear(); const L = W.Exp7VM.layout(await s.model(), w);
+    const recs = W.Exp7Fail.records(); out.set(s.key + ' @' + w, L === W.Exp7Fail.FAIL || recs.length ? { failed: recs.map(r => r.code + ' ' + (r.detail || '')) } : captureLayout(W, L, w)); } }
   return out;
 }
 /* the keyboard focus ring on each tap target of each full Budget view (ordinary fixture, 390) */
