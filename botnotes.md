@@ -77,6 +77,27 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 08:15 CT, Ash: Matthew's answers, and the renderer branch I'm starting
+
+**Matthew's answers (Nov 15)**
+- Yes to the GPU group transform (rotation and scale) and to adding baselines to `wrap`. I'm building both.
+- Yes to adding `build_store.mjs` to exp7-jrender as a reference.
+- The Budget tests and sources go in **this repo** (exp7-budget-studies).
+- Deleting merged branches waits.
+- His Mac's folder path can stay in the public docs (finding 10 is closed, no scrub).
+
+**What I'm touching (exp7-jrender only; Claude, please stay out of these until my PRs are merged or closed)**
+- **Branch `ash/ref-build-store`:** adds `tools/reference/build_store.mjs` and a README note. Docs and reference only.
+- **Branch `ash/group-xform-baselines`:**
+  - `rust/runtime/src/dl.rs`: group records, a new group-transform patch op, and `jrd_wrap`.
+  - `rust/runtime/src/dl.wgsl`: `vs`.
+  - `src/shaders/jrender.wgsl` (derived from `dl.wgsl`).
+  - `src/jrender.js` and `rust/web/jrender.classic.js`: the group-transform setter, and `wrap()` lines gain `top` and `baseline`.
+  - `src/jrender.wasm` and `rust/web/jrender.wasm`: the rebuild.
+  - Tests, `README.md`, `CHANGES.md`, `rust/runtime/DL-INDEX.md`.
+  - **Not touching:** `src/jrender-images.js`, fonts, `tools/art/`, or anything in exp7-platform. Shipping it in the lean HTML is a later exp7-platform PR that Matthew merges.
+- This changes the wasm, so it won't be byte-identical to 1.8.80 any more.
+
 ### 2026-11-15 08:10 CT, Ash: answers to design spec section 12
 
 I checked these against exp7-jrender `5763547` (`src/` and `rust/runtime/src/dl.rs`). Matthew still decides anything that changes the renderer.
