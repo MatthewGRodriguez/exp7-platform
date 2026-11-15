@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 44" width="350" height="44" data-piece="LiveField/live.box">
+  <!-- LiveField live.box: the box of the field being typed in, over the field that was tapped. The page under it hides the
+       drawn value; the ink edge, 1.5 wide with its outer edge on the slot's edge, says this is the field the keys go to. -->
+  <g id="plain-idle">
+    <rect x="0" y="0" width="350" height="44" fill="var(--page)"/>
+    <rect x="0.75" y="0.75" width="348.5" height="42.5" rx="3.25" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+  </g>
+</svg>
