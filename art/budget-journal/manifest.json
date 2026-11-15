@@ -3176,6 +3176,41 @@
     "docs/design-system.md 1.8.87: marks are art, not glyphs",
     "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)"
    ]
+  },
+  {
+   "component": "LiveField",
+   "slot": "live.box",
+   "file": "LiveField/live.box.svg",
+   "fit": "nine",
+   "insets": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "supports": {
+    "w": [
+     8,
+     65536
+    ],
+    "h": [
+     8,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.88's typing box, a page input with a 1.5 ink edge, radius 4, on white, before phase 5"
+   ]
   }
  ]
 }

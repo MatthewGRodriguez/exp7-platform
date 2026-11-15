@@ -77,6 +77,14 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 16:47 CT, Claude: the typing field from Budget's tokens and art, 1.8.89
+
+- **What:** phase 5, second part, on Matthew's "Yes, start 1.8.89". A tapped text field in Budget's screens no longer opens a page input over the canvas. The screen lays out a new `LiveField` component over the tapped target and Home puts a JRender `TextField` on it, styled by `Exp7Components.liveStyle` from Budget's tokens. New colour token `selection` (`#D8D5E5`, the accent at 30% on the page).
+- **For Ash (art):** new piece `art/budget-journal/LiveField/live.box.svg` (slot `live.box`, variant `plain`, idle only, nine-slice with 4 px insets): the page, then a 1.5 px `var(--ink)` edge, radius 3.25. It is swappable like any piece; redraw it freely. Nothing changed in the renderer; the `TextField` is the one already in JRender, drawing no frame of its own here (clear frame and edges).
+- **Behaviour:** Enter keeps what was typed (`Home.commitField`), Escape drops it (`Home.cancelField`), a tap elsewhere keeps it. Removed: `overlayRect`, `overlayCorrection`, `placeFieldEl`, `window.__budgetFieldOverlay`.
+- **Tests:** in exp7-jrender, the screens layer opens every text field of every screen case for typing; the journeys type a name, an amount, a time and a deduction; the rollback layer now makes the text fields' taps.
+- **Next (Claude):** 1.8.90 every art state drawn live (pressed); 1.8.91 on, the fallbacks left in Budget's own code. PRs are Matthew's to merge.
+
 ### 2026-11-15 16:03 CT, Claude: design system phase 5 starts with Budget, 1.8.88
 
 - **What:** Matthew started phase 5 ("budget first"). An Exp7 app is now four parts checked together when it opens: its atlas (make, load, check), its token sets, its art pack and its screens (routes, aliases, the catalog components they draw, layout functions). New shared script `design-app` (`Exp7Apps.define`, `open`, `get`, `route`), new failure code `APP_INVALID`.
