@@ -1,12 +1,12 @@
 /* Runs the Exp7 design-system test layers (docs/design-system.md section 9) against an exp7-platform lean file.
- *   node tests/run.mjs [static|bounds|screens|rollback|journeys|glyphs|art|xform|views|parity ...]
- *   (default: static bounds screens rollback journeys glyphs art xform views)
+ *   node tests/run.mjs [static|bounds|screens|rollback|journeys|glyphs|art|xform|views|chrome|parity ...]
+ *   (default: static bounds screens rollback journeys glyphs art xform views chrome)
  * EXP7_LEAN picks the lean file (default: ../exp7-platform/exp7-platform/exp7-platform-lean.html).
  * Exit code 1 when any check fails. */
 import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
 import { print } from './lib/check.mjs';
 
-const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs', 'art', 'xform', 'views'];
+const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs', 'art', 'xform', 'views', 'chrome'];
 const file = leanPath(), load = () => loadLean(file, { patch: exposeEntries });
 console.log('Lean under test: ' + file);
 let failed = 0;
@@ -20,6 +20,7 @@ for (const layer of want) {
   else if (layer === 'art') { const { layerArt } = await import('./layer-art.mjs'); const c = await layerArt(load); print(c); failed += c.failed().length; }
   else if (layer === 'xform') { const { xform } = await import('./xform.mjs'); const c = await xform(load); print(c); failed += c.failed().length; }
   else if (layer === 'views') { const { layer4 } = await import('./layer4-views.mjs'); const c = await layer4(load); print(c); failed += c.failed().length; }
+  else if (layer === 'chrome') { const { layer4chrome } = await import('./layer4-chrome.mjs'); const c = await layer4chrome(load); print(c); failed += c.failed().length; }
   else if (layer === 'parity') { const { parity } = await import('./parity.mjs'); const c = await parity(load); print(c); failed += c.failed().length; }
   else { console.log('Unknown layer ' + layer); failed++; }
 }

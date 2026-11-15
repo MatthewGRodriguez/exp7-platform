@@ -5,8 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views), 5 (journeys), glyphs, art and xform
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views parity
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views and chrome), 5 (journeys), glyphs, art and xform
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views chrome parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -78,3 +78,12 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   has the same height, draw-list bytes, hover bytes, node fields and entrance list (`lib/views-capture.mjs`), and Budget's
   focus ring draws the same on every tap target. `fixtures/chrome-1.8.80.json` is 1.8.80's TopBar and Apps picker as drawn
   in Chrome on Matthew's Mac (made-up initials), kept for phase 4 part 2.
+- `layer4-chrome.mjs` (1.8.82, phase 4 part 2): the platform's top bar and Apps picker. The `exp7-chrome` pack in the lean
+  is exactly what `tools/art/compile.mjs` makes from `../exp7-budget-studies/art/exp7-chrome`, assigned to app `platform`
+  for every chrome component, and each component's fixtures lay out with it. `design-chrome` has no throw, try, catch,
+  `||` default or literal colour; `PlatformChromeJR` builds models, not HTML, and catches nothing. The gate: against
+  `fixtures/chrome-1.8.80.json` (the bar at 320, 390 and 1024 with initials, a photo and a photo pending; the picker with no
+  app, Budget and Exp7 open), `Exp7Chrome.layout` gives the same height and, node by node, the same items, hit box, hover,
+  edge, draw-list bytes and pressed look; a selected card's resting fill is its own gold (the one listed change). Also
+  slabs and acts, the state-table pass posing a card from its art, shrink to fit, fail first (no tokens, an unknown or
+  mistyped token, a bar or picker too narrow, an avatar mode with no art, forced failures) and a card face swap.

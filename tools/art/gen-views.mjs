@@ -24,7 +24,7 @@ const n6 = (v) => +(+v).toPrecision(12);
 
 /* ---------- items -> SVG ---------- */
 const colourAttr = (c) => c[0] === '#' ? c.toLowerCase() : 'var(--' + c + ')';
-function svgItem(it) {
+export function svgItem(it) {
   const k = it[0];
   if (k === 'rect') return `<rect x="${n6(it[1])}" y="${n6(it[2])}" width="${n6(it[3])}" height="${n6(it[4])}" fill="${colourAttr(it[5])}"/>`;
   if (k === 'rrect') return `<rect x="${n6(it[1])}" y="${n6(it[2])}" width="${n6(it[3])}" height="${n6(it[4])}" rx="${n6(it[5])}" fill="${colourAttr(it[6])}"/>`;
