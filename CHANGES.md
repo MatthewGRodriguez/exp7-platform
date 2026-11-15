@@ -38,3 +38,7 @@
 - `src/fonts/jr-font-ss3.jrf` and `jr-font-ss3-semibold.jrf` are now 1.8.78's fuller Source Sans 3: every Latin-1 and Latin Extended-A letter and more, 687 characters each (was 120). The 120 old glyph records are byte-identical and the header (upm 1000, ascent 1024, descent -400) is unchanged. The manifest entries for these two files carry the new size and hash and a note; their HTML offsets still describe 1.8.73, so `extract.py --verify` against 1.8.73 reports these two files until the next full re-extract.
 - `tools/jrf_font.py`: reads and writes JRF v1, and `extend` adds glyphs from TrueType sources to an existing JRF without touching its glyphs. Source used: Source Sans 3 3.052, the Google Fonts build (`@fontsource/source-sans-3` 5.3.1 `latin`, `latin-ext` and `vietnamese` files), the build the 120-glyph embed came from. SIL Open Font License 1.1.
 - `tests/glyphs.mjs` and the `accents` fixture (see `tests/README.md`). On 1.8.77 the new checks fail as they should: Home stops with `GLYPH_MISSING` on "Crème brûlée".
+
+## 2026-11-15 — Reference: overlay view-store builder
+
+- Added `tools/reference/build_store.mjs`, the view-store builder from the Nov 9 overlay packet, with a README explaining that it packs hand-written view modules into JRVP v1 (it does not compile SVG). Reference only; nothing runs it.
