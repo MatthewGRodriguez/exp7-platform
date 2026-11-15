@@ -114,6 +114,14 @@ export async function layer1(W) {
       C.ok('phase 5 deleted ' + n, !new RegExp('\\b' + n + '\\b').test(code)));
     C.ok('the open field is a JRender TextField on the LiveField screenLayout lays out', /this\.r\.textField\(/.test(jv) && /D\.place\('LiveField'/.test(jv) && /D\.liveStyle\(S\)/.test(jv)); }
 
+  /* phase 5 (1.8.90): every art state drawn live, from the art: the states input puts a node in, Home drawing each node's look
+     for the state it is in (no hover-only swap of its own), and no state drawn by recolouring in code */
+  { const code = codeOnly(jv), A = W.Exp7Art;
+    C.ok('the states input draws live are hover, pressed and focus', JSON.stringify(A.live) === JSON.stringify(['hover', 'pressed', 'focus']) && typeof A.look === 'function' && typeof A.looks === 'function');
+    C.ok('Home draws a node from its looks in the state it is in', /Home\.prototype\.pointer=/.test(jv) && /Home\.prototype\.drawState=/.test(jv) && /n\.looks\[st\]/.test(code));
+    C.ok('Home no longer swaps hover items in on its own', !/hovItems/.test(code));
+    C.ok('Home recolours nothing on press (no wash or pressed colour in code)', !/WASH|pressedFill|RING\.pressed/.test(code)); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
