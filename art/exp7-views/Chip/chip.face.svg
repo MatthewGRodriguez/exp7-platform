@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 24" width="34" height="24">
+  <g id="plain-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipSelFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipSelLine)" stroke-width="1"/>
+  </g>
+  <g id="plain-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipSelHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipSelLine)" stroke-width="1"/>
+  </g>
+  <g id="plain-dim-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipSelDimFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipSelDimLine)" stroke-width="1"/>
+  </g>
+  <g id="plain-dim-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipSelDimHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipSelDimLine)" stroke-width="1"/>
+  </g>
+  <g id="plain-on-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipSelOnFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipSelOnLine)" stroke-width="1"/>
+  </g>
+  <g id="plain-on-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipSelOnHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipSelOnLine)" stroke-width="1"/>
+  </g>
+  <g id="plain-on-dim-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipSelOnDimFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipSelOnDimLine)" stroke-width="1"/>
+  </g>
+  <g id="plain-on-dim-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipSelOnDimHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipSelOnDimLine)" stroke-width="1"/>
+  </g>
+  <g id="bad-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipBadFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipBadLine)" stroke-width="1"/>
+  </g>
+  <g id="bad-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipBadHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipBadLine)" stroke-width="1"/>
+  </g>
+  <g id="bad-dim-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipBadDimFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipBadDimLine)" stroke-width="1"/>
+  </g>
+  <g id="bad-dim-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipBadDimHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipBadDimLine)" stroke-width="1"/>
+  </g>
+  <g id="bad-on-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipBadOnFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipBadOnLine)" stroke-width="1"/>
+  </g>
+  <g id="bad-on-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipBadOnHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipBadOnLine)" stroke-width="1"/>
+  </g>
+  <g id="bad-on-dim-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipBadOnDimFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipBadOnDimLine)" stroke-width="1"/>
+  </g>
+  <g id="bad-on-dim-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipBadOnDimHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipBadOnDimLine)" stroke-width="1"/>
+  </g>
+  <g id="ok-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipOkFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipOkLine)" stroke-width="1"/>
+  </g>
+  <g id="ok-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipOkHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipOkLine)" stroke-width="1"/>
+  </g>
+  <g id="ok-dim-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipOkDimFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipOkDimLine)" stroke-width="1"/>
+  </g>
+  <g id="ok-dim-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipOkDimHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipOkDimLine)" stroke-width="1"/>
+  </g>
+  <g id="ok-on-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipOkOnFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipOkOnLine)" stroke-width="1"/>
+  </g>
+  <g id="ok-on-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipOkOnHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipOkOnLine)" stroke-width="1"/>
+  </g>
+  <g id="ok-on-dim-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipOkOnDimFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipOkOnDimLine)" stroke-width="1"/>
+  </g>
+  <g id="ok-on-dim-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipOkOnDimHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipOkOnDimLine)" stroke-width="1"/>
+  </g>
+</svg>

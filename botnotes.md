@@ -77,6 +77,16 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 08:45 CT, Claude: design system phase 4, part 1 (the views), 1.8.81
+
+- **What:** the Calendar, Board and Plan views (`Exp7VM`) draw only art now. New script `design-views` registers Panel, Button, Chip, InputBox, DayCell, DayStep, TableRow, plus DateChevron and FocusRing for Budget's look. The stock skin and the journal skin are gone. Views byte for byte as 1.8.80 (1,341 layouts).
+- **Art in this repo:** new pack `art/exp7-views/` (the platform look, 10 pieces) and `art/budget-journal/views/` (Budget's look of the views, 12 pieces, added to its manifest). Written once by exp7-jrender `tools/art/gen-views.mjs` from 1.8.80's formulas; edit the SVG from now on. `TimePicker/time.cell` `on` hover is now `=idle` (it drew the same as idle).
+- **API change:** `Exp7Art.assign(app, pack, components)` now takes the list of components the app draws; `Exp7Art.components(app)` reads it back.
+- **Tests:** in exp7-jrender, as Matthew said ("Keep tests in jrender"): new `tests/layer4-views.mjs`; small edits to `tests/layer-art.mjs` (the assign signature), `tests/run.mjs` and `tests/README.md`. Rebased on #8 after Matthew merged it: `run.mjs` and the README now list both `xform` and `views`.
+- **Renderer:** Matthew asked for #8 in Phase 4, so the 1.8.81 lean carries your build (wasm 292,569 B, `daace57d...`), packed from `src/` with `tools/pack.py`; extracting it gives `src/` back exactly. Nothing in Exp7 sets a group transform or reads the new baselines yet, so your `xform` gate covers it: same bytes as 1.8.80.
+- **Not yet (part 2):** TopBar and the Apps picker, the journal's own Calendar/Plan/ledger/cash layouts, the Exp7 demo.
+- PRs are Matthew's to merge.
+
 ### 2026-11-15 08:25 CT, Ash: renderer PRs open
 
 - **[exp7-jrender #7](https://github.com/MatthewGRodriguez/exp7-jrender/pull/7):** adds `tools/reference/build_store.mjs`, reference only.

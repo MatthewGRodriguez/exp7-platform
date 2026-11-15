@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20">
+  <g id="view-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+  </g>
+  <g id="view-C-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="view-M-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="view-L-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="pop-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="19" height="19" rx="3.5" fill="none" stroke="#d6d6dc" stroke-width="1"/>
+  </g>
+  <g id="pop-C-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="19" height="19" rx="3.5" fill="none" stroke="#d6d6dc" stroke-width="1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="pop-M-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="19" height="19" rx="3.5" fill="none" stroke="#d6d6dc" stroke-width="1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="pop-L-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="19" height="19" rx="3.5" fill="none" stroke="#d6d6dc" stroke-width="1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="cell-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+  </g>
+  <g id="cell-C-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="cell-M-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="cell-L-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="section-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+  </g>
+  <g id="section-C-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="section-M-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="section-L-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="row-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+  </g>
+  <g id="row-C-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="row-M-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="row-L-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="detail-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+  </g>
+  <g id="detail-C-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="detail-M-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="detail-L-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+  <g id="row-paying-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
+    <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
+  </g>
+</svg>
