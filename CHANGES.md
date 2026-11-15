@@ -48,3 +48,6 @@
 - Rebuilt with rustc 1.99.1 (`58cf8f9c3`), `wasm32-unknown-unknown` and wasm-opt 133 through `rust/tools/build_dl_index.sh`: 292,569 bytes, sha256 `daace57d21c6f2a27c214b6880e6be875b61e697e897be1d1fb1642d63614514`. Same toolchain that reproduced 1.8.73 byte for byte. `src/shaders/jrender.wgsl` re-derived with `tools/extract-wgsl.mjs`.
 - With identity transforms, every draw list, group offset and clip, and hit result matches the 1.8.73 wasm byte for byte (synthetic corpus and 115 Budget views). On SwiftShader WebGPU on the box, the drawn pixels also match exactly.
 - New tests: `xform_tests` in `rust/runtime/src/dl.rs`, the `xform` layer in `tests/` (now in the default run), and `tests/gpu/xform.html`. `rust/runtime/tests/dl_index.rs` reads the 12-word group records.
+## 2026-11-15 — Reference: overlay view-store builder
+
+- Added `tools/reference/build_store.mjs`, the view-store builder from the Nov 9 overlay packet, with a README explaining that it packs hand-written view modules into JRVP v1 (it does not compile SVG). Reference only; nothing runs it.
