@@ -4,7 +4,7 @@
  * estimates and the journal's substitute font are gone; remaining fallbacks listed. */
 import { Checks, attempt } from './lib/check.mjs';
 
-const DESIGN = ['design-fail', 'design-tokens', 'design-bounds', 'design-art', 'design-components'];
+const DESIGN = ['design-fail', 'design-tokens', 'design-bounds', 'design-art', 'design-components', 'design-app'];
 const COMPONENTS = ['Page', 'Heading', 'DateHeading', 'DatePicker', 'MiniMonth', 'Legend', 'Note', 'Row', 'LinkRow',
   /* phase 2: the forms and the other screens */
   'BackBar', 'Title', 'Section', 'Divider', 'Field', 'Choice', 'Every', 'Toggle', 'Pair', 'PrimaryBand', 'TimePicker', 'FieldDatePicker', 'HourRow',
@@ -61,8 +61,9 @@ export async function layer1(W) {
     C.ok('a token set with ' + what + ' fails with ' + code, r.failed && r.records[0] && r.records[0].code === code, JSON.stringify(r.records)); }
   const budget = attempt(W, 'tokens', () => T.check('budget', T.BUDGET_JOURNAL)).value;
 
-  /* Budget's art pack is assigned (once, in its own context) before anything of Budget's is laid out */
-  { const r = attempt(W, 'art', () => W.Exp7Journal.budgetArt()); C.ok('Budget\'s art pack loads, passes the validator and covers every component', !r.failed && !!W.Exp7Art.pack('budget'), JSON.stringify(r.records)); }
+  /* Budget opened (once, in its own context) before anything of Budget's is laid out: its art pack loaded, passed the validator
+     and covers every component (phase 5: the pack is a part of the app, layer app checks the rest) */
+  { const r = attempt(W, 'art', () => W.Exp7Journal.budgetApp()); C.ok('Budget\'s art pack loads, passes the validator and covers every component', !r.failed && !!W.Exp7Art.pack('budget') && r.value.pack === W.Exp7Art.pack('budget'), JSON.stringify(r.records)); }
   /* every component Budget draws lays out its fixtures with no failure at phone widths (the platform chrome's components draw
      the platform's pack: layer4-chrome lays out theirs) */
   const core = W.JRViews.__core(), fonts = W.Exp7Journal.fonts(), fontIds = {}; fontIds[budget.font] = fonts[0]; fontIds[budget.fontStrong] = fonts[1];
@@ -78,7 +79,7 @@ export async function layer1(W) {
     C.ok(k + ': no throw, try or catch', !/\b(throw|try|catch)\b/.test(code), (code.match(/.{0,40}\b(throw|try|catch)\b.{0,40}/) || [''])[0]);
     const defaults = code.match(/\|\|\s*(null|undefined|true|false|\{\s*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
     C.ok(k + ': no || defaults', !defaults, defaults && defaults.join(' ')); }
-  for (const k of ['design-components', 'homeLayout', 'design-bounds', 'design-art']) { const raw = lintable[k], code = codeOnly(raw);
+  for (const k of ['design-components', 'homeLayout', 'design-bounds', 'design-art', 'design-app']) { const raw = lintable[k], code = codeOnly(raw);
     C.ok(k + ': no literal colours', !/#[0-9a-fA-F]{6}\b/.test(raw.replace(/\/\*[\s\S]*?\*\//g, ''))); }
   for (const k of ['design-components', 'homeLayout', 'screenLayout']) { const code = stripFixtures(codeOnly(k === 'homeLayout' ? homeSrc : k === 'screenLayout' ? screenSrc : lintable[k]))
       .replace(/var A = root\.Exp7Art, WEEK = 7, HALF = 2, NO_ROOM = 0, DAY_HOURS = 24, LEVELS = \{ L: 1, M: 1, C: 1 \};/, '').replace(/var DAY_HOURS=24, HOUR_MINUTES=60;/, '')

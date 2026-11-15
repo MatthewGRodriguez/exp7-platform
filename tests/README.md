@@ -5,8 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art and xform
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views chrome journal demo parity
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art, xform and app
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views chrome journal demo app parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -130,3 +130,18 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   with `GLYPH_MISSING`. `layer4-chrome.mjs` compares the chrome with 1.8.80's capture apart from the fonts the items name
   (a listed change) and checks that its text is in the chrome tokens' fonts. `tools/jrf_font.py place` adds the blank
   U+FFFC that a mark holds its place with.
+- `layer5-app.mjs` (1.8.88, phase 5; `docs/design-system.md` section 10 in exp7-platform): an Exp7 app is its atlas, its
+  token sets, its art pack and its screens, checked whole when it opens (`design-app`, `Exp7Apps`). It lints `design-app`
+  and checks that Budget is defined and opened at load with no failure: its two token sets equal the checked journal and
+  view sets, its pack is the assigned budget-journal pack and covers what its screens draw, its routes are the ones
+  `screenModel` builds and `layer2-screens.mjs` lays out, and its aliases lead to routes. Seventeen definitions with one
+  part broken (a part missing or unknown, a token set under a floor or of no known kind, a missing pack block, a pack that
+  does not cover a component, a screen component not registered or not covered, a route named twice, an alias that leads
+  nowhere or is a route, a layout that is not a function, a blank atlas that fails the app's check) fail with their own
+  code, and a failed open of Budget leaves the open Budget as it was. Budget's atlas: a blank one and a loaded fixture pass
+  its check and carry no view theme, loading twice changes nothing, and five broken atlases fail with `APP_INVALID`. With
+  Budget's open forced to fail (the lean patched in memory), Home, a screen, a screen model, the views and the fonts fail
+  with `APP_INVALID`. Budget's page (`budgetpkg`) has no `try`/`catch`, no colours in its script, none of the names 1.8.88
+  removed, and makes, loads and checks its atlas through the opened app. `run.mjs`'s loader takes `{ patch }` for that.
+  `layer1-static.mjs` lints `design-app` with the other design scripts; `layer2-screens.mjs` expects a route Budget does
+  not have to fail with `APP_INVALID`.

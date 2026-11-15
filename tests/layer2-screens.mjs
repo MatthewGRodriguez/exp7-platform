@@ -29,7 +29,8 @@ export async function layer2screens(load) {
       F.force('test.screen'); const f = attempt(W, 'test.screen', () => screenLayoutOf(W, A, M, c.route, 390)); F.unforce();
       C.ok('a forced failure in a screen\'s layout returns nothing and is recorded', f.failed && f.value === null && f.records.some(x => x.code === 'FORCED'));
       ['plan', 'day-comparison', 'no-such-screen'].forEach(route => { const u = attempt(W, 'test.screen', () => J.screenModel(route, screenCtx(W, A, M, route)));
-        C.ok('route ' + route + ' has no screen and fails with DATA_MISSING', u.failed && u.records.some(x => x.code === 'DATA_MISSING'), JSON.stringify(u.records)); });
+        /* 1.8.88: a route Budget's definition does not have fails before any screen is built (APP_INVALID, layer app) */
+        C.ok('route ' + route + ' has no screen and fails with APP_INVALID, as it is not one of Budget\'s routes', u.failed && u.records.some(x => x.code === 'APP_INVALID'), JSON.stringify(u.records)); });
       const m = J.screenModel(c.route, screenCtx(W, A, M, c.route));
       const nofont = attempt(W, 'test.screen', () => J.screenLayout({ hostW: 390, core: W.JRViews.__core(), fonts: [-1, -1], model: m }));
       C.ok('a screen without its font fails with FONT_MISSING', nofont.failed && nofont.records.some(x => x.code === 'FONT_MISSING'), JSON.stringify(nofont.records));

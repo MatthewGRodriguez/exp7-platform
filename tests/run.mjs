@@ -1,13 +1,14 @@
 /* Runs the Exp7 design-system test layers (docs/design-system.md section 9) against an exp7-platform lean file.
- *   node tests/run.mjs [static|bounds|screens|rollback|journeys|glyphs|art|xform|views|chrome|journal|demo|parity ...]
- *   (default: static bounds screens rollback journeys glyphs art xform views chrome journal demo)
+ *   node tests/run.mjs [static|bounds|screens|rollback|journeys|glyphs|art|xform|views|chrome|journal|demo|app|parity ...]
+ *   (default: static bounds screens rollback journeys glyphs art xform views chrome journal demo app)
  * EXP7_LEAN picks the lean file (default: ../exp7-platform/exp7-platform/exp7-platform-lean.html).
  * Exit code 1 when any check fails. */
 import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
 import { print } from './lib/check.mjs';
 
-const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs', 'art', 'xform', 'views', 'chrome', 'journal', 'demo'];
-const file = leanPath(), load = () => loadLean(file, { patch: exposeEntries });
+const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs', 'art', 'xform', 'views', 'chrome', 'journal', 'demo', 'app'];
+/* load(o): a fresh lean window; o.patch changes the lean text first (in memory only) */
+const file = leanPath(), load = o => loadLean(file, { patch: s => exposeEntries(o && o.patch ? o.patch(s) : s) });
 console.log('Lean under test: ' + file);
 let failed = 0;
 for (const layer of want) {
@@ -23,6 +24,7 @@ for (const layer of want) {
   else if (layer === 'chrome') { const { layer4chrome } = await import('./layer4-chrome.mjs'); const c = await layer4chrome(load); print(c); failed += c.failed().length; }
   else if (layer === 'journal') { const { layer4journal } = await import('./layer4-journal.mjs'); const c = await layer4journal(load); print(c); failed += c.failed().length; }
   else if (layer === 'demo') { const { layer4demo } = await import('./layer4-demo.mjs'); const c = await layer4demo(load); print(c); failed += c.failed().length; }
+  else if (layer === 'app') { const { layerApp } = await import('./layer5-app.mjs'); const c = await layerApp(load); print(c); failed += c.failed().length; }
   else if (layer === 'parity') { const { parity } = await import('./parity.mjs'); const c = await parity(load); print(c); failed += c.failed().length; }
   else { console.log('Unknown layer ' + layer); failed++; }
 }
