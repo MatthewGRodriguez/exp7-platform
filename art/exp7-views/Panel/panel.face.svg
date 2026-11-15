@@ -139,4 +139,20 @@
     <rect x="6" y="1" width="28" height="1" fill="#ffffffb3"/>
     <rect x="3" y="6" width="3" height="28" rx="1.5" fill="var(--riskM)"/>
   </g>
+  <g id="note-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--notePlainFill)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--notePlainLine)" stroke-width="1"/>
+  </g>
+  <g id="note-ok-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--noteOkFill)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--noteOkLine)" stroke-width="1"/>
+  </g>
+  <g id="note-bad-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--noteBadFill)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--noteBadLine)" stroke-width="1"/>
+  </g>
+  <g id="note-warn-idle">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="var(--noteWarnFill)"/>
+    <rect x="0.5" y="0.5" width="39" height="39" rx="7.5" fill="none" stroke="var(--noteWarnLine)" stroke-width="1"/>
+  </g>
 </svg>

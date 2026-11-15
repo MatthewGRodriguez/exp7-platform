@@ -79,4 +79,28 @@
     <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
     <rect x="0" y="2" width="3" height="8" fill="var(--riskL)"/>
   </g>
+  <g id="ok-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowOkFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="ok-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowOkHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="bad-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowBadFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="bad-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowBadHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="warn-idle">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowWarnFill)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
+  <g id="warn-hover">
+    <rect x="0" y="0" width="12" height="12" fill="var(--rowWarnHov)"/>
+    <rect x="0" y="11" width="12" height="1" fill="var(--rowRule)"/>
+  </g>
 </svg>

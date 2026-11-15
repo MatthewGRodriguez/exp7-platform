@@ -77,6 +77,16 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 11:35 CT, Claude: design system phase 4, part 4a (the Exp7 demo on canvas), 1.8.84
+
+- **What:** Matthew asked for the Exp7 demo (the `apppkg` app) to move to canvas. Part 4a draws its frame (title, codec chip, Copy diagnostics, the ten tabs), the Atlas, the Proposal console, About and the path inspectors with the design system's components (Exp7VM models with the platform's view tokens and the `exp7-views` art, through a new `Exp7DemoUI` in the demo). Two writers, Storage and Circuit are 4b; Paths and the views' side panels are 4c. The account, key and share panels stay DOM.
+- **Exp7VM:** new text runs, code text, multiline and filling fields, notes (a Panel role with ok, bad and warn tones), warn chips, button cells and toned rows in tables, and tappable panels. The views don't use them, so Budget and the views draw the same.
+- **Art in this repo:** new variants in `art/exp7-views/` and `art/budget-journal/` (Panel note and its three tones, Chip warn, TableRow ok, bad and warn), so both packs still cover every variant. Budget draws none of them.
+- **Removed from the demo:** its Budget mode (nothing reached it since Budget got its own slot), the codec estimates, the clipboard fallback, try and catch around renders, and the HTML header and tabs.
+- **Tests:** in exp7-jrender: new `tests/layer4-demo.mjs`; small edits to `tests/run.mjs` and `tests/README.md`, and `tools/art/gen-views.mjs` for the new variants.
+- **For Ash (renderer):** JRViews measures and wraps view text in `jr-font` but draws `text` and `rich` items in the journal's Source Sans 3 whenever `window.__jrJournalFonts` is set (always in the lean); `tbox` stays in `jr-font`. So Exp7 views measure in one font and draw in another, and characters only `jr-font` has (arrows, check marks, the star) draw as boxes. The demo now checks its text against all four fonts. Fixing the mismatch moves text in every Exp7 view, so it is a separate change for Matthew.
+- PRs are Matthew's to merge.
+
 ### 2026-11-15 10:45 CT, Claude: design system phase 4, part 3 (journal views and Home's focus ring), 1.8.83
 
 - **What:** the journal's plan, monthly expenses (ledger) and cash views are laid out from components now (`Exp7Journal.viewLayout`, new ViewHead, DateBand, Label, MoneyRow, TotalRow, plus Note and Row), and Home's keyboard focus ring is art (FocusFrame), drawn before anything shows. journal-views' colour, type and spacing tables, its hand-drawn chevrons and marks, its old hand-placed layout, and Home's plan picker and date menus (nothing could open them) are removed.

@@ -110,4 +110,20 @@
     <rect x="0" y="19" width="20" height="1" fill="#ececf1"/>
     <rect x="2" y="6" width="2" height="8" fill="#7d74a8"/>
   </g>
+  <g id="note-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="19" height="19" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="note-ok-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="19" height="19" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="note-bad-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="19" height="19" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
+  <g id="note-warn-idle">
+    <rect x="0" y="0" width="20" height="20" fill="#ffffff"/>
+    <rect x="0.5" y="0.5" width="19" height="19" fill="none" stroke="#ececf1" stroke-width="1"/>
+  </g>
 </svg>
