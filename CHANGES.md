@@ -39,6 +39,15 @@
 - `tools/jrf_font.py`: reads and writes JRF v1, and `extend` adds glyphs from TrueType sources to an existing JRF without touching its glyphs. Source used: Source Sans 3 3.052, the Google Fonts build (`@fontsource/source-sans-3` 5.3.1 `latin`, `latin-ext` and `vietnamese` files), the build the 120-glyph embed came from. SIL Open Font License 1.1.
 - `tests/glyphs.mjs` and the `accents` fixture (see `tests/README.md`). On 1.8.77 the new checks fail as they should: Home stops with `GLYPH_MISSING` on "Crème brûlée".
 
+## 2026-11-15 — group transforms on the GPU and wrap baselines (branch `ash/group-xform-baselines`)
+
+- Matthew approved this renderer change on Nov 15. It changes `src/` and the wasm, so `src/` no longer matches the exp7-platform lean until it ships there.
+- Each group record grows from 32 to 48 bytes: the translation and clip words stay where they were and a 2x2 matrix follows. The vertex shader applies it. New host calls `setGroupTransform`, `retessGroup` and `groupScale` on a scene; new exports `jrd_group_xform`, `jrd_group_retess` and `jrd_group_scale`.
+- Setting a transform does not retessellate. Hit tests and event coordinates use the inverse. Rotation or shear is refused on a group with child groups, and a patch that would add a group under a rotated one is rejected (-4).
+- `jrd_wrap` takes a line height and returns top and baseline per line (6 words). `core.wrap()` lines have `top` and `baseline`, equal to `richLayout()` for one run.
+- Rebuilt with rustc 1.99.1 (`58cf8f9c3`), `wasm32-unknown-unknown` and wasm-opt 133 through `rust/tools/build_dl_index.sh`: 292,569 bytes, sha256 `daace57d21c6f2a27c214b6880e6be875b61e697e897be1d1fb1642d63614514`. Same toolchain that reproduced 1.8.73 byte for byte. `src/shaders/jrender.wgsl` re-derived with `tools/extract-wgsl.mjs`.
+- With identity transforms, every draw list, group offset and clip, and hit result matches the 1.8.73 wasm byte for byte (synthetic corpus and 115 Budget views). On SwiftShader WebGPU on the box, the drawn pixels also match exactly.
+- New tests: `xform_tests` in `rust/runtime/src/dl.rs`, the `xform` layer in `tests/` (now in the default run), and `tests/gpu/xform.html`. `rust/runtime/tests/dl_index.rs` reads the 12-word group records.
 ## 2026-11-15 — Reference: overlay view-store builder
 
 - Added `tools/reference/build_store.mjs`, the view-store builder from the Nov 9 overlay packet, with a README explaining that it packs hand-written view modules into JRVP v1 (it does not compile SVG). Reference only; nothing runs it.

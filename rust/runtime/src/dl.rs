@@ -91,6 +91,15 @@ impl Font {
         }
     }
     pub fn width(&self, cps: &[u32], size: f32) -> f32 { let mut w = 0.0; for &c in cps { w += self.adv(c) } w * size / self.upm }
+    /// (top, baseline) of n wrapped lines from y = 0, with rich_layout's metrics for one plain run: ascent = max(asc, 0.8 em),
+    /// descent = -min(desc, 0), line height h = max(lh, ascent + descent) where lh <= 0 (or not finite) means 1.25 x size,
+    /// baseline = top + half the leading + ascent, next top = top + h. Same f32 operations in the same order as rich_layout.
+    pub fn wrap_lines(&self, n: usize, size: f32, lh: f32) -> Vec<(f32, f32)> {
+        let k = size / self.upm; let lhv = if lh > 0.0 && lh.is_finite() { lh } else { size * 1.25 };
+        let asc = 0.0f32.max(self.asc.max(self.upm * 0.8) * k + 0.0); let desc = 0.0f32.max(-self.desc.min(0.0) * k + 0.0);
+        let h = 0.0f32.max(lhv).max(asc + desc); let mut top = 0.0f32; let mut out = Vec::with_capacity(n);
+        for _ in 0..n { let base = top + (h - asc - desc) * 0.5 + asc; out.push((top, base)); top += h } out
+    }
     /// triangles of glyph i in font units (y up), flattened at tolerance 2^bucket font units (nonzero rule, holes included)
     fn tris(&mut self, i: usize, bucket: i32) -> &Vec<[f32; 2]> { self.tris_x(i, bucket, false) }
     /// bold = synthetic embolden: every flattened contour is offset by EMB em along its outward normal (outer contours grow,
@@ -212,7 +221,11 @@ pub struct Node { pub id: u32, pub group: u32, pub flags: u32, pub xf: [f32; 6],
 #[derive(Clone, Copy, PartialEq)] pub enum Ch { N(u32), G(u32) }
 #[derive(Clone)]
 pub struct Group { pub id: u32, pub parent: u32, pub flags: u32, pub rect: [f32; 4], pub content: [f32; 2], pub scroll: [f32; 2], pub kids: Vec<Ch>,
-    off: [f32; 2], clip: [f32; 4] }
+    off: [f32; 2], clip: [f32; 4],
+    /// group transform set by the host (jrd_group_xform): 2x2 linear part [a, b, c, d] (x' = a x + c y, y' = b x + d y) applied
+    /// about `lo` (group content px) before the group's offset; identity by default. `m` is the composed linear part (parents
+    /// first) that groups_update writes to the group table; `off` is then the full translation.
+    pub lm: [f32; 4], pub lo: [f32; 2], m: [f32; 4] }
 pub const NF_HIT: u32 = 1; pub const NF_HIDDEN: u32 = 2; pub const NF_MOVE: u32 = 4; pub const NF_XF: u32 = 8; pub const NF_DRAG: u32 = 16;
 pub const GF_SX: u32 = 1; pub const GF_SY: u32 = 2;
 
@@ -240,6 +253,30 @@ pub static mut FEPOCH: u32 = 1;
 fn f(v: f32) -> u32 { v.to_bits() }
 fn xf(m: &[f32; 6], p: [f32; 2]) -> [f32; 2] { [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]] }
 const IDM: [f32; 6] = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
+/// identity 2x2 (group transforms): [a, b, c, d] with x' = a x + c y, y' = b x + d y
+pub const I4: [f32; 4] = [1.0, 0.0, 0.0, 1.0];
+/// 2x2 times vector; the identity returns v untouched, so identity groups keep exactly the pre-transform arithmetic
+fn mv(m: &[f32; 4], v: [f32; 2]) -> [f32; 2] { if *m == I4 { v } else { [m[0] * v[0] + m[2] * v[1], m[1] * v[0] + m[3] * v[1]] } }
+/// a then b applied first: a * b
+fn mm(a: &[f32; 4], b: &[f32; 4]) -> [f32; 4] { if *a == I4 { return *b } if *b == I4 { return *a } let c0 = mv(a, [b[0], b[1]]); let c1 = mv(a, [b[2], b[3]]); [c0[0], c0[1], c1[0], c1[1]] }
+/// inverse of a 2x2, None when singular or not finite
+fn minv(m: &[f32; 4]) -> Option<[f32; 4]> { if *m == I4 { return Some(I4) } let d = m[0] * m[3] - m[1] * m[2]; if !(d != 0.0 && d.is_finite()) { return None }
+    let r = [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d]; if r.iter().all(|v| v.is_finite()) { Some(r) } else { None } }
+/// largest singular value of a 2x2 (how much it can stretch a length)
+pub fn smax(m: &[f32; 4]) -> f32 { if *m == I4 { return 1.0 } let t = m.iter().map(|v| v * v).sum::<f32>(); let d = m[0] * m[3] - m[1] * m[2];
+    ((t + (t * t - 4.0 * d * d).max(0.0).sqrt()) * 0.5).sqrt() }
+/// rotation or shear: the image of an axis-aligned rect is not an axis-aligned rect
+fn skewed(m: &[f32; 4]) -> bool { m[1] != 0.0 || m[2] != 0.0 }
+/// group content px -> scene px
+fn g_scene(g: &Group, p: [f32; 2]) -> [f32; 2] { let q = mv(&g.m, p); [q[0] + g.off[0], q[1] + g.off[1]] }
+/// scene px -> group content px (None while the group's matrix is singular)
+fn g_content(g: &Group, p: [f32; 2]) -> Option<[f32; 2]> { let i = minv(&g.m)?; Some(mv(&i, [p[0] - g.off[0], p[1] - g.off[1]])) }
+/// scene bounds of a content rect [x0, y0, x1, y1] in group g
+fn g_box(g: &Group, b: [f32; 4]) -> [f32; 4] {
+    if g.m == I4 { return [b[0] + g.off[0], b[1] + g.off[1], b[2] + g.off[0], b[3] + g.off[1]] }
+    let mut r = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+    for p in [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]] { let q = g_scene(g, p); r = [r[0].min(q[0]), r[1].min(q[1]), r[2].max(q[0]), r[3].max(q[1])] } r
+}
 
 /// content-space bounds of a node from its items (no tessellation): used for hit testing and for lazy tessellation
 fn est(n: &Node) -> [f32; 4] {
@@ -272,9 +309,10 @@ fn bound(n: &mut Node) { n.bb = est(n); n.sh.clear(); for it in &n.items { if le
 /// line height: explicit, else 1.25 x size
 pub fn line_h(_fo: &Font, size: f32, lh: f32) -> f32 { if lh > 0.0 { lh } else { size * 1.25 } }
 /// tessellate one node into `out` (vertex records); returns the end offset (relative to the node start) of each item's vertices
-fn emit(n: &Node, dpr: f32, out: &mut Vec<[u32; 4]>) -> Vec<u32> {
+/// gs: stretch of the node's group transform at this time (>= 1, see DlScene::gscale); tolerance shrinks with it
+fn emit(n: &Node, dpr: f32, gs: f32, out: &mut Vec<[u32; 4]>) -> Vec<u32> {
     let base = out.len(); let mut ix = Vec::with_capacity(n.items.len());
-    let m = &n.xf; let s = (m[0] * m[3] - m[1] * m[2]).abs().sqrt().max(1e-6); let tol = 0.2 / (dpr.max(0.01) * s); let g = n.group;
+    let m = &n.xf; let s = (m[0] * m[3] - m[1] * m[2]).abs().sqrt().max(1e-6); let tol = 0.2 / (dpr.max(0.01) * s * gs); let g = n.group;
     let mut bb = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
     let mut put = |out: &mut Vec<[u32; 4]>, p: [f32; 2], c: u32| { let q = xf(m, p); if !(q[0].is_finite() && q[1].is_finite()) { out.push([0, 0, 0, g]); return }
         bb = [bb[0].min(q[0]), bb[1].min(q[1]), bb[2].max(q[0]), bb[3].max(q[1])]; out.push([f(q[0]), f(q[1]), c, g]) };
@@ -299,9 +337,9 @@ fn emit(n: &Node, dpr: f32, out: &mut Vec<[u32; 4]>) -> Vec<u32> {
                 if s.verbs.is_empty() || b.len() == 1 { b.truncate(1) } lines.push((b.clone(), s.closed)) }
             let pc = outline(&lines, st, tol); let c: Vec<&[[f32; 2]]> = pc.iter().map(|v| &v[..]).collect(); tri.clear(); tess(&c, false, &mut tri); for &p in &tri { put(out, p, *col) } }
         Item::Painted(pt, inner) => { // the inner item in local space, refined and coloured by the paint, then placed like any item
-            let mut tmp: Vec<[u32; 4]> = vec![]; emit(&solo(IDM, g, (**inner).clone()), dpr * s, &mut tmp);
+            let mut tmp: Vec<[u32; 4]> = vec![]; emit(&solo(IDM, g, (**inner).clone()), dpr * s, gs, &mut tmp);
             let loc: Vec<[f32; 2]> = tmp.iter().map(|v| [f32::from_bits(v[0]), f32::from_bits(v[1])]).collect();
-            let mut sh = vec![]; pt.shade(&loc, dpr.max(0.01) * s, &mut sh); for (p, c) in sh { put(out, p, c) } }
+            let mut sh = vec![]; pt.shade(&loc, dpr.max(0.01) * s * gs, &mut sh); for (p, c) in sh { put(out, p, c) } }
         Item::Text { x, y, size, col, font, maxw, align, flags, lh, maxl, cps } => unsafe {
             let Some(Some(fo)) = FONTS.get_mut(*font as usize) else { ix.push((out.len() - base) as u32); continue }; if !(*size > 0.0) { ix.push((out.len() - base) as u32); continue }
             let k = size / fo.upm;
@@ -340,7 +378,7 @@ fn emit(n: &Node, dpr: f32, out: &mut Vec<[u32; 4]>) -> Vec<u32> {
 
 impl DlScene {
     pub fn new() -> DlScene {
-        let root = Group { id: 0, parent: NONE, flags: 0, rect: [-1e9, -1e9, 2e9, 2e9], content: [0.0; 2], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [-1e9, -1e9, 1e9, 1e9] };
+        let root = Group { id: 0, parent: NONE, flags: 0, rect: [-1e9, -1e9, 2e9, 2e9], content: [0.0; 2], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [-1e9, -1e9, 1e9, 1e9], lm: I4, lo: [0.0; 2], m: I4 };
         DlScene { nodes: vec![], groups: vec![Some(root)], nid: BTreeMap::new(), gid: BTreeMap::new(), verts: vec![], free: vec![], dirty: vec![], gtab: vec![], uni: [0.0; 8],
             ranges: vec![], events: vec![], flags: 0, w: 1.0, h: 1.0, dpr: 1.0, order: vec![], hover: NONE, press: NONE, focus: NONE, down: None, last: [0.0; 2], drag: NONE, dragging: false, buttons: 0, cursor: false, pdrag: false, pid: 0, mods: 0, vp: [0.0; 2], thr: 4.0,
             nfree: BTreeSet::new(), gfree: BTreeSet::new(), rank: vec![], resident: BTreeSet::new(), zeros: BTreeSet::new(),
@@ -413,21 +451,80 @@ impl DlScene {
         for (_, v) in self.idx.range((g, a)..=(g, b)) { out.extend_from_slice(v) }
         if let Some(v) = self.wide.get(&g) { out.extend_from_slice(v) }
     }
-    /// group table: offset and clip (snapped to device px) per group, parents first
+    /// group table: per group the translation, the clip (snapped to device px) and the composed 2x2 matrix, parents first.
+    /// A group maps its content px to scene px as M p + t, where M = parent M x own matrix and
+    /// t = parent M (rect.xy - scroll + own origin - own matrix x own origin) + parent t. With identity matrices this is exactly
+    /// the earlier offset arithmetic (parent offset + rect.xy - scroll), so the table's offset and clip words do not change.
     fn groups_update(&mut self) {
         let snap = |v: f32, d: f32| (v * d).round() / d; let d = self.dpr;
         let depth = |g: u32| { let mut d = 0u32; let mut q = g; while let Some(Some(gr)) = self.groups.get(q as usize) { if gr.parent == NONE { return Some(d) } q = gr.parent; d += 1; if d > 1 << 20 { return None } } None };
         let mut vis: Vec<(u32, u32)> = (0..self.groups.len() as u32).filter_map(|g| depth(g).map(|d| (d, g))).collect(); vis.sort_unstable();
         let vis: Vec<u32> = vis.into_iter().map(|x| x.1).collect();
-        for &g in &vis { let (poff, pclip) = match self.groups[g as usize].as_ref().map(|x| x.parent) { Some(p) if p != NONE => { let pg = self.groups[p as usize].as_ref().unwrap(); (pg.off, pg.clip) } _ => ([0.0; 2], [-1e9, -1e9, 1e9, 1e9]) };
+        for &g in &vis { let (pm, poff, pclip) = match self.groups[g as usize].as_ref().map(|x| x.parent) { Some(p) if p != NONE => { let pg = self.groups[p as usize].as_ref().unwrap(); (pg.m, pg.off, pg.clip) } _ => (I4, [0.0; 2], [-1e9, -1e9, 1e9, 1e9]) };
             let gr = self.groups[g as usize].as_mut().unwrap();
-            if g == 0 { gr.off = [0.0; 2]; gr.clip = [-1e9, -1e9, 1e9, 1e9]; continue }
-            let r = gr.rect; let c = [snap(r[0] + poff[0], d), snap(r[1] + poff[1], d), snap(r[0] + r[2] + poff[0], d), snap(r[1] + r[3] + poff[1], d)];
+            // own origin term: o - M o (zero for the identity)
+            let u = if gr.lm == I4 { [0.0, 0.0] } else { let q = mv(&gr.lm, gr.lo); [gr.lo[0] - q[0], gr.lo[1] - q[1]] };
+            if g == 0 { gr.m = gr.lm; gr.off = u; gr.clip = [-1e9, -1e9, 1e9, 1e9]; continue }
+            let r = gr.rect;
+            // clip: the group rect in the parent's content space, placed by the parent's transform. Only scale / flip parents
+            // reach here with a matrix (a rotated or sheared group may not have child groups, see set_group_xform), so the
+            // placed rect is still axis-aligned and the clip stays exact.
+            let a = mv(&pm, [r[0], r[1]]); let b = mv(&pm, [r[0] + r[2], r[1] + r[3]]);
+            let (a, b) = ([a[0] + poff[0], a[1] + poff[1]], [b[0] + poff[0], b[1] + poff[1]]);
+            let (x0, x1) = if a[0] <= b[0] || pm == I4 { (a[0], b[0]) } else { (b[0], a[0]) }; let (y0, y1) = if a[1] <= b[1] || pm == I4 { (a[1], b[1]) } else { (b[1], a[1]) };
+            let c = [snap(x0, d), snap(y0, d), snap(x1, d), snap(y1, d)];
             gr.clip = [c[0].max(pclip[0]), c[1].max(pclip[1]), c[2].min(pclip[2]), c[3].min(pclip[3])];
-            gr.off = [poff[0] + r[0] - gr.scroll[0], poff[1] + r[1] - gr.scroll[1]]; }
+            let rr = mv(&pm, [r[0], r[1]]); let sc = mv(&pm, gr.scroll); let uu = mv(&pm, u);
+            gr.off = [rr[0] + poff[0] - sc[0], rr[1] + poff[1] - sc[1]];
+            if gr.lm != I4 { gr.off = [gr.off[0] + uu[0], gr.off[1] + uu[1]] }
+            gr.m = mm(&pm, &gr.lm); }
         self.gtab.clear();
-        for g in &self.groups { match g { Some(g) => self.gtab.extend_from_slice(&[g.off[0], g.off[1], 0.0, 0.0, g.clip[0], g.clip[1], g.clip[2], g.clip[3]]), None => self.gtab.extend_from_slice(&[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0]) } }
+        for g in &self.groups { match g { Some(g) => self.gtab.extend_from_slice(&[g.off[0], g.off[1], 0.0, 0.0, g.clip[0], g.clip[1], g.clip[2], g.clip[3], g.m[0], g.m[1], g.m[2], g.m[3]]),
+            None => self.gtab.extend_from_slice(&[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0, 1.0, 0.0, 0.0, 1.0]) } }
         self.flags |= F_GROUPS;
+    }
+    /// composed 2x2 of group g from its own matrix and its parents' (walks the tree, so it is current even before groups_update)
+    fn glin(&self, g: u32) -> [f32; 4] { let mut m = I4; let mut q = g; let mut k = 0;
+        while let Some(Some(gr)) = self.groups.get(q as usize) { m = mm(&gr.lm, &m); if gr.parent == NONE || k > 1 << 20 { break } q = gr.parent; k += 1 } m }
+    /// how much group g's transform stretches lengths now, at least 1: tessellation tolerance is divided by it, so a node
+    /// tessellated (or retessellated) while its group is scaled up keeps the 0.2 device px error. Identity groups give exactly 1.
+    pub fn gscale(&self, g: u32) -> f32 { let m = self.glin(g); if m == I4 { 1.0 } else { let s = smax(&m); if s.is_finite() { s.max(1.0) } else { 1.0 } } }
+    /// set group `gidv`'s transform: 2x2 m = [a, b, c, d] about origin o (group content px), applied before the group's offset
+    /// (scroll and placement). The GPU applies it; nothing is retessellated (call retess_group after a large scale-up).
+    /// Returns 0, -1 unknown group, -2 a value is not finite, -3 rotation or shear (b or c not 0) on a group that has child
+    /// groups (their clip rects would no longer be axis-aligned, which the clip test cannot express). The scene is unchanged on error.
+    pub fn set_group_xform(&mut self, gidv: u32, m: [f32; 4], o: [f32; 2]) -> i32 {
+        let gi = if gidv == 0 { 0 } else { match self.gid.get(&gidv) { Some(&g) => g, None => return -1 } };
+        if !m.iter().chain(o.iter()).all(|v| v.is_finite()) { return -2 }
+        let Some(Some(gr)) = self.groups.get(gi as usize) else { return -1 };
+        if skewed(&m) && gr.kids.iter().any(|k| matches!(k, Ch::G(_))) { return -3 }
+        let gr = self.groups[gi as usize].as_mut().unwrap(); if gr.lm == m && gr.lo == o { return 0 }
+        gr.lm = m; gr.lo = o; self.groups_update(); self.sweep(); 0
+    }
+    /// current transform of group `gidv`: ([a, b, c, d], [ox, oy]) or None
+    pub fn group_xform(&self, gidv: u32) -> Option<([f32; 4], [f32; 2])> { let gi = if gidv == 0 { 0 } else { *self.gid.get(&gidv)? }; let g = self.groups.get(gi as usize)?.as_ref()?; Some((g.lm, g.lo)) }
+    /// retessellate every node in group `gidv` and its child groups at the current transform's scale (tolerance divided by
+    /// gscale). Returns the number of nodes, or -1 for an unknown group.
+    pub fn retess_group(&mut self, gidv: u32) -> i32 {
+        let gi = if gidv == 0 { 0 } else { match self.gid.get(&gidv) { Some(&g) => g, None => return -1 } };
+        let mut nodes = vec![]; let mut st = vec![gi];
+        while let Some(g) = st.pop() { if let Some(Some(gr)) = self.groups.get(g as usize) { for k in &gr.kids { match *k { Ch::N(n) => nodes.push(n), Ch::G(c) => st.push(c) } } } }
+        nodes.sort_unstable(); for &n in &nodes { self.retess(n) } self.sweep(); nodes.len() as i32
+    }
+    /// would this patch put a child group into a rotated or sheared group (set_group_xform's -3 rule)? Checked before any op
+    /// is applied. Ids created by earlier ops of the same patch are followed to the group they land in.
+    fn bad_group_insert(&self, ops: &[P]) -> bool {
+        let mut fresh: BTreeMap<u32, u32> = BTreeMap::new(); // id -> group index it is inserted into (NONE: a new group, identity)
+        let skew_at = |g: u32| -> bool { g != NONE && self.groups.get(g as usize).and_then(|x| x.as_ref()).map(|x| skewed(&x.lm)).unwrap_or(false) };
+        for op in ops {
+            let (p, c) = match op {
+                P::Insert(before, c) => { let p = if *before == 0 { 0 } else if let Some((p, _, _)) = self.locate(*before) { p } else if let Some(&p) = fresh.get(before) { p } else { continue }; (p, c) }
+                P::Append(g, c) => { let p = if let Some(&gi) = self.gid.get(g) { gi } else if fresh.contains_key(g) { NONE } else { continue }; (p, c) }
+                _ => continue };
+            for x in c { match x { Content::N(n) => { fresh.insert(n.id, p); } Content::G(g, kids) => { if skew_at(p) { return true } fresh.insert(g.id, p);
+                let mut st: Vec<&Vec<Content>> = vec![kids]; while let Some(k) = st.pop() { for y in k { match y { Content::N(n) => { fresh.insert(n.id, NONE); } Content::G(g2, k2) => { fresh.insert(g2.id, NONE); st.push(k2) } } } } } } }
+        }
+        false
     }
     /// full relayout: every node re-tessellated, packed in paint order with no slack (this is what a fresh load produces)
     pub fn compact(&mut self) {
@@ -435,8 +532,8 @@ impl DlScene {
         let fe = unsafe { FEPOCH };
         for k in 0..self.order.len() { let ni = self.order[k]; let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { continue };
             if n.be != fe { bound(n); n.be = fe; self.reindex(ni) }
-            let vis = { let n = self.nodes[ni as usize].as_ref().unwrap(); self.near(n, 1.0) }; let s = self.verts.len() as u32;
-            let n = self.nodes[ni as usize].as_mut().unwrap(); n.start = s; n.lazy = !vis; n.ix = if vis { emit(n, dpr, &mut self.verts) } else { vec![] }; n.len = self.verts.len() as u32 - s; n.cap = n.len; self.track(ni) }
+            let vis = { let n = self.nodes[ni as usize].as_ref().unwrap(); self.near(n, 1.0) }; let s = self.verts.len() as u32; let gs = self.gscale(self.nodes[ni as usize].as_ref().unwrap().group);
+            let n = self.nodes[ni as usize].as_mut().unwrap(); n.start = s; n.lazy = !vis; n.ix = if vis { emit(n, dpr, gs, &mut self.verts) } else { vec![] }; n.len = self.verts.len() as u32 - s; n.cap = n.len; self.track(ni) }
         // nodes not reachable (none in practice) keep no slot
         self.flags |= F_REALLOC | F_VERTS | F_RANGES; self.ranges_update();
     }
@@ -458,7 +555,7 @@ impl DlScene {
         let dpr = self.dpr; let mut tmp = vec![];
         let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { return }; bound(n); n.be = unsafe { FEPOCH }; self.reindex(ni);
         if !self.near(self.nodes[ni as usize].as_ref().unwrap(), 1.0) { self.evict(ni); return }
-        let n = self.nodes[ni as usize].as_mut().unwrap(); n.lazy = false; n.ix = emit(n, dpr, &mut tmp); let len = tmp.len() as u32;
+        let gs = self.gscale(self.nodes[ni as usize].as_ref().unwrap().group); let n = self.nodes[ni as usize].as_mut().unwrap(); n.lazy = false; n.ix = emit(n, dpr, gs, &mut tmp); let len = tmp.len() as u32;
         let (start, cap) = if len <= n.cap && n.cap > 0 { (n.start, n.cap) } else {
             if n.cap > 0 { self.free.push((n.start, n.cap)) }
             let want = if len == 0 { 0 } else { (len + len / 4 + 2) / 3 * 3 };
@@ -472,7 +569,7 @@ impl DlScene {
     fn near(&self, n: &Node, k: f32) -> bool {
         if n.flags & NF_HIDDEN != 0 { return true } let Some(Some(g)) = self.groups.get(n.group as usize) else { return true };
         let m = self.w.max(self.h) * 0.5 * k; let c = [g.clip[0].max(0.0) - m, g.clip[1].max(0.0) - m, g.clip[2].min(self.w) + m, g.clip[3].min(self.h) + m];
-        let b = [n.bb[0] + g.off[0], n.bb[1] + g.off[1], n.bb[2] + g.off[0], n.bb[3] + g.off[1]];
+        let b = g_box(g, n.bb);
         b[0] <= c[2] && b[2] >= c[0] && b[1] <= c[3] && b[3] >= c[1]
     }
     /// drop a node's vertices (it is far outside its clip); it is tessellated again when it comes near
@@ -483,7 +580,13 @@ impl DlScene {
         // candidates: tessellated nodes (may go far) and lazy nodes filed near a group's clip (may come near), in paint order
         let mut c: Vec<u32> = self.resident.iter().copied().collect(); let m = self.w.max(self.h) * 0.5; let mut near = vec![];
         for (gi, g) in self.groups.iter().enumerate() { let Some(g) = g else { continue };
-            let (y0, y1) = (g.clip[1].max(0.0) - m - g.off[1], g.clip[3].min(self.h) + m - g.off[1]); self.near_y(gi as u32, y0, y1, &mut near) }
+            let (y0, y1) = if g.m == I4 { (g.clip[1].max(0.0) - m - g.off[1], g.clip[3].min(self.h) + m - g.off[1]) } else {
+                // content y range of the (margin-widened) visible clip under the group transform; everything while singular
+                let (x0, x1, ya, yb) = (g.clip[0].max(0.0) - m, g.clip[2].min(self.w) + m, g.clip[1].max(0.0) - m, g.clip[3].min(self.h) + m);
+                let mut r = (f32::MAX, f32::MIN); let mut ok = true;
+                for p in [[x0, ya], [x1, ya], [x0, yb], [x1, yb]] { match g_content(g, p) { Some(q) => { r = (r.0.min(q[1]), r.1.max(q[1])) } None => ok = false } }
+                if ok { r } else { (-1e30, 1e30) } };
+            self.near_y(gi as u32, y0, y1, &mut near) }
         near.extend(self.always.iter().copied());
         for ni in near { if let Some(Some(n)) = self.nodes.get(ni as usize) { if n.lazy { c.push(ni) } } }
         let mut c: Vec<(u64, u32)> = c.into_iter().map(|n| (self.rk(n), n)).collect(); c.sort_unstable(); c.dedup();
@@ -543,6 +646,7 @@ impl DlScene {
         let Some(w) = words(b, b"JRDP") else { return -1 }; let mut r = Ops { w: &w, i: 2 };
         let mut ops = vec![];
         while r.i < w.len() { let Some(op) = parse_patch_op(&mut r) else { return -2 }; ops.push(op) }
+        if self.bad_group_insert(&ops) { return -4 }
         let mut sk = 0i32; let mut structure = false; let mut gdirty = false; let mut re: Vec<u32> = vec![];
         for op in ops { match op {
             P::Remove(id) => { match self.locate(id) { Some((p, k, ch)) => { if let Some(Some(g)) = self.groups.get_mut(p as usize) { g.kids.remove(k); }
@@ -593,12 +697,12 @@ impl DlScene {
         // candidates: nodes filed at the point's content y in every group whose clip holds the point; the topmost match wins
         let mut c = vec![];
         for (gi, g) in self.groups.iter().enumerate() { let Some(g) = g else { continue }; let k = g.clip;
-            if p[0] >= k[0] && p[1] >= k[1] && p[0] < k[2] && p[1] < k[3] { let y = p[1] - g.off[1]; self.near_y(gi as u32, y, y, &mut c) } }
+            if p[0] >= k[0] && p[1] >= k[1] && p[0] < k[2] && p[1] < k[3] { let Some(q) = g_content(g, p) else { continue }; self.near_y(gi as u32, q[1], q[1], &mut c) } }
         let mut c: Vec<(u64, u32)> = c.into_iter().map(|n| (self.rk(n), n)).collect(); c.sort_unstable_by(|a, b| b.cmp(a)); c.dedup();
         for (_, ni) in c { let Some(Some(n)) = self.nodes.get(ni as usize) else { continue }; if n.flags & NF_HIDDEN != 0 { continue }
             // per-run hit regions of rich text (their own ids), checked before the node's own region
             if !n.sh.is_empty() { let Some(Some(g)) = self.groups.get(n.group as usize) else { continue }; let c = g.clip;
-                if p[0] >= c[0] && p[1] >= c[1] && p[0] < c[2] && p[1] < c[3] { let q = [p[0] - g.off[0], p[1] - g.off[1]];
+                if p[0] >= c[0] && p[1] >= c[1] && p[0] < c[2] && p[1] < c[3] { let Some(q) = g_content(g, p) else { continue };
                     for &(id, r) in n.sh.iter().rev() { let a = xf(&n.xf, [r[0], r[1]]); let b = xf(&n.xf, [r[0] + r[2], r[1] + r[3]]);
                         if q[0] >= a[0].min(b[0]) && q[1] >= a[1].min(b[1]) && q[0] < a[0].max(b[0]) && q[1] < a[1].max(b[1]) { return (id, q) } } } }
             if n.flags & NF_HIT == 0 { continue }
@@ -607,7 +711,8 @@ impl DlScene {
                 None => n.bb };
             let Some(Some(g)) = self.groups.get(n.group as usize) else { continue }; let c = g.clip;
             if !(p[0] >= c[0] && p[1] >= c[1] && p[0] < c[2] && p[1] < c[3]) { continue }
-            let q = [p[0] - g.off[0], p[1] - g.off[1]];
+            // a singular group transform (scale 0) draws nothing, so nothing in it can be hit
+            let Some(q) = g_content(g, p) else { continue };
             if q[0] >= hb[0] && q[1] >= hb[1] && q[0] < hb[2] && q[1] < hb[3] { return (n.id, q) } }
         (NONE, p)
     }
@@ -628,7 +733,7 @@ impl DlScene {
     }
     /// point p (scene px) in the content space of node `id` (its group's offset removed): coordinates for a captured node
     fn capq(&self, id: u32, p: [f32; 2]) -> [f32; 2] { match self.nid.get(&id).and_then(|&i| self.nodes.get(i as usize)).and_then(|n| n.as_ref()).and_then(|n| self.groups.get(n.group as usize)).and_then(|g| g.as_ref()) {
-        Some(g) => [p[0] - g.off[0], p[1] - g.off[1]], None => p } }
+        Some(g) => g_content(g, p).unwrap_or([f32::NAN, f32::NAN]), None => p } }
     fn nflags(&self, id: u32) -> u32 { self.nid.get(&id).and_then(|&i| self.nodes.get(i as usize)).and_then(|n| n.as_ref()).map(|n| n.flags).unwrap_or(0) }
     /// kind: 0 move, 1 down, 2 up, 3 leave, 4 cancel. While a button is down the node that got DOWN is captured: MOVE (NF_MOVE),
     /// UP, DRAGSTART / DRAG / DRAGEND (NF_DRAG, after the threshold) go to it with coordinates in its content space, even outside it.
@@ -758,7 +863,7 @@ fn parse_content(r: &mut Ops, inner: bool) -> Option<Vec<Content>> {
                 let mut pend = None; while let Some((o2, _)) = r.peek() { if !is_item(o2) { break } let (o2, p2) = r.take()?; parse_item(o2, p2, &mut n.items, &mut n.hit, &mut pend)? }
                 if n.hit.is_some() { n.flags |= NF_HIT } // a HIT item implies the HIT flag (one source of truth for hit())
                 list.push(Content::N(n)) }
-            0x10 => { need(p, 8)?; stack.push((Group { id: p[0], parent: 0, flags: p[1], rect: [fl(p, 2), fl(p, 3), fl(p, 4).max(0.0), fl(p, 5).max(0.0)], content: [fl(p, 6), fl(p, 7)], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [0.0; 4] }, vec![])) }
+            0x10 => { need(p, 8)?; stack.push((Group { id: p[0], parent: 0, flags: p[1], rect: [fl(p, 2), fl(p, 3), fl(p, 4).max(0.0), fl(p, 5).max(0.0)], content: [fl(p, 6), fl(p, 7)], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [0.0; 4], lm: I4, lo: [0.0; 2], m: I4 }, vec![])) }
             0x11 => { let (g, k) = stack.pop()?; let list = match stack.last_mut() { Some(s) => &mut s.1, None => &mut top }; list.push(Content::G(g, k)) }
             _ => return None,
         }
@@ -820,7 +925,7 @@ fn sc(h: u32) -> Option<&'static mut DlScene> { unsafe { SC.get_mut((h as usize)
 #[no_mangle] pub extern "C" fn jrd_work(h: u32, verts: u32) -> u32 { sc(h).map(|s| { s.work(verts); 0 }).unwrap_or(0); jrd_flags(h) }
 #[no_mangle] pub extern "C" fn jrd_clean(h: u32) { if let Some(s) = sc(h) { s.clean() } }
 #[no_mangle] pub extern "C" fn jrd_events_clear(h: u32) { if let Some(s) = sc(h) { s.take_events() } }
-/// k: 0 vertices (16 B each), 1 group table (32 B each), 2 uniform (32 B), 3 draw ranges (u32 first, count), 4 dirty vertex ranges
+/// k: 0 vertices (16 B each), 1 group table (48 B each: offset xy + 2 pad, clip x0 y0 x1 y1, matrix a b c d), 2 uniform (32 B), 3 draw ranges (u32 first, count), 4 dirty vertex ranges
 /// (u32 first, count), 5 events (32 B each), 6 WGSL source
 #[no_mangle] pub extern "C" fn jrd_ptr(h: u32, k: u32) -> *const u8 {
     if k == 6 { return SHADER_DL.as_ptr() }
@@ -843,10 +948,24 @@ fn cps_in() -> Vec<u32> { unsafe { DIN.chunks_exact(4).map(|c| u32::from_le_byte
 #[no_mangle] pub extern "C" fn jrd_glyph_cp(font: u32, i: u32) -> u32 { unsafe { match FONTS.get(font as usize) { Some(Some(f)) if (i as usize) + 1 < f.glyphs.len() => f.glyphs[i as usize].cp, _ => u32::MAX } } }
 static mut WOUT: Vec<u32> = Vec::new();
 /// word-wrap the codepoints in the input buffer; returns the line count (0 for an unknown font). Lines are readable at
-/// jrd_wrap_ptr() as 4 u32 each: start, end (codepoint indices, end excludes trailing spaces), ellipsis flag, width (f32 px)
-#[no_mangle] pub extern "C" fn jrd_wrap(font: u32, size: f32, maxw: f32, maxl: u32, ell: u32) -> u32 { unsafe { WOUT.clear(); let Some(Some(f)) = FONTS.get(font as usize) else { return 0 };
-    let c = cps_in(); let ls = f.wrap(&c, size, maxw, maxl, ell != 0); let ew = f.width(&f.ellipsis(), size);
-    for &(a, b, e) in &ls { let w = f.width(&c[a as usize..b as usize], size) + if e { ew } else { 0.0 }; WOUT.extend_from_slice(&[a, b, e as u32, w.to_bits()]) } ls.len() as u32 } }
+/// jrd_wrap_ptr() as WRAPW (6) u32 each: start, end (codepoint indices, end excludes trailing spaces), ellipsis flag, width,
+/// top, baseline (f32 px). lh is the line height in px (0, negative or not finite = 1.25 x size, so a host that omits the
+/// argument gets the default). top and baseline come from wrap_lines, the same metrics rich_layout uses for a one-run layout
+/// at y = 0; jrd_wrap does not move or redraw anything (TEXTBOX still puts line i's baseline at y + i x lh).
+#[no_mangle] pub extern "C" fn jrd_wrap(font: u32, size: f32, maxw: f32, maxl: u32, ell: u32, lh: f32) -> u32 { unsafe { WOUT.clear(); let Some(Some(f)) = FONTS.get(font as usize) else { return 0 };
+    let c = cps_in(); let ls = f.wrap(&c, size, maxw, maxl, ell != 0); let ew = f.width(&f.ellipsis(), size); let tb = f.wrap_lines(ls.len(), size, lh);
+    for (&(a, b, e), &(top, base)) in ls.iter().zip(tb.iter()) { let w = f.width(&c[a as usize..b as usize], size) + if e { ew } else { 0.0 }; WOUT.extend_from_slice(&[a, b, e as u32, w.to_bits(), top.to_bits(), base.to_bits()]) } ls.len() as u32 } }
+/// words per jrd_wrap line record
+pub const WRAPW: usize = 6;
+/// set group `gid`'s transform (0 = the root group): x' = a x + c y, y' = b x + d y about (ox, oy) in the group's content px,
+/// applied on the GPU before the group's offset; no retessellation. Returns 0, -1 unknown group, -2 not finite, -3 rotation
+/// or shear on a group with child groups, -5 no such scene. See DlScene::set_group_xform.
+#[no_mangle] pub extern "C" fn jrd_group_xform(h: u32, gid: u32, a: f32, b: f32, c: f32, d: f32, ox: f32, oy: f32) -> i32 { match sc(h) { Some(s) => s.set_group_xform(gid, [a, b, c, d], [ox, oy]), None => -5 } }
+/// retessellate group `gid` (and its child groups) at its current transform's scale; returns the node count, -1 unknown
+/// group, -5 no such scene
+#[no_mangle] pub extern "C" fn jrd_group_retess(h: u32, gid: u32) -> i32 { match sc(h) { Some(s) => s.retess_group(gid), None => -5 } }
+/// largest stretch of group `gid`'s composed transform (>= 1; 1 for identity), what retess_group would tessellate for; -1 unknown
+#[no_mangle] pub extern "C" fn jrd_group_scale(h: u32, gid: u32) -> f32 { match sc(h) { Some(s) => { let gi = if gid == 0 { Some(0) } else { s.gid.get(&gid).copied() }; match gi { Some(g) => s.gscale(g), None => -1.0 } } None => -1.0 } }
 /// caret stops: n + 1 cumulative x offsets (f32 px) of the codepoints in the input buffer, at jrd_wrap_ptr(); returns n + 1
 #[no_mangle] pub extern "C" fn jrd_advances(font: u32, size: f32) -> u32 { unsafe { WOUT.clear(); let Some(Some(f)) = FONTS.get(font as usize) else { return 0 }; let k = size / f.upm; let mut x = 0.0f32; WOUT.push(0f32.to_bits());
     for c in cps_in() { x += f.adv(c) * k; WOUT.push(x.to_bits()) } WOUT.len() as u32 } }
@@ -877,3 +996,127 @@ static mut EOUT: Vec<f32> = Vec::new();
     let p: Vec<[f32; 2]> = s.chunks_exact(2).map(|c| [f32::from_bits(c[0]), f32::from_bits(c[1])]).collect();
     unsafe { let r = crate::geom::ROBUST; crate::geom::ROBUST = true; EOUT.clear(); crate::geom::fill_poly(&mut EOUT, &p, 0, 1.0); crate::geom::ROBUST = r; (EOUT.len() / 4) as i32 } }
 #[no_mangle] pub extern "C" fn jrt_ear_ptr() -> *const u8 { unsafe { EOUT.as_ptr() as _ } }
+
+#[cfg(test)]
+mod xform_tests {
+    //! Group transforms (GPU 2x2 + origin per group) and wrap baselines. FONTS is global, so the font test holds LOCK.
+    use super::*;
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    fn fb(v: f32) -> u32 { v.to_bits() }
+    fn op(c: u32, p: &[u32]) -> Vec<u32> { let mut w = vec![c << 24 | p.len() as u32]; w.extend_from_slice(p); w }
+    fn bytes(w: &[u32]) -> Vec<u8> { w.iter().flat_map(|x| x.to_le_bytes()).collect() }
+    const G: u32 = 7; const P: u32 = 8; const C: u32 = 9;
+    /// root: a rect node; group G (scrolls y, at 20,30): rrect + hit node 100; group P at 10,10 with child group C
+    fn scene() -> DlScene {
+        let mut w = vec![0x4C44524A, 1];
+        w.extend(op(1, &[1, 0])); w.extend(op(2, &[fb(0.0), fb(0.0), fb(400.0), fb(300.0), 0xFFFFFFFF]));
+        w.extend(op(0x10, &[G, 2, fb(20.0), fb(30.0), fb(200.0), fb(150.0), fb(200.0), fb(600.0)]));
+        w.extend(op(1, &[100, 1])); w.extend(op(3, &[fb(10.0), fb(10.0), fb(20.0), fb(20.0), fb(6.0), 0x336699FF])); w.extend(op(7, &[fb(10.0), fb(10.0), fb(20.0), fb(20.0)]));
+        w.extend(op(0x11, &[]));
+        w.extend(op(0x10, &[P, 0, fb(10.0), fb(10.0), fb(100.0), fb(100.0), fb(100.0), fb(100.0)]));
+        w.extend(op(0x10, &[C, 0, fb(0.0), fb(0.0), fb(50.0), fb(50.0), fb(50.0), fb(50.0)]));
+        w.extend(op(1, &[200, 1])); w.extend(op(2, &[fb(0.0), fb(0.0), fb(10.0), fb(10.0), 0xFF0000FF]));
+        w.extend(op(0x11, &[])); w.extend(op(0x11, &[]));
+        let mut s = DlScene::new(); s.resize(400.0, 300.0, 2.0); assert_eq!(s.load(&bytes(&w)), 0); s.clean(); s
+    }
+    fn rec(s: &DlScene, gid: u32) -> [f32; 12] { let gi = if gid == 0 { 0 } else { s.gid[&gid] } as usize; let mut r = [0.0; 12]; r.copy_from_slice(&s.gtab[gi * 12..gi * 12 + 12]); r }
+
+    #[test] fn group_records_are_48_bytes_and_identity_by_default() {
+        let s = scene(); assert_eq!(s.gtab.len(), s.groups.len() * 12);
+        for g in 0..s.groups.len() { assert_eq!(&s.gtab[g * 12 + 8..g * 12 + 12], &I4[..], "group {g} matrix") }
+        let r = rec(&s, G); assert_eq!(&r[0..4], &[20.0, 30.0, 0.0, 0.0]); assert_eq!(&r[4..8], &[20.0, 30.0, 220.0, 180.0]);
+        let r = rec(&s, C); assert_eq!(&r[0..2], &[10.0, 10.0]); assert_eq!(&r[4..8], &[10.0, 10.0, 60.0, 60.0]);
+    }
+    #[test] fn transform_is_a_group_table_write_with_no_retess() {
+        let mut s = scene(); let v0 = s.verts.clone(); let r0 = s.ranges().clone(); let nodes0: Vec<(u32, u32, u32)> = s.nodes.iter().flatten().map(|n| (n.start, n.len, n.cap)).collect();
+        assert_eq!(s.set_group_xform(G, [2.0, 0.0, 0.0, 2.0], [100.0, 50.0]), 0);
+        assert_eq!(s.flags & (F_VERTS | F_REALLOC | F_RANGES), 0, "no vertex, slot or range change"); assert!(s.dirty.is_empty()); assert!(s.flags & F_GROUPS != 0);
+        assert_eq!(s.verts, v0); assert_eq!(*s.ranges(), r0); assert_eq!(nodes0, s.nodes.iter().flatten().map(|n| (n.start, n.len, n.cap)).collect::<Vec<_>>());
+        // t = offset + (o - M o) = (20, 30) + (100 - 200, 50 - 100)
+        let r = rec(&s, G); assert_eq!(&r[0..2], &[-80.0, -20.0]); assert_eq!(&r[8..12], &[2.0, 0.0, 0.0, 2.0]);
+        // the clip is the group's own rect, untouched by its own transform
+        assert_eq!(&r[4..8], &[20.0, 30.0, 220.0, 180.0]);
+        assert_eq!(s.group_xform(G), Some(([2.0, 0.0, 0.0, 2.0], [100.0, 50.0])));
+        // back to identity: the table is exactly the original again
+        let s0 = scene(); s.set_group_xform(G, I4, [0.0, 0.0]); assert_eq!(s.gtab, s0.gtab);
+    }
+    #[test] fn hit_test_inverts_the_group_transform() {
+        let mut s = scene();
+        // identity: node 100's hit rect is content 10..30, scene 30..50 x 40..60
+        assert_eq!(s.hit([35.0, 45.0]).0, 100); assert_eq!(s.hit([55.0, 45.0]).0, NONE);
+        // scale 2 about content (0, 0): content 10..30 -> scene 20 + 20..60 = 40..80 (clip 20..220)
+        s.set_group_xform(G, [2.0, 0.0, 0.0, 2.0], [0.0, 0.0]);
+        assert_eq!(s.hit([35.0, 45.0]).0, NONE); let (id, q) = s.hit([70.0, 80.0]); assert_eq!(id, 100); assert_eq!(q, [25.0, 25.0]);
+        // 90 degrees about the rect centre (20, 20): x' = -y, y' = x; the square maps onto itself, a point rotates
+        s.set_group_xform(G, [0.0, 1.0, -1.0, 0.0], [20.0, 20.0]); let (id, q) = s.hit([20.0 + 12.0, 30.0 + 28.0]); assert_eq!(id, 100);
+        // scene (32, 58) - offset (20, 30) = (12, 28); about (20, 20): (-8, 8) -> inverse (8, 8) -> content (28, 28)
+        assert!((q[0] - 28.0).abs() < 1e-4 && (q[1] - 28.0).abs() < 1e-4, "q {q:?}");
+        // singular: nothing drawn, nothing hit
+        s.set_group_xform(G, [0.0; 4], [0.0, 0.0]); assert_eq!(s.hit([35.0, 45.0]).0, NONE); assert_eq!(s.hit([70.0, 80.0]).0, NONE);
+    }
+    #[test] fn rotation_point_maps_exactly() {
+        let mut s = scene(); s.set_group_xform(G, [0.0, 1.0, -1.0, 0.0], [20.0, 20.0]);
+        // content (12, 28): M (p - o) + o = (-(8), -8) + (20, 20) = (12, 12); scene = (32, 42); inverse gives (12, 28)
+        let (id, q) = s.hit([32.0, 42.0]); assert_eq!(id, 100); assert!((q[0] - 12.0).abs() < 1e-4 && (q[1] - 28.0).abs() < 1e-4, "q {q:?}");
+    }
+    #[test] fn bad_transforms_fail_and_change_nothing() {
+        let mut s = scene(); let t0 = s.gtab.clone();
+        assert_eq!(s.set_group_xform(999, I4, [0.0, 0.0]), -1); assert_eq!(s.set_group_xform(G, [f32::NAN, 0.0, 0.0, 1.0], [0.0, 0.0]), -2);
+        assert_eq!(s.set_group_xform(G, I4, [f32::INFINITY, 0.0]), -2);
+        // P has a child group: rotation or shear is refused, scale is fine
+        assert_eq!(s.set_group_xform(P, [0.0, 1.0, -1.0, 0.0], [0.0, 0.0]), -3); assert_eq!(s.set_group_xform(P, [1.0, 0.0, 0.5, 1.0], [0.0, 0.0]), -3);
+        assert_eq!(s.gtab, t0);
+        // a patch that would put a group into a rotated group is rejected whole (-4), before anything is applied
+        assert_eq!(s.set_group_xform(G, [0.0, 1.0, -1.0, 0.0], [0.0, 0.0]), 0); let t1 = s.gtab.clone(); let n1 = s.nodes.iter().flatten().count();
+        let mut w = vec![0x5044524A, 1]; w.extend(op(0x22, &[1])); w.extend(op(1, &[300, 0])); w.extend(op(0x2F, &[]));
+        w.extend(op(0x22, &[G])); w.extend(op(0x10, &[301, 0, fb(0.0), fb(0.0), fb(5.0), fb(5.0), fb(5.0), fb(5.0)])); w.extend(op(0x11, &[])); w.extend(op(0x2F, &[]));
+        assert_eq!(s.patch(&bytes(&w)), -4); assert_eq!(s.gtab, t1); assert_eq!(s.nodes.iter().flatten().count(), n1);
+        // via a node inserted into G earlier in the same patch
+        let mut w = vec![0x5044524A, 1]; w.extend(op(0x22, &[G])); w.extend(op(1, &[302, 0])); w.extend(op(0x2F, &[]));
+        w.extend(op(0x21, &[302])); w.extend(op(0x10, &[303, 0, fb(0.0), fb(0.0), fb(5.0), fb(5.0), fb(5.0), fb(5.0)])); w.extend(op(0x11, &[])); w.extend(op(0x2F, &[]));
+        assert_eq!(s.patch(&bytes(&w)), -4); assert_eq!(s.nodes.iter().flatten().count(), n1);
+        // nodes into a rotated group are fine
+        let mut w = vec![0x5044524A, 1]; w.extend(op(0x22, &[G])); w.extend(op(1, &[304, 0])); w.extend(op(2, &[fb(0.0), fb(0.0), fb(4.0), fb(4.0), 0xFF])); w.extend(op(0x2F, &[]));
+        assert_eq!(s.patch(&bytes(&w)), 0);
+    }
+    #[test] fn scaled_parent_places_child_clip_and_translation() {
+        let mut s = scene(); assert_eq!(s.set_group_xform(P, [2.0, 0.0, 0.0, 2.0], [0.0, 0.0]), 0);
+        // P: rect at 10,10 -> t = (10, 10), clip 10..110 (its own rect); C content -> P content (identity, at 0,0) -> scene 2x + 10
+        let r = rec(&s, C); assert_eq!(&r[0..2], &[10.0, 10.0]); assert_eq!(&r[8..12], &[2.0, 0.0, 0.0, 2.0]); assert_eq!(&r[4..8], &[10.0, 10.0, 110.0, 110.0]);
+        // node 200 (content 0..10 in C) is hit at scene 10..30
+        assert_eq!(s.hit([25.0, 25.0]).0, 200); assert_eq!(s.hit([35.0, 25.0]).0, NONE);
+        // flip x about P's content x = 50: x' = 100 - x; clip stays sorted
+        s.set_group_xform(P, [-1.0, 0.0, 0.0, 1.0], [50.0, 0.0]); let r = rec(&s, C); assert_eq!(&r[4..8], &[60.0, 10.0, 110.0, 60.0]);
+    }
+    #[test] fn retess_group_refines_at_the_current_scale() {
+        let mut s = scene(); let n = s.nid[&100] as usize; let l0 = s.nodes[n].as_ref().unwrap().len;
+        s.set_group_xform(G, [8.0, 0.0, 0.0, 8.0], [0.0, 0.0]); assert_eq!(s.nodes[n].as_ref().unwrap().len, l0, "setting the transform does not retess");
+        assert_eq!(s.gscale(s.gid[&G]), 8.0); assert_eq!(s.retess_group(G), 1); let l1 = s.nodes[n].as_ref().unwrap().len; assert!(l1 > l0, "{l1} > {l0}");
+        assert_eq!(s.retess_group(12345), -1); assert_eq!(s.gscale(0), 1.0);
+        // scale-down never coarsens below identity tolerance
+        s.set_group_xform(G, [0.25, 0.0, 0.0, 0.25], [0.0, 0.0]); s.retess_group(G); assert_eq!(s.nodes[n].as_ref().unwrap().len, l0);
+    }
+    #[test] fn smax_is_the_largest_stretch() {
+        assert_eq!(smax(&I4), 1.0); assert!((smax(&[3.0, 0.0, 0.0, 2.0]) - 3.0).abs() < 1e-6); let (c, sn) = (0.6f32, 0.8f32);
+        assert!((smax(&[c * 2.0, sn * 2.0, -sn * 2.0, c * 2.0]) - 2.0).abs() < 1e-5); assert!(minv(&[0.0; 4]).is_none()); assert_eq!(minv(&[2.0, 0.0, 0.0, 4.0]), Some([0.5, 0.0, 0.0, 0.25]));
+    }
+    #[test] fn wrap_top_and_baseline_match_rich_layout_for_one_run() {
+        let _l = LOCK.lock().unwrap();
+        let fo = Font::parse(include_bytes!("../../../src/fonts/jr-font.jrf")).expect("font"); let id = unsafe { FONTS.push(Some(fo)); FONTS.len() as u32 - 1 };
+        let f = unsafe { FONTS[id as usize].as_ref().unwrap() };
+        let txt = |s: &str| s.chars().map(|c| c as u32).collect::<Vec<u32>>();
+        for (s, size, maxw, factor, maxl, ell) in [("The quick brown fox jumps over the lazy dog again and again", 16.0f32, 120.0f32, 0.0f32, 0u32, false),
+            ("one\ntwo\n\nfour", 17.0, 0.0, 1.5, 0, false), ("", 13.0, 50.0, 0.0, 0, false), ("trailing newline\n", 15.0, 300.0, 2.0, 0, false),
+            ("a fairly long sentence that will be cut with an ellipsis at two lines", 16.0, 90.0, 1.25, 2, true), ("tight", 20.0, 0.0, 0.5, 0, false)] {
+            let c = txt(s); let ls = f.wrap(&c, size, maxw, maxl, ell); let lh = size * factor; let tb = f.wrap_lines(ls.len(), size, lh);
+            let t = Rich { x: 0.0, y: 0.0, maxw, align: 0, flags: ell as u32, lh: factor, maxl, runs: vec![Run { font: id, size, col: 0, style: 0, bg: 0, pad: 0.0, rad: 0.0, hit: 0, cps: c.clone() }] };
+            let (rl, _) = rich_layout(&t); assert_eq!(rl.len(), ls.len(), "{s:?}: line count");
+            for (i, (l, &(top, base))) in rl.iter().zip(tb.iter()).enumerate() { assert_eq!(l.top.to_bits(), top.to_bits(), "{s:?} line {i} top"); assert_eq!(l.base.to_bits(), base.to_bits(), "{s:?} line {i} baseline") }
+        }
+        // the ABI record: 6 words, top and baseline at words 4 and 5
+        let c = txt("alpha beta gamma delta"); let p = jrd_alloc((c.len() * 4) as u32); unsafe { std::ptr::copy_nonoverlapping(c.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>().as_ptr(), p, c.len() * 4) }
+        let n = jrd_wrap(id, 16.0, 60.0, 0, 0, f32::NAN) as usize; assert!(n >= 2); let w = unsafe { std::slice::from_raw_parts(jrd_wrap_ptr() as *const u32, n * WRAPW).to_vec() };
+        let tb = f.wrap_lines(n, 16.0, 0.0); for i in 0..n { assert_eq!(f32::from_bits(w[i * 6 + 4]), tb[i].0); assert_eq!(f32::from_bits(w[i * 6 + 5]), tb[i].1) }
+        assert_eq!(f32::from_bits(w[4]), 0.0); assert!(f32::from_bits(w[6 + 4]) >= 20.0);
+    }
+}
