@@ -119,3 +119,14 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   shows its own; a proposal moves a date with a conflict and the views redraw; an unknown proposal or mode fails; a
   view's error shows; Board's ranking history and Plan's what-if show; the host's notes have no arrow; and the HTML
   sections, renderers and host builders it removed are gone.
+  1.8.87: the Plan tab's ▸ and → are drawn as Mark art and no text draws them.
+- 1.8.87 (one font for measuring and drawing, marks as art; `docs/design-system.md` section 10 in exp7-platform):
+  `layer4-views.mjs` gates against 1.8.86 (`EXP7_VIEWS_PREV`, or `EXP7_VIEWS_PREV_REF`, default `43637a4`). A platform
+  view state with no mark and no Latin Extended-A letter must lay out the same apart from the fonts its items name; every
+  other state must be explained by a listed change (the platform's text drawn in DejaVu Sans, its marks drawn as art, its
+  new letters, Budget measured in Source Sans 3), which it prints. It also checks that no text draws a mark character,
+  that every mark is Mark art in a tone the view tokens have, that every bold label lays out on one line, that Budget's Mark art draws each tone in the colour
+  `VIEW_JOURNAL` gives it, and that a mark in a colour no tone has fails with `TOKEN_UNKNOWN` and a character no font has
+  with `GLYPH_MISSING`. `layer4-chrome.mjs` compares the chrome with 1.8.80's capture apart from the fonts the items name
+  (a listed change) and checks that its text is in the chrome tokens' fonts. `tools/jrf_font.py place` adds the blank
+  U+FFFC that a mark holds its place with.

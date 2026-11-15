@@ -7,7 +7,8 @@
  * - nothing changes on screen (the phase 4 gate): against 1.8.80's capture (fixtures/chrome-1.8.80.json: the bar at 320,
  *   390 and 1024 with initials, a photo and a photo pending; the picker at the same widths with no app, Budget and Exp7 open),
  *   Exp7Chrome.layout gives the same height and, node by node, the same items, hit box, hover and edge, so the same draw-list
- *   and hover bytes. The one difference is listed: a selected card's resting fill (n.base) is its own gold;
+ *   and hover bytes. The differences are listed: a selected card's resting fill (n.base) is its own gold; and (1.8.87) the
+ *   text draws in the chrome tokens' font, the one it is measured in, where 1.8.80 drew it in the journal's font;
  * - every node says what it does and which slab it is on; controls carry their pose and their pressed fill and ring, the ones
  *   the state-table pass used in 1.8.80; the runtime poses a design node from them (jrviews-ux-states);
  * - shrink to fit: the bar's title and a card's lines get smaller when there is no room, with no smallest size;
@@ -75,6 +76,12 @@ export async function layer4chrome(load) {
   const bar = (w, mode) => X.layout({ __chrome: true, surface: 'bar', tokens: TK, title: 'Exp7', avatar: { mode, label: mode === 'initials' ? 'FX' : '' } }, w);
   const apps = (w, open) => X.layout({ __chrome: true, surface: 'apps', tokens: TK, title: 'Apps', apps: APPS, current: open === 'none' ? null : open }, w);
   const hoverItems = n => { if (n.hovItems) return n.hovItems; if (n.hov == null) return null; const i0 = n.items[0].slice(); i0[i0.length - 1] = n.hov; return [i0].concat(n.items.slice(1)); };
+  /* 1.8.87: a text item names the font it was measured in (text it[7], tbox it[8], rich it[6] and it[7]); 1.8.80's capture has
+     none, because its text drew in whatever font the journal had loaded. The gate compares the items without their fonts, and
+     the bytes with 1.8.80's items given the fonts the new items name, so only the font may differ, and that is listed. */
+  const FONTAT = { text: 7, tbox: 8, rich: 6 };
+  const bare = items => items.map(it => FONTAT[it[0]] != null ? it.slice(0, FONTAT[it[0]]) : it);
+  const withFonts = (old, now) => old.map((it, i) => FONTAT[it[0]] != null && now[i] && now[i][0] === it[0] ? it.concat(now[i].slice(FONTAT[it[0]])) : it);
   const nodeDL = (n, items) => { const d = new J.DL(); d.node(n.id, n.flags); W.JRViews.items(d, { items, hit: n.hit, flags: n.flags }); return hex(d.bytes()); };
   const WASH = W.JRViews.UX_WASH, RING = W.JRViews.UX_RING;
   const over = (fg, c) => { const b = [c & 255, (c >>> 8) & 255, (c >>> 16) & 255], a = fg[3] / 255; return (Math.round(fg[0] * a + b[0] * (1 - a)) | Math.round(fg[1] * a + b[1] * (1 - a)) << 8 | Math.round(fg[2] * a + b[2] * (1 - a)) << 16 | 255 << 24) >>> 0; };
@@ -87,11 +94,11 @@ export async function layer4chrome(load) {
     if (L.H !== o.H) bad.push('height ' + L.H + ' was ' + o.H);
     if (was.length !== now.length) bad.push(now.length + ' drawn nodes, were ' + was.length);
     was.forEach((p, i) => { const n = now[i]; if (!n) return;
-      if (!same(n.items, p.items)) bad.push(n.key + ' items');
+      if (!same(bare(n.items), p.items)) bad.push(n.key + ' items');
       if (!same(n.hit, p.hit)) bad.push(n.key + ' hit');
-      if (nodeDL(n, n.items) !== nodeDL(n, p.items)) bad.push(n.key + ' draw-list bytes');
+      if (nodeDL(n, n.items) !== nodeDL(n, withFonts(p.items, n.items))) bad.push(n.key + ' draw-list bytes');
       const hp = p.hov == null ? null : [p.items[0].slice(0, -1).concat([p.hov])].concat(p.items.slice(1)), hn = hoverItems(n);
-      if ((hp == null) !== (hn == null) || (hp && nodeDL(n, hn) !== nodeDL(n, hp))) bad.push(n.key + ' hover bytes');
+      if ((hp == null) !== (hn == null) || (hp && nodeDL(n, hn) !== nodeDL(n, withFonts(hp, hn)))) bad.push(n.key + ' hover bytes');
       if (p.uxBorderAt != null && (n.uxBorderAt !== p.uxBorderAt || u32(n.baseBorder) !== u32(p.baseBorder))) bad.push(n.key + ' edge');
       const selected = p._state === 'selected';
       if (p.base != null && !selected && u32(n.base) !== u32(p.base)) bad.push(n.key + ' base');
@@ -105,6 +112,11 @@ export async function layer4chrome(load) {
     if (bad.length) C.ok(name + ': the same as 1.8.80', false, bad.join('; ')); else matched++; };
   for (const w of WIDTHS) { for (const m of MODES) compare('bar ' + w + ' ' + m, bar(w, m), O.bar[w + '/' + m]); for (const o of OPEN) compare('apps ' + w + ' ' + o, apps(w, o), O.apps[w + '/' + o]); }
   C.ok('the bar and the picker lay out the same as 1.8.80 in every captured case (' + matched + ' of ' + cases + ')', matched === cases && cases === 18);
+  { const FI = W.JRViews.fontIds(), want = [FI[TK.font], FI[TK.fontStrong]], off = [];
+    Object.entries(layouts).forEach(([k, L]) => L.nodes.forEach(n => n.items.forEach(it => { const at = FONTAT[it[0]]; if (at == null) return;
+      const f = it[0] === 'rich' ? [it[6], it[7]] : [it[at]]; if (f.some((x, i) => x !== want[it[0] === 'rich' ? i : 0])) off.push(k + ' ' + n.key); })));
+    C.ok('the chrome measures and draws its text in its tokens\' fonts (' + TK.font + ', ' + TK.fontStrong + ')', off.length === 0 && Object.keys(layouts).length > 0, off.slice(0, 4).join('; '));
+    C.info('listed change', 'the chrome\'s text draws in ' + TK.font + ', the font it is measured in (1.8.80 drew it in Source Sans 3)'); }
   C.ok('no failure records while laying out', F.records().length === 0, JSON.stringify(F.records()));
 
   /* slabs and acts */
@@ -128,10 +140,10 @@ export async function layer4chrome(load) {
 
   /* shrink to fit, with no smallest size */
   { const L = bar(110, 'initials'), t = L === FAIL ? null : L.nodes.find(n => n.key === 'bar:title').items[0];
-    C.ok('the bar\'s title shrinks to the room it has', !!t && t[3] < TK.text && core.measure(W.JRViews.font(), t[3], t[5]) <= 110 - TK.barPad - 88 + 1e-6, JSON.stringify(t));
+    C.ok('the bar\'s title shrinks to the room it has', !!t && t[3] < TK.text && core.measure(t[7], t[3], t[5]) <= 110 - TK.barPad - 88 + 1e-6, JSON.stringify(t));
     const L2 = bar(92, 'initials'); C.ok('with no room the bar has no title', L2 !== FAIL && L2.nodes.find(n => n.key === 'bar:title').items.length === 0); }
   { const L = apps(240, 'budget'), n = L === FAIL ? null : L.nodes.find(k => k.key === 'apps/card:budget'), ts = n ? n.items.filter(i => i[0] === 'text') : [];
-    C.ok('a card\'s lines shrink to its width', ts.length === 2 && ts.every(t => core.measure(W.JRViews.font(), t[3], t[5]) <= t[6] + 1e-6) && ts[1][3] < TK.hintText, JSON.stringify(ts.map(t => t[3]))); }
+    C.ok('a card\'s lines shrink to its width', ts.length === 2 && ts.every(t => core.measure(t[7], t[3], t[5]) <= t[6] + 1e-6) && ts[1][3] < TK.hintText, JSON.stringify(ts.map(t => t[3]))); }
 
   /* fail first */
   const fails = (what, fn, code) => { const r = attempt(W, 'test.chrome', fn); C.ok(what + ' fails with ' + code, r.failed && r.records.some(x => x.code === code), JSON.stringify(r.records)); };

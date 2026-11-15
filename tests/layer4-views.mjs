@@ -4,12 +4,17 @@
  *   look, budget-journal for Budget's), and each app's pack covers every view component it draws;
  * - the view components (design-views) are registered, and design-views has no throw, try, catch, || default or
  *   literal colour, and every failure context in it has fail logic;
- * - nothing changes on screen (the phase 4 gate): against the previous release (EXP7_VIEWS_PREV, a lean path, or
- *   EXP7_VIEWS_PREV_REF, a git ref in the exp7-platform checkout, default 1.8.80's c860a07), every view state in
- *   fixtures/views.mjs (Budget's look and the stock look, three fixtures) at 320, 390 and 1024 lays out to the same height,
- *   draw-list bytes, hover bytes, node fields and entrance list, with no failure records (Budget's plan, ledger and cash
- *   journal views are compared in layer4-journal.mjs, against 1.8.82); and Budget's keyboard focus ring
- *   draws the same bytes on every tap target of every full Budget view;
+ * - nothing changes on screen apart from the listed changes (1.8.87): against the previous release (EXP7_VIEWS_PREV, a lean
+ *   path, or EXP7_VIEWS_PREV_REF, a git ref in the exp7-platform checkout, default 1.8.86's 43637a4), every view state in
+ *   fixtures/views.mjs (Budget's look and the stock look, three fixtures) at 320, 390 and 1024 lays out with no failure
+ *   records and the same nodes. A platform-look state with no mark and no letter from U+0100-017F keeps its height, every
+ *   node's items (apart from the font each text item now names), hits, hover and fields: its only change is that its text
+ *   draws in DejaVu Sans, the font it is measured in (1.8.86 drew it in Source Sans 3). The listed changes: a platform state
+ *   with marks (drawn as Mark art now) or such letters (now in DejaVu Sans), and every Budget state (measured in Source Sans 3,
+ *   the font it draws in). Budget's plan, ledger and cash journal views are compared in layer4-journal.mjs; Budget's
+ *   keyboard focus ring on every tap target of every full Budget view keeps the same nodes;
+ * - marks are art (1.8.87): no text item draws a mark character; every U+FFFC a text item draws has a Mark drawing at its
+ *   place, in the variant for its text's tone; and a colour no mark tone has fails with TOKEN_UNKNOWN;
  * - fail first: a view model with no view token set, a component theme that names only some of bg, fg and accent, an ink
  *   that is not a token, an app with no pack, and a forced failure each fail the layout with the right code and return FAIL;
  * - swaps: an app-level piece for the platform look's panel face changes only panel faces, and clearing it gives the
@@ -30,7 +35,7 @@ const VARIANTS = ['ordinary', 'stress', 'accents'];
 function artRoot() { return process.env.EXP7_ART ? path.resolve(process.env.EXP7_ART, '..') : path.resolve(HERE, '../../exp7-budget-studies/art'); }
 function prevPath() {
   if (process.env.EXP7_VIEWS_PREV) return path.resolve(process.env.EXP7_VIEWS_PREV);
-  const repo = path.resolve(path.dirname(leanPath()), '..'), ref = process.env.EXP7_VIEWS_PREV_REF || 'c860a07';
+  const repo = path.resolve(path.dirname(leanPath()), '..'), ref = process.env.EXP7_VIEWS_PREV_REF || '43637a4';
   const out = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'exp7-views-prev-')), 'lean.html');
   fs.writeFileSync(out, execFileSync('git', ['-C', repo, 'show', ref + ':exp7-platform/exp7-platform-lean.html'], { maxBuffer: 1 << 28 }));
   return out;
@@ -40,7 +45,7 @@ async function captures(W) {
   const out = new Map(), states = await viewStates(W, VARIANTS);
   for (const s of states) { const m0 = await s.model(); if (m0.__vm && m0.kids && m0.kids.filter(k => k && k.t === 'journal').length === 1) continue; /* Budget's journal views: layer4-journal.mjs */
     for (const w of VIEW_WIDTHS) { W.Exp7Fail.clear(); const L = W.Exp7VM.layout(await s.model(), w);
-    const recs = W.Exp7Fail.records(); out.set(s.key + ' @' + w, L === W.Exp7Fail.FAIL || recs.length ? { failed: recs.map(r => r.code + ' ' + (r.detail || '')) } : captureLayout(W, L, w)); } }
+    const recs = W.Exp7Fail.records(); out.set(s.key + ' @' + w, L === W.Exp7Fail.FAIL || recs.length ? { failed: recs.map(r => r.code + ' ' + (r.detail || '')) } : Object.assign(captureLayout(W, L, w), { L, look: m0.app })); } }
   return out;
 }
 /* the keyboard focus ring on each tap target of each full Budget view (ordinary fixture, 390) */
@@ -50,9 +55,41 @@ async function focusRings(W) {
     const L0 = W.Exp7VM.layout(m, 390); if (L0 === W.Exp7Fail.FAIL) { out.set(s.key, { failed: true }); continue; }
     for (const n of L0.nodes.filter(q => q.hit)) { const m2 = await s.model();
       m2.journalContext = Object.assign(Object.create(Object.getPrototypeOf(m2.journalContext)), m2.journalContext, { journalDateFocusKey: n.key });
-      const L = W.Exp7VM.layout(m2, 390); out.set(s.key + ' | ' + n.key, L === W.Exp7Fail.FAIL ? { failed: true } : captureLayout(W, L, 390)); } }
+      const L = W.Exp7VM.layout(m2, 390); out.set(s.key + ' | ' + n.key, L === W.Exp7Fail.FAIL ? { failed: true } : { L }); } }
   return out;
 }
+/* 1.8.87: an item as 1.8.86 had it: no font fields, each mark character as the U+FFFC that holds its place */
+const MARK_CH = /[\u2190\u2192\u25B8\u25BE\u2713\u2717\u2605\u2606\u26A0\u27F3\u25CF\u25CB]/g, PLACE = '\uFFFC';
+const placed = t => String(t).replace(MARK_CH, PLACE);
+function oldForm(it, old) { const k = it[0];
+  if (k === 'text') { const o = it.slice(0, 7); if (old) o[5] = placed(o[5]); return o; }
+  if (k === 'tbox') { const o = it.slice(0, 8); if (old) o[5] = placed(o[5]); return o; }
+  if (k === 'rich') { const o = it.slice(0, 6); if (old) o[3] = o[3].map(r => Object.assign({}, r, { text: placed(r.text) })); return o; }
+  return it; }
+/* 1.8.87: a bold label wider than its room shrinks to fit on one line (1.8.86 gave it a rich item that wrapped out of its box) */
+const shrunkBold = (o, n) => o[0] === 'rich' && n[0] === 'rich' && o[3].length === 1 && n[3].length === 1 && o[3][0].bold && n[3][0].bold
+  && o[3][0].text === n[3][0].text && n[3][0].size < o[3][0].size && o[4] > 0 && n[4] === 0 && Math.abs(n[2] - (o[2] + 0.92 * (o[3][0].size - n[3][0].size))) < 1e-6;
+const markItems = n => new Set((n.art || []).filter(a => a.slot === 'mark.glyph').flatMap(a => a.idle));
+const texts = L => L.nodes.flatMap(n => n.items.flatMap(it => it[0] === 'text' || it[0] === 'tbox' ? [String(it[5])] : it[0] === 'rich' ? it[3].map(r => String(r.text)) : []));
+/* what changed from 1.8.86 to 1.8.87 in one view state: { bad: [...], listed: '...' or null } */
+function explain(b, c) {
+  if (c.failed) return { bad: ['failed: ' + c.failed.join(' | ')] };
+  if (b.failed) return { bad: ['the previous release failed here'] };
+  const LO = b.L, LN = c.L, keys = L => L.nodes.map(n => n.key).join('\n');
+  if (keys(LO) !== keys(LN)) return { bad: ['node keys'] };
+  if (c.look !== 'exp7') return { bad: [], listed: 'Budget measures its text in Source Sans 3, the font it draws in' };
+  const old = texts(LO).join(''); MARK_CH.lastIndex = 0;
+  if (MARK_CH.test(old)) return { bad: [], listed: 'platform look: its marks are Mark art' };
+  if (/[\u0100-\u017F]/.test(old)) return { bad: [], listed: 'platform look: letters from U+0100-017F draw in DejaVu Sans' };
+  const bad = []; let shrunk = 0; if (LO.H !== LN.H) bad.push('height ' + LO.H + ' -> ' + LN.H);
+  LO.nodes.forEach((a, i) => { const n = LN.nodes[i], mi = markItems(n), ni = n.items.filter(it => !mi.has(it)).map((it, j) => { const o = a.items[j]; if (o && shrunkBold(o, it)) { shrunk++; return o; } return it; });
+    if (JSON.stringify(a.items.map(it => oldForm(it, true))) !== JSON.stringify(ni.map(it => oldForm(it, false)))) bad.push('items of ' + a.key);
+    if (JSON.stringify(a.hit) !== JSON.stringify(n.hit)) bad.push('hit of ' + a.key);
+    const ha = a.hovItems || null, hn = n.hovItems ? n.hovItems.filter(it => !mi.has(it)) : null;
+    if (JSON.stringify(ha && ha.map(it => oldForm(it, true))) !== JSON.stringify(hn && hn.map(it => oldForm(it, false)))) bad.push('hover of ' + a.key); });
+  const mk = new Set(Object.keys(b.meta).concat(Object.keys(c.meta))); mk.forEach(k => { if (b.meta[k] !== c.meta[k]) bad.push('fields of ' + k); });
+  if (c.enter !== b.enter) bad.push('entrance list');
+  return { bad, listed: shrunk ? 'platform look: a bold label too wide for its room shrinks to fit on one line' : 'platform look: its text draws in DejaVu Sans, the font it is measured in' }; }
 function differences(b, c) { const d = [];
   if (c.failed) return ['failed: ' + c.failed.join(' | ')];
   if (b.failed) return ['the previous release failed here'];
@@ -74,6 +111,12 @@ export async function layer4(load) {
     C.ok(dir + ': the pack in the lean is exactly the compiled sources (' + compiled.pieces.length + ' pieces)', leanPack(lean, compiled.pack) === packText(compiled));
     const comps = A.components(app) || [];
     C.ok(app + '\'s pack is assigned and covers the view components', !!A.pack(app) && W.Exp7ViewComponents.views.every(c => comps.includes(c)), comps.join(' ')); }
+  /* the journal look's marks are in hex, like its other art: each tone must be the colour VIEW_JOURNAL gives it, so a mark draws in its text's colour */
+  { const svg = path.join(artRoot(), 'budget-journal', 'views', 'Mark', 'mark.glyph.svg'), src = fs.existsSync(svg) ? fs.readFileSync(svg, 'utf8') : '', off = [];
+    for (const tone of W.Exp7ViewComponents.markTones) { const want = T.VIEW_JOURNAL[tone]; if (want == null) continue;
+      for (const m of Object.values(W.Exp7ViewComponents.marks)) { const g = new RegExp('<g id="' + m + '-' + tone + '-idle">([\\s\\S]*?)</g>').exec(src);
+        const cols = g ? g[1].match(/#[0-9a-fA-F]{6}/g) || [] : []; if (!cols.length || cols.some(c => c.toLowerCase() !== String(want).toLowerCase())) off.push(m + '-' + tone); } }
+    C.ok('Budget\'s Mark art draws each tone in the colour VIEW_JOURNAL gives it', src !== '' && off.length === 0, off.slice(0, 6).join(' ')); }
   C.ok('Budget\'s pack also covers the date chevron and the focus ring', W.Exp7ViewComponents.journal.every(c => (A.components('budget') || []).includes(c)));
 
   /* the components and their script */
@@ -89,15 +132,33 @@ export async function layer4(load) {
   C.ok('Exp7VM.layout: no throw, try or catch while laying out', !!laid && !/\b(throw|try|catch)\b/.test(codeOnly(laid)));
   C.ok('Exp7VM: the stock skin, its colour mixing and the default view tokens are gone', !/\b(SKIN|skinParts|fromTheme)\b/.test(codeOnly(vm)) && !X.skin && !X.tokens && !X.BASE);
 
-  /* nothing changes on screen */
+  /* nothing changes on screen apart from the listed changes */
   const prev = prevPath(); C.info('previous release lean', prev);
   const P = await loadLean(prev, { patch: exposeEntries }), before = await captures(P), now = await captures(W);
-  let same = 0; for (const [k, b] of before) { const c = now.get(k); if (!c) { C.ok(k + ': laid out', false); continue; } const d = differences(b, c);
-    if (d.length) C.ok(k + ': the same as the previous release', false, d.join('; ')); else same++; }
-  C.ok('every view state is laid out the same as the previous release (' + same + ' of ' + before.size + ')', same === before.size && now.size === before.size);
+  let same = 0; const listed = new Map();
+  for (const [k, b] of before) { const c = now.get(k); if (!c) { C.ok(k + ': laid out', false); continue; } const r = explain(b, c);
+    if (r.bad.length) C.ok(k + ': the same as the previous release apart from the listed changes', false, r.bad.slice(0, 4).join('; ')); else { same++; listed.set(r.listed, (listed.get(r.listed) || 0) + 1); } }
+  C.info('listed changes', [...listed].map(([k, v]) => k + ' x' + v).join(', '));
+  C.ok('every view state is laid out the same as the previous release apart from the listed changes (' + same + ' of ' + before.size + ')', same === before.size && now.size === before.size);
   const rb = await focusRings(P), rn = await focusRings(W); let rs = 0;
-  for (const [k, b] of rb) { const c = rn.get(k); const d = c ? differences(b, c) : ['missing']; if (d.length) C.ok(k + ': focus ring the same', false, d.join('; ')); else rs++; }
-  C.ok('the keyboard focus ring draws the same on every tap target (' + rs + ')', rs === rb.size && rb.size > 0);
+  for (const [k, b] of rb) { const c = rn.get(k); const ok = c && !c.failed && !b.failed && c.L.nodes.map(n => n.key).join() === b.L.nodes.map(n => n.key).join(); if (!ok) C.ok(k + ': focus ring laid out with the same nodes', false); else rs++; }
+  C.ok('the keyboard focus ring lays out with the same nodes on every tap target (' + rs + ')', rs === rb.size && rb.size > 0);
+
+  /* marks are art */
+  { let places = 0, drawn = 0, inText = 0, wrongTone = 0; const tones = W.Exp7ViewComponents.markTones, marks = W.Exp7ViewComponents.marks;
+    C.ok('the mark characters are the ones this test knows', Object.keys(marks).join('') === MARK_CH.source.replace(/\\u([0-9A-F]{4})/g, (m, h) => String.fromCharCode(parseInt(h, 16))).slice(1, -1));
+    for (const c of now.values()) { if (c.failed) continue; const T = c.L.tokens;
+      c.L.nodes.forEach(n => { const its = n.items.filter(it => it[0] === 'text' || it[0] === 'tbox' || it[0] === 'rich');
+        its.forEach(it => { const ts = it[0] === 'rich' ? it[3].map(r => r.text) : [it[5]]; ts.forEach(t => { MARK_CH.lastIndex = 0; if (MARK_CH.test(t)) inText++; places += (String(t).match(/\uFFFC/g) || []).length; }); });
+        (n.art || []).filter(a => a.slot === 'mark.glyph').forEach(a => { drawn++; const tone = a.variant.split('-')[1]; if (!tones.includes(tone) || !Array.isArray(T[tone])) wrongTone++; }); }); }
+    C.info('marks drawn as art', drawn + ' (' + places + ' places held in text, some cut by an ellipsis)');
+    C.ok('no text item draws a mark character', inText === 0, inText + ' texts');
+    /* a label (one bold run, line factor 1.25) lays out on one line in the fonts it names: it never wraps out of its box */
+    let labels = 0, wrapped = []; const core = W.JRViews.__core();
+    for (const [k, c] of now) { if (c.failed) continue; c.L.nodes.forEach(n => n.items.forEach(it => { if (it[0] !== 'rich' || it[5] !== 1.25 || it[3].length !== 1 || !it[3][0].bold) return; labels++;
+      const L = core.richLayout(it[3], { maxw: it[4], lineHeight: it[5], font: it[6], boldFont: it[7] }, it[1], it[2]); if (L.lines.length !== 1) wrapped.push(k + ' ' + n.key); })); }
+    C.ok('every bold label lays out on one line (' + labels + ')', labels > 0 && wrapped.length === 0, wrapped.slice(0, 4).join('; '));
+    C.ok('marks are drawn as Mark art, each in a tone the view tokens have', drawn > 0 && drawn <= places && wrongTone === 0, drawn + ' drawn, ' + wrongTone + ' in an unknown tone'); }
 
   /* fail first */
   const states = await viewStates(W, ['ordinary']), stock = states.find(s => / > stock > /.test(s.key) && !/ > .*:/.test(s.key.split(' > ').slice(3).join(' > '))) || states.find(s => / > stock > /.test(s.key));
@@ -118,6 +179,13 @@ export async function layer4(load) {
     C.ok('a forced failure of the ' + m.app + ' views fails the layout and returns FAIL', r.failed && r.records.some(x => x.code === 'FORCED'), JSON.stringify(r.records)); }
   { const m = await budget.model(); if (m.journalFull) { F.force('views.journal:budget'); const r = attempt(W, 'test.views', () => X.layout(m, 390)); F.unforce();
     C.ok('a forced failure of Budget\'s chevron and focus ring fails the whole layout', r.failed && r.records.some(x => x.code === 'FORCED'), JSON.stringify(r.records)); } }
+
+  { const m = await stock.model(), m2 = { __vm: true, app: m.app, tokens: m.tokens, kids: [X.col('t', [X.text('x', 'Made-up \u2192 text', 'body', { color: 'fieldLine' })], { role: 'view' })] };
+    const r = attempt(W, 'test.views', () => X.layout(m2, 390));
+    C.ok('a mark in a colour no mark tone has fails with TOKEN_UNKNOWN', r.failed && r.records.some(x => x.code === 'TOKEN_UNKNOWN' && /mark/.test(x.detail)), JSON.stringify(r.records)); }
+  { const m = await stock.model(), m2 = { __vm: true, app: m.app, tokens: m.tokens, kids: [X.col('t', [X.text('x', 'Made-up \u2298 text', 'body')], { role: 'view' })] };
+    const r = attempt(W, 'test.views', () => X.layout(m2, 390));
+    C.ok('a character the view font lacks (and no mark) fails with GLYPH_MISSING', r.failed && r.records.some(x => x.code === 'GLYPH_MISSING'), JSON.stringify(r.records)); }
 
   /* swaps */
   { const L0 = X.layout(await stock.model(), 390), panel = JSON.parse(JSON.stringify(A.pack('exp7').pieces.get('Panel/panel.face')));
