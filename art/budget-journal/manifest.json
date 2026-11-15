@@ -2862,6 +2862,320 @@
     "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)",
     "Budget 1.8.80 views as drawn in code before phase 4 (journal-views jp skin and its layout wrapper)"
    ]
+  },
+  {
+   "component": "Mark",
+   "slot": "mark.glyph",
+   "file": "views/Mark/mark.glyph.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     64
+    ],
+    "h": [
+     1,
+     64
+    ]
+   },
+   "variants": {
+    "back-ink": {
+     "idle": "#back-ink-idle",
+     "hover": "=idle"
+    },
+    "back-muted": {
+     "idle": "#back-muted-idle",
+     "hover": "=idle"
+    },
+    "back-onAccent": {
+     "idle": "#back-onAccent-idle",
+     "hover": "=idle"
+    },
+    "back-accent": {
+     "idle": "#back-accent-idle",
+     "hover": "=idle"
+    },
+    "back-danger": {
+     "idle": "#back-danger-idle",
+     "hover": "=idle"
+    },
+    "back-select": {
+     "idle": "#back-select-idle",
+     "hover": "=idle"
+    },
+    "to-ink": {
+     "idle": "#to-ink-idle",
+     "hover": "=idle"
+    },
+    "to-muted": {
+     "idle": "#to-muted-idle",
+     "hover": "=idle"
+    },
+    "to-onAccent": {
+     "idle": "#to-onAccent-idle",
+     "hover": "=idle"
+    },
+    "to-accent": {
+     "idle": "#to-accent-idle",
+     "hover": "=idle"
+    },
+    "to-danger": {
+     "idle": "#to-danger-idle",
+     "hover": "=idle"
+    },
+    "to-select": {
+     "idle": "#to-select-idle",
+     "hover": "=idle"
+    },
+    "closed-ink": {
+     "idle": "#closed-ink-idle",
+     "hover": "=idle"
+    },
+    "closed-muted": {
+     "idle": "#closed-muted-idle",
+     "hover": "=idle"
+    },
+    "closed-onAccent": {
+     "idle": "#closed-onAccent-idle",
+     "hover": "=idle"
+    },
+    "closed-accent": {
+     "idle": "#closed-accent-idle",
+     "hover": "=idle"
+    },
+    "closed-danger": {
+     "idle": "#closed-danger-idle",
+     "hover": "=idle"
+    },
+    "closed-select": {
+     "idle": "#closed-select-idle",
+     "hover": "=idle"
+    },
+    "open-ink": {
+     "idle": "#open-ink-idle",
+     "hover": "=idle"
+    },
+    "open-muted": {
+     "idle": "#open-muted-idle",
+     "hover": "=idle"
+    },
+    "open-onAccent": {
+     "idle": "#open-onAccent-idle",
+     "hover": "=idle"
+    },
+    "open-accent": {
+     "idle": "#open-accent-idle",
+     "hover": "=idle"
+    },
+    "open-danger": {
+     "idle": "#open-danger-idle",
+     "hover": "=idle"
+    },
+    "open-select": {
+     "idle": "#open-select-idle",
+     "hover": "=idle"
+    },
+    "check-ink": {
+     "idle": "#check-ink-idle",
+     "hover": "=idle"
+    },
+    "check-muted": {
+     "idle": "#check-muted-idle",
+     "hover": "=idle"
+    },
+    "check-onAccent": {
+     "idle": "#check-onAccent-idle",
+     "hover": "=idle"
+    },
+    "check-accent": {
+     "idle": "#check-accent-idle",
+     "hover": "=idle"
+    },
+    "check-danger": {
+     "idle": "#check-danger-idle",
+     "hover": "=idle"
+    },
+    "check-select": {
+     "idle": "#check-select-idle",
+     "hover": "=idle"
+    },
+    "cross-ink": {
+     "idle": "#cross-ink-idle",
+     "hover": "=idle"
+    },
+    "cross-muted": {
+     "idle": "#cross-muted-idle",
+     "hover": "=idle"
+    },
+    "cross-onAccent": {
+     "idle": "#cross-onAccent-idle",
+     "hover": "=idle"
+    },
+    "cross-accent": {
+     "idle": "#cross-accent-idle",
+     "hover": "=idle"
+    },
+    "cross-danger": {
+     "idle": "#cross-danger-idle",
+     "hover": "=idle"
+    },
+    "cross-select": {
+     "idle": "#cross-select-idle",
+     "hover": "=idle"
+    },
+    "star-ink": {
+     "idle": "#star-ink-idle",
+     "hover": "=idle"
+    },
+    "star-muted": {
+     "idle": "#star-muted-idle",
+     "hover": "=idle"
+    },
+    "star-onAccent": {
+     "idle": "#star-onAccent-idle",
+     "hover": "=idle"
+    },
+    "star-accent": {
+     "idle": "#star-accent-idle",
+     "hover": "=idle"
+    },
+    "star-danger": {
+     "idle": "#star-danger-idle",
+     "hover": "=idle"
+    },
+    "star-select": {
+     "idle": "#star-select-idle",
+     "hover": "=idle"
+    },
+    "starEmpty-ink": {
+     "idle": "#starEmpty-ink-idle",
+     "hover": "=idle"
+    },
+    "starEmpty-muted": {
+     "idle": "#starEmpty-muted-idle",
+     "hover": "=idle"
+    },
+    "starEmpty-onAccent": {
+     "idle": "#starEmpty-onAccent-idle",
+     "hover": "=idle"
+    },
+    "starEmpty-accent": {
+     "idle": "#starEmpty-accent-idle",
+     "hover": "=idle"
+    },
+    "starEmpty-danger": {
+     "idle": "#starEmpty-danger-idle",
+     "hover": "=idle"
+    },
+    "starEmpty-select": {
+     "idle": "#starEmpty-select-idle",
+     "hover": "=idle"
+    },
+    "warn-ink": {
+     "idle": "#warn-ink-idle",
+     "hover": "=idle"
+    },
+    "warn-muted": {
+     "idle": "#warn-muted-idle",
+     "hover": "=idle"
+    },
+    "warn-onAccent": {
+     "idle": "#warn-onAccent-idle",
+     "hover": "=idle"
+    },
+    "warn-accent": {
+     "idle": "#warn-accent-idle",
+     "hover": "=idle"
+    },
+    "warn-danger": {
+     "idle": "#warn-danger-idle",
+     "hover": "=idle"
+    },
+    "warn-select": {
+     "idle": "#warn-select-idle",
+     "hover": "=idle"
+    },
+    "cycle-ink": {
+     "idle": "#cycle-ink-idle",
+     "hover": "=idle"
+    },
+    "cycle-muted": {
+     "idle": "#cycle-muted-idle",
+     "hover": "=idle"
+    },
+    "cycle-onAccent": {
+     "idle": "#cycle-onAccent-idle",
+     "hover": "=idle"
+    },
+    "cycle-accent": {
+     "idle": "#cycle-accent-idle",
+     "hover": "=idle"
+    },
+    "cycle-danger": {
+     "idle": "#cycle-danger-idle",
+     "hover": "=idle"
+    },
+    "cycle-select": {
+     "idle": "#cycle-select-idle",
+     "hover": "=idle"
+    },
+    "current-ink": {
+     "idle": "#current-ink-idle",
+     "hover": "=idle"
+    },
+    "current-muted": {
+     "idle": "#current-muted-idle",
+     "hover": "=idle"
+    },
+    "current-onAccent": {
+     "idle": "#current-onAccent-idle",
+     "hover": "=idle"
+    },
+    "current-accent": {
+     "idle": "#current-accent-idle",
+     "hover": "=idle"
+    },
+    "current-danger": {
+     "idle": "#current-danger-idle",
+     "hover": "=idle"
+    },
+    "current-select": {
+     "idle": "#current-select-idle",
+     "hover": "=idle"
+    },
+    "other-ink": {
+     "idle": "#other-ink-idle",
+     "hover": "=idle"
+    },
+    "other-muted": {
+     "idle": "#other-muted-idle",
+     "hover": "=idle"
+    },
+    "other-onAccent": {
+     "idle": "#other-onAccent-idle",
+     "hover": "=idle"
+    },
+    "other-accent": {
+     "idle": "#other-accent-idle",
+     "hover": "=idle"
+    },
+    "other-danger": {
+     "idle": "#other-danger-idle",
+     "hover": "=idle"
+    },
+    "other-select": {
+     "idle": "#other-select-idle",
+     "hover": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "docs/design-system.md 1.8.87: marks are art, not glyphs",
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, tints)"
+   ]
   }
  ]
 }
