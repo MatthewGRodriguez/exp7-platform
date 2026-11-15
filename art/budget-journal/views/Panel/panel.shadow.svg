@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 23" width="22" height="23">
+  <g id="view-idle">
+  </g>
+  <g id="view-C-idle">
+  </g>
+  <g id="view-M-idle">
+  </g>
+  <g id="view-L-idle">
+  </g>
+  <g id="pop-idle">
+  </g>
+  <g id="pop-C-idle">
+  </g>
+  <g id="pop-M-idle">
+  </g>
+  <g id="pop-L-idle">
+  </g>
+  <g id="cell-idle">
+  </g>
+  <g id="cell-C-idle">
+  </g>
+  <g id="cell-M-idle">
+  </g>
+  <g id="cell-L-idle">
+  </g>
+  <g id="section-idle">
+  </g>
+  <g id="section-C-idle">
+  </g>
+  <g id="section-M-idle">
+  </g>
+  <g id="section-L-idle">
+  </g>
+  <g id="row-idle">
+  </g>
+  <g id="row-C-idle">
+  </g>
+  <g id="row-M-idle">
+  </g>
+  <g id="row-L-idle">
+  </g>
+  <g id="detail-idle">
+  </g>
+  <g id="detail-C-idle">
+  </g>
+  <g id="detail-M-idle">
+  </g>
+  <g id="detail-L-idle">
+  </g>
+  <g id="row-paying-idle">
+  </g>
+</svg>

@@ -1,0 +1,1017 @@
+{
+ "format": "exp7-art-manifest/1",
+ "pack": "exp7-views",
+ "version": 1,
+ "app": "exp7",
+ "note": "The platform look of the Calendar, Board and Plan views: 1.8.80 as drawn in code, as SVG (phase 4). Colours are view tokens, so a component theme recolours them. Edit a piece's SVG, then compile with exp7-jrender tools/art/compile.mjs.",
+ "pieces": [
+  {
+   "component": "Panel",
+   "slot": "panel.face",
+   "file": "Panel/panel.face.svg",
+   "fit": "nine",
+   "insets": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "supports": {
+    "w": [
+     16,
+     65536
+    ],
+    "h": [
+     16,
+     65536
+    ]
+   },
+   "variants": {
+    "view": {
+     "idle": "#view-idle",
+     "hover": "=idle"
+    },
+    "view-C": {
+     "idle": "#view-C-idle",
+     "hover": "=idle"
+    },
+    "view-M": {
+     "idle": "#view-M-idle",
+     "hover": "=idle"
+    },
+    "view-L": {
+     "idle": "#view-L-idle",
+     "hover": "=idle"
+    },
+    "pop": {
+     "idle": "#pop-idle",
+     "hover": "=idle"
+    },
+    "pop-C": {
+     "idle": "#pop-C-idle",
+     "hover": "=idle"
+    },
+    "pop-M": {
+     "idle": "#pop-M-idle",
+     "hover": "=idle"
+    },
+    "pop-L": {
+     "idle": "#pop-L-idle",
+     "hover": "=idle"
+    },
+    "cell": {
+     "idle": "#cell-idle",
+     "hover": "=idle"
+    },
+    "cell-C": {
+     "idle": "#cell-C-idle",
+     "hover": "=idle"
+    },
+    "cell-M": {
+     "idle": "#cell-M-idle",
+     "hover": "=idle"
+    },
+    "cell-L": {
+     "idle": "#cell-L-idle",
+     "hover": "=idle"
+    },
+    "section": {
+     "idle": "#section-idle",
+     "hover": "=idle"
+    },
+    "section-C": {
+     "idle": "#section-C-idle",
+     "hover": "=idle"
+    },
+    "section-M": {
+     "idle": "#section-M-idle",
+     "hover": "=idle"
+    },
+    "section-L": {
+     "idle": "#section-L-idle",
+     "hover": "=idle"
+    },
+    "row": {
+     "idle": "#row-idle",
+     "hover": "=idle"
+    },
+    "row-C": {
+     "idle": "#row-C-idle",
+     "hover": "=idle"
+    },
+    "row-M": {
+     "idle": "#row-M-idle",
+     "hover": "=idle"
+    },
+    "row-L": {
+     "idle": "#row-L-idle",
+     "hover": "=idle"
+    },
+    "detail": {
+     "idle": "#detail-idle",
+     "hover": "=idle"
+    },
+    "detail-C": {
+     "idle": "#detail-C-idle",
+     "hover": "=idle"
+    },
+    "detail-M": {
+     "idle": "#detail-M-idle",
+     "hover": "=idle"
+    },
+    "detail-L": {
+     "idle": "#detail-L-idle",
+     "hover": "=idle"
+    },
+    "row-paying": {
+     "idle": "#row-paying-idle",
+     "hover": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 views as drawn in code before phase 4 (Exp7VM skin: container, button, chip, field, day, row)"
+   ]
+  },
+  {
+   "component": "Panel",
+   "slot": "panel.shadow",
+   "file": "Panel/panel.shadow.svg",
+   "fit": "nine",
+   "insets": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "supports": {
+    "w": [
+     6,
+     65536
+    ],
+    "h": [
+     6,
+     65536
+    ]
+   },
+   "variants": {
+    "view": {
+     "idle": "#view-idle",
+     "hover": "=idle"
+    },
+    "view-C": {
+     "idle": "#view-C-idle",
+     "hover": "=idle"
+    },
+    "view-M": {
+     "idle": "#view-M-idle",
+     "hover": "=idle"
+    },
+    "view-L": {
+     "idle": "#view-L-idle",
+     "hover": "=idle"
+    },
+    "pop": {
+     "idle": "#pop-idle",
+     "hover": "=idle"
+    },
+    "pop-C": {
+     "idle": "#pop-C-idle",
+     "hover": "=idle"
+    },
+    "pop-M": {
+     "idle": "#pop-M-idle",
+     "hover": "=idle"
+    },
+    "pop-L": {
+     "idle": "#pop-L-idle",
+     "hover": "=idle"
+    },
+    "cell": {
+     "idle": "#cell-idle",
+     "hover": "=idle"
+    },
+    "cell-C": {
+     "idle": "#cell-C-idle",
+     "hover": "=idle"
+    },
+    "cell-M": {
+     "idle": "#cell-M-idle",
+     "hover": "=idle"
+    },
+    "cell-L": {
+     "idle": "#cell-L-idle",
+     "hover": "=idle"
+    },
+    "section": {
+     "idle": "#section-idle",
+     "hover": "=idle"
+    },
+    "section-C": {
+     "idle": "#section-C-idle",
+     "hover": "=idle"
+    },
+    "section-M": {
+     "idle": "#section-M-idle",
+     "hover": "=idle"
+    },
+    "section-L": {
+     "idle": "#section-L-idle",
+     "hover": "=idle"
+    },
+    "row": {
+     "idle": "#row-idle",
+     "hover": "=idle"
+    },
+    "row-C": {
+     "idle": "#row-C-idle",
+     "hover": "=idle"
+    },
+    "row-M": {
+     "idle": "#row-M-idle",
+     "hover": "=idle"
+    },
+    "row-L": {
+     "idle": "#row-L-idle",
+     "hover": "=idle"
+    },
+    "detail": {
+     "idle": "#detail-idle",
+     "hover": "=idle"
+    },
+    "detail-C": {
+     "idle": "#detail-C-idle",
+     "hover": "=idle"
+    },
+    "detail-M": {
+     "idle": "#detail-M-idle",
+     "hover": "=idle"
+    },
+    "detail-L": {
+     "idle": "#detail-L-idle",
+     "hover": "=idle"
+    },
+    "row-paying": {
+     "idle": "#row-paying-idle",
+     "hover": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 views as drawn in code before phase 4 (Exp7VM skin: container, button, chip, field, day, row)"
+   ]
+  },
+  {
+   "component": "Button",
+   "slot": "button.face",
+   "file": "Button/button.face.svg",
+   "fit": "nine",
+   "insets": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "supports": {
+    "w": [
+     16,
+     65536
+    ],
+    "h": [
+     16,
+     65536
+    ]
+   },
+   "variants": {
+    "ctl-plain": {
+     "idle": "#ctl-plain-idle",
+     "hover": "#ctl-plain-hover"
+    },
+    "ctl-plain-dis": {
+     "idle": "#ctl-plain-dis-idle",
+     "hover": "#ctl-plain-dis-hover"
+    },
+    "ctl-plain-inv": {
+     "idle": "#ctl-plain-inv-idle",
+     "hover": "#ctl-plain-inv-hover"
+    },
+    "ctl-plain-inv-dis": {
+     "idle": "#ctl-plain-inv-dis-idle",
+     "hover": "#ctl-plain-inv-dis-hover"
+    },
+    "ctl-plain-on": {
+     "idle": "#ctl-plain-on-idle",
+     "hover": "#ctl-plain-on-hover"
+    },
+    "ctl-plain-on-dis": {
+     "idle": "#ctl-plain-on-dis-idle",
+     "hover": "#ctl-plain-on-dis-hover"
+    },
+    "ctl-plain-on-inv": {
+     "idle": "#ctl-plain-on-inv-idle",
+     "hover": "#ctl-plain-on-inv-hover"
+    },
+    "ctl-plain-on-inv-dis": {
+     "idle": "#ctl-plain-on-inv-dis-idle",
+     "hover": "#ctl-plain-on-inv-dis-hover"
+    },
+    "ctl-primary": {
+     "idle": "#ctl-primary-idle",
+     "hover": "#ctl-primary-hover"
+    },
+    "ctl-primary-dis": {
+     "idle": "#ctl-primary-dis-idle",
+     "hover": "#ctl-primary-dis-hover"
+    },
+    "ctl-primary-inv": {
+     "idle": "#ctl-primary-inv-idle",
+     "hover": "#ctl-primary-inv-hover"
+    },
+    "ctl-primary-inv-dis": {
+     "idle": "#ctl-primary-inv-dis-idle",
+     "hover": "#ctl-primary-inv-dis-hover"
+    },
+    "ctl-primary-on": {
+     "idle": "#ctl-primary-on-idle",
+     "hover": "#ctl-primary-on-hover"
+    },
+    "ctl-primary-on-dis": {
+     "idle": "#ctl-primary-on-dis-idle",
+     "hover": "#ctl-primary-on-dis-hover"
+    },
+    "ctl-primary-on-inv": {
+     "idle": "#ctl-primary-on-inv-idle",
+     "hover": "#ctl-primary-on-inv-hover"
+    },
+    "ctl-primary-on-inv-dis": {
+     "idle": "#ctl-primary-on-inv-dis-idle",
+     "hover": "#ctl-primary-on-inv-dis-hover"
+    },
+    "round-plain": {
+     "idle": "#round-plain-idle",
+     "hover": "#round-plain-hover"
+    },
+    "round-plain-dis": {
+     "idle": "#round-plain-dis-idle",
+     "hover": "#round-plain-dis-hover"
+    },
+    "round-plain-inv": {
+     "idle": "#round-plain-inv-idle",
+     "hover": "#round-plain-inv-hover"
+    },
+    "round-plain-inv-dis": {
+     "idle": "#round-plain-inv-dis-idle",
+     "hover": "#round-plain-inv-dis-hover"
+    },
+    "round-plain-on": {
+     "idle": "#round-plain-on-idle",
+     "hover": "#round-plain-on-hover"
+    },
+    "round-plain-on-dis": {
+     "idle": "#round-plain-on-dis-idle",
+     "hover": "#round-plain-on-dis-hover"
+    },
+    "round-plain-on-inv": {
+     "idle": "#round-plain-on-inv-idle",
+     "hover": "#round-plain-on-inv-hover"
+    },
+    "round-plain-on-inv-dis": {
+     "idle": "#round-plain-on-inv-dis-idle",
+     "hover": "#round-plain-on-inv-dis-hover"
+    },
+    "round-primary": {
+     "idle": "#round-primary-idle",
+     "hover": "#round-primary-hover"
+    },
+    "round-primary-dis": {
+     "idle": "#round-primary-dis-idle",
+     "hover": "#round-primary-dis-hover"
+    },
+    "round-primary-inv": {
+     "idle": "#round-primary-inv-idle",
+     "hover": "#round-primary-inv-hover"
+    },
+    "round-primary-inv-dis": {
+     "idle": "#round-primary-inv-dis-idle",
+     "hover": "#round-primary-inv-dis-hover"
+    },
+    "round-primary-on": {
+     "idle": "#round-primary-on-idle",
+     "hover": "#round-primary-on-hover"
+    },
+    "round-primary-on-dis": {
+     "idle": "#round-primary-on-dis-idle",
+     "hover": "#round-primary-on-dis-hover"
+    },
+    "round-primary-on-inv": {
+     "idle": "#round-primary-on-inv-idle",
+     "hover": "#round-primary-on-inv-hover"
+    },
+    "round-primary-on-inv-dis": {
+     "idle": "#round-primary-on-inv-dis-idle",
+     "hover": "#round-primary-on-inv-dis-hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 views as drawn in code before phase 4 (Exp7VM skin: container, button, chip, field, day, row)"
+   ]
+  },
+  {
+   "component": "Button",
+   "slot": "button.shadow",
+   "file": "Button/button.shadow.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "ctl": {
+     "idle": "#ctl-idle",
+     "hover": "=idle"
+    },
+    "round": {
+     "idle": "#round-idle",
+     "hover": "=idle"
+    },
+    "none": {
+     "idle": "#none-idle",
+     "hover": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 views as drawn in code before phase 4 (Exp7VM skin: container, button, chip, field, day, row)"
+   ]
+  },
+  {
+   "component": "Chip",
+   "slot": "chip.face",
+   "file": "Chip/chip.face.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover"
+    },
+    "plain-dim": {
+     "idle": "#plain-dim-idle",
+     "hover": "#plain-dim-hover"
+    },
+    "plain-on": {
+     "idle": "#plain-on-idle",
+     "hover": "#plain-on-hover"
+    },
+    "plain-on-dim": {
+     "idle": "#plain-on-dim-idle",
+     "hover": "#plain-on-dim-hover"
+    },
+    "bad": {
+     "idle": "#bad-idle",
+     "hover": "#bad-hover"
+    },
+    "bad-dim": {
+     "idle": "#bad-dim-idle",
+     "hover": "#bad-dim-hover"
+    },
+    "bad-on": {
+     "idle": "#bad-on-idle",
+     "hover": "#bad-on-hover"
+    },
+    "bad-on-dim": {
+     "idle": "#bad-on-dim-idle",
+     "hover": "#bad-on-dim-hover"
+    },
+    "ok": {
+     "idle": "#ok-idle",
+     "hover": "#ok-hover"
+    },
+    "ok-dim": {
+     "idle": "#ok-dim-idle",
+     "hover": "#ok-dim-hover"
+    },
+    "ok-on": {
+     "idle": "#ok-on-idle",
+     "hover": "#ok-on-hover"
+    },
+    "ok-on-dim": {
+     "idle": "#ok-on-dim-idle",
+     "hover": "#ok-on-dim-hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 views as drawn in code before phase 4 (Exp7VM skin: container, button, chip, field, day, row)"
+   ]
+  },
+  {
+   "component": "InputBox",
+   "slot": "input.box",
+   "file": "InputBox/input.box.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 views as drawn in code before phase 4 (Exp7VM skin: container, button, chip, field, day, row)"
+   ]
+  },
+  {
+   "component": "DayCell",
+   "slot": "day.face",
+   "file": "DayCell/day.face.svg",
+   "fit": "nine",
+   "insets": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "supports": {
+    "w": [
+     16,
+     65536
+    ],
+    "h": [
+     16,
+     65536
+    ]
+   },
+   "variants": {
+    "none": {
+     "idle": "#none-idle",
+     "hover": "#none-hover"
+    },
+    "none-anchor": {
+     "idle": "#none-anchor-idle",
+     "hover": "#none-anchor-hover"
+    },
+    "none-today": {
+     "idle": "#none-today-idle",
+     "hover": "#none-today-hover"
+    },
+    "none-today-anchor": {
+     "idle": "#none-today-anchor-idle",
+     "hover": "#none-today-anchor-hover"
+    },
+    "none-span": {
+     "idle": "#none-span-idle",
+     "hover": "#none-span-hover"
+    },
+    "none-span-anchor": {
+     "idle": "#none-span-anchor-idle",
+     "hover": "#none-span-anchor-hover"
+    },
+    "none-span-today": {
+     "idle": "#none-span-today-idle",
+     "hover": "#none-span-today-hover"
+    },
+    "none-span-today-anchor": {
+     "idle": "#none-span-today-anchor-idle",
+     "hover": "#none-span-today-anchor-hover"
+    },
+    "none-sel": {
+     "idle": "#none-sel-idle",
+     "hover": "#none-sel-hover"
+    },
+    "none-sel-anchor": {
+     "idle": "#none-sel-anchor-idle",
+     "hover": "#none-sel-anchor-hover"
+    },
+    "none-sel-today": {
+     "idle": "#none-sel-today-idle",
+     "hover": "#none-sel-today-hover"
+    },
+    "none-sel-today-anchor": {
+     "idle": "#none-sel-today-anchor-idle",
+     "hover": "#none-sel-today-anchor-hover"
+    },
+    "none-sel-span": {
+     "idle": "#none-sel-span-idle",
+     "hover": "#none-sel-span-hover"
+    },
+    "none-sel-span-anchor": {
+     "idle": "#none-sel-span-anchor-idle",
+     "hover": "#none-sel-span-anchor-hover"
+    },
+    "none-sel-span-today": {
+     "idle": "#none-sel-span-today-idle",
+     "hover": "#none-sel-span-today-hover"
+    },
+    "none-sel-span-today-anchor": {
+     "idle": "#none-sel-span-today-anchor-idle",
+     "hover": "#none-sel-span-today-anchor-hover"
+    },
+    "C": {
+     "idle": "#C-idle",
+     "hover": "#C-hover"
+    },
+    "C-anchor": {
+     "idle": "#C-anchor-idle",
+     "hover": "#C-anchor-hover"
+    },
+    "C-today": {
+     "idle": "#C-today-idle",
+     "hover": "#C-today-hover"
+    },
+    "C-today-anchor": {
+     "idle": "#C-today-anchor-idle",
+     "hover": "#C-today-anchor-hover"
+    },
+    "C-span": {
+     "idle": "#C-span-idle",
+     "hover": "#C-span-hover"
+    },
+    "C-span-anchor": {
+     "idle": "#C-span-anchor-idle",
+     "hover": "#C-span-anchor-hover"
+    },
+    "C-span-today": {
+     "idle": "#C-span-today-idle",
+     "hover": "#C-span-today-hover"
+    },
+    "C-span-today-anchor": {
+     "idle": "#C-span-today-anchor-idle",
+     "hover": "#C-span-today-anchor-hover"
+    },
+    "C-sel": {
+     "idle": "#C-sel-idle",
+     "hover": "#C-sel-hover"
+    },
+    "C-sel-anchor": {
+     "idle": "#C-sel-anchor-idle",
+     "hover": "#C-sel-anchor-hover"
+    },
+    "C-sel-today": {
+     "idle": "#C-sel-today-idle",
+     "hover": "#C-sel-today-hover"
+    },
+    "C-sel-today-anchor": {
+     "idle": "#C-sel-today-anchor-idle",
+     "hover": "#C-sel-today-anchor-hover"
+    },
+    "C-sel-span": {
+     "idle": "#C-sel-span-idle",
+     "hover": "#C-sel-span-hover"
+    },
+    "C-sel-span-anchor": {
+     "idle": "#C-sel-span-anchor-idle",
+     "hover": "#C-sel-span-anchor-hover"
+    },
+    "C-sel-span-today": {
+     "idle": "#C-sel-span-today-idle",
+     "hover": "#C-sel-span-today-hover"
+    },
+    "C-sel-span-today-anchor": {
+     "idle": "#C-sel-span-today-anchor-idle",
+     "hover": "#C-sel-span-today-anchor-hover"
+    },
+    "M": {
+     "idle": "#M-idle",
+     "hover": "#M-hover"
+    },
+    "M-anchor": {
+     "idle": "#M-anchor-idle",
+     "hover": "#M-anchor-hover"
+    },
+    "M-today": {
+     "idle": "#M-today-idle",
+     "hover": "#M-today-hover"
+    },
+    "M-today-anchor": {
+     "idle": "#M-today-anchor-idle",
+     "hover": "#M-today-anchor-hover"
+    },
+    "M-span": {
+     "idle": "#M-span-idle",
+     "hover": "#M-span-hover"
+    },
+    "M-span-anchor": {
+     "idle": "#M-span-anchor-idle",
+     "hover": "#M-span-anchor-hover"
+    },
+    "M-span-today": {
+     "idle": "#M-span-today-idle",
+     "hover": "#M-span-today-hover"
+    },
+    "M-span-today-anchor": {
+     "idle": "#M-span-today-anchor-idle",
+     "hover": "#M-span-today-anchor-hover"
+    },
+    "M-sel": {
+     "idle": "#M-sel-idle",
+     "hover": "#M-sel-hover"
+    },
+    "M-sel-anchor": {
+     "idle": "#M-sel-anchor-idle",
+     "hover": "#M-sel-anchor-hover"
+    },
+    "M-sel-today": {
+     "idle": "#M-sel-today-idle",
+     "hover": "#M-sel-today-hover"
+    },
+    "M-sel-today-anchor": {
+     "idle": "#M-sel-today-anchor-idle",
+     "hover": "#M-sel-today-anchor-hover"
+    },
+    "M-sel-span": {
+     "idle": "#M-sel-span-idle",
+     "hover": "#M-sel-span-hover"
+    },
+    "M-sel-span-anchor": {
+     "idle": "#M-sel-span-anchor-idle",
+     "hover": "#M-sel-span-anchor-hover"
+    },
+    "M-sel-span-today": {
+     "idle": "#M-sel-span-today-idle",
+     "hover": "#M-sel-span-today-hover"
+    },
+    "M-sel-span-today-anchor": {
+     "idle": "#M-sel-span-today-anchor-idle",
+     "hover": "#M-sel-span-today-anchor-hover"
+    },
+    "L": {
+     "idle": "#L-idle",
+     "hover": "#L-hover"
+    },
+    "L-anchor": {
+     "idle": "#L-anchor-idle",
+     "hover": "#L-anchor-hover"
+    },
+    "L-today": {
+     "idle": "#L-today-idle",
+     "hover": "#L-today-hover"
+    },
+    "L-today-anchor": {
+     "idle": "#L-today-anchor-idle",
+     "hover": "#L-today-anchor-hover"
+    },
+    "L-span": {
+     "idle": "#L-span-idle",
+     "hover": "#L-span-hover"
+    },
+    "L-span-anchor": {
+     "idle": "#L-span-anchor-idle",
+     "hover": "#L-span-anchor-hover"
+    },
+    "L-span-today": {
+     "idle": "#L-span-today-idle",
+     "hover": "#L-span-today-hover"
+    },
+    "L-span-today-anchor": {
+     "idle": "#L-span-today-anchor-idle",
+     "hover": "#L-span-today-anchor-hover"
+    },
+    "L-sel": {
+     "idle": "#L-sel-idle",
+     "hover": "#L-sel-hover"
+    },
+    "L-sel-anchor": {
+     "idle": "#L-sel-anchor-idle",
+     "hover": "#L-sel-anchor-hover"
+    },
+    "L-sel-today": {
+     "idle": "#L-sel-today-idle",
+     "hover": "#L-sel-today-hover"
+    },
+    "L-sel-today-anchor": {
+     "idle": "#L-sel-today-anchor-idle",
+     "hover": "#L-sel-today-anchor-hover"
+    },
+    "L-sel-span": {
+     "idle": "#L-sel-span-idle",
+     "hover": "#L-sel-span-hover"
+    },
+    "L-sel-span-anchor": {
+     "idle": "#L-sel-span-anchor-idle",
+     "hover": "#L-sel-span-anchor-hover"
+    },
+    "L-sel-span-today": {
+     "idle": "#L-sel-span-today-idle",
+     "hover": "#L-sel-span-today-hover"
+    },
+    "L-sel-span-today-anchor": {
+     "idle": "#L-sel-span-today-anchor-idle",
+     "hover": "#L-sel-span-today-anchor-hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 views as drawn in code before phase 4 (Exp7VM skin: container, button, chip, field, day, row)"
+   ]
+  },
+  {
+   "component": "DayCell",
+   "slot": "day.shadow",
+   "file": "DayCell/day.shadow.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "supports": {
+    "w": [
+     4,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 views as drawn in code before phase 4 (Exp7VM skin: container, button, chip, field, day, row)"
+   ]
+  },
+  {
+   "component": "DayStep",
+   "slot": "step.box",
+   "file": "DayStep/step.box.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "out": {
+     "idle": "#out-idle",
+     "hover": "=idle"
+    },
+    "in": {
+     "idle": "#in-idle",
+     "hover": "=idle"
+    },
+    "debt": {
+     "idle": "#debt-idle",
+     "hover": "=idle"
+    },
+    "routine": {
+     "idle": "#routine-idle",
+     "hover": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 views as drawn in code before phase 4 (Exp7VM skin: container, button, chip, field, day, row)"
+   ]
+  },
+  {
+   "component": "TableRow",
+   "slot": "row.face",
+   "file": "TableRow/row.face.svg",
+   "fit": "nine",
+   "insets": [
+    2,
+    3,
+    2,
+    3
+   ],
+   "supports": {
+    "w": [
+     6,
+     65536
+    ],
+    "h": [
+     4,
+     65536
+    ]
+   },
+   "variants": {
+    "header": {
+     "idle": "#header-idle",
+     "hover": "=idle"
+    },
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover"
+    },
+    "sel": {
+     "idle": "#sel-idle",
+     "hover": "#sel-hover"
+    },
+    "C": {
+     "idle": "#C-idle",
+     "hover": "#C-hover"
+    },
+    "C-sel": {
+     "idle": "#C-sel-idle",
+     "hover": "#C-sel-hover"
+    },
+    "M": {
+     "idle": "#M-idle",
+     "hover": "#M-hover"
+    },
+    "M-sel": {
+     "idle": "#M-sel-idle",
+     "hover": "#M-sel-hover"
+    },
+    "L": {
+     "idle": "#L-idle",
+     "hover": "#L-hover"
+    },
+    "L-sel": {
+     "idle": "#L-sel-idle",
+     "hover": "#L-sel-hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "Exp7 1.8.80 views as drawn in code before phase 4 (Exp7VM skin: container, button, chip, field, day, row)"
+   ]
+  }
+ ]
+}
