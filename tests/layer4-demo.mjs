@@ -247,7 +247,7 @@ export async function layer4demo(load) {
   { const rules = controls(BODY).filter(n => /^rule:/.test(n.vm.act));
     C.ok('Circuit: the default source parses, prints the same both ways, and lists its rules as chips', /Parsed 5 statements \(1 score, 4 on\)/.test(body()) && /AST equal/.test(body()) && rules.length === 4 && BODY.form.evArgs === '{"group":"getthere","opt":"item:fl_layover"}', rules.length + ' ' + BODY.form.evArgs); }
   { /* bound driven: the source field is as high as the lines its text wraps to (at least 13), so the live field never scrolls text out of its box */
-    const fieldBox = () => BODY.view.L.nodes.find(n => n.tf === 'src'), Tk = BODY.view.L.tokens, core = W.JRViews.__core(), font = W.JRViews.font(), lh = Tk.fieldSize * 1.25;
+    const fieldBox = () => BODY.view.L.nodes.find(n => n.tf === 'src'), Tk = BODY.view.L.tokens, core = W.JRViews.__core(), font = BODY.view.L.fonts.regular, lh = Tk.fieldSize * 1.25;
     const wrapped = (v, iw) => String(v).split('\n').reduce((k, seg) => k + (seg ? core.wrap(font, Tk.fieldSize, seg, iw).lines.length : 1), 0);
     const fits = () => { const n = fieldBox(), iw = n.hit[2] - 2 * Tk.fieldPad, k = Math.max(13, wrapped(BODY.form.src, iw));
       return { k, ok: Math.abs(n.hit[3] - Math.round(k * lh + 2 * Tk.fieldPad)) <= 1 && n.items.filter(it => it[0] === 'text').length === wrapped(BODY.form.src, iw) - String(BODY.form.src).split('\n').filter(x => !x).length, h: n.hit[3] }; };
@@ -356,9 +356,17 @@ export async function layer4demo(load) {
     let rejected = null; Sg.drawn.then(() => { rejected = false; }, e => { rejected = e; }); await Sg.draw(); await tick();
     C.ok('a screen with a character the fonts lack fails with GLYPH_MISSING, and is not drawn (no notdef box)', !!rejected && Sg.draws === 0 && F.records().some(r => r.code === 'GLYPH_MISSING' && /U\+2298/.test(r.detail)), JSON.stringify(F.records())); }
 
-  { F.clear(); const box = P.els.get('demoFrame'), Sj = UI.screen('nojournalglyph', box, () => [{ t: 'text', k: 't', text: 'a \u2192 b' }], {});
+  /* 1.8.87: one font for measuring and drawing. The demo's screens measure and draw in their view tokens' fonts (jr-font,
+   * jr-font-bold), so a character jr-font has and Source Sans 3 lacks (U+2192, U+25B8) draws; no journal fonts are global */
+  { F.clear(); const box = P.els.get('demoFrame'), Sj = UI.screen('arrowglyph', box, () => [{ t: 'text', k: 't', text: 'a \u2192 b \u25B8' }, { t: 'btn', k: 'b', label: 'on \u2192', act: 'x', on: true }], { x: () => null });
     let rejected = null; Sj.drawn.then(() => { rejected = false; }, e => { rejected = e; }); await Sj.draw(); await tick();
-    C.ok('the journal fonts are set, and a character only the views\' own fonts have (U+2192) fails too, because JRViews draws text in the journal fonts', !!W.__jrJournalFonts && !!rejected && Sj.draws === 0 && F.records().some(r => r.code === 'GLYPH_MISSING' && /U\+2192/.test(r.detail)), JSON.stringify(W.__jrJournalFonts) + ' ' + JSON.stringify(F.records())); }
+    const JVf = W.JRViews, L = Sj.view.L, items = L ? L.nodes.flatMap(n => n.items) : [], ss3 = JVf.fontId('jr-font-ss3'), core = JVf.__core();
+    C.ok('a demo screen draws a character jr-font has and Source Sans 3 lacks (U+2192, U+25B8), in jr-font', rejected === false && Sj.draws === 1 && !core.hasGlyph(ss3, 0x2192) && !core.hasGlyph(ss3, 0x25B8)
+      && L.fonts.regular === JVf.fontId('jr-font') && L.fonts.bold === JVf.fontId('jr-font-bold'), String(rejected) + ' ' + JSON.stringify(L && L.fonts) + ' ' + JSON.stringify(F.records()));
+    C.ok('every text item names the font it was measured in (text in jr-font, the on button\'s rich label in jr-font and jr-font-bold)', items.some(it => it[0] === 'text' && it[7] === L.fonts.regular)
+      && items.some(it => it[0] === 'rich' && it[6] === L.fonts.regular && it[7] === L.fonts.bold) && items.every(it => it[0] === 'text' ? it[7] === L.fonts.regular : it[0] === 'rich' ? it[6] === L.fonts.regular && it[7] === L.fonts.bold : it[0] === 'tbox' ? it[8] === L.fonts.regular : true),
+      JSON.stringify(items.filter(it => /^(text|rich|tbox)$/.test(it[0]))));
+    C.ok('no journal fonts are set on the window (1.8.86 drew every view\'s text in them)', !('__jrJournalFonts' in W)); }
 
   /* what part 4a removed */
   { const src = html.slice(html.indexOf('/* Exp7 demo consumer */'));
