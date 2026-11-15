@@ -54,8 +54,9 @@ export async function layerArt(load) {
   const pack = A.pack('budget');
   C.ok('Budget\'s pack is assigned when the lean loads', !!pack && pack.name === 'budget-journal', JSON.stringify(F.records()));
   const json = JSON.parse(W.document.getElementById('art-budget-journal').textContent);
-  /* every component's slots are in the pack, in every variant and state */
-  D.names().forEach(name => { const def = D.get(name);
+  /* every slot of every component Budget draws is in the pack, in every variant and state (the platform chrome's components are
+     in the exp7-chrome pack: layer4-chrome) */
+  A.components('budget').forEach(name => { const def = D.get(name);
     Object.keys(def.slots).forEach(slot => { const p = pack.pieces.get(name + '/' + slot);
       C.ok(name + ' ' + slot + ': a piece in every variant it draws and every state it declares', !!p && def.slots[slot].every(v => p.variants[v] && def.states.every(st => p.variants[v][st] != null)),
         p ? 'variants ' + Object.keys(p.variants).join(',') : 'no piece'); }); });

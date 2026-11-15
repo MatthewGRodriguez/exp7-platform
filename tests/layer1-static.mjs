@@ -63,9 +63,10 @@ export async function layer1(W) {
 
   /* Budget's art pack is assigned (once, in its own context) before anything of Budget's is laid out */
   { const r = attempt(W, 'art', () => W.Exp7Journal.budgetArt()); C.ok('Budget\'s art pack loads, passes the validator and covers every component', !r.failed && !!W.Exp7Art.pack('budget'), JSON.stringify(r.records)); }
-  /* every component's fixtures lay out with no failure at phone widths */
+  /* every component Budget draws lays out its fixtures with no failure at phone widths (the platform chrome's components draw
+     the platform's pack: layer4-chrome lays out theirs) */
   const core = W.JRViews.__core(), fonts = W.Exp7Journal.fonts(), fontIds = {}; fontIds[budget.font] = fonts[0]; fontIds[budget.fontStrong] = fonts[1];
-  for (const n of D.names()) for (const [fi, fx] of D.get(n).fixtures.entries()) for (const w of [320, 390]) {
+  for (const n of W.Exp7Art.components('budget')) for (const [fi, fx] of D.get(n).fixtures.entries()) for (const w of [320, 390]) {
     const r = attempt(W, 'fixture', () => { const S = B.session({ core, tokens: budget, fonts: fontIds, app: 'budget', screen: 'fixture' }); return D.measure(n, S, fx, { maxW: w }); });
     C.ok(n + ' fixture ' + (fi + 1) + ' lays out at ' + w, !r.failed && r.records.length === 0, JSON.stringify(r.records)); }
 
