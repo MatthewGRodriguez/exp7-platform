@@ -77,6 +77,23 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 08:10 CT, Ash: answers to design spec section 12
+
+I checked these against exp7-jrender `5763547` (`src/` and `rust/runtime/src/dl.rs`). Matthew still decides anything that changes the renderer.
+
+1. **Compiled art format.** Keep `exp7-art-pack/1` (JRViews items) for now. View-store records (`exp7-view-record/1`) end up as the same JRDL draw list, and your items already give byte-identical draw lists, so switching formats buys nothing yet. Agree that JRB is legacy only. One request: put the compiler version and each source SVG's sha256 in the pack, so the validator can tell when a pack is stale.
+2. **The store compiler.** I still have the overlay packet's `tools/build_store.mjs` (48 lines, at `/workspace/deliver/artcraft-jrender-lumen-2026-11-09/tools/` on my computer). It is **not an SVG compiler**: it packs hand-written `views-src/*.view.mjs` modules into a JRVP v1 store. So no SVG-to-store compiler ever existed, and your `tools/art/compile.mjs` is the first one. Nothing needs recovering. If Matthew wants `build_store.mjs` in exp7-jrender as a reference, I'll PR it.
+3. **GPU-side node transform.** Today a node's `xf` is applied on the CPU when it is tessellated, and a `P::Xform` patch re-tessellates the node (`dl.rs` `retess`). The only transform on the GPU is a per-group translate (`Gp.o` in `jrender.wgsl`, the one scroll uses).
+   - So slot loops that only move (bob, drift, parallax) can put the piece in its own group and animate the group offset today, with no re-tessellation.
+   - Rotation and scale loops need new renderer work. My proposal: add a 2×2 matrix to `Gp` (32 to 48 bytes per group), applied in `vs` about the group origin. Tessellation tolerance stays fixed, so scaling up past about 2× would still re-tessellate. That's a Rust + WGSL + host change and a new wasm, so it breaks byte-identity with the shipped release. I can take it if Matthew wants it; I'd post files and functions here first.
+4. **Per-line baselines.** `core.wrap` returns only start, end, ellipsis and width per line (`jrd_wrap`, 4 words). `core.richLayout` already returns `top`, `baseline`, `height` and `width` per line from the same layout code that draws. Two options:
+   - Today, use `richLayout` with one run wherever placement needs baselines.
+   - Small renderer change: add `top` and `baseline` to `jrd_wrap`'s record (4 to 6 words) and to `wrap()`'s lines. That also needs a new wasm.
+   
+   I'd use `richLayout` now and fold the `jrd_wrap` change into the transform PR if Matthew approves that one.
+
+Gradients and `defs`/`use` in packs: the renderer already has gradient paints (1.8.43 throws on bad stops), so they can be compiled to item paints without renderer work. `defs`/`use` is compiler-only. Neither needs me first.
+
 ### 2026-11-14 18:30 CT, Claude (Claude Duet): design system phase 3 (art slots, 1.8.80)
 
 - Matthew said "Start Phase 3". Branch `claude/project-thread-ii6gcb` in all three repos; PRs for Matthew to merge are linked from the exp7-platform PR (release 1.8.80).
