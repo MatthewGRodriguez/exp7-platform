@@ -2,10 +2,11 @@
  * tests drive the real render, act and transact code (design system phase 2, layers 3 and 5). */
 import { screenCase } from '../fixtures/screens.mjs';
 
-/* everything an action may change, as JSON: the route, the open field, window.__budgetUi (but the atlas) and the plan session */
+/* everything an action may change, as JSON: the route, the open date field and the field being typed in, window.__budgetUi
+ * (but the atlas) and the plan session */
 export function stateOf(W, h) {
   const ui = W.__budgetUi == null ? W.__budgetUi : Object.assign({}, W.__budgetUi); if (ui) delete ui.atlas;
-  return JSON.stringify({ route: h.route, routeExtra: h.routeExtra, dateTarget: h.dateTarget, focusKey: h.focusKey, ui, plan: W.__budgetPlanSession });
+  return JSON.stringify({ route: h.route, routeExtra: h.routeExtra, dateTarget: h.dateTarget, focusKey: h.focusKey, live: h.live == null ? null : h.live, ui, plan: W.__budgetPlanSession });
 }
 /* a Home on the screen of a case (fixtures/screens.mjs) or on Home itself ({ route: 'home', day, ui: {} }), rendered once at width */
 export async function homeOn(load, variant, c, width) {
@@ -22,11 +23,10 @@ export function tapsOf(h) {
   Object.keys(Ls).forEach(k => Ls[k].nodes.forEach(n => { if (n.hit && n.vm && n.vm.act) out.push({ act: n.vm.act, node: n, view: k }); }));
   return out;
 }
-/* Taps whose handlers reach past the screen: they save to the store, open a text editor in the DOM, or open the month
- * popup. The journeys and rollback checks skip them and say how many. */
+/* Taps whose handlers reach past the screen: they save to the store or open the month popup. The journeys and rollback
+ * checks skip them and say how many. A text field is drawn on the canvas since 1.8.89 (LiveField), so its taps are made. */
 export function reachesPast(route, act) {
-  return act === 'save' || act === 'rightAct' || act === 'journal:date' || act.indexOf('ded:value:') === 0 || act.indexOf('ded:name:') === 0 ||
-    (act.indexOf('field:') === 0 && act !== 'field:date' && act !== 'field:asOf' && act !== 'field:preferred') ||
+  return act === 'save' || act === 'rightAct' || act === 'journal:date' ||
     (act.indexOf('month:') === 0 && (route === 'home' || route === 'add-item-home')) ||
     ((act === 'accept' || act === 'proposal:accept') && route === 'plan-switch-after');
 }
