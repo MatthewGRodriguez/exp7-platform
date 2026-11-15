@@ -1,21 +1,28 @@
-/* The Exp7 demo on canvas (design system phase 4, part 4a, 1.8.84; docs/design-system.md section 10).
+/* The Exp7 demo on canvas (design system phase 4, parts 4a and 4b, 1.8.84 and 1.8.85; docs/design-system.md section 10).
  * The demo package (the lean's apppkg) runs in the Node vm on a small stand-in page: elements by id, a width for the two canvas
  * boxes, a clipboard that records what it is given, and View.show laying out without a GPU (displayListOnly). Checks:
  * - the demo boots and says it is ready, with nothing in Exp7Fail.records();
- * - the frame and each canvas tab (Atlas, Proposal console, About) lay out at 320, 390 and 1024 with no failure, inside the
+ * - the frame and each canvas tab (Atlas, Proposal console, Two writers, Storage, Circuit language, About) lay out at 320, 390 and 1024 with no failure, inside the
  *   width, with every control's act handled by the screen and every button as tall as the button token (tap targets never
  *   shrink);
  * - the acts do what the HTML did: pick, pref, unavailable, clear, method, joy steps (bounded 0…10), dates (a text that is not a
  *   date is refused with a note), console ops, fill, examples, submit, pre-fill from a path, copy a path, diagnostics;
  * - About keeps every paragraph of the HTML it replaces;
+ * - Two writers (4b): edits are binary segments, Sync, offline, auto-sync, a trip name from its field, the scenario's contested path,
+ *   the replica views under the screen (setView is recorded here, layer views draws views), the path writes, the inspector, and the
+ *   localized editing demo (append, hold offline, label, exchange, move, a bad index, an engine refusal recorded and shown);
+ * - Storage (4b): the log's rows and bytes, the 5000-op batch's round-trip, the per-path counts;
+ * - Circuit language (4b): the default source parses with its rules as chips, Run rule, a rule's arguments, arguments that are not
+ *   JSON, the demo sequence, a source that does not parse (the last good score stays), the score's graph;
  * - fail first: an unknown tab, an act with no handler, a pre-fill from an unknown path, a character the fonts lack, a screen with no box and a screen whose model names an unknown ink each
  *   fail with the right code, and nothing is drawn in their place;
  * - what part 4a removed stays removed: the codec estimates, the clipboard's execCommand fallback, the boot steps that kept
- *   going after a failure, and the demo's Budget mode. */
+ *   going after a failure, and the demo's Budget mode; what part 4b removed: the HTML Two writers, Storage and Circuit, their
+ *   renderers, and the editing demo's own Doc and Panel helpers. */
 import { leanPath, blocksOf } from './lib/lean.mjs';
 import { Checks } from './lib/check.mjs';
 
-const WIDTHS = [320, 390, 1024], CANVAS_TABS = ['atlas', 'console', 'about'];
+const WIDTHS = [320, 390, 1024], CANVAS_TABS = ['atlas', 'console', 'sync', 'storage', 'circuit', 'about'];
 const tick = () => new Promise(r => setTimeout(r, 0));
 
 export function appOf(W) { const b = W.__blocks.find(x => x.id === 'apppkg'); return new TextDecoder().decode(Uint8Array.from(atob(b.code.trim()), c => c.charCodeAt(0))); }
@@ -55,8 +62,14 @@ function page(W, html) {
   W.MutationObserver = class { observe() {} disconnect() {} };
   /* View.show lays out without a GPU; a text field records its options (what the screen asked for) */
   const V = W.JRViews.View.prototype, show = V.show;
-  V.show = function (c, m, w, o) { return show.call(this, c, m, w, Object.assign({}, o, { displayListOnly: true })); };
+  /* with no GPU there is no scene: a screen's scene here keeps only where it is scrolled (the body scrolls back to its top on a new tab) */
+  V.show = function (c, m, w, o) { if (!this.s) { const pos = [0, 0]; this.s = { scroll(g, x, y) { pos[0] = x; pos[1] = y; }, scrollPos() { return pos.slice(); } }; }
+    return show.call(this, c, m, w, Object.assign({}, o, { displayListOnly: true })); };
   V.textField = function (o) { const f = { o, value: o.value, focused: false, m: { a: 0, f: 0, select(a, b) { this.a = a; this.f = b; } }, focus() { this.focused = true; }, render() {}, remove() {} }; P.fields.push(f); return f; };
+  /* the standard views on each replica (rv-alice, rv-bob) are JRViews views that layer views tests: here setView records what
+   * it is asked to draw, and draws nothing */
+  const setView0 = W.setView; P.views = [];
+  W.setView = function (id, w, root, cb, ro) { if (!/^rv-/.test(id)) return setView0.apply(this, arguments); P.views.push({ id, rev: w.rev, root, ro, hidden: els.get(id).hidden }); };
   P.els = els; P.on = on;
   return P;
 }
@@ -166,6 +179,89 @@ export async function layer4demo(load) {
     const paras = BODY.view.L.nodes.filter(n => n.vm && n.vm.runs).length;
     C.ok('About: every paragraph and list item of the HTML is there (29)', paras === 29 && /Binary atlas\/1 is the only write format/.test(t) && /Real engine code/.test(t), paras + ' ' + want); }
 
+  /* 3 Two writers */
+  F.clear(); W.exp7show('sync'); await settle(W);
+  const WR = () => X.WR(), known = w => Object.keys(WR()[w].files).length;
+  C.ok('Two writers: the replica views show under the screen, Alice\'s drawn read-only, Bob\'s hidden', !P.els.get('demoReplicas').hidden && !P.els.get('rv-alice').hidden && P.els.get('rv-bob').hidden
+    && P.views.some(v => v.id === 'rv-alice' && v.ro === true && v.root.join() === 'comp:reqs,comp:trip_calendar_board') && !P.views.some(v => v.id === 'rv-bob'), JSON.stringify(P.views.slice(-2)));
+  await act(BODY, 'reset'); const log0 = X.LOG.length;
+  await act(BODY, 'wedit:alice:comfort');
+  C.ok('a writer\'s edit is a binary segment in its own repo and the log; the replicas diverge', known('alice') === 1 && known('bob') === 0 && X.LOG.length === log0 + 1 && X.LOG[X.LOG.length - 1].kind === 'segment' && /diverged: /.test(body()) && /1 own segs, 1 known/.test(body()));
+  await act(BODY, 'sync');
+  C.ok('Sync now: each pulls the other\'s segments, and they converge with the same hash', known('bob') === 1 && /converged: identical atlas bytes/.test(body()) && /pulled 1 segment/.test(body()));
+  await act(BODY, 'net'); await act(BODY, 'wedit:bob:late'); await act(BODY, 'sync');
+  C.ok('offline: Sync exchanges nothing and says so, and the replicas stay apart', known('alice') === 1 && known('bob') === 2 && /offline/.test(body()) && /diverged: /.test(body()) && /network: offline/.test(body()));
+  await act(BODY, 'net'); await act(BODY, 'auto'); await act(BODY, 'wedit:alice:note');
+  C.ok('auto-sync: online, an edit goes to both writers at once', known('alice') === 3 && known('bob') === 3 && /converged/.test(body()));
+  await act(BODY, 'auto');
+  BODY.form.nm_bob = 'Synthetic road trip'; await act(BODY, 'wname:nm_bob'); await act(BODY, 'sync');
+  C.ok('a writer\'s trip name, set from its field, reaches both replicas', X.replica('alice').A.items.trip.name === 'Synthetic road trip' && /Synthetic road trip/.test(body()));
+  await act(BODY, 'scenario');
+  C.ok('the scenario: concurrent offline edits converge, and the trip name is contested', /converged/.test(body()) && /contested paths: .*items\/trip\/name winner/.test(body()) && /overwrote/.test(body()), (body().match(/contested paths: [^\n]*/) || [''])[0]);
+  { const v0 = P.views.length; await act(BODY, 'repv:bob');
+    C.ok('Show Bob\'s views draws them under the screen, once per change to the replicas', !P.els.get('rv-bob').hidden && P.views.slice(v0).filter(v => v.id === 'rv-bob').length === 1 && (await act(BODY, 'ins:insSyncF'), P.views.slice(v0).filter(v => v.id === 'rv-bob').length === 1)); }
+  await act(BODY, 'repv:bob'); C.ok('Hide Bob\'s views hides them', P.els.get('rv-bob').hidden);
+  { const rows = () => BODY.view.L.nodes.filter(n => n.vm && n.vm.t === 'table' && n.key.indexOf('t_bob') >= 0).length; await act(BODY, 'repw:bob');
+    C.ok('the path writes of Bob\'s replica open and close', /Bob replica: path writes in merge order/.test(body()) && /from owner|no prior owner/.test(body())); await act(BODY, 'repw:bob'); }
+  F.clear(); C.ok('a writer edit the demo does not have fails with COMPONENT_INVALID, and nothing is written', (n => BODY.act('wedit:alice:nope') === FAIL && known('alice') === n)(known('alice')) && F.records().some(r => r.code === 'COMPONENT_INVALID'));
+  BODY.form.insSyncF = 'trip/name'; await act(BODY, 'ins:insSyncF');
+  { const rows = BODY.view.L.nodes.filter(n => n.vm && /^prefill:/.test(n.vm.act || '')).map(n => n.vm.act);
+    C.ok('the Two writers path inspector finds the paths that match the search', rows.length >= 1 && rows.every(a => /trip\/name/.test(a)), rows.join(',')); }
+  /* the localized editing demo */
+  { const CO = W.Exp7CollabDemo, task = W.exp7.W().components.reqs.items[1].slice(5); F.clear();
+    await act(BODY, 'cotask:' + task); BODY.form.coText = 'synthetic note'; await act(BODY, 'coappend');
+    C.ok('Append note: alice\'s RGA note reaches both replicas and the atlas, as one proposal', CO.replicas.bob.text('items/' + task + '/values/collab/notes').value === 'synthetic note' && A().items[task].values.collab.notes === 'synthetic note' && /converged=true/.test(body()) && /Live projected note: synthetic note/.test(body()), JSON.stringify(F.records()));
+    await act(BODY, 'cooffline'); await act(BODY, 'cowriter:bob'); BODY.form.coLabel = 'tentative'; await act(BODY, 'colabel');
+    C.ok('held offline: bob\'s label stays on bob\'s replica', CO.replicas.bob.register('items/' + task + '/values/collab/label').value === 'tentative' && CO.replicas.alice.register('items/' + task + '/values/collab/label').value === '' && A().items[task].values.collab.label === '');
+    await act(BODY, 'coexchange');
+    C.ok('Exchange: the held label merges into alice\'s replica and the atlas', CO.replicas.alice.register('items/' + task + '/values/collab/label').value === 'tentative' && A().items[task].values.collab.label === 'tentative');
+    await act(BODY, 'cooffline'); await act(BODY, 'cobefore:'); await act(BODY, 'comove');
+    C.ok('Move before At end: the task goes last in the stable order, on both replicas', CO.replicas.alice.list().map(x => x.id).slice(-1)[0] === task && JSON.stringify(A().components.reqs.collab.order).indexOf(task) >= 0);
+    BODY.form.coIndex = 'x'; await act(BODY, 'codelete');
+    C.ok('Delete refuses an index that is not a whole number, in a note', /Delete takes a whole number/.test(body()));
+    /* a scope another writer has locked (set here by hand: the demo has no lock control): the engine refuses the projection */
+    F.clear(); await act(BODY, 'cowriter:alice'); A().items[task].values.collab.lockedBy = 'bob'; BODY.form.coText = ' more'; await act(BODY, 'coappend');
+    C.ok('a scope bob has locked: the engine refuses alice\'s note, the refusal is recorded and shown, and the atlas keeps its note', /Append note refused: Protected shared scope/.test(body()) && F.records().some(r => r.code === 'CONTEXT_FAILED' && /demo\.collab/.test(r.context)) && A().items[task].values.collab.notes === 'synthetic note', JSON.stringify(F.records()));
+    A().items[task].values.collab.lockedBy = null; }
+
+  /* 4 Storage */
+  { const s = BODY.view.s; s.scroll(W.JRViews.GID, 0, 300); const before = s.scrollPos(W.JRViews.GID)[1];
+    F.clear(); W.exp7show('storage'); await settle(W); await BODY.chain;
+    C.ok('another tab opens at its top (the body scrolls back)', before > 0 && s.scrollPos(W.JRViews.GID)[1] === 0, before + ' to ' + s.scrollPos(W.JRViews.GID)[1]);
+    s.scroll(W.JRViews.GID, 0, 120); await act(BODY, 'gen5k'); const kept = s.scrollPos(W.JRViews.GID)[1];
+    C.ok('a redraw on the same tab keeps where it is scrolled', kept === 120, String(kept)); s.scroll(W.JRViews.GID, 0, 0); }
+  { const rows = BODY.view.L.nodes.filter(n => /^l\d+$/.test(String(n.vm && n.vm.k))).length;
+    C.ok('Storage: the session log has a row per accepted batch and segment, with its JSON and atlas/1 bytes', new RegExp(X.LOG.length + ' accepted batches').test(body()) && /x smaller/.test(body()), rows + ' rows, log ' + X.LOG.length); }
+  await act(BODY, 'gen5k');
+  C.ok('Generate and encode: the 5000-op batch encodes, decodes to the same segment, and is smaller', /decode round-trip identical/.test(body()) && /Binary atlas\/1 \(/.test(body()), (body().match(/decode round-trip [^\n]*/) || [''])[0]);
+  C.ok('Session log per path counts ops by path', /Session log per path/.test(body()) && /joys\/fun\/value/.test(body()) && /delta x\d/.test(body()));
+
+  /* 5 Circuit language */
+  F.clear(); W.exp7show('circuit'); await settle(W);
+  { const rules = controls(BODY).filter(n => /^rule:/.test(n.vm.act));
+    C.ok('Circuit: the default source parses, prints the same both ways, and lists its rules as chips', /Parsed 5 statements \(1 score, 4 on\)/.test(body()) && /AST equal/.test(body()) && rules.length === 4 && BODY.form.evArgs === '{"group":"getthere","opt":"item:fl_layover"}', rules.length + ' ' + BODY.form.evArgs); }
+  { /* bound driven: the source field is as high as the lines its text wraps to (at least 13), so the live field never scrolls text out of its box */
+    const fieldBox = () => BODY.view.L.nodes.find(n => n.tf === 'src'), Tk = BODY.view.L.tokens, core = W.JRViews.__core(), font = W.JRViews.font(), lh = Tk.fieldSize * 1.25;
+    const wrapped = (v, iw) => String(v).split('\n').reduce((k, seg) => k + (seg ? core.wrap(font, Tk.fieldSize, seg, iw).lines.length : 1), 0);
+    const fits = () => { const n = fieldBox(), iw = n.hit[2] - 2 * Tk.fieldPad, k = Math.max(13, wrapped(BODY.form.src, iw));
+      return { k, ok: Math.abs(n.hit[3] - Math.round(k * lh + 2 * Tk.fieldPad)) <= 1 && n.items.filter(it => it[0] === 'text').length === wrapped(BODY.form.src, iw) - String(BODY.form.src).split('\n').filter(x => !x).length, h: n.hit[3] }; };
+    const f0 = fits(); C.ok('the Circuit source field is as high as every line its text wraps to, and shows them all', f0.ok && f0.k > 13, JSON.stringify(f0));
+    const src0 = BODY.form.src; BODY.form.src = src0 + '\n\n\n'; await act(BODY, 'src:src'); const f1 = fits();
+    C.ok('typing more lines into the source grows its field', f1.ok && f1.h > f0.h && f1.k === f0.k + 3, JSON.stringify([f0, f1]));
+    BODY.form.src = 'score fit = 1'; await act(BODY, 'src:src'); const f2 = fits();
+    C.ok('a short source keeps the field its 13 rows', f2.ok && f2.k === 13, JSON.stringify(f2));
+    BODY.form.src = src0; await act(BODY, 'src:src'); }
+  await act(BODY, 'fire');
+  C.ok('Run rule: pick(group, opt) proposes a ref, accepted, and the pick changes', A().items.getthere.state.userPick === 'item:fl_layover' && /pick\(\{"group":"getthere","opt":"item:fl_layover"\}\) to /.test(body()) && /Accepted 1 ops/.test(body()));
+  await act(BODY, 'rule:1'); C.ok('picking the rate rule fills its arguments', BODY.form.evArgs === '{"j":"comfort","amt":2}', BODY.form.evArgs);
+  BODY.form.evArgs = '{bad'; await act(BODY, 'fire'); C.ok('arguments that are not JSON are refused in a note', /args must be JSON/.test(body()));
+  await act(BODY, 'fireall');
+  { const t = body(); C.ok('Run demo sequence: each of the 4 rules runs and shows its proposal', ['pick', 'rate', 'unavailable', 'tick'].every(r => new RegExp('\\b' + r + '\\(\\{').test(t)), (t.match(/(pick|rate|unavailable|tick)\(\{[^\n]{0,40}|when-condition[^\n]*|tick: [^\n]*/g) || []).join(' | ')); }
+  { const sc0 = W.Exp7ExperimentalBridge.scoreStatement().score, src0 = BODY.form.src; BODY.form.src = 'score fit = ('; await act(BODY, 'src:src');
+    C.ok('a source that does not parse says where, and keeps the last good score', /Error on line 1: /.test(body()) && W.Exp7ExperimentalBridge.scoreStatement().score === sc0);
+    BODY.form.src = src0; await act(BODY, 'src:src'); C.ok('the source parses again once it is fixed', /Parsed 5 statements/.test(body()) && !/Error on line/.test(body())); }
+  await act(BODY, 'graph'); C.ok('Show graph shows the score\'s JBlueprint graph', /"nodes":\[/.test(body())); await act(BODY, 'graph');
+
   /* fail first */
   F.clear(); C.ok('an unknown tab fails with COMPONENT_INVALID and nothing changes', W.exp7show('nope') === FAIL && F.records().some(r => r.code === 'COMPONENT_INVALID'));
   F.clear(); C.ok('an act with no handler fails with COMPONENT_INVALID', BODY.act('nope:1') === FAIL && F.records().some(r => r.code === 'COMPONENT_INVALID'));
@@ -186,8 +282,10 @@ export async function layer4demo(load) {
   /* what part 4a removed */
   { const src = html.slice(html.indexOf('/* Exp7 demo consumer */'));
     const gone = { 'the codec estimates': /\(est\.\)|codecErr|estimated binary/, 'the clipboard\'s execCommand fallback': /execCommand/, 'boot steps that keep going': /bootStep|bootErrs/,
-      'Budget mode': /budget-mode|enterBudgetMode|legacyBudgetApi|__appMode|mkBudgetAtlas/, 'the HTML header, tabs, Atlas, console and About': /id="(tabs|alts|bestBox|cBatch|cRes|about|codecStat)"/ }; /* copyDiag stays: the early boot script's panel for a boot that fails */
-    for (const [k, re] of Object.entries(gone)) C.ok('removed: ' + k, !re.test(k === 'the HTML header, tabs, Atlas, console and About' ? html : src), (re.exec(src) || [''])[0]);
+      'Budget mode': /budget-mode|enterBudgetMode|legacyBudgetApi|__appMode|mkBudgetAtlas/, 'the HTML header, tabs, Atlas, console and About': /id="(tabs|alts|bestBox|cBatch|cRes|about|codecStat)"/,
+      'the HTML Two writers, Storage and Circuit (4b)': /id="(writers|syncDiff|insSync|logT|g5k|pathStats|src|evSel|fireRes|co-append|xp-collab)"/,
+      'their HTML renderers and the editing demo\'s own Doc and Panel (4b)': /renderSync|renderLog|renderScores|renderInspector|renderPathStats|Exp7Experiments|collabDoc/ }; /* copyDiag stays: the early boot script's panel for a boot that fails */
+    for (const [k, re] of Object.entries(gone)) C.ok('removed: ' + k, !re.test(/^the HTML /.test(k) ? html : src), (re.exec(/^the HTML /.test(k) ? html : src) || [''])[0]);
     const ui = (html.match(/<script>\/\* Exp7 demo canvas[\s\S]*?<\/script>/) || [''])[0];
     C.ok('Exp7DemoUI has no try or catch', !!ui && !/\btry\b|\bcatch\s*\(/.test(ui)); }
   C.info('demo screens', Object.keys(S).map(k => k + ' drawn ' + S[k].draws + 'x').join(', '));

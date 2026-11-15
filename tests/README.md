@@ -107,3 +107,8 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   with no handler, a joy out of bounds, an unknown path or tab, an unknown ink, a
   character the fonts lack) records its code and keeps the last frame; nothing the
   release removed (the demo's Budget mode, codec estimates, clipboard fallback, the HTML header and tabs) is still there.
+  1.8.85 (part 4b) adds Two writers, Storage and Circuit: they lay out at the three widths too; each writer's edits, sync
+  with the network off and on, auto-sync, the scenario, reset and the replica views; the collaboration card's actions and
+  an engine refusal recorded with its reason; the log, the 5000-op batch and the per-path statistics; Circuit's parse,
+  parse error, rules, arguments, demo sequence and graph; a multiline field as high as the lines its text wraps to; a new
+  tab opening at its top; and the renderers and helper script it removed are gone.
