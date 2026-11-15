@@ -5,8 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views and chrome), 5 (journeys), glyphs, art and xform
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views chrome parity
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome and journal), 5 (journeys), glyphs, art and xform
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views chrome journal parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -87,3 +87,14 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   edge, draw-list bytes and pressed look; a selected card's resting fill is its own gold (the one listed change). Also
   slabs and acts, the state-table pass posing a card from its art, shrink to fit, fail first (no tokens, an unknown or
   mistyped token, a bar or picker too narrow, an avatar mode with no art, forced failures) and a card face swap.
+- `layer4-journal.mjs` (1.8.83, phase 4 part 3): Budget's journal views (plan, ledger, cash) and Home's keyboard focus
+  ring. Budget's pack covers the new pieces (ViewHead, DateBand, MoneyRow, TotalRow, FocusFrame) and the new components
+  are registered with fixtures; the journal layout code (`budgetSession` to `overlay` in journal-views) and the new
+  components have no throw, try, catch, `||` default or literal colour. The gate: against 1.8.82 (`EXP7_JOURNAL_PREV`, or
+  `EXP7_JOURNAL_PREV_REF`, default `56f15e0`), every journal view state in `fixtures/views.mjs` (ordinary, stress and
+  accents at 320, 390 and 1024: 63 layouts) has the same nodes, ids, acts, hit boxes, items and hover, positions to 1/64 px,
+  apart from the listed changes (a text 1.8.82 cut off now wraps and moves what is under it; the ledger's covered heading
+  text is gone; the navigation tap area is the view's height), which it prints; Home's focus ring draws the same bytes on
+  every tap target at the three widths. Fail first: a journal kind with no layout, a cash row with no amount, forced
+  journal layouts and a forced focus ring (render returns FAIL and paints nothing; a failed focus move keeps the old
+  focus). A MoneyRow rule swap changes only those rules. `layer4-views.mjs` leaves the journal states to it.
