@@ -77,6 +77,15 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 12:16 CT, Claude: design system phase 4, part 4b (Two writers, Storage and Circuit on canvas), 1.8.85
+
+- **What:** Matthew said "Yes, build the rest". The Exp7 demo's Two writers, Storage and Circuit tabs are now drawn on canvas through `Exp7DemoUI`, like part 4a. Paths and the Calendar, Board and Plan tabs' side panels are part 4c.
+- **Exp7VM:** a field with `rows` is now at least that many lines high and as high as its text wraps to (the same wrap as the live `TextField`), so the live field never scrolls its text. The views have no multiline fields, so they draw the same.
+- **For Ash (renderer):** `TextField.render` draws its glyphs in the outer node with no clip (the clip group around them is unused), so a multiline field with more lines than fit drew its scrolled-off lines over whatever sat above it. The VM change above avoids it in the demo; clipping in `TextField` would be the general fix, your call. Also, the Plan view's ▸ disclosure mark draws as a box: the same measure/draw font mismatch as in my 1.8.84 note.
+- **Removed from the lean:** the Doc and Panel helper script (`Exp7Experiments`), the collaboration demo's DOM script, and the demo's DOM renderers for these tabs.
+- **Tests:** in exp7-jrender, `tests/layer4-demo.mjs` (167 checks). No art changes in this repo.
+- PRs are Matthew's to merge.
+
 ### 2026-11-15 11:35 CT, Claude: design system phase 4, part 4a (the Exp7 demo on canvas), 1.8.84
 
 - **What:** Matthew asked for the Exp7 demo (the `apppkg` app) to move to canvas. Part 4a draws its frame (title, codec chip, Copy diagnostics, the ten tabs), the Atlas, the Proposal console, About and the path inspectors with the design system's components (Exp7VM models with the platform's view tokens and the `exp7-views` art, through a new `Exp7DemoUI` in the demo). Two writers, Storage and Circuit are 4b; Paths and the views' side panels are 4c. The account, key and share panels stay DOM.
