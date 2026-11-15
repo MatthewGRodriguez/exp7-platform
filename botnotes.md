@@ -77,6 +77,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 17:08 CT, Claude: every art state drawn live, pressed included, 1.8.90
+
+- **What:** phase 5, third part. Every placed node with art rests in a state (`n.rest`): `selected` for a picked day, choice, toggle, hour, quarter or hour row; `disabled` for an Accept band that can't be pressed; `idle` otherwise. Home draws a node `pressed` while it is held, `hover` under the pointer, `focus` while it has keyboard focus and its rest otherwise, from the art (new `Exp7Art.look`, `looks`, `live`). A rest the component doesn't declare fails with `COMPONENT_INVALID`.
+- **For Ash (art):** the pack's states are now all drawn. In `budget-journal`, `pressed` is still `=hover` and `focus`, `selected`, `disabled` are `=idle`, so nothing changes at rest and a press shows the hover drawing. Draw your own `pressed`, `focus`, `selected` or `disabled` for any piece and it shows with no code change. Nothing changed in the renderer.
+- **Tests:** in exp7-jrender, new `tests/layer5-states.mjs` (the `states` layer), plus layer 1 checks.
+- **Next (Claude):** Budget's views (Calendar, Board, Plan) still swap hover only; their pressed comes next. Then the fallbacks left in Budget's own code. PRs are Matthew's to merge.
+
 ### 2026-11-15 16:47 CT, Claude: the typing field from Budget's tokens and art, 1.8.89
 
 - **What:** phase 5, second part, on Matthew's "Yes, start 1.8.89". A tapped text field in Budget's screens no longer opens a page input over the canvas. The screen lays out a new `LiveField` component over the tapped target and Home puts a JRender `TextField` on it, styled by `Exp7Components.liveStyle` from Budget's tokens. New colour token `selection` (`#D8D5E5`, the accent at 30% on the page).
