@@ -9,6 +9,12 @@ codepoint in --if-present that some SOURCE has. Sources must be TrueType outline
 same units per em; their implied on-curve points are written out, rounded half to even, so JRF stays integer (Q = 1).
 A codepoint in the ranges that no source has is listed and fails the build: there is no substitute glyph.
 
+  python3 tools/jrf_font.py place BASE.jrf OUT.jrf --advance 0.9
+
+`place` keeps every glyph of BASE.jrf byte for byte and adds U+FFFC OBJECT REPLACEMENT CHARACTER as a blank glyph (no outline)
+--advance em wide: the place a mark holds in a line of text, where the art that draws the mark goes (1.8.87, docs/fonts.md).
+BASE must not have U+FFFC already.
+
   python3 tools/jrf_font.py list FONT.jrf        # header and codepoints
 
 Needs fontTools (and brotli for .woff2).
@@ -121,6 +127,19 @@ def extend(base_path, out_path, sources, want, extra=frozenset()):
     open(out_path, 'wb').write(b)
     return base, added, len(b)
 
+PLACE = 0xFFFC
+def place(base_path, out_path, advance):
+    base = parse(open(base_path, 'rb').read())
+    if base['q'] != 1: raise SystemExit('base Q must be 1')
+    if any(g[0] == PLACE for g in base['glyphs']): raise SystemExit(base_path + ' already has U+FFFC')
+    if not 0 < advance <= 2: raise SystemExit('--advance is in em, above 0 and at most 2')
+    out = dict(base, glyphs=sorted(base['glyphs'] + [(PLACE, round(advance * base['upm']), [])], key=lambda g: g[0]))
+    b = write(out); back = parse(b)
+    kept = {g[0]: g for g in back['glyphs']}
+    if any(kept[g[0]] != g for g in base['glyphs']): raise SystemExit('a base glyph changed')
+    open(out_path, 'wb').write(b)
+    return base, len(b)
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a and a[0] == 'list':
@@ -134,5 +153,9 @@ if __name__ == '__main__':
         base, added, size = extend(a[1], a[2], a[3:], ranges(opt.get('--ranges', 'A0-17F')),
                                    ranges(opt['--if-present']) if '--if-present' in opt else frozenset())
         print('%s: %d base glyphs kept, %d added, %d bytes' % (a[2], len(base['glyphs']), len(added), size))
+    elif a and a[0] == 'place' and '--advance' in a:
+        k = a.index('--advance'); adv = float(a[k + 1]); a = a[:k] + a[k + 2:]
+        base, size = place(a[1], a[2], adv)
+        print('%s: %d base glyphs kept, U+FFFC added %.3f em wide, %d bytes' % (a[2], len(base['glyphs']), adv, size))
     else:
         print(__doc__); sys.exit(2)

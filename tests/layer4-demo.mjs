@@ -357,12 +357,15 @@ export async function layer4demo(load) {
     C.ok('a screen with a character the fonts lack fails with GLYPH_MISSING, and is not drawn (no notdef box)', !!rejected && Sg.draws === 0 && F.records().some(r => r.code === 'GLYPH_MISSING' && /U\+2298/.test(r.detail)), JSON.stringify(F.records())); }
 
   /* 1.8.87: one font for measuring and drawing. The demo's screens measure and draw in their view tokens' fonts (jr-font,
-   * jr-font-bold), so a character jr-font has and Source Sans 3 lacks (U+2192, U+25B8) draws; no journal fonts are global */
+   * jr-font-bold); marks (U+2192, U+25B8) are Mark art, not glyphs; no journal fonts are global */
   { F.clear(); const box = P.els.get('demoFrame'), Sj = UI.screen('arrowglyph', box, () => [{ t: 'text', k: 't', text: 'a \u2192 b \u25B8' }, { t: 'btn', k: 'b', label: 'on \u2192', act: 'x', on: true }], { x: () => null });
     let rejected = null; Sj.drawn.then(() => { rejected = false; }, e => { rejected = e; }); await Sj.draw(); await tick();
     const JVf = W.JRViews, L = Sj.view.L, items = L ? L.nodes.flatMap(n => n.items) : [], ss3 = JVf.fontId('jr-font-ss3'), core = JVf.__core();
-    C.ok('a demo screen draws a character jr-font has and Source Sans 3 lacks (U+2192, U+25B8), in jr-font', rejected === false && Sj.draws === 1 && !core.hasGlyph(ss3, 0x2192) && !core.hasGlyph(ss3, 0x25B8)
+    const art = L ? L.nodes.flatMap(n => (n.art || []).filter(a => a.slot === 'mark.glyph').map(a => a.variant)) : [];
+    C.ok('a demo screen with marks (U+2192, U+25B8) draws, in jr-font and jr-font-bold', rejected === false && Sj.draws === 1 && !core.hasGlyph(ss3, 0x2192) && !core.hasGlyph(ss3, 0x25B8)
       && L.fonts.regular === JVf.fontId('jr-font') && L.fonts.bold === JVf.fontId('jr-font-bold'), String(rejected) + ' ' + JSON.stringify(L && L.fonts) + ' ' + JSON.stringify(F.records()));
+    C.ok('its marks are Mark art in the tone of their text, and no text draws a mark character', art.sort().join() === ['closed-ink', 'to-ink', 'to-ink'].join()
+      && items.every(it => !/[\u2192\u25B8]/.test(it[0] === 'rich' ? it[3].map(r => r.text).join('') : it[0] === 'text' || it[0] === 'tbox' ? it[5] : '')), art.join(' '));
     C.ok('every text item names the font it was measured in (text in jr-font, the on button\'s rich label in jr-font and jr-font-bold)', items.some(it => it[0] === 'text' && it[7] === L.fonts.regular)
       && items.some(it => it[0] === 'rich' && it[6] === L.fonts.regular && it[7] === L.fonts.bold) && items.every(it => it[0] === 'text' ? it[7] === L.fonts.regular : it[0] === 'rich' ? it[6] === L.fonts.regular && it[7] === L.fonts.bold : it[0] === 'tbox' ? it[8] === L.fonts.regular : true),
       JSON.stringify(items.filter(it => /^(text|rich|tbox)$/.test(it[0]))));
