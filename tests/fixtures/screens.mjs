@@ -55,8 +55,8 @@ export function screenCtx(W, A, M, route) {
   return { day, today: W.budgetTodayKey(), ui, atlas: A, plan: journalOf(M.plan), agenda: journalOf(M.agenda), ledger: journalOf(M.ledger), cash: journalOf(M.cash),
     risk: riskOf(M), draft: J.screenDraft(route, day, ui) };
 }
-/* screenModel then screenLayout, as Home.render runs them */
-export function screenLayoutOf(W, A, M, route, hostW) {
+/* screenModel then screenLayout, as Home.render runs them; live is the act of the field being typed in ('' when none) */
+export function screenLayoutOf(W, A, M, route, hostW, live = '') {
   const J = W.Exp7Journal, F = W.Exp7Fail, m = J.screenModel(route, screenCtx(W, A, M, route));
-  return m === F.FAIL ? F.FAIL : J.screenLayout({ hostW, core: W.JRViews.__core(), fonts: J.fonts(), model: m });
+  return m === F.FAIL ? F.FAIL : J.screenLayout({ hostW, core: W.JRViews.__core(), fonts: J.fonts(), model: m, live });
 }

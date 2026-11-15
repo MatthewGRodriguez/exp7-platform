@@ -106,6 +106,14 @@ export async function layer1(W) {
   ['paintScreen', 'flowShift', 'liveFormScreen', 'routeModel', 'formPickerHeight', 'fillStr'].forEach(n =>
     C.ok('phase 2 deleted ' + n, !new RegExp('\\b' + n + '\\b').test(codeOnly(jv)), (codeOnly(jv).match(new RegExp('.{0,40}\\b' + n + '\\b.{0,40}')) || [''])[0]));
 
+  /* phase 5 (1.8.89): the field being typed in is drawn on the canvas from Budget's tokens and art, not a page input */
+  { const code = codeOnly(jv);
+    C.ok('journal-views makes no page input for typing', !/createElement\(\s*['"](input|textarea)['"]\s*\)/.test(code));
+    C.ok('journal-views sets no type, border or colour in page styles', !/font:\s*\d+px|border:\s*[\d.]+px\s+solid|#[0-9A-Fa-f]{6};/.test(code));
+    ['overlayCorrection', 'overlayRect', 'placeFieldEl', 'fieldCanvasRect', '__budgetFieldOverlay'].forEach(n =>
+      C.ok('phase 5 deleted ' + n, !new RegExp('\\b' + n + '\\b').test(code)));
+    C.ok('the open field is a JRender TextField on the LiveField screenLayout lays out', /this\.r\.textField\(/.test(jv) && /D\.place\('LiveField'/.test(jv) && /D\.liveStyle\(S\)/.test(jv)); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});

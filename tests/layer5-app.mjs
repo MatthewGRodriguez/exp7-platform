@@ -113,7 +113,7 @@ export async function layerApp(load) {
     const FV = V.Exp7Fail, J = V.Exp7Journal, recs = FV.records();
     C.ok('a forced failure of Budget\'s open is recorded and Budget is not open', !V.Exp7Apps.opened().includes('budget') && recs.some(r => r.code === 'FORCED' && r.context === 'app.open:budget'), JSON.stringify(recs));
     C.ok('with Budget not open, its pack is not assigned', !V.Exp7Art.pack('budget'));
-    const tries = [['Home', () => J.homeLayout({})], ['a screen', () => J.screenLayout({ hostW: 390, core: V.JRViews.__core(), fonts: [0, 1], model: { route: 'monthly', parts: [] } })],
+    const tries = [['Home', () => J.homeLayout({})], ['a screen', () => J.screenLayout({ hostW: 390, core: V.JRViews.__core(), fonts: [0, 1], model: { route: 'monthly', parts: [] }, live: '' })],
       ['a screen model', () => J.screenModel('monthly', {})], ['the views', () => J.viewLayout({}, 390)], ['the fonts', () => J.fonts()]];
     tries.forEach(([what, fn]) => { const r = attempt(V, 'x', fn); C.ok('with Budget not open, ' + what + ' fails with APP_INVALID', r.failed && code(r) === 'APP_INVALID', JSON.stringify(r.records)); }); }
 

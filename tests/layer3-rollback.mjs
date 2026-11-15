@@ -2,8 +2,8 @@
  * case, each tap is made twice: once with the layout forced to fail, once without. Forced, the action fails, its fail logic
  * runs (Home.lastFailure is FORCED), nothing is repainted, and every piece of state it may change (route, open field,
  * window.__budgetUi, the plan session) is byte-equal to before. Unforced, it succeeds; an action that repaints when it
- * succeeds must have failed when forced. Taps that reach past the screen (saving, text editors, the month popup) are
- * counted and skipped. */
+ * succeeds must have failed when forced. Taps that reach past the screen (saving, the month popup) are counted and
+ * skipped; a text field's tap opens its LiveField and is made like any other (1.8.89). */
 import { Checks } from './lib/check.mjs';
 import { SCREEN_CASES } from './fixtures/screens.mjs';
 import { homeOn, tapsOf, stateOf, reachesPast } from './lib/home.mjs';
@@ -37,6 +37,6 @@ export async function layer3(load) {
       h.restore(snap); h.dateTarget = snap.dateTarget; if (h.render() !== true) C.ok(c.name + ': reopens after ' + t.act, false);
     }
   }
-  C.info('taps made twice', made); C.info('taps skipped (save, text editors, the month popup)', skipped);
+  C.info('taps made twice', made); C.info('taps skipped (save, the month popup)', skipped);
   return C;
 }
