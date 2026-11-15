@@ -6,7 +6,7 @@
  * ("#id") or to another state of the same variant ("=hover"). Drawings compile to JRViews items in the piece's coordinates:
  *   rect fill -> rect (rrect with rx); rect stroke -> border (the stroke's outer edge, drawn inside); circle fill -> rrect;
  *   circle stroke -> border; path fill -> path; path stroke -> stroke (width, join, cap, miterlimit, dasharray).
- * Colours are #rrggbb or var(--token). Every shape names its fill (none or a colour), since SVG's default fill is black.
+ * Colours are #rrggbb, #rrggbbaa (see-through, phase 4) or var(--token). Every shape names its fill (none or a colour), since SVG's default fill is black.
  * Anything outside the subset fails here, naming the file, the element and its line. Gradients, use and tile are not built yet. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -44,9 +44,9 @@ export function parseXml(src, file) {
 const num = (file, el, name, v) => { const n = Number(v); if (v == null || v === '' || !isFinite(n)) fail(file, el.line, '<' + el.tag + '> ' + name + ' must be a number, got ' + JSON.stringify(v)); return n; };
 function colour(file, el, name) {
   const v = el.attrs[name]; if (v == null) return undefined; if (v === 'none') return null;
-  if (/^#[0-9A-Fa-f]{6}$/.test(v)) return v.toUpperCase();
+  if (/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(v)) return v.toUpperCase();
   const m = /^var\(--([A-Za-z][A-Za-z0-9]*)\)$/.exec(v); if (m) return { token: m[1] };
-  fail(file, el.line, '<' + el.tag + '> ' + name + '="' + v + '": use #rrggbb, var(--token) or none (gradients are not built yet)');
+  fail(file, el.line, '<' + el.tag + '> ' + name + '="' + v + '": use #rrggbb, #rrggbbaa, var(--token) or none (gradients are not built yet)');
 }
 /* transforms: translate, scale, matrix; composed as [a b c d e f] */
 const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
