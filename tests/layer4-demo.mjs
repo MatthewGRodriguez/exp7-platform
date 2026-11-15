@@ -33,7 +33,7 @@ function page(W, html) {
       remove() {}, addEventListener() {}, removeEventListener() {}, closest() { return null; }, querySelector() { return null; }, querySelectorAll() { return []; },
       focus() {}, select() {}, setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k] == null ? null : this[k]; }, removeAttribute(k) { delete this[k]; },
       getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; }, get firstChild() { return this.children[0] || null; } };
-    Object.defineProperty(e, 'clientWidth', { get() { if (id === 'demoFrame') return P.width; if (id === 'demoBody') return els.get('t-canvas').classList.contains('on') ? P.width : 0; return 0; } });
+    Object.defineProperty(e, 'clientWidth', { get() { if (id === 'demoFrame') return P.width + 40; if (id === 'demoBody') return els.get('t-canvas').classList.contains('on') ? P.width : 0; return 0; } });
     return e;
   }
   ids.forEach(id => els.set(id, el(/^t-/.test(id) ? 'section' : 'div', id)));
@@ -47,6 +47,8 @@ function page(W, html) {
   W.dispatchEvent = e => { (on.win[e.type] || []).forEach(f => f(e)); return true; };
   W.CustomEvent = class { constructor(type, o) { this.type = type; this.detail = o && o.detail; } };
   W.ResizeObserver = class { constructor(f) { this.f = f; P.observers.push(this); } observe() {} disconnect() {} };
+  /* the frame's box has 20 px of padding each side, as in the demo's CSS: the screen is drawn at the width inside it */
+  W.getComputedStyle = e => e.id === 'demoFrame' ? { paddingLeft: '20px', paddingRight: '20px' } : { paddingLeft: '0px', paddingRight: '0px' };
   W.history = { replaceState() {} }; W.location.hash = ''; W.isSecureContext = true;
   W.parent = { postMessage(p) { P.pubs.push(p); } };
   W.navigator = { userAgent: 'node (layer demo)', clipboard: { writeText: async s => { P.clip.push(s); } } };
@@ -100,6 +102,9 @@ export async function layer4demo(load) {
       C.ok(at + ': every button is ' + btnH + ' px tall (tap targets never shrink)', short.length === 0, short.slice(0, 3).map(n => n.key + ' ' + n.hit[3]).join('; '));
     }
   }
+  /* a resize: the observer redraws both screens at the new width in the next frame, with no failure */
+  { P.width = 500; F.clear(); P.observers.forEach(o => o.f([])); await new Promise(r => setTimeout(r, 5)); await settle(W);
+    const S2 = W.Exp7DemoUI.screens(); C.ok('a resize redraws the frame and the open screen at the width inside their boxes (500)', S2.frame.w === 500 && S2.body.w === 500 && F.records().length === 0, S2.frame.w + ' ' + S2.body.w + ' ' + JSON.stringify(F.records())); }
   P.width = 390; F.clear(); W.exp7show('atlas'); await settle(W);
   { const tabs = controls(FRAME).filter(n => /^tab:/.test(n.vm.act));
     C.ok('the frame has a tab button for each of the 10 tabs, the shown one on', tabs.length === 10 && tabs.filter(n => n.vm.on).length === 1 && tabs.find(n => n.vm.on).vm.act === 'tab:atlas', tabs.map(n => n.vm.act + (n.vm.on ? '*' : '')).join(','));
