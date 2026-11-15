@@ -66,6 +66,9 @@ function oldForm(it, old) { const k = it[0];
   if (k === 'tbox') { const o = it.slice(0, 8); if (old) o[5] = placed(o[5]); return o; }
   if (k === 'rich') { const o = it.slice(0, 6); if (old) o[3] = o[3].map(r => Object.assign({}, r, { text: placed(r.text) })); return o; }
   return it; }
+/* 1.8.87: a bold label wider than its room shrinks to fit on one line (1.8.86 gave it a rich item that wrapped out of its box) */
+const shrunkBold = (o, n) => o[0] === 'rich' && n[0] === 'rich' && o[3].length === 1 && n[3].length === 1 && o[3][0].bold && n[3][0].bold
+  && o[3][0].text === n[3][0].text && n[3][0].size < o[3][0].size && o[4] > 0 && n[4] === 0 && Math.abs(n[2] - (o[2] + 0.92 * (o[3][0].size - n[3][0].size))) < 1e-6;
 const markItems = n => new Set((n.art || []).filter(a => a.slot === 'mark.glyph').flatMap(a => a.idle));
 const texts = L => L.nodes.flatMap(n => n.items.flatMap(it => it[0] === 'text' || it[0] === 'tbox' ? [String(it[5])] : it[0] === 'rich' ? it[3].map(r => String(r.text)) : []));
 /* what changed from 1.8.86 to 1.8.87 in one view state: { bad: [...], listed: '...' or null } */
@@ -78,15 +81,15 @@ function explain(b, c) {
   const old = texts(LO).join(''); MARK_CH.lastIndex = 0;
   if (MARK_CH.test(old)) return { bad: [], listed: 'platform look: its marks are Mark art' };
   if (/[\u0100-\u017F]/.test(old)) return { bad: [], listed: 'platform look: letters from U+0100-017F draw in DejaVu Sans' };
-  const bad = []; if (LO.H !== LN.H) bad.push('height ' + LO.H + ' -> ' + LN.H);
-  LO.nodes.forEach((a, i) => { const n = LN.nodes[i], mi = markItems(n), ni = n.items.filter(it => !mi.has(it));
+  const bad = []; let shrunk = 0; if (LO.H !== LN.H) bad.push('height ' + LO.H + ' -> ' + LN.H);
+  LO.nodes.forEach((a, i) => { const n = LN.nodes[i], mi = markItems(n), ni = n.items.filter(it => !mi.has(it)).map((it, j) => { const o = a.items[j]; if (o && shrunkBold(o, it)) { shrunk++; return o; } return it; });
     if (JSON.stringify(a.items.map(it => oldForm(it, true))) !== JSON.stringify(ni.map(it => oldForm(it, false)))) bad.push('items of ' + a.key);
     if (JSON.stringify(a.hit) !== JSON.stringify(n.hit)) bad.push('hit of ' + a.key);
     const ha = a.hovItems || null, hn = n.hovItems ? n.hovItems.filter(it => !mi.has(it)) : null;
     if (JSON.stringify(ha && ha.map(it => oldForm(it, true))) !== JSON.stringify(hn && hn.map(it => oldForm(it, false)))) bad.push('hover of ' + a.key); });
   const mk = new Set(Object.keys(b.meta).concat(Object.keys(c.meta))); mk.forEach(k => { if (b.meta[k] !== c.meta[k]) bad.push('fields of ' + k); });
   if (c.enter !== b.enter) bad.push('entrance list');
-  return { bad, listed: 'platform look: its text draws in DejaVu Sans, the font it is measured in' }; }
+  return { bad, listed: shrunk ? 'platform look: a bold label too wide for its room shrinks to fit on one line' : 'platform look: its text draws in DejaVu Sans, the font it is measured in' }; }
 function differences(b, c) { const d = [];
   if (c.failed) return ['failed: ' + c.failed.join(' | ')];
   if (b.failed) return ['the previous release failed here'];
@@ -150,6 +153,11 @@ export async function layer4(load) {
         (n.art || []).filter(a => a.slot === 'mark.glyph').forEach(a => { drawn++; const tone = a.variant.split('-')[1]; if (!tones.includes(tone) || !Array.isArray(T[tone])) wrongTone++; }); }); }
     C.info('marks drawn as art', drawn + ' (' + places + ' places held in text, some cut by an ellipsis)');
     C.ok('no text item draws a mark character', inText === 0, inText + ' texts');
+    /* a label (one bold run, line factor 1.25) lays out on one line in the fonts it names: it never wraps out of its box */
+    let labels = 0, wrapped = []; const core = W.JRViews.__core();
+    for (const [k, c] of now) { if (c.failed) continue; c.L.nodes.forEach(n => n.items.forEach(it => { if (it[0] !== 'rich' || it[5] !== 1.25 || it[3].length !== 1 || !it[3][0].bold) return; labels++;
+      const L = core.richLayout(it[3], { maxw: it[4], lineHeight: it[5], font: it[6], boldFont: it[7] }, it[1], it[2]); if (L.lines.length !== 1) wrapped.push(k + ' ' + n.key); })); }
+    C.ok('every bold label lays out on one line (' + labels + ')', labels > 0 && wrapped.length === 0, wrapped.slice(0, 4).join('; '));
     C.ok('marks are drawn as Mark art, each in a tone the view tokens have', drawn > 0 && drawn <= places && wrongTone === 0, drawn + ' drawn, ' + wrongTone + ' in an unknown tone'); }
 
   /* fail first */

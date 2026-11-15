@@ -125,7 +125,7 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   view state with no mark and no Latin Extended-A letter must lay out the same apart from the fonts its items name; every
   other state must be explained by a listed change (the platform's text drawn in DejaVu Sans, its marks drawn as art, its
   new letters, Budget measured in Source Sans 3), which it prints. It also checks that no text draws a mark character,
-  that every mark is Mark art in a tone the view tokens have, that Budget's Mark art draws each tone in the colour
+  that every mark is Mark art in a tone the view tokens have, that every bold label lays out on one line, that Budget's Mark art draws each tone in the colour
   `VIEW_JOURNAL` gives it, and that a mark in a colour no tone has fails with `TOKEN_UNKNOWN` and a character no font has
   with `GLYPH_MISSING`. `layer4-chrome.mjs` compares the chrome with 1.8.80's capture apart from the fonts the items name
   (a listed change) and checks that its text is in the chrome tokens' fonts. `tools/jrf_font.py place` adds the blank
