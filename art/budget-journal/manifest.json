@@ -1571,6 +1571,155 @@
    ]
   },
   {
+   "component": "ViewHead",
+   "slot": "head.rule",
+   "file": "ViewHead/head.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "line": {
+     "idle": "#line-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.82's journal views and Home focus ring as drawn in code before phase 4 part 3"
+   ]
+  },
+  {
+   "component": "DateBand",
+   "slot": "band.background",
+   "file": "DateBand/band.background.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "#plain-hover",
+     "pressed": "=hover",
+     "focus": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.82's journal views and Home focus ring as drawn in code before phase 4 part 3"
+   ]
+  },
+  {
+   "component": "MoneyRow",
+   "slot": "row.rule",
+   "file": "MoneyRow/row.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "lineSoft": {
+     "idle": "#lineSoft-idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.82's journal views and Home focus ring as drawn in code before phase 4 part 3"
+   ]
+  },
+  {
+   "component": "TotalRow",
+   "slot": "total.rule",
+   "file": "TotalRow/total.rule.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "divider": {
+     "idle": "#divider-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.82's journal views and Home focus ring as drawn in code before phase 4 part 3"
+   ]
+  },
+  {
+   "component": "FocusFrame",
+   "slot": "focus.ring",
+   "file": "FocusFrame/focus.ring.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "exp7-budget-studies SPEC.md: the journal look (white page, thin rules, chevrons, tints, the mint band)",
+    "Budget 1.8.82's journal views and Home focus ring as drawn in code before phase 4 part 3"
+   ]
+  },
+  {
    "component": "Panel",
    "slot": "panel.face",
    "file": "views/Panel/panel.face.svg",

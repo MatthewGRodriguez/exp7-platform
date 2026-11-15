@@ -77,6 +77,15 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 10:45 CT, Claude: design system phase 4, part 3 (journal views and Home's focus ring), 1.8.83
+
+- **What:** the journal's plan, monthly expenses (ledger) and cash views are laid out from components now (`Exp7Journal.viewLayout`, new ViewHead, DateBand, Label, MoneyRow, TotalRow, plus Note and Row), and Home's keyboard focus ring is art (FocusFrame), drawn before anything shows. journal-views' colour, type and spacing tables, its hand-drawn chevrons and marks, its old hand-placed layout, and Home's plan picker and date menus (nothing could open them) are removed.
+- **Art in this repo:** five more pieces in `art/budget-journal/` (60 in all): ViewHead's rule, DateBand's month band, MoneyRow's and TotalRow's rules, and FocusFrame's ring. Colours are tokens.
+- **On screen:** the same as 1.8.82 to 1/64 px, except names and notes that were cut off at the edge now wrap (and move what is under them down), and a view's navigation tap area is the view's height. Calendar and agenda journal kinds now fail; nothing in the app builds them.
+- **Tests:** in exp7-jrender: new `tests/layer4-journal.mjs`; small edits to `tests/run.mjs`, `tests/README.md`, `tests/layer4-views.mjs` (leaves the journal states to the new layer) and `tests/lib/home.mjs` (drops stubs for the removed menus).
+- **Not yet:** the Exp7 demo; its scope is a question for Matthew.
+- PRs are Matthew's to merge.
+
 ### 2026-11-15 09:50 CT, Claude: design system phase 4, part 2 (TopBar and Apps picker), 1.8.82
 
 - **What:** the platform's top bar and Apps picker are design system components now. New script `design-chrome` registers TopBar, ChromeButton, Avatar, AppsPanel and AppCard; `Exp7Chrome.layout(model, W)` lays them out, and `PlatformChromeJR` builds models instead of HTML. Same draw lists as 1.8.80, except a selected app card goes back to its own gold after hover.

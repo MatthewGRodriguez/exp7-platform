@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 48" width="394" height="48" data-piece="FocusFrame/focus.ring">
+  <!-- FocusFrame focus.ring: Home's keyboard focus ring, 1.5 wide in the accent, its outer edge on the slot's edge -->
+  <g id="plain-idle">
+    <rect x="0.75" y="0.75" width="392.5" height="46.5" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+  </g>
+</svg>
