@@ -21,7 +21,10 @@ const EPS = 0.02;
 const LATIN = []; for (let cp = 0xA0; cp <= 0x17F; cp++) LATIN.push(cp);
 const printable = cp => !/\s/.test(String.fromCodePoint(cp)) && cp !== 0xAD; /* spaces and the soft hyphen draw no ink */
 const show = r => '[' + r.map(v => Math.round(v * 100) / 100).join(',') + ']';
-const fingerprint = L => JSON.stringify([L.H, L.colW, L.padX, L.positions, Object.keys(L.Ls).map(k => L.Ls[k].nodes.map(n => [n.id, n.items, n.hit, n.vm && n.vm.act]))]);
+/* stroke options with JRender's defaults written out (miter join, butt cap, miter limit 10): since 1.8.80 strokes come from art,
+ * which writes every option; the draw list encodes both the same (layer-art.mjs compares the bytes) */
+const strokes = items => items.map(it => it[0] === 'stroke' ? ['stroke', it[1], it[2], Object.assign({ join: 'miter', cap: 'butt', miterLimit: 10 }, it[3])] : it);
+const fingerprint = L => JSON.stringify([L.H, L.colW, L.padX, L.positions, Object.keys(L.Ls).map(k => L.Ls[k].nodes.map(n => [n.id, strokes(n.items), n.hit, n.vm && n.vm.act]))]);
 
 function prevPath() {
   if (process.env.EXP7_PREV) return path.resolve(process.env.EXP7_PREV);

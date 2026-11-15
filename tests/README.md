@@ -5,8 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 5 (journeys) and glyphs
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs parity
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 5 (journeys), glyphs and art
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -48,3 +48,11 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   the release.
 - `lib/lean.mjs` loads a lean file; `lib/check.mjs` holds the result list; `lib/home.mjs` a Budget Home with no DOM;
   `fixtures/budget.mjs` the Budget fixtures and `fixtures/screens.mjs` the screen states.
+- `layer-art.mjs` (1.8.80, phase 3): Budget's art pack in the lean is exactly what `tools/art/compile.mjs` makes from its
+  SVG sources (`EXP7_ART`, default `../exp7-budget-studies/art/budget-journal`), covers every slot, variant and state of
+  every component and passes the validator; broken pieces fail with `ART_OUTSIDE`, `ART_INVALID` or `ART_MISSING`; fit
+  pieces shrink about their anchor and nine pieces past their supports scale evenly, never cut; swaps for the app, one
+  screen or one instance change only what they name, and a failed swap keeps the art there was; dark art under dark text
+  fails with `CONTRAST_LOW`. The gate: against 1.8.79 (`EXP7_ART_PREV`, or `EXP7_ART_PREV_REF`, default `9affc0a`) Home in
+  six states at seven widths on two fixtures and every other screen at 320, 390 and 1024 encode to the same draw-list bytes,
+  view by view, and every node hovers to the same bytes as 1.8.79's recolour.

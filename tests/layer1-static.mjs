@@ -4,7 +4,7 @@
  * estimates and the journal's substitute font are gone; remaining fallbacks listed. */
 import { Checks, attempt } from './lib/check.mjs';
 
-const DESIGN = ['design-fail', 'design-tokens', 'design-bounds', 'design-components'];
+const DESIGN = ['design-fail', 'design-tokens', 'design-bounds', 'design-art', 'design-components'];
 const COMPONENTS = ['Page', 'Heading', 'DateHeading', 'DatePicker', 'MiniMonth', 'Legend', 'Note', 'Row', 'LinkRow',
   /* phase 2: the forms and the other screens */
   'BackBar', 'Title', 'Section', 'Divider', 'Field', 'Choice', 'Every', 'Toggle', 'Pair', 'PrimaryBand', 'TimePicker', 'FieldDatePicker', 'HourRow',
@@ -46,8 +46,9 @@ export async function layer1(W) {
   /* components */
   C.ok('components registered', COMPONENTS.every(n => D.get(n)), 'missing: ' + COMPONENTS.filter(n => !D.get(n)).join(', '));
   D.names().forEach(n => { const d = D.get(n);
-    C.ok(n + ' declares bounds, slots, states and fixtures', typeof d.bounds === 'function' && Array.isArray(d.slots) && d.states.length > 0 && d.fixtures.length > 0); });
-  F.clear(); D.register({ name: 'Broken', bounds: () => null, slots: ['x'], states: ['idle'] });
+    C.ok(n + ' declares bounds, slots (each with its variants), states and fixtures', typeof d.bounds === 'function' && d.slots && typeof d.slots === 'object' && !Array.isArray(d.slots)
+      && Object.values(d.slots).every(v => Array.isArray(v) && v.length > 0) && d.states.length > 0 && d.fixtures.length > 0); });
+  F.clear(); D.register({ name: 'Broken', bounds: () => null, slots: { x: ['plain'] }, states: ['idle'] });
   C.ok('a component without fixtures is refused', !D.get('Broken') && F.records().some(r => r.code === 'COMPONENT_INVALID'));
 
   /* tokens */
@@ -60,6 +61,8 @@ export async function layer1(W) {
     C.ok('a token set with ' + what + ' fails with ' + code, r.failed && r.records[0] && r.records[0].code === code, JSON.stringify(r.records)); }
   const budget = attempt(W, 'tokens', () => T.check('budget', T.BUDGET_JOURNAL)).value;
 
+  /* Budget's art pack is assigned (once, in its own context) before anything of Budget's is laid out */
+  { const r = attempt(W, 'art', () => W.Exp7Journal.budgetArt()); C.ok('Budget\'s art pack loads, passes the validator and covers every component', !r.failed && !!W.Exp7Art.pack('budget'), JSON.stringify(r.records)); }
   /* every component's fixtures lay out with no failure at phone widths */
   const core = W.JRViews.__core(), fonts = W.Exp7Journal.fonts(), fontIds = {}; fontIds[budget.font] = fonts[0]; fontIds[budget.fontStrong] = fonts[1];
   for (const n of D.names()) for (const [fi, fx] of D.get(n).fixtures.entries()) for (const w of [320, 390]) {
@@ -74,15 +77,15 @@ export async function layer1(W) {
     C.ok(k + ': no throw, try or catch', !/\b(throw|try|catch)\b/.test(code), (code.match(/.{0,40}\b(throw|try|catch)\b.{0,40}/) || [''])[0]);
     const defaults = code.match(/\|\|\s*(null|undefined|true|false|\{\s*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
     C.ok(k + ': no || defaults', !defaults, defaults && defaults.join(' ')); }
-  for (const k of ['design-components', 'homeLayout', 'design-bounds']) { const raw = lintable[k], code = codeOnly(raw);
+  for (const k of ['design-components', 'homeLayout', 'design-bounds', 'design-art']) { const raw = lintable[k], code = codeOnly(raw);
     C.ok(k + ': no literal colours', !/#[0-9a-fA-F]{6}\b/.test(raw.replace(/\/\*[\s\S]*?\*\//g, ''))); }
   for (const k of ['design-components', 'homeLayout', 'screenLayout']) { const code = stripFixtures(codeOnly(k === 'homeLayout' ? homeSrc : k === 'screenLayout' ? screenSrc : lintable[k]))
-      .replace(/var WEEK = 7, HALF = 2, NO_ROOM = 0, DAY_HOURS = 24, STAR_POINTS = 5;/, '').replace(/var DAY_HOURS=24, HOUR_MINUTES=60;/, '')
+      .replace(/var A = root\.Exp7Art, WEEK = 7, HALF = 2, NO_ROOM = 0, DAY_HOURS = 24, LEVELS = \{ L: 1, M: 1, C: 1 \};/, '').replace(/var DAY_HOURS=24, HOUR_MINUTES=60;/, '')
       .replace(/\[\d+\]/g, '[i]').replace(/\.slice\(\d+(,\s*\d+)?\)/g, '.slice(i)');
     const nums = (code.match(/(?<![\w$.])\d+(\.\d+)?(e-?\d+)?(?![\w$])/g) || []).filter(v => !['0', '1', '2', '1e-6'].includes(v));
     C.ok(k + ': no literal sizes (0, 1 and 2 aside)', nums.length === 0, nums.join(' ')); }
   /* every failable result is checked: a name bound to a failable call is compared with FAIL before it is used again */
-  const SHARED = 'place|tokens|colours|field|glyphs|rule|hit|control|D\\.place|D\\.tokens|D\\.field|S\\.token|S\\.color|S\\.font|S\\.line|S\\.para|S\\.centred|S\\.fit|this\\.fit|this\\.font|this\\.token|this\\.color|homeLayout|TK\\.check|T\\.check|entryRow|choiceRow|bounds';
+  const SHARED = 'place|tokens|colours|field|art|glyph|chevron|rule|hit|control|A\\.draw|D\\.place|D\\.tokens|D\\.field|S\\.token|S\\.color|S\\.font|S\\.line|S\\.para|S\\.centred|S\\.fit|this\\.fit|this\\.font|this\\.token|this\\.color|homeLayout|TK\\.check|T\\.check|entryRow|choiceRow|bounds';
   const FAILABLE = { 'design-components': new RegExp('\\b(' + SHARED + ')\\('), 'design-bounds': new RegExp('\\b(' + SHARED + '|axis)\\('), homeLayout: new RegExp('\\b(' + SHARED + '|at)\\(') };
   for (const k of ['design-components', 'design-bounds', 'homeLayout']) { const code = codeOnly(lintable[k]), bad = [];
     const re = /\b(?:var\s+)?([A-Za-z_$][\w$]*)\s*(?<![=!<>])=(?!=)\s*([^;,]*?)[;,]/g; let m;
