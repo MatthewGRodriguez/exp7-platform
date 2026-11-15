@@ -1,8 +1,8 @@
-/* The Exp7 demo on canvas (design system phase 4, parts 4a and 4b, 1.8.84 and 1.8.85; docs/design-system.md section 10).
+/* The Exp7 demo on canvas (design system phase 4, parts 4a, 4b and 4c, 1.8.84 to 1.8.86; docs/design-system.md section 10).
  * The demo package (the lean's apppkg) runs in the Node vm on a small stand-in page: elements by id, a width for the two canvas
  * boxes, a clipboard that records what it is given, and View.show laying out without a GPU (displayListOnly). Checks:
  * - the demo boots and says it is ready, with nothing in Exp7Fail.records();
- * - the frame and each canvas tab (Atlas, Proposal console, Two writers, Storage, Circuit language, About) lay out at 320, 390 and 1024 with no failure, inside the
+ * - the frame and every tab (Atlas, Proposal console, Two writers, Storage, Circuit language, Paths, Calendar, Board, Plan, About) lay out at 320, 390 and 1024 with no failure, inside the
  *   width, with every control's act handled by the screen and every button as tall as the button token (tap targets never
  *   shrink);
  * - the acts do what the HTML did: pick, pref, unavailable, clear, method, joy steps (bounded 0…10), dates (a text that is not a
@@ -14,23 +14,29 @@
  * - Storage (4b): the log's rows and bytes, the 5000-op batch's round-trip, the per-path counts;
  * - Circuit language (4b): the default source parses with its rules as chips, Run rule, a rule's arguments, arguments that are not
  *   JSON, the demo sequence, a source that does not parse (the last good score stays), the score's graph;
+ * - Paths (4c): the tree with every path of the atlas under its nodes, a node closing and opening, collapse and expand all, the flat
+ *   list, the prefix and the search, the last proposal's paths and their nodes marked, a failing path the atlas does not have;
+ * - Calendar, Board and Plan (4c): the view drawn above the screen (setView is recorded here, layer views draws views), its
+ *   heading and JRender status, its proposals and their result, the discrepancies, the ranking and its history, the what-if,
+ *   and the deep paths it reads, touched first;
  * - fail first: an unknown tab, an act with no handler, a pre-fill from an unknown path, a character the fonts lack, a screen with no box and a screen whose model names an unknown ink each
  *   fail with the right code, and nothing is drawn in their place;
  * - what part 4a removed stays removed: the codec estimates, the clipboard's execCommand fallback, the boot steps that kept
  *   going after a failure, and the demo's Budget mode; what part 4b removed: the HTML Two writers, Storage and Circuit, their
- *   renderers, and the editing demo's own Doc and Panel helpers. */
+ *   renderers, and the editing demo's own Doc and Panel helpers; what part 4c removed: the HTML Paths and view tabs, their
+ *   renderers, and the views host's HTML builders for the side panels. */
+import { readFileSync } from 'node:fs';
 import { leanPath, blocksOf } from './lib/lean.mjs';
 import { Checks } from './lib/check.mjs';
 
-const WIDTHS = [320, 390, 1024], CANVAS_TABS = ['atlas', 'console', 'sync', 'storage', 'circuit', 'about'];
+const WIDTHS = [320, 390, 1024], CANVAS_TABS = ['atlas', 'console', 'sync', 'storage', 'circuit', 'paths', 'cal', 'brd', 'plan', 'about'];
 const tick = () => new Promise(r => setTimeout(r, 0));
 
 export function appOf(W) { const b = W.__blocks.find(x => x.id === 'apppkg'); return new TextDecoder().decode(Uint8Array.from(atob(b.code.trim()), c => c.charCodeAt(0))); }
 
-/* the stand-in page: every id in the demo's HTML is an element; vf-* (the view canvases) are left out, so the HTML view tabs stay
- * idle (layer views tests them) */
+/* the stand-in page: every id in the demo's HTML is an element */
 function page(W, html) {
-  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]).filter(id => !/^vf-/.test(id)));
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
   const sections = [...html.matchAll(/<section id="([^"]+)"/g)].map(m => m[1]);
   const els = new Map(), on = { doc: {}, win: {} }, P = { width: 390, pubs: [], clip: [], fields: [], observers: [] };
   function el(tag, id) {
@@ -40,7 +46,7 @@ function page(W, html) {
       remove() {}, addEventListener() {}, removeEventListener() {}, closest() { return null; }, querySelector() { return null; }, querySelectorAll() { return []; },
       focus() {}, select() {}, setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k] == null ? null : this[k]; }, removeAttribute(k) { delete this[k]; },
       getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; }, get firstChild() { return this.children[0] || null; } };
-    Object.defineProperty(e, 'clientWidth', { get() { if (id === 'demoFrame') return P.width + 40; if (id === 'demoBody') return els.get('t-canvas').classList.contains('on') ? P.width : 0; return 0; } });
+    Object.defineProperty(e, 'clientWidth', { get() { if (id === 'demoFrame') return P.width + 40; if (id === 'demoBody') return P.width; return 0; } });
     return e;
   }
   ids.forEach(id => els.set(id, el(/^t-/.test(id) ? 'section' : 'div', id)));
@@ -66,10 +72,10 @@ function page(W, html) {
   V.show = function (c, m, w, o) { if (!this.s) { const pos = [0, 0]; this.s = { scroll(g, x, y) { pos[0] = x; pos[1] = y; }, scrollPos() { return pos.slice(); } }; }
     return show.call(this, c, m, w, Object.assign({}, o, { displayListOnly: true })); };
   V.textField = function (o) { const f = { o, value: o.value, focused: false, m: { a: 0, f: 0, select(a, b) { this.a = a; this.f = b; } }, focus() { this.focused = true; }, render() {}, remove() {} }; P.fields.push(f); return f; };
-  /* the standard views on each replica (rv-alice, rv-bob) are JRViews views that layer views tests: here setView records what
-   * it is asked to draw, and draws nothing */
-  const setView0 = W.setView; P.views = [];
-  W.setView = function (id, w, root, cb, ro) { if (!/^rv-/.test(id)) return setView0.apply(this, arguments); P.views.push({ id, rev: w.rev, root, ro, hidden: els.get(id).hidden }); };
+  /* the standard views (vf-cal, vf-brd, vf-plan) and the views on each replica (rv-alice, rv-bob) are JRViews views that layer
+   * views tests: here setView records what it is asked to draw, and draws nothing */
+  P.views = [];
+  W.setView = function (id, w, root, cb, ro) { if (!/^(rv|vf)-/.test(id)) throw new Error('the demo drew a view it does not have: ' + id); P.views.push({ id, rev: w.rev, root, ro, hidden: els.get(id).hidden, cb }); };
   P.els = els; P.on = on;
   return P;
 }
@@ -262,6 +268,81 @@ export async function layer4demo(load) {
     BODY.form.src = src0; await act(BODY, 'src:src'); C.ok('the source parses again once it is fixed', /Parsed 5 statements/.test(body()) && !/Error on line/.test(body())); }
   await act(BODY, 'graph'); C.ok('Show graph shows the score\'s JBlueprint graph', /"nodes":\[/.test(body())); await act(BODY, 'graph');
 
+  /* 6 Paths */
+  F.clear(); W.exp7show('paths'); await settle(W);
+  const acts = re => BODY.view.L.nodes.filter(n => n.hit && n.vm && re.test(n.vm.act || '')).map(n => n.vm.act),
+    leaves = () => acts(/^prefill:/).map(a => a.slice(8)), pnodes = () => acts(/^node:/).map(a => a.slice(5)), rowOf = a => BODY.view.L.nodes.find(n => n.hit && n.vm && n.vm.act === a);
+  { const all = W.exp7paths.flatten(A()), t0 = performance.now(); BODY.draw(); await BODY.chain; const ms = performance.now() - t0;
+    const tops = [...new Set(all.map(x => x.path.split('/')[0]))], inner = new Set(); all.forEach(x => { const a = x.path.split('/'); for (let i = 1; i < a.length; i++) inner.add(a.slice(0, i).join('/')); });
+    C.ok('Paths: the tree shows every path of the atlas once, and a row for every node, and says how many', all.length > 1000 && leaves().length === all.length && new Set(leaves()).size === all.length
+      && pnodes().length === inner.size && new RegExp(all.length + ' / ' + all.length + ' paths · atlas rev ' + A().rev).test(body()), leaves().length + ' of ' + all.length + ', ' + pnodes().length + ' nodes of ' + inner.size);
+    const at = a => acts(/^(prefill|node):/).indexOf(a);
+    C.ok('a node\'s row comes before its child nodes, and they before its own paths', at('node:items/getthere') < at('node:items/getthere/alts') && at('node:items/getthere/alts') < at('prefill:items/getthere/id') && at('node:items') === 0, [at('node:items/getthere'), at('node:items/getthere/alts'), at('prefill:items/getthere/id')].join(' '));
+    C.info('Paths tab', all.length + ' paths, ' + inner.size + ' nodes, laid out in ' + ms.toFixed(0) + ' ms (no GPU)');
+    { const cws = () => [...new Set(BODY.view.L.nodes.filter(n => n.hit && n.vm && /^copy:/.test(n.vm.act || '')).map(n => Math.round(n.hit[2])))];
+      const at390 = cws(); P.width = 1024; BODY.draw(); await BODY.chain; const at1024 = cws(); P.width = 390; BODY.draw(); await BODY.chain;
+      C.ok('Paths rows: columns path, value and copy; the type and owner on the line under each row', /\b(string|number|array|object|boolean|null) · owner \S/.test(body()) && !/\btype\b\s*\n\s*owner\b/.test(body()), body().slice(0, 600));
+      C.ok('a squeezed table keeps its buttons whole: the copy buttons are as wide at 390 as at 1024 (tap targets never shrink)', at390.length === 1 && at390.join() === at1024.join() && at390[0] >= 40, at390.join() + ' / ' + at1024.join()); }
+    await act(BODY, 'node:items/getthere');
+    const shut = leaves().filter(p => p.startsWith('items/getthere/')).length, nr = rowOf('node:items/getthere');
+    C.ok('tapping a node closes it: its paths and child nodes go, its row stays with +, and again opens it', shut === 0 && !pnodes().some(q => q.startsWith('items/getthere/')) && !!nr && /^\+ items\/getthere\/$/.test(texts({ view: { L: { nodes: BODY.view.L.nodes.filter(n => n.key.indexOf(nr.key + ':c0') === 0) } } }).trim())
+      && (await act(BODY, 'node:items/getthere'), leaves().length === all.length), shut + ' ' + (nr && nr.key));
+    await act(BODY, 'pclose');
+    C.ok('collapse all: only the roots\' rows show', leaves().length === 0 && pnodes().join() === tops.join(), pnodes().join());
+    await act(BODY, 'popen'); C.ok('expand all: every path shows again', leaves().length === all.length);
+    await act(BODY, 'pmode:flat');
+    C.ok('flat list: every path in atlas order, no node rows', leaves().join() === all.map(x => x.path).join() && pnodes().length === 0 && controls(BODY).some(n => n.vm.act === 'pmode:flat' && n.vm.on));
+    BODY.form.pPre = 'items/getthere/'; await act(BODY, 'pfilter:pPre');
+    C.ok('the prefix keeps the paths under it, and the count says so', leaves().length > 0 && leaves().every(p => p.startsWith('items/getthere/')) && new RegExp(leaves().length + ' / ' + all.length + ' paths').test(body()));
+    BODY.form.pPre = ''; BODY.form.pQ = 'harbor'; await act(BODY, 'pfilter:pQ');
+    C.ok('the search finds paths by path or value', leaves().length > 0 && leaves().every(p => { const x = all.find(y => y.path === p); return /harbor/i.test(p) || /harbor/i.test(JSON.stringify(x.v)); }), leaves().slice(0, 4).join());
+    BODY.form.pQ = 'layover'; await act(BODY, 'pmode:tree');
+    C.ok('a tree node with one path says "1 path"', /\b1 path\b/.test(body()) && !/\b1 paths\b/.test(body()), (body().match(/\d+ paths?\b/g) || []).join());
+    BODY.form.pQ = ''; await act(BODY, 'pfilter:pQ');
+    F.clear(); C.ok('a paths mode the tab does not have fails with COMPONENT_INVALID', BODY.act('pmode:list') === FAIL && F.records().some(r => r.code === 'COMPONENT_INVALID')); }
+  { X.submit([{ op: 'delta', path: 'joys/fun/value', value: 1 }], 'ui:test', 'layer demo'); await settle(W);
+    const r = rowOf('prefill:joys/fun/value'), j = rowOf('node:joys'), jf = rowOf('node:joys/fun'), other = rowOf('node:items');
+    C.ok('the last proposal: its note shows, its path\'s row and its nodes\' rows are marked changed, and its last change is in the row', /accepted/.test(body()) && r.vm.tone === 'ok' && j.vm.tone === 'ok' && jf.vm.tone === 'ok' && !other.vm.tone
+      && new RegExp(W.exp7paths.LAST().id + ' delta 1 @\\d+ms rev ').test(body()), [r.vm.tone, j.vm.tone, jf.vm.tone, other.vm.tone].join());
+    X.submit([{ op: 'set', path: 'items/nosuch/name', value: 'x' }], 'ui:test', 'layer demo'); await settle(W);
+    C.ok('a rejected proposal at a path the atlas does not have: the failing path shows in a note, and its root\'s row is marked', /items\/nosuch\/name — not in atlas/.test(body()) && rowOf('node:items').vm.tone === 'bad', body().match(/[^\n]*not in atlas[^\n]*/)); }
+
+  /* 7, 8, 9 the views */
+  { const VP = W.VP, roots = { cal: 'comp:trip_calendar', brd: 'comp:trip_calendar_board', plan: 'comp:reqs' };
+    C.ok('the three views are drawn from the live atlas at boot, with their roots', ['cal', 'brd', 'plan'].every(k => P.views.some(v => v.id === 'vf-' + k && v.root.join() === roots[k])), P.views.filter(v => /^vf-/.test(v.id)).map(v => v.id + ' ' + v.root).join('; '));
+    for (const k of ['cal', 'brd', 'plan']) { F.clear(); W.exp7show(k); await settle(W);
+      const vb = controls(BODY).filter(n => /^vp:/.test(n.vm.act));
+      C.ok(k + ': its view shows above the screen and the others are hidden; the screen has the view\'s heading, and a button for each of its ' + VP[k].length + ' proposals, the ones meant to fail marked',
+        !P.els.get('demoViews').hidden && ['cal', 'brd', 'plan'].every(j => P.els.get('vf-' + j).hidden === (j !== k)) && /vector model/.test(body()) && /The view is drawn above this screen by JRender/.test(body())
+        && vb.length === VP[k].length && vb.every((n, i) => !!n.vm.invalid === (VP[k][i][2] === 'r')), vb.length + ' ' + VP[k].length); }
+    W.exp7show('cal'); await settle(W);
+    C.ok('Calendar: no discrepancies at first', /No discrepancies: every jreq resolves/.test(body()));
+    { const n0 = P.views.length; await act(BODY, 'vp:0');
+      C.ok('a proposal button sends it through the checker (proc ui:views): the result shows under the buttons, and the three views draw again', A().items.getthere.values.date === '2027-04-12' && /Move travel to 2027-04-12/.test(body()) && /Accepted/.test(body())
+        && ['cal', 'brd', 'plan'].every(k => P.views.slice(n0).some(v => v.id === 'vf-' + k)) && W.exp7paths.LAST().proc === 'ui:views', A().items.getthere.values.date);
+      C.ok('the conflict shows in the discrepancies, with the paths to fix', /conflict: /.test(body()) && (/items\/getthere\/values\/date · items\/getthere\/jreq/.test(body()) || /items\/hotel\/values\/date · items\/hotel\/jreq/.test(body())), body().match(/[^\n]*conflict[^\n]*/));
+      const deep = acts(/^prefill:/);
+      C.ok('the deep paths: the touched path first, then the view\'s own', deep[0] === 'prefill:items/getthere/values/date' && deep.length > 5 && deep.every(a => /date|jreq|items$|view\/(sort|filter|month)|state\/userPick|joys/.test(a)), deep.slice(0, 3).join());
+      await act(BODY, 'vp:1'); C.ok('Move travel back: the discrepancy goes', A().items.getthere.values.date === '2027-04-09' && /No discrepancies/.test(body())); }
+    { const V = P.views.filter(v => v.id === 'vf-cal').pop(), d0 = BODY.draws; W.JVS['vf-cal'] = { err: 'no WebGPU here' }; V.cb({}); await settle(W);
+      C.ok('a view JRender could not draw: its status says so, with no substitute drawing, once the view calls back', BODY.draws > d0 && /JRender view not drawn: no WebGPU here/.test(body()) && /no substitute drawing/.test(body()));
+      delete W.JVS['vf-cal']; }
+    F.clear(); C.ok('a view proposal the tab does not have fails with COMPONENT_INVALID, and nothing is sent', (r => BODY.act('vp:99') === FAIL && W.exp7paths.LAST().id === r)(W.exp7paths.LAST().id) && F.records().some(r => r.code === 'COMPONENT_INVALID'));
+    W.exp7show('brd'); await settle(W);
+    C.ok('Board: the ranking of the alternatives, with the best and the selected', /Alternatives ranking \(real jbp score \+ Exp7 JFEngine ranking\): #1 /.test(body()) && /Best /.test(body()));
+    { await act(BODY, 'vp:6'); await act(BODY, 'vp:8');
+      C.ok('Thrift +4 then Comfort +4 re-rank the alternatives, and the ranking history shows the orders', /ranking history: .* then /.test(body()), body().match(/ranking history[^\n]*/)); await act(BODY, 'vp:7'); await act(BODY, 'vp:9'); }
+    W.exp7show('plan'); await settle(W);
+    C.ok('Plan: with no what-if open it says how to open one', /No what-if\. Open a step's Alternatives/.test(body()));
+    { const V = P.views.filter(v => v.id === 'vf-plan').pop();
+      W.JVS['vf-plan'] = { n: 1, handle: 3, nodes: 40, hits: 9, glyphs: 900, items: 12, rows: 8, w: 390, H: 900, VH: 620, ms: 2.5, loads: 1, patches: 2, lastOps: { replace: 1, insert: 0, remove: 0, grect: 0 }, rev: A().rev, passes: 4, backend: 'js', engine: 'jfengine', rerrs: [], deps: 'getthere, hotel, museum',
+        wi: { step: 'getthere', alt: 'train_bus', liveUnchanged: true, errs: [] }, planRows: [{ id: 'getthere', whatif: true, wsel: 'Train', wjoy: '7.5', changed: ['selected'] }, { id: 'hotel', whatif: true, wsel: 'Inn', wjoy: '6', changed: [] }, { id: 'trip', whatif: false }] };
+      V.cb({}); await settle(W);
+      C.ok('Plan: the view\'s JRender status with its dependencies, and the what-if with the steps it changes marked', /JRender scene #3 · 40 nodes \(9 hit\)/.test(body()) && /content 390 x 900 \(view 620, scrolls\)/.test(body()) && /· getthere, hotel, museum/.test(body())
+        && /What-if getthere to train_bus · not committed · live atlas unchanged: true/.test(body()) && BODY.view.L.nodes.some(n => n.vm && n.vm.k === 'getthere' && n.vm.tone === 'bad') && !/\btrip\b.*\bundefined\b/.test(body()), body().match(/JRender scene[^\n]*/));
+      delete W.JVS['vf-plan']; V.cb({}); await settle(W); } }
+  C.ok('nothing failed in Paths and the views but the failures asked for', F.records().every(r => r.code === 'COMPONENT_INVALID'), JSON.stringify(F.records()));
+
   /* fail first */
   F.clear(); C.ok('an unknown tab fails with COMPONENT_INVALID and nothing changes', W.exp7show('nope') === FAIL && F.records().some(r => r.code === 'COMPONENT_INVALID'));
   F.clear(); C.ok('an act with no handler fails with COMPONENT_INVALID', BODY.act('nope:1') === FAIL && F.records().some(r => r.code === 'COMPONENT_INVALID'));
@@ -284,8 +365,13 @@ export async function layer4demo(load) {
     const gone = { 'the codec estimates': /\(est\.\)|codecErr|estimated binary/, 'the clipboard\'s execCommand fallback': /execCommand/, 'boot steps that keep going': /bootStep|bootErrs/,
       'Budget mode': /budget-mode|enterBudgetMode|legacyBudgetApi|__appMode|mkBudgetAtlas/, 'the HTML header, tabs, Atlas, console and About': /id="(tabs|alts|bestBox|cBatch|cRes|about|codecStat)"/,
       'the HTML Two writers, Storage and Circuit (4b)': /id="(writers|syncDiff|insSync|logT|g5k|pathStats|src|evSel|fireRes|co-append|xp-collab)"/,
-      'their HTML renderers and the editing demo\'s own Doc and Panel (4b)': /renderSync|renderLog|renderScores|renderInspector|renderPathStats|Exp7Experiments|collabDoc/ }; /* copyDiag stays: the early boot script's panel for a boot that fails */
+      'their HTML renderers and the editing demo\'s own Doc and Panel (4b)': /renderSync|renderLog|renderScores|renderInspector|renderPathStats|Exp7Experiments|collabDoc/,
+      'the HTML Paths, Calendar, Board and Plan tabs (4c)': /id="(t-paths|t-cal|t-brd|t-plan|pBody|pvTree|pPre|vb-cal|vr-brd|vd-plan|vl-cal|vp-brd|vi-plan)"/,
+      'their HTML renderers, the HTML result and the tabs that stayed HTML (4c)': /renderPaths|refreshPaths|treeHTML|rowHTML|lastHTML|resultHTML|data-vp|data-pclick|data-copy|CANVAS_TABS|innerHTML/ }; /* copyDiag stays: the early boot script's panel for a boot that fails */
     for (const [k, re] of Object.entries(gone)) C.ok('removed: ' + k, !re.test(/^the HTML /.test(k) ? html : src), (re.exec(/^the HTML /.test(k) ? html : src) || [''])[0]);
+    const host = readFileSync(leanPath(), 'utf8');
+    C.ok('the views host writes the status notes and the what-if summary the demo draws with no arrow (the fonts have none)', !/V\.note\s*=[^;\n]*\u2192|const sum=[^;\n]*\u2192/.test(host), (host.match(/V\.note\s*=[^;\n]*\u2192[^;\n]*|const sum=[^;\n]*\u2192/) || [''])[0].slice(0, 120));
+    C.ok('removed (4c): the views host\'s HTML builders for the demo\'s side panels (jvStatus, discHTML, planSide, vbtns)', !/function (jvStatus|discHTML|planSide|vbtns)\b|window\.(jvStatus|discHTML|planSide|vbtns)\b/.test(host));
     const ui = (html.match(/<script>\/\* Exp7 demo canvas[\s\S]*?<\/script>/) || [''])[0];
     C.ok('Exp7DemoUI has no try or catch', !!ui && !/\btry\b|\bcatch\s*\(/.test(ui)); }
   C.info('demo screens', Object.keys(S).map(k => k + ' drawn ' + S[k].draws + 'x').join(', '));

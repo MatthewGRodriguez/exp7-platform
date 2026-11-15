@@ -112,3 +112,10 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   an engine refusal recorded with its reason; the log, the 5000-op batch and the per-path statistics; Circuit's parse,
   parse error, rules, arguments, demo sequence and graph; a multiline field as high as the lines its text wraps to; a new
   tab opening at its top; and the renderers and helper script it removed are gone.
+  1.8.86 (part 4c) makes every tab canvas: Paths shows every path and node of the atlas in order, closes and opens a
+  node, collapses and expands all, switches to the flat list, filters by prefix and search, says "1 path", shows the last
+  proposal's tones and last change and the note for a path not in the atlas, puts type and owner under each row, and
+  keeps its copy buttons as wide at 390 as at 1024; the Calendar, Board and Plan views are set up at boot and each tab
+  shows its own; a proposal moves a date with a conflict and the views redraw; an unknown proposal or mode fails; a
+  view's error shows; Board's ranking history and Plan's what-if show; the host's notes have no arrow; and the HTML
+  sections, renderers and host builders it removed are gone.
