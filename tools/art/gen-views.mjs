@@ -43,12 +43,14 @@ const recolour = (items, c) => [items[0].slice(0, -1).concat([c])].concat(items.
 /* ---------- variant names ---------- */
 const ROLES = ['view', 'pop', 'cell', 'section', 'row', 'detail'], BARS = ['none', 'C', 'M', 'L'];
 const cross = (...lists) => lists.reduce((acc, l) => [].concat(...acc.map((a) => l.map((b) => a.concat([b])))), [[]]);
-export const PANEL_VARIANTS = cross(ROLES, BARS).map(([r, b]) => b === 'none' ? r : r + '-' + b).concat(['row-paying']);
+export const NOTE_VARIANTS = ['note', 'note-ok', 'note-bad', 'note-warn'];   /* phase 4 part 4: a result or a status in a box */
+export const PANEL_VARIANTS = cross(ROLES, BARS).map(([r, b]) => b === 'none' ? r : r + '-' + b).concat(['row-paying'], NOTE_VARIANTS);
 export const BUTTON_VARIANTS = cross(['ctl', 'round'], ['plain', 'primary'], ['', '-on'], ['', '-inv'], ['', '-dis']).map((p) => p[0] + '-' + p[1] + p[2] + p[3] + p[4]);
 export const BUTTON_SHADOWS = ['ctl', 'round', 'none'];
-export const CHIP_VARIANTS = cross(['plain', 'bad', 'ok'], ['', '-on'], ['', '-dim']).map((p) => p.join(''));
+export const CHIP_VARIANTS = cross(['plain', 'bad', 'ok', 'warn'], ['', '-on'], ['', '-dim']).map((p) => p.join(''));
 export const DAY_VARIANTS = cross(['none', 'C', 'M', 'L'], ['', '-sel'], ['', '-span'], ['', '-today'], ['', '-anchor']).map((p) => p.join(''));
-export const ROW_VARIANTS = ['header', 'plain', 'sel', 'C', 'C-sel', 'M', 'M-sel', 'L', 'L-sel'];
+export const ROW_VARIANTS = ['header', 'plain', 'sel', 'C', 'C-sel', 'M', 'M-sel', 'L', 'L-sel', 'ok', 'bad', 'warn'];
+const TONE = { ok: 'Ok', bad: 'Bad', warn: 'Warn' };
 export const STEP_VARIANTS = ['out', 'in', 'debt', 'routine'];
 const flags = (v) => { const p = v.split('-'); return { head: p[0], has: (f) => p.indexOf(f) > 0 }; };
 
@@ -62,6 +64,7 @@ export function stockSlots() {
   /* Panel (container): fill, line, gloss, risk bar; its shadow is a node of its own under the face */
   const PW = 40, PH = 40, face = {}, shadow = {};
   for (const v of PANEL_VARIANTS) { const role = v.split('-')[0], bar = v.split('-')[1] || 'none', r = rOf(role);
+    if (role === 'note') { const tok = 'note' + (TONE[bar] || 'Plain'); face[v] = { idle: [rr(0, 0, PW, PH, CTL, tok + 'Fill'), bd(0, 0, PW, PH, CTL, tok + 'Line')], hover: null }; shadow[v] = { idle: [], hover: null }; continue; }
     const fill = role === 'view' ? 'page' : bar === 'paying' ? 'panelPayingFill' : 'surface', line = role === 'detail' ? 'panelDetailLine' : 'line';
     const items = [rr(0, 0, PW, PH, r, fill), bd(0, 0, PW, PH, r, line)];
     if (role !== 'view') items.push(['rect', r * 0.6, 1, PW - r * 1.2, 1, alpha(WHITE, 179)]);
@@ -81,7 +84,7 @@ export function stockSlots() {
   out.push(slot('Button', 'button.face', 'nine', [BW, BH], [8, 8, 8, 8], bf), slot('Button', 'button.shadow', 'nine', [BW, BH + 0.5], [2, 2, 2, 2], bs));
   /* Chip: 24 high, round ends */
   const cf = {};
-  for (const v of CHIP_VARIANTS) { const f = flags(v), tok = 'chip' + (f.head === 'bad' ? 'Bad' : f.head === 'ok' ? 'Ok' : 'Sel') + (f.has('on') ? 'On' : '') + (f.has('dim') ? 'Dim' : '');
+  for (const v of CHIP_VARIANTS) { const f = flags(v), tok = 'chip' + (TONE[f.head] || 'Sel') + (f.has('on') ? 'On' : '') + (f.has('dim') ? 'Dim' : '');
     const items = [rr(0, 0, 34, 24, 12, tok + 'Fill'), bd(0, 0, 34, 24, 12, tok + 'Line')]; cf[v] = { idle: items, hover: recolour(items, tok + 'Hov') }; }
   out.push(slot('Chip', 'chip.face', 'nine', [34, 24], [2, 2, 2, 2], cf));
   /* InputBox: the box a live text field draws, so waking a resting field changes no pixels */
@@ -102,7 +105,7 @@ export function stockSlots() {
   /* TableRow: fill, bottom rule, risk bar */
   const tf = {};
   for (const v of ROW_VARIANTS) { const header = v === 'header', rk = /^[CML]/.test(v) ? v[0] : null, sel = /sel$/.test(v);
-    const tok = header ? 'rowHeader' : 'row' + (rk || 'None') + (sel ? 'Sel' : ''), items = [['rect', 0, 0, 12, 12, tok + 'Fill'], ['rect', 0, 11, 12, 1, header ? 'rowHeaderRule' : 'rowRule']];
+    const tok = header ? 'rowHeader' : TONE[v] ? 'row' + TONE[v] : 'row' + (rk || 'None') + (sel ? 'Sel' : ''), items = [['rect', 0, 0, 12, 12, tok + 'Fill'], ['rect', 0, 11, 12, 1, header ? 'rowHeaderRule' : 'rowRule']];
     if (rk) items.push(['rect', 0, 2, 3, 8, 'risk' + rk]);
     tf[v] = { idle: items, hover: header ? null : recolour(items, tok + 'Hov') }; }
   out.push(slot('TableRow', 'row.face', 'nine', [12, 12], [2, 3, 2, 3], tf));
@@ -121,6 +124,7 @@ export function journalSlots(BJ, VT) {
     calL: BJ.calLow, calM: BJ.calModerate, calC: BJ.calCritical, bad: VT.dangerInk };
   const out = [], face = {}, shadow = {};
   for (const v of PANEL_VARIANTS) { const role = v.split('-')[0], bar = v.split('-')[1] || 'none', W = 20, H = 20, items = [['rect', 0, 0, W, H, C.white]];
+    if (role === 'note') { items.push(['border', 0, 0, W, H, 0, 1, C.lineSoft]); face[v] = { idle: items, hover: null }; shadow[v] = { idle: [], hover: null }; continue; }
     if (role === 'pop') items.push(['border', 0, 0, W, H, 4, 1, C.pageEdge]);
     else if (role === 'row' || role === 'section' || role === 'detail') items.push(['rect', 0, H - 1, W, 1, C.lineSoft]);
     if (bar !== 'none') items.push(['rect', 2, 6, 2, H - 12, C.accent]);
@@ -149,7 +153,7 @@ export function journalSlots(BJ, VT) {
   out.push(slot('DayCell', 'day.face', 'nine', [12, 12], [2, 2, 2, 2], df), slot('DayCell', 'day.shadow', 'nine', [12, 12.5], [2, 2, 2, 2], { plain: { idle: [], hover: null } }));
   out.push(stepSlot());
   const tf = {};
-  for (const v of ROW_VARIANTS) { const header = v === 'header', items = [['rect', 0, 0, 12, 12, /sel$/.test(v) ? C.wash : C.white], ['rect', 0, 11, 12, 1, header ? C.line : C.lineSoft]];
+  for (const v of ROW_VARIANTS) { const header = v === 'header', items = [['rect', 0, 0, 12, 12, /sel$/.test(v) || TONE[v] ? C.wash : C.white], ['rect', 0, 11, 12, 1, header ? C.line : C.lineSoft]];
     tf[v] = { idle: items, hover: header ? null : recolour(items, C.wash) }; }
   out.push(slot('TableRow', 'row.face', 'nine', [12, 12], [2, 2, 2, 2], tf));
   /* the journal's layout wrapper: the date button's small chevron (drawn about its own centre) and the keyboard focus ring */

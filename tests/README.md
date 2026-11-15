@@ -5,8 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome and journal), 5 (journeys), glyphs, art and xform
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views chrome journal parity
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art and xform
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views chrome journal demo parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -98,3 +98,11 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   every tap target at the three widths. Fail first: a journal kind with no layout, a cash row with no amount, forced
   journal layouts and a forced focus ring (render returns FAIL and paints nothing; a failed focus move keeps the old
   focus). A MoneyRow rule swap changes only those rules. `layer4-views.mjs` leaves the journal states to it.
+- `layer4-demo.mjs` (1.8.84, phase 4 part 4a): the Exp7 demo (the lean's `apppkg`) on canvas. It runs the demo's scripts
+  in a stand-in page with the lean's shared scripts, lays its screens out as draw lists (no GPU) and checks: the demo boots
+  and reports ready with ten tabs; the frame, Atlas, Proposal console and About lay out at 320, 390 and 1024 with every
+  control inside the width and every button the view's button height; every control's act has a handler; picking,
+  preferring and ruling out an alternative, the joy steppers at their ends, dates good and bad, the console's ops, batch,
+  examples and a pre-fill from a path do what the DOM demo did; About has its 29 paragraphs; fail first (no box, an act
+  with no handler, a joy out of bounds, an unknown path or tab, an unknown ink) records its code and keeps the last frame; nothing the
+  release removed (the demo's Budget mode, codec estimates, clipboard fallback, the HTML header and tabs) is still there.

@@ -1,0 +1,182 @@
+/* The Exp7 demo on canvas (design system phase 4, part 4a, 1.8.84; docs/design-system.md section 10).
+ * The demo package (the lean's apppkg) runs in the Node vm on a small stand-in page: elements by id, a width for the two canvas
+ * boxes, a clipboard that records what it is given, and View.show laying out without a GPU (displayListOnly). Checks:
+ * - the demo boots and says it is ready, with nothing in Exp7Fail.records();
+ * - the frame and each canvas tab (Atlas, Proposal console, About) lay out at 320, 390 and 1024 with no failure, inside the
+ *   width, with every control's act handled by the screen and every button as tall as the button token (tap targets never
+ *   shrink);
+ * - the acts do what the HTML did: pick, pref, unavailable, clear, method, joy steps (bounded 0…10), dates (a text that is not a
+ *   date is refused with a note), console ops, fill, examples, submit, pre-fill from a path, copy a path, diagnostics;
+ * - About keeps every paragraph of the HTML it replaces;
+ * - fail first: an unknown tab, an act with no handler, a pre-fill from an unknown path, a screen with no box and a screen whose model names an unknown ink each
+ *   fail with the right code, and nothing is drawn in their place;
+ * - what part 4a removed stays removed: the codec estimates, the clipboard's execCommand fallback, the boot steps that kept
+ *   going after a failure, and the demo's Budget mode. */
+import { leanPath, blocksOf } from './lib/lean.mjs';
+import { Checks } from './lib/check.mjs';
+
+const WIDTHS = [320, 390, 1024], CANVAS_TABS = ['atlas', 'console', 'about'];
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+export function appOf(W) { const b = W.__blocks.find(x => x.id === 'apppkg'); return new TextDecoder().decode(Uint8Array.from(atob(b.code.trim()), c => c.charCodeAt(0))); }
+
+/* the stand-in page: every id in the demo's HTML is an element; vf-* (the view canvases) are left out, so the HTML view tabs stay
+ * idle (layer views tests them) */
+function page(W, html) {
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]).filter(id => !/^vf-/.test(id)));
+  const sections = [...html.matchAll(/<section id="([^"]+)"/g)].map(m => m[1]);
+  const els = new Map(), on = { doc: {}, win: {} }, P = { width: 390, pubs: [], clip: [], fields: [], observers: [] };
+  function el(tag, id) {
+    const cls = new Set(), e = { tagName: String(tag || 'div').toUpperCase(), id: id || '', textContent: '', innerHTML: '', value: '', hidden: false, title: '', dataset: {}, style: {}, children: [], parentNode: null,
+      classList: { add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c), toggle(c, f) { const v = f === undefined ? !cls.has(c) : !!f; v ? cls.add(c) : cls.delete(c); return v; } },
+      appendChild(c) { this.children.push(c); c.parentNode = this; return c; }, insertBefore(c) { this.children.unshift(c); c.parentNode = this; return c; }, replaceChildren() { this.children = []; },
+      remove() {}, addEventListener() {}, removeEventListener() {}, closest() { return null; }, querySelector() { return null; }, querySelectorAll() { return []; },
+      focus() {}, select() {}, setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k] == null ? null : this[k]; }, removeAttribute(k) { delete this[k]; },
+      getBoundingClientRect() { return { left: 0, top: 0, width: 0, height: 0 }; }, get firstChild() { return this.children[0] || null; } };
+    Object.defineProperty(e, 'clientWidth', { get() { if (id === 'demoFrame') return P.width; if (id === 'demoBody') return els.get('t-canvas').classList.contains('on') ? P.width : 0; return 0; } });
+    return e;
+  }
+  ids.forEach(id => els.set(id, el(/^t-/.test(id) ? 'section' : 'div', id)));
+  els.get('demoMain').children = sections.map(id => els.get(id));
+  const doc = W.document, plain = doc.getElementById.bind(doc);
+  doc.getElementById = id => els.get(id) || plain(id);
+  doc.createElement = t => el(t, '');
+  doc.addEventListener = (t, f) => { (on.doc[t] = on.doc[t] || []).push(f); };
+  doc.body = el('body', ''); doc.head = el('head', '');
+  W.addEventListener = (t, f) => { (on.win[t] = on.win[t] || []).push(f); };
+  W.dispatchEvent = e => { (on.win[e.type] || []).forEach(f => f(e)); return true; };
+  W.CustomEvent = class { constructor(type, o) { this.type = type; this.detail = o && o.detail; } };
+  W.ResizeObserver = class { constructor(f) { this.f = f; P.observers.push(this); } observe() {} disconnect() {} };
+  W.history = { replaceState() {} }; W.location.hash = ''; W.isSecureContext = true;
+  W.parent = { postMessage(p) { P.pubs.push(p); } };
+  W.navigator = { userAgent: 'node (layer demo)', clipboard: { writeText: async s => { P.clip.push(s); } } };
+  W.MutationObserver = class { observe() {} disconnect() {} };
+  /* View.show lays out without a GPU; a text field records its options (what the screen asked for) */
+  const V = W.JRViews.View.prototype, show = V.show;
+  V.show = function (c, m, w, o) { return show.call(this, c, m, w, Object.assign({}, o, { displayListOnly: true })); };
+  V.textField = function (o) { const f = { o, value: o.value, focused: false, m: { a: 0, f: 0, select(a, b) { this.a = a; this.f = b; } }, focus() { this.focused = true; }, render() {}, remove() {} }; P.fields.push(f); return f; };
+  P.els = els; P.on = on;
+  return P;
+}
+/* run the package's scripts in order (the shared ones are already loaded) */
+function runApp(W, html) { for (const b of blocksOf(html)) { if (b.key || (b.type && !/javascript/.test(b.type))) continue; W.__vm.runInContext(b.code, W, { filename: 'apppkg/' + (b.id || 'inline') + '.js' }); } }
+async function settle(W) { const S = W.Exp7DemoUI.screens(); for (let i = 0; i < 4; i++) { await tick(); await Promise.all(Object.keys(S).map(k => S[k].chain)); } }
+
+/* the laid-out screen: nodes, texts and controls */
+function texts(S) { return S.view.L.nodes.map(n => n.items.map(it => it[0] === 'rich' ? it[3].map(r => r.text).join('') : (it[0] === 'text' || it[0] === 'tbox') ? String(it[5]) : '').join('')).join('\n'); }
+function controls(S) { return S.view.L.nodes.filter(n => n.hit && n.act === 'vm' && n.vm && n.vm.act); }
+function verbOf(a) { const s = String(a), i = s.indexOf(':'); return i < 0 ? s : s.slice(0, i); }
+
+export async function layer4demo(load) {
+  const C = Checks('demo'), W = await load(), F = W.Exp7Fail, FAIL = F.FAIL;
+  const html = appOf(W);
+  W.__vm = (await import('node:vm')).default;
+  const P = page(W, html);
+  F.clear();
+  let bootErr = null; try { runApp(W, html); } catch (e) { bootErr = e; }
+  C.ok('the demo package runs', !bootErr, bootErr && (bootErr.stack || bootErr));
+  if (bootErr) return C;
+  await settle(W);
+  const UI = W.Exp7DemoUI, S = UI.screens(), FRAME = S.frame, BODY = S.body;
+  const ready = P.pubs.find(p => p.type === 'exp7-app-ready'), err = P.pubs.find(p => p.type === 'exp7-app-error');
+  C.ok('the demo says it is ready, on the Atlas tab, with the 10 tabs', !!ready && !err && ready.tabs === 10 && ready.sectionOn === 't-canvas' && ready.tab === 'atlas', JSON.stringify(err || ready));
+  C.ok('nothing failed while the demo booted', F.records().length === 0, JSON.stringify(F.records()));
+  C.ok('the demo has two canvas screens, the frame and the body', !!FRAME && !!BODY && Object.keys(S).length === 2, Object.keys(S || {}).join(','));
+  if (!FRAME || !BODY) return C;
+  const T = FRAME.view.L.tokens, btnH = Math.round(T.btnH * T.density);
+
+  /* every screen at every width */
+  for (const w of WIDTHS) for (const tab of CANVAS_TABS) {
+    P.width = w; F.clear(); W.exp7show(tab); await settle(W);
+    for (const [name, Sc] of [['frame', FRAME], [tab, BODY]]) {
+      if (name === 'frame' && tab !== 'atlas') continue;
+      const L = Sc.view.L, at = name + ' at ' + w;
+      C.ok(at + ' lays out with no failure', Sc.w === w && F.records().length === 0, JSON.stringify(F.records()) + ' drawn at ' + Sc.w);
+      const out = L.nodes.filter(n => n.hit && (n.hit[0] < -0.5 || n.hit[0] + n.hit[2] > w + 0.5));
+      C.ok(at + ': every control and row is inside the width', out.length === 0, out.slice(0, 3).map(n => n.key + ' ' + n.hit.map(Math.round)).join('; '));
+      const cs = controls(Sc), unknown = cs.filter(n => typeof Sc.acts[verbOf(n.vm.act)] !== 'function');
+      C.ok(at + ': every control\'s act has a handler (' + cs.length + ' controls)', (cs.length > 0 || tab === 'about') && unknown.length === 0, unknown.slice(0, 5).map(n => n.vm.act).join(', '));
+      const short = L.nodes.filter(n => n.vm && n.vm.t === 'btn' && n.hit && n.key.slice(-3) !== ':sh' && Math.abs(n.hit[3] - btnH) > 0.5);
+      C.ok(at + ': every button is ' + btnH + ' px tall (tap targets never shrink)', short.length === 0, short.slice(0, 3).map(n => n.key + ' ' + n.hit[3]).join('; '));
+    }
+  }
+  P.width = 390; F.clear(); W.exp7show('atlas'); await settle(W);
+  { const tabs = controls(FRAME).filter(n => /^tab:/.test(n.vm.act));
+    C.ok('the frame has a tab button for each of the 10 tabs, the shown one on', tabs.length === 10 && tabs.filter(n => n.vm.on).length === 1 && tabs.find(n => n.vm.on).vm.act === 'tab:atlas', tabs.map(n => n.vm.act + (n.vm.on ? '*' : '')).join(','));
+    C.ok('the frame says the codec is loaded', /binary atlas\/1 codec: loaded \(real\)/.test(texts(FRAME))); }
+
+  /* the acts */
+  const X = W.exp7, A = () => X.W(), body = () => texts(BODY);
+  const act = async (Sc, a) => { const r = Sc.act(a); await settle(W); return r; };
+  await act(BODY, 'pick:item:train_bus');
+  C.ok('pick: tapping an alternative picks it, and Last proposal shows it accepted', A().items.getthere.state.userPick === 'item:train_bus' && /pick item:train_bus/.test(body()) && /Accepted/.test(body()), A().items.getthere.state.userPick);
+  await act(BODY, 'pref:item:train_bus');
+  C.ok('★ pref sets the preference, and tapping it again clears it', A().items.getthere.alts.pref === 'item:train_bus' && (await act(BODY, 'pref:item:train_bus'), A().items.getthere.alts.pref === null), A().items.getthere.alts.pref);
+  await act(BODY, 'un:item:train_bus');
+  C.ok('⊘ unavailable adds the alternative to unavail, and again removes it', A().items.getthere.alts.unavail.indexOf('item:train_bus') >= 0 && (await act(BODY, 'un:item:train_bus'), A().items.getthere.alts.unavail.indexOf('item:train_bus') < 0));
+  await act(BODY, 'clearpick');
+  C.ok('Clear my pick clears userPick', A().items.getthere.state.userPick === null, String(A().items.getthere.state.userPick));
+  { const m0 = A().items.getthere.alts.method; await act(BODY, 'method'); C.ok('the method button toggles best / sim', A().items.getthere.alts.method !== m0 && (m0 === 'sim' ? 'best' : 'sim') === A().items.getthere.alts.method); }
+  { const v0 = A().joys.comfort.value; await act(BODY, 'joy:comfort:1');
+    C.ok('a joy steps by one', A().joys.comfort.value === v0 + 1, v0 + ' → ' + A().joys.comfort.value);
+    while (A().joys.comfort.value < 10) await act(BODY, 'joy:comfort:1');
+    F.clear(); const r = await act(BODY, 'joy:comfort:1');
+    const up = controls(BODY).find(n => n.vm.act === 'joy:comfort:1'), up0 = BODY.view.L.nodes.find(n => n.vm && n.vm.act === 'joy:comfort:1');
+    C.ok('a joy stops at 10: + is disabled there, and a step past it fails with BOUNDS_UNSAT', r === FAIL && F.records().some(x => x.code === 'BOUNDS_UNSAT') && A().joys.comfort.value === 10 && !up && !!up0 && up0.vm.disabled, JSON.stringify(F.records())); }
+  { const before = A().items.getthere.values.date; BODY.form.dGo = '2027-13-40'; await act(BODY, 'date:dGo');
+    C.ok('a date that is not a date is refused with a note, and nothing is sent', A().items.getthere.values.date === before && /is not a date/.test(body()));
+    BODY.form.dGo = '2027-04-09'; await act(BODY, 'date:dGo');
+    C.ok('a date typed as YYYY-MM-DD is set, and the note goes', A().items.getthere.values.date === '2027-04-09' && !/is not a date/.test(body()), A().items.getthere.values.date); }
+
+  F.clear(); W.exp7show('console'); await settle(W);
+  { const json0 = JSON.stringify(A()); await act(BODY, 'ex:0');
+    C.ok('example "Missing path": rejected, nothing applied, the note says which op', JSON.stringify(A()) === json0 && /Rejected/.test(body()) && /#1/.test(body()) && /identical/.test(body()));
+    await act(BODY, 'ex:11'); C.ok('example "Valid: 3-op batch": accepted', /Accepted 3 ops/.test(body()) && A().items.getthere.state.userPick === 'item:train_bus'); }
+  { const exb = controls(BODY).filter(n => /^ex:/.test(n.vm.act));
+    C.ok('the 13 examples are buttons, the invalid ones marked', exb.length === 13 && exb.filter(n => n.vm.invalid).length === 9, exb.length + ' / ' + exb.filter(n => n.vm.invalid).length); }
+  await act(BODY, 'prefill:joys/fun/value');
+  { const ops = controls(BODY).filter(n => /^op:/.test(n.vm.act)).map(n => n.vm.label);
+    C.ok('pre-fill from a number path: the ops are delta and set, the fields path and 1', ops.join(',') === 'delta,set' && BODY.form.cPath === 'joys/fun/value' && BODY.form.cVal === '1' && /pre-filled from path joys\/fun\/value/.test(body()), ops + ' ' + BODY.form.cPath + ' ' + BODY.form.cVal);
+    await act(BODY, 'op:set'); C.ok('picking set puts the current value in the value field', BODY.form.cVal === JSON.stringify(A().joys.fun.value), BODY.form.cVal);
+    await act(BODY, 'cpath:cPath'); C.ok('typing in the path field gives back every op', controls(BODY).filter(n => /^op:/.test(n.vm.act)).length === 5); }
+  { await act(BODY, 'clearbatch'); BODY.form.cPath = 'joys/fun/value'; BODY.form.cVal = '2'; await act(BODY, 'op:delta'); await act(BODY, 'add');
+    const v0 = A().joys.fun.value; await act(BODY, 'submit');
+    C.ok('+ add op then Submit: a one-op batch, accepted', A().joys.fun.value === v0 + 2 && /Accepted 1 ops/.test(body()), v0 + ' → ' + A().joys.fun.value); }
+  for (const bad of ['abc', '6001', '-1', '2.5']) { BODY.form.cN = bad; await act(BODY, 'fill');
+    C.ok('fill refuses "' + bad + '"', /Fill takes a whole number from 0 to 6000/.test(body())); }
+  BODY.form.cN = '1000'; await act(BODY, 'fill');
+  C.ok('fill 1000 makes a 1000-op batch', /1,000 ops in batch/.test(body()) && !/Fill takes/.test(body()));
+  await act(BODY, 'copy:joys/fun/value');
+  C.ok('copy puts the path on the clipboard, and its button says ✓', P.clip[P.clip.length - 1] === 'joys/fun/value' && controls(BODY).some(n => n.vm.label === '✓' && n.vm.act === 'copy:joys/fun/value'));
+  { const save = W.navigator.clipboard; W.navigator.clipboard = undefined; await act(BODY, 'copy:joys/clock/value'); W.navigator.clipboard = save;
+    C.ok('a frame with no clipboard: copy says so in a note', /Copy failed: this frame has no clipboard/.test(body())); }
+  BODY.form.insConsoleF = 'motto'; await act(BODY, 'ins:insConsoleF');
+  { const rows = BODY.view.L.nodes.filter(n => n.vm && /^prefill:/.test(n.vm.act || '')).map(n => n.vm.act);
+    C.ok('the path inspector finds the paths that match the search', rows.length >= 1 && rows.every(a => /motto/.test(a)), rows.join(',')); }
+  await act(FRAME, 'diag');
+  C.ok('Copy diagnostics: the text goes to the clipboard and shows in a field in the frame', /^Exp7 demo diagnostics/.test(P.clip[P.clip.length - 1]) && /demo screen body: drawn/.test(P.clip[P.clip.length - 1]) && FRAME.view.L.nodes.some(n => n.tf === 'diag'));
+  await act(FRAME, 'diaghide'); C.ok('Hide diagnostics closes it', !FRAME.view.L.nodes.some(n => n.tf === 'diag'));
+  await act(FRAME, 'tab:about'); await settle(W);
+  { const t = body(), want = [...html.matchAll(/\["(?:p|li)", \d, (?:null|\d+), \[(.*?)\]\]\]?,?\n/g)].length;
+    const paras = BODY.view.L.nodes.filter(n => n.vm && n.vm.runs).length;
+    C.ok('About: every paragraph and list item of the HTML is there (29)', paras === 29 && /Binary atlas\/1 is the only write format/.test(t) && /Real engine code/.test(t), paras + ' ' + want); }
+
+  /* fail first */
+  F.clear(); C.ok('an unknown tab fails with COMPONENT_INVALID and nothing changes', W.exp7show('nope') === FAIL && F.records().some(r => r.code === 'COMPONENT_INVALID'));
+  F.clear(); C.ok('an act with no handler fails with COMPONENT_INVALID', BODY.act('nope:1') === FAIL && F.records().some(r => r.code === 'COMPONENT_INVALID'));
+  F.clear(); C.ok('a pre-fill from a path the atlas does not have fails with DATA_MISSING', BODY.act('prefill:no/such/path') === FAIL && F.records().some(r => r.code === 'DATA_MISSING'));
+  F.clear(); C.ok('a screen with no box fails with DATA_MISSING', UI.screen('nobox', null, () => [], {}) === FAIL && F.records().some(r => r.code === 'DATA_MISSING'));
+  { F.clear(); const box = P.els.get('demoFrame'), Sx = UI.screen('badink', box, () => [{ t: 'text', k: 'a', text: 'x', color: 'nope' }], {});
+    let rejected = null; Sx.drawn.then(() => { rejected = false; }, e => { rejected = e; }); await Sx.draw(); await tick();
+    C.ok('a screen whose model names an unknown ink fails with TOKEN_UNKNOWN, and is not drawn', !!rejected && Sx.draws === 0 && F.records().some(r => r.code === 'TOKEN_UNKNOWN'), JSON.stringify(F.records())); }
+
+  /* what part 4a removed */
+  { const src = html.slice(html.indexOf('/* Exp7 demo consumer */'));
+    const gone = { 'the codec estimates': /\(est\.\)|codecErr|estimated binary/, 'the clipboard\'s execCommand fallback': /execCommand/, 'boot steps that keep going': /bootStep|bootErrs/,
+      'Budget mode': /budget-mode|enterBudgetMode|legacyBudgetApi|__appMode|mkBudgetAtlas/, 'the HTML header, tabs, Atlas, console and About': /id="(tabs|alts|bestBox|cBatch|cRes|about|codecStat)"/ }; /* copyDiag stays: the early boot script's panel for a boot that fails */
+    for (const [k, re] of Object.entries(gone)) C.ok('removed: ' + k, !re.test(k === 'the HTML header, tabs, Atlas, console and About' ? html : src), (re.exec(src) || [''])[0]);
+    const ui = (html.match(/<script>\/\* Exp7 demo canvas[\s\S]*?<\/script>/) || [''])[0];
+    C.ok('Exp7DemoUI has no try or catch', !!ui && !/\btry\b|\bcatch\s*\(/.test(ui)); }
+  C.info('demo screens', Object.keys(S).map(k => k + ' drawn ' + S[k].draws + 'x').join(', '));
+  return C;
+}
