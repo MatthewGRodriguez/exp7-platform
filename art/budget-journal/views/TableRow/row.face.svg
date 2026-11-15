@@ -67,4 +67,28 @@
     <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
     <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
   </g>
+  <g id="ok-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="ok-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="bad-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="bad-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="warn-idle">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
+  <g id="warn-hover">
+    <rect x="0" y="0" width="12" height="12" fill="#eceaf3"/>
+    <rect x="0" y="11" width="12" height="1" fill="#ececf1"/>
+  </g>
 </svg>

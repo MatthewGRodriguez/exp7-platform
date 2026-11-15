@@ -107,4 +107,40 @@
     <rect x="0.5" y="0.5" width="11" height="23" fill="none" stroke="#dcdce3" stroke-width="1"/>
     <rect x="0" y="23" width="12" height="1" fill="#7d74a8"/>
   </g>
+  <g id="warn-idle">
+    <rect x="0" y="0" width="12" height="24" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="23" fill="none" stroke="#dcdce3" stroke-width="1"/>
+  </g>
+  <g id="warn-hover">
+    <rect x="0" y="0" width="12" height="24" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="23" fill="none" stroke="#dcdce3" stroke-width="1"/>
+  </g>
+  <g id="warn-dim-idle">
+    <rect x="0" y="0" width="12" height="24" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="23" fill="none" stroke="#dcdce3" stroke-width="1"/>
+  </g>
+  <g id="warn-dim-hover">
+    <rect x="0" y="0" width="12" height="24" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="23" fill="none" stroke="#dcdce3" stroke-width="1"/>
+  </g>
+  <g id="warn-on-idle">
+    <rect x="0" y="0" width="12" height="24" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="23" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="23" width="12" height="1" fill="#7d74a8"/>
+  </g>
+  <g id="warn-on-hover">
+    <rect x="0" y="0" width="12" height="24" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="23" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="23" width="12" height="1" fill="#7d74a8"/>
+  </g>
+  <g id="warn-on-dim-idle">
+    <rect x="0" y="0" width="12" height="24" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="23" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="23" width="12" height="1" fill="#7d74a8"/>
+  </g>
+  <g id="warn-on-dim-hover">
+    <rect x="0" y="0" width="12" height="24" fill="#eceaf3"/>
+    <rect x="0.5" y="0.5" width="11" height="23" fill="none" stroke="#dcdce3" stroke-width="1"/>
+    <rect x="0" y="23" width="12" height="1" fill="#7d74a8"/>
+  </g>
 </svg>

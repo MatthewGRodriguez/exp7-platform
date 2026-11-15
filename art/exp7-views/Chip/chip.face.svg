@@ -95,4 +95,36 @@
     <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipOkOnDimHov)"/>
     <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipOkOnDimLine)" stroke-width="1"/>
   </g>
+  <g id="warn-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipWarnFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipWarnLine)" stroke-width="1"/>
+  </g>
+  <g id="warn-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipWarnHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipWarnLine)" stroke-width="1"/>
+  </g>
+  <g id="warn-dim-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipWarnDimFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipWarnDimLine)" stroke-width="1"/>
+  </g>
+  <g id="warn-dim-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipWarnDimHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipWarnDimLine)" stroke-width="1"/>
+  </g>
+  <g id="warn-on-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipWarnOnFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipWarnOnLine)" stroke-width="1"/>
+  </g>
+  <g id="warn-on-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipWarnOnHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipWarnOnLine)" stroke-width="1"/>
+  </g>
+  <g id="warn-on-dim-idle">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipWarnOnDimFill)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipWarnOnDimLine)" stroke-width="1"/>
+  </g>
+  <g id="warn-on-dim-hover">
+    <rect x="0" y="0" width="34" height="24" rx="12" fill="var(--chipWarnOnDimHov)"/>
+    <rect x="0.5" y="0.5" width="33" height="23" rx="11.5" fill="none" stroke="var(--chipWarnOnDimLine)" stroke-width="1"/>
+  </g>
 </svg>

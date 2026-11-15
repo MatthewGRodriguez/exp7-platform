@@ -1840,6 +1840,22 @@
     "row-paying": {
      "idle": "#row-paying-idle",
      "hover": "=idle"
+    },
+    "note": {
+     "idle": "#note-idle",
+     "hover": "=idle"
+    },
+    "note-ok": {
+     "idle": "#note-ok-idle",
+     "hover": "=idle"
+    },
+    "note-bad": {
+     "idle": "#note-bad-idle",
+     "hover": "=idle"
+    },
+    "note-warn": {
+     "idle": "#note-warn-idle",
+     "hover": "=idle"
     }
    },
    "motion": {
@@ -1971,6 +1987,22 @@
     },
     "row-paying": {
      "idle": "#row-paying-idle",
+     "hover": "=idle"
+    },
+    "note": {
+     "idle": "#note-idle",
+     "hover": "=idle"
+    },
+    "note-ok": {
+     "idle": "#note-ok-idle",
+     "hover": "=idle"
+    },
+    "note-bad": {
+     "idle": "#note-bad-idle",
+     "hover": "=idle"
+    },
+    "note-warn": {
+     "idle": "#note-warn-idle",
      "hover": "=idle"
     }
    },
@@ -2256,6 +2288,22 @@
     "ok-on-dim": {
      "idle": "#ok-on-dim-idle",
      "hover": "#ok-on-dim-hover"
+    },
+    "warn": {
+     "idle": "#warn-idle",
+     "hover": "#warn-hover"
+    },
+    "warn-dim": {
+     "idle": "#warn-dim-idle",
+     "hover": "#warn-dim-hover"
+    },
+    "warn-on": {
+     "idle": "#warn-on-idle",
+     "hover": "#warn-on-hover"
+    },
+    "warn-on-dim": {
+     "idle": "#warn-on-dim-idle",
+     "hover": "#warn-on-dim-hover"
     }
    },
    "motion": {
@@ -2726,6 +2774,18 @@
     "L-sel": {
      "idle": "#L-sel-idle",
      "hover": "#L-sel-hover"
+    },
+    "ok": {
+     "idle": "#ok-idle",
+     "hover": "#ok-hover"
+    },
+    "bad": {
+     "idle": "#bad-idle",
+     "hover": "#bad-hover"
+    },
+    "warn": {
+     "idle": "#warn-idle",
+     "hover": "#warn-hover"
     }
    },
    "motion": {

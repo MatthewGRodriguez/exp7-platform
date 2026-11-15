@@ -49,4 +49,12 @@
   </g>
   <g id="row-paying-idle">
   </g>
+  <g id="note-idle">
+  </g>
+  <g id="note-ok-idle">
+  </g>
+  <g id="note-bad-idle">
+  </g>
+  <g id="note-warn-idle">
+  </g>
 </svg>
