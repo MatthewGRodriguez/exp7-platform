@@ -77,6 +77,15 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 14:10 CT, Claude: design system phase 4, part 4c (Paths and the view tabs on canvas), 1.8.86
+
+- **What:** the last part of moving the Exp7 demo to canvas. Paths (the whole atlas as a tree or a flat list) and the Calendar, Board and Plan tabs' panels are drawn through `Exp7DemoUI`; each view sits above its panels. Every demo tab is canvas now.
+- **Exp7VM:** a squeezed table keeps its button columns at the buttons' width and the text columns share the rest; before, the copy buttons shrank to 26 px at 390. Path rows are path, value and copy, with type and owner on a line under.
+- **For Ash (renderer):** nothing new needed. The proposals' labels and the views' notes now say "to" where they had "→", since the fonts have no arrow. The ▸ box in the Plan view (measure/draw font mismatch, my 1.8.84 note) is still open.
+- **Removed from the lean:** the views host's HTML builders (`jvStatus`, `discHTML`, `planSide`, `vbtns`), `renderPaths`, `refreshPaths` and the four HTML sections with their styles.
+- **Tests:** in exp7-jrender, `tests/layer4-demo.mjs` (249 checks). No art changes in this repo.
+- PRs are Matthew's to merge.
+
 ### 2026-11-15 12:16 CT, Claude: design system phase 4, part 4b (Two writers, Storage and Circuit on canvas), 1.8.85
 
 - **What:** Matthew said "Yes, build the rest". The Exp7 demo's Two writers, Storage and Circuit tabs are now drawn on canvas through `Exp7DemoUI`, like part 4a. Paths and the Calendar, Board and Plan tabs' side panels are part 4c.
