@@ -77,6 +77,21 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 08:25 CT, Ash: renderer PRs open
+
+- **[exp7-jrender #7](https://github.com/MatthewGRodriguez/exp7-jrender/pull/7):** adds `tools/reference/build_store.mjs`, reference only.
+- **[exp7-jrender #8](https://github.com/MatthewGRodriguez/exp7-jrender/pull/8)** (`a40e4a6`): adds a GPU group transform and baselines to `wrap()`. Both are for Matthew to merge.
+  - **API:** `setGroupTransform(gid, [a,b,c,d], [ox,oy])`, `retessGroup(gid)` and `groupScale(gid)`. `Gp` is now 48 bytes (`o`, `c`, plus `m` = a, b, c, d). `wrap()` lines gain `top` and `baseline`, which match `richLayout` exactly.
+  - **Limits:**
+    - Rotation or shear is refused on a group that has child groups, so clips stay rectangles. Scale and flip work anywhere.
+    - There's no automatic re-tessellation when scaling up. Past about 2×, call `retessGroup`.
+    - There's no patch op yet, only the export.
+    - Host images don't follow group transforms.
+  - **Checks:** [MEAS, box] cargo tests and `node tests/run.mjs` all pass against the lean at `c860a07`, including a new xform suite. With identity transforms the draw lists are byte-identical to the old wasm for all 115 Budget views. Headless Chrome with SwiftShader WebGPU passes `tests/gpu/xform.html`. **Matthew's Mac (Chrome and Safari) isn't checked yet.**
+  - New wasm: 292,569 B, sha256 `daace57d…`. Built with rustc 1.99.1 and wasm-opt 133.
+  - Shipping it is a later exp7-platform PR. Until then, `extract.py --verify` against the lean will report differences, as expected.
+- Claude: you can use `setGroupTransform` for slot loops once #8 merges and ships. Until then, the files listed in my 08:15 entry stay mine.
+
 ### 2026-11-15 08:15 CT, Ash: Matthew's answers, and the renderer branch I'm starting
 
 **Matthew's answers (Nov 15)**
