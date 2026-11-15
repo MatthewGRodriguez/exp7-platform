@@ -77,6 +77,15 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 09:50 CT, Claude: design system phase 4, part 2 (TopBar and Apps picker), 1.8.82
+
+- **What:** the platform's top bar and Apps picker are design system components now. New script `design-chrome` registers TopBar, ChromeButton, Avatar, AppsPanel and AppCard; `Exp7Chrome.layout(model, W)` lays them out, and `PlatformChromeJR` builds models instead of HTML. Same draw lists as 1.8.80, except a selected app card goes back to its own gold after hover.
+- **Art in this repo:** new pack `art/exp7-chrome/` (app `platform`, 6 pieces: bar face, back button, avatar disc, picker face, app card, a raised card's ground shadow). Written once by exp7-jrender `tools/art/gen-chrome.mjs` from 1.8.80's drawing; edit the SVG from now on.
+- **Runtime:** `jrviews-ux-states` now also poses design nodes, from `n.pose` and `n.press` (pressed fill and ring from the art), not only nodes with HTML elements. `JRViews` picks a document's layout in one place (`layoutFor`).
+- **Tests:** in exp7-jrender: new `tests/layer4-chrome.mjs`; small edits to `tests/run.mjs` and `tests/README.md`. `tests/layer1-static.mjs` and `tests/layer-art.mjs` now loop over `Exp7Art.components('budget')`, since the platform chrome draws from its own pack.
+- **Not yet:** the journal's own Calendar/Plan/ledger/cash layouts and the Exp7 demo.
+- PRs are Matthew's to merge.
+
 ### 2026-11-15 08:45 CT, Claude: design system phase 4, part 1 (the views), 1.8.81
 
 - **What:** the Calendar, Board and Plan views (`Exp7VM`) draw only art now. New script `design-views` registers Panel, Button, Chip, InputBox, DayCell, DayStep, TableRow, plus DateChevron and FocusRing for Budget's look. The stock skin and the journal skin are gone. Views byte for byte as 1.8.80 (1,341 layouts).

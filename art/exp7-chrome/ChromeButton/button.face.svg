@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34" width="36" height="34">
+  <g id="back-idle">
+    <rect x="0" y="0" width="36" height="34" rx="5" fill="#f6f8fc"/>
+    <rect x="3" y="1" width="30" height="1" fill="#ffffff60"/>
+    <rect x="3" y="2" width="30" height="1" fill="#ffffff11"/>
+    <rect x="3" y="33" width="30" height="1" fill="#141e326d"/>
+    <rect x="3" y="32" width="30" height="1" fill="#141e3213"/>
+    <rect x="0.5" y="0.5" width="35" height="33" rx="4.5" fill="none" stroke="#8a96aa" stroke-width="1"/>
+  </g>
+  <g id="back-hover">
+    <rect x="0" y="0" width="36" height="34" rx="5" fill="#d8e1f0"/>
+    <rect x="3" y="1" width="30" height="1" fill="#ffffff60"/>
+    <rect x="3" y="2" width="30" height="1" fill="#ffffff11"/>
+    <rect x="3" y="33" width="30" height="1" fill="#141e326d"/>
+    <rect x="3" y="32" width="30" height="1" fill="#141e3213"/>
+    <rect x="0.5" y="0.5" width="35" height="33" rx="4.5" fill="none" stroke="#8a96aa" stroke-width="1"/>
+  </g>
+  <g id="back-pressed">
+    <rect x="0" y="0" width="36" height="34" rx="5" fill="#c8d5e9"/>
+    <rect x="3" y="1" width="30" height="1" fill="#ffffff60"/>
+    <rect x="3" y="2" width="30" height="1" fill="#ffffff11"/>
+    <rect x="3" y="33" width="30" height="1" fill="#141e326d"/>
+    <rect x="3" y="32" width="30" height="1" fill="#141e3213"/>
+    <rect x="0.5" y="0.5" width="35" height="33" rx="4.5" fill="none" stroke="#2458a6c8" stroke-width="1"/>
+  </g>
+</svg>

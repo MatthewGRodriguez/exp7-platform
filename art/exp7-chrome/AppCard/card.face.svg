@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 70" width="40" height="70">
+  <g id="idle-idle">
+    <rect x="0" y="0" width="40" height="70" rx="5" fill="#eef1f6"/>
+    <rect x="3" y="1" width="34" height="1" fill="#ffffff60"/>
+    <rect x="3" y="2" width="34" height="1" fill="#ffffff11"/>
+    <rect x="3" y="69" width="34" height="1" fill="#141e326d"/>
+    <rect x="3" y="68" width="34" height="1" fill="#141e3213"/>
+    <rect x="0.5" y="0.5" width="39" height="69" rx="4.5" fill="none" stroke="#8a96aa" stroke-width="1"/>
+  </g>
+  <g id="idle-hover">
+    <rect x="0" y="0" width="40" height="70" rx="5" fill="#d1dbeb"/>
+    <rect x="3" y="1" width="34" height="1" fill="#ffffff60"/>
+    <rect x="3" y="2" width="34" height="1" fill="#ffffff11"/>
+    <rect x="3" y="69" width="34" height="1" fill="#141e326d"/>
+    <rect x="3" y="68" width="34" height="1" fill="#141e3213"/>
+    <rect x="0.5" y="0.5" width="39" height="69" rx="4.5" fill="none" stroke="#8a96aa" stroke-width="1"/>
+  </g>
+  <g id="idle-pressed">
+    <rect x="0" y="0" width="40" height="70" rx="5" fill="#c2cfe4"/>
+    <rect x="3" y="1" width="34" height="1" fill="#ffffff60"/>
+    <rect x="3" y="2" width="34" height="1" fill="#ffffff11"/>
+    <rect x="3" y="69" width="34" height="1" fill="#141e326d"/>
+    <rect x="3" y="68" width="34" height="1" fill="#141e3213"/>
+    <rect x="0.5" y="0.5" width="39" height="69" rx="4.5" fill="none" stroke="#2458a6c8" stroke-width="1"/>
+  </g>
+  <g id="selected-idle">
+    <rect x="0" y="0" width="40" height="70" rx="5" fill="#d8b55d"/>
+    <rect x="3" y="1" width="34" height="1" fill="#ffffff60"/>
+    <rect x="3" y="2" width="34" height="1" fill="#ffffff3a"/>
+    <rect x="3" y="3" width="34" height="1" fill="#ffffff12"/>
+    <rect x="3" y="69" width="34" height="1" fill="#141e327b"/>
+    <rect x="3" y="68" width="34" height="1" fill="#141e324b"/>
+    <rect x="3" y="67" width="34" height="1" fill="#141e3217"/>
+    <rect x="0.5" y="0.5" width="39" height="69" rx="4.5" fill="none" stroke="#75510f" stroke-width="1"/>
+  </g>
+  <g id="selected-hover">
+    <rect x="0" y="0" width="40" height="70" rx="5" fill="#bfa867"/>
+    <rect x="3" y="1" width="34" height="1" fill="#ffffff60"/>
+    <rect x="3" y="2" width="34" height="1" fill="#ffffff3a"/>
+    <rect x="3" y="3" width="34" height="1" fill="#ffffff12"/>
+    <rect x="3" y="69" width="34" height="1" fill="#141e327b"/>
+    <rect x="3" y="68" width="34" height="1" fill="#141e324b"/>
+    <rect x="3" y="67" width="34" height="1" fill="#141e3217"/>
+    <rect x="0.5" y="0.5" width="39" height="69" rx="4.5" fill="none" stroke="#75510f" stroke-width="1"/>
+  </g>
+  <g id="selected-pressed">
+    <rect x="0" y="0" width="40" height="70" rx="5" fill="#bdad77"/>
+    <rect x="3" y="1" width="34" height="1" fill="#ffffff60"/>
+    <rect x="3" y="2" width="34" height="1" fill="#ffffff3a"/>
+    <rect x="3" y="3" width="34" height="1" fill="#ffffff12"/>
+    <rect x="3" y="69" width="34" height="1" fill="#141e327b"/>
+    <rect x="3" y="68" width="34" height="1" fill="#141e324b"/>
+    <rect x="3" y="67" width="34" height="1" fill="#141e3217"/>
+    <rect x="0.5" y="0.5" width="39" height="69" rx="4.5" fill="none" stroke="#2458a6c8" stroke-width="1"/>
+  </g>
+</svg>
