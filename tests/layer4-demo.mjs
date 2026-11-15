@@ -366,7 +366,7 @@ export async function layer4demo(load) {
       && L.fonts.regular === JVf.fontId('jr-font') && L.fonts.bold === JVf.fontId('jr-font-bold'), String(rejected) + ' ' + JSON.stringify(L && L.fonts) + ' ' + JSON.stringify(F.records()));
     C.ok('its marks are Mark art in the tone of their text, and no text draws a mark character', art.sort().join() === ['closed-ink', 'to-ink', 'to-ink'].join()
       && items.every(it => !/[\u2192\u25B8]/.test(it[0] === 'rich' ? it[3].map(r => r.text).join('') : it[0] === 'text' || it[0] === 'tbox' ? it[5] : '')), art.join(' '));
-    C.ok('every text item names the font it was measured in (text in jr-font, the on button\'s rich label in jr-font and jr-font-bold)', items.some(it => it[0] === 'text' && it[7] === L.fonts.regular)
+    C.ok('every text item names the font it was measured in (the text block in jr-font, the on button\'s rich label in jr-font and jr-font-bold)', items.some(it => it[0] === 'tbox' && it[8] === L.fonts.regular)
       && items.some(it => it[0] === 'rich' && it[6] === L.fonts.regular && it[7] === L.fonts.bold) && items.every(it => it[0] === 'text' ? it[7] === L.fonts.regular : it[0] === 'rich' ? it[6] === L.fonts.regular && it[7] === L.fonts.bold : it[0] === 'tbox' ? it[8] === L.fonts.regular : true),
       JSON.stringify(items.filter(it => /^(text|rich|tbox)$/.test(it[0]))));
     C.ok('no journal fonts are set on the window (1.8.86 drew every view\'s text in them)', !('__jrJournalFonts' in W)); }

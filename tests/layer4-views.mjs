@@ -55,7 +55,7 @@ async function focusRings(W) {
     const L0 = W.Exp7VM.layout(m, 390); if (L0 === W.Exp7Fail.FAIL) { out.set(s.key, { failed: true }); continue; }
     for (const n of L0.nodes.filter(q => q.hit)) { const m2 = await s.model();
       m2.journalContext = Object.assign(Object.create(Object.getPrototypeOf(m2.journalContext)), m2.journalContext, { journalDateFocusKey: n.key });
-      const L = W.Exp7VM.layout(m2, 390); out.set(s.key + ' | ' + n.key, L === W.Exp7Fail.FAIL ? { failed: true } : captureLayout(W, L, 390)); } }
+      const L = W.Exp7VM.layout(m2, 390); out.set(s.key + ' | ' + n.key, L === W.Exp7Fail.FAIL ? { failed: true } : { L }); } }
   return out;
 }
 /* 1.8.87: an item as 1.8.86 had it: no font fields, each mark character as the U+FFFC that holds its place */
@@ -108,6 +108,12 @@ export async function layer4(load) {
     C.ok(dir + ': the pack in the lean is exactly the compiled sources (' + compiled.pieces.length + ' pieces)', leanPack(lean, compiled.pack) === packText(compiled));
     const comps = A.components(app) || [];
     C.ok(app + '\'s pack is assigned and covers the view components', !!A.pack(app) && W.Exp7ViewComponents.views.every(c => comps.includes(c)), comps.join(' ')); }
+  /* the journal look's marks are in hex, like its other art: each tone must be the colour VIEW_JOURNAL gives it, so a mark draws in its text's colour */
+  { const svg = path.join(artRoot(), 'budget-journal', 'views', 'Mark', 'mark.glyph.svg'), src = fs.existsSync(svg) ? fs.readFileSync(svg, 'utf8') : '', off = [];
+    for (const tone of W.Exp7ViewComponents.markTones) { const want = T.VIEW_JOURNAL[tone]; if (want == null) continue;
+      for (const m of Object.values(W.Exp7ViewComponents.marks)) { const g = new RegExp('<g id="' + m + '-' + tone + '-idle">([\\s\\S]*?)</g>').exec(src);
+        const cols = g ? g[1].match(/#[0-9a-fA-F]{6}/g) || [] : []; if (!cols.length || cols.some(c => c.toLowerCase() !== String(want).toLowerCase())) off.push(m + '-' + tone); } }
+    C.ok('Budget\'s Mark art draws each tone in the colour VIEW_JOURNAL gives it', src !== '' && off.length === 0, off.slice(0, 6).join(' ')); }
   C.ok('Budget\'s pack also covers the date chevron and the focus ring', W.Exp7ViewComponents.journal.every(c => (A.components('budget') || []).includes(c)));
 
   /* the components and their script */
