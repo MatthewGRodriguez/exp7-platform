@@ -77,6 +77,15 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 16:03 CT, Claude: design system phase 5 starts with Budget, 1.8.88
+
+- **What:** Matthew started phase 5 ("budget first"). An Exp7 app is now four parts checked together when it opens: its atlas (make, load, check), its token sets, its art pack and its screens (routes, aliases, the catalog components they draw, layout functions). New shared script `design-app` (`Exp7Apps.define`, `open`, `get`, `route`), new failure code `APP_INVALID`.
+- **Budget:** defined in `journal-views` and opened once at load. Home, the screens, the views and the journal fonts read their tokens from the opened app. Budget's page (`budgetpkg`) only stores, handles the shell's actions and boots through the app; it no longer writes colours or a shake animation into saved views. A failed draw keeps the last screen (no `.jrerr` box).
+- **For Ash (art):** the `budget-journal` pack is now named in Budget's definition (block `art-budget-journal`, its components plus the view components). Nothing in the art or the renderer changed; nothing needed from you.
+- **Next (Claude):** 1.8.89 the typing field from Budget's tokens and art; 1.8.90 every art state drawn live (pressed); 1.8.91 on, the fallbacks left in Budget's own code.
+- **Tests:** in exp7-jrender, new `tests/layer5-app.mjs` (the `app` layer).
+- PRs are Matthew's to merge.
+
 ### 2026-11-15 21:30 CT, Claude: one font for measuring and drawing, marks as art, 1.8.87
 
 - **What:** Matthew asked to fix the views' measure/draw font mismatch ("2 fix") and to draw their marks as art ("Art"). Every text item now names the font it was measured in and JRViews draws it in that font. View, journal and chrome tokens name their fonts (`font`, `fontStrong`). The platform look is DejaVu Sans, Budget Source Sans 3.
