@@ -104,11 +104,11 @@ export async function layerArt(load) {
   { const one = linkNodes[0], r = attempt(HW, 'test.swap', () => HA.override('budget', 'home', one, shortChevron())), after = home();
     C.ok('an instance-level swap changes that one node only', !r.failed && sameItems(changed(base, after), [one]), changed(base, after).join(', ')); HA.clear('budget', 'home', one); }
   { const next = JSON.parse(JSON.stringify(hjson)), i = next.pieces.findIndex(p => p.component === 'LinkRow' && p.slot === 'link.chevron'); next.pieces[i] = shortChevron(); next.pack = 'budget-test';
-    const r = attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(next))), after = home();
+    const r = attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(next), HA.components('budget'))), after = home();
     C.ok('an app-level swap (a new pack) changes only what the new pack draws differently', !r.failed && HA.pack('budget').name === 'budget-test' && sameItems(changed(base, after), linkNodes), changed(base, after).join(', '));
-    attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(hjson))); C.ok('the first pack back gives the 1.8.79 look back', changed(base, home()).length === 0); }
+    attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(hjson), HA.components('budget'))); C.ok('the first pack back gives the 1.8.79 look back', changed(base, home()).length === 0); }
   { const before = HA.pack('budget'), next = JSON.parse(JSON.stringify(hjson)); next.pieces = next.pieces.filter(p => !(p.component === 'Toggle')); next.pack = 'incomplete';
-    const r = attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(next)));
+    const r = attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(next), HA.components('budget')));
     C.ok('a pack missing a component\'s piece is refused with ART_MISSING and the pack in force stays', r.failed && r.records.some(x => x.code === 'ART_MISSING') && HA.pack('budget') === before, JSON.stringify(r.records)); }
   { const p = shortChevron(); delete p.variants.right.hover; p.variants.right.pressed = '=idle';
     const r = attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, p));

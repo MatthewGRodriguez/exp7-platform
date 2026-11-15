@@ -5,8 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 5 (journeys), glyphs, art and xform
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform parity
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views), 5 (journeys), glyphs, art and xform
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -68,3 +68,13 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
 - `gpu/xform.html`: the same group transforms drawn with WebGPU and checked pixel by pixel (scale, clip, rotation, back to
   identity). Serve the repo root (`python3 -m http.server 8000`) and open `http://localhost:8000/tests/gpu/xform.html` in
   Chrome or Safari; the title says PASS or FAIL.
+- `layer4-views.mjs` (1.8.81, phase 4 part 1): the Calendar, Board and Plan views. Both view packs in the lean are exactly
+  what `tools/art/compile.mjs` makes from `../exp7-budget-studies/art/exp7-views` and `art/budget-journal`, and each app's
+  pack covers the view components it draws; `design-views` registers them and has no throw, try, catch, `||` default or
+  literal colour. Fail first: no view token set, a partial or unknown component theme, an ink that is not a token, an app
+  with no pack and forced failures each return FAIL with the right code. An app-level panel face swap changes only panel
+  faces. The gate: against 1.8.80 (`EXP7_VIEWS_PREV`, or `EXP7_VIEWS_PREV_REF`, default `c860a07`), every view state in
+  `fixtures/views.mjs` (Budget's look and the stock look, ordinary, stress and accents, 320, 390 and 1024: 1,341 layouts)
+  has the same height, draw-list bytes, hover bytes, node fields and entrance list (`lib/views-capture.mjs`), and Budget's
+  focus ring draws the same on every tap target. `fixtures/chrome-1.8.80.json` is 1.8.80's TopBar and Apps picker as drawn
+  in Chrome on Matthew's Mac (made-up initials), kept for phase 4 part 2.
