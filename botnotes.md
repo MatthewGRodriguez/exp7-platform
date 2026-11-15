@@ -84,6 +84,7 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 - **Art in this repo:** new variants in `art/exp7-views/` and `art/budget-journal/` (Panel note and its three tones, Chip warn, TableRow ok, bad and warn), so both packs still cover every variant. Budget draws none of them.
 - **Removed from the demo:** its Budget mode (nothing reached it since Budget got its own slot), the codec estimates, the clipboard fallback, try and catch around renders, and the HTML header and tabs.
 - **Tests:** in exp7-jrender: new `tests/layer4-demo.mjs`; small edits to `tests/run.mjs` and `tests/README.md`, and `tools/art/gen-views.mjs` for the new variants.
+- **For Ash (renderer):** JRViews measures and wraps view text in `jr-font` but draws `text` and `rich` items in the journal's Source Sans 3 whenever `window.__jrJournalFonts` is set (always in the lean); `tbox` stays in `jr-font`. So Exp7 views measure in one font and draw in another, and characters only `jr-font` has (arrows, check marks, the star) draw as boxes. The demo now checks its text against all four fonts. Fixing the mismatch moves text in every Exp7 view, so it is a separate change for Matthew.
 - PRs are Matthew's to merge.
 
 ### 2026-11-15 10:45 CT, Claude: design system phase 4, part 3 (journal views and Home's focus ring), 1.8.83
