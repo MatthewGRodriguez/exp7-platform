@@ -116,9 +116,9 @@ export async function layer4demo(load) {
   await act(BODY, 'pick:item:train_bus');
   C.ok('pick: tapping an alternative picks it, and Last proposal shows it accepted', A().items.getthere.state.userPick === 'item:train_bus' && /pick item:train_bus/.test(body()) && /Accepted/.test(body()), A().items.getthere.state.userPick);
   await act(BODY, 'pref:item:train_bus');
-  C.ok('★ pref sets the preference, and tapping it again clears it', A().items.getthere.alts.pref === 'item:train_bus' && (await act(BODY, 'pref:item:train_bus'), A().items.getthere.alts.pref === null), A().items.getthere.alts.pref);
+  C.ok('Prefer sets the preference, and tapping it again clears it', A().items.getthere.alts.pref === 'item:train_bus' && (await act(BODY, 'pref:item:train_bus'), A().items.getthere.alts.pref === null), A().items.getthere.alts.pref);
   await act(BODY, 'un:item:train_bus');
-  C.ok('⊘ unavailable adds the alternative to unavail, and again removes it', A().items.getthere.alts.unavail.indexOf('item:train_bus') >= 0 && (await act(BODY, 'un:item:train_bus'), A().items.getthere.alts.unavail.indexOf('item:train_bus') < 0));
+  C.ok('Unavailable adds the alternative to unavail, and again removes it', A().items.getthere.alts.unavail.indexOf('item:train_bus') >= 0 && (await act(BODY, 'un:item:train_bus'), A().items.getthere.alts.unavail.indexOf('item:train_bus') < 0));
   await act(BODY, 'clearpick');
   C.ok('Clear my pick clears userPick', A().items.getthere.state.userPick === null, String(A().items.getthere.state.userPick));
   { const m0 = A().items.getthere.alts.method; await act(BODY, 'method'); C.ok('the method button toggles best / sim', A().items.getthere.alts.method !== m0 && (m0 === 'sim' ? 'best' : 'sim') === A().items.getthere.alts.method); }
@@ -152,7 +152,7 @@ export async function layer4demo(load) {
   BODY.form.cN = '1000'; await act(BODY, 'fill');
   C.ok('fill 1000 makes a 1000-op batch', /1,000 ops in batch/.test(body()) && !/Fill takes/.test(body()));
   await act(BODY, 'copy:joys/fun/value');
-  C.ok('copy puts the path on the clipboard, and its button says ✓', P.clip[P.clip.length - 1] === 'joys/fun/value' && controls(BODY).some(n => n.vm.label === '✓' && n.vm.act === 'copy:joys/fun/value'));
+  C.ok('copy puts the path on the clipboard, and its button says copied', P.clip[P.clip.length - 1] === 'joys/fun/value' && controls(BODY).some(n => n.vm.label === 'copied' && n.vm.act === 'copy:joys/fun/value'));
   { const save = W.navigator.clipboard; W.navigator.clipboard = undefined; await act(BODY, 'copy:joys/clock/value'); W.navigator.clipboard = save;
     C.ok('a frame with no clipboard: copy says so in a note', /Copy failed: this frame has no clipboard/.test(body())); }
   BODY.form.insConsoleF = 'motto'; await act(BODY, 'ins:insConsoleF');
@@ -178,6 +178,10 @@ export async function layer4demo(load) {
   { F.clear(); const box = P.els.get('demoFrame'), Sg = UI.screen('noglyph', box, () => [{ t: 'btn', k: 'b', label: '\u2298 off', act: 'x' }], {});
     let rejected = null; Sg.drawn.then(() => { rejected = false; }, e => { rejected = e; }); await Sg.draw(); await tick();
     C.ok('a screen with a character the fonts lack fails with GLYPH_MISSING, and is not drawn (no notdef box)', !!rejected && Sg.draws === 0 && F.records().some(r => r.code === 'GLYPH_MISSING' && /U\+2298/.test(r.detail)), JSON.stringify(F.records())); }
+
+  { F.clear(); const box = P.els.get('demoFrame'), Sj = UI.screen('nojournalglyph', box, () => [{ t: 'text', k: 't', text: 'a \u2192 b' }], {});
+    let rejected = null; Sj.drawn.then(() => { rejected = false; }, e => { rejected = e; }); await Sj.draw(); await tick();
+    C.ok('the journal fonts are set, and a character only the views\' own fonts have (U+2192) fails too, because JRViews draws text in the journal fonts', !!W.__jrJournalFonts && !!rejected && Sj.draws === 0 && F.records().some(r => r.code === 'GLYPH_MISSING' && /U\+2192/.test(r.detail)), JSON.stringify(W.__jrJournalFonts) + ' ' + JSON.stringify(F.records())); }
 
   /* what part 4a removed */
   { const src = html.slice(html.indexOf('/* Exp7 demo consumer */'));
