@@ -8,7 +8,7 @@
  * - the acts do what the HTML did: pick, pref, unavailable, clear, method, joy steps (bounded 0…10), dates (a text that is not a
  *   date is refused with a note), console ops, fill, examples, submit, pre-fill from a path, copy a path, diagnostics;
  * - About keeps every paragraph of the HTML it replaces;
- * - fail first: an unknown tab, an act with no handler, a pre-fill from an unknown path, a screen with no box and a screen whose model names an unknown ink each
+ * - fail first: an unknown tab, an act with no handler, a pre-fill from an unknown path, a character the fonts lack, a screen with no box and a screen whose model names an unknown ink each
  *   fail with the right code, and nothing is drawn in their place;
  * - what part 4a removed stays removed: the codec estimates, the clipboard's execCommand fallback, the boot steps that kept
  *   going after a failure, and the demo's Budget mode. */
@@ -174,6 +174,10 @@ export async function layer4demo(load) {
   { F.clear(); const box = P.els.get('demoFrame'), Sx = UI.screen('badink', box, () => [{ t: 'text', k: 'a', text: 'x', color: 'nope' }], {});
     let rejected = null; Sx.drawn.then(() => { rejected = false; }, e => { rejected = e; }); await Sx.draw(); await tick();
     C.ok('a screen whose model names an unknown ink fails with TOKEN_UNKNOWN, and is not drawn', !!rejected && Sx.draws === 0 && F.records().some(r => r.code === 'TOKEN_UNKNOWN'), JSON.stringify(F.records())); }
+
+  { F.clear(); const box = P.els.get('demoFrame'), Sg = UI.screen('noglyph', box, () => [{ t: 'btn', k: 'b', label: '\u2298 off', act: 'x' }], {});
+    let rejected = null; Sg.drawn.then(() => { rejected = false; }, e => { rejected = e; }); await Sg.draw(); await tick();
+    C.ok('a screen with a character the fonts lack fails with GLYPH_MISSING, and is not drawn (no notdef box)', !!rejected && Sg.draws === 0 && F.records().some(r => r.code === 'GLYPH_MISSING' && /U\+2298/.test(r.detail)), JSON.stringify(F.records())); }
 
   /* what part 4a removed */
   { const src = html.slice(html.indexOf('/* Exp7 demo consumer */'));

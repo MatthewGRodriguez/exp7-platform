@@ -104,5 +104,6 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   control inside the width and every button the view's button height; every control's act has a handler; picking,
   preferring and ruling out an alternative, the joy steppers at their ends, dates good and bad, the console's ops, batch,
   examples and a pre-fill from a path do what the DOM demo did; About has its 29 paragraphs; fail first (no box, an act
-  with no handler, a joy out of bounds, an unknown path or tab, an unknown ink) records its code and keeps the last frame; nothing the
+  with no handler, a joy out of bounds, an unknown path or tab, an unknown ink, a
+  character the fonts lack) records its code and keeps the last frame; nothing the
   release removed (the demo's Budget mode, codec estimates, clipboard fallback, the HTML header and tabs) is still there.
