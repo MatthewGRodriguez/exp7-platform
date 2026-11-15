@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 56" width="390" height="56" data-piece="Choice/choice.background">
+  <!-- Choice choice.background -->
+  <g id="plain-idle">
+    <rect x="0" y="0" width="390" height="56" fill="var(--page)"/>
+  </g>
+  <g id="plain-hover" display="none">
+    <rect x="0" y="0" width="390" height="56" fill="var(--wash)"/>
+  </g>
+</svg>

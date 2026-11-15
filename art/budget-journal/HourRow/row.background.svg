@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 56" width="390" height="56" data-piece="HourRow/row.background">
+  <!-- an item of the day; the selected one washed with the accent bar -->
+  <g id="on-idle">
+    <rect x="0" y="0" width="390" height="56" fill="var(--wash)"/>
+    <rect x="0" y="8" width="2" height="40" fill="var(--accent)"/>
+  </g>
+  <g id="off-idle">
+    <rect x="0" y="0" width="390" height="56" fill="var(--page)"/>
+  </g>
+  <g id="off-hover" display="none">
+    <rect x="0" y="0" width="390" height="56" fill="var(--wash)"/>
+  </g>
+</svg>

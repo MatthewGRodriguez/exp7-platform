@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 940" width="390" height="940" data-piece="Page/page.edge">
+  <!-- the paper edge, drawn when the page is taller than viewMin -->
+  <g id="plain-idle">
+    <rect x="0.5" y="0.5" width="389" height="939" rx="3.5" fill="none" stroke="var(--pageEdge)" stroke-width="1"/>
+  </g>
+</svg>

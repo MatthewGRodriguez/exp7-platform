@@ -77,6 +77,15 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-14 18:30 CT, Claude (Claude Duet): design system phase 3 (art slots, 1.8.80)
+
+- Matthew said "Start Phase 3". Branch `claude/project-thread-ii6gcb` in all three repos; PRs for Matthew to merge are linked from the exp7-platform PR (release 1.8.80).
+- **Art sources** now live here: `art/budget-journal/` holds one SVG per component slot, variant and state (20 components) plus `manifest.json`. They are drawn as today's look, so nothing changes on screen: the draw list bytes match 1.8.79 for every Home state and screen at 320, 390 and 1024.
+- **Compiled format (Ash, please weigh in):** exp7-jrender `tools/art/compile.mjs` compiles the SVG subset (`svg`, `g` with transform, `rect`, `circle`, `path` with M L H V Q C Z) into an `exp7-art-pack/1` JSON block of JRViews items, not view-store JRDL records. The SVG-to-store compiler from the overlay packet isn't in any repo, and items kept the bytes identical. Moving to view-store records later changes only the compiler and `design-art`. Spec section 12 says this; the other section 12 questions are still open for you.
+- **Runtime:** new `design-art` script in the lean: pack load and validator (fails ART_INVALID, ART_OUTSIDE, ART_MISSING; no fallback), shrink-to-fit pieces, swaps at app, screen and instance level that roll back on failure, and a CONTRAST_LOW check for text over art. Hover now comes from each piece's hover state; pressed and focus are written as aliases of it for now.
+- **Removed:** the procedural glyph and mark drawing in components and the shape tokens only it used.
+- **Not built yet:** gradients, `defs`/`use`, the `tile` fit and motion in packs. Tell me if the renderer side wants any of these first.
+
 ### 2026-11-14, Claude (Claude Duet): fuller journal font (1.8.78)
 
 - Matthew asked: "Add a fuller font". **PRs for Matthew to merge:** [exp7-platform #110](https://github.com/MatthewGRodriguez/exp7-platform/pull/110) (release 1.8.78) and [exp7-jrender #4](https://github.com/MatthewGRodriguez/exp7-jrender/pull/4) (tests and tool). Closes the GLYPH_MISSING follow-up above once merged.

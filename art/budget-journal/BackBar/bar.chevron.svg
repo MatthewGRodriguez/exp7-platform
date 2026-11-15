@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 12 12" width="12" height="12" data-piece="BackBar/bar.chevron">
+  <!-- BackBar bar.chevron -->
+  <g id="left-idle">
+    <path d="M 2 -5 L -2 0 L 2 5" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="miter" stroke-linecap="butt" stroke-miterlimit="10"/>
+  </g>
+</svg>
