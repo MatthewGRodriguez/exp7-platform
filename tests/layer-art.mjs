@@ -1,0 +1,153 @@
+/* Art (design system phase 3, docs/design-system.md section 7): Budget's art pack and the art slots.
+ * Checks:
+ * - the pack embedded in the lean is exactly what tools/art compiles from its SVG sources (EXP7_ART, default the studies
+ *   checkout next to this one: ../exp7-budget-studies/art/budget-journal), and it loads, passes the validator and covers
+ *   every slot, variant and state of every registered component;
+ * - the validator (7.6): every piece stays inside its slot at its smallest, largest and drawn sizes; a piece drawn outside
+ *   its box fails with ART_OUTSIDE, a malformed piece with ART_INVALID, a missing state with ART_MISSING; fit pieces shrink
+ *   evenly about their anchor and stretch pieces past their supports are scaled evenly and centred, never cut;
+ * - swaps at each level change only what they name: the app's pack, one screen's slot, one instance's slot; a failed swap
+ *   (incomplete pack, piece missing a state) leaves the art in force as it was and records why;
+ * - text over art keeps its contrast: a background swapped to a dark fill under dark text fails with CONTRAST_LOW;
+ * - nothing changes on screen (the phase 3 gate): against the previous release (EXP7_ART_PREV, a lean path, or
+ *   EXP7_ART_PREV_REF, a git ref in the exp7-platform checkout, default 1.8.79's 9affc0a), Budget Home in every state and
+ *   width on the ordinary and stress fixtures, and every other screen at 320, 390 and 1024 on the ordinary fixture, encode
+ *   to the same draw-list bytes, view by view, and every node's hover draws the same bytes as 1.8.79's recolour. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
+import { Checks, attempt } from './lib/check.mjs';
+import { HOME_STATES, WIDTHS, homeCase, homeInput } from './fixtures/budget.mjs';
+import { SCREEN_CASES, screenCase, screenLayoutOf } from './fixtures/screens.mjs';
+import { compilePack, leanPack, packText, parsePath } from '../tools/art/compile.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+function artDir() { return process.env.EXP7_ART ? path.resolve(process.env.EXP7_ART) : path.resolve(HERE, '../../exp7-budget-studies/art/budget-journal'); }
+function prevPath() {
+  if (process.env.EXP7_ART_PREV) return path.resolve(process.env.EXP7_ART_PREV);
+  const repo = path.resolve(path.dirname(leanPath()), '..'), ref = process.env.EXP7_ART_PREV_REF || '9affc0a';
+  const out = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'exp7-art-prev-')), 'lean.html');
+  fs.writeFileSync(out, execFileSync('git', ['-C', repo, 'show', ref + ':exp7-platform/exp7-platform-lean.html'], { maxBuffer: 1 << 28 }));
+  return out;
+}
+const hex = b => Buffer.from(b).toString('hex');
+/* each view of a layout as draw-list bytes, the way JRViews loads it */
+function dlOf(W, L) { const out = {}; Object.keys(L.Ls).forEach(k => { const V = L.Ls[k]; out[k] = hex(W.JRViews.fullDL(V, L.colW, V.H).bytes()); }); return out; }
+/* one node's items as draw-list bytes */
+function nodeBytes(W, n, items) { const d = new W.JRender.DL(); d.node(n.id, n.flags); W.JRViews.items(d, { items, hit: n.hit, flags: n.flags }); return hex(d.bytes()); }
+/* 1.8.79's hover: item 0 recoloured to n.hov (a gradient re-emitted with its colour swapped) */
+function oldHover(n) { const i0 = n.items[0].slice(); i0[i0[0] === 'stroke' ? 2 : i0.length - 1] = n.hov; return [i0].concat(n.items.slice(1)); }
+const nodesOf = L => Object.keys(L.Ls).flatMap(k => L.Ls[k].nodes.map(n => Object.assign({ view: k }, { n })));
+const sameItems = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+export async function layerArt(load) {
+  const C = Checks('art');
+  /* the pack: compiled from its sources, embedded, loaded */
+  const dir = artDir(), lean = fs.readFileSync(leanPath(), 'utf8');
+  C.info('art sources', dir);
+  let compiled = null; try { compiled = compilePack(dir); } catch (e) { C.ok('the pack compiles from its SVG sources', false, e.message); }
+  if (compiled) { C.ok('the pack compiles from its SVG sources', true);
+    C.ok('the pack in the lean is exactly the compiled sources (' + compiled.pieces.length + ' pieces)', leanPack(lean, compiled.pack) === packText(compiled)); }
+  const W = await load(), A = W.Exp7Art, F = W.Exp7Fail, D = W.Exp7Components;
+  const pack = A.pack('budget');
+  C.ok('Budget\'s pack is assigned when the lean loads', !!pack && pack.name === 'budget-journal', JSON.stringify(F.records()));
+  const json = JSON.parse(W.document.getElementById('art-budget-journal').textContent);
+  /* every component's slots are in the pack, in every variant and state */
+  D.names().forEach(name => { const def = D.get(name);
+    Object.keys(def.slots).forEach(slot => { const p = pack.pieces.get(name + '/' + slot);
+      C.ok(name + ' ' + slot + ': a piece in every variant it draws and every state it declares', !!p && def.slots[slot].every(v => p.variants[v] && def.states.every(st => p.variants[v][st] != null)),
+        p ? 'variants ' + Object.keys(p.variants).join(',') : 'no piece'); }); });
+
+  /* the compiler's path subset */
+  C.ok('the compiler reads relative curves (q, c) as absolute Q and C', JSON.stringify(parsePath('M0 0 q 2 -2 4 0 c 1 1 2 1 3 0 Z', 'test', { line: 1 })) === JSON.stringify([['M', 0, 0], ['Q', 2, -2, 4, 0], ['C', 5, 1, 6, 1, 7, 0], ['Z']]));
+  { let msg = ''; try { parsePath('M0 0 A 2 2 0 0 1 4 0', 'test', { line: 1 }); } catch (e) { msg = e.message; } C.ok('the compiler refuses arcs (A), which the renderer has no command for', /outside M L H V C Q Z/.test(msg), msg); }
+  /* the validator */
+  const piece = (component, slot) => JSON.parse(JSON.stringify(json.pieces.find(p => p.component === component && p.slot === slot)));
+  const refused = (what, p, code) => { const r = attempt(W, 'test.art', () => A.check(p)); C.ok(what + ' fails with ' + code, r.failed && r.records.some(x => x.code === code), JSON.stringify(r.records)); };
+  json.pieces.forEach(p => { const r = attempt(W, 'test.art', () => A.check(p)); C.ok(p.component + ' ' + p.slot + ' passes the validator at its smallest, largest and drawn sizes', !r.failed, JSON.stringify(r.records)); });
+  { const p = piece('Divider', 'divider.rule'); p.variants.line.idle = [['rect', -4, 0, p.viewBox[2] + 8, p.viewBox[3], '#000000']]; refused('a piece drawn past its viewBox', p, 'ART_OUTSIDE'); }
+  { const p = piece('LinkRow', 'link.chevron'); const st = p.variants.right; st.idle = [['stroke', [['M', -5, -5], ['L', 5, 0], ['L', -5, 5]], '#000000', { width: 4, join: 'miter', cap: 'butt', miterLimit: 10 }]];
+    refused('a chevron whose miter tip leaves its box', p, 'ART_OUTSIDE'); }
+  { const p = piece('LinkRow', 'link.chevron'); p.variants.right.idle = [['path', [['M', -4, -4], ['Q', 4, -4, 4, 0], ['C', 4, 2, 2, 4, -4, 4], ['Z']], '#000000']];
+    const r = attempt(W, 'test.art', () => A.check(p)); C.ok('a piece drawn with curves (Q, C) passes the validator', !r.failed, JSON.stringify(r.records)); }
+  { const p = piece('LinkRow', 'link.chevron'); p.variants.right.idle = [['path', [['M', -4, -4], ['Q', 9, 0, -4, 4], ['Z']], '#000000']];
+    refused('a curve whose control point leaves its box', p, 'ART_OUTSIDE'); }
+  { const p = piece('Page', 'page.edge'); p.variants.plain.idle = [['ellipse', 0, 0, 4, 4, '#000000']]; refused('an item kind the renderer has no command for', p, 'ART_INVALID'); }
+  { const p = piece('Page', 'page.edge'); p.variants.plain.idle = [['rect', 0, 0, 4, 4, 'black']]; refused('a colour that is neither #rrggbb nor a colour token', p, 'ART_INVALID'); }
+  { const p = piece('Page', 'page.edge'); p.variants.plain.idle = '=hover'; refused('a state aliased to a state the piece does not draw', p, 'ART_INVALID'); }
+  { const p = piece('LinkRow', 'link.chevron'); p.viewBox = [0, 0, 12, 12]; refused('a fit piece whose viewBox is not centred on its anchor', p, 'ART_INVALID'); }
+  /* shrink to fit, never cut */
+  { const p = piece('LinkRow', 'link.chevron'), d = p.variants.right.idle, box = [100, 100, 6, 6], out = A.place(p, d, box), e = A.extent(out);
+    C.ok('a fit piece in a box half its size is drawn at half size about the box centre', Math.abs(out[0][3].width - 0.7) < 1e-9 && e[0] >= box[0] - 1e-9 && e[2] <= box[0] + box[2] + 1e-9 && e[1] >= box[1] - 1e-9 && e[3] <= box[1] + box[3] + 1e-9, JSON.stringify(out)); }
+  { const p = piece('Field', 'field.box'), d = p.variants.plain.idle, box = [0, 0, 4, 44], out = A.place(p, d, box), e = A.extent(out);
+    C.ok('a nine piece in a box under its supports is scaled evenly and centred inside it, not cut', e[0] >= -1e-9 && e[2] <= 4 + 1e-9 && e[1] >= -1e-9 && e[3] <= 44 + 1e-9, JSON.stringify(e)); }
+  { const p = piece('Field', 'field.box'), out = A.place(p, p.variants.plain.idle, [10, 20, 200, 44]);
+    C.ok('a nine piece keeps its corners and stretches its middle', sameItems(out.map(it => it.slice(0, 6)), [['rect', 10, 20, 200, 44, out[0][5]], ['border', 10, 20, 200, 44, 4]]), JSON.stringify(out)); }
+
+  /* swaps at each level */
+  const H = await homeCase(load, 'ordinary', HOME_STATES[0]), HW = H.W, HA = HW.Exp7Art, HF = HW.Exp7Fail;
+  const home = () => attempt(HW, 'test.home', () => HW.Exp7Journal.homeLayout(homeInput(HW, H.A, H.M, 390)));
+  const base = home(); C.ok('Home lays out with the pack', !base.failed, JSON.stringify(base.records));
+  const hjson = JSON.parse(HW.document.getElementById('art-budget-journal').textContent), hpiece = (c, s) => JSON.parse(JSON.stringify(hjson.pieces.find(p => p.component === c && p.slot === s)));
+  const changed = (a, b) => nodesOf(a.value).filter((x, i) => !sameItems(x.n.items, nodesOf(b.value)[i].n.items)).map(x => x.n.key);
+  const shortChevron = () => { const p = hpiece('LinkRow', 'link.chevron'); p.variants.right.idle[0][1] = [['M', -2, -4], ['L', 2, 0], ['L', -2, 4]]; return p; };
+  const linkNodes = nodesOf(base.value).filter(x => x.n.art && x.n.art.some(s => s.slot === 'link.chevron')).map(x => x.n.key);
+  C.ok('Home has LinkRows with chevrons to swap', linkNodes.length > 1, linkNodes.join(', '));
+  { const r = attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, shortChevron())), after = home();
+    C.ok('a screen-level swap applies', !r.failed && !after.failed, JSON.stringify(r.records.concat(after.records)));
+    C.ok('a screen-level swap changes that slot on that screen only', sameItems(changed(base, after), linkNodes), changed(base, after).join(', '));
+    HA.clear('budget', 'home'); C.ok('clearing it gives the pack\'s look back', changed(base, home()).length === 0); }
+  { attempt(HW, 'test.swap', () => HA.override('budget', 'schedule', null, shortChevron()));
+    C.ok('a swap on another screen leaves Home as it was', changed(base, home()).length === 0); HA.clear('budget', 'schedule'); }
+  { const one = linkNodes[0], r = attempt(HW, 'test.swap', () => HA.override('budget', 'home', one, shortChevron())), after = home();
+    C.ok('an instance-level swap changes that one node only', !r.failed && sameItems(changed(base, after), [one]), changed(base, after).join(', ')); HA.clear('budget', 'home', one); }
+  { const next = JSON.parse(JSON.stringify(hjson)), i = next.pieces.findIndex(p => p.component === 'LinkRow' && p.slot === 'link.chevron'); next.pieces[i] = shortChevron(); next.pack = 'budget-test';
+    const r = attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(next))), after = home();
+    C.ok('an app-level swap (a new pack) changes only what the new pack draws differently', !r.failed && HA.pack('budget').name === 'budget-test' && sameItems(changed(base, after), linkNodes), changed(base, after).join(', '));
+    attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(hjson))); C.ok('the first pack back gives the 1.8.79 look back', changed(base, home()).length === 0); }
+  { const before = HA.pack('budget'), next = JSON.parse(JSON.stringify(hjson)); next.pieces = next.pieces.filter(p => !(p.component === 'Toggle')); next.pack = 'incomplete';
+    const r = attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(next)));
+    C.ok('a pack missing a component\'s piece is refused with ART_MISSING and the pack in force stays', r.failed && r.records.some(x => x.code === 'ART_MISSING') && HA.pack('budget') === before, JSON.stringify(r.records)); }
+  { const p = shortChevron(); delete p.variants.right.hover; p.variants.right.pressed = '=idle';
+    const r = attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, p));
+    C.ok('a piece missing a state the component declares is refused with ART_MISSING and Home stays as it was', r.failed && r.records.some(x => x.code === 'ART_MISSING') && changed(base, home()).length === 0, JSON.stringify(r.records)); }
+  { const p = hpiece('LinkRow', 'link.background'); p.variants.plain.idle = [['rect', 0, 0, p.viewBox[2], p.viewBox[3], '#222222']];
+    attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, p)); const after = home();
+    C.ok('dark art under dark text fails with CONTRAST_LOW, and the failure names the slot and the ratio', after.failed && after.records.some(x => x.code === 'CONTRAST_LOW' && x.slot === 'link.background' && x.offered < x.needed), JSON.stringify(after.records));
+    HA.clear('budget', 'home'); C.ok('Home lays out again once the swap is cleared', !home().failed); }
+  HF.clear();
+
+  /* nothing changes on screen: draw-list bytes and hover against the previous release */
+  const prev = prevPath(), loadPrev = () => loadLean(prev, { patch: exposeEntries });
+  C.info('previous release lean', prev);
+  let hoverNodes = 0;
+  const compare = (tag, PW, a, NW, b) => {
+    if (!C.ok(tag + ': both releases lay out', !a.failed && !b.failed, JSON.stringify(a.records.concat(b.records)))) return;
+    C.ok(tag + ': the same view positions and heights', JSON.stringify([a.value.positions, a.value.H]) === JSON.stringify([b.value.positions, b.value.H]));
+    const da = dlOf(PW, a.value), db = dlOf(NW, b.value), bad = Object.keys(da).filter(k => da[k] !== db[k]);
+    C.ok(tag + ': every view encodes to the same draw-list bytes', bad.length === 0 && Object.keys(da).length === Object.keys(db).length, bad.join(', '));
+    const na = nodesOf(a.value), nb = nodesOf(b.value), wrong = [];
+    na.forEach((x, i) => { const o = x.n, n = nb[i] && nb[i].n; if (!n) return;
+      /* 1.8.79 gave a selected cell or row (already wash) a wash hover, which drew nothing new; its art has no hover drawing */
+      const hovered = o.hov != null && o.hov !== o.base;
+      if (hovered !== !!n.hovItems) { wrong.push(o.key + (hovered ? ' lost its hover' : ' gained a hover')); return; }
+      if (!hovered) return; hoverNodes++;
+      if (nodeBytes(PW, o, oldHover(o)) !== nodeBytes(NW, n, n.hovItems)) wrong.push(o.key + ' hovers differently'); });
+    C.ok(tag + ': every node hovers as before, drawn from its art', wrong.length === 0, wrong.slice(0, 4).join('; '));
+  };
+  for (const variant of ['ordinary', 'stress']) for (const state of HOME_STATES) {
+    const a = await homeCase(loadPrev, variant, state), b = await homeCase(load, variant, state);
+    for (const width of WIDTHS) compare('Home ' + variant + ' / ' + state.name + ' / ' + width, a.W,
+      attempt(a.W, 'test.home', () => a.W.Exp7Journal.homeLayout(homeInput(a.W, a.A, a.M, width))), b.W,
+      attempt(b.W, 'test.home', () => b.W.Exp7Journal.homeLayout(homeInput(b.W, b.A, b.M, width))));
+  }
+  for (const c of SCREEN_CASES) {
+    const a = await screenCase(loadPrev, 'ordinary', c), b = await screenCase(load, 'ordinary', c);
+    for (const width of [320, 390, 1024]) compare(c.name + ' / ' + width, a.W, attempt(a.W, 'test.screen', () => screenLayoutOf(a.W, a.A, a.M, c.route, width)), b.W,
+      attempt(b.W, 'test.screen', () => screenLayoutOf(b.W, b.A, b.M, c.route, width)));
+  }
+  C.info('hovering nodes compared', hoverNodes);
+  return C;
+}

@@ -41,7 +41,9 @@ function homeRelease(W, A, M, hostW) {
 function norm(W, n) { return n.items.map(it => {
   if (it[0] === 'text') return { t: 'T', s: it[5], x: it[1], y: it[2], sz: it[3], c: it[4] };
   if (it[0] === 'rich') { const r = it[3][0]; return { t: 'T', s: r.text, x: it[1], top: it[2], sz: r.size, c: r.color, b: 1 }; }
-  return { t: 'G', k: JSON.stringify(it.map(v => typeof v === 'number' ? Math.round(v * 64) / 64 : v)) }; }); }
+  /* stroke options with JRender's defaults written out: since 1.8.80 strokes come from art, which writes every option */
+  const g = it[0] === 'stroke' ? ['stroke', it[1], it[2], Object.assign({ join: 'miter', cap: 'butt', miterLimit: 10 }, it[3])] : it;
+  return { t: 'G', k: JSON.stringify(g.map(v => typeof v === 'number' ? Math.round(v * 64) / 64 : v)) }; }); }
 const r2 = v => Math.round(v * 100) / 100;
 
 export async function parity(load) {
