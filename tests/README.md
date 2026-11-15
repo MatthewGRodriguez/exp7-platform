@@ -5,8 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 5 (journeys), glyphs and art
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art parity
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 5 (journeys), glyphs, art and xform
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -56,3 +56,15 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   fails with `CONTRAST_LOW`. The gate: against 1.8.79 (`EXP7_ART_PREV`, or `EXP7_ART_PREV_REF`, default `9affc0a`) Home in
   six states at seven widths on two fixtures and every other screen at 320, 390 and 1024 encode to the same draw-list bytes,
   view by view, and every node hovers to the same bytes as 1.8.79's recolour.
+
+- `xform.mjs`: the renderer in `src/` itself (group transforms and wrap baselines, 2026-11-15). It runs `src/jrender.js` with
+  `src/jrender.wasm` and the four fonts in `src/fonts`. With no group transform set, every draw list must give exactly the
+  bytes the 1.8.73 wasm gives (vertices, draw ranges, uniforms, dirty ranges, group offsets and clips) and the same hit
+  results, for a synthetic corpus and every Budget view the lean lays out (Home in every state at 320, 390 and 1024, every
+  screen case at 390, dpr 1 and 2). The 1.8.73 wasm is read with git from `5763547:src/jrender.wasm`, or from
+  `EXP7_BASE_WASM`, and its sha256 is checked. It also checks that `setGroupTransform` retessellates nothing, that hit tests
+  and event coordinates use the inverse, that bad transforms throw and change nothing, and that `wrap()` top and baseline
+  equal `richLayout()` for one run.
+- `gpu/xform.html`: the same group transforms drawn with WebGPU and checked pixel by pixel (scale, clip, rotation, back to
+  identity). Serve the repo root (`python3 -m http.server 8000`) and open `http://localhost:8000/tests/gpu/xform.html` in
+  Chrome or Safari; the title says PASS or FAIL.

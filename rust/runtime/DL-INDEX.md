@@ -104,3 +104,25 @@ Edit the host in `src/jrender.js` (the copy that is packed into Exp7) and copy i
 `web/jrender-images.js` is the JRDI host image layer (Exp7 1.8.4 onward; ABI in exp7-platform `docs/api/IMAGE-ABI.md`). It draws
 textured circles in the renderer's own pass through `Renderer.overlay` and is not a wasm draw-list op. It was not in this tree before.
 
+## Group transforms and wrap baselines (2026-11-15)
+
+Changes `runtime/src/dl.rs`, `runtime/src/dl.wgsl`, two wrappers in `runtime/src/lib.rs`, and the host. Matthew approved it on Nov 15.
+
+**Group table.** Each record is 12 f32 (48 bytes): translation x, y, 0, 0; clip x0, y0, x1, y1; matrix a, b, c, d. Before, it was the first 8. `groups_update()` composes each group's matrix with its parents' and folds the origin, placement and scroll into the translation. When every matrix is the identity it does exactly the old arithmetic, in the same order, so the offset and clip words are bit-identical.
+
+**What uses it.**
+
+- The vertex shader: `q = mat2x2f(m.xy, m.zw) * p + o.xy`. The fragment clip test is unchanged.
+- `hit()`, `capq()` (captured-node coordinates) and the y-bucket lookup map scene points into a group's content space with the inverse matrix. A singular matrix skips the group.
+- `near()` and `sweep()` place a node's bounds through the transform, so off-screen tessellation and eviction still follow what is visible.
+- `emit()` takes the group's largest stretch (at least 1) and divides the tolerance by it. With identity groups that factor is exactly 1.
+
+**Rules.** `set_group_xform` returns -1 unknown group, -2 not finite, -3 rotation or shear on a group with child groups, and changes nothing on error. `patch()` checks, before applying anything, that no op would put a group into a rotated or sheared group (it follows ids inserted earlier in the same patch), and returns -4 otherwise. `load()` starts every group at identity.
+
+**No retessellation.** `set_group_xform` calls `groups_update()` and `sweep()` only. Tested: no `F_VERTS`, `F_REALLOC` or `F_RANGES`, no dirty ranges, and vertices, slots and draw ranges unchanged. `retess_group` (`jrd_group_retess`) retessellates a group's subtree on request.
+
+**Wrap.** `Font::wrap_lines` gives each line's top and baseline with `rich_layout`'s metrics and f32 operations. `jrd_wrap(font, size, maxw, maxl, ell, lh)` writes 6 words per line (`WRAPW`). A host that omits `lh` passes NaN, which means 1.25 x size.
+
+**Parity.** `tests/xform.mjs` compares the new and the 1.8.73 wasm after every step of a synthetic corpus (all item kinds, node transforms, nested and scrolled groups, patches, resize, compact), and for 115 Budget views at dpr 1 and 2. It compares vertices, draw ranges, uniforms, dirty ranges, the first 8 words of every group record, identity matrices, and hit results on a grid. All match.
+
+**Not updated.** `tools/dl_replay/main.rs` still reads 8-word group records in `canon_vis`. Built against this runtime it needs a stride of 12 there.

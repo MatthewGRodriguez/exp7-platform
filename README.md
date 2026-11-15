@@ -167,6 +167,33 @@ python3 -m http.server 8000
 
 The page only shows the result; changes still ship through `pack.py` and an exp7-platform PR.
 
+## Group transforms and wrap baselines (2026-11-15, not shipped yet)
+
+This branch changes the renderer itself, so `src/jrender.wasm`, `src/jrender.js` and `src/shaders/jrender.wgsl` no longer match the exp7-platform lean HTML. `tools/extract.py --verify` and `pack.py --verify-identical` against the lean will report that, which is expected until the change ships through an exp7-platform PR. The new wasm is 292,569 bytes, sha256 `daace57d21c6f2a27c214b6880e6be875b61e697e897be1d1fb1642d63614514`.
+
+### Group transforms
+
+Every clip/scroll group now has a 2x2 matrix and an origin. The host sets them with `scene.setGroupTransform(gid, [a, b, c, d], [ox, oy])` (wasm export `jrd_group_xform`). A point p in the group's content space is drawn at `M (p - o) + o`, and then the group's usual placement and scroll offset is added. That is x' = a x + c y and y' = b x + d y. The root group is gid 0. The default is the identity, and with identity matrices every draw list, group record and hit result is byte-identical to the 1.8.73 wasm.
+
+- **The GPU applies it.** Setting a transform only rewrites the group table (`F_GROUPS`). No vertices are tessellated, uploaded or moved, so it is cheap enough to call every frame for looping art.
+- **Group record (`Gp`), 48 bytes:** `o` (vec4f: translation x, y, then two zero words), `c` (vec4f: clip x0, y0, x1, y1 in scene px), `m` (vec4f: a, b, c, d). The first 32 bytes are laid out as before. The translation already includes the origin and the parent groups, so the vertex shader does `mat2x2f(m.xy, m.zw) * p + o.xy`.
+- **Child groups inherit it.** A child group's matrix is its parent's times its own, and its clip rect is placed through the parent's transform.
+- **Clip handling.** A group's own clip is its rect in its parent's space; its own transform does not move or scale its clip. The clip test stays an axis-aligned rect per group. To keep that exact, rotation or shear (b or c not 0) is only allowed on a group with no child groups. `setGroupTransform` throws for that case, and a patch that would put a group into a rotated or sheared group is rejected whole (`patch rejected (-4 ...)`). Scale and flip are allowed anywhere.
+- **Hit testing** inverts the transform, so `hit()`, hover, clicks and event `x`/`y` (the node's content space) follow what is drawn. A singular matrix (for example scale 0) draws nothing, so nothing in that group can be hit, and a captured node's event coordinates are NaN while it lasts.
+- **Errors fail loudly.** `setGroupTransform` throws, and changes nothing, for an unknown group (-1), a value that is not finite (-2), or rotation/shear on a group with child groups (-3).
+- **Tessellation tolerance.** Curves and glyphs are flattened to 0.2 device px for the scale in force when the node was tessellated. Scaling a group up without retessellating makes the error grow with the scale: about 0.4 px at 2x. Past about 2x, call `scene.retessGroup(gid)` (`jrd_group_retess`). It retessellates the group and its child groups for the current scale, which `scene.groupScale(gid)` reports. Scaling down never makes tessellation coarser than at identity.
+- **Not covered:** host images (`jrender-images.js`) are placed by the host and do not follow group transforms. Scroll dragging inside a scaled group still moves by scene px.
+
+### Wrap baselines
+
+`core.wrap()` lines now carry `top` and `baseline` (px from the top of the first line). `jrd_wrap` takes a line height argument and returns 6 words per line instead of 4: start, end, ellipsis, width, top, baseline. The values use the same font metrics and the same f32 arithmetic as `richLayout()` for one run, so they are bit-equal to it (tested). Line pitch is the larger of the line height and the font's ascent plus descent, as in `richLayout()`. The `TEXTBOX` draw item is unchanged: it still draws line i's baseline at y + i x lineHeight from the y it is given.
+
+### How it was checked
+
+- `cargo test --release` in `rust/runtime`: 9 new unit tests in `dl.rs` (`xform_tests`) plus every existing test.
+- `node tests/run.mjs xform`: draw-list parity against the 1.8.73 wasm (read with git from `5763547:src/jrender.wasm`) for a synthetic corpus and all 115 Budget views at dpr 1 and 2; no retessellation on `setGroupTransform`; inverse hit tests; loud failures; wrap against `richLayout`.
+- `tests/gpu/xform.html` draws with WebGPU, reads the canvas back and checks pixels for scale, clip and rotation. Open it from a local server (see the file).
+
 ## How to extract again
 
 From a checkout of this repo and a checkout of `exp7-platform`:
@@ -218,4 +245,4 @@ See `CHANGES.md` for a log of extracts and `BOTNOTES.md` for how the bots use th
 
 ## Design system tests
 
-`tests/` holds the Exp7 design system's static and bounds tests and the phase 1 parity check (`docs/design-system.md` in exp7-platform). Run `node tests/run.mjs` with an exp7-platform checkout next to this one, or set `EXP7_LEAN`. Details are in `tests/README.md`.
+`tests/` holds the Exp7 design system's static and bounds tests and the phase 1 parity check (`docs/design-system.md` in exp7-platform). Run `node tests/run.mjs` with an exp7-platform checkout next to this one, or set `EXP7_LEAN`. Details are in `tests/README.md`. The `xform` layer tests the renderer in `src/` itself (see above).

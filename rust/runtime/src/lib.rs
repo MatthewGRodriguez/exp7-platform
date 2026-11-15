@@ -446,6 +446,8 @@ pub mod dl_host {
     pub fn scroll_at(h: u32, x: f32, y: f32) -> u32 { dl::jrd_scroll_at(h, x, y) }
     pub fn node_flags(h: u32, id: u32) -> u32 { dl::jrd_node_flags(h, id) }
     pub fn hit(h: u32, x: f32, y: f32) -> u32 { dl::jrd_hit(h, x, y) }
+    pub fn group_xform(h: u32, gid: u32, m: [f32; 4], o: [f32; 2]) -> i32 { dl::jrd_group_xform(h, gid, m[0], m[1], m[2], m[3], o[0], o[1]) }
+    pub fn group_retess(h: u32, gid: u32) -> i32 { dl::jrd_group_retess(h, gid) }
     pub fn flags(h: u32) -> u32 { dl::jrd_flags(h) }
     pub fn clean(h: u32) { dl::jrd_clean(h) }
     pub fn events_clear(h: u32) { dl::jrd_events_clear(h) }
@@ -459,8 +461,8 @@ pub mod dl_host {
     pub fn glyph_cp(font: u32, i: u32) -> u32 { dl::jrd_glyph_cp(font, i) }
     pub fn wrap(font: u32, size: f32, maxw: f32, maxl: u32, ell: bool, cps: &[u8]) -> Vec<u8> {
         put_in(cps);
-        let n = dl::jrd_wrap(font, size, maxw, maxl, if ell {1} else {0});
-        take_wout((n as usize) * 16)
+        let n = dl::jrd_wrap(font, size, maxw, maxl, if ell {1} else {0}, 0.0);
+        take_wout((n as usize) * dl::WRAPW * 4)
     }
     pub fn advances(font: u32, size: f32, cps: &[u8]) -> Vec<u8> {
         put_in(cps);

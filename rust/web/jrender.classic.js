@@ -9,6 +9,7 @@
 // Builders DL (draw list) and Patch write the binary formats documented in API.md. Per frame, JS only uploads the dirty
 // vertex ranges the wasm reports and issues one draw call per contiguous vertex range (usually one per scene).
 const EV = { ENTER: 1, LEAVE: 2, DOWN: 3, UP: 4, CLICK: 5, SCROLL: 6, WHEEL: 7, KEYDOWN: 8, KEYUP: 9, MOVE: 10, CANCEL: 11, DRAGSTART: 12, DRAG: 13, DRAGEND: 14 };
+const XFERR = { '-1': 'unknown group', '-2': 'not finite', '-3': 'rotation or shear on a group with child groups', '-5': 'no scene' };
 const EVNAME = ['', 'enter', 'leave', 'down', 'up', 'click', 'scroll', 'wheel', 'keydown', 'keyup', 'move', 'cancel', 'dragstart', 'drag', 'dragend'];
 const NF = { HIT: 1, HIDDEN: 2, MOVE: 4, XF: 8, DRAG: 16 };      // node flags (DRAG: opt in to drag events and touch drags)
 const MOD = { SHIFT: 1, CTRL: 2, ALT: 4, META: 8 };
@@ -138,11 +139,12 @@ class Core {
   font(bytes) { this.put(bytes); const id = this.x.jrd_font(); if (id < 0) throw Error('bad JRF font'); return id; }
   measure(font, size, str) { this.putCps(str); return this.x.jrd_measure(font, size); }
   fit(font, size, str, maxw, ellipsis = true) { this.putCps(str); return this.x.jrd_fit(font, size, maxw, ellipsis ? 1 : 0); }
-  // greedy word wrap in wasm: { count, height (count * lineHeight), lineHeight, lines: [{ start, end, ellipsis, width, text }] }
-  // (start/end index codepoints of str). opts { maxLines, ellipsis, lineHeight }
-  wrap(font, size, str, maxw, o = {}) { const cps = [...String(str)]; this.putCps(str); const n = this.x.jrd_wrap(font, size, maxw, o.maxLines || 0, o.ellipsis ? 1 : 0);
-    const u = new Uint32Array(this.x.memory.buffer, this.x.jrd_wrap_ptr(), n * 4), f = new Float32Array(u.buffer, u.byteOffset, n * 4), lines = [];
-    for (let i = 0; i < n; i++) lines.push({ start: u[i * 4], end: u[i * 4 + 1], ellipsis: !!u[i * 4 + 2], width: f[i * 4 + 3], text: cps.slice(u[i * 4], u[i * 4 + 1]).join('') });
+  // greedy word wrap in wasm: { count, height (count * lineHeight), lineHeight, lines: [{ start, end, ellipsis, width, top, baseline, text }] }
+  // (start/end index codepoints of str; top and baseline are px from the top of the first line, with richLayout's metrics for one
+  // run: line pitch max(lineHeight, ascent + descent)). opts { maxLines, ellipsis, lineHeight }
+  wrap(font, size, str, maxw, o = {}) { const cps = [...String(str)]; this.putCps(str); const n = this.x.jrd_wrap(font, size, maxw, o.maxLines || 0, o.ellipsis ? 1 : 0, o.lineHeight || 0);
+    const u = new Uint32Array(this.x.memory.buffer, this.x.jrd_wrap_ptr(), n * 6), f = new Float32Array(u.buffer, u.byteOffset, n * 6), lines = [];
+    for (let i = 0, k = 0; i < n; i++, k += 6) lines.push({ start: u[k], end: u[k + 1], ellipsis: !!u[k + 2], width: f[k + 3], top: f[k + 4], baseline: f[k + 5], text: cps.slice(u[k], u[k + 1]).join('') });
     const lh = o.lineHeight || size * 1.25; return { count: n, height: n * lh, lineHeight: lh, lines }; }
   // caret stops: n + 1 cumulative x offsets (px) for the n codepoints of str
   advances(font, size, str) { this.putCps(str); const n = this.x.jrd_advances(font, size); return new Float32Array(this.x.memory.buffer, this.x.jrd_wrap_ptr(), n).slice(); }
@@ -164,7 +166,7 @@ class Core {
 class DLScene {
   constructor(core, h) { this.core = core; this.x = core.x; this.h = h; this.onevent = null; this.gpu = null; }
   load(dl) { this.core.put(dl instanceof Uint8Array ? dl : dl.bytes()); const r = this.x.jrd_load(this.h); if (r < 0) throw Error('draw list rejected (' + r + ')'); this.kick(); return r; }
-  patch(p) { this.core.put(p instanceof Uint8Array ? p : p.bytes()); const r = this.x.jrd_patch(this.h); if (r < 0) throw Error('patch rejected (' + r + ')'); this.kick(); return r; }
+  patch(p) { this.core.put(p instanceof Uint8Array ? p : p.bytes()); const r = this.x.jrd_patch(this.h); if (r < 0) throw Error('patch rejected (' + r + (r === -4 ? ': a group inserted into a rotated or sheared group' : '') + ')'); this.kick(); return r; }
   resize(w, h, dpr) { this.x.jrd_resize(this.h, w, h, dpr); this.w = w; this.hh = h; this.kick(); }
   // kind 0 move, 1 down, 2 up, 3 leave, 4 cancel; mods MOD.* bits
   pointer(kind, x, y, buttons = 0, pointerId = 1, mods = 0) { this.x.jrd_pointer2(this.h, kind, x, y, buttons, pointerId, mods); return this.dispatch(); }
@@ -178,6 +180,18 @@ class DLScene {
   scrollAt(x, y) { const r = this.x.jrd_scroll_at(this.h, x, y) >>> 0; return r === 0xffffffff ? null : r; } // innermost scroll group under (x, y)
   scrollPos(gid) { return [this.x.jrd_scroll_x(this.h, gid), this.x.jrd_scroll_y(this.h, gid)]; }
   hit(x, y) { const r = this.x.jrd_hit(this.h, x, y) >>> 0; return r === 0xffffffff ? null : r; }
+  // group transform on the GPU, no retessellation: m = [a, b, c, d] (x' = a x + c y, y' = b x + d y) about origin [ox, oy] in the
+  // group's content px, applied before its scroll / placement offset; gid 0 = the root group. Child groups inherit it; hit tests
+  // and event coordinates use the inverse. Throws (nothing changed) for an unknown group, a value that is not finite, or rotation /
+  // shear on a group that has child groups. Tessellation keeps 0.2 device px only up to the scale it was made at: after scaling
+  // past about 2x call retessGroup(gid).
+  setGroupTransform(gid, m, origin = [0, 0]) { if (!m || m.length !== 4 || !origin || origin.length !== 2) throw Error('setGroupTransform: m must be [a, b, c, d] and origin [ox, oy]');
+    const r = this.x.jrd_group_xform(this.h, gid, m[0], m[1], m[2], m[3], origin[0], origin[1]);
+    if (r < 0) throw Error('setGroupTransform(' + gid + ') rejected (' + r + (XFERR[r] ? ': ' + XFERR[r] : '') + ')'); this.kick(); }
+  // retessellate a group (and its child groups) at its current transform's scale; returns the node count
+  retessGroup(gid) { const r = this.x.jrd_group_retess(this.h, gid); if (r < 0) throw Error('retessGroup(' + gid + ') rejected (' + r + ')'); this.kick(); return r; }
+  // largest stretch of a group's composed transform (1 for identity): what its tessellation is made for after retessGroup
+  groupScale(gid) { const r = this.x.jrd_group_scale(this.h, gid); if (r < 0) throw Error('groupScale(' + gid + '): unknown group'); return r; }
   compact() { this.x.jrd_compact(this.h); this.kick(); }
   flags() { return this.x.jrd_flags(this.h); }
   buf(k) { return this.core.mem(this.x.jrd_ptr(this.h, k), this.x.jrd_len(this.h, k)); }
