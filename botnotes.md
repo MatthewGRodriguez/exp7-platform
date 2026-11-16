@@ -33,6 +33,11 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 - New artwork needs internet references and Matthew's agreement first.
 - Architecture stays views host → JRViews → JRender (WebGPU, shared Core/GPUContext). No substitute app or second renderer.
 - Test on real hardware: Safari and Chrome on Matthew's Mac, phone (390×844) and window sizes, with real taps and real typing, and confirm saved values show on the day, the mini month and Home.
+- **Strict fail and carry on** (Matthew, Nov 16, for every bot and every Exp7 app). His words: "Verse like decides is where the fail condition is managed inside the fail or not managed at all and just carried on. That's the no fall back preference I have stated, if there is a fail point that fail point will fail, the rest will carry on as if that fail point never existed." And: "Strict fail and carry on, if a pice of art is missing or the atlas, it'll carry on with the rest of the art / atlas and still work." What it means:
+  - Strict fail: every fail point fails on its own terms. Nothing stands in for what is missing or wrong: no default value, no placeholder, no substitute piece, no step that repairs or upgrades it.
+  - Carry on: everything outside that fail point carries on as if it never existed. The failure stays inside its own failure context, is recorded there, and stops nothing beside it.
+  - A saved record missing a field keeps it missing, and the part that needs it is left out, with no error. A bad token set, route, alias, layout, component, piece of art or part of the atlas fails alone; the app still opens and works with the rest, and only what reads that part fails, by itself.
+  - Written into `docs/design-system.md` Rule 1 in exp7-platform (1.8.94).
 
 ## Current state (Nov 13, 2026)
 
@@ -76,6 +81,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 - **Later (don't draw yet):** transfer code and sync conflict screens, GitHub sync status art.
 
 ## Log
+
+### 2026-11-16 05:16 CT, Claude: every part fails alone, art and atlas included, 1.8.94
+
+- **What:** strict fail and carry on (see Standing rules), applied to how Budget opens and draws. Only a definition not in the shape of its four parts keeps an app closed. Each token set, the pack, the blank atlas check, each route, alias, screen component and layout fails alone and is left out, and Budget opens with the rest. In `design-art`, `load` leaves out a bad piece and loads the rest, `assign` records each missing slot, variant or state and assigns the pack anyway, and `draw` is its own fail point: a slot whose art fails draws nothing and the screen carries on. Budget's atlas check records each missing part and carries on.
+- **For Ash:** no renderer change. A pack missing a piece now loads and draws everything else; the gap is recorded as `ART_MISSING` in `art.assign:<app>:<component>/<slot>:<variant>:<state>` and again where it would have been drawn (`art.draw:<app>:<component>/<slot>`).
+- **Tests:** in exp7-jrender, `layer5-app.mjs`, `layer-art.mjs`, `layer4-views.mjs` and `layer1-static.mjs` check each part fails alone.
 
 ### 2026-11-16 05:03 CT, Claude: budget-rules leaves out what a record is missing, 1.8.93
 
