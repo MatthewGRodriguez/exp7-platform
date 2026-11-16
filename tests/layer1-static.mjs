@@ -134,6 +134,23 @@ export async function layer1(W) {
       C.ok('the design scripts and JRViews keep no press colour or ring of their own (n.press, uxBorderAt, baseBorder)', !/\bn\.press\b|\.uxBorderAt\b|\.baseBorder\b/.test(design)); }
     C.ok('every view component declares hover and pressed', /var STATES = \['idle', 'hover', 'pressed'\];/.test(dv)); }
 
+  /* phase 5 (1.8.92): Budget's own code stops swallowing errors. budget-flows has no try, catch or throw left, and the places
+     in journal-views that hid a fault (the model's options, the texture limit, the screen density, preparing and saving a
+     switch, the plan-step scroll) let it fail; the try sites left in journal-views guard the shape of saved records and go
+     once that is decided */
+  { const blk = k => (W.__blocks.find(b => b.key === k) || {}).code || '', bf = codeOnly(blk('budget-flows')), jc = jv; /* journal-views as written: codeOnly loses part of it */
+    const fn = (re) => (re.exec(jc) || [''])[0];
+    C.ok('budget-flows: no try, catch or throw', !/\btry\s*\{|\bcatch\s*\(|\bthrow\b/.test(bf), (bf.match(/.{0,40}\b(try|catch|throw)\b.{0,40}/) || [''])[0]);
+    C.ok('budget-flows keeps the plan before a recording as a copy, not text parsed back', !/JSON\.parse\(V\.cmp\.before\)/.test(bf) && /before: clone\(w\)/.test(bf));
+    const tries = { 'the model keeps no try around buildModel': fn(/function model\(V,S,kind\) \{[\s\S]*?\n  \}/),
+      'maxTexPx reads the device limit, with no try or guessed limit': fn(/function maxTexPx\(gc\)\{[^\n]*\}/),
+      'cssDpr has no try': fn(/function cssDpr\([\s\S]*?\n  \}/) };
+    Object.keys(tries).forEach(n => C.ok(n, !!tries[n] && !/\btry\s*\{/.test(tries[n]) && !/8192/.test(tries[n])));
+    C.ok('preparing a switch is not turned into a note on a fault', !/could not be prepared/.test(jv) && !/res=null;\s*try\{\s*res=BF\.acceptChoice/.test(jc));
+    C.ok('saving a switch does not swallow a failed save', !/catch\(e\)\{\s*ent=null;\s*\}/.test(jc) && /throw err;/.test(jc));
+    C.ok('the plan-step scroll is not wrapped in a try', !/try\{\s*if\(this\.host\.scrollTo\)/.test(jc));
+    C.ok('journal-views has at most the 8 try sites that guard saved records', (jc.match(/\btry\s*\{/g) || []).length <= 8, (jc.match(/\btry\s*\{/g) || []).length + ' left'); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
