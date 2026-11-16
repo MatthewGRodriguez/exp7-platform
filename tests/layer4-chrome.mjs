@@ -75,7 +75,7 @@ export async function layer4chrome(load) {
   const O = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'chrome-1.8.80.json'), 'utf8')), TK = X.tokens();
   const bar = (w, mode) => X.layout({ __chrome: true, surface: 'bar', tokens: TK, title: 'Exp7', avatar: { mode, label: mode === 'initials' ? 'FX' : '' } }, w);
   const apps = (w, open) => X.layout({ __chrome: true, surface: 'apps', tokens: TK, title: 'Apps', apps: APPS, current: open === 'none' ? null : open }, w);
-  const hoverItems = n => { if (n.hovItems) return n.hovItems; if (n.hov == null) return null; const i0 = n.items[0].slice(); i0[i0.length - 1] = n.hov; return [i0].concat(n.items.slice(1)); };
+  const hoverItems = n => n.looks && n.looks.hover ? n.looks.hover : null; /* 1.8.91: a control's hover is its art's look (n.looks), drawn by JRViews */
   /* 1.8.87: a text item names the font it was measured in (text it[7], tbox it[8], rich it[6] and it[7]); 1.8.80's capture has
      none, because its text drew in whatever font the journal had loaded. The gate compares the items without their fonts, and
      the bytes with 1.8.80's items given the fonts the new items name, so only the font may differ, and that is listed. */
@@ -99,14 +99,14 @@ export async function layer4chrome(load) {
       if (nodeDL(n, n.items) !== nodeDL(n, withFonts(p.items, n.items))) bad.push(n.key + ' draw-list bytes');
       const hp = p.hov == null ? null : [p.items[0].slice(0, -1).concat([p.hov])].concat(p.items.slice(1)), hn = hoverItems(n);
       if ((hp == null) !== (hn == null) || (hp && nodeDL(n, hn) !== nodeDL(n, withFonts(hp, hn)))) bad.push(n.key + ' hover bytes');
-      if (p.uxBorderAt != null && (n.uxBorderAt !== p.uxBorderAt || u32(n.baseBorder) !== u32(p.baseBorder))) bad.push(n.key + ' edge');
       const selected = p._state === 'selected';
-      if (p.base != null && !selected && u32(n.base) !== u32(p.base)) bad.push(n.key + ' base');
-      if (selected && u32(n.base) !== u32(p.items[0][p.items[0].length - 1])) bad.push(n.key + ' base is not its own gold');
-      /* pressing: 1.8.80 put the pressed wash over n.base and the pressed ring on the edge; the avatar never moved */
-      if (p._jv && p._jv !== 'plat:avatar') { if (!n.press || n.press.fill !== over(WASH.pressed, p.base) || n.press.ring !== pack(RING.pressed)) bad.push(n.key + ' pressed look');
+      /* pressing: 1.8.80 put the pressed wash over its fill and the pressed ring on its edge; from 1.8.91 that is the control's
+         pressed look (n.looks.pressed, its art's pressed drawing), drawn by JRViews; the avatar never moved */
+      if (p._jv && p._jv !== 'plat:avatar') { const pr = n.looks && n.looks.pressed, lc = it => it[it.length - 1];
+        if (!pr || u32(lc(pr[0])) !== over(WASH.pressed, p.base) || (p.uxBorderAt != null && p.uxBorderAt >= 0 && u32(lc(pr[p.uxBorderAt])) !== pack(RING.pressed))) bad.push(n.key + ' pressed look');
         if (!n.pose || n.pose.kind !== 'free' || n.pose.rest !== (selected ? W.JRViews.UX_LIFT.selected : 0)) bad.push(n.key + ' pose'); }
-      if (p._jv === 'plat:avatar' && (n.pose || n.press)) bad.push(n.key + ' the avatar does not move');
+      if (p._jv === 'plat:avatar' && n.pose) bad.push(n.key + ' the avatar does not move');
+      if (n.base != null || n.hov != null || n.press || n.uxBorderAt != null || n.baseBorder != null) bad.push(n.key + ' still carries fills for the runtime to swap');
       if (p._jv && (n.act !== p._jv || !n.vm || n.vm.act !== p._jv)) bad.push(n.key + ' act');
       if (p.uxGroundFor != null && n.uxGroundFor !== now[i + 1].id) bad.push(n.key + ' ground owner'); });
     if (bad.length) C.ok(name + ': the same as 1.8.80', false, bad.join('; ')); else matched++; };
@@ -128,15 +128,17 @@ export async function layer4chrome(load) {
   { const ids = Object.values(layouts).flatMap(L => L.nodes.map(n => n.id)), band = ids.filter(id => [1, 2, 4, 5, 6, 7].includes(id >>> 28));
     C.ok('no node id is in a reserved band (text fields, slabs)', band.length === 0, band.join(' ')); }
 
-  /* the runtime poses a design node from n.pose and n.press (jrviews-ux-states) */
+  /* the runtime poses a design node from n.pose and only moves it (jrviews-ux-states); JRViews draws it in each state from its
+     looks (1.8.91): hover under the pointer, pressed while held, its rest after */
   { const L = layouts['apps 390 budget'], EV = J.EV, view = new W.JRViews.View(), log = [];
-    view.s = { dragThreshold() {}, patch() {} }; view.r = { draw() {} }; view.L = L; view.byId = new Map(L.nodes.map(n => [n.id, n]));
+    view.s = { h: 1, dragThreshold() {}, patch() {} }; view.r = { draw() {} }; /* h: a loaded scene, as the views' state layer passes events on only for one */ view.L = L; view.byId = new Map(L.nodes.map(n => [n.id, n]));
     view._uxPose = (n, scale, lift, fill, ms, ring) => log.push([n.key, scale, lift, fill == null ? null : fill >>> 0, ring == null ? null : ring >>> 0]); view.wire();
     const card = L.nodes.find(n => n.key === 'apps/card:exp7'), sel = L.nodes.find(n => n.key === 'apps/card:budget'), hit = (n, kind) => view.s.onevent({ kind, id: n.id });
-    hit(card, EV.ENTER); hit(card, EV.DOWN); hit(card, EV.UP); hit(card, EV.LEAVE); hit(sel, EV.ENTER);
-    const want = [['apps/card:exp7', 1, W.JRViews.UX_LIFT.hover, null, null], ['apps/card:exp7', W.JRViews.UX_GEO.pressed.scale, 0, card.press.fill, card.press.ring],
-      ['apps/card:exp7', 1, W.JRViews.UX_LIFT.hover, card.hov >>> 0, card.baseBorder >>> 0], ['apps/card:exp7', 1, 0, card.base >>> 0, null]];
-    C.ok('a card rises on hover, is pressed with its art\'s pressed fill and ring, and comes back; a raised card does not rise again', same(log, want), JSON.stringify(log)); }
+    const states = []; [EV.ENTER, EV.DOWN, EV.UP, EV.LEAVE].forEach(k => { hit(card, k); states.push(view.artState(card) + (view.itemsOf(card) === (view.artState(card) === card.rest ? card.items : card.looks[view.artState(card)]) ? '' : '?')); }); hit(sel, EV.ENTER);
+    const want = [['apps/card:exp7', 1, W.JRViews.UX_LIFT.hover, null, null], ['apps/card:exp7', W.JRViews.UX_GEO.pressed.scale, 0, null, null],
+      ['apps/card:exp7', 1, W.JRViews.UX_LIFT.hover, null, null], ['apps/card:exp7', 1, 0, null, null]];
+    C.ok('a card rises on hover, sinks when pressed and comes back, its pose only moving it; a raised card does not rise again', same(log, want), JSON.stringify(log));
+    C.ok('JRViews draws the card hover, pressed, hover and at rest from its looks', same(states, ['hover', 'pressed', 'hover', card.rest]) && !!card.looks.pressed, JSON.stringify(states)); }
 
   /* shrink to fit, with no smallest size */
   { const L = bar(110, 'initials'), t = L === FAIL ? null : L.nodes.find(n => n.key === 'bar:title').items[0];

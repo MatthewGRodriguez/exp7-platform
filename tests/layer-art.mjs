@@ -133,9 +133,10 @@ export async function layerArt(load) {
     na.forEach((x, i) => { const o = x.n, n = nb[i] && nb[i].n; if (!n) return;
       /* 1.8.79 gave a selected cell or row (already wash) a wash hover, which drew nothing new; its art has no hover drawing */
       const hovered = o.hov != null && o.hov !== o.base;
-      if (hovered !== !!n.hovItems) { wrong.push(o.key + (hovered ? ' lost its hover' : ' gained a hover')); return; }
+      const nh = n.looks && n.looks.hover ? n.looks.hover : null; /* 1.8.91: a node's hover is its look (n.looks.hover) */
+      if (hovered !== !!nh) { wrong.push(o.key + (hovered ? ' lost its hover' : ' gained a hover')); return; }
       if (!hovered) return; hoverNodes++;
-      if (nodeBytes(PW, o, oldHover(o)) !== nodeBytes(NW, n, n.hovItems)) wrong.push(o.key + ' hovers differently'); });
+      if (nodeBytes(PW, o, oldHover(o)) !== nodeBytes(NW, n, nh)) wrong.push(o.key + ' hovers differently'); });
     C.ok(tag + ': every node hovers as before, drawn from its art', wrong.length === 0, wrong.slice(0, 4).join('; '));
   };
   for (const variant of ['ordinary', 'stress']) for (const state of HOME_STATES) {

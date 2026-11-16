@@ -47,7 +47,7 @@ function same(a, b, dy) { a = norm(a); b = shift(norm(b), dy); if (a[0] !== b[0]
   if (a[0] === 'rich') return close(a[1], b[1]) && close(a[2], b[2]) && JSON.stringify(a[3]) === JSON.stringify(b[3]) && a[5] === b[5] && !(b[4] > 0);
   if (a[0] === 'rect' || a[0] === 'border') return a.slice(1).every((v, i) => typeof v === 'number' ? close(v, b[i + 1]) : JSON.stringify(v) === JSON.stringify(b[i + 1]));
   return JSON.stringify(a) === JSON.stringify(b); }
-const hoverOf = n => n.hovItems ? n.hovItems : n.hov != null ? [Object.assign(n.items[0].slice(), { [n.items[0].length - 1]: n.hov })].concat(n.items.slice(1)) : null;
+const hoverOf = n => n.looks ? (n.looks.hover ? n.looks.hover : null) /* 1.8.91: hover is n.looks.hover */ : n.hovItems ? n.hovItems : n.hov != null ? [Object.assign(n.items[0].slice(), { [n.items[0].length - 1]: n.hov })].concat(n.items.slice(1)) : null;
 /* old and new layouts of one view state; returns { bad: [...], listed: [...] } */
 function compare(P, LO, LN, kind) {
   const core = P.JRViews.__core(), jf = P.Exp7Journal.fonts(), bad = [], listed = [];
