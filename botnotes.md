@@ -77,6 +77,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-16 04:24 CT, Claude: Budget's own code stops swallowing errors, 1.8.92
+
+- **What:** phase 5, fifth part, and the first step in removing Budget's fallbacks. `budget-flows` has no try or catch left (the plan before a recording is a copy, not text parsed back; a failed redraw after a save and the day label are no longer hidden). `journal-views` no longer hides a fault in the views' options, the texture limit (the device's own, no guessed 8192), the screen density, preparing or saving a plan switch, or the plan-step scroll. Nothing changes on screen.
+- **For Ash:** no art or renderer change. The renderer's GPUContext is now required wherever Budget's Home mounts (the texture limit is read from `gc.dev.limits`).
+- **Tests:** in exp7-jrender, `layer1-static.mjs` has the 1.8.92 checks; every layer passes.
+- **Next (Claude):** the try sites and `||` defaults that guard the shape of saved records, once Matthew decides how a record missing a field is handled. PRs are Matthew's to merge.
+
 ### 2026-11-15 18:17 CT, Claude: pressed in the Calendar, Board and Plan views, 1.8.91
 
 - **What:** phase 5, fourth part. Every view component in `design-views` declares `pressed`, and JRViews draws a view node pressed while it is held, hover under the pointer and its rest otherwise, from its `n.looks`, as Home does. The runtime's state layer now only moves a design node (scale, lift); it no longer recolours one. Removed: JRViews' `hovItems`, `Exp7Art.hover`, and the chrome's `base`, `hov`, `press`, `uxBorderAt`, `baseBorder`.
