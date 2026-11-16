@@ -13,7 +13,8 @@
  *   the state-table pass used in 1.8.80; the runtime poses a design node from them (jrviews-ux-states);
  * - shrink to fit: the bar's title and a card's lines get smaller when there is no room, with no smallest size;
  * - fail first: a model with no chrome token set, a token set with an unknown key or a wrong type, a bar too narrow for back
- *   and the avatar, a picker with no room inside its inset, and a forced failure each fail with the right code;
+ *   and the avatar, a picker with no room inside its inset, and a forced failure each fail with the right code; an avatar mode its art does not draw is
+ *   left undrawn and recorded alone (1.8.94);
  * - swaps: a screen-level card face changes only card faces, and clearing it gives the pack's look back. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -154,7 +155,8 @@ export async function layer4chrome(load) {
   fails('a chrome token set with a size that is not a number', () => T.chrome('test', { text: '13px' }), 'TOKEN_TYPE');
   fails('a bar too narrow for back and the avatar', () => bar(80, 'initials'), 'BOUNDS_UNSAT');
   fails('a picker with no room inside its inset', () => apps(30, 'none'), 'BOUNDS_UNSAT');
-  fails('an avatar with a mode its art does not draw', () => bar(390, 'loading'), 'COMPONENT_INVALID');
+  { const r = attempt(W, 'test.chrome', () => bar(390, 'loading'));
+    C.ok('an avatar with a mode its art does not draw is left undrawn, recorded alone with COMPONENT_INVALID, and the bar lays out (1.8.94)', !r.failed && r.records.length === 1 && r.records[0].code === 'COMPONENT_INVALID' && r.records[0].context === 'art.draw:platform:Avatar/avatar.disc', JSON.stringify(r.records)); }
   for (const s of ['bar', 'apps']) { F.force('chrome.layout:' + s); const r = attempt(W, 'test.chrome', () => s === 'bar' ? bar(390, 'initials') : apps(390, 'none')); F.unforce();
     C.ok('a forced failure of the ' + s + ' fails its layout and returns FAIL', r.failed && r.records.some(x => x.code === 'FORCED'), JSON.stringify(r.records)); }
 

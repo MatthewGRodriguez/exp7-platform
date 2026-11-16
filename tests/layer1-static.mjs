@@ -176,6 +176,16 @@ export async function layer1(W) {
       C.ok('the journal\'s model passes its options in, leaving the view\'s own options as they were', /return buildModel\(V,S,O\);/.test(jv) && !/V\.opts=O;/.test(jv)); }
     C.ok('an item with no values is neither cash nor owned', R.isCashAsset({}) === false && R.isOwnedAsset(null) === false && R.isCashAsset({ values: { assetKind: 'cash' } }) === true); }
 
+  /* phase 5 (1.8.94): strict fail and carry on (Matthew, 2026-11-16): every part of an app fails alone, art and atlas included */
+  { const raw = k => (W.__blocks.find(b => b.key === k) || {}).code || '', da = raw('design-app'), art = raw('design-art'), jvr = raw('journal-views');
+    C.ok('design-app: each part is checked alone in its own context (tokens, pack, atlas, routes, aliases, components, layouts)', ["alone(id, 'tokens.' + g", "alone(id, 'pack'", "alone(id, 'atlas'", "alone(id, 'route.' + i", "alone(id, 'alias.' + k", "alone(id, 'component.' + i", "alone(id, 'layout.' + k"].every(x => da.includes(x)));
+    C.ok('design-app: a token set is read through Exp7Apps.tokens, which fails with TOKEN_MISSING', /function tokens\(app, group\)/.test(da) && /'TOKEN_MISSING'/.test(da) && !!W.Exp7Apps.tokens);
+    C.ok('journal-views reads its token sets through Exp7Apps.tokens (the paint after a layout aside)', (jvr.match(/\.tokens\.(screens|views)\b/g) || []).length === 1 && (jvr.match(/Exp7Apps\.tokens\(app,'(screens|views)'\)/g) || []).length === 5);
+    C.ok('design-art: load checks each piece alone', /F\.context\('art\.load:' \+ json\.pack \+ ':' \+ i,/.test(art));
+    C.ok('design-art: assign records each gap alone and assigns the pack', /F\.context\('art\.assign:' \+ app \+ ':' \+ name \+ '\/' \+ k\[0\]/.test(art) && /var drawn = complete\(app, pack\.pieces, components\);/.test(art));
+    C.ok('design-art: draw is its own failure context and draws nothing when it fails', /F\.context\('art\.draw:' \+ S\.app \+ ':' \+ component \+ '\/' \+ slot,/.test(art) && /return rest === FAIL \? none : rest;/.test(art));
+    C.ok('Budget\'s atlas check records each part alone and carries on', /function part\(name,check\)\{ F\.context\('budget\.atlas:'\+name,check,/.test(jvr) && !/if\(!w\|\|typeof w!=='object'\|\|!w\.meta\|\|w\.meta\.budget!==1\) return no/.test(jvr)); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});

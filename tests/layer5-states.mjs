@@ -3,7 +3,7 @@
  * - rest: every node with art rests in a state its component declares and is drawn in that state's drawing; the selected day,
  *   the hour and quarter that are set, the Toggle side that is on, a marked Choice that is on and an hour row that is on rest
  *   selected, an Accept band that can't be pressed rests disabled, every other node rests idle; a node put at rest in a state
- *   its component does not declare fails with COMPONENT_INVALID;
+ *   its component does not declare draws nothing, recorded alone with COMPONENT_INVALID (1.8.94);
  * - looks: a node keeps a look (n.looks) for exactly the states input puts it in (hover, pressed, focus) that its art draws
  *   with another drawing than its rest, and each look is its items with every slot's rest drawing replaced by that state's;
  *   every node whose art writes pressed as an alias of hover presses as it hovers;
@@ -87,7 +87,7 @@ export async function layer5states(load) {
     const fonts = W.Exp7Journal.fonts(), ids = {}; ids[budget.font] = fonts[0]; ids[budget.fontStrong] = fonts[1];
     const r = attempt(W, 'test.rest', () => { const S = B.session({ core: W.JRViews.__core(), tokens: budget, fonts: ids, app: 'budget', screen: 'fixture' }), V = new B.View(S, 'test', 390), n = V.node('x');
       n.rest = 'selected'; return A.draw(S, n, 'LinkRow', 'link.background', 'plain', [0, 0, 390, 44]); });
-    C.ok('a node put at rest in a state its component does not declare (a LinkRow selected) fails with COMPONENT_INVALID', r.failed && r.records.some(x => x.code === 'COMPONENT_INVALID' && x.state === 'selected'), JSON.stringify(r.records)); }
+    C.ok('a node put at rest in a state its component does not declare (a LinkRow selected) draws nothing, recorded alone with COMPONENT_INVALID (1.8.94)', !r.failed && Array.isArray(r.value) && r.value.length === 0 && r.records.length === 1 && r.records[0].code === 'COMPONENT_INVALID' && r.records[0].state === 'selected' && r.records[0].context === 'art.draw:budget:LinkRow/link.background', JSON.stringify(r.records)); }
 
   /* Home draws them live */
   for (const width of [390, 1024]) for (const c of [HOME_CASE].concat(SCREEN_CASES.filter(x => x.route === 'add-item-form' || x.route === 'pay-entry' || x.route === 'plan-c'))) {
