@@ -77,6 +77,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-16 05:03 CT, Claude: budget-rules leaves out what a record is missing, 1.8.93
+
+- **What:** Matthew's rule for saved data (2026-11-16): a missing field stays missing, nothing fills it in, and the part that needs it is left out with no error. In his words, "if there is a fail point that fail point will fail, the rest will carry on as if that fail point never existed." `budget-rules` is cleared first: a deduction with no name, kind or amount isn't counted, a schedule missing its date, repeat or what the repeat needs has no label, and a missing number, balance or gross is no longer 0. Also each redraw after a save fails alone now, and the journal's model no longer swaps the view's options.
+- **For Ash:** no art or renderer change.
+- **Tests:** in exp7-jrender, `layer1-static.mjs` lints `budget-rules` and checks the rules; every layer passes.
+- **Next (Claude):** `budget-flows`, then `journal-views` and Budget's part of `views-host`. PRs are Matthew's to merge.
+
 ### 2026-11-16 04:24 CT, Claude: Budget's own code stops swallowing errors, 1.8.92
 
 - **What:** phase 5, fifth part, and the first step in removing Budget's fallbacks. `budget-flows` has no try or catch left (the plan before a recording is a copy, not text parsed back; a failed redraw after a save and the day label are no longer hidden). `journal-views` no longer hides a fault in the views' options, the texture limit (the device's own, no guessed 8192), the screen density, preparing or saving a plan switch, or the plan-step scroll. Nothing changes on screen.
