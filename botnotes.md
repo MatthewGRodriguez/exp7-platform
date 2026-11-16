@@ -77,6 +77,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-15 18:17 CT, Claude: pressed in the Calendar, Board and Plan views, 1.8.91
+
+- **What:** phase 5, fourth part. Every view component in `design-views` declares `pressed`, and JRViews draws a view node pressed while it is held, hover under the pointer and its rest otherwise, from its `n.looks`, as Home does. The runtime's state layer now only moves a design node (scale, lift); it no longer recolours one. Removed: JRViews' `hovItems`, `Exp7Art.hover`, and the chrome's `base`, `hov`, `press`, `uxBorderAt`, `baseBorder`.
+- **For Ash (art):** `exp7-views/manifest.json` and the `views/` pieces of `budget-journal/manifest.json` now give every variant a `pressed` state: `=hover` where the piece draws a hover, `=idle` where it doesn't (the compiler refuses an alias of an alias). Nothing else in the art changed. Draw your own `pressed` for any view piece and it is drawn with no code change. `tools/art/gen-views.mjs` in exp7-jrender writes the same.
+- **Tests:** in exp7-jrender, `layer4-views.mjs` (view press checks in both looks), `layer4-chrome.mjs`, `layer1-static.mjs`; the art, views and journal layers read hover from `n.looks.hover`.
+- **Next (Claude):** the fallbacks left in Budget's own code. PRs are Matthew's to merge.
+
 ### 2026-11-15 17:08 CT, Claude: every art state drawn live, pressed included, 1.8.90
 
 - **What:** phase 5, third part. Every placed node with art rests in a state (`n.rest`): `selected` for a picked day, choice, toggle, hour, quarter or hour row; `disabled` for an Accept band that can't be pressed; `idle` otherwise. Home draws a node `pressed` while it is held, `hover` under the pointer, `focus` while it has keyboard focus and its rest otherwise, from the art (new `Exp7Art.look`, `looks`, `live`). A rest the component doesn't declare fails with `COMPONENT_INVALID`.
