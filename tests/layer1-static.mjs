@@ -184,7 +184,8 @@ export async function layer1(W) {
     C.ok('design-art: load checks each piece alone', /F\.context\('art\.load:' \+ json\.pack \+ ':' \+ i,/.test(art));
     C.ok('design-art: assign records each gap alone and assigns the pack', /F\.context\('art\.assign:' \+ app \+ ':' \+ name \+ '\/' \+ k\[0\]/.test(art) && /var drawn = complete\(app, pack\.pieces, components\);/.test(art));
     C.ok('design-art: draw is its own failure context and draws nothing when it fails', /F\.context\('art\.draw:' \+ S\.app \+ ':' \+ component \+ '\/' \+ slot,/.test(art) && /return rest === FAIL \? none : rest;/.test(art));
-    C.ok('Budget\'s atlas check records each part alone and carries on', /function part\(name,check\)\{ F\.context\('budget\.atlas:'\+name,check,/.test(jvr) && !/if\(!w\|\|typeof w!=='object'\|\|!w\.meta\|\|w\.meta\.budget!==1\) return no/.test(jvr)); }
+    C.ok('Budget\'s atlas check records each part alone and carries on', /function part\(name,check\)\{ F\.context\('budget\.atlas:'\+name,check,/.test(jvr) && !/if\(!w\|\|typeof w!=='object'\|\|!w\.meta\|\|w\.meta\.budget!==1\) return no/.test(jvr));
+    C.ok('Budget\'s atlas load fills in nothing: no healing, no selection move, no Budget mark (Matthew: "Yes, stop both")', !/\bbudgetHeal\b|\bbudgetMigrateSelection\b/.test(jvr) && !/w\.meta\.budget=1/.test(jvr)); }
 
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };

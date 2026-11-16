@@ -14,7 +14,7 @@
  *   own context and left out, and the app opens without it; reading a token set that was left out fails with TOKEN_MISSING,
  *   and Budget opened without its screens set draws no Home or screen while its views set still reads;
  * - Budget's atlas: a blank one passes its check and carries no view theme, a saved one is
- *   brought up to date the same way twice, and an atlas missing its mark, its items, a board or the plan records that part
+ *   loaded as it was saved (no stale view theme; no board, membership, Budget mark or selection model filled in, 1.8.94), and an atlas missing its mark, its items, a board or the plan records that part
  *   alone (APP_INVALID, budget.atlas:part) and the check carries on with the rest;
  * - when Budget does not open, Home, every screen and the views fail with APP_INVALID and draw nothing;
  * - Budget's own page (budgetpkg) is cut down to storage, the shell's actions and the boot: no try or catch, no colours in its
@@ -131,7 +131,12 @@ export async function layerApp(load) {
     C.ok('loading a loaded atlas changes nothing', JSON.stringify(once) === JSON.stringify(twice));
     C.ok('loading keeps every item', Object.keys(once.items).sort().join() === Object.keys(saved.items).sort().join());
     C.ok('a saved atlas, loaded, carries no view theme', Object.values(once.components).every(c => !c || !c.view || !c.view.theme));
-    C.ok('loading moves the selection model on (a preferred choice in use is the accepted one)', once.meta.selModel === 2 && once.items.drive.state.userPick === 'item:bus');
+    { const old = clone(saved); delete old.meta.selModel; delete old.items.drive.state.userPick; const l = app.atlas.load(old);
+      C.ok('loading leaves the selection as it was saved: a pick from before 1.8.57 is not moved on (Matthew, "Yes, stop both")', !('selModel' in l.meta) && !('userPick' in l.items.drive.state) && once.items.drive.state.userPick === 'item:bus'); }
+    { const a = clone(saved); delete a.components[a.meta.boardIds.expense]; delete a.meta.budget; const l = app.atlas.load(a);
+      C.ok('loading does not rebuild a missing board or mark the atlas as Budget\'s', !l.components[l.meta.boardIds.expense] && !('budget' in l.meta)); }
+    { const a = clone(saved), cal = a.components[a.meta.calId], ref = cal.items[0], b = a.meta.boardIds; Object.values(b).forEach(id => { if (a.components[id]) a.components[id].items = a.components[id].items.filter(r => r !== ref); });
+      const l = app.atlas.load(a); C.ok('loading does not put a calendar entry missing from its board back on it', ref && Object.values(b).every(id => !l.components[id] || !l.components[id].items.includes(ref))); }
     const bad = [['no Budget mark', a => { delete a.meta.budget; }, 'mark'], ['no expense board', a => { delete a.components[a.meta.boardIds.expense]; }, 'expense board'],
       ['a board without its items', a => { delete a.components[a.meta.boardIds.asset].items; }, 'asset board'], ['no plan', a => { delete a.components.reqs; a.meta.planId = 'nowhere'; }, 'plan'], ['no items', a => { delete a.items; }, 'items']];
     bad.forEach(([what, edit, part]) => { const a = clone(once); edit(a); const x = attempt(W, 'a', () => app.atlas.check(a));
