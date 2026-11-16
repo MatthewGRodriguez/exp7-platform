@@ -17,6 +17,8 @@
  *   place, in the variant for its text's tone; and a colour no mark tone has fails with TOKEN_UNKNOWN;
  * - fail first: a view model with no view token set, a component theme that names only some of bg, fg and accent, an ink
  *   that is not a token, an app with no pack, and a forced failure each fail the layout with the right code and return FAIL;
+ * - pressed (1.8.91): every view node that hovers has a pressed look equal to its hover look, and JRViews draws a view node
+ *   in each look at hover, pressed, hover and rest through enter, down, up and leave, and back to hover after a cancelled press;
  * - swaps: an app-level piece for the platform look's panel face changes only panel faces, and clearing it gives the
  *   pack's look back. */
 import fs from 'node:fs';
@@ -85,7 +87,7 @@ function explain(b, c) {
   LO.nodes.forEach((a, i) => { const n = LN.nodes[i], mi = markItems(n), ni = n.items.filter(it => !mi.has(it)).map((it, j) => { const o = a.items[j]; if (o && shrunkBold(o, it)) { shrunk++; return o; } return it; });
     if (JSON.stringify(a.items.map(it => oldForm(it, true))) !== JSON.stringify(ni.map(it => oldForm(it, false)))) bad.push('items of ' + a.key);
     if (JSON.stringify(a.hit) !== JSON.stringify(n.hit)) bad.push('hit of ' + a.key);
-    const ha = a.hovItems || null, hn = n.hovItems ? n.hovItems.filter(it => !mi.has(it)) : null;
+    const ha = a.hovItems || null, nh = n.looks && n.looks.hover ? n.looks.hover : null, hn = nh ? nh.filter(it => !mi.has(it)) : null; /* 1.8.91: hover is n.looks.hover */
     if (JSON.stringify(ha && ha.map(it => oldForm(it, true))) !== JSON.stringify(hn && hn.map(it => oldForm(it, false)))) bad.push('hover of ' + a.key); });
   const mk = new Set(Object.keys(b.meta).concat(Object.keys(c.meta))); mk.forEach(k => { if (b.meta[k] !== c.meta[k]) bad.push('fields of ' + k); });
   if (c.enter !== b.enter) bad.push('entrance list');
@@ -159,6 +161,23 @@ export async function layer4(load) {
       const L = core.richLayout(it[3], { maxw: it[4], lineHeight: it[5], font: it[6], boldFont: it[7] }, it[1], it[2]); if (L.lines.length !== 1) wrapped.push(k + ' ' + n.key); })); }
     C.ok('every bold label lays out on one line (' + labels + ')', labels > 0 && wrapped.length === 0, wrapped.slice(0, 4).join('; '));
     C.ok('marks are drawn as Mark art, each in a tone the view tokens have', drawn > 0 && drawn <= places && wrongTone === 0, drawn + ' drawn, ' + wrongTone + ' in an unknown tone'); }
+
+  /* pressed in the views (1.8.91): every view component declares pressed and both view packs draw it (as hover); JRViews
+   * draws each view node's hover and pressed from its looks, as Home does */
+  { const J = W.JRender, EV = J.EV; let pressable = 0, aliasOk = 0, hovers = 0; const bad = [], driven = {};
+    for (const [k, c] of now) { if (c.failed) continue;
+      c.L.nodes.forEach(n => { if (n.looks && n.looks.hover) hovers++; if (!n.looks || !n.looks.pressed) return; pressable++; if (JSON.stringify(n.looks.pressed) === JSON.stringify(n.looks.hover)) aliasOk++; });
+      const n = c.L.nodes.find(q => q.looks && q.looks.pressed && q.hit); if (!n || (driven[c.look] || 0) >= 4) continue; driven[c.look] = (driven[c.look] || 0) + 1;
+      const view = new W.JRViews.View(); view.s = { h: 1, dragThreshold() {}, patch() {} }; view.r = { draw() {} }; /* h: a loaded scene */
+      view.L = c.L; view.byId = new Map(c.L.nodes.map(q => [q.id, q])); view._uxPose = () => {}; view.wire();
+      const hit = kind => view.s.onevent({ kind, id: n.id }), seen = [], drawn = [];
+      const look = () => { seen.push(view.artState(n)); drawn.push(view.itemsOf(n) === (view.artState(n) === n.rest ? n.items : n.looks[view.artState(n)])); };
+      [EV.ENTER, EV.DOWN, EV.UP, EV.LEAVE, EV.ENTER, EV.DOWN, EV.CANCEL].forEach(e => { hit(e); look(); });
+      const want = ['hover', 'pressed', 'hover', n.rest, 'hover', 'pressed', 'hover'];
+      if (JSON.stringify(seen) !== JSON.stringify(want) || drawn.some(d => !d)) bad.push(k + ' ' + n.key + ': ' + seen.join(',')); }
+    C.info('view nodes with a pressed look', pressable + ' (driven: ' + JSON.stringify(driven) + ')');
+    C.ok('every view node that hovers has a pressed look, and presses as it hovers (the view packs write pressed as hover)', pressable > 0 && pressable === hovers && aliasOk === pressable, aliasOk + ' of ' + pressable + ' of ' + hovers);
+    C.ok('JRViews draws a view node, in both looks, at hover, pressed, hover and rest, and a cancelled press back to hover', driven.budget > 0 && driven.exp7 > 0 && bad.length === 0, bad.slice(0, 3).join('; ')); }
 
   /* fail first */
   const states = await viewStates(W, ['ordinary']), stock = states.find(s => / > stock > /.test(s.key) && !/ > .*:/.test(s.key.split(' > ').slice(3).join(' > '))) || states.find(s => / > stock > /.test(s.key));

@@ -122,6 +122,18 @@ export async function layer1(W) {
     C.ok('Home no longer swaps hover items in on its own', !/hovItems/.test(code));
     C.ok('Home recolours nothing on press (no wash or pressed colour in code)', !/WASH|pressedFill|RING\.pressed/.test(code)); }
 
+  /* phase 5 (1.8.91): pressed in the Calendar, Board and Plan views: JRViews draws every design node in the state it is in
+     from its looks (hover, pressed), the runtime's state layer only moves a design node (scale, lift), and nothing keeps
+     hover-only items or a press colour of its own */
+  { const blk = k => (W.__blocks.find(b => b.key === k) || {}).code || '', jr = blk('jrviews'), all = W.__blocks.filter(b => !b.type).map(b => codeOnly(b.code)).join('\n');
+    const dv = blk('design-views'), V = W.JRViews.View.prototype;
+    C.ok('no script keeps hover-only items (hovItems) any more', !/hovItems/.test(all));
+    C.ok('Exp7Art has no hover() of its own any more (looks() covers every state)', typeof W.Exp7Art.hover === 'undefined' && typeof W.Exp7Art.looks === 'function');
+    C.ok('JRViews.View draws pressed from a node\'s looks (setDown, artState, itemsOf)', typeof V.setDown === 'function' && typeof V.artState === 'function' && typeof V.itemsOf === 'function' && /n\.looks\[st\]/.test(codeOnly(jr)));
+    { const design = ['design-art', 'design-components', 'design-chrome', 'design-views', 'exp7-vm', 'jrviews'].map(k => codeOnly(blk(k))).join('\n');
+      C.ok('the design scripts and JRViews keep no press colour or ring of their own (n.press, uxBorderAt, baseBorder)', !/\bn\.press\b|\.uxBorderAt\b|\.baseBorder\b/.test(design)); }
+    C.ok('every view component declares hover and pressed', /var STATES = \['idle', 'hover', 'pressed'\];/.test(dv)); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});

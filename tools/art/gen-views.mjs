@@ -167,8 +167,8 @@ export function emit(dir, sub, s, refs) {
   const [W, H] = s.box, o = s.origin || [0, 0], file = (sub ? sub + '/' : '') + s.component + '/' + s.slot + '.svg';
   const lines = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${o[0]} ${o[1]} ${W} ${H}" width="${W}" height="${H}">`], variants = {};
   for (const [v, d] of Object.entries(s.variants)) {
-    lines.push(`  <g id="${v}-idle">`); d.idle.forEach((it) => lines.push('    ' + svgItem(it))); lines.push('  </g>'); variants[v] = { idle: '#' + v + '-idle', hover: '=idle' };
-    if (d.hover) { lines.push(`  <g id="${v}-hover">`); d.hover.forEach((it) => lines.push('    ' + svgItem(it))); lines.push('  </g>'); variants[v].hover = '#' + v + '-hover'; } }
+    lines.push(`  <g id="${v}-idle">`); d.idle.forEach((it) => lines.push('    ' + svgItem(it))); lines.push('  </g>'); variants[v] = { idle: '#' + v + '-idle', hover: '=idle', pressed: '=idle' }; /* 1.8.91: a view piece presses as it hovers */
+    if (d.hover) { lines.push(`  <g id="${v}-hover">`); d.hover.forEach((it) => lines.push('    ' + svgItem(it))); lines.push('  </g>'); variants[v].hover = '#' + v + '-hover'; variants[v].pressed = '=hover'; } }
   lines.push('</svg>', '');
   mkdirSync(dirname(join(dir, file)), { recursive: true }); writeFileSync(join(dir, file), lines.join('\n'));
   const e = { component: s.component, slot: s.slot, file, fit: s.fit };

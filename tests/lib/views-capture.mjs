@@ -3,7 +3,8 @@
  * (its action, live text field, popover mark, motion class). */
 const hex = b => Buffer.from(b).toString('hex');
 function hoverItems(n) {
-  if (n.hovItems) return n.hovItems;
+  if (n.looks) return n.looks.hover ? n.looks.hover : null; /* 1.8.91: a design node's hover is its look */
+  if (n.hovItems) return n.hovItems; /* releases before 1.8.91 */
   if (n.hov == null) return null;
   const i0 = n.items[0].slice(); i0[i0[0] === 'stroke' ? 2 : i0.length - 1] = n.hov; return [i0].concat(n.items.slice(1));
 }
