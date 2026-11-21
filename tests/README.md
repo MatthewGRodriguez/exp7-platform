@@ -6,7 +6,7 @@ data, never Matthew's.
 
 ```
 node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art, xform and app
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views chrome journal demo app parity
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views chrome journal demo app states lang parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -145,3 +145,14 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   removed, and makes, loads and checks its atlas through the opened app. `run.mjs`'s loader takes `{ patch }` for that.
   `layer1-static.mjs` lints `design-app` with the other design scripts; `layer2-screens.mjs` expects a route Budget does
   not have to fail with `APP_INVALID`.
+- `layer-lang.mjs` (1.8.95): the Exp7 circuit language (`docs/circuit-language.md` in exp7-platform; source and Rust tests
+  in `rust/lang`). The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts; the host has no throw,
+  no `||` default and one try, around the WebAssembly calls only. The doc's rules (paid, pick, tick) do what they say, and
+  a `when` that fails skips with nothing recorded. Strict fail and carry on at every level: a declaration that doesn't parse
+  is left out with what calls it (`CIRCUIT_INVALID`) and the rest of the circuit works; a rule that fails after writing
+  proposes nothing while the other rules apply; a missing value stays missing; a score fails as a `<decides>` call does,
+  recorded in the context around it; a failable step outside a context is refused at load; a rule's ops are dropped when an
+  outer `Exp7Fail` context fails and applied when it works; a rule context can be forced to fail; an op whose place an
+  earlier op replaced is left out alone; a call past the bound and a wrong type are faults that fail their rule alone; a
+  page with no `circuit-wasm` still loads and each call fails alone; a trap at the boundary fails one call and a fresh
+  instance serves the next; a request over 64 MiB fails alone. A 20,000-item atlas is timed (printed as info).
