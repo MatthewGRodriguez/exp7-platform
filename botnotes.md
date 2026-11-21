@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 10:40 CT, Claude: budget-flows has no || defaults, 1.8.96
+
+- **What:** the last 173 `||` guards in `budget-flows` are gone. What may be missing is read through four named readers (`rd` a record, `ls` a list, `str` a field's text, `opt` one thing or none). A missing record or list reads as a frozen nothing, so the part that needs it is left out and a write into it fails first. Lists and records the script collects into are started explicitly. Nothing changes on screen.
+- **Next:** `journal-views`, then `views-host`'s Budget code (the day risk thresholds in `budgetRiskHT`).
+- **For Ash:** no renderer change.
+- **Tests:** in exp7-jrender, `layer1-static.mjs` lints the whole of `budget-flows` for `||` defaults.
+
 ### 2026-11-21 09:53 CT, Claude: budget-flows invents no values, 1.8.95
 
 - **What:** Matthew's rule from 1.8.93 (a missing field stays missing and the part that needs it is left out), applied to `budget-flows`. A missing calendar or plan id is no longer read as `budget` or `reqs`, so calendar and plan writes and reads are left out when the atlas doesn't name them. Type, flow, category, repeat and step are copied only when there. A label missing a name leaves the name out. A charge that is not a number is left out of a month's sum, and the day risk notes are left out without their thresholds. A form's starting values are set where it opens (the Calendar's Add item now opens with `rep:'days'`). Nothing changes on screen while every field is there.
