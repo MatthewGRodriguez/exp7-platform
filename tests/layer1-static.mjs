@@ -420,6 +420,45 @@ export async function layer1(W) {
     else { const A = opened.atlas.make(); delete A.meta.calId; opened.atlas.check(A); const recs = F.records();
       C.ok('a Budget atlas whose meta names no calendar fails that part alone', recs.length === 1 && recs[0].code === 'APP_INVALID' && /no calendar/.test(recs[0].detail)); F.clear(); } }
 
+  /* phase 5 (1.8.108): the shared atlas model (atlas) has no || defaults. A list, map or field that is missing stays missing:
+     it is left out of references, walks and picks; get gives only a record the atlas holds; a new joy has a value only when
+     one is given; the money preset's starting values are named and it acts only on a calendar that has its parts */
+  { const raw = (W.__blocks.find(b => b.key === 'atlas') || {}).code || '', code = codeOnly(raw);
+    const d = code.match(/\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
+    C.ok('atlas has no || defaults anywhere', raw.length > 0 && !d, d && d.slice(0, 6).join(' '));
+    const M = W.JAtlasModel, w = M.empty('t', 't');
+    const thrown = f => { try { f(); return null; } catch (e) { return e.message; } };
+    C.ok('an atlas, a name and a calendar need what they are named (no made-up atlas, x or Calendar)', /id and title required/.test(thrown(() => M.empty())) && /name required/.test(thrown(() => M.newItem(M.empty('n', 'n')))) && /name required/.test(thrown(() => M.calendarTemplate(M.empty('k', 'k')))) && /name required/.test(thrown(() => M.moneyCalendarTemplate(M.empty('q', 'q')))));
+    w.items.a = { id: 'a', name: 'A' }; w.items.s = 'not a record';
+    w.components.c = { id: 'c', name: 'C' }; w.blueprints.b = { id: 'b', name: 'B', nodes: [{ id: 'n1', type: 'item' }] }; delete w.root;
+    let threw = null; try { M.refs(w); } catch (e) { threw = e.message; }
+    C.ok('an atlas whose parts are missing lists no references for them', threw === null && M.refs(w).length === 0, threw);
+    C.ok('get gives only a record the atlas holds', M.get(w, 'item:a') === w.items.a && M.get(w, 'item:s') === null && M.get(w, 'item:constructor') === null && M.get(w, 'item:zz') === null && M.get(w, undefined) === null);
+    const j0 = M.newJoy(w, 'Mood'), j1 = M.newJoy(w, 'Pace', 3);
+    C.ok('a new joy has a value only when one is given', !('value' in M.get(w, j0)) && M.get(w, j1).value === 3);
+    const p = { format: M.FORMAT, version: 5, id: 'p', title: 'p', items: {}, joys: {}, blueprints: {}, components: {}, root: [] };
+    p.items.x = { id: 'x', name: 'X', values: {}, state: { pick: 'item:m1' }, alts: { members: ['item:m1'] } };
+    p.items.m1 = { id: 'm1', name: 'M1', values: { key: 5 } }; p.items.m2 = { id: 'm2', name: 'M2', values: { key: 'K7' } };
+    p.items.y = { id: 'y', name: 'Y', values: { needs: ['item:x#5'] }, state: {}, alts: { members: ['item:y1'] } }; p.items.y1 = { id: 'y1', name: 'Y1', values: {} };
+    p.items.z = { id: 'z', name: 'Z', values: {}, state: {}, alts: { pref: 'item:y1' } };
+    p.items.v = { id: 'v', name: 'V', values: {}, state: {}, alts: { members: ['item:y1'], pref: 'item:y1' } };
+    const one = () => 1;
+    C.ok('a needed key that is not text is not met', M.pickAlt(p, 'y', one) === null);
+    p.items.x.state.pick = 'item:m2'; p.items.y.values.needs = ['item:x#K'];
+    const py = M.pickAlt(p, 'y', one);
+    C.ok('a needed key that is text is met by its start', py && py.pick === 'item:y1');
+    C.ok('alternatives with no members give no pick, and no unavailable list means none is unavailable', M.pickAlt(p, 'z', one) === null && M.pickAlt(p, 'v', one).pick === 'item:y1' && M.pickAlt(p, 'v', one).why === 'pref');
+    const mw = M.empty('m', 'm'), T = M.moneyCalendarTemplate(mw, 'Money', '2026-11'), J = T.money.joys.map(r => M.get(mw, r).value);
+    C.ok('the money preset starts from its named values', JSON.stringify(J) === JSON.stringify([0, 1000, 0.1, '']));
+    const cw = M.empty('c2', 'c2'); M.calendarTemplate(cw, 'Cal', '2026-11'); const calId = Object.keys(cw.components).find(k => cw.components[k].view.layout === 'calendar');
+    let mp = 'x', mt = null; try { mp = M.moneyPreset(cw, 'comp:' + calId); } catch (e) { mt = e.message; }
+    C.ok('the money preset needs its options given (none are made up)', mt === null && mp === null, mt);
+    delete cw.components[calId].view.states; let mq = 'x', mu = null; try { mq = M.moneyPreset(cw, 'comp:' + calId, {}); } catch (e) { mu = e.message; }
+    C.ok('the money preset leaves a calendar with no states alone', mu === null && mq === null, mu);
+    const fw = M.empty('f', 'f'); fw.items.i = { id: 'i', name: 'I', alts: { members: [], pref: 'item:gone' } };
+    const br = M.broken(fw)[0], fx = M.fixRef(fw, br, null);
+    C.ok('repairing a reference sets what is given', fx.ok && fw.items.i.alts.pref === null && M.broken(fw).length === 0); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
