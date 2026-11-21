@@ -151,6 +151,31 @@ export async function layer1(W) {
     C.ok('the plan-step scroll is not wrapped in a try', !/try\{\s*if\(this\.host\.scrollTo\)/.test(jc));
     C.ok('journal-views has at most the 8 try sites that guard saved records', (jc.match(/\btry\s*\{/g) || []).length <= 8, (jc.match(/\btry\s*\{/g) || []).length + ' left'); }
 
+  /* phase 5 (1.8.93): budget-rules leaves out what a record is missing (Matthew, 2026-11-16: a missing field stays missing,
+     the part that needs it is left out, with no error). No || defaults or try in budget-rules, and the rules behave so */
+  { const code = codeOnly((W.__blocks.find(b => b.key === 'budget-rules') || {}).code || ''), R = W.BudgetRules;
+    C.ok('budget-rules is found', code.length > 0 && !!R);
+    C.ok('budget-rules: no throw, try or catch', !/\b(throw|try|catch)\b/.test(code));
+    const d = code.match(/\|\|\s*(null|undefined|true|false|\{\s*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
+    C.ok('budget-rules: no || defaults', !d, d && d.join(' '));
+    C.ok('budget-rules: no made-up names or "not scheduled" label', !/'Deduction '|not scheduled|'\?'/.test((W.__blocks.find(b => b.key === 'budget-rules') || {}).code));
+    const T = R.takeHome({ gross: 1000, deductions: [{ name: 'Tax', kind: 'percent', value: 10 }, { kind: 'fixed', value: 50 }, { name: 'Dues', value: 20 }, { name: 'Gym', kind: 'fixed' }, null] });
+    C.ok('a deduction missing its name, kind or amount is left out, with no error', T.ok && T.lines.length === 1 && T.lines[0].name === 'Tax' && T.net === 900, JSON.stringify(T));
+    const T2 = R.takeHome({ gross: 1000, deductions: [{ name: 'Tax', kind: 'percent', value: 'abc' }] });
+    C.ok('a deduction amount that is there but wrong is still reported', !T2.ok && T2.errors.length === 1, JSON.stringify(T2.errors));
+    C.ok('pay with no deductions list has no lines', R.takeHome({ gross: 500 }).lines.length === 0 && R.takeHome({ gross: 500 }).net === 500);
+    C.ok('pay missing its gross is not given a gross of 0', !R.takeHome({ deductions: [] }).ok && !(R.takeHome({ deductions: [] }).gross === 0));
+    C.ok('a schedule missing its date or repeat has no label', R.repeatLabel({ repeat: 'once' }) === null && R.repeatLabel({ date: '2026-11-16' }) === null && R.repeatLabel(undefined) === null);
+    C.ok('a schedule missing what its repeat needs has no label', R.repeatLabel({ date: '2026-11-16', repeat: 'every' }) === null && R.repeatLabel({ date: '2026-11-16', repeat: 'monthdays' }) === null && R.repeatLabel({ date: '2026-11-16', repeat: 'dates' }) === null && R.repeatLabel({ date: '2026-11-16', repeat: 'fortnightly' }) === null);
+    C.ok('a complete schedule still reads as before', R.repeatLabel({ date: '2026-11-16', repeat: 'once' }) === 'once on 2026-11-16' && R.repeatLabel({ date: '2026-11-16', repeat: 'every', every: 14 }) === 'every 14 days from 2026-11-16' && R.repeatLabel({ date: '2026-11-16', repeat: 'monthdays', on: '1, 15' }) === 'on the 1st, 15th each month from 2026-11-16');
+    C.ok('a missing number is not rounded to 0', Number.isNaN(R.r2(undefined)) && R.r2('12.345') === 12.35);
+    C.ok('a missing date or month is not a date', R.pdate(undefined) === null && R.lastDay(undefined) === null && R.lastDay('2026-02') === '2026-02-28');
+    C.ok('a debt missing its balance has no balance owed (not 0)', Number.isNaN(R.debtBalanceOn({}, '2026-11-16')));
+    { const bfRaw = (W.__blocks.find(b => b.key === 'budget-flows') || {}).code || '', ra = (/function refreshAll\(\) \{[\s\S]*?\n/.exec(bfRaw) || [''])[0] + ((/function refreshAll\(\) \{[^\n]*\n([^\n]*)/.exec(bfRaw) || ['', ''])[1]);
+      C.ok('each redraw after a save is its own fail point (one failing leaves the rest to redraw)', (ra.match(/Promise\.resolve\(\)\.then\(/g) || []).length === 2, ra.slice(0, 200));
+      C.ok('the journal\'s model passes its options in, leaving the view\'s own options as they were', /return buildModel\(V,S,O\);/.test(jv) && !/V\.opts=O;/.test(jv)); }
+    C.ok('an item with no values is neither cash nor owned', R.isCashAsset({}) === false && R.isOwnedAsset(null) === false && R.isCashAsset({ values: { assetKind: 'cash' } }) === true); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
