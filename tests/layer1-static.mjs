@@ -187,6 +187,19 @@ export async function layer1(W) {
     C.ok('Budget\'s atlas check records each part alone and carries on', /function part\(name,check\)\{ F\.context\('budget\.atlas:'\+name,check,/.test(jvr) && !/if\(!w\|\|typeof w!=='object'\|\|!w\.meta\|\|w\.meta\.budget!==1\) return no/.test(jvr));
     C.ok('Budget\'s atlas load fills in nothing: no healing, no selection move, no Budget mark (Matthew: "Yes, stop both")', !/\bbudgetHeal\b|\bbudgetMigrateSelection\b/.test(jvr) && !/w\.meta\.budget=1/.test(jvr)); }
 
+  /* phase 5 (1.8.95): budget-flows invents no values (Matthew, 2026-11-16: a missing field stays missing and the part that
+     needs it is left out). A form's starting values are set where the form opens, not filled in where a field is read */
+  { const raw = k => (W.__blocks.find(b => b.key === k) || {}).code || '', code = raw('budget-flows').replace(/\/\*[\s\S]*?\*\//g, ' '), BF = W.BudgetFlows;
+    const d = code.match(/\|\|\s*('[^']+'|"[^"]+"|-?[1-9][\d.]*|true|undefined)(?![\w$.])/g);
+    C.ok('budget-flows: no || default puts in a made-up name, id, repeat, category, outcome, label or number', !d, d && d.join(' '));
+    C.ok('budget-flows: no calendar or plan id is made up (budget, reqs)', !/'budget'|'reqs'/.test(code));
+    C.ok('budget-flows: a charge that is not a number is left out of a month\'s sum, not counted as 0', !/\+ch\[d\] \|\| 0/.test(code));
+    C.ok('a repeat that is not picked gives no repeat values', JSON.stringify(BF.repeatValues({}, '2026-11-21')) === '{"ok":true,"patch":null}' && BF.repeatValues({ rep: 'days' }, '2026-11-21').patch === null);
+    C.ok('a picked repeat still gives its values', (r => r.ok && r.patch.repeat === 'every' && r.patch.every === 7 && r.patch.date === '2026-11-21')(BF.repeatValues({ rep: 'every', revery: '7' }, '2026-11-21')));
+    C.ok('a write without its op is left out and the rest apply', (w => w.a === 1 && !('b' in w))(BF.applyOpsTo({}, [{ path: 'a', op: 'set', value: 1 }, { path: 'b', value: 2 }])));
+    C.ok('the day risk notes are left out when a threshold is missing (not given 500, 1500 or 3)', Object.keys(BF.resilience({ meta: { calId: 'cal' }, components: {}, items: {} }, {}, [{ k: '2026-11-21' }])).length === 0);
+    C.ok('the Calendar\'s Add item opens with only the selected days picked', /newType:'expense', rep:'days'\}/.test(raw('views-host'))); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
