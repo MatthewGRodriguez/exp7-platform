@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 15:19 CT, Claude: a view draws what is saved, 1.8.105
+
+- **What:** when a view is drawn again for a new atlas, its next session used to carry over the last session's component state whole, over the saved state. Now `startRuntime` records the saved state each component started from (`S.base`), and `setView` carries state through `carryState`: the session's own keys stay, except each key the saved atlas changed since, where the saved value wins (or the key is taken out).
+- **On screen:** the Exp7 demo's Board now shows a saved sort or show, and its buttons say it (checked in Chrome on Matthew's Mac). Budget opens the same.
+- **Rule:** strict fail and carry on; no stand-in values.
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layer 1. The version is 1.8.105 (only SHELL_MAJOR is compared).
+
 ### 2026-11-21 14:56 CT, Claude: a view writes its atlas only through a proposal, 1.8.104
 
 - **What:** the seven places in `views-host` that wrote straight into the atlas when nothing took a write are gone: the amount's sign, a rename, prefer, unavailable, removing an alternative or a resource, and the board's sort and filter. Such a write now fails alone and the atlas stays as it was. Removing a resource also proposes dropping its item. `ensureAlts` and `applyAltOps` are removed; `taken(ent)` says whether a proposal was taken.
