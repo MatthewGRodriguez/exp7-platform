@@ -52,7 +52,7 @@
 
 - Added `tools/reference/build_store.mjs`, the view-store builder from the Nov 9 overlay packet, with a README explaining that it packs hand-written view modules into JRVP v1 (it does not compile SVG). Reference only; nothing runs it.
 
-## 2026-11-21 — the Exp7 circuit language (exp7-platform 1.8.95)
+## 2026-11-21 — the Exp7 circuit language (exp7-platform 1.8.97)
 
 - `rust/lang`: the Exp7 circuit language v1, Verse-like with `<decides>` failure built in (exp7-platform
   `docs/circuit-language.md`), in Rust with no dependencies, compiled to WebAssembly with no imports. 14 Rust tests.
