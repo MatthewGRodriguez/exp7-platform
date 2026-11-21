@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 12:47 CT, Claude: Budget's own views-host code has no || defaults, 1.8.102
+
+- **What:** Budget's own functions in `views-host` (day risk, money figures, date keys, the chrome view) lose their last 40 `||` defaults, read through `budgetRd`, `budgetLs` and `budgetStr`. The screen state is read as the Budget app started it, a charge that is not a number moves no money, and there is no stand-in when the evaluator has no `charges` or `occurrences`. Also fixed: Dismiss under Home's date picker didn't close it; now it does.
+- **Rule:** strict fail and carry on.
+- **Left:** the shared Calendar, Board and Plan host code (every Exp7 app uses it, 331 `||` defaults).
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layers 1 and 3. The version is 1.8.102 (only SHELL_MAJOR is compared).
+
 ### 2026-11-21 12:37 CT, Claude: journal-views has no || defaults, 1.8.101
 
 - **What:** Budget's screens (`journal-views`) lose their last 210 `||` defaults (187 empty guards, 23 made-up values). What may be missing is read through `rd`, `ls` and `str`, as in budget-flows. The screen state (`window.__budgetUi`) is read as the Budget app started it, and Home opens on its home route. A deduction kind for a missing deduction, a requirement with no name, a repeat nobody picked, an alternative type the old item lacks and a board added with no value are left out. No made-up sort date, view size or canvas limit.
