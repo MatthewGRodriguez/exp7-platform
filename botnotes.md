@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 16:22 CT, Claude: the shared views script makes up nothing, 1.8.107
+
+- **What:** `exp7-views` has no `||` defaults left (30). `rootsFor` gives only the calendar, board and plan the atlas's meta names; one it does not name has a null id and no roots (no more `trip_calendar`, `<cal>_board`, `<cal>_plan`). Making a blank atlas (`blankMoneyAtlas`, `normalizeDemoViews`, `ensureBudgetBoards`) acts only on parts that are there; `blankMoneyAtlas` needs its label. The resources string-to-list upgrade and the old debt/asset board split are gone.
+- **On screen:** nothing changes. A new Budget atlas is the same as 1.8.106 field by field. A saved Budget whose meta named no calendar would show no calendar (that part fails alone) instead of a guessed one.
+- **Rule:** strict fail and carry on.
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layer 1. If anything of yours calls `Exp7Views.rootsFor`, check for a null id.
+
 ### 2026-11-21 15:51 CT, Claude: the shared view model makes up nothing, 1.8.106
 
 - **What:** `exp7-vm` (lays out every app's Calendar, Board and Plan views) has no `||` defaults left (52). What may be missing is read through `vmRd`, `vmLs`, `vmStr`. A grid with no `cols`/`cellH` or a space with no `h` is left out; `minW`, `minH`, `indent` are used only when given; hover lift and press scale come only from `EXP7_MOTION_CONFIG`; builders pass options as given. views-host gives a day with no risk `risk:'none'`.
