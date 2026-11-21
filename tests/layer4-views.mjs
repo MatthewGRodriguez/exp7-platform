@@ -13,7 +13,8 @@
  *   with marks (drawn as Mark art now) or such letters (now in DejaVu Sans), and every Budget state (measured in Source Sans 3,
  *   the font it draws in). Budget's plan, ledger and cash journal views are compared in layer4-journal.mjs; Budget's
  *   keyboard focus ring on every tap target of every full Budget view keeps the same nodes. 1.8.103 lists one more: a board
- *   with no name or title shows no title (1.8.86 showed its id);
+ *   with no name or title shows no title (1.8.86 showed its id); 1.8.104 one more: these views have no proposer, so a tap that
+ *   writes (prefer, unavailable, remove, sort, filter, sign) leaves the view as its parent state, which is no longer a new state;
  * - marks are art (1.8.87): no text item draws a mark character; every U+FFFC a text item draws has a Mark drawing at its
  *   place, in the variant for its text's tone; and a colour no mark tone has fails with TOKEN_UNKNOWN;
  * - fail first: a view model with no view token set, a component theme that names only some of bg, fg and accent, an ink
@@ -143,10 +144,16 @@ export async function layer4(load) {
   const prev = prevPath(); C.info('previous release lean', prev);
   const P = await loadLean(prev, { patch: exposeEntries }), before = await captures(P), now = await captures(W);
   let same = 0; const listed = new Map();
-  for (const [k, b] of before) { const c = now.get(k); if (!c) { C.ok(k + ': laid out', false); continue; } const r = explain(b, c);
+  /* 1.8.104: a view writes its atlas only through a proposal, and these views have none. A state the previous release reached
+   * only by writing into the atlas when nothing took the write is no longer a state: the tap leaves the view as it was (its
+   * parent state, which is still laid out). */
+  const UNTAKEN = /^(alt:pref:|alt:restrict:|alt:remove:|res:remove:|act:sort |act:filter |form:sign )/, parentOf = k => k.replace(/ > [^>]+( @\d+)$/, '$1');
+  for (const [k, b] of before) { const c = now.get(k);
+    if (!c && UNTAKEN.test(k.split(' > ').pop()) && now.has(parentOf(k))) { same++; listed.set('a write nothing takes leaves the view as it was (1.8.104)', (listed.get('a write nothing takes leaves the view as it was (1.8.104)') || 0) + 1); continue; }
+    if (!c) { C.ok(k + ': laid out', false); continue; } const r = explain(b, c);
     if (r.bad.length) C.ok(k + ': the same as the previous release apart from the listed changes', false, r.bad.slice(0, 4).join('; ')); else { same++; listed.set(r.listed, (listed.get(r.listed) || 0) + 1); } }
   C.info('listed changes', [...listed].map(([k, v]) => k + ' x' + v).join(', '));
-  C.ok('every view state is laid out the same as the previous release apart from the listed changes (' + same + ' of ' + before.size + ')', same === before.size && now.size === before.size);
+  C.ok('every view state is laid out the same as the previous release apart from the listed changes (' + same + ' of ' + before.size + ')', same === before.size && [...now.keys()].every(k => before.has(k)));
   const rb = await focusRings(P), rn = await focusRings(W); let rs = 0;
   for (const [k, b] of rb) { const c = rn.get(k); const ok = c && !c.failed && !b.failed && c.L.nodes.map(n => n.key).join() === b.L.nodes.map(n => n.key).join(); if (!ok) C.ok(k + ': focus ring laid out with the same nodes', false); else rs++; }
   C.ok('the keyboard focus ring lays out with the same nodes on every tap target (' + rs + ')', rs === rb.size && rb.size > 0);

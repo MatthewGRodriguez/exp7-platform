@@ -326,6 +326,31 @@ export async function layer1(W) {
     C.ok('a plain view leaves out a reference to an item that is not there', (c => (W.genericVM({}, Object.assign({}, A, { components: { g: c } }), c).kids[0].kids || []).length === 1)({ id: 'g', items: ['item:a', 'item:zz'] }));
     C.ok('a category\'s plan line leaves out what is not there', W.catOverlay({ date: '2026-11-01', amount: -3 }, { id: 'q', values: { date: '2026-11-20' } }).thenName === undefined); }
 
+  /* phase 5 (1.8.104): a view writes its atlas only through a proposal. When nothing takes the write (no proposer, or a refused
+     proposal) the atlas stays as it was: no rename, sign, preference, unavailable mark, removal or sort is written into it directly */
+  { const raw = (W.__blocks.find(b => b.key === 'views-host') || {}).code || '', code = codeOnly(raw);
+    C.ok('views-host keeps no helper that wrote alternatives straight into an item', !/function ensureAlts\(|function applyAltOps\(/.test(code));
+    C.ok('a board sort or filter is not set on the atlas before its proposal', !/c\.state\.(sort|filter)=/.test(code) && !/if\(!c\.state\) c\.state=\{\}/.test(code));
+    C.ok('a resource is not taken out of the atlas before its proposal', !/delete W\.items\[id\]/.test(code) && !/comp\.items=L\.filter/.test(code) && !/W\.items\[oid\]\.values\.uses=/.test(code));
+    C.ok('no write is made into the atlas when its proposal is not taken', !/ok===false\)\)\{/.test(code) && /function taken\(ent\)\{ return !!ent&&!\(ent\.r&&ent\.r\.ok===false\); \}/.test(raw));
+    const mk = () => ({ rev: 1, meta: {}, items: {
+        a: { id: 'a', name: 'Rent', values: { amount: 5 }, state: {}, alts: { members: ['item:m', 'item:n'], pref: null, unavail: [] } },
+        m: { id: 'm', name: 'M', values: {} }, n: { id: 'n', name: 'N', values: {} },
+        r: { id: 'r', name: 'Water', values: { unit: 'L' } }, u: { id: 'u', name: 'Uses', values: { uses: ['item:r'] } } },
+      components: { resources: { id: 'resources', items: ['item:r'] }, brd: { id: 'brd', items: ['item:a', 'item:u'], view: { layout: 'board' } } } });
+    const hooks = W.__exp7ViewsPropose || (W.__exp7ViewsPropose = Object.create(null)); let seen = [];
+    const run = (refuse, act, form) => { const A = mk(), before = JSON.stringify(A), V = { id: 't104', atlasW: A, form: form || null, ren: null };
+      hooks.t104 = (ops, proc, src) => { seen.push({ src, ops }); return refuse ? { r: { ok: false } } : { r: { ok: true } }; };
+      if (act === 'rename') { V.ren = { a: 'New rent' }; W.commitRename(V, 'a'); } else if (act.startsWith('form:')) W.hostFormAct(V, act); else W.hostBoardAct(V, act);
+      return { same: JSON.stringify(A) === before, V }; };
+    const acts = [['rename'], ['form:sign', { kind: 'values', item: 'a', amount: '5' }], ['alt:pref:a/m'], ['alt:restrict:a/n'], ['alt:remove:a/m'], ['res:remove:r']];
+    seen = []; const refused = acts.map(([x, f]) => run(true, x, f));
+    C.ok('a refused rename, sign, preference, unavailable mark, item removal or resource removal leaves the atlas as it was', refused.every(r => r.same) && seen.length === acts.length, refused.map((r, i) => r.same ? '' : acts[i][0]).filter(Boolean).join(' '));
+    C.ok('a refused write leaves no note that it happened', refused.every(r => !/renamed|consuming|preferred|unavailable|removed/.test(String(r.V.note || ''))));
+    seen = []; const ok = run(false, 'res:remove:r'); const ops = (seen[0] || {}).ops || [];
+    C.ok('a taken resource removal proposes dropping the item, and writes nothing itself', ok.same && ops.some(o => o.path === 'items/r' && o.op === 'drop') && ops.some(o => o.path === 'components/resources/items' && o.op === 'remove') && /removed resource Water/.test(ok.V.note));
+    delete hooks.t104; }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
