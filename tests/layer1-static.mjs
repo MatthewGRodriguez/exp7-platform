@@ -200,6 +200,16 @@ export async function layer1(W) {
     C.ok('the day risk notes are left out when a threshold is missing (not given 500, 1500 or 3)', Object.keys(BF.resilience({ meta: { calId: 'cal' }, components: {}, items: {} }, {}, [{ k: '2026-11-21' }])).length === 0);
     C.ok('the Calendar\'s Add item opens with only the selected days picked', /newType:'expense', rep:'days'\}/.test(raw('views-host'))); }
 
+  /* phase 5 (1.8.96): budget-flows has no || defaults at all. What may be missing is read through rd, ls, str and opt: a record,
+     list or field that is not there reads as nothing, and the nothing is frozen, so a write into it fails first */
+  { const raw = (W.__blocks.find(b => b.key === 'budget-flows') || {}).code || '', code = codeOnly(raw), BF = W.BudgetFlows;
+    const d = code.match(/\|\|\s*(null|undefined|true|false|\{\s*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
+    C.ok('budget-flows: no || defaults', !d, d && d.join(' '));
+    C.ok('budget-flows reads a missing record or list as a frozen nothing', /var NONE = Object\.freeze\(\{\}\), NO_LIST = Object\.freeze\(\[\]\);/.test(raw) && /function rd\(o\)/.test(raw) && /function ls\(a\)/.test(raw));
+    C.ok('budget-flows starts each list it collects into explicitly', !/\w+ = \w+(\[\w+\])? \|\| \[/.test(raw) && /\(by\[d\] \? by\[d\] : \(by\[d\] = \[\]\)\)\.push\(/.test(raw));
+    C.ok('an item with no values is not an undated item, and a missing item is passed over', JSON.stringify(BF.undatedItems({ items: { a: { name: 'A' }, b: null } })) === '[]');
+    C.ok('a copy with no revision count starts at 1', BF.applyOpsTo({}, [{ path: 'a', op: 'set', value: 1 }]).rev === 1); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
