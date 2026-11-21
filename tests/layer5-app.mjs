@@ -56,7 +56,7 @@ export async function layerApp(load) {
     C.ok('every component its screens draw is registered and covered', app.screens.components.every(n => D.get(n) && covered.includes(n))); }
   { const routes = app.screens.routes, cases = new Set(SCREEN_CASES.map(c => c.route)), home = ['home', 'add-item-home', 'date-picker-open', 'date-picker-closed'];
     C.ok('its routes are named once each', new Set(routes).size === routes.length);
-    const jv = W.__blocks.find(b => b.key === 'journal-views').code, model = (/function screenModel\(route, ctx\)\{[\s\S]*?\n  \}\n/.exec(jv) || [''])[0];
+    const jv = W.__blocks.find(b => b.key === 'journal-views').code, model = (/function screenParts\(route, ctx\)\{[\s\S]*?\n  \}\n/.exec(jv) || [''])[0]; /* 1.8.99: screenModel adds a save's ask to what screenParts builds */
     C.ok('every route is Home\'s or a screen screenModel builds', routes.every(r => home.includes(r) || model.includes("route==='" + r + "'")), routes.filter(r => !home.includes(r) && !model.includes("route==='" + r + "'")).join(', '));
     C.ok('every screen the screens layer lays out is a route of the app', [...cases].every(r => routes.includes(r)), [...cases].filter(r => !routes.includes(r)).join(', '));
     C.ok('every alias leads to a route', Object.entries(app.screens.aliases).every(([k, v]) => !routes.includes(k) && routes.includes(v)));

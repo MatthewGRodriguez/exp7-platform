@@ -56,6 +56,14 @@ export async function layer2screens(load) {
       /* 1.8.99: with no gross pay entered there is no take-home pay to show, so it shows nothing (it was 0.00) */
       const net = (m.parts || []).find(p => p && p.key === 'net');
       C.ok('Add pay with no gross pay shows no take-home pay, not 0.00', !!net && net.right === '', JSON.stringify(net));
+      /* 1.8.99: what a save asked for shows under the form's title, on that form only */
+      const ac = screenCtx(W, A, M, c.route); ac.ui = Object.assign({}, ac.ui, { ask: { route: c.route, text: 'Enter an amount of 0 or more.' } });
+      const am = J.screenModel(c.route, ac), ti = am.parts.findIndex(p => p && p.c === 'Title'), askPart = am.parts[ti + 1];
+      C.ok('a save\'s ask shows as a note right under the form\'s title', !!askPart && askPart.c === 'Note' && askPart.key === 'ask' && askPart.text === 'Enter an amount of 0 or more.', JSON.stringify(askPart));
+      const oc = screenCtx(W, A, M, c.route); oc.ui = Object.assign({}, oc.ui, { ask: { route: 'cash-entry', text: 'Enter a name.' } });
+      C.ok('an ask from another form does not show here', !J.screenModel(c.route, oc).parts.some(p => p && p.key === 'ask'));
+      const lay = attempt(W, 'test.screen', () => J.screenLayout({ hostW: 390, core: W.JRViews.__core(), fonts: J.fonts(), model: am, live: '' }));
+      C.ok('the form with its ask lays out', !lay.failed, JSON.stringify(lay.records));
     }
   }
   return C;

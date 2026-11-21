@@ -223,6 +223,7 @@ export async function layer1(W) {
     C.ok('with no calendar named in the atlas, there is no calendar id', J.journalCalId({ meta: {}, components: {} }) === null && J.journalCalId({ meta: { calId: 'cal' }, components: {} }) === null);
     C.ok('the calendar the atlas names is used', J.journalCalId({ meta: { calId: 'cal' }, components: { cal: {} } }) === 'cal');
     C.ok('a copy with no revision count starts at 1', J.journalApplyOps([{ path: 'a', op: 'set', value: 1 }], {}).rev === 1);
+    C.ok('a save\'s ask is kept for its form and cleared at the next step', /function ask\(msg\)\{ root\.__budgetUi=Object\.assign\(\{\},root\.__budgetUi,\{ask:\{route:route,text:msg\}\}\);/.test(jv) && /delete root\.__budgetUi\.ask;/.test(jv));
     C.ok('the unused pay draft is gone', typeof J.payDraft === 'undefined' && !/function payDraft\(/.test(jv)); }
 
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
