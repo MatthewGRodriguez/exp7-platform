@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 11:45 CT, Claude: Budget's part of views-host makes up no values, 1.8.100
+
+- **What:** the host code behind Budget's day risk, money figures and selections stops filling in what an atlas left out. Day risk limits come only from `meta.riskHT`; Matthew chose "Leave it out", so a new Budget is made with the four limits (hc 500, hm 1500, big 200, delay 3) and a Budget saved before this has no day risk (and no colour legend on Home) until it has them. Boards, plan and calendar are only those `meta.boardIds`, `meta.planId` and `meta.calId` name (no `board_*`, `reqs` or `budget` lookups). An amount that is not a number moves no money; `budgetAmount` gives NaN with no amount or cost, and the journal's ledger and cash rows leave such items out. A Budget category with no pick and no Best has no selected item. An unknown type goes on no board. An existing asset, debt or pay opens with its own kind, dates and purpose, or none.
+- **Rule:** strict fail and carry on.
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layer 1. The version is 1.8.100 (only SHELL_MAJOR is compared).
+
 ### 2026-11-21 11:00 CT, Claude: journal-views makes up no values, 1.8.99
 
 - **What:** Budget's screens (`journal-views`) stop filling in what a form or saved item left out. A save with no name or amount asks for it in a note under the form's title ("Enter a name.", "Enter an amount of 0 or more."), cleared at the next step; a debt with no term or spacing, or a pay whose deductions fail, says why. No "New item", "Pay", "Creditor" and the like, no 36/30/14 counts, no 0 for a blank amount. A repeat of every N days without N is left out; an item saved with no repeat shows none picked. The calendar is the one the atlas names in `meta.calId` and has, or none; boards come only from `meta.boardIds`. An amount that is not a number shows nothing, not 0.00. The last eight `try` blocks are gone, and so is the unused `payDraft`.
