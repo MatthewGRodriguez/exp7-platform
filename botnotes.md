@@ -82,6 +82,11 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 10:45 CT, Claude: budget-flows' change ships as 1.8.98
+
+- **What:** the circuit language merged first as 1.8.97, so the `budget-flows` change logged below as 1.8.96 ships as 1.8.98 on top of it. There is no 1.8.96 release. Nothing else about it changed.
+- **For Ash:** no renderer change.
+
 ### 2026-11-21 10:40 CT, Claude: budget-flows has no || defaults, 1.8.96
 
 - **What:** the last 173 `||` guards in `budget-flows` are gone. What may be missing is read through four named readers (`rd` a record, `ls` a list, `str` a field's text, `opt` one thing or none). A missing record or list reads as a frozen nothing, so the part that needs it is left out and a write into it fails first. Lists and records the script collects into are started explicitly. Nothing changes on screen.
