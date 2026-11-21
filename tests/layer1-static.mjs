@@ -390,6 +390,36 @@ export async function layer1(W) {
     const o = W.Exp7VM.options(undefined), o2 = W.Exp7VM.options({ board: { toolbar: ['new'] } });
     C.ok('view options with nothing given are the options as they are', JSON.stringify(o) === JSON.stringify(W.Exp7VM.OPTIONS) && JSON.stringify(o2.board.toolbar) === '["new"]' && JSON.stringify(o2.calendar) === JSON.stringify(W.Exp7VM.OPTIONS.calendar)); }
 
+  /* phase 5 (1.8.107): the shared views script (exp7-views) makes up nothing. rootsFor gives the views the atlas names, and a
+     view it does not name is left out (a null id and no roots); making a blank atlas acts only on the parts that are there,
+     and makes no meta, joys, blueprints, item list or board title for a part that is missing */
+  { const raw = (W.__blocks.find(b => b.key === 'exp7-views') || {}).code || '', code = codeOnly(raw);
+    const d = code.match(/\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
+    C.ok('exp7-views has no || defaults anywhere', raw.length > 0 && !d, d && d.slice(0, 6).join(' '));
+    C.ok('exp7-views makes up no calendar, board, plan, label or view id', !/trip_calendar|_board'\)|_plan'\)|\|\| 'budget_atlas'|\|\| 'Calendar'|'view' \+ i|\|\| 'ui:views'|\|\| 'view'\)/.test(code));
+    const EV = W.Exp7Views;
+    const none = EV.rootsFor({ meta: {}, components: {} }), bare = EV.rootsFor(undefined);
+    C.ok('a view the atlas does not name is left out', none.calId === null && none.boardId === null && none.planId === null && none.calendar.length === 0 && none.board.length === 0 && none.plan.length === 0 && bare.calId === null && bare.plan.length === 0);
+    const named = EV.rootsFor({ meta: { calId: 'c', boardId: 'b', planId: 'p' }, components: {} }), withReqs = EV.rootsFor({ meta: { calId: 'c', planId: 'p' }, components: { reqs: {} } });
+    C.ok('the views the atlas names are its roots, and the plan is comp:reqs when it has one', named.calendar[0] === 'comp:c' && named.board[0] === 'comp:b' && named.plan[0] === 'comp:p' && withReqs.planId === 'reqs' && withReqs.boardId === null);
+    let threw = false; try { EV.blankMoneyAtlas(); } catch (e) { threw = /label required/.test(e.message); }
+    C.ok('a blank atlas needs a label (none is made up)', threw);
+    const bl = EV.blankMoneyAtlas('Budget');
+    C.ok('a blank atlas is named by its label and its meta starts with the views it names', bl.id === 'Budget' && bl.meta.calId === 'budget' && bl.meta.boardId === 'budget_board' && bl.meta.planId === 'reqs' && bl.meta.exp7Views === EV.MODULE_ID);
+    const thin = { components: { calendar: { id: 'calendar', view: { layout: 'calendar' }, items: [] }, resources: { id: 'resources', items: 'item:x' } } };
+    EV.normalizeDemoViews(thin);
+    C.ok('making acts only on the parts that are there: no meta, joys or blueprints are made', !('meta' in thin) && !('joys' in thin) && !('blueprints' in thin) && !('state' in thin.components.calendar));
+    C.ok('a resources list that is not a list stays as it is (no upgrade)', thin.components.resources.items === 'item:x');
+    C.ok('with no calendar named, no root is made up', Array.isArray(thin.root) && thin.root.length === 1 && thin.root[0] === 'comp:reqs');
+    const thin2 = { meta: {}, components: {} }; EV.ensureBudgetBoards(thin2);
+    C.ok('with no calendar named, no type board is made', !Object.keys(thin2.components).some(k => /^board_/.test(k)) && !('boardIds' in thin2.meta));
+    const kept = EV.blankMoneyAtlas('Budget'); kept.components.board_income = { id: 'board_income', view: { layout: 'board' } }; EV.ensureBudgetBoards(kept);
+    C.ok('a type board that is already there keeps its own item list, and none is made for it', !('items' in kept.components.board_income) && kept.components.board_income.view.title === 'Income board');
+    const opened = W.Exp7Apps.open('budget'); F.clear();
+    if (opened === F.FAIL) C.ok('Budget opens', false);
+    else { const A = opened.atlas.make(); delete A.meta.calId; opened.atlas.check(A); const recs = F.records();
+      C.ok('a Budget atlas whose meta names no calendar fails that part alone', recs.length === 1 && recs[0].code === 'APP_INVALID' && /no calendar/.test(recs[0].detail)); F.clear(); } }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
