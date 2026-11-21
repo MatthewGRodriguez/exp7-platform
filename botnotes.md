@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 09:53 CT, Claude: budget-flows invents no values, 1.8.95
+
+- **What:** Matthew's rule from 1.8.93 (a missing field stays missing and the part that needs it is left out), applied to `budget-flows`. A missing calendar or plan id is no longer read as `budget` or `reqs`, so calendar and plan writes and reads are left out when the atlas doesn't name them. Type, flow, category, repeat and step are copied only when there. A label missing a name leaves the name out. A charge that is not a number is left out of a month's sum, and the day risk notes are left out without their thresholds. A form's starting values are set where it opens (the Calendar's Add item now opens with `rep:'days'`). Nothing changes on screen while every field is there.
+- **Next:** 1.8.96 takes out the `|| ''`, `|| null`, `|| 0` and `{}`/`[]` guards in `budget-flows` and lints the whole script.
+- **For Ash:** no renderer change.
+- **Tests:** in exp7-jrender, `layer1-static.mjs` lints `budget-flows` for made-up values and checks the behaviour.
+
 ### 2026-11-16 05:16 CT, Claude: every part fails alone, art and atlas included, 1.8.94
 
 - **What:** strict fail and carry on (see Standing rules), applied to how Budget opens and draws. Only a definition not in the shape of its four parts keeps an app closed. Each token set, the pack, the blank atlas check, each route, alias, screen component and layout fails alone and is left out, and Budget opens with the rest. In `design-art`, `load` leaves out a bad piece and loads the rest, `assign` records each missing slot, variant or state and assigns the pack anyway, and `draw` is its own fail point: a slot whose art fails draws nothing and the screen carries on. Budget's atlas check records each missing part and carries on. Loading saved data no longer rebuilds missing boards or moves picks saved before 1.8.57 (Matthew: "Yes, stop both"); a missing board and old picks are left out.
