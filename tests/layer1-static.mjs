@@ -251,7 +251,7 @@ export async function layer1(W) {
     C.ok('a Budget with meta.riskHT has its day risk', !e && r2 && Object.keys(r2.days).length > 0, e && e.message);
     C.ok('an item with no amount and no cost has no amount (not 0)', Number.isNaN(W.budgetAmount({ values: {} })) && Number.isNaN(W.budgetAmount({ values: { amount: '' } })) && W.budgetAmount({ values: { cost: 4 } }) === 4 && W.budgetAmount({ values: { amount: '-12.5' } }) === -12.5);
     C.ok('journal rows and balances with no amount are left out', /var ua=budgetAmount\(it\); if\(!isFinite\(ua\)\)return;/.test(jv) && /amt=budgetAmount\(it\); if\(!isFinite\(amt\)\)return;/.test(jv) && !/budgetAmount\(it\)\|\|0/.test(jv));
-    C.ok('in Budget a category with no pick and no Best has no selected item (no first available item, no hidden Best failure)', /if\(!ref&&!budget\) ref=has\(A\.pref\)\|\|has\(st\.pick\)\|\|has\(st\.simPick\)\|\|avail\[0\];/.test(vh) && /if\(budget\)\{ const B=bestRank\(w,id\);/.test(vh));
+    C.ok('in Budget a category with no pick and no Best has no selected item (no first available item, no hidden Best failure)', /if\(!ref&&!budget\) ref=has\(A\.pref\)\|\|has\(st\.pick\)\|\|has\(st\.simPick\)\|\|avail\[0\];/.test(vh) && /if\(!ref\)\{ const B=bestRank\(w,id\); ref=has\(B&&B\.pick&&B\.pick\.pick\); \}/.test(vh) && !/catch\(e\)\{\} \} \}/.test(vh));
     C.ok('an item type that is not one of the four has no board', W.Exp7Views.budgetBoardId('foo') === null && W.Exp7Views.budgetBoardId('income') === 'board_income');
     C.ok('a Budget\'s membership ops use only the calendar and plan meta names', /const cid=budget\?AW\.meta\.calId:/.test(vh) && /function ensureMemOp\(ops,path,op,value\)\{\n  if\(!path\) return;/.test(vh));
     C.ok('budget-flows puts a new item only on the board meta names', /function finBoard\(w, type\) \{ var id = rd\(rd\(w\.meta\)\.boardIds\)\[type\];/.test(bf) && !/'board_' \+ type/.test(bf));
@@ -305,6 +305,26 @@ export async function layer1(W) {
     C.ok('the Budget readers give nothing, not a made-up value', W.budgetRd(undefined) === W.budgetRd(null) && Object.isFrozen(W.budgetRd(undefined)) && W.budgetLs('x').length === 0 && Object.isFrozen(W.budgetLs(undefined)) && W.budgetStr(undefined) === '' && W.budgetStr(0) === '0');
     const jv2 = (W.__blocks.find(b => b.key === 'journal-views') || {}).code || '';
     C.ok('Home: Dismiss under the date picker closes it', /if\(a==='budget:date'\)\{ if\(!root\.__budgetUi\.pick\) return; root\.__budgetUi=Object\.assign\(\{\},root\.__budgetUi,\{pick:''\}\);/.test(jv2)); }
+
+  /* phase 5 (1.8.103): the shared Calendar, Board and Plan code in views-host has no || defaults. What may be missing is read
+     through hostRd, hostLs, hostStr and hostNum (a frozen nothing, '' or none); nothing is made up from an id, and the few
+     starting values left are named (BOARD_START, RISK_IMPACT, VIEW_START_W) */
+  { const raw = (W.__blocks.find(b => b.key === 'views-host') || {}).code || '', code = codeOnly(raw);
+    const d = code.match(/\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
+    C.ok('views-host has no || defaults anywhere', !d, d && d.slice(0, 6).join(' '));
+    C.ok('the shared readers give nothing, not a made-up value', W.hostRd(undefined) === W.hostRd(null) && Object.isFrozen(W.hostRd(undefined)) && W.hostLs('x').length === 0 && Object.isFrozen(W.hostLs(undefined))
+      && W.hostStr(undefined) === '' && W.hostStr(0) === '0' && W.hostNum('') === null && W.hostNum('x') === null && W.hostNum('-4.5') === -4.5 && W.hostNum(0) === 0);
+    C.ok('the starting values left are named', /const BOARD_START=Object\.freeze\(\{sort:'name',filter:'all'\}\);/.test(raw) && /const RISK_IMPACT=Object\.freeze\(\{floor:8, unpriced:15\}\);/.test(raw) && /const VIEW_START_W=900;/.test(raw));
+    C.ok('planRisk calls no rank() (it is not defined in views-host) and makes up no month', !/\brank\(w,id\)/.test(code) && !/'2027-04'/.test(code));
+    C.ok('the calendar month is the one the calendar shows', /function calMonthOf\(V\)\{ return window\.JAtlasEval\.monthOf\(/.test(raw));
+    C.ok('no board, view or plan name is made from an id', !/x7\(c\.name\|\|/.test(code) && !/\.name\|\|(id|mid|did|selId|aid|m\[2\]|F\.jreq|V\.form\.jreq|subj\.id)\b/.test(code) && !/'Resource '\+id|'Item '\+id/.test(code));
+    C.ok('a new item, category or resource needs a name, and a missing unit, stock or amount is left out', /V\.note='name the resource'/.test(raw) && /V\.note='name the item category'/.test(raw) && /V\.note='name the item'/.test(raw) && !/\|\|'u'/.test(code) && !/Number\(F\.stock\)\|\|/.test(code));
+    C.ok('a missing Resources list is added in the same write, not written into the atlas first', /if\(!W\.components\.resources\) ops\.push\(\{path:'components\/resources',op:'add'/.test(raw) && !/W\.components\.resources=\{id:'resources'/.test(code));
+    C.ok('a new calendar item keeps the kind its form started with (no made-up expense)', !/newType\|\|'expense'/.test(code) && !/budgetBoardId\(t\|\|'expense'\)/.test(code));
+    const X = W.Exp7VM, A = { items: { a: { id: 'a', name: '', values: { date: '2026-11-03', amount: -5 } }, b: { id: 'b', values: {} } }, components: { brd: { id: 'brd', items: ['item:a', 'item:b'], view: { layout: 'board' }, state: {} } }, meta: {} };
+    C.ok('a board with no name has no title', !JSON.stringify(W.simpleBoardVM({}, A, A.components.brd)).includes('"title"'));
+    C.ok('a plain view leaves out a reference to an item that is not there', (c => (W.genericVM({}, Object.assign({}, A, { components: { g: c } }), c).kids[0].kids || []).length === 1)({ id: 'g', items: ['item:a', 'item:zz'] }));
+    C.ok('a category\'s plan line leaves out what is not there', W.catOverlay({ date: '2026-11-01', amount: -3 }, { id: 'q', values: { date: '2026-11-20' } }).thenName === undefined); }
 
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
