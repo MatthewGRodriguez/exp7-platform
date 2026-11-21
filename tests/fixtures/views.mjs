@@ -12,6 +12,9 @@ export const LOOKS = ['budget', 'stock'];
 function fresh(W, variant, look, comp) {
   const A = fixtureAtlas(W, variant);
   if (look === 'stock') { A.meta = Object.assign({}, A.meta); delete A.meta.budget; }
+  /* 1.8.102: the Budget app holds its screen state (window.__budgetUi) before any view of its opens, and Budget's own view
+   * code reads it with no default. A view state opens on the Calendar tab with no month or day chosen (today's month). */
+  W.__budgetUi = { tab: 'cal', boardTab: 'expense', pick: '' };
   const S = { s: A };
   const V = { id: 'v-' + comp, root: ['comp:' + comp], atlasW: A, open: {}, n: 0, sess: S, queue: () => Promise.resolve(), view: {}, clicks: 0, cb: null };
   V.plan = comp === 'reqs';

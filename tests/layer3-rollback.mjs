@@ -37,6 +37,15 @@ export async function layer3(load) {
       h.restore(snap); h.dateTarget = snap.dateTarget; if (h.render() !== true) C.ok(c.name + ': reopens after ' + t.act, false);
     }
   }
+  /* 1.8.102: Dismiss under Home's open date picker closes it, and does nothing when it is closed */
+  { const { W, h } = await homeOn(load, 'ordinary', Object.assign({}, HOME_CASE, { ui: { pick: '2026-11' } }), 390), paints = h.paints;
+    const dm = tapsOf(h).find(t => t.act === 'budget:date');
+    C.ok('home: the open date picker has Dismiss', !!dm);
+    if (dm) { const r = await tap(h, dm);
+      C.ok('home: Dismiss closes the date picker and repaints', r !== W.Exp7Fail.FAIL && W.__budgetUi.pick === '' && h.paints === paints + 1, JSON.stringify(W.__budgetUi.pick));
+      C.ok('home: with the picker closed there is no Dismiss', !tapsOf(h).some(t => t.act === 'budget:date'));
+      const p2 = h.paints; await h.act('budget:date');
+      C.ok('home: Dismiss with the picker closed changes nothing', h.paints === p2 && W.__budgetUi.pick === ''); } }
   C.info('taps made twice', made); C.info('taps skipped (save, the month popup)', skipped);
   return C;
 }

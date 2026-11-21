@@ -245,8 +245,8 @@ export async function layer1(W) {
     const w0 = { meta: { budget: 1, boardIds: { expense: 'bx', income: 'bi', debt: 'bd', asset: 'ba' }, calId: 'cal', planId: 'pl' },
       components: { bx: { id: 'bx', items: [] }, bi: { id: 'bi', items: [] }, bd: { id: 'bd', items: [] }, ba: { id: 'ba', items: ['item:c1'] }, cal: { id: 'cal', items: [], view: {} }, pl: { id: 'pl', items: [] } },
       items: { c1: { id: 'c1', name: 'Checking', values: { type: 'asset', assetKind: 'cash', amount: 3000 } } } };
-    let r1 = null, r2 = null, e = null;
-    try { r1 = W.riskOf(JSON.parse(JSON.stringify(w0))); const w1 = JSON.parse(JSON.stringify(w0)); w1.meta.riskHT = { hc: 500, hm: 1500, big: 200, delay: 3 }; r2 = W.riskOf(w1); } catch (x) { e = x; }
+    let r1 = null, r2 = null, e = null; const ui0 = W.__budgetUi; W.__budgetUi = { tab: 'home', month: '2026-11', day: '2026-11-14', pick: '' }; /* as the Budget app starts it (1.8.102) */
+    try { r1 = W.riskOf(JSON.parse(JSON.stringify(w0))); const w1 = JSON.parse(JSON.stringify(w0)); w1.meta.riskHT = { hc: 500, hm: 1500, big: 200, delay: 3 }; r2 = W.riskOf(w1); } catch (x) { e = x; } W.__budgetUi = ui0;
     C.ok('a Budget without meta.riskHT shows no day risk', !e && r1 && Object.keys(r1.days).length === 0 && r1.rules.length === 0, e && e.message);
     C.ok('a Budget with meta.riskHT has its day risk', !e && r2 && Object.keys(r2.days).length > 0, e && e.message);
     C.ok('an item with no amount and no cost has no amount (not 0)', Number.isNaN(W.budgetAmount({ values: {} })) && Number.isNaN(W.budgetAmount({ values: { amount: '' } })) && W.budgetAmount({ values: { cost: 4 } }) === 4 && W.budgetAmount({ values: { amount: '-12.5' } }) === -12.5);
@@ -284,6 +284,27 @@ export async function layer1(W) {
     const A2 = J.journalApplyOps([{ path: 'components/z', op: 'add', value: { id: 'z', items: [] } }], {});
     C.ok('a board added to an atlas with no components is left out', !A2.components);
     C.ok('a saved item with no values shows no repeat picked', J.journalRepeatDraft(undefined) === '' && J.journalRepeatDraft({}) === ''); }
+
+  /* phase 5 (1.8.102): Budget's own code in views-host has no || defaults (budgetRd, budgetLs, budgetStr); the screen state is read
+     as the Budget app started it; a charge that is not a number moves no money; the evaluator has no amount-only stand-in; and
+     Dismiss under Home's date picker closes it */
+  { const raw = (W.__blocks.find(b => b.key === 'views-host') || {}).code || '', code = codeOnly(raw);
+    const body = name => { const i = code.search(new RegExp('function ' + name + '\\(')); if (i < 0) return ''; let k = code.indexOf('{', i), n = 0, j = k;
+      for (; j < code.length; j++) { if (code[j] === '{') n++; else if (code[j] === '}' && --n === 0) break; } return code.slice(i, j + 1); };
+    const BUDGET_FNS = ['budgetDayRisk', 'budgetMonthKey', 'budgetDateKey', 'budgetDateLabel', 'budgetPickMonth', 'budgetShiftMonth', 'budgetFigures',
+      'budgetItemOnView', 'budgetAmount', 'budgetValueParts', 'budgetFactsInner', 'budgetChromeVM'];
+    BUDGET_FNS.forEach(n => { const b = body(n); C.ok('views-host: ' + n + ' is found', b.length > 30, b.length);
+      const d = b.match(/\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
+      C.ok('views-host: ' + n + ' has no || defaults', !d, d && d.join(' ')); });
+    const pr = body('planRisk');
+    C.ok('planRisk: a Budget\'s calendar and plan are only the ones meta names, read as nothing when not there', /cal=budget\?budgetRd\(w\.meta\.calId&&w\.components\[w\.meta\.calId\]\):/.test(pr) && /req=budget\?budgetRd\(w\.meta\.planId&&w\.components\[w\.meta\.planId\]\):/.test(pr));
+    C.ok('views-host reads a missing record or list as a frozen nothing', /const BUDGET_NONE=Object\.freeze\(\{\}\), BUDGET_NO_LIST=Object\.freeze\(\[\]\);/.test(raw) && /function budgetRd\(o\)/.test(raw) && /function budgetLs\(a\)/.test(raw) && /function budgetStr\(v\)/.test(raw));
+    C.ok('views-host reads the screen state as it is (no || around window.__budgetUi)', !/__budgetUi\s*\|\|/.test(code) && !/__budgetUi\|\|\{tab:'cal'/.test(raw));
+    C.ok('budgetFigures has no amount-only stand-in for the evaluator, and no charge that is not a number counts', !/typeof E\.charges==='function'/.test(raw) && !/typeof E\.occurrences!=='function'/.test(raw) && /const a=\+ch\[d\]; if\(isFinite\(a\)\) s\+=a;/.test(raw));
+    C.ok('budgetShiftMonth takes the step its caller gives', !/\(delta\|\|0\)/.test(raw));
+    C.ok('the Budget readers give nothing, not a made-up value', W.budgetRd(undefined) === W.budgetRd(null) && Object.isFrozen(W.budgetRd(undefined)) && W.budgetLs('x').length === 0 && Object.isFrozen(W.budgetLs(undefined)) && W.budgetStr(undefined) === '' && W.budgetStr(0) === '0');
+    const jv2 = (W.__blocks.find(b => b.key === 'journal-views') || {}).code || '';
+    C.ok('Home: Dismiss under the date picker closes it', /if\(a==='budget:date'\)\{ if\(!root\.__budgetUi\.pick\) return; root\.__budgetUi=Object\.assign\(\{\},root\.__budgetUi,\{pick:''\}\);/.test(jv2)); }
 
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
