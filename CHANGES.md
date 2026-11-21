@@ -51,3 +51,13 @@
 ## 2026-11-15 — Reference: overlay view-store builder
 
 - Added `tools/reference/build_store.mjs`, the view-store builder from the Nov 9 overlay packet, with a README explaining that it packs hand-written view modules into JRVP v1 (it does not compile SVG). Reference only; nothing runs it.
+
+## 2026-11-21 — the Exp7 circuit language (exp7-platform 1.8.95)
+
+- `rust/lang`: the Exp7 circuit language v1, Verse-like with `<decides>` failure built in (exp7-platform
+  `docs/circuit-language.md`), in Rust with no dependencies, compiled to WebAssembly with no imports. 14 Rust tests.
+- `rust/tools/build_lang.sh` builds `rust/web/circuit.wasm` (rustc 1.97.0, wasm-opt 123; rebuilds byte for byte, sha256
+  `55836ec5f927e85ab78861af8a91bcc39a3d8e1143cce0c115bbe2f85ce7da97`, 154,001 bytes).
+- `tools/embed_lang.py` puts it into a lean HTML as `circuit-wasm` (basE91); `--check` compares.
+- `tests/layer-lang.mjs`, in `run.mjs`'s default list as `lang`. No change to `src/` or the renderer.
+
