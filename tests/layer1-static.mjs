@@ -3,6 +3,7 @@
  * code; every failable result checked; every failure context has fail logic; failure contexts roll back; the measure
  * estimates and the journal's substitute font are gone; remaining fallbacks listed. */
 import { Checks, attempt } from './lib/check.mjs';
+import { fixtureAtlas } from './fixtures/budget.mjs';
 
 const DESIGN = ['design-fail', 'design-tokens', 'design-bounds', 'design-art', 'design-components', 'design-app'];
 const COMPONENTS = ['Page', 'Heading', 'DateHeading', 'DatePicker', 'MiniMonth', 'Legend', 'Note', 'Row', 'LinkRow',
@@ -350,6 +351,30 @@ export async function layer1(W) {
     seen = []; const ok = run(false, 'res:remove:r'); const ops = (seen[0] || {}).ops || [];
     C.ok('a taken resource removal proposes dropping the item, and writes nothing itself', ok.same && ops.some(o => o.path === 'items/r' && o.op === 'drop') && ops.some(o => o.path === 'components/resources/items' && o.op === 'remove') && /removed resource Water/.test(ok.V.note));
     delete hooks.t104; }
+
+  /* phase 5 (1.8.105): a view's next session keeps the state its last session gave each component (view-local), except each
+     key the saved atlas changed since that session started: the saved value wins there. So a Board's sort and show, saved
+     through a proposal, are what the Board draws next, and its buttons say so. */
+  { const raw = (W.__blocks.find(b => b.key === 'views-host') || {}).code || '', cs = W.carryState;
+    C.ok('a view carries its component state through carryState, against what the saved atlas changed', /carryState\(VA\.components\[c\]\.state,VB\[c\],hostRd\(WC\[c\]\)\.state\)/.test(raw) && /const S=\{s,base,/.test(raw));
+    if (typeof cs !== 'function') C.ok('views-host has carryState', false); else {
+    C.ok('a key the saved atlas changed takes the saved value, and the view-local keys stay', JSON.stringify(cs({ sort: 'name', filter: 'all', open: 1 }, { sort: 'name', filter: 'all' }, { sort: 'date', filter: 'all' })) === '{"sort":"date","filter":"all","open":1}');
+    C.ok('state saved for the first time takes the saved values', JSON.stringify(cs({ sort: 'name', open: 1 }, undefined, { sort: 'date', filter: 'all' })) === '{"sort":"date","open":1,"filter":"all"}');
+    C.ok('a key the saved atlas did not change keeps the session\'s value', JSON.stringify(cs({ sort: 'category', open: 1 }, { sort: 'name' }, { sort: 'name' })) === '{"sort":"category","open":1}');
+    C.ok('a key the saved atlas took out is taken out, with no stand-in', JSON.stringify(cs({ sort: 'name', open: 1 }, { sort: 'name' }, undefined)) === '{"open":1}');
+    C.ok('a state that is not a record is carried only while the saved one is unchanged', cs('x', 'x', 'x') === 'x' && cs('x', 'x', 'y') === undefined);
+    const A = fixtureAtlas(W, 'ordinary'); A.meta = Object.assign({}, A.meta); delete A.meta.budget; const cid = 'board_expense';
+    A.components[cid].state = { sort: 'name', filter: 'all' };
+    const start = (w, carry) => { const S = W.startRuntime(w, ['comp:' + cid], carry, () => {}, null); S.dead = true; return S; };
+    const S1 = start(A, null); S1.s.components[cid].state.seen = 1; /* the session's own, view-local */
+    const A2 = JSON.parse(JSON.stringify(A)); A2.components[cid].state.sort = 'date'; A2.rev = 2; /* as a taken sort proposal leaves it */
+    const carry = { [cid]: cs(S1.s.components[cid].state, S1.base[cid], A2.components[cid].state) }, S2 = start(A2, carry), st = S2.s.components[cid].state;
+    C.ok('a session records the saved state it started from', S1.base[cid] && S1.base[cid].sort === 'name' && S1.base[cid].seen === undefined);
+    C.ok('after a saved sort the next session draws the saved sort and keeps its own state', st.sort === 'date' && st.filter === 'all' && st.seen === 1, JSON.stringify(st));
+    W.__budgetUi = { tab: 'cal', boardTab: 'expense', pick: '' };
+    const V = { id: 'v105', root: ['comp:' + cid], atlasW: A2, open: {}, n: 0, sess: S2, queue: () => Promise.resolve(), view: {}, clicks: 0, cb: null };
+    const txt = W.modelText(W.buildModel(V, S2));
+    C.ok('the Board\'s sort button says the saved sort', /sort: date/.test(txt) && !/sort: name/.test(txt), txt.slice(0, 200)); } }
 
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
