@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 12:37 CT, Claude: journal-views has no || defaults, 1.8.101
+
+- **What:** Budget's screens (`journal-views`) lose their last 210 `||` defaults (187 empty guards, 23 made-up values). What may be missing is read through `rd`, `ls` and `str`, as in budget-flows. The screen state (`window.__budgetUi`) is read as the Budget app started it, and Home opens on its home route. A deduction kind for a missing deduction, a requirement with no name, a repeat nobody picked, an alternative type the old item lacks and a board added with no value are left out. No made-up sort date, view size or canvas limit.
+- **Rule:** strict fail and carry on.
+- **Next:** views-host's Budget guards.
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layer 1 (the test host stub now has `getBoundingClientRect` and the test context has `screen`). The version is 1.8.101 (only SHELL_MAJOR is compared).
+
 ### 2026-11-21 11:45 CT, Claude: Budget's part of views-host makes up no values, 1.8.100
 
 - **What:** the host code behind Budget's day risk, money figures and selections stops filling in what an atlas left out. Day risk limits come only from `meta.riskHT`; Matthew chose "Leave it out", so a new Budget is made with the four limits (hc 500, hm 1500, big 200, delay 3) and a Budget saved before this has no day risk (and no colour legend on Home) until it has them. Boards, plan and calendar are only those `meta.boardIds`, `meta.planId` and `meta.calId` name (no `board_*`, `reqs` or `budget` lookups). An amount that is not a number moves no money; `budgetAmount` gives NaN with no amount or cost, and the journal's ledger and cash rows leave such items out. A Budget category with no pick and no Best has no selected item. An unknown type goes on no board. An existing asset, debt or pay opens with its own kind, dates and purpose, or none.
