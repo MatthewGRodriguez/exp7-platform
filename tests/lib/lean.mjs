@@ -35,7 +35,7 @@ export async function loadLean(file, opts) {
   class FixedDate extends RealDate { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
   const ctx = { console, TextDecoder, TextEncoder, WebAssembly, URL, URLSearchParams, setTimeout, clearTimeout, performance, document, navigator: {}, atob, btoa,
     crypto: globalThis.crypto, structuredClone, queueMicrotask, requestAnimationFrame: f => setTimeout(f, 0), addEventListener() {}, removeEventListener() {},
-    location: { search: '', href: 'about:blank' }, localStorage: { getItem() { return null; }, setItem() {} }, devicePixelRatio: 1, Date: FixedDate };
+    location: { search: '', href: 'about:blank' }, localStorage: { getItem() { return null; }, setItem() {} }, devicePixelRatio: 1, screen: { width: 0, height: 0 }, Date: FixedDate };
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
   for (const b of blocks) { if (!b.key || b.type) continue; vm.runInContext(b.code, ctx, { filename: 'lean/' + b.key + '.js' }); }
   await ctx.JRViews.core();

@@ -260,6 +260,31 @@ export async function layer1(W) {
     C.ok('exp7-views: no type falls back to expense', !/type \|\| 'expense'/.test(ev));
     C.ok('Home leaves out the risk legend when there is no day risk', /var cur=gh; if\(Object\.keys\(o\.risk\)\.length\)\{ var lh=at\(CV,'Legend'/.test(jv)); }
 
+  /* phase 5 (1.8.101): journal-views has no || defaults. What may be missing is read through rd, ls and str (a frozen nothing,
+     as in budget-flows); the screen state is started by the Budget app and Home opens on its home route; a board added with no
+     value, a requirement with no name, a kind for a deduction that is not there and a repeat nobody picked are left out */
+  { const raw = (W.__blocks.find(b => b.key === 'journal-views') || {}).code || '', code = codeOnly(raw), J = W.Exp7Journal;
+    const d = code.match(/\|\|\s*(null|undefined|true|false|\{\s*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
+    C.ok('journal-views: no || defaults', !d, d && d.join(' '));
+    const lit = raw.replace(/\/\*[\s\S]*?\*\//g, ' ').match(/\|\|\s*'[^']+'/g);
+    C.ok('journal-views: no || text defaults (no made-up route, kind, type, repeat or name)', !lit, lit && lit.join(' '));
+    C.ok('journal-views reads a missing record or list as a frozen nothing', /var NONE=Object\.freeze\(\{\}\), NO_LIST=Object\.freeze\(\[\]\);/.test(raw) && /function rd\(o\)/.test(raw) && /function ls\(a\)/.test(raw) && /function str\(v\)/.test(raw));
+    C.ok('the screen state is read as it is (no || {} around window.__budgetUi)', !/__budgetUi\s*\|\|/.test(code));
+    C.ok('Home opens on its home route, and a shown route is the one the caller names', /this\.route='home';this\.routeExtra=null; \}/.test(raw) && /this\.route=route; this\.routeExtra=extra\?extra:null; return this\.update\(\);/.test(raw));
+    C.ok('a field with no key is not taken as the name', /return k;\n  \}\n  function fieldKind/.test(raw));
+    C.ok('a requirement with no name is left out, and there is no made-up "this step"', /if\(!nm\) return;/.test(raw) && !/'this step'|'Requirement '/.test(raw));
+    C.ok('a kind for a deduction that is not there changes nothing', /if\(!kind\|\|!d\.deductions\|\|!d\.deductions\[i\]\) return;/.test(raw) && !/name:'Deduction'/.test(raw));
+    C.ok('an alternative copies the type of the item it replaces only when that has one', /if\(sv\.type\) base\.type=sv\.type;/.test(raw) && !/sv\.type\|\|/.test(raw));
+    C.ok('an added requirement with no repeat picked has none', /if\(draft\.repeat\) req\.repeat=draft\.repeat;/.test(raw));
+    C.ok('the month list puts undated rows last with no made-up date', /function byDate\(a,b\)/.test(raw) && !/'9999'/.test(raw));
+    C.ok('the date picker\'s anchor is named by its caller', /anchor:anchor,/.test(raw) && /datePicker\(pick,date,'budget\/figs\/facts\/date'\)/.test((W.__blocks.find(b => b.key === 'views-host') || {}).code || ''));
+    C.ok('the view sizes are the browser\'s own (no made-up 390 wide, 1 tall or 8192 limit)', !/\|\|390|maxPx>0\?maxPx:8192/.test(code));
+    const A1 = J.journalApplyOps([{ path: 'components/x', op: 'add' }, { path: 'components/y', op: 'add', value: { id: 'y', items: [] } }], { components: {} });
+    C.ok('a board added with no value is left out; one with a value is added', !A1.components.x && A1.components.y && A1.components.y.id === 'y' && A1.rev === 1);
+    const A2 = J.journalApplyOps([{ path: 'components/z', op: 'add', value: { id: 'z', items: [] } }], {});
+    C.ok('a board added to an atlas with no components is left out', !A2.components);
+    C.ok('a saved item with no values shows no repeat picked', J.journalRepeatDraft(undefined) === '' && J.journalRepeatDraft({}) === ''); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
