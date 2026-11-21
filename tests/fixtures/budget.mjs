@@ -20,8 +20,9 @@ export function fixtureAtlas(W, variant) {
   A.joys.priority_pool = { id: 'priority_pool', name: 'Priority pool', value: 0, jtype: 'ranking', rangeMin: 0, rangeMax: 100, inv: false };
   A.joys.attention_pool = { id: 'attention_pool', name: 'Attention pool', value: 0, jtype: 'ranking', rangeMin: 0, rangeMax: 10, inv: false };
   /* saved as Budget saves it since 1.8.57: the selection model is 2 and a choice in use is the accepted one (state.userPick);
-     from 1.8.94 load moves nothing on, so the fixture is the atlas as saved */
-  A.meta = Object.assign({}, A.meta, { budget: 1, label: 'fixture', calId: R.calId, planId: 'reqs', viewsModule: EV.MODULE_ID, selModel: 2 });
+     from 1.8.94 load moves nothing on, so the fixture is the atlas as saved; from 1.8.100 a Budget is made with its day risk
+     limits (meta.riskHT), the values earlier releases used as defaults, so the fixture draws the same in both */
+  A.meta = Object.assign({}, A.meta, { budget: 1, label: 'fixture', calId: R.calId, planId: 'reqs', riskHT: { hc: 500, hm: 1500, big: 200, delay: 3 }, viewsModule: EV.MODULE_ID, selModel: 2 });
   const ops = [], exp = ids.expense || 'board_expense';
   function item(id, name, values, board, extra) {
     ops.push({ path: 'items/' + id, op: 'add', value: Object.assign({ id, name, values, state: {}, alts: null, jreq: [], blueprint: null }, extra || {}) });
