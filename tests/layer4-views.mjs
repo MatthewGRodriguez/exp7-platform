@@ -12,7 +12,8 @@
  *   draws in DejaVu Sans, the font it is measured in (1.8.86 drew it in Source Sans 3). The listed changes: a platform state
  *   with marks (drawn as Mark art now) or such letters (now in DejaVu Sans), and every Budget state (measured in Source Sans 3,
  *   the font it draws in). Budget's plan, ledger and cash journal views are compared in layer4-journal.mjs; Budget's
- *   keyboard focus ring on every tap target of every full Budget view keeps the same nodes;
+ *   keyboard focus ring on every tap target of every full Budget view keeps the same nodes. 1.8.103 lists one more: a board
+ *   with no name or title shows no title (1.8.86 showed its id);
  * - marks are art (1.8.87): no text item draws a mark character; every U+FFFC a text item draws has a Mark drawing at its
  *   place, in the variant for its text's tone; and a colour no mark tone has fails with TOKEN_UNKNOWN;
  * - fail first: a view model with no view token set, a component theme that names only some of bg, fg and accent, an ink
@@ -78,7 +79,11 @@ function explain(b, c) {
   if (c.failed) return { bad: ['failed: ' + c.failed.join(' | ')] };
   if (b.failed) return { bad: ['the previous release failed here'] };
   const LO = b.L, LN = c.L, keys = L => L.nodes.map(n => n.key).join('\n');
-  if (keys(LO) !== keys(LN)) return { bad: ['node keys'] };
+  if (keys(LO) !== keys(LN)) { /* 1.8.103: a board with no name or title shows no title (1.8.86 showed its id) */
+    const gone = LO.nodes.filter(n => !LN.nodes.some(q => q.key === n.key)), idTitle = n => { const m = /^brd:([^/]+)\/title:tx$/.exec(n.key), t = texts({ nodes: [n] }).join('');
+      return !!m && (t === m[1] || t === m[1] + ' \u00b7 Board'); };
+    if (gone.length && gone.every(idTitle) && LO.nodes.filter(n => !gone.includes(n)).map(n => n.key).join('\n') === keys(LN)) return { bad: [], listed: 'a board with no name or title shows no title, not its id' };
+    return { bad: ['node keys'] }; }
   if (c.look !== 'exp7') return { bad: [], listed: 'Budget measures its text in Source Sans 3, the font it draws in' };
   const old = texts(LO).join(''); MARK_CH.lastIndex = 0;
   if (MARK_CH.test(old)) return { bad: [], listed: 'platform look: its marks are Mark art' };
