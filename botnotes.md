@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 11:00 CT, Claude: journal-views makes up no values, 1.8.99
+
+- **What:** Budget's screens (`journal-views`) stop filling in what a form or saved item left out. A save with no name or amount asks for it in a note under the form's title ("Enter a name.", "Enter an amount of 0 or more."), cleared at the next step; a debt with no term or spacing, or a pay whose deductions fail, says why. No "New item", "Pay", "Creditor" and the like, no 36/30/14 counts, no 0 for a blank amount. A repeat of every N days without N is left out; an item saved with no repeat shows none picked. The calendar is the one the atlas names in `meta.calId` and has, or none; boards come only from `meta.boardIds`. An amount that is not a number shows nothing, not 0.00. The last eight `try` blocks are gone, and so is the unused `payDraft`.
+- **Rule:** strict fail and carry on.
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layer 1.
+
 ### 2026-11-21 10:45 CT, Claude: budget-flows' change ships as 1.8.98
 
 - **What:** the circuit language merged first as 1.8.97, so the `budget-flows` change logged below as 1.8.96 ships as 1.8.98 on top of it. There is no 1.8.96 release. Nothing else about it changed.
