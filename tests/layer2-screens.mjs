@@ -53,6 +53,9 @@ export async function layer2screens(load) {
       const nolive = attempt(W, 'test.screen', () => J.screenLayout({ hostW: 390, core: W.JRViews.__core(), fonts: J.fonts(), model: m }));
       C.ok('a screen laid out without saying which field is open (live) fails with DATA_MISSING', nolive.failed && nolive.records.some(x => x.code === 'DATA_MISSING'), JSON.stringify(nolive.records));
       C.ok('a screen without its font fails with FONT_MISSING', nofont.failed && nofont.records.some(x => x.code === 'FONT_MISSING'), JSON.stringify(nofont.records));
+      /* 1.8.99: with no gross pay entered there is no take-home pay to show, so it shows nothing (it was 0.00) */
+      const net = (m.parts || []).find(p => p && p.key === 'net');
+      C.ok('Add pay with no gross pay shows no take-home pay, not 0.00', !!net && net.right === '', JSON.stringify(net));
     }
   }
   return C;

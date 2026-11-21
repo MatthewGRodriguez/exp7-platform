@@ -136,11 +136,19 @@ export async function layerArt(load) {
   const prev = prevPath(), loadPrev = () => loadLean(prev, { patch: exposeEntries });
   C.info('previous release lean', prev);
   let hoverNodes = 0;
-  const compare = (tag, PW, a, NW, b) => {
+  /* 1.8.99: Add pay with no gross pay entered shows no take-home pay (it was 0.00): an amount that is not a number shows nothing */
+  const CHANGED = { 'add pay': ['screen:pay-entry:net:value gone'], 'add pay, date picker open': ['screen:pay-entry:net:value gone'] };
+  const compare = (tag, PW, a, NW, b, allow) => {
     if (!C.ok(tag + ': both releases lay out', !a.failed && !b.failed, JSON.stringify(a.records.concat(b.records)))) return;
     C.ok(tag + ': the same view positions and heights', JSON.stringify([a.value.positions, a.value.H]) === JSON.stringify([b.value.positions, b.value.H]));
     const da = dlOf(PW, a.value), db = dlOf(NW, b.value), bad = Object.keys(da).filter(k => da[k] !== db[k]);
-    C.ok(tag + ': every view encodes to the same draw-list bytes', bad.length === 0 && Object.keys(da).length === Object.keys(db).length, bad.join(', '));
+    if (allow && allow.length && bad.length) {
+      /* a change made on purpose: only the named nodes may draw differently, every other node draws as before */
+      const byKey = (L, W) => new Map(nodesOf(L).map(x => [x.n.key, nodeBytes(W, x.n, x.n.items)])), ma = byKey(a.value, PW), mb = byKey(b.value, NW), diff = [];
+      ma.forEach((v, k) => { if (!mb.has(k)) diff.push(k + ' gone'); else if (mb.get(k) !== v) diff.push(k); });
+      mb.forEach((v, k) => { if (!ma.has(k)) diff.push(k + ' new'); });
+      C.ok(tag + ': only ' + allow.join(', ') + ' differs, on purpose; every other node encodes to the same bytes', diff.length > 0 && diff.every(k => allow.includes(k)), diff.join(', '));
+    } else C.ok(tag + ': every view encodes to the same draw-list bytes', bad.length === 0 && Object.keys(da).length === Object.keys(db).length, bad.join(', '));
     const na = nodesOf(a.value), nb = nodesOf(b.value), wrong = [];
     na.forEach((x, i) => { const o = x.n, n = nb[i] && nb[i].n; if (!n) return;
       /* 1.8.79 gave a selected cell or row (already wash) a wash hover, which drew nothing new; its art has no hover drawing */
@@ -160,7 +168,7 @@ export async function layerArt(load) {
   for (const c of SCREEN_CASES) {
     const a = await screenCase(loadPrev, 'ordinary', c), b = await screenCase(load, 'ordinary', c);
     for (const width of [320, 390, 1024]) compare(c.name + ' / ' + width, a.W, attempt(a.W, 'test.screen', () => screenLayoutOf(a.W, a.A, a.M, c.route, width)), b.W,
-      attempt(b.W, 'test.screen', () => screenLayoutOf(b.W, b.A, b.M, c.route, width)));
+      attempt(b.W, 'test.screen', () => screenLayoutOf(b.W, b.A, b.M, c.route, width)), CHANGED[c.name]);
   }
   C.info('hovering nodes compared', hoverNodes);
   return C;
