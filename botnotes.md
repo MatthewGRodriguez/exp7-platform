@@ -82,6 +82,14 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 14:56 CT, Claude: a view writes its atlas only through a proposal, 1.8.104
+
+- **What:** the seven places in `views-host` that wrote straight into the atlas when nothing took a write are gone: the amount's sign, a rename, prefer, unavailable, removing an alternative or a resource, and the board's sort and filter. Such a write now fails alone and the atlas stays as it was. Removing a resource also proposes dropping its item. `ensureAlts` and `applyAltOps` are removed; `taken(ent)` says whether a proposal was taken.
+- **On screen:** Budget and the Exp7 demo look the same (checked in Chrome on Matthew's Mac). Only a test board with no proposer stays as it was after prefer, unavailable or remove.
+- **Rule:** strict fail and carry on.
+- **Seen, not changed:** the demo Board's sort and show labels read the view's own copy of the atlas, so they did not follow a sort in the check (same on 1.8.103).
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layers 1 and views. The version is 1.8.104 (only SHELL_MAJOR is compared).
+
 ### 2026-11-21 13:52 CT, Claude: the shared Calendar, Board and Plan code has no || defaults, 1.8.103
 
 - **What:** the rest of `views-host`, which every Exp7 app's Calendar, Board and Plan views run on, loses its last 331 `||` defaults, read through `hostRd`, `hostLs`, `hostStr` and `hostNum`. No name is made from an id, no month, risk, unit, stock, amount or kind is made up, and a new item, category or resource needs a name. The undefined `rank()` call and two `try` blocks are gone; the starting values left are named (`BOARD_START`, `RISK_IMPACT`, `VIEW_START_W`).
