@@ -149,7 +149,7 @@ export async function layer1(W) {
     C.ok('preparing a switch is not turned into a note on a fault', !/could not be prepared/.test(jv) && !/res=null;\s*try\{\s*res=BF\.acceptChoice/.test(jc));
     C.ok('saving a switch does not swallow a failed save', !/catch\(e\)\{\s*ent=null;\s*\}/.test(jc) && /throw err;/.test(jc));
     C.ok('the plan-step scroll is not wrapped in a try', !/try\{\s*if\(this\.host\.scrollTo\)/.test(jc));
-    C.ok('journal-views has at most the 8 try sites that guard saved records', (jc.match(/\btry\s*\{/g) || []).length <= 8, (jc.match(/\btry\s*\{/g) || []).length + ' left'); }
+    C.ok('journal-views has no try left (1.8.99 took out the last 8)', !/\btry\s*\{/.test(jc), (jc.match(/\btry\s*\{/g) || []).length + ' left'); }
 
   /* phase 5 (1.8.93): budget-rules leaves out what a record is missing (Matthew, 2026-11-16: a missing field stays missing,
      the part that needs it is left out, with no error). No || defaults or try in budget-rules, and the rules behave so */
@@ -209,6 +209,22 @@ export async function layer1(W) {
     C.ok('budget-flows starts each list it collects into explicitly', !/\w+ = \w+(\[\w+\])? \|\| \[/.test(raw) && /\(by\[d\] \? by\[d\] : \(by\[d\] = \[\]\)\)\.push\(/.test(raw));
     C.ok('an item with no values is not an undated item, and a missing item is passed over', JSON.stringify(BF.undatedItems({ items: { a: { name: 'A' }, b: null } })) === '[]');
     C.ok('a copy with no revision count starts at 1', BF.applyOpsTo({}, [{ path: 'a', op: 'set', value: 1 }]).rev === 1); }
+
+  /* phase 5 (1.8.99): journal-views makes up no values. A save with no name or amount asks for it; a missing repeat count leaves
+     the repeat out; with no calendar named in the atlas, nothing is put on one; an amount that is not a number shows nothing */
+  { const J = W.Exp7Journal;
+    C.ok('journal-views gives no made-up names', !/\|\|\s*'(New item|Pay|Creditor|Debt|Scheduled item|New alternative|New requirement)'/.test(jv));
+    C.ok('journal-views gives no made-up counts (36 payments, 30 or 14 days)', !/\|\|\s*'?(36|30|14)'?(?![\w.])/.test(jv));
+    C.ok('a save with no name or amount asks for it', /'Enter a name\.'/.test(jv) && /'Enter an amount of 0 or more\.'/.test(jv) && /'Enter how many days apart it repeats\.'/.test(jv));
+    C.ok('an amount that is not a number reads as not a number, and shows nothing', /return isFinite\(n\)\?n:NaN;/.test(jv) && /if\(!isFinite\(n\)\) return '';/.test(jv));
+    C.ok('a repeat with no count is left out', !('repeat' in J.journalRepeat({ repeat: 'every', every: '' }, {})));
+    C.ok('a repeat of every 7 days is kept', (v => v.repeat === 'every' && v.every === 7)(J.journalRepeat({ repeat: 'every', every: '7' }, {})));
+    C.ok('no repeat picked reads as once', J.journalRepeat({ repeat: 'none' }, {}).repeat === 'once');
+    C.ok('with no calendar named in the atlas, there is no calendar id', J.journalCalId({ meta: {}, components: {} }) === null && J.journalCalId({ meta: { calId: 'cal' }, components: {} }) === null);
+    C.ok('the calendar the atlas names is used', J.journalCalId({ meta: { calId: 'cal' }, components: { cal: {} } }) === 'cal');
+    C.ok('a copy with no revision count starts at 1', J.journalApplyOps([{ path: 'a', op: 'set', value: 1 }], {}).rev === 1);
+    C.ok('a save\'s ask is kept for its form and cleared at the next step', /function ask\(msg\)\{ root\.__budgetUi=Object\.assign\(\{\},root\.__budgetUi,\{ask:\{route:route,text:msg\}\}\);/.test(jv) && /delete root\.__budgetUi\.ask;/.test(jv));
+    C.ok('the unused pay draft is gone', typeof J.payDraft === 'undefined' && !/function payDraft\(/.test(jv)); }
 
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
