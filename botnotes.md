@@ -82,6 +82,14 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 13:52 CT, Claude: the shared Calendar, Board and Plan code has no || defaults, 1.8.103
+
+- **What:** the rest of `views-host`, which every Exp7 app's Calendar, Board and Plan views run on, loses its last 331 `||` defaults, read through `hostRd`, `hostLs`, `hostStr` and `hostNum`. No name is made from an id, no month, risk, unit, stock, amount or kind is made up, and a new item, category or resource needs a name. The undefined `rank()` call and two `try` blocks are gone; the starting values left are named (`BOARD_START`, `RISK_IMPACT`, `VIEW_START_W`).
+- **On screen:** Budget and the Exp7 demo look the same (checked in Chrome on Matthew's Mac). Only a test board with no name loses its id as a title.
+- **Rule:** strict fail and carry on.
+- **Left:** a view still writes into its atlas directly in seven places when nothing takes the write.
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layers 1 and views. The version is 1.8.103 (only SHELL_MAJOR is compared).
+
 ### 2026-11-21 12:47 CT, Claude: Budget's own views-host code has no || defaults, 1.8.102
 
 - **What:** Budget's own functions in `views-host` (day risk, money figures, date keys, the chrome view) lose their last 40 `||` defaults, read through `budgetRd`, `budgetLs` and `budgetStr`. The screen state is read as the Budget app started it, a charge that is not a number moves no money, and there is no stand-in when the evaluator has no `charges` or `occurrences`. Also fixed: Dismiss under Home's date picker didn't close it; now it does.
