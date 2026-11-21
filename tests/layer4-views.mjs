@@ -218,6 +218,21 @@ export async function layer4(load) {
     const r = attempt(W, 'test.views', () => X.layout(m2, 390));
     C.ok('a character the view font lacks (and no mark) fails with GLYPH_MISSING', r.failed && r.records.some(x => x.code === 'GLYPH_MISSING'), JSON.stringify(r.records)); }
 
+  /* 1.8.106: the shared view model makes up no sizes or values. A grid with no columns or cell height, or a space with no
+     height, is left out and the rest lays out; a minimum width not given is left out; every day has its risk ('none') */
+  { const m = await stock.model(), lay = kids => attempt(W, 'test.views', () => X.layout({ __vm: true, app: m.app, tokens: m.tokens, kids: [X.col('t', kids, { role: 'view' })] }, 390));
+    const g = lay([X.text('a', 'Kept'), { t: 'grid', k: 'g', kids: [{ t: 'pad', k: 'p' }] }]), keys = g.value && g.value.nodes ? g.value.nodes.map(n => n.key) : [];
+    C.ok('a grid with no columns or cell height is left out, and the rest lays out', !g.failed && keys.some(k => /\/a:tx$/.test(k)) && !keys.some(k => /\/g\//.test(k)), keys.join(' '));
+    const sp = lay([X.text('a', 'A'), { t: 'space', k: 's' }, X.text('b', 'B')]), s0 = lay([X.text('a', 'A'), { t: 'space', k: 's', h: 0 }, X.text('b', 'B')]);
+    C.ok('a space with no height takes no room', !sp.failed && !s0.failed && sp.value.H === s0.value.H);
+    const hitW = r => { const n = r.value.nodes.find(q => /\/b$/.test(q.key)); return n && n.hit ? n.hit[2] : -1; };
+    const b1 = lay([X.row('r', [X.btn('b', 'Go', 'act:x', { minW: 200 })])]), b0 = lay([X.row('r', [X.btn('b', 'Go', 'act:x')])]);
+    C.ok('a button keeps a minimum width it is given, and has none when it is not given', hitW(b1) >= 200 && hitW(b0) > 0 && hitW(b0) < 200, hitW(b1) + ' ' + hitW(b0));
+    C.ok('the builders add nothing that was not given', JSON.stringify(Object.keys(X.col('c', []))) === '["t","k","kids"]' && X.text('k', 'x').s === undefined && JSON.stringify(Object.keys(X.btn('b', 'B', 'act:b'))) === '["t","k","label","act"]');
+    const cal = states.find(s => / > stock > budget$/.test(s.key)) /* the test atlas's calendar */, cm = cal ? await cal.model() : null, days = [];
+    (function walk(n) { if (!n || typeof n !== 'object') return; if (n.t === 'day') days.push(n); (Array.isArray(n.kids) ? n.kids : []).forEach(walk); })(cm ? { kids: cm.kids } : null);
+    C.ok('every calendar day has its risk, none when it has no risk', days.length > 0 && days.every(d => typeof d.risk === 'string' && d.risk.length > 0), days.length + ' days'); }
+
   /* swaps */
   { const L0 = X.layout(await stock.model(), 390), panel = JSON.parse(JSON.stringify(A.pack('exp7').pieces.get('Panel/panel.face')));
     const shade = it => { const c = it[0] === 'stroke' ? 2 : it.length - 1; const o = it.slice(); o[c] = '#336699'; return o; };

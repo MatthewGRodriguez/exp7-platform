@@ -376,6 +376,20 @@ export async function layer1(W) {
     const txt = W.modelText(W.buildModel(V, S2));
     C.ok('the Board\'s sort button says the saved sort', /sort: date/.test(txt) && !/sort: name/.test(txt), txt.slice(0, 200)); } }
 
+  /* phase 5 (1.8.106): the shared view model (exp7-vm) has no || defaults. What may be missing is read through vmRd, vmLs and
+     vmStr (a frozen nothing, or ''); a size, minimum, indent or space not given is left out; the motion is read as its config
+     gives it, and a motion it does not give is left out */
+  { const raw = (W.__blocks.find(b => b.key === 'exp7-vm') || {}).code || '', code = codeOnly(raw);
+    const d = code.match(/\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
+    C.ok('exp7-vm has no || defaults anywhere', raw.length > 0 && !d, d && d.slice(0, 6).join(' '));
+    C.ok('exp7-vm reads what may be missing through readers that give nothing', /var VM_NONE = Object\.freeze\(\{\}\), VM_NO_LIST = Object\.freeze\(\[\]\);/.test(raw) && /function vmStr\(v\) \{ return v == null \|\| v === false \? '' : String\(v\); \}/.test(raw));
+    C.ok('a grid makes up no 7 columns or 80 high cells, and a space no 6 high', /if \(!\(nm\.cols > 0\) \|\| !\(nm\.cellH > 0\)\) return 0;/.test(raw) && !/nm\.h \|\| 6/.test(raw));
+    C.ok('the hover lift and press scale come only from the motion config', !/\.lift \|\| 2|\.scale \|\| 0\.97/.test(raw) && /if \(typeof hl !== 'number' \|\| typeof ps !== 'number'\) return;/.test(raw));
+    const vh = (W.__blocks.find(b => b.key === 'views-host') || {}).code || '';
+    C.ok('a calendar day with no risk says none (not null)', /risk:rk\?rk\.c:'none',/.test(vh));
+    const o = W.Exp7VM.options(undefined), o2 = W.Exp7VM.options({ board: { toolbar: ['new'] } });
+    C.ok('view options with nothing given are the options as they are', JSON.stringify(o) === JSON.stringify(W.Exp7VM.OPTIONS) && JSON.stringify(o2.board.toolbar) === '["new"]' && JSON.stringify(o2.calendar) === JSON.stringify(W.Exp7VM.OPTIONS.calendar)); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
