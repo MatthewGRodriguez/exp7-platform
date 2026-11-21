@@ -11,7 +11,7 @@ export function stateOf(W, h) {
 /* a Home on the screen of a case (fixtures/screens.mjs) or on Home itself ({ route: 'home', day, ui: {} }), rendered once at width */
 export async function homeOn(load, variant, c, width) {
   const { W, A, M } = await screenCase(load, variant, c), J = W.Exp7Journal, h = Object.create(J.Home.prototype);
-  Object.assign(h, { atlas: A, models: M, core: W.JRViews.__core(), host: { clientWidth: width }, o: { onNavigate() {} }, route: c.route, serial: 0, paints: 0, status: { textContent: '' } });
+  Object.assign(h, { atlas: A, models: M, core: W.JRViews.__core(), host: { clientWidth: width, getBoundingClientRect() { return { width, height: 0 }; } }, o: { onNavigate() {} }, route: c.route, serial: 0, paints: 0, status: { textContent: '' } });
   h.paint = function (route, built) { this.built = built; this.paintedRoute = route; this.painted = true; this.paints++; };
   h.scrollHomeToPlanStep = () => {};
   const first = h.render();
