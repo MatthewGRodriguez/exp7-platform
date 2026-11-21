@@ -200,7 +200,7 @@ export async function layer1(W) {
     C.ok('the day risk notes are left out when a threshold is missing (not given 500, 1500 or 3)', Object.keys(BF.resilience({ meta: { calId: 'cal' }, components: {}, items: {} }, {}, [{ k: '2026-11-21' }])).length === 0);
     C.ok('the Calendar\'s Add item opens with only the selected days picked', /newType:'expense', rep:'days'\}/.test(raw('views-host'))); }
 
-  /* phase 5 (1.8.96): budget-flows has no || defaults at all. What may be missing is read through rd, ls, str and opt: a record,
+  /* phase 5 (1.8.98): budget-flows has no || defaults at all. What may be missing is read through rd, ls, str and opt: a record,
      list or field that is not there reads as nothing, and the nothing is frozen, so a write into it fails first */
   { const raw = (W.__blocks.find(b => b.key === 'budget-flows') || {}).code || '', code = codeOnly(raw), BF = W.BudgetFlows;
     const d = code.match(/\|\|\s*(null|undefined|true|false|\{\s*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
