@@ -71,6 +71,13 @@ export async function layer2(load) {
       C.ok('Home with its entries missing fails with DATA_MISSING', before.failed && before.records.some(x => x.code === 'DATA_MISSING'), JSON.stringify(before.records));
       const nofont = attempt(W, 'test.home', () => J.homeLayout(Object.assign(homeInput(W, A, M, 390), { fonts: [-1, -1] })));
       C.ok('Home without its font fails with FONT_MISSING', nofont.failed && nofont.records.some(x => x.code === 'FONT_MISSING'), JSON.stringify(nofont.records));
+      /* 1.8.100: a Budget without meta.riskHT has no day risk; Home leaves out the legend and lays out */
+      const norisk = attempt(W, 'test.home', () => J.homeLayout(Object.assign(homeInput(W, A, M, 390), { risk: {} })));
+      const said = L => Object.keys(L.Ls).flatMap(k => L.Ls[k].texts.map(t => t.text)).join(' | ');
+      C.ok('Home with no day risk lays out with no legend and no reason', !norisk.failed && norisk.records.length === 0 && !/Green: a surprise|unexpected cost/.test(said(norisk.value)), JSON.stringify(norisk.records));
+      if (!norisk.failed) checkLayout(C, 'ordinary / today / 390 / no day risk', norisk.value, 390, T);
+      const withRisk = attempt(W, 'test.home', () => J.homeLayout(homeInput(W, A, M, 390)));
+      C.ok('Home with day risk still has its legend', !withRisk.failed && /Green: a surprise/.test(said(withRisk.value)));
     }
   }
   return C;

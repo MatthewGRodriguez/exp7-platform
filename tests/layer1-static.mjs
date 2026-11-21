@@ -226,6 +226,40 @@ export async function layer1(W) {
     C.ok('a save\'s ask is kept for its form and cleared at the next step', /function ask\(msg\)\{ root\.__budgetUi=Object\.assign\(\{\},root\.__budgetUi,\{ask:\{route:route,text:msg\}\}\);/.test(jv) && /delete root\.__budgetUi\.ask;/.test(jv));
     C.ok('the unused pay draft is gone', typeof J.payDraft === 'undefined' && !/function payDraft\(/.test(jv)); }
 
+  /* phase 5 (1.8.100): Budget's part of views-host makes up no values. Day risk limits come only from meta.riskHT (Matthew,
+     2026-11-21: "Leave it out"; new Budgets get the four limits); boards, plan and calendar only as meta names them; no amount
+     is no number; a category with no pick and no Best has no selected item */
+  { const vh = (W.__blocks.find(b => b.key === 'views-host') || {}).code || '', ev = (W.__blocks.find(b => b.key === 'exp7-views') || {}).code || '',
+      bf = (W.__blocks.find(b => b.key === 'budget-flows') || {}).code || '';
+    const fn = name => (new RegExp('function ' + name + '\\([^)]*\\)\\s*\\{[\\s\\S]*?\\n\\}|function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n(?=function |/\\*)').exec(vh) || [''])[0];
+    C.ok('no built-in day risk limits: budgetRiskHT is gone and planRisk reads meta.riskHT', !/budgetRiskHT/.test(vh) && /ht=budget\?w0\.meta\.riskHT:RISK_HT/.test(vh) && !/hc:500, hm:1500/.test(vh));
+    C.ok('a new Budget gets the four limits written in', /riskHT:\{hc:500,hm:1500,big:200,delay:3\}/.test((W.__blocks.find(b => b.key === 'journal-views') || {}).code || ''));
+    const dr = fn('budgetDayRisk');
+    C.ok('budgetDayRisk is found', dr.length > 200, dr.length);
+    C.ok('day risk reads only the boards, plan and calendar meta names', !/'board_'\+|'reqs'|'budget'\)/.test(dr) && /ids\[t\]&&w\.components\[ids\[t\]\]/.test(dr));
+    C.ok('day risk: an amount that is not a number moves no money, and there is no made-up next pay or label', !/ch\[d\]\|\|0|amount\)\)\|\|0|amount\|\|0|'—'|thenName\|\||\|\|'once'|\(it\.name\|\|r\)/.test(dr));
+    C.ok('day risk always goes through resilience (the old colouring below it is gone)', /return window\.BudgetFlows\.resilience\(w,HT,flat\); \}/.test(dr) && !/near\.join/.test(dr));
+    const fig = fn('budgetFigures');
+    C.ok('budgetFigures reads only the boards meta names', fig.length > 100 && !/'board_'\+/.test(fig));
+    C.ok('the old add form puts an item only on the board meta names', !/budgetBoardId\(t\):\('board_'\+t\)/.test(vh) && !/'board_asset'\)|'board_debt'\]/.test(vh));
+    const w0 = { meta: { budget: 1, boardIds: { expense: 'bx', income: 'bi', debt: 'bd', asset: 'ba' }, calId: 'cal', planId: 'pl' },
+      components: { bx: { id: 'bx', items: [] }, bi: { id: 'bi', items: [] }, bd: { id: 'bd', items: [] }, ba: { id: 'ba', items: ['item:c1'] }, cal: { id: 'cal', items: [], view: {} }, pl: { id: 'pl', items: [] } },
+      items: { c1: { id: 'c1', name: 'Checking', values: { type: 'asset', assetKind: 'cash', amount: 3000 } } } };
+    let r1 = null, r2 = null, e = null;
+    try { r1 = W.riskOf(JSON.parse(JSON.stringify(w0))); const w1 = JSON.parse(JSON.stringify(w0)); w1.meta.riskHT = { hc: 500, hm: 1500, big: 200, delay: 3 }; r2 = W.riskOf(w1); } catch (x) { e = x; }
+    C.ok('a Budget without meta.riskHT shows no day risk', !e && r1 && Object.keys(r1.days).length === 0 && r1.rules.length === 0, e && e.message);
+    C.ok('a Budget with meta.riskHT has its day risk', !e && r2 && Object.keys(r2.days).length > 0, e && e.message);
+    C.ok('an item with no amount and no cost has no amount (not 0)', Number.isNaN(W.budgetAmount({ values: {} })) && Number.isNaN(W.budgetAmount({ values: { amount: '' } })) && W.budgetAmount({ values: { cost: 4 } }) === 4 && W.budgetAmount({ values: { amount: '-12.5' } }) === -12.5);
+    C.ok('journal rows and balances with no amount are left out', /var ua=budgetAmount\(it\); if\(!isFinite\(ua\)\)return;/.test(jv) && /amt=budgetAmount\(it\); if\(!isFinite\(amt\)\)return;/.test(jv) && !/budgetAmount\(it\)\|\|0/.test(jv));
+    C.ok('in Budget a category with no pick and no Best has no selected item (no first available item, no hidden Best failure)', /if\(!ref&&!budget\) ref=has\(A\.pref\)\|\|has\(st\.pick\)\|\|has\(st\.simPick\)\|\|avail\[0\];/.test(vh) && /if\(budget\)\{ const B=bestRank\(w,id\);/.test(vh));
+    C.ok('an item type that is not one of the four has no board', W.Exp7Views.budgetBoardId('foo') === null && W.Exp7Views.budgetBoardId('income') === 'board_income');
+    C.ok('a Budget\'s membership ops use only the calendar and plan meta names', /const cid=budget\?AW\.meta\.calId:/.test(vh) && /function ensureMemOp\(ops,path,op,value\)\{\n  if\(!path\) return;/.test(vh));
+    C.ok('budget-flows puts a new item only on the board meta names', /function finBoard\(w, type\) \{ var id = rd\(rd\(w\.meta\)\.boardIds\)\[type\];/.test(bf) && !/'board_' \+ type/.test(bf));
+    C.ok('an existing asset, debt or pay shows its own kind, date and purpose, or none', /assetKind: it \? \(v\.assetKind === 'cash' \|\| v\.assetKind === 'owned' \? v\.assetKind : ''\) : 'cash'/.test(bf) && /purpose: str\(v\.purpose\),/.test(bf) && !/v\.asOf \|\| budgetTodayKey\(\)|v\.date \|\| budgetTodayKey\(\)/.test(bf));
+    C.ok('an asset saved with no kind asks for it, and one with no as-of date is saved without one', /'Choose cash balance or owned item\.'/.test(bf) && /if \(F\.asOf\) av\.asOf = F\.asOf;/.test(bf));
+    C.ok('exp7-views: no type falls back to expense', !/type \|\| 'expense'/.test(ev));
+    C.ok('Home leaves out the risk legend when there is no day risk', /var cur=gh; if\(Object\.keys\(o\.risk\)\.length\)\{ var lh=at\(CV,'Legend'/.test(jv)); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
