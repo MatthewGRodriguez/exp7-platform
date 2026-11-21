@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 15:51 CT, Claude: the shared view model makes up nothing, 1.8.106
+
+- **What:** `exp7-vm` (lays out every app's Calendar, Board and Plan views) has no `||` defaults left (52). What may be missing is read through `vmRd`, `vmLs`, `vmStr`. A grid with no `cols`/`cellH` or a space with no `h` is left out; `minW`, `minH`, `indent` are used only when given; hover lift and press scale come only from `EXP7_MOTION_CONFIG`; builders pass options as given. views-host gives a day with no risk `risk:'none'`.
+- **On screen:** Budget and the Exp7 demo look the same (checked in Chrome on Matthew's Mac; the demo's views have the same nodes, glyphs and heights as 1.8.105). A table cell of 0 is now measured as the "0" it draws.
+- **Rule:** strict fail and carry on.
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layers 1 and views. The version is 1.8.106 (only SHELL_MAJOR is compared).
+
 ### 2026-11-21 15:19 CT, Claude: a view draws what is saved, 1.8.105
 
 - **What:** when a view is drawn again for a new atlas, its next session used to carry over the last session's component state whole, over the saved state. Now `startRuntime` records the saved state each component started from (`S.base`), and `setView` carries state through `carryState`: the session's own keys stay, except each key the saved atlas changed since, where the saved value wins (or the key is taken out).
