@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 16:58 CT, Claude: the shared atlas model makes up nothing, 1.8.108
+
+- **What:** `atlas` (`JAtlasModel`) has no `||` defaults left (34), and no made-up names (`atlas`, `x`, `Calendar`, `Money`). A missing list, map or field is left out of `refs`, `reach` and `pickAlt`; `get` gives only a record the atlas holds; `newJoy` has a value only when given; `empty`, `slug` (so every new record) and `calendarTemplate` throw without their names; `moneyPreset` needs its options and keeps its starting values in `MONEY_START`.
+- **On screen:** nothing changes. A new Budget atlas is the same as 1.8.107 field by field, and atlases Budget saved read as before.
+- **Rule:** strict fail and carry on.
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layer 1. If anything of yours calls `JAtlasModel.empty`, `newItem` or `calendarTemplate`, pass the names.
+
 ### 2026-11-21 16:22 CT, Claude: the shared views script makes up nothing, 1.8.107
 
 - **What:** `exp7-views` has no `||` defaults left (30). `rootsFor` gives only the calendar, board and plan the atlas's meta names; one it does not name has a null id and no roots (no more `trip_calendar`, `<cal>_board`, `<cal>_plan`). Making a blank atlas (`blankMoneyAtlas`, `normalizeDemoViews`, `ensureBudgetBoards`) acts only on parts that are there; `blankMoneyAtlas` needs its label. The resources string-to-list upgrade and the old debt/asset board split are gone.
