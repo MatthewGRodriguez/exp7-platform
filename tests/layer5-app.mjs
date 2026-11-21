@@ -1,15 +1,21 @@
 /* Layer app (docs/design-system.md section 10, phase 5): an Exp7 app is its atlas, its token sets, its art pack and its screens,
- * nothing else, checked whole when it opens (design-app, Exp7Apps).
+ * nothing else, checked when it opens (design-app, Exp7Apps), each part failing alone (1.8.94).
  * - design-app has no throw, try, catch, || default or literal colour, and its failure context has fail logic;
  * - Budget is defined and opened when the platform loads, with no failure: its two token sets are the checked journal and view
  *   sets, its pack is the assigned budget-journal pack and covers every component its screens draw, its routes are the screens
  *   the screens layer lays out, and its aliases lead to routes;
- * - a definition with a part missing or unknown, a token set that fails its check, a token set of no known kind, a missing pack
- *   block, a pack that does not cover its components, a screen component not registered or not covered, a route named twice,
- *   an alias that leads nowhere, or a blank atlas that fails the app's own check does not open, and fails with its own code;
- *   a failed open of an app that is open leaves the open app as it was;
+ * - strict fail and carry on (Matthew, 2026-11-16): only a definition not in the shape of its four parts keeps the app closed
+ *   (a part missing or unknown, an atlas part without its functions, no token sets, routes that are not a list), failing with
+ *   APP_INVALID; a failed open of an app that is open leaves the open app as it was;
+ * - every other part fails alone: a token set that fails its check or is of no known kind, a missing pack block (the app opens
+ *   with no pack), a pack that does not cover a component (the gap is recorded, the pack is assigned), a blank atlas that fails
+ *   the app's own check (each atlas part alone), a route that is not a name or is named twice, an alias that is also a route or
+ *   leads nowhere, a screen component not registered or not covered, a layout that is not a function: each is recorded in its
+ *   own context and left out, and the app opens without it; reading a token set that was left out fails with TOKEN_MISSING,
+ *   and Budget opened without its screens set draws no Home or screen while its views set still reads;
  * - Budget's atlas: a blank one passes its check and carries no view theme, a saved one is
- *   brought up to date the same way twice, and an atlas missing its mark, a board or the plan fails with APP_INVALID;
+ *   loaded as it was saved (no stale view theme; no board, membership, Budget mark or selection model filled in, 1.8.94), and an atlas missing its mark, its items, a board or the plan records that part
+ *   alone (APP_INVALID, budget.atlas:part) and the check carries on with the rest;
  * - when Budget does not open, Home, every screen and the views fail with APP_INVALID and draw nothing;
  * - Budget's own page (budgetpkg) is cut down to storage, the shell's actions and the boot: no try or catch, no colours in its
  *   script, no default view styling or chrome-mode timers, and it makes, loads and checks its atlas through the opened app. */
@@ -32,7 +38,7 @@ export async function layerApp(load) {
   C.ok('design-app: no || defaults', !/\|\|\s*(null|undefined|true|false|\{\s*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/.test(cs));
   C.ok('design-app: no literal colours', !/#[0-9a-fA-F]{6}\b/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')));
   { const calls = (cs.match(/\bF\.context\(/g) || []).length, logic = (cs.match(/\}, function \(failure\) \{ F\.record\(failure\); \}\);/g) || []).length;
-    C.ok('design-app: its failure context has fail logic (' + calls + ')', calls === 1 && logic === 1); }
+    C.ok('design-app: its two failure contexts (the open, and each part alone) have fail logic (' + calls + ')', calls === 2 && logic === 1 && /function alone\(id, part, check\) \{ return F\.context\('app\.open:' \+ id \+ ':' \+ part, check, function \(failure\) \{ F\.record\(failure\); \}\); \}/.test(src)); }
   C.ok('APP_INVALID is a failure code', F.CODES.includes('APP_INVALID'));
 
   /* Budget opened at load */
@@ -63,32 +69,55 @@ export async function layerApp(load) {
   const base = () => ({ atlas: app.atlas, tokens: { screens: { kind: 'journal', set: T.BUDGET_JOURNAL }, views: { kind: 'views', set: T.VIEW_JOURNAL } },
     pack: { block: 'art-budget-journal', components: D.budget.concat(VC.views, VC.journal) },
     screens: { routes: app.screens.routes.slice(), aliases: Object.assign({}, app.screens.aliases), components: D.budget.slice(), layout: Object.assign({}, app.screens.layout) } });
-  const broken = [
-    ['the definition as given', d => d, null],
+  /* what the app is drawn from: any of it failing keeps the app closed */
+  const closed = [
     ['no pack part', d => { delete d.pack; }, 'APP_INVALID'],
     ['an unknown part', d => { d.theme = {}; }, 'APP_INVALID'],
     ['an atlas part without check', d => { d.atlas = { make: app.atlas.make, load: app.atlas.load }; }, 'APP_INVALID'],
     ['no token sets', d => { d.tokens = {}; }, 'APP_INVALID'],
-    ['a journal set with body under 17', d => { d.tokens.screens = { kind: 'journal', set: Object.assign({}, T.BUDGET_JOURNAL, { body: 16 }) }; }, 'TOKEN_FLOOR'],
-    ['a journal set missing a key', d => { const s = Object.assign({}, T.BUDGET_JOURNAL); delete s.ink; d.tokens.screens = { kind: 'journal', set: s }; }, 'TOKEN_MISSING'],
-    ['a views set with a colour that is not #rrggbb', d => { d.tokens.views = { kind: 'views', set: Object.assign({}, T.VIEW_JOURNAL, { ink: 'black' }) }; }, 'TOKEN_TYPE'],
-    ['a token set of no known kind', d => { d.tokens.views.kind = 'skin'; }, 'APP_INVALID'],
-    ['a pack block that is not in the lean', d => { d.pack.block = 'art-nowhere'; }, 'ART_MISSING'],
-    ['a pack that does not cover a component', d => { d.pack.components = d.pack.components.concat(['TopBar']); }, 'ART_MISSING'],
-    ['a screen component that is not registered', d => { d.screens.components = d.screens.components.concat(['Nowhere']); }, 'COMPONENT_INVALID'],
-    ['a screen component the pack is not checked to cover', d => { d.pack.components = VC.views.slice(); }, 'APP_INVALID'],
-    ['a route named twice', d => { d.screens.routes.push('monthly'); }, 'APP_INVALID'],
-    ['an alias that leads to no route', d => { d.screens.aliases.ledger = 'nowhere'; }, 'APP_INVALID'],
-    ['an alias that is also a route', d => { d.screens.aliases.monthly = 'home'; }, 'APP_INVALID'],
-    ['a layout that is not a function', d => { d.screens.layout.home = 'homeLayout'; }, 'APP_INVALID'],
-    ['a blank atlas that fails the app\'s own check', d => { d.atlas = Object.assign({}, app.atlas, { make: () => ({ meta: {} }) }); }, 'APP_INVALID']];
-  broken.forEach(([what, edit, want], i) => { const d = base(), id = 'test' + i; edit(d); AP.define(id, d); F.clear();
+    ['routes that are not a list', d => { d.screens.routes = 'home'; }, 'APP_INVALID']];
+  { const d = base(); AP.define('test-ok', d); F.clear(); const r = AP.open('test-ok');
+    C.ok('an app defined as Budget opens with nothing left out', r !== F.FAIL && AP.opened().includes('test-ok') && F.records().length === 0 && JSON.stringify(r.screens.routes) === JSON.stringify(app.screens.routes) && Object.keys(r.tokens).sort().join() === 'screens,views', JSON.stringify(F.records())); }
+  closed.forEach(([what, edit, want], i) => { const d = base(), id = 'closed' + i; edit(d); AP.define(id, d); F.clear();
     const r = AP.open(id), recs = F.records(), rec = recs[0];
-    if (want === null) C.ok('an app defined as Budget opens', r !== F.FAIL && AP.opened().includes(id), JSON.stringify(F.records()));
-    else C.ok('an app with ' + what + ' does not open (' + want + ')', r === F.FAIL && !AP.opened().includes(id) && rec && rec.code === want && recs.some(x => x.context === 'app.open:' + id), JSON.stringify(recs)); });
-  { const d = base(); d.tokens.screens = { kind: 'journal', set: Object.assign({}, T.BUDGET_JOURNAL, { body: 16 }) }; AP.define('budget', d); F.clear();
+    C.ok('an app with ' + what + ' does not open (' + want + ')', r === F.FAIL && !AP.opened().includes(id) && rec && rec.code === want && recs.some(x => x.context === 'app.open:' + id), JSON.stringify(recs)); });
+  /* each other part alone: recorded in its own context, left out, and the app opens without it */
+  const alone = [
+    ['a journal set with body under 17', d => { d.tokens.screens = { kind: 'journal', set: Object.assign({}, T.BUDGET_JOURNAL, { body: 16 }) }; }, 'TOKEN_FLOOR', 'tokens.screens', o => !('screens' in o.tokens) && 'views' in o.tokens],
+    ['a journal set missing a key', d => { const s = Object.assign({}, T.BUDGET_JOURNAL); delete s.ink; d.tokens.screens = { kind: 'journal', set: s }; }, 'TOKEN_MISSING', 'tokens.screens', o => !('screens' in o.tokens) && 'views' in o.tokens],
+    ['a views set with a colour that is not #rrggbb', d => { d.tokens.views = { kind: 'views', set: Object.assign({}, T.VIEW_JOURNAL, { ink: 'black' }) }; }, 'TOKEN_TYPE', 'tokens.views', o => !('views' in o.tokens) && 'screens' in o.tokens],
+    ['a token set of no known kind', d => { d.tokens.views.kind = 'skin'; }, 'APP_INVALID', 'tokens.views', o => !('views' in o.tokens) && 'screens' in o.tokens],
+    ['a screen component that is not registered', d => { d.screens.components = d.screens.components.concat(['Nowhere']); }, 'COMPONENT_INVALID', 'component.' + D.budget.length, o => JSON.stringify(o.screens.components) === JSON.stringify(D.budget)],
+    ['screen components the pack is not checked to cover', d => { d.pack.components = VC.views.slice(); }, 'APP_INVALID', 'component.0', o => o.screens.components.length === 0],
+    ['a route named twice', d => { d.screens.routes.push('monthly'); }, 'APP_INVALID', 'route.' + app.screens.routes.length, o => JSON.stringify(o.screens.routes) === JSON.stringify(app.screens.routes)],
+    ['a route that is not a name', d => { d.screens.routes.push(42); }, 'APP_INVALID', 'route.' + app.screens.routes.length, o => JSON.stringify(o.screens.routes) === JSON.stringify(app.screens.routes)],
+    ['an alias that leads to no route', d => { d.screens.aliases.ledger = 'nowhere'; }, 'APP_INVALID', 'alias.ledger', o => !('ledger' in o.screens.aliases) && attempt(W, 'r', () => AP.route(o, 'ledger')).failed],
+    ['an alias that is also a route', d => { d.screens.aliases.monthly = 'home'; }, 'APP_INVALID', 'alias.monthly', o => !('monthly' in o.screens.aliases) && attempt(W, 'r', () => AP.route(o, 'monthly')).value === 'monthly'],
+    ['a layout that is not a function', d => { d.screens.layout.home = 'homeLayout'; }, 'APP_INVALID', 'layout.home', o => !('home' in o.screens.layout) && Object.keys(o.screens.layout).length === Object.keys(app.screens.layout).length - 1],
+    ['a pack block that is not in the lean', d => { d.pack.block = 'art-nowhere'; }, 'ART_MISSING', 'pack', o => o.pack === null && Object.keys(o.tokens).length === 2]];
+  /* the pack and the atlas: their gaps fail alone inside Exp7Art and the app's atlas check */
+  { const d = base(); d.pack.components = d.pack.components.concat(['TopBar']); AP.define('gap', d); F.clear(); const r = AP.open('gap'), recs = F.records();
+    C.ok('an app whose pack does not cover a component opens, each gap recorded alone (ART_MISSING) and the pack assigned', r !== F.FAIL && r.pack && A.pack('gap') === r.pack && recs.length > 0 && recs.every(x => x.code === 'ART_MISSING' && x.context.startsWith('art.assign:gap:TopBar/')), JSON.stringify(recs.slice(0, 3))); }
+  { const d = base(); d.atlas = Object.assign({}, app.atlas, { make: () => ({ meta: {} }) }); AP.define('blank', d); F.clear(); const r = AP.open('blank'), recs = F.records();
+    C.ok('an app whose blank atlas fails its own check opens, each atlas part recorded alone', r !== F.FAIL && ['mark', 'items', 'components'].every(k => recs.some(x => x.code === 'APP_INVALID' && x.context === 'budget.atlas:' + k)), JSON.stringify(recs)); }
+  alone.forEach(([what, edit, want, part, left], i) => { const d = base(), id = 'alone' + i; edit(d); AP.define(id, d); F.clear();
+    const r = AP.open(id), recs = F.records(), rec = recs[0];
+    C.ok('an app with ' + what + ' opens without it, the failure recorded alone (' + want + ')', r !== F.FAIL && AP.opened().includes(id) && rec && rec.code === want && rec.context === 'app.open:' + id + ':' + part && !recs.some(x => x.context === 'app.open:' + id), JSON.stringify(recs));
+    C.ok('an app with ' + what + ': that part is left out and the rest is kept', r !== F.FAIL && left(r) && !!r.atlas && (part === 'pack' || !!r.pack)); });
+  { const r = attempt(W, 't', () => AP.tokens(AP.get('alone0'), 'screens'));
+    C.ok('reading a token set that was left out fails with TOKEN_MISSING', r.failed && code(r) === 'TOKEN_MISSING');
+    C.ok('the token set that passed still reads', attempt(W, 't', () => AP.tokens(AP.get('alone0'), 'views')).value === AP.get('alone0').tokens.views); }
+  { const d = base(); delete d.pack; AP.define('budget', d); F.clear();
     const r = AP.open('budget'), now = attempt(W, 'g', () => AP.get('budget')).value;
     C.ok('a failed open of Budget leaves the open Budget as it was', r === F.FAIL && now === app && A.pack('budget') === app.pack); }
+  /* Budget opened without its screens token set: Home and the screens fail alone, the views still read their set */
+  { const d = base(); d.tokens.screens = { kind: 'journal', set: Object.assign({}, T.BUDGET_JOURNAL, { body: 16 }) }; AP.define('budget', d); F.clear();
+    const r = AP.open('budget'), J = W.Exp7Journal;
+    C.ok('Budget opens without a screens token set that fails its check', r !== F.FAIL && AP.get('budget') === r && !('screens' in r.tokens) && F.records().length === 1 && F.records()[0].context === 'app.open:budget:tokens.screens', JSON.stringify(F.records()));
+    [['Home', () => J.homeLayout({})], ['a screen', () => J.screenLayout({ hostW: 390, core: W.JRViews.__core(), fonts: [0, 1], model: { route: 'monthly', parts: [] }, live: '' })]]
+      .forEach(([what, fn]) => { const x = attempt(W, 'x', fn); C.ok('without its screens token set, ' + what + ' fails with TOKEN_MISSING', x.failed && code(x) === 'TOKEN_MISSING', JSON.stringify(x.records)); });
+    AP.define('budget', base()); F.clear(); const back = AP.open('budget');
+    C.ok('Budget opened again with its definition has every part back', back !== F.FAIL && F.records().length === 0 && Object.keys(back.tokens).sort().join() === 'screens,views' && JSON.stringify(back.screens.routes) === JSON.stringify(app.screens.routes)); }
 
   /* Budget's atlas */
   { const blank = app.atlas.make(), r = attempt(W, 'a', () => app.atlas.check(blank));
@@ -102,11 +131,16 @@ export async function layerApp(load) {
     C.ok('loading a loaded atlas changes nothing', JSON.stringify(once) === JSON.stringify(twice));
     C.ok('loading keeps every item', Object.keys(once.items).sort().join() === Object.keys(saved.items).sort().join());
     C.ok('a saved atlas, loaded, carries no view theme', Object.values(once.components).every(c => !c || !c.view || !c.view.theme));
-    C.ok('loading moves the selection model on (a preferred choice in use is the accepted one)', once.meta.selModel === 2 && once.items.drive.state.userPick === 'item:bus');
-    const bad = [['no Budget mark', a => { delete a.meta.budget; }], ['no expense board', a => { delete a.components[a.meta.boardIds.expense]; }],
-      ['a board without its items', a => { delete a.components[a.meta.boardIds.asset].items; }], ['no plan', a => { delete a.components.reqs; a.meta.planId = 'nowhere'; }], ['no items', a => { delete a.items; }]];
-    bad.forEach(([what, edit]) => { const a = clone(once); edit(a); const x = attempt(W, 'a', () => app.atlas.check(a));
-      C.ok('an atlas with ' + what + ' fails Budget\'s check (APP_INVALID)', x.failed && code(x) === 'APP_INVALID', JSON.stringify(x.records)); }); }
+    { const old = clone(saved); delete old.meta.selModel; delete old.items.drive.state.userPick; const l = app.atlas.load(old);
+      C.ok('loading leaves the selection as it was saved: a pick from before 1.8.57 is not moved on (Matthew, "Yes, stop both")', !('selModel' in l.meta) && !('userPick' in l.items.drive.state) && once.items.drive.state.userPick === 'item:bus'); }
+    { const a = clone(saved); delete a.components[a.meta.boardIds.expense]; delete a.meta.budget; const l = app.atlas.load(a);
+      C.ok('loading does not rebuild a missing board or mark the atlas as Budget\'s', !l.components[l.meta.boardIds.expense] && !('budget' in l.meta)); }
+    { const a = clone(saved), cal = a.components[a.meta.calId], ref = cal.items[0], b = a.meta.boardIds; Object.values(b).forEach(id => { if (a.components[id]) a.components[id].items = a.components[id].items.filter(r => r !== ref); });
+      const l = app.atlas.load(a); C.ok('loading does not put a calendar entry missing from its board back on it', ref && Object.values(b).every(id => !l.components[id] || !l.components[id].items.includes(ref))); }
+    const bad = [['no Budget mark', a => { delete a.meta.budget; }, 'mark'], ['no expense board', a => { delete a.components[a.meta.boardIds.expense]; }, 'expense board'],
+      ['a board without its items', a => { delete a.components[a.meta.boardIds.asset].items; }, 'asset board'], ['no plan', a => { delete a.components.reqs; a.meta.planId = 'nowhere'; }, 'plan'], ['no items', a => { delete a.items; }, 'items']];
+    bad.forEach(([what, edit, part]) => { const a = clone(once); edit(a); const x = attempt(W, 'a', () => app.atlas.check(a));
+      C.ok('an atlas with ' + what + ' records that part alone (APP_INVALID) and the check carries on', !x.failed && x.records.length === 1 && code(x) === 'APP_INVALID' && x.records[0].context === 'budget.atlas:' + part, JSON.stringify(x.records)); }); }
 
   /* Budget not open: nothing of Budget's lays out */
   { const V = await load({ patch: s => s.replace("root.Exp7Apps.open('budget');", "root.Exp7Fail.force('app.open:budget');root.Exp7Apps.open('budget');root.Exp7Fail.unforce();") });

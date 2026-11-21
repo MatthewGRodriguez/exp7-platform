@@ -193,7 +193,7 @@ export async function layer4(load) {
     const r = attempt(W, 'test.views', () => X.layout(m2, 390));
     C.ok('an ink that is not a view token fails with TOKEN_UNKNOWN', r.failed && r.records.some(x => x.code === 'TOKEN_UNKNOWN'), JSON.stringify(r.records)); }
   { const m = await stock.model(); m.app = 'no-such-app'; const r = attempt(W, 'test.views', () => X.layout(m, 390));
-    C.ok('an app with no pack fails with ART_MISSING', r.failed && r.records.some(x => x.code === 'ART_MISSING'), JSON.stringify(r.records)); }
+    C.ok('an app with no pack lays out with no art, each slot recorded alone (ART_MISSING)', !r.failed && r.records.length > 0 && r.records.every(x => x.code === 'ART_MISSING' && x.context.startsWith('art.draw:no-such-app:')) && r.value.nodes.every(n => !n.art), JSON.stringify(r.records.slice(0, 3))); }
   for (const s of [stock, budget]) { const m = await s.model(); F.force('views.layout:' + m.app); const r = attempt(W, 'test.views', () => X.layout(m, 390)); F.unforce();
     C.ok('a forced failure of the ' + m.app + ' views fails the layout and returns FAIL', r.failed && r.records.some(x => x.code === 'FORCED'), JSON.stringify(r.records)); }
   { const m = await budget.model(); if (m.journalFull) { F.force('views.journal:budget'); const r = attempt(W, 'test.views', () => X.layout(m, 390)); F.unforce();

@@ -19,7 +19,9 @@ export function fixtureAtlas(W, variant) {
   A.joys = A.joys || {};
   A.joys.priority_pool = { id: 'priority_pool', name: 'Priority pool', value: 0, jtype: 'ranking', rangeMin: 0, rangeMax: 100, inv: false };
   A.joys.attention_pool = { id: 'attention_pool', name: 'Attention pool', value: 0, jtype: 'ranking', rangeMin: 0, rangeMax: 10, inv: false };
-  A.meta = Object.assign({}, A.meta, { budget: 1, label: 'fixture', calId: R.calId, planId: 'reqs', viewsModule: EV.MODULE_ID });
+  /* saved as Budget saves it since 1.8.57: the selection model is 2 and a choice in use is the accepted one (state.userPick);
+     from 1.8.94 load moves nothing on, so the fixture is the atlas as saved */
+  A.meta = Object.assign({}, A.meta, { budget: 1, label: 'fixture', calId: R.calId, planId: 'reqs', viewsModule: EV.MODULE_ID, selModel: 2 });
   const ops = [], exp = ids.expense || 'board_expense';
   function item(id, name, values, board, extra) {
     ops.push({ path: 'items/' + id, op: 'add', value: Object.assign({ id, name, values, state: {}, alts: null, jreq: [], blueprint: null }, extra || {}) });
@@ -39,7 +41,7 @@ export function fixtureAtlas(W, variant) {
   item('cash', N ? N.cash : 'Checking account', { type: 'asset', assetKind: 'cash', amount: 2400, asOf: '2026-08-01', date: '2026-08-01' }, ids.asset || 'board_asset');
   item('bus_pass', N ? N.busPass : 'Monthly bus pass', { type: 'expense', flow: 'out', amount: -50, date: '2026-08-01', repeat: 'monthdays', on: [1], allDay: true }, null);
   item('drive', stress ? 'Drive to work along the long way round every weekday' : N ? N.drive : 'Drive to work', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -60, date: '2026-08-03', repeat: 'every', every: 7, allDay: true }, exp,
-    { jreq: 'item:bus_pass', alts: { name: stress ? 'Commute to the office every weekday morning and evening' : N ? N.commute : 'Commute', members: ['item:drive', 'item:bus'], pref: 'item:bus' } });
+    { jreq: 'item:bus_pass', state: { userPick: 'item:bus' }, alts: { name: stress ? 'Commute to the office every weekday morning and evening' : N ? N.commute : 'Commute', members: ['item:drive', 'item:bus'], pref: 'item:bus' } });
   item('bus', N ? N.bus : 'Take the bus', { type: 'expense', flow: 'out', amount: -25, date: '2026-08-03', repeat: 'every', every: 7, allDay: true }, null);
   ops.push({ path: 'components/reqs/items', op: 'add', value: 'item:drive' });
   J.journalApplyOps(ops, A); A.rev = (A.rev || 0) + 1; return A;

@@ -6,8 +6,10 @@
  * - the validator (7.6): every piece stays inside its slot at its smallest, largest and drawn sizes; a piece drawn outside
  *   its box fails with ART_OUTSIDE, a malformed piece with ART_INVALID, a missing state with ART_MISSING; fit pieces shrink
  *   evenly about their anchor and stretch pieces past their supports are scaled evenly and centred, never cut;
- * - swaps at each level change only what they name: the app's pack, one screen's slot, one instance's slot; a failed swap
- *   (incomplete pack, piece missing a state) leaves the art in force as it was and records why;
+ * - swaps at each level change only what they name: the app's pack, one screen's slot, one instance's slot; an override piece
+ *   missing a state is refused and leaves the art in force as it was;
+ * - strict fail and carry on (1.8.94): a pack missing a piece is assigned with each gap recorded alone, a pack with a bad piece
+ *   loads with the rest, and a slot whose piece is missing draws nothing while the rest of Home draws as it did;
  * - text over art keeps its contrast: a background swapped to a dark fill under dark text fails with CONTRAST_LOW;
  * - nothing changes on screen (the phase 3 gate): against the previous release (EXP7_ART_PREV, a lean path, or
  *   EXP7_ART_PREV_REF, a git ref in the exp7-platform checkout, default 1.8.79's 9affc0a), Budget Home in every state and
@@ -108,9 +110,19 @@ export async function layerArt(load) {
     const r = attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(next), HA.components('budget'))), after = home();
     C.ok('an app-level swap (a new pack) changes only what the new pack draws differently', !r.failed && HA.pack('budget').name === 'budget-test' && sameItems(changed(base, after), linkNodes), changed(base, after).join(', '));
     attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(hjson), HA.components('budget'))); C.ok('the first pack back gives the 1.8.79 look back', changed(base, home()).length === 0); }
-  { const before = HA.pack('budget'), next = JSON.parse(JSON.stringify(hjson)); next.pieces = next.pieces.filter(p => !(p.component === 'Toggle')); next.pack = 'incomplete';
+  /* strict fail and carry on (1.8.94): a piece of art that is missing or bad fails alone, and the rest of the art draws */
+  { const next = JSON.parse(JSON.stringify(hjson)); next.pieces = next.pieces.filter(p => !(p.component === 'Toggle')); next.pack = 'incomplete';
     const r = attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(next), HA.components('budget')));
-    C.ok('a pack missing a component\'s piece is refused with ART_MISSING and the pack in force stays', r.failed && r.records.some(x => x.code === 'ART_MISSING') && HA.pack('budget') === before, JSON.stringify(r.records)); }
+    C.ok('a pack missing a component\'s piece is assigned, each gap recorded alone with ART_MISSING', !r.failed && HA.pack('budget').name === 'incomplete' && r.records.length > 0 && r.records.every(x => x.code === 'ART_MISSING' && x.context.startsWith('art.assign:budget:Toggle/')), JSON.stringify(r.records.slice(0, 3)));
+    C.ok('Home, which draws no Toggle, draws as it did', changed(base, home()).length === 0 && !home().failed); }
+  { const next = JSON.parse(JSON.stringify(hjson)); next.pieces = next.pieces.filter(p => !(p.component === 'LinkRow' && p.slot === 'link.chevron')); next.pack = 'no-chevron';
+    attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(next), HA.components('budget'))); const after = home();
+    C.ok('with the chevron piece missing, Home still lays out, each chevron recorded alone (ART_MISSING)', !after.failed && after.records.length === linkNodes.length && after.records.every(x => x.code === 'ART_MISSING' && x.context === 'art.draw:budget:LinkRow/link.chevron'), JSON.stringify(after.records.slice(0, 3)));
+    C.ok('with the chevron piece missing, only the chevrons are left out: every other drawing is as it was', sameItems(changed(base, after), linkNodes) && nodesOf(after.value).filter(x => linkNodes.includes(x.n.key)).every(x => x.n.art.every(a => a.slot !== 'link.chevron')), changed(base, after).join(', ')); }
+  { const next = JSON.parse(JSON.stringify(hjson)), i = next.pieces.findIndex(p => p.component === 'LinkRow' && p.slot === 'link.chevron'); next.pieces[i].variants.right.idle = [['ellipse', 0, 0, 4, 4, '#000000']]; next.pack = 'bad-chevron';
+    const r = attempt(HW, 'test.swap', () => HA.load(next));
+    C.ok('a pack with one bad piece loads with the rest, the bad piece recorded alone (ART_INVALID)', !r.failed && r.value.pieces.size === hjson.pieces.length - 1 && !r.value.pieces.has('LinkRow/link.chevron') && r.records.length === 1 && r.records[0].code === 'ART_INVALID' && r.records[0].context === 'art.load:bad-chevron:' + i, JSON.stringify(r.records)); }
+  attempt(HW, 'test.swap', () => HA.assign('budget', HA.load(hjson), HA.components('budget'))); C.ok('the first pack back gives Home its look back', changed(base, home()).length === 0);
   { const p = shortChevron(); delete p.variants.right.hover; p.variants.right.pressed = '=idle';
     const r = attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, p));
     C.ok('a piece missing a state the component declares is refused with ART_MISSING and Home stays as it was', r.failed && r.records.some(x => x.code === 'ART_MISSING') && changed(base, home()).length === 0, JSON.stringify(r.records)); }
