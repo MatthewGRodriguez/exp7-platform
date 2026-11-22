@@ -7,28 +7,42 @@
 //!   `ERR` (in 0..255 channel units) of the true colour at edge midpoints and centroids, down to `MIN_EDGE` device px.
 //! Colours are interpolated per channel on the packed bytes (unpremultiplied), like CanvasRenderingContext2D gradients.
 //! Points where a radial gradient is undefined paint transparent, as in canvas.
+//! A paint may carry a gradient transform (kind word bit 8, then 6 floats a b c d e f after the params): the gradient is defined
+//! in its own space and placed in item space by x' = a x + c y + e, y' = b x + d y + f (SVG gradientTransform). A circular radial
+//! under [rx, 0, 0, ry, cx, cy] is an ellipse. Without the bit the payload and the result are exactly as before.
 
 /// kinds and spread modes (wire values)
 pub const LINEAR: u32 = 1; pub const RADIAL: u32 = 2; pub const CONIC: u32 = 3;
 pub const PAD: u32 = 0; pub const REPEAT: u32 = 1; pub const REFLECT: u32 = 2;
+/// kind word flag: a gradient transform (6 floats) follows the 6 params
+pub const HAS_XFORM: u32 = 0x100;
 /// refinement error per channel (0..255) and smallest edge, in device px
 const ERR: f32 = 1.5; const MIN_EDGE: f32 = 0.75;
 /// safety limits per item: cuts per triangle (linear) and output triangles (all kinds)
 const MAX_CUTS: usize = 4096; const MAX_TRIS: usize = 400_000;
 
 #[derive(Clone, Debug)]
-pub struct Paint { pub kind: u32, pub spread: u32, pub p: [f32; 6], pub stops: Vec<(f32, u32)> }
+pub struct Paint { pub kind: u32, pub spread: u32, pub p: [f32; 6], pub stops: Vec<(f32, u32)>,
+    /// gradient transform (gradient space -> item space) and its inverse; None: identity (the gradient is in item space)
+    pub m: Option<[f32; 6]>, pub mi: [f64; 6] }
+/// inverse of an affine [a b c d e f] in f64, None when singular or not finite
+pub fn inv6(m: &[f32; 6]) -> Option<[f64; 6]> { let [a, b, c, d, e, f] = m.map(|v| v as f64); let det = a * d - b * c; if !(det != 0.0 && det.is_finite()) { return None }
+    let r = [d / det, -b / det, -c / det, a / det, (c * f - d * e) / det, (b * e - a * f) / det]; if r.iter().all(|v| v.is_finite()) { Some(r) } else { None } }
 
-/// PAINT payload: kind, spread, 6 floats (linear x0 y0 x1 y1 _ _; radial x0 y0 r0 x1 y1 r1; conic angle cx cy _ _ _), n, n x (offset f32, rgba u32)
+/// PAINT payload: kind, spread, 6 floats (linear x0 y0 x1 y1 _ _; radial x0 y0 r0 x1 y1 r1; conic angle cx cy _ _ _), n, n x (offset f32, rgba u32).
+/// kind | HAS_XFORM: 6 more floats (gradient transform a b c d e f) between the params and n; a transform that is not finite or
+/// not invertible, or any other kind bit, rejects the paint.
 pub fn parse(p: &[u32]) -> Option<Paint> {
     if p.len() < 9 { return None }
-    let kind = p[0]; let spread = p[1]; if !(LINEAR..=CONIC).contains(&kind) || spread > REFLECT { return None }
+    let has_m = p[0] & HAS_XFORM != 0; let kind = p[0] & !HAS_XFORM; let spread = p[1]; if !(LINEAR..=CONIC).contains(&kind) || spread > REFLECT { return None }
     let f = |i: usize| f32::from_bits(p[i]);
     let pp = [f(2), f(3), f(4), f(5), f(6), f(7)]; if pp.iter().any(|v| !v.is_finite()) { return None }
-    let n = p[8] as usize; if n == 0 || n > 4096 || p.len() < 9 + 2 * n { return None }
+    let (m, mi, k) = if has_m { if p.len() < 15 { return None } let m = [f(8), f(9), f(10), f(11), f(12), f(13)]; if m.iter().any(|v| !v.is_finite()) { return None }
+        let mi = inv6(&m)?; (Some(m), mi, 14) } else { (None, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0], 8) };
+    let n = p[k] as usize; if n == 0 || n > 4096 || p.len() < k + 1 + 2 * n { return None }
     let mut stops = Vec::with_capacity(n); let mut last = 0f32;
-    for k in 0..n { let o = f(9 + 2 * k); if !o.is_finite() { return None } let o = o.clamp(0.0, 1.0).max(last); last = o; stops.push((o, p[10 + 2 * k])) }
-    Some(Paint { kind, spread, p: pp, stops })
+    for j in 0..n { let o = f(k + 1 + 2 * j); if !o.is_finite() { return None } let o = o.clamp(0.0, 1.0).max(last); last = o; stops.push((o, p[k + 2 + 2 * j])) }
+    Some(Paint { kind, spread, p: pp, stops, m, mi })
 }
 
 #[inline] fn ch(c: u32, i: u32) -> f32 { ((c >> (8 * i)) & 255) as f32 }
@@ -41,6 +55,8 @@ impl Paint {
     /// gradient parameter at a point (None: undefined, paints transparent)
     pub fn t(&self, q: [f32; 2]) -> Option<f32> {
         let p = &self.p; let (x, y) = (q[0] as f64, q[1] as f64);
+        // item space -> gradient space (identity without a transform: x, y exactly as before)
+        let (x, y) = if self.m.is_some() { let i = &self.mi; (i[0] * x + i[2] * y + i[4], i[1] * x + i[3] * y + i[5]) } else { (x, y) };
         match self.kind {
             LINEAR => { let (dx, dy) = ((p[2] - p[0]) as f64, (p[3] - p[1]) as f64); let l2 = dx * dx + dy * dy; if l2 == 0.0 { return None }
                 Some((((x - p[0] as f64) * dx + (y - p[1] as f64) * dy) / l2) as f32) }
@@ -134,10 +150,11 @@ fn split(poly: &[[f32; 2]], f: impl Fn([f32; 2]) -> f32, a: &mut Vec<[f32; 2]>, 
 #[cfg(test)]
 mod t {
     use super::*;
+    const ID6: [f64; 6] = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
     fn rgba(r: u32, g: u32, b: u32, a: u32) -> u32 { r | g << 8 | b << 16 | a << 24 }
     fn area(t: &[([f32; 2], u32)]) -> f64 { t.chunks_exact(3).map(|c| { let (p, q, r) = (c[0].0, c[1].0, c[2].0); (((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])) as f64 * 0.5).abs() }).sum() }
     fn sq() -> Vec<[f32; 2]> { vec![[0.0, 0.0], [100.0, 0.0], [100.0, 50.0], [0.0, 0.0], [100.0, 50.0], [0.0, 50.0]] }
-    fn lin(stops: Vec<(f32, u32)>, spread: u32) -> Paint { Paint { kind: LINEAR, spread, p: [0.0, 0.0, 100.0, 0.0, 0.0, 0.0], stops } }
+    fn lin(stops: Vec<(f32, u32)>, spread: u32) -> Paint { Paint { kind: LINEAR, spread, p: [0.0, 0.0, 100.0, 0.0, 0.0, 0.0], stops, m: None, mi: ID6 } }
     /// interpolate the shaded mesh at a point (barycentric in the containing triangle)
     fn sample(m: &[([f32; 2], u32)], q: [f32; 2]) -> Option<[f32; 4]> { for c in m.chunks_exact(3) { let (a, b, d) = (c[0].0, c[1].0, c[2].0);
         let den = (b[1] - d[1]) * (a[0] - d[0]) + (d[0] - b[0]) * (a[1] - d[1]); if den.abs() < 1e-9 { continue }
@@ -148,24 +165,50 @@ mod t {
         assert!(worst <= tol, "worst {worst}"); worst }
     #[test] fn linear_two_stops_needs_no_cuts() { let p = lin(vec![(0.0, rgba(255, 0, 0, 255)), (1.0, rgba(0, 0, 255, 255))], PAD); let mut o = vec![]; p.shade(&sq(), 1.0, &mut o);
         assert_eq!(o.len(), 6); assert!((area(&o) - 5000.0).abs() < 1e-3); close(&o, &p, 1.0); }
-    #[test] fn linear_multi_stop_and_pad_is_exact() { let p = Paint { kind: LINEAR, spread: PAD, p: [20.0, 0.0, 80.0, 0.0, 0.0, 0.0], stops: vec![(0.0, rgba(255, 0, 0, 255)), (0.3, rgba(0, 255, 0, 128)), (1.0, rgba(0, 0, 255, 0))] };
+    #[test] fn linear_multi_stop_and_pad_is_exact() { let p = Paint { kind: LINEAR, spread: PAD, p: [20.0, 0.0, 80.0, 0.0, 0.0, 0.0], stops: vec![(0.0, rgba(255, 0, 0, 255)), (0.3, rgba(0, 255, 0, 128)), (1.0, rgba(0, 0, 255, 0))], m: None, mi: ID6 };
         let mut o = vec![]; p.shade(&sq(), 1.0, &mut o); assert!((area(&o) - 5000.0).abs() < 1e-2); close(&o, &p, 1.0); }
-    #[test] fn repeat_and_reflect_are_exact() { for sp in [REPEAT, REFLECT] { let p = Paint { kind: LINEAR, spread: sp, p: [0.0, 0.0, 30.0, 10.0, 0.0, 0.0], stops: vec![(0.0, rgba(0, 0, 0, 255)), (0.5, rgba(255, 128, 0, 255)), (1.0, rgba(255, 255, 255, 255))] };
+    #[test] fn repeat_and_reflect_are_exact() { for sp in [REPEAT, REFLECT] { let p = Paint { kind: LINEAR, spread: sp, p: [0.0, 0.0, 30.0, 10.0, 0.0, 0.0], stops: vec![(0.0, rgba(0, 0, 0, 255)), (0.5, rgba(255, 128, 0, 255)), (1.0, rgba(255, 255, 255, 255))], m: None, mi: ID6 };
         let mut o = vec![]; p.shade(&sq(), 1.0, &mut o); assert!((area(&o) - 5000.0).abs() < 1e-2); close(&o, &p, 1.0); } }
-    #[test] fn hard_stop_is_sharp() { let p = Paint { kind: LINEAR, spread: PAD, p: [0.0, 0.0, 100.0, 0.0, 0.0, 0.0], stops: vec![(0.0, rgba(255, 0, 0, 255)), (0.5, rgba(255, 0, 0, 255)), (0.5, rgba(0, 0, 255, 255)), (1.0, rgba(0, 0, 255, 255))] };
+    #[test] fn hard_stop_is_sharp() { let p = Paint { kind: LINEAR, spread: PAD, p: [0.0, 0.0, 100.0, 0.0, 0.0, 0.0], stops: vec![(0.0, rgba(255, 0, 0, 255)), (0.5, rgba(255, 0, 0, 255)), (0.5, rgba(0, 0, 255, 255)), (1.0, rgba(0, 0, 255, 255))], m: None, mi: ID6 };
         let mut o = vec![]; p.shade(&sq(), 1.0, &mut o); assert_eq!(sample(&o, [49.9, 10.0]).unwrap()[0].round(), 255.0); assert_eq!(sample(&o, [50.1, 10.0]).unwrap()[2].round(), 255.0); close(&o, &p, 1.0); }
     #[test] fn radial_and_conic_within_error() {
-        let r = Paint { kind: RADIAL, spread: PAD, p: [50.0, 25.0, 0.0, 50.0, 25.0, 40.0], stops: vec![(0.0, rgba(255, 255, 255, 255)), (1.0, rgba(0, 0, 80, 255))] };
+        let r = Paint { kind: RADIAL, spread: PAD, p: [50.0, 25.0, 0.0, 50.0, 25.0, 40.0], stops: vec![(0.0, rgba(255, 255, 255, 255)), (1.0, rgba(0, 0, 80, 255))], m: None, mi: ID6 };
         let mut o = vec![]; r.shade(&sq(), 2.0, &mut o); assert!((area(&o) - 5000.0).abs() < 1e-2); close(&o, &r, 3.0);
-        let f = Paint { kind: RADIAL, spread: REFLECT, p: [30.0, 20.0, 5.0, 60.0, 25.0, 30.0], stops: vec![(0.0, rgba(255, 0, 0, 255)), (1.0, rgba(0, 255, 0, 255))] };
+        let f = Paint { kind: RADIAL, spread: REFLECT, p: [30.0, 20.0, 5.0, 60.0, 25.0, 30.0], stops: vec![(0.0, rgba(255, 0, 0, 255)), (1.0, rgba(0, 255, 0, 255))], m: None, mi: ID6 };
         let mut o = vec![]; f.shade(&sq(), 2.0, &mut o); assert!((area(&o) - 5000.0).abs() < 1e-2);
-        let c = Paint { kind: CONIC, spread: PAD, p: [0.0, 50.0, 25.0, 0.0, 0.0, 0.0], stops: vec![(0.0, rgba(255, 0, 0, 255)), (0.5, rgba(0, 255, 0, 255)), (1.0, rgba(255, 0, 0, 255))] };
+        let c = Paint { kind: CONIC, spread: PAD, p: [0.0, 50.0, 25.0, 0.0, 0.0, 0.0], stops: vec![(0.0, rgba(255, 0, 0, 255)), (0.5, rgba(0, 255, 0, 255)), (1.0, rgba(255, 0, 0, 255))], m: None, mi: ID6 };
         let mut o = vec![]; c.shade(&sq(), 2.0, &mut o); assert!((area(&o) - 5000.0).abs() < 1e-2); assert!(o.len() / 3 < 20000, "{}", o.len() / 3); }
     #[test] fn radial_canvas_semantics() { // concentric: t = d / r; focal outside the end circle leaves a cone undefined (transparent)
-        let r = Paint { kind: RADIAL, spread: PAD, p: [0.0, 0.0, 0.0, 0.0, 0.0, 10.0], stops: vec![(0.0, 0), (1.0, 0)] };
+        let r = Paint { kind: RADIAL, spread: PAD, p: [0.0, 0.0, 0.0, 0.0, 0.0, 10.0], stops: vec![(0.0, 0), (1.0, 0)], m: None, mi: ID6 };
         assert!((r.t([5.0, 0.0]).unwrap() - 0.5).abs() < 1e-6); assert!((r.t([0.0, 20.0]).unwrap() - 2.0).abs() < 1e-6);
-        let f = Paint { kind: RADIAL, spread: PAD, p: [0.0, 0.0, 1.0, 10.0, 0.0, 2.0], stops: vec![(0.0, 0), (1.0, 0)] };
+        let f = Paint { kind: RADIAL, spread: PAD, p: [0.0, 0.0, 1.0, 10.0, 0.0, 2.0], stops: vec![(0.0, 0), (1.0, 0)], m: None, mi: ID6 };
         assert!(f.t([-50.0, 0.0]).is_none()); assert!(f.t([10.0, 0.0]).is_some()); }
+    #[test] fn elliptical_radial_is_a_transformed_circle() {
+        // the unit circle about (0, 0) placed by [40, 0, 0, 20, 50, 25]: an ellipse with radii 40 x 20 about (50, 25)
+        let e = Paint { kind: RADIAL, spread: PAD, p: [0.0, 0.0, 0.0, 0.0, 0.0, 1.0], stops: vec![(0.0, rgba(255, 255, 255, 255)), (1.0, rgba(0, 0, 80, 255))], m: Some([40.0, 0.0, 0.0, 20.0, 50.0, 25.0]), mi: inv6(&[40.0, 0.0, 0.0, 20.0, 50.0, 25.0]).unwrap() };
+        for (q, t) in [([90.0, 25.0], 1.0), ([50.0, 45.0], 1.0), ([10.0, 25.0], 1.0), ([70.0, 25.0], 0.5), ([50.0, 35.0], 0.5), ([50.0, 25.0], 0.0)] { assert!((e.t(q).unwrap() - t).abs() < 1e-6, "{q:?}") }
+        let mut o = vec![]; e.shade(&sq(), 2.0, &mut o); assert!((area(&o) - 5000.0).abs() < 1e-2); close(&o, &e, 3.0);
+        // the same paint written as kind | HAS_XFORM parses to the same thing; the plain encoding keeps m None
+        let w: Vec<u32> = [RADIAL | HAS_XFORM, PAD].into_iter().chain([0.0f32, 0.0, 0.0, 0.0, 0.0, 1.0, 40.0, 0.0, 0.0, 20.0, 50.0, 25.0].map(f32::to_bits)).chain([2, 0f32.to_bits(), rgba(255, 255, 255, 255), 1f32.to_bits(), rgba(0, 0, 80, 255)]).collect();
+        let p = parse(&w).unwrap(); assert_eq!(p.m, e.m); assert_eq!(p.kind, RADIAL); for q in [[70.0, 25.0], [33.0, 12.0]] { assert_eq!(p.color(q), e.color(q)) }
+        let plain = parse(&[RADIAL, PAD, 0, 0, 0, 0, 0, 1f32.to_bits(), 1, 0, 0xFF]).unwrap(); assert!(plain.m.is_none());
+    }
+    #[test] fn transform_keeps_linear_exact_and_identity_changes_nothing() {
+        let st = vec![(0.0, rgba(255, 0, 0, 255)), (0.5, rgba(0, 255, 0, 255)), (1.0, rgba(0, 0, 255, 255))];
+        let m = [0.5, 0.3, -0.2, 1.5, 10.0, 5.0]; let l = Paint { kind: LINEAR, spread: REFLECT, p: [0.0, 0.0, 30.0, 0.0, 0.0, 0.0], stops: st.clone(), m: Some(m), mi: inv6(&m).unwrap() };
+        let mut o = vec![]; l.shade(&sq(), 1.0, &mut o); assert!((area(&o) - 5000.0).abs() < 1e-2); close(&o, &l, 1.0);
+        let a = Paint { kind: RADIAL, spread: PAD, p: [50.0, 25.0, 0.0, 50.0, 25.0, 40.0], stops: st.clone(), m: None, mi: ID6 };
+        let b = Paint { m: Some([1.0, 0.0, 0.0, 1.0, 0.0, 0.0]), ..a.clone() }; let (mut oa, mut ob) = (vec![], vec![]); a.shade(&sq(), 2.0, &mut oa); b.shade(&sq(), 2.0, &mut ob);
+        assert_eq!(oa.len(), ob.len()); for (x, y) in oa.iter().zip(ob.iter()) { assert_eq!(x, y) }
+    }
+    #[test] fn parse_rejects_bad_transforms() {
+        let base = |k: u32, m: [f32; 6]| -> Vec<u32> { [k, PAD].into_iter().chain([0.0f32, 0.0, 0.0, 0.0, 0.0, 1.0].map(f32::to_bits)).chain(m.map(f32::to_bits)).chain([1, 0, 0xFF]).collect() };
+        assert!(parse(&base(RADIAL | HAS_XFORM, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0])).is_some());
+        assert!(parse(&base(RADIAL | HAS_XFORM, [1.0, 2.0, 0.5, 1.0, 0.0, 0.0])).is_none(), "singular");
+        assert!(parse(&base(RADIAL | HAS_XFORM, [f32::NAN, 0.0, 0.0, 1.0, 0.0, 0.0])).is_none());
+        assert!(parse(&base(RADIAL | 0x200, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0])).is_none(), "unknown kind bit");
+        assert!(parse(&base(RADIAL | HAS_XFORM, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0])[..14]).is_none(), "short");
+    }
     #[test] fn parse_rejects_bad() { assert!(parse(&[1, 0, 0, 0, 0, 0, 0, 0, 0]).is_none()); assert!(parse(&[9, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]).is_none());
         let p = parse(&[1, 2, 0, 0, 1f32.to_bits(), 0, 0, 0, 2, 0.7f32.to_bits(), 1, 0.2f32.to_bits(), 2]).unwrap(); assert_eq!(p.stops[1].0, 0.7); /* monotonic */ }
 }

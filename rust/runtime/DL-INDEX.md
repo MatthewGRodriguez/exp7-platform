@@ -126,3 +126,27 @@ Changes `runtime/src/dl.rs`, `runtime/src/dl.wgsl`, two wrappers in `runtime/src
 **Parity.** `tests/xform.mjs` compares the new and the 1.8.73 wasm after every step of a synthetic corpus (all item kinds, node transforms, nested and scrolled groups, patches, resize, compact), and for 115 Budget views at dpr 1 and 2. It compares vertices, draw ranges, uniforms, dirty ranges, the first 8 words of every group record, identity matrices, and hit results on a grid. All match.
 
 **Not updated.** `tools/dl_replay/main.rs` still reads 8-word group records in `canon_vis`. Built against this runtime it needs a stride of 12 there.
+
+## Group pose and opacity, TILE, gradient transforms (2026-11-22)
+
+Changes `runtime/src/dl.rs`, `runtime/src/paint.rs`, `runtime/src/dl.wgsl`, two wrappers in `runtime/src/lib.rs`, and the host (branch `ash/frames-loops-paints`).
+
+**Group table.** Word 2 of each 12-word record, unused before, is the group's fade: 1 − opacity, where opacity is the group's own `la` times its parents'. It is written as exactly 0.0 when the composed opacity is 1, so default tables are bit-identical. The vertex shader multiplies vertex alpha by `1 − o.z`. Word 3 stays 0.
+
+**Pose.** A group has an own translation `lt` (0 by default) besides its matrix `lm` and origin `lo`. The own offset term is `lo − lm·lo + lt`, and it is added only when the matrix is not identity or `lt` is not 0, so default offsets keep their exact words. `set_group_pose(gid, m, o, t, a)` returns -1 unknown, -2 not finite, -3 rotation/shear on a group with child groups, or -6 opacity outside 0..1. It changes nothing on error. It calls `groups_update()` always and `sweep()` only when geometry changed. No `F_VERTS`, `F_REALLOC` or `F_RANGES`. Exports: `jrd_group_pose(h, gid, a, b, c, d, ox, oy, tx, ty, al)`, `jrd_group_alpha(h, gid, al)`, `jrd_group_get_alpha(h, gid)` (-1 unknown).
+
+**GPOSE patch op 0x2B** (10 words: gid, a, b, c, d, ox, oy, tx, ty, alpha). A non-finite value or an opacity out of range makes the patch malformed (-2). Rotation/shear on a group with child groups gives -3. GPOSE with Insert, Append or Remove in the same patch gives -7. All three are checked before any op is applied. An unknown gid is skipped (counted, like other ops). A patch of only GPOSE ops never compacts.
+
+**TILE item op 12** (nx, ny, f dx, f dy, k, then k item ops). It becomes one `Item::Tiled`. The items are tessellated once in local space and placed nx × ny times, row by row (copy (i, j) at `(i·dx, j·dy)`). A PAINT right before TILE paints the whole grid (the paint sees grid coordinates); PAINT inside paints the next inner item per copy. The following are rejected (-2 for a list or patch):
+- nx or ny of 0, or more than 4096 copies
+- k of 0 or more than 256
+- non-finite steps
+- a tile inside a tile
+- a node or replace that ends before k items
+- rich text with hit runs inside a tile
+
+Bounds for `near()` and `sweep()` are the inner bounds plus the step extents, negative steps included. `COLOR` / `COLORITEM` recolour every copy. `is_item` is now 2..=12.
+
+**Gradient transform.** PAINT kind bit 0x100: 6 f32 after the params (a b c d e f, gradient space → item space), then n and the stops. A non-finite or singular matrix, or an unknown kind bit, rejects the list. `Paint::t()` maps an item point through the f64 inverse before the usual linear, radial or conic evaluation, so refinement and error bounds are unchanged. Without the bit, the encoding and every colour are unchanged.
+
+**Tests.** `pose_tile_tests` in `dl.rs` (8), `paint::t` transform tests (3), `tests/paints.mjs`, `tests/frames.mjs`, `tests/gpu/paints.html`.

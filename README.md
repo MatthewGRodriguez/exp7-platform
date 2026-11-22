@@ -194,6 +194,62 @@ Every clip/scroll group now has a 2x2 matrix and an origin. The host sets them w
 - `node tests/run.mjs xform`: draw-list parity against the 1.8.73 wasm (read with git from `5763547:src/jrender.wasm`) for a synthetic corpus and all 115 Budget views at dpr 1 and 2; no retessellation on `setGroupTransform`; inverse hit tests; loud failures; wrap against `richLayout`.
 - `tests/gpu/xform.html` draws with WebGPU, reads the canvas back and checks pixels for scale, clip and rotation. Open it from a local server (see the file).
 
+## Frames, loop poses, elliptical gradients and tile paint (2026-11-22, not shipped yet)
+
+Branch `ash/frames-loops-paints`. Like the 2026-11-15 work, this changes `src/` and the wasm, so `src/` does not match the exp7-platform lean until it ships there. The draw-list format is only extended: every list and patch the 1.8.122 host writes gives the same bytes, vertices, group table and hits as before (`node tests/run.mjs xform` and `paints`).
+
+### Frame scheduling (the 60 and 120 frames a second Claude saw)
+
+What Chrome on Matthew's Mac showed at 1.8.122, and why:
+
+- **About 60 rAF a second with nothing looping** come from the lean, not the renderer: `Slabs.ask()` in the `jrviews` script of exp7-platform 1.8.122 (`exp7-platform-lean.html` line 6313) asks for the next frame from every frame while `window.EXP7_SLAB_CONFIG.ambient.enabled` is true (the `slab-config` script; periodMs 69000) and the view is active with slabs. It is the unnamed arrow callback. It draws only when the ring offset changes, but it asks for a frame every frame. Measured in headless Chrome on the 1.8.122 lean: 180 of 182 rAF calls in 3 idle seconds come from `Slabs.ask`, and 2 come from the renderer. With this branch's host packed into a copy of the same lean, 180 of 180 come from `Slabs.ask`.
+- **About 120 with a loop playing** is the renderer: `Exp7Art.playView` runs its own rAF step. Each step's `Patch.replace` called the old `Renderer.request()`, which asked for another rAF, and the step's `r.draw()` then presented at once. So every frame had two rAF and two presents. Measured in headless Chrome on the 1.8.122 lean (60 steps): 60 loop rAF + 61 renderer rAF and 121 presents. With this branch's host: 60 loop rAF + 0 renderer rAF and 61 presents.
+
+The host now has one frame scheduler for every renderer on the page:
+
+- **Idle asks for nothing.** A scene change asks for one shared frame. When nothing waits, no frame is pending.
+- **`draw()` coalesces.** In a `JRender.frame` callback, `draw()` marks the renderer and the frame presents it once at its end. Anywhere else (an event, a timer, the page's own rAF), it presents once at the end of the current task, before the browser shows the frame. N `draw()` calls give 1 present. A change followed by `draw()` in the same task asks for no frame. `draw()` now returns 0, and nothing in the lean reads its result.
+- **`present()`** draws now. `read()` and autoSize use it.
+- **`JRender.frame(cb)`** runs `cb(t)` in the next shared frame (call it again to keep going) and returns a cancel function.
+- **`JRender.frameStats()`** gives `{ requested, frames, presents, coalesced, pending, waiting }` for checks on hardware.
+- Errors in callbacks are rethrown from a microtask, and the rest still run.
+
+### Loops with no retessellation: group pose and opacity
+
+Each group record's third word (unused before) is now the group's fade, 1 − opacity, multiplied down from its parents. It is 0 by default, so default group tables are byte-identical. The vertex shader multiplies vertex alpha by 1 − fade. This is a per-vertex fade, not a layer: inside a faded group, overlapping items show through each other, exactly as if each item's colour were faded. That is what `Patch.replace` with faded colours gives today.
+
+```js
+scene.setGroupPose(gid, [a, b, c, d], [ox, oy], [tx, ty], opacity); // content p -> m (p - origin) + origin + t, then placement; one group-table write
+scene.setGroupOpacity(gid, opacity); scene.groupOpacity(gid);
+patch.pose(gid, m, origin, t, opacity)                               // GPOSE (0x2B), several parts in one patch
+```
+
+They throw, and change nothing, for an unknown group, a value that is not finite, an opacity outside 0..1, or rotation/shear on a group with child groups. GPOSE may not share a patch with insert, append or remove (-7). Measured in Node over 60 frames of a 3-part loop: `Patch.replace` uploads 305,280 B of vertices and takes 25.9 µs a frame of CPU; `Patch.pose` uploads 11,520 B (192 B of group table a frame), touches no vertex and takes 6.5 µs. Vertex positions match the moved items within 1e-3 px, and alpha matches within one 8-bit step.
+
+How Claude's player (`Exp7Art.player` / `playView`, lean 1.8.121) would use it (the lean is unchanged here; Claude wires it):
+
+1. When a view is built, put each loop part's items in their own group, with rect = the node's slot (or the scene) so nothing clips, and a node inside it. To keep paint order, split the node's items into before / part / after nodes. This is a draw-list change in `JRViews.items` or the view builder, done once.
+2. Each frame, for each part with key `[t, dx, dy, s, o]` about `pivot`, push `patch.pose(partGroup, [s, 0, 0, s], pivot, [dx, dy], o)`, and send one patch for the view. Or call `scene.setGroupPose` per part.
+3. Drive it with `JRender.frame(step)` instead of the player's own rAF, or keep the player's rAF and keep calling `r.draw()`, which now coalesces. Either way it is one rAF and one present a frame.
+4. Node transforms (slab parallax) are not group poses. A part inside a node that also moves needs that motion composed into its pose.
+
+Not covered: host images and text fields placed by the host do not follow poses, as with group transforms.
+
+### Elliptical radial gradients (and transforms on any gradient)
+
+A gradient may carry `transform: [a, b, c, d, e, f]` (SVG `gradientTransform`: gradient space to item space). On the wire, PAINT's kind gets bit 0x100 and the 6 floats follow the params. Without it, the encoding is byte-identical to before. `JRender.ellipse(cx, cy, rx, ry, stops, { angle, spread })` is a radial on the unit circle placed by `[rx·cos, rx·sin, −ry·sin, ry·cos, cx, cy]`. Linear and conic accept a transform too. A transform that is not finite or not invertible throws in the host and is rejected by the wasm. The colours follow the ellipse within 1 step of 255 (Node) and on the GPU.
+
+### Tile paint
+
+`dl.node(id).tile(nx, ny, dx, dy, b => b.rect(...)..., paint?)` writes one TILE item (op 12: nx, ny, f dx, f dy, k) followed by its k items. They are drawn nx × ny times, at `(i·dx, j·dy)`. Limits are nx·ny ≤ 4096 and 1 ≤ k ≤ 256, with no tile inside a tile. A gradient given as `paint` covers the whole grid; PAINT inside the tile paints each copy. The tile is one item of its node, so `colorItem(node, i)` recolours every copy. A slot tiled from the 1.8.120 tile fit becomes one item and about a third of the bytes (3 × 2 tile: 116 B against 332 B). The core still writes a vertex for every copy, so vertex count and GPU cost are unchanged (32 × 32 tile of 2 items: 124 B of list, 58,368 vertices). A per-node clip was not added: groups already clip.
+
+### How it was checked
+
+- `cargo test --release` in `rust/runtime`: 34 unit tests (new: `pose_tile_tests`, three paint transform tests) and 7 integration tests.
+- `node tests/run.mjs`: every layer, including the new `frames` (rAF and present counting, with the 1.8.122 host from git as the 120-a-second baseline) and `paints`.
+- `node tests/gpu/run.mjs` (headless Chrome, SwiftShader WebGPU): `tests/gpu/xform.html` and `tests/gpu/paints.html` (opacity, pose, ellipse and tile pixels; 0 rAF idle; 1 present for 10 draw() calls; 30 rAF and 30 presents for a 30-frame pose loop).
+- Not checked on Matthew's Mac (Chrome or Safari, real GPU).
+
 ## How to extract again
 
 From a checkout of this repo and a checkout of `exp7-platform`:

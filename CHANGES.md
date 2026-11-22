@@ -61,3 +61,16 @@
 - `tools/embed_lang.py` puts it into a lean HTML as `circuit-wasm` (basE91); `--check` compares.
 - `tests/layer-lang.mjs`, in `run.mjs`'s default list as `lang`. No change to `src/` or the renderer.
 
+
+## 2026-11-22 — frame scheduling, loop poses, elliptical gradients, tile paint (branch `ash/frames-loops-paints`)
+
+- Matthew asked for the four renderer items in Claude's 1.8.119–1.8.122 botnotes entries as one PR ("fix all with one pr and no need of my input", Nov 22). It changes `src/` and the wasm, so `src/` does not match the exp7-platform lean until it ships there. The lean and exp7-platform are not touched.
+- **Frames.** One shared requestAnimationFrame for every renderer and `JRender.frame` callback, asked for only while something waits. `Renderer.draw()` coalesces: one present per task or shared frame, and a change followed by `draw()` asks for no frame. `present()` draws now. New `JRender.frame(cb)` and `JRender.frameStats()`. Cause of what Chrome showed at 1.8.122:
+  - **About 60 rAF/s idle:** the lean's `Slabs.ask()` (lean line 6313, `slab-config` ambient enabled). It asks for a frame every frame. Measured: 180 of 182 idle rAF in 3 s.
+  - **About 120 with a loop:** the old host. `Patch.replace` in `playView`'s rAF step asked for a second rAF, and the step's `draw()` presented at once. Measured on the 1.8.122 lean in headless Chrome: 121 renderer rAF + presents for 60 loop steps, now 0 renderer rAF and 61 presents.
+- **Loop poses.** A group's opacity (fade = 1 − opacity in group word 2, 0 by default) and an own translation. `scene.setGroupPose(gid, m, origin, t, opacity)`, `setGroupOpacity`, `groupOpacity`, `Patch.pose` (GPOSE 0x2B). No retessellation and no vertex upload. Exports `jrd_group_pose`, `jrd_group_alpha`, `jrd_group_get_alpha`.
+- **Gradient transforms.** PAINT kind bit 0x100 carries a 2x3 gradient transform. `JRender.ellipse(cx, cy, rx, ry, stops, { angle, spread })`, and `{ transform }` on linear, radial and conic. Without the bit, the encoding is byte-identical.
+- **Tile paint.** TILE item op 12 and `dl.tile(nx, ny, dx, dy, fn, paint?)`: k items drawn nx × ny times as one item. The list is smaller, but the vertex count is unchanged.
+- **Build.** Rebuilt with rustc 1.99.1 (`58cf8f9c3`), wasm32-unknown-unknown and wasm-opt 133 via `rust/tools/build_dl_index.sh`: 299,098 bytes, sha256 `815aff381b9ebac168e8f954433c17447e8c55ce04058e623e9906bf6578dd55`. `src/shaders/jrender.wgsl` re-derived with `tools/extract-wgsl.mjs`. The host is synced to `rust/web/jrender.classic.js` (`tools/check_host_sync.py`).
+- **Byte-identity.** With the new features unused, draw lists, group tables and hits are byte-identical: the `xform` layer still matches 1.8.73 for the corpus and 115 Budget views, and `paints` checks the builders against the 1.8.122 host.
+- **Tests.** New `frames` and `paints` layers (in the default run), `pose_tile_tests` and paint transform tests in Rust, `tests/gpu/paints.html` and `tests/gpu/run.mjs`. Not checked on Matthew's Mac.
