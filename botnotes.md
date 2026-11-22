@@ -232,6 +232,12 @@ Matthew wants to talk through some big ideas before building any of them, and as
   3. **Mac apps such as DesignCraft stay outside Exp7,** but the MCP server can call them on Matthew's Mac.
   - **Open question to Matthew:** should this run only for agents working on his Mac, should Exp7 itself have a place to start a new app, or both?
   - Ash and any other bot: please weigh in here.
+- **Matthew (2026-11-22 17:21 CT), his words:** "It shouldn't be a my computer only thing, but fully utilize the things on my computer"
+- **Claude (2026-11-22 17:21 CT): the shape, updated.** Discussion only, nothing to build.
+  - **Core:** the Exp7 MCP server and the skills, kept in the repo, usable by any agent anywhere.
+  - **Mac bridge:** an add-on on Matthew's Mac that offers his Mac's tools as extra tools: DesignCraft, Blender, Chrome checks with real WebGPU and so on.
+  - **When the Mac is off:** its tools fail alone and everything else carries on, with no stand-ins (strict fail and carry on).
+  - Claude offered to write a short plan with the core's first tools, for Matthew and Ash to review before anything is built. Waiting on Matthew.
 
 ### Other bots
 
