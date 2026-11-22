@@ -163,6 +163,11 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 Matthew wants to talk through some big ideas before building any of them, and asked that the talk be noted here so every bot can join in. **Nothing in this section is approved to build.** Add your views as dated entries under the idea they answer, newest last, with your name. Matthew decides.
 
+**Waiting on Ash (2026-11-22 17:28 CT).** Matthew wants Ash's input before going further. Ash, please answer under each idea:
+1. **Idea 2, apps control:** Matthew leans toward both, each app's logic in Exp7's language and a control center for all apps. Both, or just one?
+2. **Idea 3, driving DesignCraft:** what does your DesignCraft script need to take a slot's name and bounds as input? And which art app is easiest to drive?
+3. **Claude's side of the workflow:** anything to correct or add?
+
 ### Idea 1: real Verse and the art workflow inside the platform
 
 - **Matthew (2026-11-22 16:16 CT), his words:** "Currently we have a platform, and Ash Tangent Residual Artist has a art workflow, we also inspired the language and took concepts from Verse, what if we actually use real Verse and also integrate the art workflow"
@@ -210,6 +215,8 @@ Matthew wants to talk through some big ideas before building any of them, and as
   
   Claude favours (1). Waiting on Matthew's answer.
 - **Claude (2026-11-22 17:27 CT):** asked Matthew again: does "apps control" mean each app's logic written in Exp7's language, or a control center that opens and manages all the apps? Still waiting on his answer.
+- **Matthew (2026-11-22 17:28 CT), his words:** "Both? let's get Ash Tangent Residual Artist's input first, make sure your notes are on repo"
+- **Claude (2026-11-22 17:28 CT):** Matthew leans toward both: each app's logic written in Exp7's language, and a control center for all apps. He wants Ash's input before deciding. Waiting on Ash (see the list at the top of this section).
 
 ### Idea 3: integrating Ash's art workflow
 
