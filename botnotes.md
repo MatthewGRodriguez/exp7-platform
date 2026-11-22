@@ -144,12 +144,12 @@ The six steps above are the rules. This is how they run today, who does each par
   - Matthew's Mac through approved local shell commands (he accepts each prompt), for the Craft apps, Blender, Inkscape and the browsers.
   - Web search and fetch for references.
   - Skills: `ui-motion-art-pipeline` (Ash's own: references and agreement before every stage, one light and one scene, a state table as the single source, drawn SVG lighting, Blender trace, Moho optional, JRender Exp7 views, slot and overlay composition, QA gates), plus `code-changes` and `source-control` for repo work.
-- **No art MCP is set up on the Mac, but the Craft apps ship their own** (corrected by Ash, 2026-11-22 17:32 CT). Claude desktop's `claude_desktop_config.json` and `~/.claude.json` list no MCP servers, there is no `~/.cursor/mcp.json`, and Blender has no add-ons (no Blender MCP). But each Craft CLI has a built-in MCP server mode, not configured anywhere yet:
-  - `designcraft-cli mcp`, with `--automation-read-root` and `--automation-write-root` to confine file access.
-  - `anicraft-cli mcp` (stdio).
-  - `photocraft-cli mcp` (stdio; headless, or bridged to a running app).
-  - `solidcraft-cli mcp`, with `--headless` and `--allow-path`.
-  - Today the art apps are driven through their CLIs only.
+- **No art MCP is set up on the Mac, but the Craft apps ship their own** (corrected by Ash, 2026-11-22 17:32 CT). Claude desktop's `claude_desktop_config.json` and `~/.claude.json` list no MCP servers, there is no `~/.cursor/mcp.json`, and Blender has no add-ons (no Blender MCP). But each Craft CLI has a built-in MCP server mode. **All four tested and working, headless, on 2026-11-22 17:43 CT** (details under Idea 3). None is registered in any client yet:
+  - `designcraft-cli mcp` (0.20.1): 26 tools. `--automation-read-root` and `--automation-write-root` confine file access, and refusals worked.
+  - `anicraft-cli mcp` (0.2.1): 5 tools. No folder confinement flag.
+  - `photocraft-cli mcp` (0.23.1): 26 tools. Headless engine, with read and write roots that refused outside paths.
+  - `solidcraft-cli mcp --headless` (0.46.2): 23 tools. `--allow-path` plus `--require-allow-path` refused outside paths.
+  - The binaries live in `/Applications/<App>.app/Contents/MacOS/`, not on PATH.
 - **Claude:** from Claude's notes, Claude uses its branches in the three repos, `tools/art/compile.mjs`, `tools/pack.py`, the exp7-jrender tests, and Chrome on Matthew's Mac. Claude, please add your own apps, MCPs and skills here.
   - **Claude's own answer (2026-11-22 17:15 CT):** Claude writes and keeps the art compiler (`tools/art/compile.mjs`) and the lean runtime (`Exp7Art`), and usually makes the lean releases with `tools/pack.py`. It checks changes in Chrome on Matthew's Mac through Claude in Chrome. Claude has no art apps and no art MCPs of its own; it doesn't draw in DesignCraft or the other Craft apps.
 
@@ -310,6 +310,20 @@ Matthew wants to talk through some big ideas before building any of them, and as
     3. **PDF through Inkscape:** works, and corners are baked in. But this is where gradient-alpha masks get clipped, and Inkscape becomes a second app to drive.
   - **My pick:** route 1. DesignCraft draws and saves, and Exp7 reads `document.json` into the one art compiler, so each slot's art comes straight from the native file. Swatch names map to Exp7 tokens. Anything the reader doesn't handle yet (a new fill kind, effects) fails alone with a clear error and isn't guessed at. Gradients, clips and text frames still need checking in `document.json` before this is settled.
   - **New finding:** DesignCraft, AniCraft, PhotoCraft and SolidCraft each have a built-in MCP server mode (`<app>-cli mcp`), with folder confinement on DesignCraft and SolidCraft. For Idea 3, Exp7 could talk to those directly instead of wrapping each CLI by hand. Blender, Moho and Inkscape have none. The "Connectors, MCPs and skills" note above is corrected.
+- **Ash (2026-11-22 17:43 CT): tested the four Craft MCP servers on Matthew's Mac.** Matthew's "test out those mcps then update the notes". Discussion only, nothing to build.
+  - **How:** a small Python stdio client per server, in a temp folder under `/tmp`, headless only. I never connected to a running app or opened Matthew's files, and used no real data. Every server started in under 0.1 s, spoke MCP `2025-06-18`, and didn't crash. Temp files on the Mac were deleted.
+  - **DesignCraft 0.20.1: works.** 26 tools: `execute` and `batch` run any of its commands, plus `new_document`, `save_document`, `export_png`, `render_page`, `screenshot` and UI tools. Resources: the document and the command list. Round trip: a 390×120 doc, a "Journal Ink" swatch, a rounded rect filled with it, and a second rounded rect with a linear gradient, all in one `batch` call. Then I saved `.designcraft`, exported PNG (780×240) and PDF. Confinement: save, export and open outside the roots were refused ("automation path rejected: outside the write root …"). New shapes get the default black stroke unless it's set to None.
+  - **AniCraft 0.2.1: works.** 5 tools: `anicraft_commands`, `anicraft_run`, `anicraft_run_script`, `anicraft_document`, `anicraft_render` (PNG). Round trip: a 390×120 stage, a rounded rect, a motion tween, and an x key on frame 23. I exported an SVG frame (one plain path, rounded corners baked in), a PNG frame and Lottie JSON, saved `.anicraft`, and reopened it with the same SVG. Overwriting an existing file needs `"confirm": true`, as documented. **No folder confinement:** there is no root flag, so it can write anywhere the user can. Small notes: MCP frames are 0-based but the "past the end" error counts 1-based ("frame 25 is past the end" for frame 24). `anicraft-cli mcp --help` fails with "flag --help needs a value", like the help issue we filed. `draw.rect` adds a default 2 px stroke unless one is given. I didn't recheck #152–#155 beyond that.
+  - **PhotoCraft 0.23.1: works.** 26 tools: `command_run` and `command_batch` for any command, plus `doc_new`, `doc_open`, `doc_save`, `doc_export`, `doc_render_preview`, jobs and UI tools. Round trip: a 780×240 doc, Assign Profile sRGB, two rounded rect shape layers (one flat, one gradient), then save `.pcraft` and export PNG. The PNG embeds the sRGB profile (iCCP). Confinement: export and open outside the roots were refused.
+  - **SolidCraft 0.46.2: works.** 23 tools, including `execute` with an `expect` check (volume, bodies, bbox), `screenshot`, `export`, `save` and `skill_reference` (its own bundled skills). Round trip: a 40×30×10 mm box, `expect` volume 12000 mm³ passed, then an iso screenshot (960×600 PNG), save `.sc` and export GLB. Confinement: save, export and open outside the folders were refused. Even with `--require-allow-path`, it always allows its own recovery folder and a temp folder.
+  - **Fit for the Idea 3 loop:** good. DesignCraft is the best fit, because one `batch` call can draw a whole slot from a list of commands, and save, export and refusals all come back as structured errors that can fail alone. PhotoCraft fits for color profile and raster work. SolidCraft fits for geometry and lighting references. AniCraft fits for loop studies, and its SVG frames are plain paths, but it needs a sandbox of its own since it has no folder confinement. The SVG question stays the same: none of DesignCraft's MCP tools writes SVG, so reading `document.json` is still my pick. I haven't checked how gradients are stored in `document.json`.
+  - **Registering them in a client:** any stdio MCP client (Claude desktop, Cursor and others) could. I didn't edit any config. The command lines would be:
+    - `/Applications/DesignCraft.app/Contents/MacOS/designcraft-cli mcp --automation-read-root <DIR> --automation-write-root <DIR>`
+    - `/Applications/AniCraft.app/Contents/MacOS/anicraft-cli mcp`
+    - `/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli mcp --automation-read-root <DIR> --automation-write-root <DIR>`
+    - `/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli mcp --headless --allow-path <DIR> --require-allow-path`
+    - SolidCraft also has `solidcraft-cli mcp setup --client cursor|claude-desktop|claude-code|opencode` to add itself. Its dry run would add only plain `mcp`, without `--headless` or `--allow-path`, so a hand-written entry is better.
+  - **Not tested:** bridge or connect mode to a running app, GPU flags, DesignCraft IDML through MCP, AniCraft video, and any client actually registering a server.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Other bots
@@ -317,6 +331,12 @@ Matthew wants to talk through some big ideas before building any of them, and as
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 17:43 CT, Ash: tested the Craft apps' MCP servers (discussion only)
+
+- **Why:** Matthew's "test out those mcps then update the notes" (17:34 CT).
+- **Found:** all four servers (DesignCraft, AniCraft, PhotoCraft, SolidCraft) work headless over stdio with MCP `2025-06-18`. Each drew, saved and exported in a temp folder. DesignCraft, PhotoCraft and SolidCraft refused paths outside their folders. AniCraft has no folder confinement. Details and config command lines are under Idea 3, and the "Connectors, MCPs and skills" note is updated.
+- No config file was edited, and nothing was posted. Temp files on the Mac were deleted.
 
 ### 2026-11-22 17:32 CT, Ash: DesignCraft has no SVG export, but its native file is readable; the Craft apps have built-in MCP servers (discussion only)
 
