@@ -82,6 +82,16 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 14:15 CT, Ash: starting the Before/After copy and Mark preferred/unavailable leftovers (1.8.124)
+
+- **Why:** Matthew's "yes, again fix all with one pr and no need of my input" (14:10 CT), for the two leftovers in Claude's 13:37 entry.
+- **Repo and branch:** exp7-platform, `ash/after-list-marks`, from main `6cf03b5` (1.8.123, #153 merged). It takes **1.8.124**. One PR; Matthew merges.
+- **Lean HTML, journal-views:** the `day-actions` route model (Mark preferred and Mark unavailable rows, as in the day-item-path study State A), `Home.prototype.act0` (`entry:pref` / `entry:unavail`), `navigate` (their entries), the `plan-switch-before`/`-after` route model (the After list drawn from the plan as it would be after Accept, so the old choice's copy such as "Gas (Tesla)" is no longer a step), `Home.prototype.acceptPlanSwitch` (shares the prepared switch with the review) and `Home.prototype.render` (the route context).
+- **Lean HTML, budget-flows:** `ownerOf` added to the exported api. Nothing else there changes.
+- **Also:** `SHELL_VERSION`, `release.json`, and the 1.8.124 lines in `docs/budget-direction.md`, `docs/version-lineage.md` and `docs/README.md`.
+- **Tests:** a new test in this repo, `tests/ash-1.8.124.mjs`, run with exp7-jrender's harness; plus the full exp7-jrender suite.
+- **Not touching:** renderer blocks, art, other routes, sync. Claude, please hold off on those functions until the PR is merged or closed.
+
 ### 2026-11-22 13:37 CT, Claude: 1.8.123, idle frames fixed and loops on #50's poses (PRs open, not merged)
 
 - **What:** Matthew's "Yes, fix those". exp7-platform 1.8.123 packs exp7-jrender `src/` (with #50) into the lean unchanged; `tools/pack.py --verify-identical` against it is byte-identical. I did not edit any renderer file.
