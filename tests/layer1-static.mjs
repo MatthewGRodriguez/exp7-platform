@@ -785,7 +785,7 @@ export async function layer1(W) {
       /* 1.8.123: a looping node is drawn as a unit whose parts the GPU poses (exp7-jrender #50): its items cut into segs (its own, then
          each run of a part's items, then what follows), each part's pose in pixels from its keys, and the pose of the base is the frame */
       const U = typeof A.unit === 'function' ? A.unit(n) : null, pose = (it, q) => [q.s * (it[1] - q.o[0]) + q.o[0] + q.t[0], q.s * (it[2] - q.o[1]) + q.o[1] + q.t[1], q.s * it[3], q.s * it[4]].map(v => Math.round(v * 1000) / 1000);
-      C.ok('unit cuts a looping node into its own items, the part\'s run and what follows (1.8.123)', !!U && J(U.segs) === J([{ part: null }, { part: { slot: 0, q: 0 } }, { part: null }])
+      C.ok('unit cuts a looping node into its own items, the part\'s run and what follows (1.8.123)', !!U && J(U.segs) === J([{ part: null }, { part: { slot: 0, q: 0, tile: 0 } }, { part: null }])
         && J(U.items('idle').map(x => x.map(R))) === J([[[0, 0, 40, 40]], [[16, 16, 8, 8]], [[0, 0, 1, 1]]]), J(U && [U.segs, U.items('idle').map(x => x.map(R))]));
       const at = U ? U.at(250) : [];
       C.ok('unit.at gives each part its pose in pixels (scale about the placed pivot, the placed move, the opacity), null for the rest',
@@ -793,7 +793,25 @@ export async function layer1(W) {
       C.ok('the part\'s base posed by unit.at is the frame frame draws, at 0, 250, 500 and 800 ms', !!U && [0, 250, 500, 800].every(ms => { const f = A.frame(n, 'idle', ms); return J(pose(U.items('idle')[1][0], U.at(ms)[1])) === J(R(f[1])); }),
         J(U && [0, 250, 500, 800].map(ms => [pose(U.items('idle')[1][0], U.at(ms)[1]), R(A.frame(n, 'idle', ms)[1])])));
       C.ok('a node that does not loop has no unit', A.unit(plain) === null);
-      { const r = chk(lp(undefined, { fit: 'nine', insets: [2, 2, 2, 2] })); C.ok('a loop in a nine piece is refused (ART_INVALID: fit or stretch)', r.failed && r.records.some(x => x.code === 'ART_INVALID' && /fit or stretch/.test(x.detail)), J(r.records)); }
+      { const r = chk(lp(undefined, { fit: 'nine', insets: [2, 2, 2, 2] })); C.ok('a loop in a nine piece is refused (ART_INVALID: fit, stretch or tile)', r.failed && r.records.some(x => x.code === 'ART_INVALID' && /fit, stretch or tile, not nine/.test(x.detail)), J(r.records)); }
+      /* tiles loop too (Matthew, 2026-11-22: "Let tiles loop too"): each tile's parts move about that tile's pivot, one group a run a
+         tile, bounded at the largest size the piece supports (tiles x runs <= 256) */
+      { const pt = lp(undefined, { fit: 'tile', supports: { w: [20, 100], h: [20, 40] } }), ok2 = chk(pt);
+        C.ok('a looping tile piece passes the art check (10 tiles of 1 run at its largest)', !ok2.failed, J(ok2.records));
+        const big = chk(lp(undefined, { fit: 'tile' }));
+        C.ok('a looping tile piece of more than 256 moving runs at its largest is refused (ART_INVALID: 400 tiles of 1 run)', big.failed && big.records.some(x => x.code === 'ART_INVALID' && /400 tiles of 1 moving runs, 400 in all; at most 256/.test(x.detail)), J(big.records));
+        const two = chk(lp({ ms: 1000, still: 0, parts: [{ items: [1, 3], pivot: [10, 10], keys: keys }] }, { fit: 'tile', supports: { w: [20, 160], h: [20, 160] },
+          variants: { plain: { idle: [['rect', 0, 0, 20, 20, '#FFFFFF'], ['rect', 8, 8, 4, 4, '#112233'], ['rect', 1, 1, 2, 2, '#112233'], ['rect', 12, 9, 2, 2, '#112233']], hover: '=idle', pressed: '=idle', focus: '=idle' } } }));
+        C.ok('runs are counted: items 1 and 3 of one part are 2 runs a tile (64 tiles, 128 runs: passes)', !two.failed, J(two.records));
+        const dt = fit(pt, [0, 0, 40, 40]).value, nt = { key: 'tiles', rest: 'idle', items: dt.concat([['rect', 0, 0, 1, 1, 0xFF000000]]), art: [{ slot: 'link.background', variant: 'plain', rect: [0, 0, 40, 40], drawn: { idle: dt }, loop: { S: S0, piece: pt, where: {}, base: { idle: dt } } }] };
+        const UT = Array.isArray(dt) ? A.unit(nt) : null, want = [{ part: null }].concat(...[0, 1, 2, 3].map(k => [{ part: { slot: 0, q: 0, tile: k } }, { part: null }]));
+        C.ok('a looping tile node (2 x 2 tiles) is cut into a run a tile, each carrying its tile', !!UT && J(UT.segs) === J(want), J(UT && UT.segs));
+        const a2 = UT ? UT.at(250) : [];
+        C.ok('each tile\'s part is posed about its own tile\'s pivot', [0, 1, 2, 3].every(k => { const q = a2[1 + 2 * k]; return !!q && J([q.s, q.o, q.t, q.a]) === J([1.25, [10 + 20 * (k % 2), 10 + 20 * Math.floor(k / 2)], [2, 0], 0.75]); }), J(a2));
+        C.ok('every tile\'s base posed by unit.at is the frame frame draws, at 0, 250, 500 and 800 ms', !!UT && UT.segs.length === 9 && [0, 250, 500, 800].every(ms => { const f = A.frame(nt, 'idle', ms), at = UT.at(ms);
+          return [0, 1, 2, 3].every(k => J(pose(UT.items('idle')[1 + 2 * k][0], at[1 + 2 * k])) === J(R(f[1 + 2 * k]))); }),
+          J(UT && UT.segs.length === 9 && [250].map(ms => [0, 1, 2, 3].map(k => [pose(UT.items('idle')[1 + 2 * k][0], UT.at(ms)[1 + 2 * k]), R(A.frame(nt, 'idle', ms)[1 + 2 * k])]))));
+      }
       const env = () => { const e = { t: 0, q: [], red: false, hid: false, fns: [] };
         Object.assign(e, { raf: fn => { e.q.push(fn); return e.q.length; }, caf: id => { e.q[id - 1] = null; }, now: () => e.t, reduced: () => e.red, hidden: () => e.hid,
           listen: fn => { e.fns.push(fn); return () => { e.fns = e.fns.filter(g => g !== fn); }; },
