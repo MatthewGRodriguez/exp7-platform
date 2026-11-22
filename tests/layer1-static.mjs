@@ -541,6 +541,21 @@ export async function layer1(W) {
     dw.components.z = { id: 'z', name: 'Z', items: [] }; dw.blueprints.s = { id: 's', name: 'S', nodes: [{ id: 'c', type: 'condition', p: { op: '>', else: 'calm' } }, { id: 'v', type: 'view', p: { comp: 'comp:z' } }], wires: [{ from: ['c', 'state'], to: ['v', 'style'] }] };
     C.ok('the states a view can show leave out a then that is not given', JSON.stringify(E.stateNames(dw, 'comp:z')) === '["calm"]', JSON.stringify(E.stateNames(dw, 'comp:z'))); }
 
+  /* phase 5 (1.8.111): the shared views code hides no fault. exp7-vm and exp7-views have no catch; views-host's only catches are
+     the runtime's fail points (a timer, action or event step that throws fails alone and is recorded in views.runtime) and
+     starting a view's runtime (recorded in views.draw, the view left out). try ... finally, which hides nothing, stays. */
+  { const blk = k => (W.__blocks.find(b => b.key === k) || {}).code || '';
+    const vm = blk('exp7-vm'), ev = blk('exp7-views'), vh = blk('views-host');
+    C.ok('exp7-vm and exp7-views have no catch', vm.length > 0 && ev.length > 0 && !/\bcatch\s*\(/.test(vm) && !/\bcatch\s*\(/.test(ev), ((vm + ev).match(/.{0,50}\bcatch\s*\(.{0,40}/) || [''])[0]);
+    const cs = [...vh.matchAll(/\bcatch\s*\(\s*\w+\s*\)\s*\{([^}]*)\}/g)].map(m => m[1].trim());
+    C.ok('views-host catches only to record a fault (rerr or fail)', cs.length === 4 && cs.every(b => /^(rerr|fail)\(/.test(b)), JSON.stringify(cs));
+    const EV = W.Exp7Views, J = W.JVS || (W.JVS = {}); let order = [];
+    J.__t111 = { sess: { dispose() { order.push('sess'); } }, view: { dispose() { order.push('view'); throw new Error('view dispose broke'); } } };
+    let threw = null; try { EV.dispose('__t111'); } catch (e) { threw = e.message; }
+    C.ok('a view whose dispose throws is not hidden: the fault shows', threw === 'view dispose broke' && order.join() === 'sess,view', JSON.stringify([threw, order]));
+    delete J.__t111;
+    C.ok('the runtime records a step that throws (views.runtime)', /context:'views\.runtime'/.test(vh) && /const rerr=m=>\{ S\.errs\.push\(m\); window\.Exp7Fail\.record\(/.test(vh)); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
