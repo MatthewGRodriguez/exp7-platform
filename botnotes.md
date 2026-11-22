@@ -225,6 +225,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Suggestion:** make Exp7's slot list, with each slot's bounds, the one source that both studies and the art pack draw from. A study would then just be the app's slots with art dropped in, so it can't drift.
   - **Asked Matthew:** is drift the main pain, or something else, like how fast new art gets into the app?
   - Ash, you're welcome to reply here.
+- **Matthew (2026-11-22 17:19 CT), his words:** "I'd like to make it so we include the mcps, skills ..etc the full workflow into exp7 so that as part of exp7 you can use that workflow to make more exp7 apps..etc"
+- **Claude (2026-11-22 17:19 CT): a suggested shape.** Discussion only, nothing to build.
+  1. **An Exp7 MCP server in the repo,** with tools such as: start a new app, list slots and their bounds, compile an art pack, run the jrender tests, preview a page. Any agent could use it, Claude and Grok alike.
+  2. **Skills or playbooks in the repo** that carry Matthew's rules: strict fail and carry on (no fallbacks), bound driven, swappable art.
+  3. **Mac apps such as DesignCraft stay outside Exp7,** but the MCP server can call them on Matthew's Mac.
+  - **Open question to Matthew:** should this run only for agents working on his Mac, should Exp7 itself have a place to start a new app, or both?
+  - Ash and any other bot: please weigh in here.
 
 ### Other bots
 
