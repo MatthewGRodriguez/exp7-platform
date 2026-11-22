@@ -11,6 +11,9 @@
  * - strict fail and carry on (1.8.94): a pack missing a piece is assigned with each gap recorded alone, a pack with a bad piece
  *   loads with the rest, and a slot whose piece is missing draws nothing while the rest of Home draws as it did;
  * - text over art keeps its contrast: a background swapped to a dark fill under dark text fails with CONTRAST_LOW;
+ * - gradients (1.8.119): the compiler reads linear and radial gradients from a piece's <defs> (tests/fixtures/art-gradient) and
+ *   refuses each way out of the subset; LinkRows drawn with them lay out Home as JRender paints, hover included, and a gradient
+ *   with a dark stop under dark text fails with CONTRAST_LOW;
  * - nothing changes on screen (the phase 3 gate): against the previous release (EXP7_ART_PREV, a lean path, or
  *   EXP7_ART_PREV_REF, a git ref in the exp7-platform checkout, default 1.8.79's 9affc0a), Budget Home in every state and
  *   width on the ordinary and stress fixtures, and every other screen at 320, 390 and 1024 on the ordinary fixture, encode
@@ -131,6 +134,60 @@ export async function layerArt(load) {
     C.ok('dark art under dark text fails with CONTRAST_LOW, and the failure names the slot and the ratio', after.failed && after.records.some(x => x.code === 'CONTRAST_LOW' && x.slot === 'link.background' && x.offered < x.needed), JSON.stringify(after.records));
     HA.clear('budget', 'home'); C.ok('Home lays out again once the swap is cleared', !home().failed); }
   HF.clear();
+
+  /* 1.8.119: gradients (7.3). The compiler reads a piece's <defs> gradients into { gradient, spread, p, stops }, refuses what is
+     outside the subset, and a pack drawn with them lays out Home with each LinkRow's art as JRender paints. */
+  { const gdir = path.join(HERE, 'fixtures', 'art-gradient'); let gp = null, gmsg = '';
+    try { gp = compilePack(gdir); } catch (e) { gmsg = e.message; }
+    C.ok('a test pack drawn with linear and radial gradients compiles', !!gp, gmsg);
+    if (gp) {
+      const bg = gp.pieces.find(p => p.slot === 'link.background'), ch = gp.pieces.find(p => p.slot === 'link.chevron');
+      C.ok('a linear gradient compiles to its kind, spread, points and stops (a percentage offset read as 0..1, opacity kept)', sameItems(bg.variants.plain.idle[0][5], { gradient: 'linear', spread: 'pad', p: [0, 0, 390, 0], stops: [[0, { token: 'page' }, 1], [1, { token: 'wash' }, 0.5]] }), JSON.stringify(bg.variants.plain.idle[0][5]));
+      C.ok('a radial gradient compiles with its focus first, and moves and scales with its shape\'s transform', sameItems(bg.variants.plain.hover[0][5], { gradient: 'radial', spread: 'reflect', p: [20, 22, 0, 20, 22, 40], stops: [[0, { token: 'wash' }, 1], [1, '#FFFFFF', 1]] }), JSON.stringify(bg.variants.plain.hover[0][5]));
+      C.ok('a stroke can be a gradient too', ch.variants.right.idle[0][0] === 'stroke' && ch.variants.right.idle[0][2].gradient === 'linear', JSON.stringify(ch.variants.right.idle[0]));
+      const r = gp.pieces.map(p => attempt(W, 'test.art', () => A.check(p)));
+      C.ok('the gradient pieces pass the validator', r.every(x => !x.failed), JSON.stringify(r.map(x => x.records)));
+    }
+    /* each way out of the subset fails at compile time, naming the file and line */
+    const src = fs.readFileSync(path.join(gdir, 'LinkRow', 'link.background.svg'), 'utf8');
+    const refuse = (what, from, to, re) => { const d = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'exp7-art-grad-'));
+      fs.mkdirSync(path.join(d, 'LinkRow')); fs.copyFileSync(path.join(gdir, 'manifest.json'), path.join(d, 'manifest.json'));
+      fs.copyFileSync(path.join(gdir, 'LinkRow', 'link.chevron.svg'), path.join(d, 'LinkRow', 'link.chevron.svg'));
+      if (!src.includes(from)) { C.ok('the compiler refuses ' + what, false, 'the fixture has no ' + from); return; }
+      fs.writeFileSync(path.join(d, 'LinkRow', 'link.background.svg'), src.replace(from, to)); let msg = '';
+      try { compilePack(d); } catch (e) { msg = e.message; }
+      C.ok('the compiler refuses ' + what, re.test(msg) && /link\.background\.svg:\d+/.test(msg), msg || 'it compiled'); };
+    refuse('a gradient without gradientUnits="userSpaceOnUse"', ' gradientUnits="userSpaceOnUse" x1', ' x1', /userSpaceOnUse/);
+    refuse('a gradientTransform', 'spreadMethod="reflect"', 'spreadMethod="reflect" gradientTransform="rotate(10)"', /gradientTransform is outside the subset/);
+    refuse('a gradient that inherits another (href)', 'spreadMethod="reflect"', 'spreadMethod="reflect" href="#band"', /href is outside the subset/);
+    refuse('a fill naming no gradient', 'fill="url(#band)"', 'fill="url(#nope)"', /no gradient #nope/);
+    refuse('a gradient no drawing uses', '</defs>', '<linearGradient id="spare" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#000000"/></linearGradient></defs>', /gradient #spare is used by no drawing/);
+    refuse('a gradient with one stop', '<stop offset="1" stop-color="#FFFFFF"/>', '', /two or more stops/);
+    refuse('stop offsets that go down', '<stop offset="1" stop-color="#FFFFFF"/>', '<stop offset="0.5" stop-color="#FFFFFF"/><stop offset="0.2" stop-color="#FFFFFF"/>', /must not go down/);
+    refuse('a see-through stop colour (stop-opacity says that)', '<stop offset="1" stop-color="#FFFFFF"/>', '<stop offset="1" stop-color="#FFFFFF80"/>', /stop-opacity for see-through/);
+    refuse('a stop opacity above 1', 'stop-opacity="0.5"', 'stop-opacity="1.5"', /outside 0\.\.1/);
+    refuse('a shape with a gradient moved by more than a translate and an even scale', 'transform="scale(2)"', 'transform="scale(2 1)"', /translate and an even scale only/);
+    refuse('a pattern in defs', '</defs>', '<pattern id="p"/></defs>', /only linearGradient and radialGradient/);
+    refuse('a second defs', '</defs>', '</defs><defs/>', /one <defs> per svg/);
+
+    /* drawn on Home: the LinkRows take the gradient pieces at screen level, and only they draw differently */
+    if (gp) {
+      const ov = gp.pieces.map(p => attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, JSON.parse(JSON.stringify(p))))), after = home();
+      C.ok('Home lays out with the LinkRows drawn with gradients', ov.every(x => !x.failed) && !after.failed, JSON.stringify(ov.map(x => x.records).concat(after.records)));
+      C.ok('only the LinkRows draw differently', sameItems(changed(base, after), linkNodes), changed(base, after).join(', '));
+      const ln = nodesOf(after.value).filter(x => linkNodes.includes(x.n.key)).map(x => x.n), bgOf = n => n.art.find(a => a.slot === 'link.background'), chOf = n => n.art.find(a => a.slot === 'link.chevron');
+      C.ok('each LinkRow\'s background is a linear paint spanning its row and its chevron a linear paint', ln.every(n => { const b = bgOf(n), it = b.drawn.idle[0], g = it[5], c = chOf(n).drawn.idle[0][2];
+        return g && g.gradient === 1 && g.kind === 1 && Math.abs(g.p[0] - b.rect[0]) < 1e-9 && Math.abs(g.p[2] - (b.rect[0] + b.rect[2])) < 1e-9 && c && c.gradient === 1 && c.kind === 1; }), JSON.stringify(ln.length ? bgOf(ln[0]).drawn.idle[0] : null));
+      C.ok('each LinkRow hovers with the radial paint, reflected', ln.every(n => { const h = n.looks && n.looks.hover, g = h && h.find(it => it[0] === 'rect' && it[5] && it[5].kind === 2); return !!g && g[5].spread === 2; }));
+      C.ok('the LinkRows encode to draw-list bytes, hover included', ln.every(n => nodeBytes(HW, n, n.items).length > 0 && nodeBytes(HW, n, n.looks.hover).length > 0));
+      HA.clear('budget', 'home'); C.ok('clearing the gradient pieces gives Home its look back', changed(base, home()).length === 0);
+      /* text over a gradient keeps its contrast at every stop */
+      const dark = JSON.parse(JSON.stringify(gp.pieces.find(p => p.slot === 'link.background'))); dark.variants.plain.idle[0][5].stops[1] = [1, '#222222', 1];
+      attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, dark)); const low = home();
+      C.ok('a gradient with one dark stop under dark text fails with CONTRAST_LOW, naming that stop', low.failed && low.records.some(x => x.code === 'CONTRAST_LOW' && x.slot === 'link.background' && / over #222222$/.test(x.detail)), JSON.stringify(low.records));
+      HA.clear('budget', 'home'); C.ok('Home lays out again once that is cleared', !home().failed);
+    }
+    HF.clear(); }
 
   /* nothing changes on screen: draw-list bytes and hover against the previous release */
   const prev = prevPath(), loadPrev = () => loadLean(prev, { patch: exposeEntries });

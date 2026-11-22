@@ -7,7 +7,13 @@
  *   rect fill -> rect (rrect with rx); rect stroke -> border (the stroke's outer edge, drawn inside); circle fill -> rrect;
  *   circle stroke -> border; path fill -> path; path stroke -> stroke (width, join, cap, miterlimit, dasharray).
  * Colours are #rrggbb, #rrggbbaa (see-through, phase 4) or var(--token). Every shape names its fill (none or a colour), since SVG's default fill is black.
- * Anything outside the subset fails here, naming the file, the element and its line. Gradients, use and tile are not built yet. */
+ * 1.8.119: a fill or stroke may also be url(#id), a <linearGradient> or <radialGradient> in the svg's one top-level <defs>.
+ * A gradient is drawn in the coordinates of the shape that uses it (gradientUnits="userSpaceOnUse", written out), with
+ * spreadMethod pad, repeat or reflect, and two or more <stop>s (offset 0..1 or a percentage, in order; stop-color a colour as
+ * above but #rrggbb only; stop-opacity 0..1). It compiles to { gradient: linear | radial, spread, p, stops: [[offset, colour,
+ * opacity]] }: linear p is x1 y1 x2 y2, radial p is fx fy fr cx cy r (the canvas's two circles, focus first). The shape's
+ * transform must be a translate and an even scale, so the gradient moves and scales with it exactly.
+ * Anything outside the subset fails here, naming the file, the element and its line. use and tile are not built yet. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -42,11 +48,55 @@ export function parseXml(src, file) {
 }
 
 const num = (file, el, name, v) => { const n = Number(v); if (v == null || v === '' || !isFinite(n)) fail(file, el.line, '<' + el.tag + '> ' + name + ' must be a number, got ' + JSON.stringify(v)); return n; };
-function colour(file, el, name) {
+function colour(file, el, name, grads) {
   const v = el.attrs[name]; if (v == null) return undefined; if (v === 'none') return null;
   if (/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(v)) return v.toUpperCase();
   const m = /^var\(--([A-Za-z][A-Za-z0-9]*)\)$/.exec(v); if (m) return { token: m[1] };
-  fail(file, el.line, '<' + el.tag + '> ' + name + '="' + v + '": use #rrggbb, #rrggbbaa, var(--token) or none (gradients are not built yet)');
+  const u = /^url\(#([A-Za-z_][\w.-]*)\)$/.exec(v);
+  if (u) { if (!grads || !grads.has(u[1])) fail(file, el.line, '<' + el.tag + '> ' + name + '="' + v + '": no gradient #' + u[1] + ' in the svg\'s <defs>'); grads.get(u[1]).used = true; return { ref: u[1] }; }
+  fail(file, el.line, '<' + el.tag + '> ' + name + '="' + v + '": use #rrggbb, #rrggbbaa, var(--token), url(#gradient) or none');
+}
+/* gradients (1.8.119): the svg's <defs>, read once per piece */
+const GRAD = { linearGradient: ['x1', 'y1', 'x2', 'y2'], radialGradient: ['cx', 'cy', 'r', 'fx', 'fy', 'fr'] };
+const GRAD_COMMON = ['id', 'gradientUnits', 'spreadMethod'];
+function gradients(defs, file) {
+  const out = new Map(); if (!defs) return out;
+  for (const a of Object.keys(defs.attrs)) fail(file, defs.line, '<defs> attribute ' + a + ' is outside the subset');
+  for (const g of defs.kids) {
+    if (!GRAD[g.tag]) fail(file, g.line, '<' + g.tag + '> in <defs>: only linearGradient and radialGradient are in the subset (use is not built yet)');
+    for (const a of Object.keys(g.attrs)) if (!GRAD_COMMON.includes(a) && !GRAD[g.tag].includes(a)) fail(file, g.line, '<' + g.tag + '> attribute ' + a + ' is outside the subset' + (a === 'gradientTransform' ? ' (transform the shape instead)' : a === 'href' || a === 'xlink:href' ? ' (write each gradient out)' : ''));
+    const id = g.attrs.id; if (!id || !/^[A-Za-z_][\w.-]*$/.test(id)) fail(file, g.line, '<' + g.tag + '> needs an id');
+    if (out.has(id)) fail(file, g.line, 'two gradients with the id ' + id);
+    if (g.attrs.gradientUnits !== 'userSpaceOnUse') fail(file, g.line, '<' + g.tag + '> must say gradientUnits="userSpaceOnUse": it is drawn in the coordinates of the shape that uses it');
+    const spread = g.attrs.spreadMethod == null ? 'pad' : g.attrs.spreadMethod; if (!['pad', 'repeat', 'reflect'].includes(spread)) fail(file, g.line, 'spreadMethod ' + spread);
+    let p;
+    if (g.tag === 'linearGradient') p = ['x1', 'y1', 'x2', 'y2'].map((k) => num(file, g, k, g.attrs[k]));
+    else { const cx = num(file, g, 'cx', g.attrs.cx), cy = num(file, g, 'cy', g.attrs.cy), r = num(file, g, 'r', g.attrs.r);
+      const fx = g.attrs.fx == null ? cx : num(file, g, 'fx', g.attrs.fx), fy = g.attrs.fy == null ? cy : num(file, g, 'fy', g.attrs.fy), fr = g.attrs.fr == null ? 0 : num(file, g, 'fr', g.attrs.fr);
+      if (!(r > 0) || fr < 0) fail(file, g.line, 'a radial gradient needs r above 0 and fr not below 0');
+      p = [fx, fy, fr, cx, cy, r]; }
+    const stops = g.kids.map((st) => {
+      if (st.tag !== 'stop') fail(file, st.line, '<' + st.tag + '> in a gradient: only <stop>');
+      for (const a of Object.keys(st.attrs)) if (!['offset', 'stop-color', 'stop-opacity'].includes(a)) fail(file, st.line, '<stop> attribute ' + a + ' is outside the subset');
+      const o = st.attrs.offset, pc = typeof o === 'string' && o.endsWith('%'), off = pc ? num(file, st, 'offset', o.slice(0, -1)) / 100 : num(file, st, 'offset', o);
+      if (off < 0 || off > 1) fail(file, st.line, 'stop offset ' + o + ' is outside 0..1');
+      const c = st.attrs['stop-color'];
+      let col; if (c != null && /^#[0-9A-Fa-f]{6}$/.test(c)) col = c.toUpperCase(); else { const m = c == null ? null : /^var\(--([A-Za-z][A-Za-z0-9]*)\)$/.exec(c); if (!m) fail(file, st.line, 'stop-color ' + JSON.stringify(c) + ': use #rrggbb or var(--token), and stop-opacity for see-through'); col = { token: m[1] }; }
+      const op = st.attrs['stop-opacity'] == null ? 1 : num(file, st, 'stop-opacity', st.attrs['stop-opacity']); if (op < 0 || op > 1) fail(file, st.line, 'stop-opacity ' + op + ' is outside 0..1');
+      return [r12(off), col, op]; });
+    if (stops.length < 2) fail(file, g.line, 'a gradient needs two or more stops (one stop is a solid colour: use it as the fill)');
+    for (let i = 1; i < stops.length; i++) if (stops[i][0] < stops[i - 1][0]) fail(file, g.kids[i].line, 'stop offsets must not go down');
+    out.set(id, { kind: g.tag === 'linearGradient' ? 'linear' : 'radial', spread, p, stops, line: g.line, used: false });
+  }
+  return out;
+}
+/* a gradient in the coordinates of a shape whose transform is m (a translate and an even scale) */
+function paintAt(c, grads, m, file, el) {
+  if (!c || !c.ref) return c; const g = grads.get(c.ref);
+  if (!axisAligned(m) || Math.abs(m[0] - m[3]) > 1e-12) fail(file, el.line, 'a shape filled or stroked with a gradient must be moved by a translate and an even scale only');
+  const pt = (x, y) => at(m, x, y), s = m[0];
+  const p = g.kind === 'linear' ? [...pt(g.p[0], g.p[1]), ...pt(g.p[2], g.p[3])] : [...pt(g.p[0], g.p[1]), r12(g.p[2] * s), ...pt(g.p[3], g.p[4]), r12(g.p[5] * s)];
+  return { gradient: g.kind, spread: g.spread, p, stops: g.stops.map((k) => k.slice()) };
 }
 /* transforms: translate, scale, matrix; composed as [a b c d e f] */
 const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
@@ -96,16 +146,16 @@ const COMMON = new Set(['id', 'fill', 'stroke', 'stroke-width', 'stroke-linejoin
 const OWN = { g: [], rect: ['x', 'y', 'width', 'height', 'rx', 'ry'], circle: ['cx', 'cy', 'r'], path: ['d'] };
 
 /* compile one drawing (a <g>) into items, in document order */
-function drawing(g, file, m0) {
+function drawing(g, file, m0, grads) {
   const items = [];
   (function walk(el, m) {
     for (const k of el.kids) {
-      if (!ALLOWED[k.tag]) fail(file, k.line, '<' + k.tag + '> is outside the art subset (svg, g, rect, circle, path; use, defs and gradients are not built yet)');
+      if (!ALLOWED[k.tag]) fail(file, k.line, '<' + k.tag + '> is outside the art subset (svg, g, rect, circle, path, and gradients in the svg\'s one <defs>; use is not built yet)');
       for (const a of Object.keys(k.attrs)) if (!COMMON.has(a) && !OWN[k.tag].includes(a)) fail(file, k.line, '<' + k.tag + '> attribute ' + a + ' is outside the subset');
       const mm = mul(m, transform(file, k));
       if (k.tag === 'g') { if (k.attrs.fill || k.attrs.stroke) fail(file, k.line, 'put fill and stroke on the shapes, not on <g>'); walk(k, mm); continue; }
       if (k.kids.length) fail(file, k.line, '<' + k.tag + '> cannot hold elements');
-      const fill = colour(file, k, 'fill'), stroke = colour(file, k, 'stroke');
+      const fill = paintAt(colour(file, k, 'fill', grads), grads, mm, file, k), stroke = paintAt(colour(file, k, 'stroke', grads), grads, mm, file, k);
       if (fill === undefined) fail(file, k.line, '<' + k.tag + '> must name its fill (a colour or none)');
       if (stroke === undefined && k.attrs['stroke-width'] != null) fail(file, k.line, 'stroke-width without a stroke');
       if (k.tag === 'rect' || k.tag === 'circle') {
@@ -147,14 +197,17 @@ export function compilePack(dir) {
     const svg = svgs[0], vb = (svg.attrs.viewBox || '').split(/[\s,]+/).filter(Boolean).map(Number);
     if (vb.length !== 4 || vb.some((v) => !isFinite(v))) fail(file, svg.line, 'the svg needs a viewBox');
     for (const a of Object.keys(svg.attrs)) if (!['viewBox', 'xmlns', 'width', 'height', 'data-piece'].includes(a)) fail(file, svg.line, '<svg> attribute ' + a + ' is outside the subset');
-    const groups = new Map(); for (const k of svg.kids) { if (k.tag !== 'g' || !k.attrs.id) fail(file, k.line, 'the svg holds one <g id="..."> per drawing'); groups.set(k.attrs.id, k); }
+    const defs = svg.kids.filter((k) => k.tag === 'defs'); if (defs.length > 1) fail(file, defs[1].line, 'one <defs> per svg');
+    const grads = gradients(defs[0], file);
+    const groups = new Map(); for (const k of svg.kids) { if (k.tag === 'defs') continue; if (k.tag !== 'g' || !k.attrs.id) fail(file, k.line, 'the svg holds one <g id="..."> per drawing, and its gradients in one <defs>'); groups.set(k.attrs.id, k); }
     const used = new Set(), variants = {};
     for (const [vn, states] of Object.entries(p.variants)) { variants[vn] = {};
       for (const [st, ref] of Object.entries(states)) {
         if (typeof ref === 'string' && ref.startsWith('=')) { if (!states[ref.slice(1)] || String(states[ref.slice(1)]).startsWith('=')) fail(where, 0, vn + '/' + st + ' is an alias of ' + ref.slice(1) + ', which is not a drawing'); variants[vn][st] = ref; continue; }
         if (typeof ref !== 'string' || !ref.startsWith('#') || !groups.has(ref.slice(1))) fail(where, 0, vn + '/' + st + ' names ' + JSON.stringify(ref) + ', which is no <g id> in ' + p.file);
-        used.add(ref.slice(1)); variants[vn][st] = drawing(groups.get(ref.slice(1)), file, ID); } }
+        used.add(ref.slice(1)); variants[vn][st] = drawing(groups.get(ref.slice(1)), file, ID, grads); } }
     for (const id of groups.keys()) if (!used.has(id)) fail(file, groups.get(id).line, 'drawing #' + id + ' is not used by the manifest');
+    for (const [id, g] of grads) if (!g.used) fail(file, g.line, 'gradient #' + id + ' is used by no drawing');
     const out = { component: p.component, slot: p.slot, pack: man.pack, version: man.version, viewBox: vb, fit: p.fit };
     if (p.fit === 'nine') out.insets = p.insets;
     return Object.assign(out, { supports: p.supports, variants, motion: p.motion, references: p.references, source: p.file });
