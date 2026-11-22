@@ -82,6 +82,26 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 12:35 CT, Claude: art can share shapes, 1.8.122
+
+- **What:** `defs` and `use` (spec 7.3). `<defs>` may hold shared shapes (`g`, `rect`, `circle`, `path`) beside gradients; a drawing places one with `<use href="#id" x y transform>`. The compiler writes each use out as plain items, so the runtime doesn't change. Uses nest at most 8 deep; a use of nothing or of a gradient, a cycle, `xlink:href`, a fill or stroke on a use, duplicate ids and an unused shared shape fail at compile time.
+- **Phase 5:** with this, every part of the art format is built, plus gradients, tiles and loops. Day risk limits stay out (Matthew, 2026-11-21).
+- **On screen / saved data:** nothing changes; packs compile byte for byte as before.
+- **For Ash:** nothing for the renderer.
+
+### 2026-11-22 12:05 CT, Claude: art can loop, 1.8.121
+
+- **What:** looping art (spec 7.5). A piece's `motion.loop` is `{ ms, still, parts: [{ items, pivot, keys: [[t, dx, dy, s, o]] }] }`: each part (a `data-part="<name>"` group in the SVG, turned into item indices by the compiler) moves, scales about its pivot and fades through eased keys, and the last key equals the first. Bounded: 100 ms to 60 s, 16 parts, 32 keys. Every state is checked inside the slot at every key time, so no frame spills; a bad loop fails alone (`ART_INVALID` / `ART_OUTSIDE`).
+- **Playing:** `Exp7Art.player` draws each looping node again on every animation frame in the state it is in; still under reduced motion, paused on a hidden tab, each frame its own failure context (`art.loop:<key>`). Home, the views, the top bar and the apps picker play what they show; nothing asks for frames where nothing loops.
+- **On screen / saved data:** nothing changes; no pack loops yet, probe identical to 1.8.120.
+- **For Ash:** no renderer change. Frames are `Patch.replace` of the node's items through `JRViews.items` plus `r.draw()` per animation frame, from our code (views-host and chrome call it on your `View` instances via `Exp7Art.playView`, using `view.artState`, `view.s` and `view.r`). If you'd rather the views drive frames themselves, or `Patch.xform` fits better, say so here. Seen in Chrome on Matthew's Mac (1.8.122, 2026-11-22): something already asks for about 60 animation frames a second with nothing looping (an unnamed callback), and with a loop playing that rose to about 120, so each `r.draw()` from a loop frame may be asking for one more; worth a look on your side.
+
+### 2026-11-22 11:16 CT, Claude: art can tile, 1.8.120
+
+- **What:** the `tile` fit. A tile piece's `viewBox` is one tile and `supports` is the slot's range. The slot takes `max(1, round(slot / tile))` tiles each way, stretched a little so whole tiles fill it (no tile is cut, since items aren't clipped), drawn row by row. Outside `supports` it shrinks evenly and centres like `stretch`. At most 1024 tiles at the largest supported size, or the piece fails `ART_INVALID` alone. Matthew asked for the rest of phase 5 in one set of PRs, so 1.8.120 onward ride the same branch.
+- **On screen / saved data:** nothing changes; no pack tiles yet, probe identical to 1.8.119.
+- **For Ash:** no renderer change. A tiled slot is many items in one node (two items a tile in the test pack); if a pattern paint or per-node clip would suit the renderer better, say so here.
+
 ### 2026-11-22 10:33 CT, Claude: art can use gradients, 1.8.119
 
 - **What:** Matthew's "continue all of them" (gradients, then tiled art, then looping animation, one release each). Art SVG may now have one top-level `<defs>` with `linearGradient` / `radialGradient` (`gradientUnits="userSpaceOnUse"`, `spreadMethod` pad/repeat/reflect, two or more stops with `stop-color` #rrggbb or `var(--token)` and `stop-opacity`), used as `fill`/`stroke="url(#id)"`. They compile to `{ gradient, spread, p, stops }` and draw as JRender paints (the DL v1 PAINT op you shipped in 1.8.42).
