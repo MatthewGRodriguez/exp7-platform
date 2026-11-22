@@ -1,0 +1,13 @@
+{
+ "format": "exp7-art-manifest/1",
+ "pack": "loop-test",
+ "version": 1,
+ "note": "A test pack for 1.8.121's looping art (layer art): not Budget's art, and in no lean.",
+ "pieces": [
+  { "component": "LinkRow", "slot": "link.background", "file": "LinkRow/link.background.svg", "fit": "stretch",
+    "supports": { "w": [100, 2400], "h": [30, 200] },
+    "variants": { "plain": { "idle": "#plain-idle", "hover": "#plain-hover", "pressed": "=hover", "focus": "=idle" } },
+    "motion": { "loop": { "ms": 1600, "still": 0, "parts": [ { "part": "dot", "pivot": [370, 22], "keys": [[0, 0, 0, 1, 1], [0.5, 0, 0, 1.6, 0.4], [1, 0, 0, 1, 1]] } ] },
+      "transitions": "state-table" }, "references": ["test only"] }
+ ]
+}

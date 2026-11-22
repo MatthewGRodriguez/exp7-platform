@@ -222,6 +222,63 @@ export async function layerArt(load) {
     }
     HF.clear(); }
 
+  /* 1.8.121: looping art (7.5). The compiler turns a manifest loop's named parts (data-part in the SVG) into item indices, the
+     same in every drawing, and refuses a part it can't find, one that differs between drawings, and a data-part no loop moves.
+     Home with its LinkRow backgrounds looping lays out with only the LinkRows changed; each frame stays in its row and the loop
+     closes. Home's player draws each looping row on every animation frame in the state it is in, stays still under reduced motion,
+     and plays nothing on a screen where nothing loops. */
+  { const ldir = path.join(HERE, 'fixtures', 'art-loop'); let lpk = null, lmsg = '';
+    try { lpk = compilePack(ldir); } catch (e) { lmsg = e.message; }
+    C.ok('a test pack with a looping piece compiles, its part named in the SVG turned into item 1 of every drawing', !!lpk && JSON.stringify(lpk.pieces[0].motion.loop.parts[0].items) === '[1]' && !('part' in lpk.pieces[0].motion.loop.parts[0]), lmsg || JSON.stringify(lpk && lpk.pieces[0].motion));
+    if (lpk) { const r = attempt(W, 'test.art', () => A.check(lpk.pieces[0])); C.ok('the looping piece passes the validator', !r.failed, JSON.stringify(r.records)); }
+    const variantOf = (edit) => { const d = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'exp7-art-loop-')); fs.mkdirSync(path.join(d, 'LinkRow'));
+      const m = fs.readFileSync(path.join(ldir, 'manifest.json'), 'utf8'), s = fs.readFileSync(path.join(ldir, 'LinkRow', 'link.background.svg'), 'utf8'), e = edit(m, s);
+      fs.writeFileSync(path.join(d, 'manifest.json'), e[0]); fs.writeFileSync(path.join(d, 'LinkRow', 'link.background.svg'), e[1]); let msg = '';
+      try { compilePack(d); } catch (x) { msg = x.message; } return msg || 'it compiled'; };
+    { const msg = variantOf((m, s) => [m.replace('"part": "dot"', '"part": "ring"'), s]);
+      C.ok('the compiler refuses a loop part no drawing has', /has no data-part="ring"/.test(msg), msg); }
+    { const msg = variantOf((m, s) => [m, s.replace('<rect x="0" y="0" width="390" height="44" fill="var(--wash)"/>\n    <g data-part="dot">', '<g data-part="dot">').replace('<circle cx="370" cy="22" r="3" fill="var(--page)"/></g>', '<circle cx="370" cy="22" r="3" fill="var(--page)"/></g>\n    <rect x="0" y="0" width="390" height="44" fill="var(--wash)"/>')]);
+      C.ok('the compiler refuses a part that is other items in another drawing', /the same items in every drawing/.test(msg), msg); }
+    { const msg = variantOf((m, s) => [m.replace(/"loop": \{[^\n]*\n/, '"loop": null,\n'), s]);
+      C.ok('the compiler refuses a data-part with no loop to move it', /with no loop to move it/.test(msg), msg); }
+    { const msg = variantOf((m, s) => [m, s.replace('<g data-part="dot"><circle cx="370" cy="22" r="3" fill="var(--wash)"/></g>', '<g data-part="dot"><g data-part="dot2"><circle cx="370" cy="22" r="3" fill="var(--wash)"/></g></g>')]);
+      C.ok('the compiler refuses a data-part inside another', /is inside data-part="dot"/.test(msg), msg); }
+    if (lpk) {
+      const ov = attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, JSON.parse(JSON.stringify(lpk.pieces[0])))), after = home();
+      C.ok('Home lays out with the LinkRow backgrounds looping', !ov.failed && !after.failed, JSON.stringify(ov.records.concat(after.records)));
+      C.ok('only the LinkRows draw differently', sameItems(changed(base, after), linkNodes), changed(base, after).join(', '));
+      const ln = nodesOf(after.value).filter(x => linkNodes.includes(x.n.key)).map(x => x.n);
+      C.ok('each LinkRow loops; a row that does not stays as it is', ln.length > 0 && ln.every(n => HA.looping(n)) && nodesOf(after.value).filter(x => !linkNodes.includes(x.n.key)).every(x => !HA.looping(x.n)));
+      const fr = n => ms => attempt(HW, 'test.loop', () => HA.frame(n, 'idle', ms)), dot = items => items.find(it => it[0] === 'rrect');
+      C.ok('half way through the loop each row\'s dot is 1.6 times as big, about its centre, and fainter; at the end it is back as drawn', ln.every(n => { const a = fr(n)(0).value, h = fr(n)(800).value, e = fr(n)(1600).value, d0 = dot(a), dh = dot(h);
+        return a && h && e && JSON.stringify(a) === JSON.stringify(n.items) && JSON.stringify(e) === JSON.stringify(n.items) && Math.abs(dh[3] - d0[3] * 1.6) < 1e-6 && Math.abs(dh[1] + dh[3] / 2 - d0[1] - d0[3] / 2) < 1e-6 && (dh[6] >>> 24) < (d0[6] >>> 24); }),
+        JSON.stringify(ln.length ? [dot(fr(ln[0])(0).value), dot(fr(ln[0])(800).value)] : null));
+      C.ok('every frame stays in its row', ln.every(n => { const b = n.art.find(a => a.slot === 'link.background').rect; return [0, 200, 400, 800, 1200, 1500].every(ms => fr(n)(ms).value.filter(it => it[0] === 'rrect' || it[0] === 'rect').every(it => it[1] >= b[0] - 1e-6 && it[2] >= b[1] - 1e-6 && it[1] + it[3] <= b[0] + b[2] + 1e-6 && it[2] + it[4] <= b[1] + b[3] + 1e-6)); }));
+      /* Home's player, over a made-up clock and frames */
+      const T = { t: 0, q: [], red: false, hid: false }, shim = () => { HW.matchMedia = () => ({ get matches() { return T.red; }, addEventListener() {}, removeEventListener() {} });
+        HW.requestAnimationFrame = fn => { T.q.push(fn); return T.q.length; }; HW.cancelAnimationFrame = id => { T.q[id - 1] = null; }; HW.performance = { now: () => T.t }; HW.document.hidden = false; HW.document.removeEventListener = () => {}; },
+        unshim = () => { delete HW.matchMedia; HW.requestAnimationFrame = f => setTimeout(f, 0); delete HW.cancelAnimationFrame; HW.performance = performance; delete HW.document.hidden; delete HW.document.removeEventListener; };
+      const homeOf = L => { const h = Object.create(HW.Exp7Journal.Home.prototype), patched = [], draws = [0];
+        Object.assign(h, { drawOrder: Object.keys(L.Ls), layouts: L.Ls, overlayNodes: [], focusKey: null, targets: [], r: { draw() { draws[0]++; } }, views: {} });
+        Object.keys(L.Ls).forEach(k => { h.views[k] = { scene: { patch(p) { patched.push(k); } } }; }); return { h, patched, draws }; };
+      shim();
+      { const { h, patched, draws } = homeOf(after.value); h.loopPlay();
+        C.ok('Home plays its looping rows when painted, and asks for a frame', !!h.loop && ln.every(n => h.loop.has(n)) && h.loop.playing() && patched.length === 0);
+        T.t = 400; const q = T.q; T.q = []; q.forEach(f => f && f(T.t));
+        C.ok('each animation frame draws every looping row again and then the canvas once', patched.length === ln.length && draws[0] === 1 && T.q.length === 1, JSON.stringify([patched.length, ln.length, draws[0]]));
+        const n0 = ln[0], k0 = nodesOf(after.value).find(x => x.n === n0).view; h.over = { n: n0 }; const before = patched.length; h.drawState(k0, n0);
+        C.ok('a row the pointer moves over is drawn at once in its hover frame', patched.length === before + 1 && draws[0] === 2);
+        h.loop.stop(); C.ok('stopped, it asks for no more frames', !h.loop.playing()); }
+      T.red = true; { const { h, patched, draws } = homeOf(after.value); h.loopPlay();
+        C.ok('under reduced motion Home draws its looping rows once, still, and asks for no frames', !h.loop.playing() && patched.length === ln.length && draws[0] === 1 && T.q.every(f => !f));
+        h.loop.stop(); }
+      unshim(); HA.clear('budget', 'home');
+      { const { h } = homeOf(home().value); h.loopPlay();
+        C.ok('with nothing looping Home plays nothing, and needs no frames, clock or motion setting to do so', h.loop == null); }
+      C.ok('clearing the looping piece gives Home its look back', changed(base, home()).length === 0);
+    }
+    HF.clear(); }
+
   /* nothing changes on screen: draw-list bytes and hover against the previous release */
   const prev = prevPath(), loadPrev = () => loadLean(prev, { patch: exposeEntries });
   C.info('previous release lean', prev);

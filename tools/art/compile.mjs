@@ -13,6 +13,11 @@
  * above but #rrggbb only; stop-opacity 0..1). It compiles to { gradient: linear | radial, spread, p, stops: [[offset, colour,
  * opacity]] }: linear p is x1 y1 x2 y2, radial p is fx fy fr cx cy r (the canvas's two circles, focus first). The shape's
  * transform must be a translate and an even scale, so the gradient moves and scales with it exactly.
+ * 1.8.121: a piece may loop. Its manifest's motion.loop is null or { ms, still, parts: [{ part, pivot, keys }] }; each part names
+ * a data-part="<name>" set on shapes or a <g> in every drawing, and compiles to the indices of the items drawn from them, which
+ * must be the same in every drawing: { ms, still, parts: [{ items, pivot, keys }] } (docs/design-system.md 7.5). A data-part
+ * no loop part moves, a data-part inside another and a part no drawing has fail here; the loop's numbers are checked by
+ * design-art when the pack loads.
  * 1.8.120: a piece's fit is stretch, nine, fit or tile (tile repeats the viewBox, one tile, across the slot); any other fails
  * here, and a nine piece names its insets.
  * Anything outside the subset fails here, naming the file, the element and its line. use is not built yet. */
@@ -144,18 +149,21 @@ function strokeOpts(file, el, scale) {
   return o;
 }
 const ALLOWED = { g: 1, rect: 1, circle: 1, path: 1 };
-const COMMON = new Set(['id', 'fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'stroke-linecap', 'stroke-miterlimit', 'stroke-dasharray', 'transform', 'display', 'data-note']);
+const COMMON = new Set(['id', 'fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'stroke-linecap', 'stroke-miterlimit', 'stroke-dasharray', 'transform', 'display', 'data-note', 'data-part']);
 const OWN = { g: [], rect: ['x', 'y', 'width', 'height', 'rx', 'ry'], circle: ['cx', 'cy', 'r'], path: ['d'] };
 
-/* compile one drawing (a <g>) into items, in document order */
-function drawing(g, file, m0, grads) {
-  const items = [];
-  (function walk(el, m) {
+/* compile one drawing (a <g>) into items, in document order; parts (1.8.121), when given, gets each item's data-part or null */
+function drawing(g, file, m0, grads, parts) {
+  const items = [], mark = part => { if (parts) while (parts.length < items.length) parts.push(part); };
+  (function walk(el, m, part0) {
     for (const k of el.kids) {
+      let part = part0;
+      if (k.attrs['data-part'] != null) { if (part0) fail(file, k.line, 'data-part="' + k.attrs['data-part'] + '" is inside data-part="' + part0 + '": one part an item');
+        if (!/^[A-Za-z_][\w.-]*$/.test(k.attrs['data-part'])) fail(file, k.line, 'data-part ' + JSON.stringify(k.attrs['data-part']) + ' is not a name'); part = k.attrs['data-part']; }
       if (!ALLOWED[k.tag]) fail(file, k.line, '<' + k.tag + '> is outside the art subset (svg, g, rect, circle, path, and gradients in the svg\'s one <defs>; use is not built yet)');
       for (const a of Object.keys(k.attrs)) if (!COMMON.has(a) && !OWN[k.tag].includes(a)) fail(file, k.line, '<' + k.tag + '> attribute ' + a + ' is outside the subset');
       const mm = mul(m, transform(file, k));
-      if (k.tag === 'g') { if (k.attrs.fill || k.attrs.stroke) fail(file, k.line, 'put fill and stroke on the shapes, not on <g>'); walk(k, mm); continue; }
+      if (k.tag === 'g') { if (k.attrs.fill || k.attrs.stroke) fail(file, k.line, 'put fill and stroke on the shapes, not on <g>'); walk(k, mm, part); continue; }
       if (k.kids.length) fail(file, k.line, '<' + k.tag + '> cannot hold elements');
       const fill = paintAt(colour(file, k, 'fill', grads), grads, mm, file, k), stroke = paintAt(colour(file, k, 'stroke', grads), grads, mm, file, k);
       if (fill === undefined) fail(file, k.line, '<' + k.tag + '> must name its fill (a colour or none)');
@@ -174,15 +182,33 @@ function drawing(g, file, m0, grads) {
         if (stroke) { const hw = sw / 2; items.push(['border', r12(x - hw), r12(y - hw), r12(w + sw), r12(h + sw), r > 0 ? r12(r + hw) : 0, sw, stroke]);
           if (so.dash || so.join !== 'miter' || so.cap !== 'butt') fail(file, k.line, 'a ' + k.tag + ' stroke draws as a border: plain stroke only (use a path for joins, caps and dashes)'); }
         if (!fill && !stroke) fail(file, k.line, '<' + k.tag + '> draws nothing');
+        mark(part);
         continue;
       }
       const cmds = parsePath(k.attrs.d || '', file, k).map((c) => { const o = [c[0]]; for (let i = 1; i < c.length; i += 2) o.push(...at(mm, c[i], c[i + 1])); return o; });
       if (fill) items.push(['path', cmds, fill]);
       if (stroke) items.push(['stroke', cmds, stroke, strokeOpts(file, k, Math.sqrt(Math.abs(mm[0] * mm[3] - mm[1] * mm[2])))]);
       if (!fill && !stroke) fail(file, k.line, '<path> draws nothing');
+      mark(part);
     }
-  })(g, m0);
+  })(g, m0, null);
   return items;
+}
+/* a manifest's loop (1.8.121): each part's data-part as the indices of its items, the same in every drawing */
+function loopOf(loop, where, file, drawn) {
+  if (loop === null) return null;
+  if (typeof loop !== 'object' || Array.isArray(loop) || !Array.isArray(loop.parts)) fail(where, 0, 'motion.loop is null or { ms, still, parts }');
+  const named = new Set(), parts = loop.parts.map((q, i) => {
+    if (!q || typeof q.part !== 'string') fail(where, 0, 'motion.loop.parts[' + i + '] names no part');
+    let items = null;
+    for (const [at, ps] of drawn) { const ix = []; ps.forEach((p, j) => { if (p === q.part) ix.push(j); });
+      if (!ix.length) fail(file, 0, at + ' has no data-part="' + q.part + '"');
+      if (items && items.join() !== ix.join()) fail(file, 0, 'data-part="' + q.part + '" is items ' + ix.join(',') + ' in ' + at + ' but ' + items.join(',') + ' in ' + drawn[0][0] + ': a part is the same items in every drawing');
+      items = ix; }
+    named.add(q.part);
+    const out = {}; for (const [k, v] of Object.entries(q)) { if (k === 'part') out.items = items; else out[k] = v; } return out; });
+  for (const [at, ps] of drawn) for (const p of ps) if (p !== null && !named.has(p)) fail(file, 0, at + ': data-part="' + p + '" is moved by no loop part');
+  const out = {}; for (const [k, v] of Object.entries(loop)) out[k] = k === 'parts' ? parts : v; return out;
 }
 
 const FITS = ['stretch', 'nine', 'fit', 'tile'];
@@ -206,17 +232,20 @@ export function compilePack(dir) {
     const defs = svg.kids.filter((k) => k.tag === 'defs'); if (defs.length > 1) fail(file, defs[1].line, 'one <defs> per svg');
     const grads = gradients(defs[0], file);
     const groups = new Map(); for (const k of svg.kids) { if (k.tag === 'defs') continue; if (k.tag !== 'g' || !k.attrs.id) fail(file, k.line, 'the svg holds one <g id="..."> per drawing, and its gradients in one <defs>'); groups.set(k.attrs.id, k); }
-    const used = new Set(), variants = {};
+    const used = new Set(), variants = {}, drawn = [];
     for (const [vn, states] of Object.entries(p.variants)) { variants[vn] = {};
       for (const [st, ref] of Object.entries(states)) {
         if (typeof ref === 'string' && ref.startsWith('=')) { if (!states[ref.slice(1)] || String(states[ref.slice(1)]).startsWith('=')) fail(where, 0, vn + '/' + st + ' is an alias of ' + ref.slice(1) + ', which is not a drawing'); variants[vn][st] = ref; continue; }
         if (typeof ref !== 'string' || !ref.startsWith('#') || !groups.has(ref.slice(1))) fail(where, 0, vn + '/' + st + ' names ' + JSON.stringify(ref) + ', which is no <g id> in ' + p.file);
-        used.add(ref.slice(1)); variants[vn][st] = drawing(groups.get(ref.slice(1)), file, ID, grads); } }
+        const ps = []; used.add(ref.slice(1)); variants[vn][st] = drawing(groups.get(ref.slice(1)), file, ID, grads, ps); drawn.push([vn + '/' + st, ps]); } }
     for (const id of groups.keys()) if (!used.has(id)) fail(file, groups.get(id).line, 'drawing #' + id + ' is not used by the manifest');
     for (const [id, g] of grads) if (!g.used) fail(file, g.line, 'gradient #' + id + ' is used by no drawing');
     const out = { component: p.component, slot: p.slot, pack: man.pack, version: man.version, viewBox: vb, fit: p.fit };
     if (p.fit === 'nine') out.insets = p.insets;
-    return Object.assign(out, { supports: p.supports, variants, motion: p.motion, references: p.references, source: p.file });
+    const loop = loopOf(p.motion.loop === undefined ? fail(where, 0, 'motion.loop is null or a loop') : p.motion.loop, where, file, drawn);
+    if (loop === null) for (const [at, ps] of drawn) for (const q of ps) if (q !== null) fail(file, 0, at + ': data-part="' + q + '" with no loop to move it');
+    const motion = {}; for (const [k, v] of Object.entries(p.motion)) motion[k] = k === 'loop' ? loop : v;
+    return Object.assign(out, { supports: p.supports, variants, motion, references: p.references, source: p.file });
   });
   return { format: 'exp7-art-pack/1', pack: man.pack, version: man.version, sources: hash.digest('hex'), pieces };
 }
