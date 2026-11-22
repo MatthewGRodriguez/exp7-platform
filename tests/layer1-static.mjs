@@ -627,6 +627,28 @@ export async function layer1(W) {
     C.ok('a pose takes its scale and lift as given (a scale of 0 stays 0) and patches only the transform', !threw && n0._uxScale === 0 && n0._uxLift === 0 && patches.length === 1, JSON.stringify([n0._uxScale, n0._uxLift, patches.length]));
     const pm = typeof JV.uxPoseMatrix === 'function' ? JV.uxPoseMatrix(n0, 1, 2).m : null;
     C.ok('the pose turns about the hit box\'s centre and rises by its lift', !!pm && pm[0] === 1 && pm[4] === 0 && pm[5] === -2, JSON.stringify(pm)); }
+  /* phase 5 (1.8.115): the blueprint graphs (jbp, JBlueprint) fill in no values. A value that is not a number, an input with no
+     wire, a joy with no reader and a missing divisor give no number (NaN), so that item's score is NaN and ranking leaves that one
+     alternative out. Division by zero still gives 0. A node or edge that is not whole is left out of the graph. */
+  { const blk = k => (W.__blocks.find(b => b.key === k) || {}).code || '';
+    const fillNum = /\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/, fillText = /(^|[^'"\s])\s*\|\|\s*('[^'\n]*'|"[^"\n]*")/m;
+    const jb = blk('jbp'), B = W.JBlueprint, F = [{ id: 'a' }, { id: 'x' }];
+    C.ok('jbp fills in no values', jb.length > 0 && !fillNum.test(jb) && !fillText.test(jb));
+    const nd = (id, type, p) => p ? { id, type, x: 0, y: 0, p } : { id, type, x: 0, y: 0 }, ed = (a, b, port) => ({ from: [a, 'out'], to: [b, port] });
+    const g1 = { version: 1, nodes: [nd('v', 'item.value', { field: 'a' }), nd('c', 'data.const', { value: 1 }), nd('s', 'op.add'), nd('o', 'score.out')], edges: [ed('v', 's', 'a'), ed('c', 's', 'b'), ed('s', 'o', 'in')] };
+    const c1 = B.compile(g1, F), s1 = c1.ok ? [c1.score({ a: 2 }), c1.score({}), c1.score({ a: '' }), c1.score({ a: null })] : [];
+    C.ok('an item missing a field, or holding no number in it, scores no number; a full item scores as before', s1[0] === 3 && s1.slice(1).every(Number.isNaN), JSON.stringify(s1.map(String)));
+    const g2 = { version: 1, nodes: [nd('v', 'item.value', { field: 'a' }), nd('s', 'op.add'), nd('o', 'score.out')], edges: [ed('v', 's', 'a'), ed('s', 'o', 'in')] }, c2 = B.compile(g2, F);
+    C.ok('an input with no wire gives no number', c2.ok && Number.isNaN(c2.score({ a: 2 })), String(c2.ok && c2.score({ a: 2 })));
+    const div = b => { const g = { version: 1, nodes: [nd('v', 'item.value', { field: 'a' }), nd('w', 'item.value', { field: 'x' }), nd('d', 'op.div'), nd('o', 'score.out')], edges: [ed('v', 'd', 'a'), ed('w', 'd', 'b'), ed('d', 'o', 'in')] }; const c = B.compile(g, F); return c.ok ? c.score({ a: 6, x: b }) : 'bad'; };
+    C.ok('division by zero still gives 0; a missing divisor gives no number', div(3) === 2 && div(0) === 0 && Number.isNaN(div(undefined)), JSON.stringify([div(3), div(0), String(div(undefined))]));
+    const g3 = { version: 1, nodes: [nd('j', 'joy.value', { joy: 'comfort' }), nd('o', 'score.out')], edges: [ed('j', 'o', 'in')] }, c3 = B.compile(g3, F, { joys: { comfort: {} } });
+    C.ok('a joy with no reader gives no number', c3.ok && Number.isNaN(c3.score({ a: 1 })) && c3.score({ a: 1 }, { joy: () => 4 }) === 4);
+    let thrown = null, c4 = null; try { c4 = B.compile({ version: 1, nodes: [null, 7, nd('o', 'score.out')], edges: [null, { from: 'x' }] }, F); } catch (e) { thrown = e; }
+    C.ok('a node or edge that is not whole is left out of the graph, and the graph says what is missing', !thrown && c4 && c4.ok === false && c4.errors.join() === 'score.out is not connected', thrown ? String(thrown) : JSON.stringify(c4 && c4.errors));
+    const gj = { version: 1, nodes: [nd('x', 'item.value', { field: 'x' }), nd('y', 'data.const', { value: 2 }), nd('xm', 'data.const', { value: 10 }), nd('ym', 'data.const', { value: 5 }), nd('j', 'jfactor.call'), nd('o', 'score.out')],
+      edges: [ed('x', 'j', 'x'), ed('y', 'j', 'y'), ed('xm', 'j', 'xMax'), ed('ym', 'j', 'yMax'), ed('j', 'o', 'in')] }, cj = B.compile(gj, F), sb = cj.ok ? cj.scoreBatch([{ x: 3 }, {}, { x: 4 }]) : [];
+    C.ok('in a batch, only the item missing a jfactor input scores no number', sb.length === 3 && Number.isFinite(sb[0]) && Number.isNaN(sb[1]) && Number.isFinite(sb[2]) && sb[0] === cj.score({ x: 3 }), JSON.stringify(Array.from(sb, String))); }
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
