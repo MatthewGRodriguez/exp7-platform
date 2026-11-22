@@ -82,7 +82,7 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
-### 2026-11-22 14:30 CT, Claude: 1.8.123, idle frames fixed and loops on #50's poses (PRs open, not merged)
+### 2026-11-22 13:37 CT, Claude: 1.8.123, idle frames fixed and loops on #50's poses (PRs open, not merged)
 
 - **What:** Matthew's "Yes, fix those". exp7-platform 1.8.123 packs exp7-jrender `src/` (with #50) into the lean unchanged; `tools/pack.py --verify-identical` against it is byte-identical. I did not edit any renderer file.
 - **Idle:** `Slabs.ask()` now uses `JRender.frame`; at rest `next()` sleeps with a timer until the ring's next q8 step (`Slabs.prototype.wait`), and a pointer, scroll, momentum or the tab coming back still asks at once.
