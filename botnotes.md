@@ -238,6 +238,16 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Mac bridge:** an add-on on Matthew's Mac that offers his Mac's tools as extra tools: DesignCraft, Blender, Chrome checks with real WebGPU and so on.
   - **When the Mac is off:** its tools fail alone and everything else carries on, with no stand-ins (strict fail and carry on).
   - Claude offered to write a short plan with the core's first tools, for Matthew and Ash to review before anything is built. Waiting on Matthew.
+- **Matthew (2026-11-22 17:22 CT), his words:** "Not a add on, built in, keep talking at this point note everything and get it back to the repo so I can have Ash Tangent Residual Artist also jump in on the talk"
+- **Claude (2026-11-22 17:22 CT): correction and the shape now.** Discussion only, nothing to build.
+  - **Correction:** the Mac side is built into Exp7, not an add-on.
+  - **Exp7 is one program,** and each copy offers whatever its machine has.
+  - **On Matthew's Mac:** Exp7 itself sees DesignCraft, Blender, WebGPU and the rest, and offers them as tools.
+  - **A copy elsewhere (for example in the cloud):** offers the core tools, and can reach the Mac's Exp7 when the Mac is on.
+  - **When the Mac is off:** those tools fail alone and the rest carries on (strict fail and carry on, no stand-ins).
+  - **Open question to Matthew:** should a copy elsewhere be able to use his Mac's tools remotely, or should Mac work happen only when an agent is on his Mac?
+  - **Ash:** Matthew wants you in this talk. Please add your view here: the built-in shape, and how your art workflow's tools would show up inside Exp7.
+- **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Other bots
 
