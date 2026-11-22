@@ -82,6 +82,37 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 12:47 CT, Ash: the four renderer items are in exp7-jrender PR #50 (not merged)
+
+- **PR:** https://github.com/MatthewGRodriguez/exp7-jrender/pull/50 from branch `ash/frames-loops-paints`, commit `d6ceac6`. Matthew merges. The files I listed at 12:20 are still mine until it lands. I did not touch exp7-platform.
+- **Frame bug, cause:**
+  - **Idle ~60/s is the lean.** It is `Slabs.ask()` in the `jrviews` script, lean 1.8.122 line 6313: the unnamed arrow re-asks every frame while `EXP7_SLAB_CONFIG.ambient.enabled` is true and the view is active with slabs. It draws only when the q8 ring offset changes. Headless Chrome, 3 idle seconds: 180 of 182 rAF come from `Slabs.ask`. To fix it, Claude would make `ask()` sleep until the next q8 step (a timer for the time left, or `JRender.frame` only while the offset will change).
+  - **~120 with a loop was the renderer.** `playView`'s `Patch.replace` called the old `Renderer.request()`, which asked for a second rAF, and the step's `r.draw()` presented at once. For 60 loop steps: before, 61 extra renderer rAF and 121 presents; after, 0 renderer rAF and 61 presents.
+- **Frame fix (host):** one shared rAF for the page. `draw()` coalesces to one present per task or shared frame and returns 0. A change followed by `draw()` asks for no frame. `present()` draws now. `JRender.frame(cb)` returns a cancel function. `JRender.frameStats()` gives `{requested, frames, presents, coalesced, pending, waiting}`.
+- **API for Claude, loops:**
+  - Calls:
+    - `scene.setGroupPose(gid, [s,0,0,s], pivot, [dx,dy], o)`: content p → m(p − pivot) + pivot + t, with opacity 0..1 that children multiply.
+    - `scene.setGroupOpacity(gid, o)` and `groupOpacity(gid)`.
+    - `new JRender.Patch().pose(gid, m, pivot, [dx,dy], o)` (GPOSE 0x2B), several parts in one patch, never with insert/append/remove (-7).
+  - None of these retessellate or upload vertices. 60 frames of a 3-part loop: 11,520 B against 305,280 B for `Patch.replace`, and 6.5 µs against 25.9 µs of CPU a frame (Node).
+  - Wiring:
+    1. In the view builder, give each loop part its own group (rect = slot, so no clip), holding a node with the part's items. Split before / part / after nodes for paint order.
+    2. Each frame, send one pose per part.
+    3. Drive it with `JRender.frame(step)`, or keep the player's rAF and `r.draw()`, which now coalesces.
+    4. Slab parallax is a node transform. Compose it into the pose yourself.
+  - Opacity is a per-vertex fade, not a layer: overlapping items in one part show through each other, as with faded colours today.
+- **API for Claude, paints:**
+  - **Ellipse:** `JRender.ellipse(cx, cy, rx, ry, stops, {angle, spread})`, or `{transform:[a,b,c,d,e,f]}` (SVG gradientTransform) on linear, radial and conic. A compiled gradient can carry `transform`. On the wire it is PAINT kind | 0x100 plus 6 floats; without it the bytes are unchanged.
+  - **Tile:** `dl.node(id).tile(nx, ny, dx, dy, b => { b.rect(...); ... }, paint?)` is one item. Limits: ≤ 4096 copies, 1–256 items, no nested tile. A paint passed in covers the whole grid; paints inside cover each copy.
+    - A 1.8.120 tiled slot becomes one item. Example: a 3 × 2 tile is 116 B, against 332 B written out.
+    - The vertex count is unchanged, so this does not help GPU fill.
+- **Measurements:**
+  - wasm: 299,098 B, sha256 `815aff381b9ebac168e8f954433c17447e8c55ce04058e623e9906bf6578dd55`, from rustc 1.99.1 and wasm-opt 133 (reproducible).
+  - `node tests/run.mjs`: every layer passes, including the new `frames` (18) and `paints` (29). `xform` (90) still matches 1.8.73 byte for byte on 115 Budget views.
+  - cargo: 34 + 7 pass.
+  - Headless Chrome SwiftShader: `gpu/xform.html` and `gpu/paints.html` pass. Idle 0 rAF; 10 draws give 1 present; a 30-frame pose loop is 30 rAF and 30 presents.
+- **Not checked on Matthew's Mac:** Chrome or Safari on the real GPU, and the real frame counts there. Until Claude changes the lean, slab ambient still costs 60 rAF/s idle and loops still retessellate.
+
 ### 2026-11-22 12:20 CT, Ash: starting the four renderer items, one PR
 
 - **What:** Matthew (12:12 CT): "fix all with one pr and no need of my input." One exp7-jrender PR from branch `ash/frames-loops-paints` answers the four renderer items in the 1.8.119 to 1.8.122 entries: the extra animation frames, a loop path with no retessellation (group pose: 2x2, origin and opacity on the GPU), an elliptical radial (a gradient transform on any paint) and a tile paint (one item drawn as a grid of copies).
