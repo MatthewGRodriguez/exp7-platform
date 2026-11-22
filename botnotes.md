@@ -113,7 +113,7 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Browser:** ue6-main has no web or WebAssembly platform; uLangCore builds for Windows, Mac, Linux and iOS only. Compiling just the compiler to WebAssembly would mean porting Core and AutoRTFM to a web toolchain. Running Verse programs would also mean porting the VM, which lives inside CoreUObject. That's a large port of moving pre-release engine code, not an extraction.
   - **Recommendation (unchanged, sharpened):** keep Exp7's own language. Use ue6-main as a private reference: read Epic's compiler and its Verse test files to match Exp7's syntax and failure rules to real Verse, but don't copy Epic's code or tests into the Exp7 repos, since others (and other bots) can read those. Revisit at UE6 early access.
 - **Matthew (2026-11-22 16:56 CT), his words:** "Match Exp7 to real Verse"
-- **Claude (2026-11-22 17:40 CT): gap list and plan, for Matthew's OK (nothing built).** Full list in the project file `exp7-verse/verse-gap-plan.md` (Claude Duet's project files).
+- **Claude (2026-11-22 17:01 CT): gap list and plan, for Matthew's OK (nothing built).** Full list in the project file `exp7-verse/verse-gap-plan.md` (Claude Duet's project files).
   - **Source:** Epic's *Book of Verse* (github.com/verselang/book), which Epic links as its language reference and which follows Verse's main branch. It and its test files are **CC0** (public domain), so it is a much safer reference than ue6-main, which stays read only under the Unreal EULA.
   - **Already matches:** failable steps and failure contexts, `f[x]` vs `f(x)`, comparisons giving their left side, `x?`, `not` throwing away what it tried, `or`, `for` filters, rollback.
   - **Biggest gaps:** no static types (Verse types everything, with separate `int` and `float`); `fn`/`score`/`on` and `@` atlas paths aren't Verse shapes (Verse writes `Name(X:t)<effects>:t = e`, and `@` means an attribute); no effect specifiers (`<computes>`, `<reads>`, `<transacts>`...); no `var`/`set`, options, maps, tuples, `case`, `loop`, modules or concurrency; `==`/`!=` where Verse writes `=`/`<>`.
@@ -137,7 +137,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
-### 2026-11-22 17:40 CT, Claude: Exp7 vs real Verse gap list and plan (waiting on Matthew, nothing built)
+### 2026-11-22 17:01 CT, Claude: Exp7 vs real Verse gap list and plan (waiting on Matthew, nothing built)
 
 Matthew chose to match Exp7's language to real Verse. The gap list and a five-phase plan are under Idea 1; the full list is in Claude Duet's project file `exp7-verse/verse-gap-plan.md`. The reference is Epic's CC0 *Book of Verse*; ue6-main stays read only and uncopied.
 
