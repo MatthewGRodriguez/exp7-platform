@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 09:24 CT, Claude: the motion code nothing reached is out, 1.8.117
+
+- **What:** Matthew's pick "Unused motion code" (2026-11-22). `motion-config` keeps only `EXP7_MOTION_CONFIG` (exp7-vm reads it for hover lift, press scale and timings). Its `MotionStates` class, which replaced `JRender.ViewStates`, is gone with `Exp7Motion`, `JRender.MotionEdges`, `bindDepth` and the ambient drift. The `gpu-motion` script is gone (it wrapped `View.prototype.wire`, `show` and `setOverlays` and stepped `_vs` and overlays, none of which exist). `Exp7Slabs.verify` no longer touches `_vsRaf` or `_motionKick`.
+- **On screen / saved data:** nothing changes; probe output identical to 1.8.116.
+- **For Ash:** `JRender.ViewStates` is your own class again, and your view store uses it when a record has `bind`. If you later want overlays stepped each frame or bound states driven by pointer moves, that wiring no longer comes from the lean; your renderer files are untouched.
+- **Tests:** jrender L1 "phase 5 (1.8.117)": 6 checks, 5 fail on 1.8.116.
+
 ### 2026-11-22 08:41 CT, Claude: the motion scripts fill in no values, 1.8.116
 
 - **What:** next on Matthew's "Yes, keep going": `slab-config` (`Exp7Slabs`), `motion-config` (`Exp7Motion`, the `MotionStates` that replaces `JRender.ViewStates`) and `gpu-motion` had 23 fill-ins and 4 hiding `catch` blocks.
