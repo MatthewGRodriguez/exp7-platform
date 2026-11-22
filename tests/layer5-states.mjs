@@ -63,7 +63,7 @@ function checkNodes(C, tag, L, seen) {
 function recorded(h) {
   const count = { n: 0 };
   Object.keys(h.built.Ls).forEach(k => { h.views[k] = { scene: { patch() { count.n++; } } }; });
-  h.r = { draw() {} };
+  h.r = { draw() {} }; h.layouts = h.built.Ls; // 1.8.123: drawState reads the painted layouts (Home.paint sets them)
   return count;
 }
 
