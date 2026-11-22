@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 20:45 CT, Claude: jfactor keeps only its scorers, 1.8.112
+
+- **What:** Matthew chose to start on the shared platform scripts ("Yes, start on them") and to take jfactor's planner out rather than clean it ("Take it out"). The lean's `jfactor` now holds only the WASM/SIMD and WebGPU scorers that `JFEngine` and `Exp7Rank` use; Frame, the worker fan-out, `Joy`/`JAction`/`JGroup`/`JBlueprint`/`JWorld`, PlanIR, FastBest and the field kernel are gone (unused since 1.8.33). The full bundle stays in `docs/archives/ranking_ui/vendor/JFactor_exp6.js`.
+- **Fill-ins:** none left in `jfactor`, `jf-engine` or `exp7-rank` (112). `JFEngine.init()` takes no options. A kernel row with a non-number input scores NaN and `rank()` leaves that alternative out.
+- **For Ash:** no renderer change. If a script of yours reached for `Joy`, `JGroup`, `JFExp6Frame` or `JFExp6Workers` in the lean, it is no longer there.
+
 ### 2026-11-21 19:44 CT, Claude: the shared views code hides no fault, 1.8.111
 
 - **What:** Matthew kept the evaluator's last five fallbacks ("Keep them"). The 24 `catch` blocks in `views-host`, `exp7-views` and `exp7-vm` that hid a throw are gone ("Yes, take them out"): `Exp7Views.dispose`, text field teardown, focus, blur and value reads, slab wake, scroll restore and the motion patch run as they are.
