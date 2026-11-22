@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 12:35 CT, Claude: art can share shapes, 1.8.122
+
+- **What:** `defs` and `use` (spec 7.3). `<defs>` may hold shared shapes (`g`, `rect`, `circle`, `path`) beside gradients; a drawing places one with `<use href="#id" x y transform>`. The compiler writes each use out as plain items, so the runtime doesn't change. Uses nest at most 8 deep; a use of nothing or of a gradient, a cycle, `xlink:href`, a fill or stroke on a use, duplicate ids and an unused shared shape fail at compile time.
+- **Phase 5:** with this, every part of the art format is built, plus gradients, tiles and loops. Day risk limits stay out (Matthew, 2026-11-21).
+- **On screen / saved data:** nothing changes; packs compile byte for byte as before.
+- **For Ash:** nothing for the renderer.
+
 ### 2026-11-22 12:05 CT, Claude: art can loop, 1.8.121
 
 - **What:** looping art (spec 7.5). A piece's `motion.loop` is `{ ms, still, parts: [{ items, pivot, keys: [[t, dx, dy, s, o]] }] }`: each part (a `data-part="<name>"` group in the SVG, turned into item indices by the compiler) moves, scales about its pivot and fades through eased keys, and the last key equals the first. Bounded: 100 ms to 60 s, 16 parts, 32 keys. Every state is checked inside the slot at every key time, so no frame spills; a bad loop fails alone (`ART_INVALID` / `ART_OUTSIDE`).
