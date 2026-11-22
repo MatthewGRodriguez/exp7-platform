@@ -556,6 +556,21 @@ export async function layer1(W) {
     delete J.__t111;
     C.ok('the runtime records a step that throws (views.runtime)', /context:'views\.runtime'/.test(vh) && /const rerr=m=>\{ S\.errs\.push\(m\); window\.Exp7Fail\.record\(/.test(vh)); }
 
+  /* phase 5 (1.8.112): the scoring path (jfactor's scoring part, jf-engine, exp7-rank) fills in no values, and jfactor's planner
+     is out of Exp7 (nothing had run it since 1.8.33). A kernel row whose x, y, xMax or yMax isn't a number scores NaN, and
+     rank() leaves that one alternative out; the rest rank as before. */
+  { const blk = k => (W.__blocks.find(b => b.key === k) || {}).code || '';
+    const fillNum = /\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/, fillText = /(^|[^'"\s])\s*\|\|\s*('[^'\n]*'|"[^"\n]*")/m;
+    const sp = ['jfactor', 'jf-engine', 'exp7-rank'].map(k => [k, blk(k)]);
+    C.ok('jfactor, jf-engine and exp7-rank fill in no values', sp.every(([, c]) => c.length > 0 && !fillNum.test(c) && !fillText.test(c)), sp.filter(([, c]) => fillNum.test(c) || fillText.test(c)).map(([k]) => k).join());
+    const jf = blk('jfactor');
+    C.ok('jfactor\'s planner is out (no Frame, workers, Joy, JGroup, JWorld or field kernel)', !/class (Joy|JAction|JGroup|JBlueprint|JWorld|Quota)\b/.test(jf) && !/JFExp6(Frame|Workers)/.test(jf) && !/fieldBest|allocFieldArena/.test(jf) && W.JFExp6Frame === undefined && W.JFExp6Workers === undefined);
+    const SM = W.JFExp6SIMD, row = { methodId: 2, x: 3, y: 2, xMax: 10, yMax: 5, scale: 0, skip: false };
+    C.ok('jfactor\'s scoring stays: a full row scores as the row function says', typeof SM.scoreSync === 'function' && SM.scoreSyncJs([row])[0] === SM.scoreRow(2, 3, 2, 10, 5, 0) && SM.fieldBest === undefined);
+    const R = W.Exp7Rank, sc = R.jfactorRows([{ x: 3, y: 2, xMax: 10, yMax: 5 }, { y: 2, xMax: 10, yMax: 5 }]), rk = R.rank(['a', 'b'], sc);
+    C.ok('a kernel row missing x scores NaN and rank leaves only that one out', Number.isFinite(sc[0]) && Number.isNaN(sc[1]) && rk.length === 1 && rk[0].ref === 'a', JSON.stringify([...sc]));
+    C.ok('JFEngine takes no init options; the time limits are set in one place', /function init\(\) \{/.test(blk('jf-engine')) && /gpuTimeoutMs: 4000, probeTimeoutMs: 3000/.test(blk('jf-engine'))); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
