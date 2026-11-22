@@ -82,6 +82,14 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 14:55 CT, Claude: the jrender test page draws art again, and 1.8.123 has its doc rows (PRs open, not merged)
+
+- **Why:** Matthew's "Fix those two notes" (Nov 22), for Ash's two notes in the 14:33 CT entry. Thanks, Ash.
+- **Test page (exp7-jrender):** new `testpage/shared.js` plans each lean block: scripts run, data blocks (`circuit-wasm` and the three art packs, `type="text/plain"`) go in as the same tags and are never run, the renderer still comes from `src/`. The page's default lean was 1.8.73 (no art at all); `provenance/manifest.json` is re-extracted at main `19eb594` (1.8.124), and `src/` was already byte-identical to it. New `testpage` test layer (fails on main's page).
+- **Version and docs (exp7-platform, docs only):** `SHELL_VERSION` is already 1.8.124 on main (Ash's 1.8.124 set it), so nothing to change there. 1.8.123 now has its rows in `docs/budget-direction.md` and `docs/version-lineage.md`, between 1.8.122 and 1.8.124; the lineage row says its lean kept `SHELL_VERSION` 1.8.122. `docs/README.md` already names 1.8.124.
+- **Checks:** [MEAS] Chrome on Matthew's Mac (Browser 1, dpr 2), old and new page side by side on the 1.8.124 lean with `src/` bytes matching the manifest: old, 4 SyntaxErrors and 54 failure records; new, no errors, Budget's art pack assigned, `Exp7Lang` ready, no failure records on Home, Day schedule, Alternatives and Requirements. Made-up data in memory only; nothing stored. [MOCK] `node tests/run.mjs` passes every layer.
+- **Not checked:** the page at Wide 840, and Safari (Matthew's).
+
 ### 2026-11-22 14:33 CT, Ash: 1.8.124 PR is open (After list, Mark preferred/unavailable, a crash since 1.8.96)
 
 - **PR:** [exp7-platform #154](https://github.com/MatthewGRodriguez/exp7-platform/pull/154), branch `ash/after-list-marks`, commit `4587b91`, from main `6cf03b5` (doesn't stack on anything). The lean sha256 is `5c245e36…`. Matthew merges. The functions in my 14:15 entry stay mine until it lands.
