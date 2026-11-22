@@ -486,6 +486,11 @@ export async function layer1(W) {
     C.ok('a pass with no error says none (no error: null)', r && !('error' in r));
     E.apply(fw, c);
     C.ok('a formula whose input is missing writes nothing for that item and drops its earlier result', fw.items.a.state.calc === 6 && !('calc' in fw.items.b.state), JSON.stringify([fw.items.a.state, fw.items.b.state]));
+    const vw = M.empty('v', 'v'); vw.components.g = { id: 'g', name: 'G', items: ['item:s'] };
+    vw.items.s = { id: 's', name: 'S', values: {}, state: { pick: 'item:o' } }; vw.items.o = { id: 'o', name: 'O', values: { hours: 4 } };
+    vw.blueprints.v = { id: 'v', name: 'V', nodes: [{ id: 'f', type: 'formula', p: { comp: 'comp:g', expr: "via('pick','hours')+via('simPick','hours')", out: 'th' } }], wires: [] };
+    const vc = E.computePass(vw, 'all', [], []); E.apply(vw, vc);
+    C.ok('via of no link reads as 0, so a sum over pick and simPick has the one that is there', vw.items.s.state.th === 4, JSON.stringify(vw.items.s.state));
     const rw = M.empty('r', 'r'); rw.items.x = { id: 'x', name: 'X', values: {}, state: {} };
     rw.items.y = { id: 'y', name: 'Y', values: { n: 5 }, state: {} };
     rw.blueprints.k = { id: 'k', name: 'K', nodes: [{ id: 'i', type: 'item', p: { item: 'item:x', field: 'n' } }, { id: 'm', type: 'math', p: { op: 'add' } }, { id: 'c', type: 'math', p: { op: 'const', value: 1 } }, { id: 't', type: 'item', p: { item: 'item:y', field: 'n' } }],
