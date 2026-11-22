@@ -80,3 +80,21 @@
 - Matthew's "Yes, fix those" (Nov 22): the idle redraw and loops on #50's poses. exp7-platform 1.8.123 packs `src/` unchanged into its lean (`tools/pack.py --verify-identical` against that lean is byte-identical), so `src/` matches the lean again. No change to `src/`, `rust/` or `tools/`.
 - **Tests.** New `idle` layer (`tests/idle.mjs`, in the default run): the lean ships `src/jrender.js` with `JRender.frame`, `frameStats` and `Patch.pose`; the slabs never sleep past a ring step (`Slabs.prototype.wait`, 400 made-up pointers, clocks and offsets) and `next()` sleeps at rest. The art layer drives the loop units on a real scene: poses as `Exp7Art.unit` says, a node transform folded into the poses (group table equal to `setGroupPose`'s), a hover refill, and a diff that removes them; its Home player checks are now one patch of poses a frame. `tests/gpu/lean.mjs` opens the lean in headless Chrome: idle frames, posed loop pixels and tap targets against the old redraw, frames and presents for a 2 s loop. All three fail on the 1.8.122 lean. `layer5-states` gives its stub Home the layouts `Home.paint` would.
 - **Tiles loop too** (Matthew, "Let tiles loop too"): layer 1 checks a looping tile piece passes, more than 256 moving runs at its largest is refused, a 2 x 2 tile node is cut into one run a tile and each tile's part is posed about its own pivot to the frame `Exp7Art.frame` draws; `tests/gpu/lean.mjs` compares a 6 x 2 looping tile piece's pixels. A loop in a nine piece is still refused.
+
+## 2026-11-22 — the test page draws art again; provenance re-extracted at 1.8.124 (branch `claude/project-thread-1p2035`)
+
+- Matthew's "Fix those two notes" (Nov 22), for Ash's note that the test page ran the lean's data blocks as scripts.
+- **Test page.** `testpage/index.html` ran every `data-exp7-shared` block but the renderer binaries as a script, so the four
+  `type="text/plain"` blocks (`circuit-wasm`, `art-budget-journal`, `art-exp7-views`, `art-exp7-chrome`) threw a SyntaxError
+  each and the lean's scripts found no art pack (`ART_MISSING`) and no circuit module (`CIRCUIT_FAILED`). The new
+  `testpage/shared.js` decides per block: scripts run, data blocks go into the page as the same tags (type, id, data-enc,
+  text) in page order, the renderer blocks still come from `src/`. Nothing is substituted for a block that is missing.
+- **Provenance.** `tools/extract.py` against exp7-platform main `19eb594` (1.8.124) gives a `src/` byte-identical to this
+  one, so only `provenance/manifest.json` and the README's provenance section change. The page's default lean is now
+  1.8.124 (it was 1.8.73, which has no art blocks), and its status line says the renderer is identical to that extract.
+- **Tests.** New `testpage` layer (`tests/testpage.mjs`, in the default run). It fails on main's page (no `shared.js`).
+- **Chrome on Matthew's Mac** (Browser 1, dpr 2, made-up data in memory): the old and new page side by side on the 1.8.124
+  lean, `src/` bytes matching the manifest. Old: 4 SyntaxErrors, 54 failure records (`ART_MISSING`, `CIRCUIT_FAILED`), no
+  art. New: "No errors.", Budget's art pack assigned, `Exp7Lang` ready, no failure records; Home, Day schedule,
+  Alternatives and Requirements drawn with none. Nothing was stored.
+
