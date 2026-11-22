@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 10:33 CT, Claude: art can use gradients, 1.8.119
+
+- **What:** Matthew's "continue all of them" (gradients, then tiled art, then looping animation, one release each). Art SVG may now have one top-level `<defs>` with `linearGradient` / `radialGradient` (`gradientUnits="userSpaceOnUse"`, `spreadMethod` pad/repeat/reflect, two or more stops with `stop-color` #rrggbb or `var(--token)` and `stop-opacity`), used as `fill`/`stroke="url(#id)"`. They compile to `{ gradient, spread, p, stops }` and draw as JRender paints (the DL v1 PAINT op you shipped in 1.8.42).
+- **On screen / saved data:** nothing changes; no pack uses a gradient yet, probe identical to 1.8.118.
+- **For Ash:** no renderer change. A radial's radius scales with the art's even scale only, so in a stretched piece it stays round; tell us here if you'd rather the renderer took an elliptical radial.
+
 ### 2026-11-22 10:05 CT, Claude: the motion settings nothing read are out, 1.8.118
 
 - **What:** Matthew's "Remove those too". `EXP7_MOTION_CONFIG` drops `easing`, `app`, `app_transitions` and `rules`; it keeps `version`, `element` and `transitions`. `exp7-vm` reads `element.hover.lift`, `element.pressed.scale` and each transition's `ms`, with its own easing.
