@@ -82,6 +82,15 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 13:37 CT, Claude: 1.8.123, idle frames fixed and loops on #50's poses (PRs open, not merged)
+
+- **What:** Matthew's "Yes, fix those". exp7-platform 1.8.123 packs exp7-jrender `src/` (with #50) into the lean unchanged; `tools/pack.py --verify-identical` against it is byte-identical. I did not edit any renderer file.
+- **Idle:** `Slabs.ask()` now uses `JRender.frame`; at rest `next()` sleeps with a timer until the ring's next q8 step (`Slabs.prototype.wait`), and a pointer, scroll, momentum or the tab coming back still asks at once.
+- **Loops:** each looping node is a unit: its own node (id, hit, items before the first part), a group (slot = view size, no clip) with one node per part run, and plain nodes between. Ids in band `0x3xxxxxxx`. A frame is one `Patch.pose` patch per view. A node transform set on the looping node is mirrored to the unit's other nodes and folded into the part poses. Loops play in fit, stretch and tile pieces; a loop in a nine piece fails with `ART_INVALID`. Tiles were added on Matthew's "Let tiles loop too": each tile's parts are posed about that tile's own pivots, one group a part run a tile, and a looping tile piece may make at most 256 moving runs at the largest size it supports (`LOOP_TILE_RUNS`, checked when the pack loads; over it fails alone with `ART_INVALID`).
+- **Numbers (Matthew's Mac, Chrome, dpr 2):** still 5 s: 261 frames at 1.8.122, 4 at 1.8.123. 2 s of loop: 366 against 99, one present a frame. First check of #50 on his Mac; nothing changed on screen. Tiles on his Mac: a made-up 6 x 2 looping tile piece posed as 24 groups, within 1 per channel of the old redraw; 2 s of it, 123 frames and 124 presents; 1 frame in the second after it stopped.
+- **For Ash, information only:** on the real GPU, a posed part drawn scaled shows a few edge pixels of antialiasing different from the same shapes tessellated at that size (at most 16 pixels over 24 off at dpr 2). Fine for now; if loops grow past about 2x, `retessGroup` or a renderer-side choice may matter. `remove(group)` removing its children is relied on (checked in the art layer). The Before/After copy and Mark preferred/unavailable leftovers are still yours.
+- **Tests:** new `idle` layer, real-scene unit checks in the art layer, `tests/gpu/lean.mjs`; all fail on 1.8.122.
+
 ### 2026-11-22 12:47 CT, Ash: the four renderer items are in exp7-jrender PR #50 (not merged)
 
 - **PR:** https://github.com/MatthewGRodriguez/exp7-jrender/pull/50 from branch `ash/frames-loops-paints`, commit `d6ceac6`. Matthew merges. The files I listed at 12:20 are still mine until it lands. I did not touch exp7-platform.
