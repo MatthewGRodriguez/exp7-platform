@@ -661,12 +661,14 @@ export async function layer1(W) {
     C.ok('a scroll position that is not a number leaves the slab band out; a number gives the band as before', band(NaN) === null && band(undefined) === null && JSON.stringify(band(50)) === '[-50,250]', JSON.stringify([band(NaN), band(50)])); }
   /* phase 5 (1.8.117): the motion code nothing in the app reached is out, on Matthew's "Unused motion code" (2026-11-22). The JMotion
      state class (no view record binds nodes to states, so none was made) and gpu-motion (it stepped only that class and overlay views,
-     and no view has either) are gone; motion-config holds only the settings exp7-vm reads. */
+     and no view has either) are gone; motion-config holds only motion settings, without the depth, drift, pointer shift and lighting ones
+     (Matthew, 2026-11-22: "Remove those too"). */
   { const blk = k => W.__blocks.find(b => b.key === k), mc = blk('motion-config'), Jr = W.JRender, VP = W.JRViews.View.prototype, M = W.EXP7_MOTION_CONFIG;
     C.ok('there is no gpu-motion script and no Exp7Motion', !blk('gpu-motion') && W.Exp7Motion === undefined, JSON.stringify([!!blk('gpu-motion'), typeof W.Exp7Motion]));
     C.ok('JRender.ViewStates is JRender\'s own class again, with no JMotion edge table beside it', Jr.ViewStates.name === 'ViewStates' && Jr.MotionEdges === undefined, Jr.ViewStates.name);
     const code = mc ? mc.code.replace(/\/\*[\s\S]*?\*\//g, '').trim() : '';
     C.ok('motion-config holds only the motion settings', /^window\.EXP7_MOTION_CONFIG=\{[^\n]*\};?$/.test(code), code.slice(0, 80) + ' ... ' + code.length);
+    C.ok('the depth, drift, pointer shift and lighting settings only the state class read are gone', !!M && ['parallax', 'integration', 'tiger', 'lighting_source'].every(k => !(k in M)), JSON.stringify(M ? Object.keys(M) : null));
     C.ok('the settings exp7-vm reads are all still there', !!M && !!M.easing && !!M.element && Array.isArray(M.transitions) && M.transitions.length > 0 && !!M.element.hover && !!M.element.pressed);
     C.ok('the views\' wire, show and setOverlays carry no motion wrapper', !/_vs\b|_motionKick/.test(String(VP.wire)) && !/_motionInput/.test(String(VP.show)) && !/syncOverlays|kick\(/.test(String(VP.setOverlays)));
     C.ok('the slab parity check stops and restarts no other motion', !/_vsRaf|_motionKick/.test(String(W.Exp7Slabs.verify))); }
