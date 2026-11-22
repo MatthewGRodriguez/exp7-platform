@@ -679,6 +679,36 @@ export async function layer1(W) {
     C.ok('the motion settings hold only the version, the element poses and the state table', JSON.stringify(keys) === '["version","element","transitions"]', JSON.stringify(keys));
     const hov = M && M.element && M.element.hover, pr = M && M.element && M.element.pressed, row = M && Array.isArray(M.transitions) && M.transitions.find(t => t.from === 'idle' && t.to === 'hover');
     C.ok('the hover lift, press scale and timings the view model reads are as before', !!hov && hov.lift === 2 && !!pr && pr.scale === 0.985 && !!row && row.ms === 120, JSON.stringify([hov && hov.lift, pr && pr.scale, row && row.ms])); }
+  /* phase 5 (1.8.119): art may be filled and stroked with gradients (docs/design-system.md 7.3), on Matthew's "continue all of
+     them" (2026-11-22): linear and radial, pad, repeat or reflect, stops with opacity. A gradient is placed with the art and drawn
+     as a JRender paint; a malformed one is refused (ART_INVALID); text over one keeps its contrast at every stop. */
+  { const A = W.Exp7Art, Jr = W.JRender;
+    const lin = { gradient: 'linear', spread: 'pad', p: [0, 0, 100, 0], stops: [[0, '#FFFFFF', 1], [1, { token: 'wash' }, 0.5]] };
+    const rad = { gradient: 'radial', spread: 'reflect', p: [0, 0, 0, 0, 0, 4], stops: [[0, '#112233', 1], [0.5, '#445566', 1], [1, '#778899', 0]] };
+    const piece = (fill, stroke) => ({ component: 'LinkRow', slot: 'link.background', fit: 'stretch', viewBox: [0, 0, 100, 20], supports: { w: [100, 1000], h: [20, 200] },
+      variants: { plain: { idle: [['rect', 0, 0, 100, 20, fill], ['stroke', [['M', 2, 10], ['L', 98, 10]], stroke, { width: 2, join: 'miter', cap: 'butt', miterLimit: 10 }]], hover: '=idle', pressed: '=idle', focus: '=idle' } },
+      motion: { loop: null, transitions: 'state-table' }, references: [] });
+    const chk = p => attempt(W, 'test.art.gradient', () => A.check(p));
+    const ok = chk(piece(lin, rad));
+    C.ok('a piece filled with a linear gradient and stroked with a radial one passes the art check', !ok.failed, JSON.stringify(ok.records));
+    const bad = [['an unknown kind', Object.assign({}, lin, { gradient: 'conic' })], ['one stop', Object.assign({}, lin, { stops: [[0, '#FFFFFF', 1]] })],
+      ['stops going down', Object.assign({}, lin, { stops: [[0.6, '#FFFFFF', 1], [0.2, '#000000', 1]] })], ['an opacity above 1', Object.assign({}, lin, { stops: [[0, '#FFFFFF', 1.5], [1, '#000000', 1]] })],
+      ['a stop colour that is no colour', Object.assign({}, lin, { stops: [[0, 'white', 1], [1, '#000000', 1]] })], ['a spread it does not know', Object.assign({}, lin, { spread: 'mirror' })],
+      ['a radial with no radius', Object.assign({}, rad, { p: [0, 0, 0, 0, 0, 0] })], ['points missing', Object.assign({}, lin, { p: [0, 0, 100] })], ['a field it does not know', Object.assign({ extra: 1 }, lin)]];
+    bad.forEach(b => { const r = chk(piece(b[1], rad)); C.ok('a gradient with ' + b[0] + ' is refused (ART_INVALID)', r.failed && r.records.some(x => x.code === 'ART_INVALID'), JSON.stringify(r.records)); });
+    const placed = A.place(piece(lin, rad), piece(lin, rad).variants.plain.idle, [10, 30, 200, 40]), g0 = placed[0][5], g1 = placed[1][2];
+    C.ok('a linear gradient is placed with the art: its points stretch with it', g0.gradient === 'linear' && JSON.stringify(g0.p) === JSON.stringify([10, 30, 210, 30]) && g0.stops === lin.stops, JSON.stringify(g0));
+    C.ok('a radial gradient\'s centre moves with the art and its radius keeps its size inside what the piece supports', g1.gradient === 'radial' && JSON.stringify(g1.p) === JSON.stringify([10, 30, 0, 10, 30, 4]), JSON.stringify(g1));
+    const small = A.place(piece(lin, rad), piece(lin, rad).variants.plain.idle, [0, 0, 5, 5])[1][2];
+    C.ok('a radial gradient\'s radius scales evenly when the art shrinks to fit', Math.abs(small.p[5] - 4 * Math.min(5 / 100, 5 / 20)) < 1e-9, JSON.stringify(small.p));
+    const fitted = attempt(W, 'test.art.gradient', () => A.fitArt({ app: 'budget', screen: 'test', token: n => n === 'wash' ? '#E0F0EA' : F.FAIL, color: n => n === 'wash' ? Jr.hex('#E0F0EA') : F.FAIL }, piece(lin, rad), 'plain', 'idle', [0, 0, 100, 20], {}));
+    const pf = fitted.value && fitted.value[0][5], ps = fitted.value && fitted.value[1][2];
+    C.ok('a gradient is drawn as a JRender paint, its stop colours resolved and their opacity multiplied in', !fitted.failed && !!pf && pf.gradient === 1 && pf.kind === 1 && pf.spread === 0 && pf.stops.length === 2 && pf.stops[0][1] === Jr.rgba(255, 255, 255, 255) && pf.stops[1][1] === Jr.rgba(0xE0, 0xF0, 0xEA, 128),
+      JSON.stringify(pf) + JSON.stringify(fitted.records));
+    C.ok('a radial gradient is drawn as a radial JRender paint with its spread', !!ps && ps.gradient === 1 && ps.kind === 2 && ps.spread === 2 && ps.stops[2][1] === Jr.rgba(0x77, 0x88, 0x99, 0), JSON.stringify(ps));
+    const enc = items => { const dl = new Jr.DL(); dl.node(1, 0); W.JRViews.items(dl, { items, hit: null, flags: 0 }); return dl.bytes().length; };
+    const solid = (fitted.value || []).map(it => { const o = it.slice(), ci = o[0] === 'stroke' ? 2 : o.length - 1; o[ci] = Jr.rgba(0, 0, 0, 255); return o; });
+    C.ok('the placed art encodes to draw-list bytes carrying both paints', !fitted.failed && enc(fitted.value) > enc(solid), JSON.stringify([fitted.value ? enc(fitted.value) : 0, enc(solid)])); }
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
