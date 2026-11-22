@@ -9,7 +9,8 @@
 // Builders DL (draw list) and Patch write the binary formats documented in API.md. Per frame, JS only uploads the dirty
 // vertex ranges the wasm reports and issues one draw call per contiguous vertex range (usually one per scene).
 const EV = { ENTER: 1, LEAVE: 2, DOWN: 3, UP: 4, CLICK: 5, SCROLL: 6, WHEEL: 7, KEYDOWN: 8, KEYUP: 9, MOVE: 10, CANCEL: 11, DRAGSTART: 12, DRAG: 13, DRAGEND: 14 };
-const XFERR = { '-1': 'unknown group', '-2': 'not finite', '-3': 'rotation or shear on a group with child groups', '-5': 'no scene' };
+const XFERR = { '-1': 'unknown group', '-2': 'not finite', '-3': 'rotation or shear on a group with child groups', '-5': 'no scene', '-6': 'opacity outside 0..1' };
+const PATCHERR = { '-3': 'GPOSE rotation or shear on a group with child groups', '-4': 'a group inserted into a rotated or sheared group', '-7': 'GPOSE in a patch with insert, append or remove' };
 const EVNAME = ['', 'enter', 'leave', 'down', 'up', 'click', 'scroll', 'wheel', 'keydown', 'keyup', 'move', 'cancel', 'dragstart', 'drag', 'dragend'];
 const NF = { HIT: 1, HIDDEN: 2, MOVE: 4, XF: 8, DRAG: 16 };      // node flags (DRAG: opt in to drag events and touch drags)
 const MOD = { SHIFT: 1, CTRL: 2, ALT: 4, META: 8 };
@@ -44,8 +45,19 @@ const MAGIC_DL = 0x4c44524a, MAGIC_P = 0x5044524a; // "JRDL", "JRDP" little-endi
 const Items = (B) => class extends B {
   // Any colour argument may be a gradient (JRender.linear / radial / conic): a PAINT op goes before the item and colours it
   // in the item's own space. Patch.color / colorItem (numbers only) turn a painted item solid; use replace to paint it again.
-  pc(c) { if (c && typeof c === 'object' && c.gradient) { const s = c.stops; this.op(11, 9 + 2 * s.length).w(c.kind).w(c.spread); for (let i = 0; i < 6; i++) this.fl(c.p[i]);
+  // A gradient with m (gradient transform, see gpaint) writes kind | 0x100 and the 6 matrix floats after its params.
+  pc(c) { if (c && typeof c === 'object' && c.gradient) { const s = c.stops, m = c.m; this.op(11, 9 + 2 * s.length + (m ? 6 : 0)).w(m ? c.kind | 0x100 : c.kind).w(c.spread); for (let i = 0; i < 6; i++) this.fl(c.p[i]);
+      if (m) for (let i = 0; i < 6; i++) this.fl(m[i]);
       this.w(s.length); for (const k of s) this.fl(k[0]).w(k[1]); return s[0][1]; } return c; }
+  // tile paint: the items fn adds (at least 1, at most 256) are one item drawn nx x ny times, copy (i, j) moved by (i dx, j dy), row
+  // by row; at most 4096 copies. paint (a gradient, optional) paints the whole grid; a gradient on an item inside paints each copy.
+  // It counts as one item (colorItem index). Throws for a bad grid, no items, a nested tile or more than 256 items.
+  tile(nx, ny, dx, dy, fn, paint) { if (!(Number.isInteger(nx) && Number.isInteger(ny) && nx >= 1 && ny >= 1 && nx * ny <= 4096 && Number.isFinite(dx) && Number.isFinite(dy))) throw new Error('JRender tile: nx, ny whole numbers >= 1 with nx * ny <= 4096 and finite dx, dy');
+    if (paint !== undefined) { if (!(paint && typeof paint === 'object' && paint.gradient)) throw new Error('JRender tile: paint must be a gradient'); this.pc(paint); }
+    const at = this.n; this.op(12, 5).w(nx).w(ny).fl(dx).fl(dy).w(0); const body = this.n; fn(this); let k = 0;
+    for (let i = body; i < this.n; ) { const op = this.u[i] >>> 24, len = this.u[i] & 0xffffff; if (op === 12) throw new Error('JRender tile: no tile inside a tile');
+      if (op >= 2 && op <= 10 && op !== 7) k++; i += 1 + len; }
+    if (k < 1 || k > 256) throw new Error('JRender tile: fn must add 1 to 256 items (added ' + k + ')'); this.u[at + 5] = k; return this; }
   // rich runs: a gradient run colour becomes the item's paint (one paint per item; other runs keep their colours under it)
   rp(runs, o) { let g = o.paint || null; const rs = runs.map(r => { if (r && r.color && typeof r.color === 'object' && r.color.gradient) { g = g || r.color; return Object.assign({}, r, { color: r.color.stops[0][1] }); } return r; }); if (g) this.pc(g); return rs; }
   rect(x, y, w, h, c) { c = this.pc(c); return this.op(2, 5).fl(x).fl(y).fl(w).fl(h).w(c); }
@@ -81,11 +93,20 @@ const ALIGN = { left: 0, center: 1, right: 2 };
 const SPREAD = { pad: 0, repeat: 1, reflect: 2 };
 function gstops(st) { const s = (st || []).map(x => Array.isArray(x) ? [+x[0], x[1] >>> 0] : [+x.offset, x.color >>> 0]); if (!s.length) throw new Error('JRender gradient: no stops');
   if (!s.every(k => Number.isFinite(k[0]))) throw new Error('JRender gradient: stop offsets must be finite'); return s; }
-const gpaint = (kind, p, stops, o) => { if (!p.every(Number.isFinite)) throw new Error('JRender gradient: parameters must be finite'); return { gradient: 1, kind, spread: SPREAD[o && o.spread] || 0, p, stops: gstops(stops) }; };
+// o.transform [a, b, c, d, e, f] (optional): the gradient is in its own space, placed in item space by x' = a x + c y + e,
+// y' = b x + d y + f (SVG gradientTransform), so a radial under a non-uniform scale is an ellipse. It must be finite and invertible.
+const gpaint = (kind, p, stops, o) => { if (!p.every(Number.isFinite)) throw new Error('JRender gradient: parameters must be finite'); const g = { gradient: 1, kind, spread: SPREAD[o && o.spread] || 0, p, stops: gstops(stops) };
+  if (o && o.transform !== undefined) { const m = o.transform; if (!Array.isArray(m) || m.length !== 6 || !m.every(Number.isFinite)) throw new Error('JRender gradient: transform must be 6 finite numbers [a, b, c, d, e, f]');
+    const det = Math.fround(m[0]) * Math.fround(m[3]) - Math.fround(m[1]) * Math.fround(m[2]); if (!(det !== 0 && Number.isFinite(det))) throw new Error('JRender gradient: transform is not invertible'); g.m = m.slice(); }
+  return g; };
 // linear from (x0, y0) to (x1, y1); radial between two circles (canvas createRadialGradient); conic around (cx, cy) from angle (radians, clockwise)
 const linear = (x0, y0, x1, y1, stops, o) => gpaint(1, [x0, y0, x1, y1, 0, 0], stops, o);
 const radial = (x0, y0, r0, x1, y1, r1, stops, o) => gpaint(2, [x0, y0, r0, x1, y1, r1], stops, o);
 const conic = (angle, cx, cy, stops, o) => gpaint(3, [angle, cx, cy, 0, 0, 0], stops, o);
+// elliptical radial: radii rx, ry about (cx, cy), turned by o.angle radians (clockwise in y-down space); the unit circle placed by a
+// gradient transform. o.spread as above.
+const ellipse = (cx, cy, rx, ry, stops, o = {}) => { const a = o.angle || 0, c = Math.cos(a), s = Math.sin(a);
+  return gpaint(2, [0, 0, 0, 0, 0, 1], stops, { spread: o.spread, transform: [rx * c, rx * s, -ry * s, ry * c, cx, cy] }); };
 // richText/richLayout lineHeight is a FACTOR (default 1.25), unlike textBox/wrap which use absolute CSS px.
 // Values > 4 are almost always host misuse (passing px); convert to factor using the max run size so layout stays sane.
 function richLineHeight(runs, o) {
@@ -124,7 +145,13 @@ class Patch extends Struct(Words) {
   flags(id, f) { return this.op(0x26, 2).w(id).w(f); }
   color(id, c) { return this.op(0x27, 2).w(id).w(c); }
   grect(gid, x, y, w, h, cw = w, ch = h) { return this.op(0x28, 7).w(gid).fl(x).fl(y).fl(w).fl(h).fl(cw).fl(ch); }
+  // GPOSE: group gid's 2x2 m [a, b, c, d] about origin [ox, oy], then translation t [tx, ty], and opacity a (0..1), on the GPU, no
+  // retessellation (as DLScene.setGroupPose). A patch with GPOSE may not insert, append or remove (rejected -7, nothing applied).
+  pose(gid, m, origin = [0, 0], t = [0, 0], a = 1) { poseArgs('Patch.pose', m, origin, t);
+    this.op(0x2b, 10).w(gid); for (const v of m) this.fl(v); return this.fl(origin[0]).fl(origin[1]).fl(t[0]).fl(t[1]).fl(a); }
 }
+
+function poseArgs(who, m, origin, t) { if (!m || m.length !== 4 || !origin || origin.length !== 2 || !t || t.length !== 2) throw new Error(who + ': m must be [a, b, c, d], origin [ox, oy] and t [tx, ty]'); }
 
 // ---------- Core (no GPU) ----------
 class Core {
@@ -166,7 +193,7 @@ class Core {
 class DLScene {
   constructor(core, h) { this.core = core; this.x = core.x; this.h = h; this.onevent = null; this.gpu = null; }
   load(dl) { this.core.put(dl instanceof Uint8Array ? dl : dl.bytes()); const r = this.x.jrd_load(this.h); if (r < 0) throw Error('draw list rejected (' + r + ')'); this.kick(); return r; }
-  patch(p) { this.core.put(p instanceof Uint8Array ? p : p.bytes()); const r = this.x.jrd_patch(this.h); if (r < 0) throw Error('patch rejected (' + r + (r === -4 ? ': a group inserted into a rotated or sheared group' : '') + ')'); this.kick(); return r; }
+  patch(p) { this.core.put(p instanceof Uint8Array ? p : p.bytes()); const r = this.x.jrd_patch(this.h); if (r < 0) throw Error('patch rejected (' + r + (PATCHERR[r] ? ': ' + PATCHERR[r] : '') + ')'); this.kick(); return r; }
   resize(w, h, dpr) { this.x.jrd_resize(this.h, w, h, dpr); this.w = w; this.hh = h; this.kick(); }
   // kind 0 move, 1 down, 2 up, 3 leave, 4 cancel; mods MOD.* bits
   pointer(kind, x, y, buttons = 0, pointerId = 1, mods = 0) { this.x.jrd_pointer2(this.h, kind, x, y, buttons, pointerId, mods); return this.dispatch(); }
@@ -188,6 +215,18 @@ class DLScene {
   setGroupTransform(gid, m, origin = [0, 0]) { if (!m || m.length !== 4 || !origin || origin.length !== 2) throw Error('setGroupTransform: m must be [a, b, c, d] and origin [ox, oy]');
     const r = this.x.jrd_group_xform(this.h, gid, m[0], m[1], m[2], m[3], origin[0], origin[1]);
     if (r < 0) throw Error('setGroupTransform(' + gid + ') rejected (' + r + (XFERR[r] ? ': ' + XFERR[r] : '') + ')'); this.kick(); }
+  // group opacity on the GPU (0..1, children multiply), no retessellation: a = 0.5 halves every vertex alpha in the group. It is a
+  // per-vertex fade, not a layer: overlapping items inside the group show through each other (as fading each item would). Throws
+  // (nothing changed) for an unknown group or an opacity that is not a number in 0..1.
+  setGroupOpacity(gid, a) { const r = this.x.jrd_group_alpha(this.h, gid, a); if (r < 0) throw Error('setGroupOpacity(' + gid + ') rejected (' + r + (XFERR[r] ? ': ' + XFERR[r] : '') + ')'); this.kick(); }
+  groupOpacity(gid) { const r = this.x.jrd_group_get_alpha(this.h, gid); if (r < 0) throw Error('groupOpacity(' + gid + '): unknown group'); return r; }
+  // transform and opacity in one call (one group-table write): what a loop frame needs per part. Same rules as setGroupTransform
+  // and setGroupOpacity; nothing changes on a throw.
+  // A content point p lands at m (p - origin) + origin + t (then the group's placement, scroll and parents), so a loop key
+  // [t, dx, dy, s, o] about pivot is setGroupPose(gid, [s, 0, 0, s], pivot, [dx, dy], o).
+  setGroupPose(gid, m, origin = [0, 0], t = [0, 0], a = 1) { poseArgs('setGroupPose', m, origin, t);
+    const r = this.x.jrd_group_pose(this.h, gid, m[0], m[1], m[2], m[3], origin[0], origin[1], t[0], t[1], a);
+    if (r < 0) throw Error('setGroupPose(' + gid + ') rejected (' + r + (XFERR[r] ? ': ' + XFERR[r] : '') + ')'); this.kick(); }
   // retessellate a group (and its child groups) at its current transform's scale; returns the node count
   retessGroup(gid) { const r = this.x.jrd_group_retess(this.h, gid); if (r < 0) throw Error('retessGroup(' + gid + ') rejected (' + r + ')'); this.kick(); return r; }
   // largest stretch of a group's composed transform (1 for identity): what its tessellation is made for after retessGroup
@@ -241,6 +280,30 @@ class GPUContext {
     this.pipes.set(fmt, p); this.builds = (this.builds || 0) + 1; return p; }
   destroy() { this.destroyed = true; this.pipes.clear(); this.mod = this.bgl = null; if (this.own) this.dev.destroy(); this.dev = null; }
 }
+// ---------- frames ----------
+// One requestAnimationFrame for every renderer and every JRender.frame callback on the page, and only while something waits for it:
+// an idle page asks for no frames. Renderer.draw() never draws twice for one change: inside a shared frame (a JRender.frame callback)
+// it marks the renderer and the frame presents it once at its end; anywhere else (an event handler, a timer, another rAF callback) it
+// presents once at the end of the current task (a microtask), so N draw() calls there give one present, before the browser shows the
+// frame. Renderer.request() (what scene changes call) asks for the next shared frame only if no draw() in the same task presents
+// first, so a change followed by draw() asks for no frame at all. present() draws now (read() and autoSize use it) and clears
+// whatever the renderer was waiting for. JRender.frame(cb) runs cb(t) once in the next shared frame (call it again from cb to keep
+// going) and returns a cancel function. A callback or present that throws is rethrown from a microtask, so it shows as an uncaught
+// error, and the other callbacks and presents still run. JRender.frameStats() counts frames asked for, frames run, presents and
+// draw() calls folded into a present already pending, for checks on hardware.
+const FR = { cbs: [], raf: 0, run: false, micro: false, next: new Set(), now: new Set(), stats: { requested: 0, frames: 0, presents: 0, coalesced: 0 } };
+const rethrow = (e) => { queueMicrotask(() => { throw e; }); };
+const frAsk = () => { if (!FR.raf && typeof requestAnimationFrame === 'function') { FR.raf = requestAnimationFrame(frRun); FR.stats.requested++; } };
+const frIdle = () => { if (FR.raf && !FR.cbs.length && !FR.next.size && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(FR.raf); FR.raf = 0; } };
+const frMicro = () => { if (!FR.micro) { FR.micro = true; queueMicrotask(frFlush); } };
+const frPresent = (set) => { const d = [...set]; set.clear(); for (const r of d) { try { r.present(); } catch (e) { rethrow(e); } } };
+function frRun(t) { FR.raf = 0; FR.stats.frames++; const cbs = FR.cbs; FR.cbs = []; FR.run = true;
+  for (const c of cbs) { if (c.off) continue; try { c.fn(t); } catch (e) { rethrow(e); } }
+  FR.run = false; for (const r of FR.now) FR.next.add(r); FR.now.clear(); frPresent(FR.next); }
+function frFlush() { FR.micro = false; if (FR.run) return; frPresent(FR.now); if (FR.next.size || FR.cbs.length) frAsk(); else frIdle(); }
+function frame(fn) { if (typeof fn !== 'function') throw new Error('JRender.frame: fn must be a function'); const c = { fn, off: false }; FR.cbs.push(c); frAsk();
+  return () => { if (c.off) return; c.off = true; const k = FR.cbs.indexOf(c); if (k >= 0) FR.cbs.splice(k, 1); frIdle(); }; }
+const frameStats = () => Object.assign({ pending: !!FR.raf, waiting: FR.cbs.length }, FR.stats);
 class Renderer {
   // opts: { canvas, wasm | core, context? (shared GPUContext), device?, clear: [r,g,b,a], readback? }. Throws a plain Error
   // whose message starts with 'JRender: ' and whose .code is one of no-webgpu, no-adapter, no-device, no-canvas-context, no-wasm, bad-wasm.
@@ -250,7 +313,7 @@ class Renderer {
     r.core = o.core || await Core.create(o.wasm); r.dev = r.gc.dev; r.fmt = r.gc.fmt;
     try { r.ctx = r.c.getContext('webgpu'); } catch (e) { throw fail('no-canvas-context (canvas.getContext("webgpu") threw)', e); }
     if (!r.ctx) throw fail('no-canvas-context (canvas.getContext("webgpu") returned null: canvas already has another context?)');
-    r.M = { buf: 0, tex: 0, peak: 0 }; r.entries = []; r.raf = 0; r.fields = [];
+    r.M = { buf: 0, tex: 0, peak: 0 }; r.entries = []; r.fields = [];
     // frame budget: ms per frame for off-screen margin tessellation (0 = off: every sweep tessellates all of it, as before)
     r.bud = { ms: o.budgetMs > 0 ? +o.budgetMs : 0, verts: 4000 };
     r.pipe = r.gc.pipeline(r.core, r.fmt); r.bgl = r.gc.bgl; r.gc.rs.add(r);
@@ -258,7 +321,7 @@ class Renderer {
     r.rp = { colorAttachments: [r.ca] };
     return r;
   }
-  lostDevice(err) { this.lost = err; if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.raf); this.raf = 0; this.msaa = null;
+  lostDevice(err) { this.lost = err; FR.next.delete(this); FR.now.delete(this); frIdle(); this.msaa = null;
     for (const e of this.entries) if (e.scene.gpu) Object.assign(e.scene.gpu, { vb: null, gb: null, ub: null, bg: null, ranges: new Uint32Array(0) });
     this.M.buf = 0; this.M.tex = 0; if (this.ondevicelost) this.ondevicelost(err); else if (typeof console !== 'undefined') console.warn(err.message);
     if (typeof CustomEvent === 'function' && this.c.dispatchEvent) this.c.dispatchEvent(new CustomEvent('jrender-devicelost', { detail: err })); }
@@ -319,9 +382,14 @@ class Renderer {
     if (fl & (F.RANGES | F.REALLOC) || !g.ranges.length) g.ranges = new Uint32Array(mem, x.jrd_ptr(h, 3), x.jrd_len(h, 3) >> 2).slice();
     g.bg ||= this.dev.createBindGroup({ layout: this.bgl, entries: [{ binding: 0, resource: { buffer: g.ub } }, { binding: 1, resource: { buffer: g.gb } }] });
     x.jrd_clean(h); }
-  request() { if (!this.raf && typeof requestAnimationFrame === 'function') this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
+  // present in the next shared frame (scene changes call this; see "frames" above)
+  request() { if (this.destroyed || FR.now.has(this)) return; FR.next.add(this); if (!FR.run) frMicro(); }
+  // present once for everything changed so far: at the end of the shared frame when called inside one, else at the end of this
+  // task. Returns 0 (the present's draw call count is this.draws afterwards).
+  draw() { if (this.destroyed) return 0; if (FR.now.has(this) || (FR.run && FR.next.has(this))) { FR.stats.coalesced++; return 0; }
+    if (FR.run) FR.next.add(this); else { FR.next.delete(this); FR.now.add(this); frMicro(); } return 0; }
   // draw all placed scenes now (one render pass). Returns the number of draw calls.
-  draw() { if (!this.msaa || this.hidden || this.lost) return 0; const more = this.work(); for (const e of this.entries) if (e.scene.h && e.scene.gpu) this.sync(e.scene);
+  present() { FR.next.delete(this); FR.now.delete(this); if (this.destroyed || !this.msaa || this.hidden || this.lost) return 0; FR.stats.presents++; const more = this.work(); for (const e of this.entries) if (e.scene.h && e.scene.gpu) this.sync(e.scene);
     const _rt = this.ctx.getCurrentTexture(); this.ca.resolveTarget = _rt.createView(); const enc = this.dev.createCommandEncoder(), p = enc.beginRenderPass(this.rp); let n = 0, n0 = 0; const d = this.dpr;
     for (const e of this.entries) { const g = e.scene.gpu; if (!e.scene.h || !g || !g.ranges.length) continue;
       const vx = Math.round(e.x * d), vy = Math.round(e.y * d), vw = Math.round(e.w * d), vh = Math.round(e.h * d);
@@ -357,7 +425,7 @@ class Renderer {
     const apply = (w, h) => { const d = (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1) * (o.dprScale || 1); const md = o.maxDpr || 4, dpr = Math.min(d, md);
       const exact = dw > 0 && dpr === d && !o.dprScale && Math.abs(dw - w * dpr) < 1.5 && Math.abs(dh - h * dpr) < 1.5; this.resize(w, h, dpr, exact ? dw : 0, exact ? dh : 0); if (!(w > 0 && h > 0)) return;
       if (onr) onr(w, h, dpr); else { const fill = this.entries.filter(e => e.fill); for (const e of (fill.length ? fill : this.entries.length === 1 ? this.entries : [])) { e.w = w; e.h = h; e.scene.resize(w, h, dpr); } this.request(); }
-      this.draw(); };
+      this.present(); };
     const measure = () => { const r = el.getBoundingClientRect(); return [el.clientWidth || r.width, el.clientHeight || r.height]; };
     let last = [-1, -1];
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => { const e = es[es.length - 1]; const cb = e.contentBoxSize && (e.contentBoxSize[0] || e.contentBoxSize);
@@ -413,7 +481,7 @@ class Renderer {
   // tests/screenshots (needs init({readback: true})): draw now and return the canvas pixels as RGBA bytes (w*h*4)
   async read() { const w = this.c.width, h = this.c.height, bpr = Math.ceil(w * 4 / 256) * 256;
     const b = this.dev.createBuffer({ size: bpr * h, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }); this._readBuf = b; this._readBpr = bpr;
-    try { this.draw(); } finally { this._readBuf = null; }
+    try { this.present(); } finally { this._readBuf = null; }
     await b.mapAsync(GPUMapMode.READ);
     const src = new Uint8Array(b.getMappedRange()), out = new Uint8Array(w * h * 4), bgra = this.fmt === 'bgra8unorm';
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * bpr + x * 4, o = (y * w + x) * 4; out[o] = src[i + (bgra ? 2 : 0)]; out[o + 1] = src[i + 1]; out[o + 2] = src[i + (bgra ? 0 : 2)]; out[o + 3] = src[i + 3]; }
@@ -421,7 +489,7 @@ class Renderer {
   memory() { return { gpuBytes: this.M.buf + this.M.tex, gpuPeak: this.M.peak, wasmBytes: this.core.wasmBytes() }; }
   // frees this renderer's scenes, buffers and textures; a shared GPUContext stays usable by other renderers
   dropMapU() { if (this.mapU) for (const m of this.mapU) { try { m.ub.destroy(); } catch (_) {} this.M.buf -= 32; } this.mapU = null; }
-  destroy() { this.dropMapU(); for (const f of this.fields.slice()) f.remove(); if (this.stopAuto) this.stopAuto(); this.gc.rs?.delete(this); if (this.attached) this.attached(); if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.raf); for (const e of this.entries) if (e.scene.h) e.scene.free(); this.entries = []; if (!this.lost) this.msaa?.destroy(); this.msaa = null; try { this.ctx.unconfigure(); } catch (e) { }
+  destroy() { this.dropMapU(); for (const f of this.fields.slice()) f.remove(); if (this.stopAuto) this.stopAuto(); this.gc.rs?.delete(this); if (this.attached) this.attached(); this.destroyed = true; FR.next.delete(this); FR.now.delete(this); frIdle(); for (const e of this.entries) if (e.scene.h) e.scene.free(); this.entries = []; if (!this.lost) this.msaa?.destroy(); this.msaa = null; try { this.ctx.unconfigure(); } catch (e) { }
     this.gc.users--; if (this.ownGc) this.gc.destroy(); }
 }
 
@@ -755,7 +823,7 @@ class TextField {
   remove() { this.blur(); this.off(); clearInterval(this.bt); const F = this.r.fields, k = F.indexOf(this); if (k >= 0) F.splice(k, 1); if (this.s.h) this.s.patch(new Patch().remove(this.id).remove(this.gid)); this.r.request(); }
 }
 
-root.JRender = { EV, linear, radial, conic, EVNAME, NF, MOD, RS, GF, F, rgba, hex, b64ToBytes, b91ToBytes, embedded, DL, Patch, Core, DLScene, GPUContext, Renderer, ANIM, SMNAME, POSES, ViewStates, graphemeBounds, TextEdit, TextField };
+root.JRender = { EV, linear, radial, conic, ellipse, frame, frameStats, EVNAME, NF, MOD, RS, GF, F, rgba, hex, b64ToBytes, b91ToBytes, embedded, DL, Patch, Core, DLScene, GPUContext, Renderer, ANIM, SMNAME, POSES, ViewStates, graphemeBounds, TextEdit, TextField };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 

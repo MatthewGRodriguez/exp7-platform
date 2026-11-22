@@ -214,6 +214,9 @@ pub enum Item {
     Painted(Box<Paint>, Box<Item>),
     Text { x: f32, y: f32, size: f32, col: u32, font: u32, maxw: f32, align: u32, flags: u32, lh: f32, maxl: u32, cps: Vec<u32> },
     Rich(Rich),
+    /// a tile paint (TILE op before its items): `items` drawn nx x ny times, copy (i, j) moved by (i dx, j dy), row by row,
+    /// each copy's items in order. It counts as one item (COLORITEM index, item vertex ranges).
+    Tiled { nx: u32, ny: u32, d: [f32; 2], items: Vec<Item> },
 }
 #[derive(Clone)]
 pub struct Node { pub id: u32, pub group: u32, pub flags: u32, pub xf: [f32; 6], pub items: Vec<Item>, pub hit: Option<[f32; 4]>,
@@ -225,7 +228,12 @@ pub struct Group { pub id: u32, pub parent: u32, pub flags: u32, pub rect: [f32;
     /// group transform set by the host (jrd_group_xform): 2x2 linear part [a, b, c, d] (x' = a x + c y, y' = b x + d y) applied
     /// about `lo` (group content px) before the group's offset; identity by default. `m` is the composed linear part (parents
     /// first) that groups_update writes to the group table; `off` is then the full translation.
-    pub lm: [f32; 4], pub lo: [f32; 2], m: [f32; 4] }
+    pub lm: [f32; 4], pub lo: [f32; 2], m: [f32; 4],
+    /// group opacity set by the host (jrd_group_alpha / jrd_group_pose / patch GPOSE), 0..1, 1 by default; `a` is the product
+    /// with the parents' opacity that groups_update writes to the group table as 1 - a (word 2), so a default table is unchanged
+    pub la: f32, a: f32,
+    /// own translation set by jrd_group_pose / patch GPOSE (parent content px, after the matrix about the origin); 0 by default
+    pub lt: [f32; 2] }
 pub const NF_HIT: u32 = 1; pub const NF_HIDDEN: u32 = 2; pub const NF_MOVE: u32 = 4; pub const NF_XF: u32 = 8; pub const NF_DRAG: u32 = 16;
 pub const GF_SX: u32 = 1; pub const GF_SY: u32 = 2;
 
@@ -288,6 +296,8 @@ fn est(n: &Node) -> [f32; 4] {
         Item::Stroke { st, subs, .. } => { let hw = st.width.max(0.0) * 0.5; let k: f32 = if st.join == crate::stroke::JOIN_MITER { st.miter.max(1.0) } else { 1.0 }; let pad = hw * k.max(std::f32::consts::SQRT_2);
             for s in subs { let (mut x0, mut y0, mut x1, mut y1) = (s.start[0], s.start[1], s.start[0], s.start[1]); for p in &s.pts { x0 = x0.min(p[0]); y0 = y0.min(p[1]); x1 = x1.max(p[0]); y1 = y1.max(p[1]) } add(x0 - pad, y0 - pad, x1 + pad, y1 + pad) } }
         Item::Painted(_, inner) => { let b = est(&solo(IDM, n.group, (**inner).clone())); if b[2] > b[0] || b[3] > b[1] { add(b[0], b[1], b[2], b[3]) } }
+        Item::Tiled { nx, ny, d, items } => { let mut t = solo(IDM, n.group, Item::Rect([0.0; 4], 0)); t.items = items.clone(); let b = est(&t);
+            if b[2] > b[0] || b[3] > b[1] { let (ex, ey) = ((*nx - 1) as f32 * d[0], (*ny - 1) as f32 * d[1]); add(b[0] + ex.min(0.0), b[1] + ey.min(0.0), b[2] + ex.max(0.0), b[3] + ey.max(0.0)) } }
         Item::Text { x, y, size, font, maxw, align, flags, lh, maxl, cps, .. } => unsafe { let Some(Some(fo)) = FONTS.get(*font as usize) else { continue }; let k = size / fo.upm;
             if flags & 2 != 0 { let nl = fo.wrap(cps, *size, *maxw, *maxl, flags & 1 != 0).len() as f32; let lh = line_h(fo, *size, *lh);
                 let w = if *maxw > 0.0 { *maxw } else { fo.width(cps, *size) }; add(*x, y - fo.asc.max(fo.upm * 0.8) * k, x + w, y + (nl - 1.0).max(0.0) * lh - fo.desc.min(0.0) * k); continue }
@@ -304,7 +314,7 @@ fn est(n: &Node) -> [f32; 4] {
 fn solo(xf: [f32; 6], group: u32, it: Item) -> Node { Node { id: 0, group, flags: 0, xf, items: vec![it], hit: None, start: 0, len: 0, cap: 0, bb: [0.0; 4], lazy: false, ix: vec![], sh: vec![], be: 0 } }
 /// set an item's colour (Color / ColorItem patches); a painted item becomes its solid inner item
 fn set_col(it: &mut Item, c: u32) { if let Item::Painted(_, inner) = it { let mut x = core::mem::replace(&mut **inner, Item::Rect([0.0; 4], 0)); set_col(&mut x, c); *it = x; return }
-    match it { Item::Rect(_, k) | Item::RRect(_, k) | Item::Border(_, k) => *k = c, Item::Path { col, .. } | Item::Stroke { col, .. } | Item::Text { col, .. } => *col = c, Item::Rich(t) => for r in &mut t.runs { r.col = c }, Item::Painted(..) => {} } }
+    match it { Item::Rect(_, k) | Item::RRect(_, k) | Item::Border(_, k) => *k = c, Item::Path { col, .. } | Item::Stroke { col, .. } | Item::Text { col, .. } => *col = c, Item::Rich(t) => for r in &mut t.runs { r.col = c }, Item::Tiled { items, .. } => for x in items { set_col(x, c) }, Item::Painted(..) => {} } }
 fn bound(n: &mut Node) { n.bb = est(n); n.sh.clear(); for it in &n.items { if let Item::Rich(t) = it { let h = rich_hits(t); n.sh.extend(h) } } }
 /// line height: explicit, else 1.25 x size
 pub fn line_h(_fo: &Font, size: f32, lh: f32) -> f32 { if lh > 0.0 { lh } else { size * 1.25 } }
@@ -340,6 +350,10 @@ fn emit(n: &Node, dpr: f32, gs: f32, out: &mut Vec<[u32; 4]>) -> Vec<u32> {
             let mut tmp: Vec<[u32; 4]> = vec![]; emit(&solo(IDM, g, (**inner).clone()), dpr * s, gs, &mut tmp);
             let loc: Vec<[f32; 2]> = tmp.iter().map(|v| [f32::from_bits(v[0]), f32::from_bits(v[1])]).collect();
             let mut sh = vec![]; pt.shade(&loc, dpr.max(0.01) * s * gs, &mut sh); for (p, c) in sh { put(out, p, c) } }
+        Item::Tiled { nx, ny, d, items } => { // one copy in local space (each item as its own solo node), then placed nx x ny times
+            let mut tmp: Vec<[u32; 4]> = vec![]; for it in items { emit(&solo(IDM, g, it.clone()), dpr * s, gs, &mut tmp); }
+            for j in 0..*ny { for i in 0..*nx { let (ox, oy) = (i as f32 * d[0], j as f32 * d[1]);
+                for v in &tmp { put(out, [f32::from_bits(v[0]) + ox, f32::from_bits(v[1]) + oy], v[2]) } } } }
         Item::Text { x, y, size, col, font, maxw, align, flags, lh, maxl, cps } => unsafe {
             let Some(Some(fo)) = FONTS.get_mut(*font as usize) else { ix.push((out.len() - base) as u32); continue }; if !(*size > 0.0) { ix.push((out.len() - base) as u32); continue }
             let k = size / fo.upm;
@@ -378,7 +392,7 @@ fn emit(n: &Node, dpr: f32, gs: f32, out: &mut Vec<[u32; 4]>) -> Vec<u32> {
 
 impl DlScene {
     pub fn new() -> DlScene {
-        let root = Group { id: 0, parent: NONE, flags: 0, rect: [-1e9, -1e9, 2e9, 2e9], content: [0.0; 2], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [-1e9, -1e9, 1e9, 1e9], lm: I4, lo: [0.0; 2], m: I4 };
+        let root = Group { id: 0, parent: NONE, flags: 0, rect: [-1e9, -1e9, 2e9, 2e9], content: [0.0; 2], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [-1e9, -1e9, 1e9, 1e9], lm: I4, lo: [0.0; 2], m: I4, la: 1.0, a: 1.0, lt: [0.0; 2] };
         DlScene { nodes: vec![], groups: vec![Some(root)], nid: BTreeMap::new(), gid: BTreeMap::new(), verts: vec![], free: vec![], dirty: vec![], gtab: vec![], uni: [0.0; 8],
             ranges: vec![], events: vec![], flags: 0, w: 1.0, h: 1.0, dpr: 1.0, order: vec![], hover: NONE, press: NONE, focus: NONE, down: None, last: [0.0; 2], drag: NONE, dragging: false, buttons: 0, cursor: false, pdrag: false, pid: 0, mods: 0, vp: [0.0; 2], thr: 4.0,
             nfree: BTreeSet::new(), gfree: BTreeSet::new(), rank: vec![], resident: BTreeSet::new(), zeros: BTreeSet::new(),
@@ -460,10 +474,14 @@ impl DlScene {
         let depth = |g: u32| { let mut d = 0u32; let mut q = g; while let Some(Some(gr)) = self.groups.get(q as usize) { if gr.parent == NONE { return Some(d) } q = gr.parent; d += 1; if d > 1 << 20 { return None } } None };
         let mut vis: Vec<(u32, u32)> = (0..self.groups.len() as u32).filter_map(|g| depth(g).map(|d| (d, g))).collect(); vis.sort_unstable();
         let vis: Vec<u32> = vis.into_iter().map(|x| x.1).collect();
-        for &g in &vis { let (pm, poff, pclip) = match self.groups[g as usize].as_ref().map(|x| x.parent) { Some(p) if p != NONE => { let pg = self.groups[p as usize].as_ref().unwrap(); (pg.m, pg.off, pg.clip) } _ => (I4, [0.0; 2], [-1e9, -1e9, 1e9, 1e9]) };
+        for &g in &vis { let (pm, poff, pclip, pa) = match self.groups[g as usize].as_ref().map(|x| x.parent) { Some(p) if p != NONE => { let pg = self.groups[p as usize].as_ref().unwrap(); (pg.m, pg.off, pg.clip, pg.a) } _ => (I4, [0.0; 2], [-1e9, -1e9, 1e9, 1e9], 1.0) };
             let gr = self.groups[g as usize].as_mut().unwrap();
             // own origin term: o - M o (zero for the identity)
+            // plus the own translation (GPOSE); both zero by default, so default tables keep their exact words
             let u = if gr.lm == I4 { [0.0, 0.0] } else { let q = mv(&gr.lm, gr.lo); [gr.lo[0] - q[0], gr.lo[1] - q[1]] };
+            let posed = gr.lt != [0.0, 0.0]; let u = if posed { [u[0] + gr.lt[0], u[1] + gr.lt[1]] } else { u };
+            // opacity: own times the parents' (1 * 1 stays exactly 1, so default groups write 0 to word 2 as before)
+            gr.a = if gr.la == 1.0 { pa } else { pa * gr.la };
             if g == 0 { gr.m = gr.lm; gr.off = u; gr.clip = [-1e9, -1e9, 1e9, 1e9]; continue }
             let r = gr.rect;
             // clip: the group rect in the parent's content space, placed by the parent's transform. Only scale / flip parents
@@ -476,10 +494,10 @@ impl DlScene {
             gr.clip = [c[0].max(pclip[0]), c[1].max(pclip[1]), c[2].min(pclip[2]), c[3].min(pclip[3])];
             let rr = mv(&pm, [r[0], r[1]]); let sc = mv(&pm, gr.scroll); let uu = mv(&pm, u);
             gr.off = [rr[0] + poff[0] - sc[0], rr[1] + poff[1] - sc[1]];
-            if gr.lm != I4 { gr.off = [gr.off[0] + uu[0], gr.off[1] + uu[1]] }
+            if gr.lm != I4 || posed { gr.off = [gr.off[0] + uu[0], gr.off[1] + uu[1]] }
             gr.m = mm(&pm, &gr.lm); }
         self.gtab.clear();
-        for g in &self.groups { match g { Some(g) => self.gtab.extend_from_slice(&[g.off[0], g.off[1], 0.0, 0.0, g.clip[0], g.clip[1], g.clip[2], g.clip[3], g.m[0], g.m[1], g.m[2], g.m[3]]),
+        for g in &self.groups { match g { Some(g) => self.gtab.extend_from_slice(&[g.off[0], g.off[1], if g.a == 1.0 { 0.0 } else { 1.0 - g.a }, 0.0, g.clip[0], g.clip[1], g.clip[2], g.clip[3], g.m[0], g.m[1], g.m[2], g.m[3]]),
             None => self.gtab.extend_from_slice(&[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0, 1.0, 0.0, 0.0, 1.0]) } }
         self.flags |= F_GROUPS;
     }
@@ -501,6 +519,24 @@ impl DlScene {
         let gr = self.groups[gi as usize].as_mut().unwrap(); if gr.lm == m && gr.lo == o { return 0 }
         gr.lm = m; gr.lo = o; self.groups_update(); self.sweep(); 0
     }
+    /// set group `gidv`'s transform (as set_group_xform) and opacity `a` (0..1) in one step: one group-table update, nothing
+    /// retessellated, no sweep when only the opacity changes. Returns set_group_xform's codes, or -6 for an opacity outside 0..1
+    /// (-2 when it is not finite). The scene is unchanged on error.
+    pub fn set_group_pose(&mut self, gidv: u32, m: [f32; 4], o: [f32; 2], t: [f32; 2], a: f32) -> i32 {
+        let gi = if gidv == 0 { 0 } else { match self.gid.get(&gidv) { Some(&g) => g, None => return -1 } };
+        if !m.iter().chain(o.iter()).chain(t.iter()).all(|v| v.is_finite()) || !a.is_finite() { return -2 }
+        if !(0.0..=1.0).contains(&a) { return -6 }
+        let Some(Some(gr)) = self.groups.get(gi as usize) else { return -1 };
+        if skewed(&m) && gr.kids.iter().any(|k| matches!(k, Ch::G(_))) { return -3 }
+        let gr = self.groups[gi as usize].as_mut().unwrap(); let geo = gr.lm != m || gr.lo != o || gr.lt != t; if !geo && gr.la == a { return 0 }
+        gr.lm = m; gr.lo = o; gr.lt = t; gr.la = a; self.groups_update(); if geo { self.sweep() } 0
+    }
+    /// set only group `gidv`'s opacity (0..1); see set_group_pose
+    pub fn set_group_alpha(&mut self, gidv: u32, a: f32) -> i32 { match self.group_pose(gidv) { Some((m, o, t, _)) => self.set_group_pose(gidv, m, o, t, a), None => -1 } }
+    /// group `gidv`'s own pose: (matrix, origin, translation, opacity) or None
+    pub fn group_pose(&self, gidv: u32) -> Option<([f32; 4], [f32; 2], [f32; 2], f32)> { let gi = if gidv == 0 { 0 } else { *self.gid.get(&gidv)? }; let g = self.groups.get(gi as usize)?.as_ref()?; Some((g.lm, g.lo, g.lt, g.la)) }
+    /// group `gidv`'s own opacity, or None
+    pub fn group_alpha(&self, gidv: u32) -> Option<f32> { let gi = if gidv == 0 { 0 } else { *self.gid.get(&gidv)? }; Some(self.groups.get(gi as usize)?.as_ref()?.la) }
     /// current transform of group `gidv`: ([a, b, c, d], [ox, oy]) or None
     pub fn group_xform(&self, gidv: u32) -> Option<([f32; 4], [f32; 2])> { let gi = if gidv == 0 { 0 } else { *self.gid.get(&gidv)? }; let g = self.groups.get(gi as usize)?.as_ref()?; Some((g.lm, g.lo)) }
     /// retessellate every node in group `gidv` and its child groups at the current transform's scale (tolerance divided by
@@ -647,6 +683,13 @@ impl DlScene {
         let mut ops = vec![];
         while r.i < w.len() { let Some(op) = parse_patch_op(&mut r) else { return -2 }; ops.push(op) }
         if self.bad_group_insert(&ops) { return -4 }
+        // GPOSE: never with structural ops in the same patch (-7), and rotation or shear only on groups with no child groups (-3);
+        // both checked here, before anything is applied
+        let pose_only = !ops.is_empty() && ops.iter().all(|o| matches!(o, P::GPose(..)));
+        if ops.iter().any(|o| matches!(o, P::GPose(..))) {
+            if ops.iter().any(|o| matches!(o, P::Insert(..) | P::Append(..) | P::Remove(..))) { return -7 }
+            for o in &ops { if let P::GPose(g, m, _, _, _) = o { let gi = if *g == 0 { Some(0) } else { self.gid.get(g).copied() };
+                if let Some(Some(gr)) = gi.and_then(|i| self.groups.get(i as usize)) { if skewed(m) && gr.kids.iter().any(|k| matches!(k, Ch::G(_))) { return -3 } } } } }
         let mut sk = 0i32; let mut structure = false; let mut gdirty = false; let mut re: Vec<u32> = vec![];
         for op in ops { match op {
             P::Remove(id) => { match self.locate(id) { Some((p, k, ch)) => { if let Some(Some(g)) = self.groups.get_mut(p as usize) { g.kids.remove(k); }
@@ -674,11 +717,14 @@ impl DlScene {
                 if nd.ix.len() == nd.items.len() { let a = if i == 0 { 0 } else { nd.ix[i as usize - 1] }; let b = nd.ix[i as usize]; let s = nd.start + a; let l = b - a;
                     for v in &mut self.verts[s as usize..(s + l) as usize] { v[2] = c } self.mark(s, l) } }
             P::Scroll(g, x, y) => { if !self.set_scroll(g, x, y, false) { sk += 1 } }
+            P::GPose(g, m, o, t, a) => { let gi = if g == 0 { 0 } else { match self.gid.get(&g) { Some(&i) => i, None => { sk += 1; continue } } };
+                let gr = self.groups[gi as usize].as_mut().unwrap(); if gr.lm != m || gr.lo != o || gr.lt != t || gr.la != a { gr.lm = m; gr.lo = o; gr.lt = t; gr.la = a; gdirty = true } }
             P::GRect(g, rc, ct) => { let Some(&gi) = self.gid.get(&g) else { sk += 1; continue }; let gr = self.groups[gi as usize].as_mut().unwrap(); gr.rect = rc; gr.content = ct; gdirty = true; let (x, y) = (gr.scroll[0], gr.scroll[1]); self.set_scroll(g, x, y, false); }
         } }
         if structure { re.extend(self.zeros.iter().copied()) }
         re.sort(); re.dedup(); for n in re { self.retess(n) }
         if structure { self.ranges_update() } if gdirty { self.groups_update() } self.sweep();
+        if pose_only { return sk } // a pose moves nothing on the CPU: no compaction
         let live: u32 = self.resident.iter().filter_map(|&n| self.nodes[n as usize].as_ref()).map(|n| n.cap).sum();
         if self.ranges().len() > 128 || (self.verts.len() as u32 > 4096 && self.verts.len() as u32 > 2 * live) { self.compact() }
         sk
@@ -819,15 +865,29 @@ fn stroke_subs(p: &[u32]) -> Option<Vec<Sub>> {
     // a subpath left open with only its MoveTo after Z is not drawn; a lone MoveTo + nothing else draws nothing either (canvas)
     subs.retain(|s| !s.verbs.is_empty()); Some(subs)
 }
-/// shape item ops: 2 rect, 3 rrect, 4 path, 5 text, 6 border, 7 hit, 8 text box, 9 rich text, 10 stroke, 11 paint (applies to the next item)
-fn parse_item(op: u32, p: &[u32], items: &mut Vec<Item>, hit: &mut Option<[f32; 4]>, pend: &mut Option<Paint>) -> Option<()> {
+/// most copies a TILE may make, and most items in one tile
+pub const TILE_MAX: u32 = 4096; pub const TILE_ITEMS: u32 = 256;
+/// what applies to the items still to come: a PAINT (the next item) and an open TILE (its next k items)
+#[derive(Default)]
+pub struct Pend { paint: Option<Paint>, tile: Option<(u32, u32, [f32; 2], usize, Option<Paint>, Vec<Item>)> }
+impl Pend {
+    /// a node or replace may not end inside a TILE (fail first: the whole list or patch is rejected)
+    fn done(&self) -> Option<()> { if self.tile.is_some() { None } else { Some(()) } }
+}
+/// shape item ops: 2 rect, 3 rrect, 4 path, 5 text, 6 border, 7 hit, 8 text box, 9 rich text, 10 stroke, 11 paint (applies to the next item),
+/// 12 tile (its next k items are one tiled item)
+fn parse_item(op: u32, p: &[u32], items: &mut Vec<Item>, hit: &mut Option<[f32; 4]>, pend: &mut Pend) -> Option<()> {
     let n0 = items.len();
     match op {
+        // TILE: nx, ny, dx, dy, k. A PAINT just before it paints the whole tiled item; PAINTs inside paint single items.
+        12 => { need(p, 5)?; let (nx, ny, k) = (p[0], p[1], p[4]); let d = [fl(p, 2), fl(p, 3)];
+            if pend.tile.is_some() || nx == 0 || ny == 0 || (nx as u64) * (ny as u64) > TILE_MAX as u64 || k == 0 || k > TILE_ITEMS || !d.iter().all(|v| v.is_finite()) { return None }
+            pend.tile = Some((nx, ny, d, k as usize, pend.paint.take(), vec![])); return Some(()) }
         // STROKE: width, join, cap, miter limit, rgba, ndash, dash offset, ndash dash lengths, then path verbs
         10 => { need(p, 7)?; let nd = p[5] as usize; if nd > 4096 { return None } need(p, 7 + nd)?;
             let st = Style { width: fl(p, 0), join: p[1].min(2), cap: p[2].min(2), miter: if fl(p, 3).is_finite() { fl(p, 3) } else { 10.0 }, dash: (0..nd).map(|k| fl(p, 7 + k)).collect(), dash_off: fl(p, 6) };
             items.push(Item::Stroke { st, col: p[4], subs: stroke_subs(&p[7 + nd..])? }) }
-        11 => { *pend = Some(crate::paint::parse(p)?); }
+        11 => { pend.paint = Some(crate::paint::parse(p)?); }
         2 => { need(p, 5)?; items.push(Item::Rect([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3)], p[4])) }
         3 => { need(p, 6)?; items.push(Item::RRect([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4)], p[5])) }
         6 => { need(p, 7)?; items.push(Item::Border([fl(p, 0), fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5)], p[6])) }
@@ -839,10 +899,15 @@ fn parse_item(op: u32, p: &[u32], items: &mut Vec<Item>, hit: &mut Option<[f32; 
         9 => items.push(Item::Rich(parse_rich(p)?)),
         _ => return None,
     }
-    if items.len() > n0 { if let Some(pt) = pend.take() { let it = items.pop().unwrap(); items.push(Item::Painted(Box::new(pt), Box::new(it))) } }
+    if items.len() > n0 { if let Some(pt) = pend.paint.take() { let it = items.pop().unwrap(); items.push(Item::Painted(Box::new(pt), Box::new(it))) } }
+    if items.len() > n0 { if let Some(t) = pend.tile.as_mut() { let it = items.pop().unwrap();
+        // rich text with hit runs has per-run hit regions, which a tile does not repeat: refused rather than dropped
+        if let Item::Rich(r) = &it { if r.runs.iter().any(|x| x.hit != 0 && x.hit != NONE) { return None } }
+        t.5.push(it); if t.5.len() == t.3 { let (nx, ny, d, _, pt, v) = pend.tile.take().unwrap(); let ti = Item::Tiled { nx, ny, d, items: v };
+            items.push(match pt { Some(pt) => Item::Painted(Box::new(pt), Box::new(ti)), None => ti }) } } }
     Some(())
 }
-fn is_item(op: u32) -> bool { (2..=11).contains(&op) }
+fn is_item(op: u32) -> bool { (2..=12).contains(&op) }
 /// RICH: x, y (top of the first line), maxw, align, flags (bit 0 ellipsis), lh (line height factor, 0 = 1.25), maxl, nruns, then per
 /// run: font, size, rgba, style (RS_*), bg rgba, pad, radius, hit id (0 = none), n, n codepoints
 pub fn parse_rich(p: &[u32]) -> Option<Rich> { need(p, 8)?; let nr = p[7] as usize; if nr > 100_000 { return None } let mut i = 8; let mut runs = Vec::with_capacity(nr.min(256));
@@ -860,17 +925,17 @@ fn parse_content(r: &mut Ops, inner: bool) -> Option<Vec<Content>> {
         match op {
             1 => { need(p, 2)?; let fl_ = p[1]; let xf_ = if fl_ & NF_XF != 0 { need(p, 8)?; [fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5), fl(p, 6), fl(p, 7)] } else { IDM };
                 let mut n = Node { id: p[0], group: 0, flags: fl_ & !NF_XF, xf: xf_, items: vec![], hit: None, start: 0, len: 0, cap: 0, bb: [0.0; 4], lazy: false, ix: vec![], sh: vec![], be: 0 };
-                let mut pend = None; while let Some((o2, _)) = r.peek() { if !is_item(o2) { break } let (o2, p2) = r.take()?; parse_item(o2, p2, &mut n.items, &mut n.hit, &mut pend)? }
+                let mut pend = Pend::default(); while let Some((o2, _)) = r.peek() { if !is_item(o2) { break } let (o2, p2) = r.take()?; parse_item(o2, p2, &mut n.items, &mut n.hit, &mut pend)? } pend.done()?;
                 if n.hit.is_some() { n.flags |= NF_HIT } // a HIT item implies the HIT flag (one source of truth for hit())
                 list.push(Content::N(n)) }
-            0x10 => { need(p, 8)?; stack.push((Group { id: p[0], parent: 0, flags: p[1], rect: [fl(p, 2), fl(p, 3), fl(p, 4).max(0.0), fl(p, 5).max(0.0)], content: [fl(p, 6), fl(p, 7)], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [0.0; 4], lm: I4, lo: [0.0; 2], m: I4 }, vec![])) }
+            0x10 => { need(p, 8)?; stack.push((Group { id: p[0], parent: 0, flags: p[1], rect: [fl(p, 2), fl(p, 3), fl(p, 4).max(0.0), fl(p, 5).max(0.0)], content: [fl(p, 6), fl(p, 7)], scroll: [0.0; 2], kids: vec![], off: [0.0; 2], clip: [0.0; 4], lm: I4, lo: [0.0; 2], m: I4, la: 1.0, a: 1.0, lt: [0.0; 2] }, vec![])) }
             0x11 => { let (g, k) = stack.pop()?; let list = match stack.last_mut() { Some(s) => &mut s.1, None => &mut top }; list.push(Content::G(g, k)) }
             _ => return None,
         }
     }
     if !stack.is_empty() { return None } Some(top)
 }
-pub enum P { Remove(u32), Insert(u32, Vec<Content>), Append(u32, Vec<Content>), Replace(u32, Vec<Item>, Option<[f32; 4]>, Option<u32>), ColorItem(u32, u32, u32), Xform(u32, [f32; 6]), Flags(u32, u32), Color(u32, u32), Scroll(u32, f32, f32), GRect(u32, [f32; 4], [f32; 2]) }
+pub enum P { Remove(u32), Insert(u32, Vec<Content>), Append(u32, Vec<Content>), Replace(u32, Vec<Item>, Option<[f32; 4]>, Option<u32>), ColorItem(u32, u32, u32), Xform(u32, [f32; 6]), Flags(u32, u32), Color(u32, u32), Scroll(u32, f32, f32), GRect(u32, [f32; 4], [f32; 2]), GPose(u32, [f32; 4], [f32; 2], [f32; 2], f32) }
 fn parse_patch_op(r: &mut Ops) -> Option<P> {
     let (op, p) = r.take()?;
     Some(match op {
@@ -878,13 +943,16 @@ fn parse_patch_op(r: &mut Ops) -> Option<P> {
         0x21 => { need(p, 1)?; P::Insert(p[0], parse_content(r, true)?) }
         0x22 => { need(p, 1)?; P::Append(p[0], parse_content(r, true)?) }
         0x23 | 0x29 => { need(p, if op == 0x29 { 2 } else { 1 })?; let mut items = vec![]; let mut hit = None;
-            let mut pend = None; loop { let (o2, _) = r.peek()?; if o2 == 0x2F { r.take(); break } let (o2, p2) = r.take()?; if !is_item(o2) { return None } parse_item(o2, p2, &mut items, &mut hit, &mut pend)? }
+            let mut pend = Pend::default(); loop { let (o2, _) = r.peek()?; if o2 == 0x2F { r.take(); break } let (o2, p2) = r.take()?; if !is_item(o2) { return None } parse_item(o2, p2, &mut items, &mut hit, &mut pend)? } pend.done()?;
             P::Replace(p[0], items, hit, if op == 0x29 { Some(p[1]) } else { None }) }
         0x2A => { need(p, 3)?; P::ColorItem(p[0], p[1], p[2]) }
         0x24 => { need(p, 7)?; P::Xform(p[0], [fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5), fl(p, 6)]) }
         0x25 => { need(p, 3)?; P::Scroll(p[0], fl(p, 1), fl(p, 2)) }
         0x26 => { need(p, 2)?; P::Flags(p[0], p[1]) }
         0x27 => { need(p, 2)?; P::Color(p[0], p[1]) }
+        // GPOSE: group id, a b c d, origin x y, translation x y, opacity (0..1): set_group_pose in a patch (no retessellation)
+        0x2B => { need(p, 10)?; let v = [fl(p, 1), fl(p, 2), fl(p, 3), fl(p, 4), fl(p, 5), fl(p, 6), fl(p, 7), fl(p, 8), fl(p, 9)]; if !v.iter().all(|x| x.is_finite()) || !(0.0..=1.0).contains(&v[8]) { return None }
+            P::GPose(p[0], [v[0], v[1], v[2], v[3]], [v[4], v[5]], [v[6], v[7]], v[8]) }
         0x28 => { need(p, 7)?; P::GRect(p[0], [fl(p, 1), fl(p, 2), fl(p, 3).max(0.0), fl(p, 4).max(0.0)], [fl(p, 5), fl(p, 6)]) }
         _ => return None,
     })
@@ -961,6 +1029,14 @@ pub const WRAPW: usize = 6;
 /// applied on the GPU before the group's offset; no retessellation. Returns 0, -1 unknown group, -2 not finite, -3 rotation
 /// or shear on a group with child groups, -5 no such scene. See DlScene::set_group_xform.
 #[no_mangle] pub extern "C" fn jrd_group_xform(h: u32, gid: u32, a: f32, b: f32, c: f32, d: f32, ox: f32, oy: f32) -> i32 { match sc(h) { Some(s) => s.set_group_xform(gid, [a, b, c, d], [ox, oy]), None => -5 } }
+/// set group `gid`'s transform and opacity (0..1) in one step, on the GPU, no retessellation: for loops that move, scale and fade
+/// a part every frame. Returns 0, -1 unknown group, -2 not finite, -3 rotation or shear on a group with child groups, -5 no such
+/// scene, -6 opacity outside 0..1. See DlScene::set_group_pose.
+#[no_mangle] pub extern "C" fn jrd_group_pose(h: u32, gid: u32, a: f32, b: f32, c: f32, d: f32, ox: f32, oy: f32, tx: f32, ty: f32, al: f32) -> i32 { match sc(h) { Some(s) => s.set_group_pose(gid, [a, b, c, d], [ox, oy], [tx, ty], al), None => -5 } }
+/// set only group `gid`'s opacity (0..1); codes as jrd_group_pose
+#[no_mangle] pub extern "C" fn jrd_group_alpha(h: u32, gid: u32, al: f32) -> i32 { match sc(h) { Some(s) => s.set_group_alpha(gid, al), None => -5 } }
+/// group `gid`'s own opacity, or -1 (unknown group or scene)
+#[no_mangle] pub extern "C" fn jrd_group_get_alpha(h: u32, gid: u32) -> f32 { match sc(h) { Some(s) => s.group_alpha(gid).unwrap_or(-1.0), None => -1.0 } }
 /// retessellate group `gid` (and its child groups) at its current transform's scale; returns the node count, -1 unknown
 /// group, -5 no such scene
 #[no_mangle] pub extern "C" fn jrd_group_retess(h: u32, gid: u32) -> i32 { match sc(h) { Some(s) => s.retess_group(gid), None => -5 } }
@@ -1118,5 +1194,141 @@ mod xform_tests {
         let n = jrd_wrap(id, 16.0, 60.0, 0, 0, f32::NAN) as usize; assert!(n >= 2); let w = unsafe { std::slice::from_raw_parts(jrd_wrap_ptr() as *const u32, n * WRAPW).to_vec() };
         let tb = f.wrap_lines(n, 16.0, 0.0); for i in 0..n { assert_eq!(f32::from_bits(w[i * 6 + 4]), tb[i].0); assert_eq!(f32::from_bits(w[i * 6 + 5]), tb[i].1) }
         assert_eq!(f32::from_bits(w[4]), 0.0); assert!(f32::from_bits(w[6 + 4]) >= 20.0);
+    }
+}
+
+#[cfg(test)]
+mod pose_tile_tests {
+    //! Group opacity and pose (GPU, no retessellation), the GPOSE patch op, and the TILE item op (2026-11-22).
+    use super::*;
+    fn fb(v: f32) -> u32 { v.to_bits() }
+    fn op(c: u32, p: &[u32]) -> Vec<u32> { let mut w = vec![c << 24 | p.len() as u32]; w.extend_from_slice(p); w }
+    fn bytes(w: &[u32]) -> Vec<u8> { w.iter().flat_map(|x| x.to_le_bytes()).collect() }
+    const G: u32 = 7; const P: u32 = 8; const C: u32 = 9;
+    fn scene() -> DlScene {
+        let mut w = vec![0x4C44524A, 1];
+        w.extend(op(1, &[1, 0])); w.extend(op(2, &[fb(0.0), fb(0.0), fb(400.0), fb(300.0), 0xFFFFFFFF]));
+        w.extend(op(0x10, &[G, 0, fb(20.0), fb(30.0), fb(200.0), fb(150.0), fb(200.0), fb(150.0)]));
+        w.extend(op(1, &[100, 1])); w.extend(op(3, &[fb(10.0), fb(10.0), fb(20.0), fb(20.0), fb(6.0), 0x336699FF])); w.extend(op(7, &[fb(10.0), fb(10.0), fb(20.0), fb(20.0)]));
+        w.extend(op(0x11, &[]));
+        w.extend(op(0x10, &[P, 0, fb(10.0), fb(10.0), fb(100.0), fb(100.0), fb(100.0), fb(100.0)]));
+        w.extend(op(0x10, &[C, 0, fb(0.0), fb(0.0), fb(50.0), fb(50.0), fb(50.0), fb(50.0)]));
+        w.extend(op(1, &[200, 1])); w.extend(op(2, &[fb(0.0), fb(0.0), fb(10.0), fb(10.0), 0xFF0000FF]));
+        w.extend(op(0x11, &[])); w.extend(op(0x11, &[]));
+        let mut s = DlScene::new(); s.resize(400.0, 300.0, 2.0); assert_eq!(s.load(&bytes(&w)), 0); s.clean(); s
+    }
+    fn rec(s: &DlScene, gid: u32) -> [f32; 12] { let gi = if gid == 0 { 0 } else { s.gid[&gid] } as usize; let mut r = [0.0; 12]; r.copy_from_slice(&s.gtab[gi * 12..gi * 12 + 12]); r }
+    fn slots(s: &DlScene) -> Vec<(u32, u32, u32)> { s.nodes.iter().flatten().map(|n| (n.start, n.len, n.cap)).collect() }
+    fn gpose(g: u32, m: [f32; 4], o: [f32; 2], a: f32) -> Vec<u32> { op(0x2B, &[g, fb(m[0]), fb(m[1]), fb(m[2]), fb(m[3]), fb(o[0]), fb(o[1]), 0, 0, fb(a)]) }
+    fn patch(ops: &[Vec<u32>]) -> Vec<u8> { let mut w = vec![0x5044524A, 1]; for o in ops { w.extend_from_slice(o) } bytes(&w) }
+
+    #[test] fn default_opacity_leaves_the_table_as_before() {
+        let s = scene(); for g in 0..s.groups.len() { assert_eq!(s.gtab[g * 12 + 2].to_bits(), 0, "group {g} fade word is +0"); assert_eq!(s.gtab[g * 12 + 3].to_bits(), 0) }
+        assert_eq!(s.group_alpha(G), Some(1.0)); assert_eq!(s.group_alpha(0), Some(1.0)); assert_eq!(s.group_alpha(999), None);
+    }
+    #[test] fn opacity_is_a_table_write_and_children_multiply() {
+        let mut s = scene(); let v0 = s.verts.clone(); let sl0 = slots(&s);
+        assert_eq!(s.set_group_alpha(P, 0.5), 0); assert_eq!(s.flags & (F_VERTS | F_REALLOC | F_RANGES), 0); assert!(s.flags & F_GROUPS != 0); assert!(s.dirty.is_empty());
+        assert_eq!(s.verts, v0); assert_eq!(slots(&s), sl0);
+        assert_eq!(rec(&s, P)[2], 0.5); assert_eq!(rec(&s, C)[2], 0.5, "child takes the parent's opacity");
+        assert_eq!(s.set_group_alpha(C, 0.5), 0); assert_eq!(rec(&s, C)[2], 0.75, "0.5 x 0.5 = 0.25 opacity, fade 0.75"); assert_eq!(rec(&s, P)[2], 0.5);
+        assert_eq!(s.set_group_alpha(0, 0.0), 0); assert_eq!(rec(&s, G)[2], 1.0); assert_eq!(rec(&s, 0)[2], 1.0);
+        // opacity changes no hit
+        assert_eq!(s.hit([35.0, 45.0]).0, 100);
+        // back to 1 everywhere: exactly the original table
+        let s0 = scene(); s.set_group_alpha(0, 1.0); s.set_group_alpha(P, 1.0); s.set_group_alpha(C, 1.0); assert_eq!(s.gtab, s0.gtab);
+    }
+    #[test] fn pose_sets_transform_and_opacity_with_no_retess() {
+        let mut s = scene(); let v0 = s.verts.clone(); let sl0 = slots(&s); let r0 = s.ranges().clone();
+        assert_eq!(s.set_group_pose(G, [1.5, 0.0, 0.0, 0.5], [20.0, 20.0], [0.0, 0.0], 0.25), 0);
+        assert_eq!(s.flags & (F_VERTS | F_REALLOC | F_RANGES), 0); assert_eq!(s.verts, v0); assert_eq!(slots(&s), sl0); assert_eq!(*s.ranges(), r0);
+        let r = rec(&s, G); assert_eq!(&r[8..12], &[1.5, 0.0, 0.0, 0.5]); assert_eq!(r[2], 0.75);
+        // the same transform as set_group_xform gives the same words
+        let mut t = scene(); t.set_group_xform(G, [1.5, 0.0, 0.0, 0.5], [20.0, 20.0]); let q = rec(&t, G); assert_eq!(&r[0..2], &q[0..2]); assert_eq!(&r[4..12], &q[4..12]);
+        assert_eq!(s.group_xform(G), Some(([1.5, 0.0, 0.0, 0.5], [20.0, 20.0]))); assert_eq!(s.group_alpha(G), Some(0.25));
+        // a translation adds to the offset after the matrix about the origin; back to 0 gives the words before
+        assert_eq!(s.set_group_pose(G, [1.5, 0.0, 0.0, 0.5], [20.0, 20.0], [7.0, -3.0], 0.25), 0); let r2 = rec(&s, G);
+        assert_eq!([r2[0], r2[1]], [r[0] + 7.0, r[1] - 3.0]); assert_eq!(s.verts, v0); assert_eq!(s.group_pose(G), Some(([1.5, 0.0, 0.0, 0.5], [20.0, 20.0], [7.0, -3.0], 0.25)));
+        assert_eq!(s.set_group_pose(G, [1.5, 0.0, 0.0, 0.5], [20.0, 20.0], [0.0, 0.0], 0.25), 0); assert_eq!(rec(&s, G), r);
+        // a translation alone on an identity matrix moves the group by exactly that
+        let s0 = scene(); assert_eq!(s.set_group_pose(G, I4, [0.0, 0.0], [5.0, 6.0], 1.0), 0); let (a, b) = (rec(&s, G), rec(&s0, G)); assert_eq!([a[0], a[1]], [b[0] + 5.0, b[1] + 6.0]);
+        assert_eq!(s.set_group_pose(G, I4, [0.0, 0.0], [0.0, 0.0], 1.0), 0); assert_eq!(s.gtab, s0.gtab);
+        assert_eq!(s.set_group_pose(G, I4, [0.0, 0.0], [f32::NAN, 0.0], 1.0), -2);
+    }
+    #[test] fn bad_poses_fail_and_change_nothing() {
+        let mut s = scene(); let t0 = s.gtab.clone();
+        assert_eq!(s.set_group_pose(999, I4, [0.0, 0.0], [0.0, 0.0], 1.0), -1); assert_eq!(s.set_group_alpha(999, 0.5), -1);
+        assert_eq!(s.set_group_pose(G, I4, [0.0, 0.0], [0.0, 0.0], f32::NAN), -2); assert_eq!(s.set_group_pose(G, [f32::INFINITY, 0.0, 0.0, 1.0], [0.0, 0.0], [0.0, 0.0], 1.0), -2);
+        assert_eq!(s.set_group_pose(G, I4, [0.0, 0.0], [0.0, 0.0], 1.5), -6); assert_eq!(s.set_group_alpha(G, -0.01), -6);
+        assert_eq!(s.set_group_pose(P, [0.0, 1.0, -1.0, 0.0], [0.0, 0.0], [0.0, 0.0], 1.0), -3);
+        assert_eq!(s.gtab, t0);
+    }
+    #[test] fn gpose_patch_poses_groups_with_no_retess() {
+        let mut s = scene(); let v0 = s.verts.clone(); let sl0 = slots(&s);
+        assert_eq!(s.patch(&patch(&[gpose(G, [2.0, 0.0, 0.0, 2.0], [100.0, 50.0], 0.5), gpose(C, I4, [0.0, 0.0], 0.0)])), 0);
+        assert_eq!(s.flags & (F_VERTS | F_REALLOC | F_RANGES), 0); assert_eq!(s.verts, v0); assert_eq!(slots(&s), sl0);
+        let mut t = scene(); t.set_group_pose(G, [2.0, 0.0, 0.0, 2.0], [100.0, 50.0], [0.0, 0.0], 0.5); t.set_group_pose(C, I4, [0.0, 0.0], [0.0, 0.0], 0.0); assert_eq!(s.gtab, t.gtab);
+        // unknown group: skipped, as other patch ops
+        assert_eq!(s.patch(&patch(&[gpose(999, I4, [0.0, 0.0], 1.0)])), 1);
+        // not finite, opacity out of range: malformed (-2); rotation on a group with child groups (-3); with structural ops (-7); nothing applied
+        let t1 = s.gtab.clone();
+        assert_eq!(s.patch(&patch(&[gpose(G, I4, [0.0, 0.0], 0.5), gpose(G, I4, [f32::NAN, 0.0], 1.0)])), -2);
+        assert_eq!(s.patch(&patch(&[gpose(G, I4, [0.0, 0.0], 2.0)])), -2);
+        assert_eq!(s.patch(&patch(&[gpose(G, I4, [0.0, 0.0], 0.1), gpose(P, [0.0, 1.0, -1.0, 0.0], [0.0, 0.0], 1.0)])), -3);
+        assert_eq!(s.patch(&patch(&[gpose(G, I4, [0.0, 0.0], 0.1), op(0x20, &[200])])), -7);
+        assert_eq!(s.gtab, t1); assert!(s.nid.contains_key(&200));
+        // with colour ops it is fine
+        assert_eq!(s.patch(&patch(&[gpose(G, I4, [0.0, 0.0], 1.0), op(0x27, &[200, 0x00FF00FF])])), 0);
+        // a pose-only patch never compacts: fragment the scene first, then pose
+        let mut s = scene(); for k in 0..40u32 { let mut w = vec![0x5044524A, 1]; w.extend(op(0x22, &[G])); w.extend(op(1, &[1000 + k, 0])); w.extend(op(2, &[fb(k as f32), fb(0.0), fb(2.0), fb(2.0), 0xFF])); w.extend(op(0x2F, &[])); s.patch(&bytes(&w)); }
+        for k in (0..40u32).step_by(2) { s.patch(&patch(&[op(0x20, &[1000 + k])])); }
+        s.clean(); let v1 = s.verts.clone(); assert_eq!(s.patch(&patch(&[gpose(G, [1.0, 0.0, 0.0, 1.0], [0.0, 0.0], 0.5)])), 0); assert_eq!(s.verts, v1); assert_eq!(s.flags & (F_VERTS | F_REALLOC), 0);
+    }
+    fn node_dl(items: &[Vec<u32>]) -> Vec<u8> { let mut w = vec![0x4C44524A, 1]; w.extend(op(1, &[5, 0])); for i in items { w.extend_from_slice(i) } bytes(&w) }
+    fn rect(x: f32, y: f32, w: f32, h: f32, c: u32) -> Vec<u32> { op(2, &[fb(x), fb(y), fb(w), fb(h), c]) }
+    fn verts(dl: &[u8]) -> (i32, Vec<[u32; 4]>, Vec<u32>, [f32; 4]) { let mut s = DlScene::new(); s.resize(400.0, 300.0, 1.0); let r = s.load(dl);
+        let (ix, bb) = s.nid.get(&5).map(|&n| { let n = s.nodes[n as usize].as_ref().unwrap(); (n.ix.clone(), n.bb) }).unwrap_or((vec![], [0.0; 4])); (r, s.verts.clone(), ix, bb) }
+    #[test] fn tile_draws_the_same_vertices_as_the_copies_written_out() {
+        // a 3 x 2 grid of two rects (a tile: background and a mark), every 40 px across and 30 down
+        let tiled = node_dl(&[op(12, &[3, 2, fb(40.0), fb(30.0), 2]), rect(0.0, 0.0, 40.0, 30.0, 0x112233FF), rect(10.0, 10.0, 8.0, 8.0, 0xAABBCCFF), rect(200.0, 0.0, 10.0, 10.0, 0xFF)]);
+        let mut many = vec![]; for j in 0..2 { for i in 0..3 { let (x, y) = (i as f32 * 40.0, j as f32 * 30.0); many.push(rect(x, y, 40.0, 30.0, 0x112233FF)); many.push(rect(x + 10.0, y + 10.0, 8.0, 8.0, 0xAABBCCFF)) } }
+        many.push(rect(200.0, 0.0, 10.0, 10.0, 0xFF)); let many = node_dl(&many);
+        let (ra, va, ia, ba) = verts(&tiled); let (rb, vb, ib, bb) = verts(&many); assert_eq!((ra, rb), (0, 0));
+        assert_eq!(va, vb, "same vertex bytes, in the same order"); assert_eq!(ba, bb, "same bounds");
+        assert_eq!(ia.len(), 2, "the tile is one item, then the last rect"); assert_eq!(ib.len(), 13); assert_eq!(ia[0], ib[11]); assert_eq!(ia[1], ib[12]);
+        assert!(tiled.len() * 2 < many.len(), "{} vs {} bytes", tiled.len(), many.len());
+    }
+    #[test] fn tile_paint_and_colour() {
+        // a PAINT just before TILE paints the whole grid; COLORITEM on the tiled item recolours every copy
+        let g = [1u32, 0, fb(0.0), fb(0.0), fb(120.0), fb(0.0), 0, 0, 2, fb(0.0), 0xFF0000FF, fb(1.0), 0xFFFF0000];
+        let dl = node_dl(&[op(11, &g), op(12, &[3, 1, fb(40.0), fb(0.0), 1]), rect(0.0, 0.0, 40.0, 30.0, 0xFF)]);
+        let mut s = DlScene::new(); s.resize(400.0, 300.0, 1.0); assert_eq!(s.load(&dl), 0);
+        let n = s.nodes[s.nid[&5] as usize].as_ref().unwrap(); assert!(matches!(n.items[0], Item::Painted(_, ref t) if matches!(**t, Item::Tiled { .. })));
+        let cols: BTreeSet<u32> = s.verts[n.start as usize..(n.start + n.len) as usize].iter().map(|v| v[2]).collect(); assert!(cols.len() > 2, "a gradient across the grid");
+        let mut w = vec![0x5044524A, 1]; w.extend(op(0x2A, &[5, 0, 0x00FF00FF])); assert_eq!(s.patch(&bytes(&w)), 0);
+        let n = s.nodes[s.nid[&5] as usize].as_ref().unwrap(); assert!(s.verts[n.start as usize..(n.start + n.len) as usize].iter().all(|v| v[2] == 0x00FF00FF));
+        // a PAINT inside the tile paints each copy in its own space
+        let dl = node_dl(&[op(12, &[2, 1, fb(40.0), fb(0.0), 1]), op(11, &g), rect(0.0, 0.0, 40.0, 30.0, 0xFF)]); let (r, v, _, _) = verts(&dl); assert_eq!(r, 0);
+        let h = v.len() / 2; for k in 0..h { assert_eq!(v[k][2], v[k + h][2], "both copies coloured alike"); assert_eq!(f32::from_bits(v[k][0]) + 40.0, f32::from_bits(v[k + h][0])) }
+    }
+    #[test] fn bad_tiles_reject_the_list() {
+        let r = |items: &[Vec<u32>]| verts(&node_dl(items)).0;
+        let one = rect(0.0, 0.0, 4.0, 4.0, 0xFF);
+        assert_eq!(r(&[op(12, &[2, 2, fb(4.0), fb(4.0), 2]), one.clone()]), -2, "a node may not end inside a tile");
+        assert_eq!(r(&[op(12, &[0, 2, fb(4.0), fb(4.0), 1]), one.clone()]), -2);
+        assert_eq!(r(&[op(12, &[4097, 1, fb(4.0), fb(4.0), 1]), one.clone()]), -2);
+        assert_eq!(r(&[op(12, &[64, 64, fb(4.0), fb(4.0), 1]), one.clone()]), 0, "4096 copies is the limit");
+        assert_eq!(r(&[op(12, &[2, 2, fb(f32::NAN), fb(4.0), 1]), one.clone()]), -2);
+        assert_eq!(r(&[op(12, &[2, 2, fb(4.0), fb(4.0), 0]), one.clone()]), -2);
+        assert_eq!(r(&[op(12, &[2, 2, fb(4.0), fb(4.0), 2]), op(12, &[2, 2, fb(1.0), fb(1.0), 1]), one.clone(), one.clone()]), -2, "no tile in a tile");
+        assert_eq!(r(&[op(12, &[2, 2, fb(4.0), fb(4.0), 1])]), -2);
+        // in a patch REPLACE too
+        let mut s = DlScene::new(); s.resize(100.0, 100.0, 1.0); assert_eq!(s.load(&node_dl(&[one.clone()])), 0);
+        let mut w = vec![0x5044524A, 1]; w.extend(op(0x23, &[5])); w.extend(op(12, &[2, 1, fb(4.0), fb(0.0), 2])); w.extend(one.clone()); w.extend(op(0x2F, &[])); assert_eq!(s.patch(&bytes(&w)), -2);
+        let mut w = vec![0x5044524A, 1]; w.extend(op(0x23, &[5])); w.extend(op(12, &[2, 1, fb(4.0), fb(0.0), 1])); w.extend(one.clone()); w.extend(op(0x2F, &[])); assert_eq!(s.patch(&bytes(&w)), 0);
+        assert_eq!(s.nodes[s.nid[&5] as usize].as_ref().unwrap().len, 12);
+    }
+    #[test] fn tile_bounds_follow_negative_steps_and_hits_use_the_hit_rect() {
+        let (r, _, _, bb) = verts(&node_dl(&[op(12, &[3, 2, fb(-10.0), fb(20.0), 1]), rect(0.0, 0.0, 5.0, 5.0, 0xFF)])); assert_eq!(r, 0); assert_eq!(bb, [-20.0, 0.0, 5.0, 25.0]);
     }
 }

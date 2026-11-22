@@ -448,6 +448,8 @@ pub mod dl_host {
     pub fn hit(h: u32, x: f32, y: f32) -> u32 { dl::jrd_hit(h, x, y) }
     pub fn group_xform(h: u32, gid: u32, m: [f32; 4], o: [f32; 2]) -> i32 { dl::jrd_group_xform(h, gid, m[0], m[1], m[2], m[3], o[0], o[1]) }
     pub fn group_retess(h: u32, gid: u32) -> i32 { dl::jrd_group_retess(h, gid) }
+    pub fn group_pose(h: u32, gid: u32, m: [f32; 4], o: [f32; 2], t: [f32; 2], a: f32) -> i32 { dl::jrd_group_pose(h, gid, m[0], m[1], m[2], m[3], o[0], o[1], t[0], t[1], a) }
+    pub fn group_alpha(h: u32, gid: u32, a: f32) -> i32 { dl::jrd_group_alpha(h, gid, a) }
     pub fn flags(h: u32) -> u32 { dl::jrd_flags(h) }
     pub fn clean(h: u32) { dl::jrd_clean(h) }
     pub fn events_clear(h: u32) { dl::jrd_events_clear(h) }

@@ -5,8 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art, xform and app
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform views chrome journal demo app states lang parity
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art, xform, frames, paints and app
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform frames paints views chrome journal demo app states lang parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -68,6 +68,19 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
 - `gpu/xform.html`: the same group transforms drawn with WebGPU and checked pixel by pixel (scale, clip, rotation, back to
   identity). Serve the repo root (`python3 -m http.server 8000`) and open `http://localhost:8000/tests/gpu/xform.html` in
   Chrome or Safari; the title says PASS or FAIL.
+- `frames.mjs` (2026-11-22): the host's frame scheduling, in Node with a counting `requestAnimationFrame`. Idle asks for no
+  frame; N `draw()` calls in one task are 1 present; a change then `draw()` asks for no frame; a change alone asks for one;
+  `Exp7Art.playView`'s pattern (own rAF, `Patch.replace` + `r.draw()` per frame) costs 60 rAF and 60 presents for 60 frames,
+  against 120 and 120 on the 1.8.122 host read with git (`b583593:src/jrender.js`, or `EXP7_FRAMES_OLD_REF`);
+  `JRender.frame` loops, cancel, a throwing callback, a destroyed renderer.
+- `paints.mjs` (2026-11-22): every existing DL and Patch builder call writes the 1.8.122 host's bytes; `setGroupPose`,
+  `setGroupOpacity` and `Patch.pose` write only the group table (fade words, errors, -7); a posed 3-part loop lands where the moved
+  items land and fades the same, and the bytes uploaded and CPU per frame against `Patch.replace` are printed; `ellipse()` and
+  gradient transforms (wire bytes, vertex colours against the analytic ellipse, errors); `tile()` (one op, same vertices as the
+  copies written out, errors in the builder and the wasm).
+- `gpu/paints.html` (2026-11-22): opacity, pose, ellipse and tile pixels on WebGPU, plus rAF and present counts (idle, 10
+  `draw()` calls, a 30-frame pose loop). `node tests/gpu/run.mjs` runs both GPU pages in headless Chrome with SwiftShader
+  (playwright-core; `PLAYWRIGHT_CORE`, `CHROME`), with a server on port 8000 at the repo root.
 - `layer4-views.mjs` (1.8.81, phase 4 part 1): the Calendar, Board and Plan views. Both view packs in the lean are exactly
   what `tools/art/compile.mjs` makes from `../exp7-budget-studies/art/exp7-views` and `art/budget-journal`, and each app's
   pack covers the view components it draws; `design-views` registers them and has no throw, try, catch, `||` default or

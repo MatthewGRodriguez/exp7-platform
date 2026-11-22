@@ -12,10 +12,19 @@ Item ops, allowed wherever items are (NODE contents, REPLACE / REPLACE_F):
 |---|---|---|
 | 10 | STROKE | f width, join (0 miter, 1 round, 2 bevel), cap (0 butt, 1 round, 2 square), f miter limit, rgba, ndash, f dash offset, ndash x f dash, then path verbs as PATH (M 0, L 1, Q 2, C 3, Z 4) |
 | 11 | PAINT | kind (1 linear, 2 radial, 3 conic), spread (0 pad, 1 repeat, 2 reflect), 6 x f params, n, n x (f offset, rgba) |
+| 12 | TILE | nx, ny, f dx, f dy, k: the next k item ops drawn nx x ny times at (i dx, j dy); one item of its node (2026-11-22) |
 
 PAINT params: linear `x0 y0 x1 y1 _ _`; radial `x0 y0 r0 x1 y1 r1` (two circles, as `createRadialGradient`); conic `angle cx cy _ _ _`
 (radians from +x, clockwise in y-down space, as `createConicGradient`). Offsets are clamped to [0, 1] and made non-decreasing;
 two stops at the same offset make a hard edge.
+
+Gradient transform (2026-11-22): kind | 0x100 puts 6 x f (a b c d e f) after the params and before n. The gradient is then defined
+in its own space and placed in item space by x' = a x + c y + e, y' = b x + d y + f (SVG `gradientTransform`); the core evaluates
+it at the inverse-mapped point. A radial under a non-uniform scale is an ellipse (`JRender.ellipse(cx, cy, rx, ry, stops,
+{ angle, spread })`). Not finite, singular or unknown kind bits reject the list. Without 0x100 the wire format is as before.
+
+TILE (2026-11-22): a PAINT right before TILE paints the whole grid (in grid coordinates); a PAINT inside the tile paints the next
+inner item in every copy. nx x ny <= 4096, 1 <= k <= 256, no tile inside a tile, and the node must hold all k items. See DL-INDEX.md.
 
 PAINT applies to the **next item** of the node (any kind: rect, rrect, border, path, stroke, text, text box, rich text). It is not
 an item itself, so item indices (COLORITEM) are unchanged. A PAINT with no following item is ignored. A bad kind, spread, stop
@@ -51,7 +60,8 @@ dl.node(3).stroke(cmds, JRender.radial(50, 50, 0, 50, 50, 40, [{ offset: 0, colo
 dl.node(4).richText(0, 0, runs, { paint: JRender.conic(0, 40, 40, stops) });
 ```
 
-Gradients are plain data (`{ gradient: 1, kind, spread, p, stops }`), safe to JSON and diff.
+Gradients are plain data (`{ gradient: 1, kind, spread, p, stops }`, plus `m` when given `{ transform }`), safe to JSON and diff.
+`dl.node(5).tile(4, 3, 20, 20, b => b.rect(0, 0, 18, 18, c), paint?)` writes one TILE item.
 
 ## Tests
 
