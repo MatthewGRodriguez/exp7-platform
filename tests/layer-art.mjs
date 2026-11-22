@@ -170,7 +170,7 @@ export async function layerArt(load) {
     refuse('a see-through stop colour (stop-opacity says that)', '<stop offset="1" stop-color="#FFFFFF"/>', '<stop offset="1" stop-color="#FFFFFF80"/>', /stop-opacity for see-through/);
     refuse('a stop opacity above 1', 'stop-opacity="0.5"', 'stop-opacity="1.5"', /outside 0\.\.1/);
     refuse('a shape with a gradient moved by more than a translate and an even scale', 'transform="scale(2)"', 'transform="scale(2 1)"', /translate and an even scale only/);
-    refuse('a pattern in defs', '</defs>', '<pattern id="p"/></defs>', /only linearGradient and radialGradient/);
+    refuse('a pattern in defs', '</defs>', '<pattern id="p"/></defs>', /only linearGradient, radialGradient and shared shapes/);
     refuse('a second defs', '</defs>', '</defs><defs/>', /one <defs> per svg/);
 
     /* drawn on Home: the LinkRows take the gradient pieces at screen level, and only they draw differently */
@@ -277,6 +277,29 @@ export async function layerArt(load) {
         C.ok('with nothing looping Home plays nothing, and needs no frames, clock or motion setting to do so', h.loop == null); }
       C.ok('clearing the looping piece gives Home its look back', changed(base, home()).length === 0);
     }
+    HF.clear(); }
+
+  /* 1.8.122: shared shapes (7.3). The <defs> holds shapes a drawing places with <use>; each use compiles to the shape's items
+     placed there, so a pack with uses is the same plain items as one with the shapes written out, and nothing at runtime
+     changes. The compiler refuses a use of nothing, of a gradient, a shape that uses itself, uses nested too deep, a fill on a
+     use and a shared shape no drawing uses. */
+  { const udir = path.join(HERE, 'fixtures', 'art-use'); let upk = null, out = null, umsg = '';
+    try { upk = compilePack(udir); out = compilePack(path.join(HERE, 'fixtures', 'art-use-out')); } catch (e) { umsg = e.message; }
+    C.ok('a test pack with shared shapes compiles, used three times in each drawing and once inside another', !!upk && upk.pieces[0].variants.plain.idle.length === 4, umsg);
+    C.ok('it compiles to exactly the items of the same drawings with each shape written out where it is used', !!upk && !!out && JSON.stringify(upk.pieces[0].variants) === JSON.stringify(out.pieces[0].variants));
+    if (upk) { const r = attempt(W, 'test.art', () => A.check(upk.pieces[0])); C.ok('the piece passes the validator', !r.failed, JSON.stringify(r.records)); }
+    const svgOf = fs.readFileSync(path.join(udir, 'LinkRow', 'link.background.svg'), 'utf8');
+    const refuse = (name, edit, re) => { const d = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'exp7-art-use-')); fs.mkdirSync(path.join(d, 'LinkRow'));
+      fs.copyFileSync(path.join(udir, 'manifest.json'), path.join(d, 'manifest.json')); fs.writeFileSync(path.join(d, 'LinkRow', 'link.background.svg'), edit(svgOf)); let msg = '';
+      try { compilePack(d); } catch (x) { msg = x.message; } C.ok('the compiler refuses ' + name, re.test(msg), msg || 'it compiled'); };
+    refuse('a use of a shape that is not in <defs>', s => s.replace('<use href="#dots" x="340" y="22"/>', '<use href="#rings" x="340" y="22"/>'), /names no shared shape/);
+    refuse('a use of a gradient', s => s.replace('<use href="#dots" x="340" y="22"/>', '<use href="#fade" x="340" y="22"/>'), /#fade is a gradient/);
+    refuse('a shape that uses itself', s => s.replace('<g id="dot"><circle cx="0" cy="0" r="3" fill="url(#fade)"/></g>', '<g id="dot"><circle cx="0" cy="0" r="3" fill="url(#fade)"/><use href="#dots"/></g>'), /uses itself \(dots > dot > dots\)/);
+    refuse('uses nested more than 8 deep', s => s.replace('<g id="dots">', [1, 2, 3, 4, 5, 6, 7, 8].map(i => '<g id="n' + i + '"><use href="#' + (i === 8 ? 'dots' : 'n' + (i + 1)) + '"/></g>').join('') + '<g id="dots">').replace('<use href="#dots" x="340" y="22"/>', '<use href="#n1" x="340" y="22"/>').replace('<use href="#dots" transform="translate(340 22)"/>', '<use href="#n1" transform="translate(340 22)"/>'), /more than 8 deep/);
+    refuse('a fill on a use', s => s.replace('<use href="#dots" x="340" y="22"/>', '<use href="#dots" x="340" y="22" fill="#000000"/>'), /not on <use>/);
+    refuse('xlink:href', s => s.replace('<use href="#dots" x="340" y="22"/>', '<use xlink:href="#dots" x="340" y="22"/>'), /\(write href\)/);
+    refuse('a shared shape no drawing uses', s => s.replace('</defs>', '<rect id="spare" x="0" y="0" width="2" height="2" fill="var(--page)"/></defs>'), /shared shape #spare is used by no drawing/);
+    refuse('two things in <defs> with one id', s => s.replace('<g id="dot">', '<rect id="fade" x="0" y="0" width="2" height="2" fill="var(--page)"/><g id="dot">'), /two things in <defs> with the id fade/);
     HF.clear(); }
 
   /* nothing changes on screen: draw-list bytes and hover against the previous release */

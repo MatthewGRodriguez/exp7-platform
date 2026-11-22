@@ -20,7 +20,13 @@
  * design-art when the pack loads.
  * 1.8.120: a piece's fit is stretch, nine, fit or tile (tile repeats the viewBox, one tile, across the slot); any other fails
  * here, and a nine piece names its insets.
- * Anything outside the subset fails here, naming the file, the element and its line. use is not built yet. */
+ * 1.8.122: shared shapes. The <defs> may also hold shapes (g, rect, circle, path) with an id, drawn where a drawing says
+ * <use href="#id"> (with x, y and transform, as SVG places it: the transform, then the x, y move). Each use compiles to the
+ * shape's items placed there, so the pack holds plain items and nothing at runtime changes. A use names no fill or stroke
+ * (the shape names its own), and a data-part on a use makes its items that part. A use of something not in <defs>, of a
+ * gradient, a shape using itself (directly or through others), uses nested more than USE_DEPTH deep, a shared shape no
+ * drawing uses and two ids alike in <defs> fail here.
+ * Anything outside the subset fails here, naming the file, the element and its line. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -70,7 +76,8 @@ function gradients(defs, file) {
   const out = new Map(); if (!defs) return out;
   for (const a of Object.keys(defs.attrs)) fail(file, defs.line, '<defs> attribute ' + a + ' is outside the subset');
   for (const g of defs.kids) {
-    if (!GRAD[g.tag]) fail(file, g.line, '<' + g.tag + '> in <defs>: only linearGradient and radialGradient are in the subset (use is not built yet)');
+    if (SHAPES[g.tag]) continue; /* a shared shape (1.8.122): shapesOf */
+    if (!GRAD[g.tag]) fail(file, g.line, '<' + g.tag + '> in <defs>: only linearGradient, radialGradient and shared shapes (g, rect, circle, path) are in the subset');
     for (const a of Object.keys(g.attrs)) if (!GRAD_COMMON.includes(a) && !GRAD[g.tag].includes(a)) fail(file, g.line, '<' + g.tag + '> attribute ' + a + ' is outside the subset' + (a === 'gradientTransform' ? ' (transform the shape instead)' : a === 'href' || a === 'xlink:href' ? ' (write each gradient out)' : ''));
     const id = g.attrs.id; if (!id || !/^[A-Za-z_][\w.-]*$/.test(id)) fail(file, g.line, '<' + g.tag + '> needs an id');
     if (out.has(id)) fail(file, g.line, 'two gradients with the id ' + id);
@@ -148,21 +155,39 @@ function strokeOpts(file, el, scale) {
   const dash = el.attrs['stroke-dasharray']; if (dash && dash !== 'none') o.dash = dash.split(/[\s,]+/).filter(Boolean).map((v) => r12(Number(v) * scale));
   return o;
 }
-const ALLOWED = { g: 1, rect: 1, circle: 1, path: 1 };
+const ALLOWED = { g: 1, rect: 1, circle: 1, path: 1, use: 1 }, SHAPES = { g: 1, rect: 1, circle: 1, path: 1 }, USE_DEPTH = 8;
+/* the shared shapes in <defs> (1.8.122), by id; an id a gradient has too fails */
+function shapesOf(defs, file, grads) {
+  const out = new Map(); if (!defs) return out;
+  for (const k of defs.kids) { if (!SHAPES[k.tag]) continue; const id = k.attrs.id;
+    if (!id || !/^[A-Za-z_][\w.-]*$/.test(id)) fail(file, k.line, 'a shared <' + k.tag + '> in <defs> needs an id to be used by');
+    if (out.has(id) || grads.has(id)) fail(file, k.line, 'two things in <defs> with the id ' + id);
+    out.set(id, { el: k, used: false }); }
+  return out;
+}
 const COMMON = new Set(['id', 'fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'stroke-linecap', 'stroke-miterlimit', 'stroke-dasharray', 'transform', 'display', 'data-note', 'data-part']);
-const OWN = { g: [], rect: ['x', 'y', 'width', 'height', 'rx', 'ry'], circle: ['cx', 'cy', 'r'], path: ['d'] };
+const OWN = { g: [], rect: ['x', 'y', 'width', 'height', 'rx', 'ry'], circle: ['cx', 'cy', 'r'], path: ['d'], use: ['href', 'x', 'y'] };
 
 /* compile one drawing (a <g>) into items, in document order; parts (1.8.121), when given, gets each item's data-part or null */
-function drawing(g, file, m0, grads, parts) {
-  const items = [], mark = part => { if (parts) while (parts.length < items.length) parts.push(part); };
+function drawing(g, file, m0, grads, parts, shapes) {
+  const items = [], mark = part => { if (parts) while (parts.length < items.length) parts.push(part); }, using = [];
   (function walk(el, m, part0) {
     for (const k of el.kids) {
       let part = part0;
       if (k.attrs['data-part'] != null) { if (part0) fail(file, k.line, 'data-part="' + k.attrs['data-part'] + '" is inside data-part="' + part0 + '": one part an item');
         if (!/^[A-Za-z_][\w.-]*$/.test(k.attrs['data-part'])) fail(file, k.line, 'data-part ' + JSON.stringify(k.attrs['data-part']) + ' is not a name'); part = k.attrs['data-part']; }
-      if (!ALLOWED[k.tag]) fail(file, k.line, '<' + k.tag + '> is outside the art subset (svg, g, rect, circle, path, and gradients in the svg\'s one <defs>; use is not built yet)');
-      for (const a of Object.keys(k.attrs)) if (!COMMON.has(a) && !OWN[k.tag].includes(a)) fail(file, k.line, '<' + k.tag + '> attribute ' + a + ' is outside the subset');
+      if (!ALLOWED[k.tag]) fail(file, k.line, '<' + k.tag + '> is outside the art subset (svg, g, rect, circle, path, use, and gradients and shared shapes in the svg\'s one <defs>)');
+      for (const a of Object.keys(k.attrs)) if (!COMMON.has(a) && !OWN[k.tag].includes(a)) fail(file, k.line, '<' + k.tag + '> attribute ' + a + ' is outside the subset' + (a === 'xlink:href' ? ' (write href)' : ''));
       const mm = mul(m, transform(file, k));
+      if (k.tag === 'use') { /* a shared shape placed here (1.8.122): the transform, then the x, y move */
+        if (k.attrs.fill != null || k.attrs.stroke != null || k.attrs['stroke-width'] != null) fail(file, k.line, 'put fill and stroke on the shared shape, not on <use>');
+        if (k.kids.length) fail(file, k.line, '<use> cannot hold elements');
+        const ref = k.attrs.href, id = typeof ref === 'string' && ref.startsWith('#') ? ref.slice(1) : null, sh = id === null ? null : shapes.get(id);
+        if (!sh) fail(file, k.line, '<use href=' + JSON.stringify(ref) + '> names no shared shape in <defs>' + (id !== null && grads.has(id) ? ' (#' + id + ' is a gradient)' : ''));
+        if (using.includes(id)) fail(file, k.line, '#' + id + ' uses itself (' + using.concat(id).join(' > ') + ')');
+        if (using.length >= USE_DEPTH) fail(file, k.line, 'uses nested more than ' + USE_DEPTH + ' deep (' + using.concat(id).join(' > ') + ')');
+        const ux = k.attrs.x == null ? 0 : num(file, k, 'x', k.attrs.x), uy = k.attrs.y == null ? 0 : num(file, k, 'y', k.attrs.y);
+        sh.used = true; using.push(id); walk({ kids: [sh.el] }, mul(mm, [1, 0, 0, 1, ux, uy]), part); using.pop(); continue; }
       if (k.tag === 'g') { if (k.attrs.fill || k.attrs.stroke) fail(file, k.line, 'put fill and stroke on the shapes, not on <g>'); walk(k, mm, part); continue; }
       if (k.kids.length) fail(file, k.line, '<' + k.tag + '> cannot hold elements');
       const fill = paintAt(colour(file, k, 'fill', grads), grads, mm, file, k), stroke = paintAt(colour(file, k, 'stroke', grads), grads, mm, file, k);
@@ -230,16 +255,17 @@ export function compilePack(dir) {
     if (vb.length !== 4 || vb.some((v) => !isFinite(v))) fail(file, svg.line, 'the svg needs a viewBox');
     for (const a of Object.keys(svg.attrs)) if (!['viewBox', 'xmlns', 'width', 'height', 'data-piece'].includes(a)) fail(file, svg.line, '<svg> attribute ' + a + ' is outside the subset');
     const defs = svg.kids.filter((k) => k.tag === 'defs'); if (defs.length > 1) fail(file, defs[1].line, 'one <defs> per svg');
-    const grads = gradients(defs[0], file);
+    const grads = gradients(defs[0], file), shapes = shapesOf(defs[0], file, grads);
     const groups = new Map(); for (const k of svg.kids) { if (k.tag === 'defs') continue; if (k.tag !== 'g' || !k.attrs.id) fail(file, k.line, 'the svg holds one <g id="..."> per drawing, and its gradients in one <defs>'); groups.set(k.attrs.id, k); }
     const used = new Set(), variants = {}, drawn = [];
     for (const [vn, states] of Object.entries(p.variants)) { variants[vn] = {};
       for (const [st, ref] of Object.entries(states)) {
         if (typeof ref === 'string' && ref.startsWith('=')) { if (!states[ref.slice(1)] || String(states[ref.slice(1)]).startsWith('=')) fail(where, 0, vn + '/' + st + ' is an alias of ' + ref.slice(1) + ', which is not a drawing'); variants[vn][st] = ref; continue; }
         if (typeof ref !== 'string' || !ref.startsWith('#') || !groups.has(ref.slice(1))) fail(where, 0, vn + '/' + st + ' names ' + JSON.stringify(ref) + ', which is no <g id> in ' + p.file);
-        const ps = []; used.add(ref.slice(1)); variants[vn][st] = drawing(groups.get(ref.slice(1)), file, ID, grads, ps); drawn.push([vn + '/' + st, ps]); } }
+        const ps = []; used.add(ref.slice(1)); variants[vn][st] = drawing(groups.get(ref.slice(1)), file, ID, grads, ps, shapes); drawn.push([vn + '/' + st, ps]); } }
     for (const id of groups.keys()) if (!used.has(id)) fail(file, groups.get(id).line, 'drawing #' + id + ' is not used by the manifest');
     for (const [id, g] of grads) if (!g.used) fail(file, g.line, 'gradient #' + id + ' is used by no drawing');
+    for (const [id, q] of shapes) if (!q.used) fail(file, q.el.line, 'shared shape #' + id + ' is used by no drawing');
     const out = { component: p.component, slot: p.slot, pack: man.pack, version: man.version, viewBox: vb, fit: p.fit };
     if (p.fit === 'nine') out.insets = p.insets;
     const loop = loopOf(p.motion.loop === undefined ? fail(where, 0, 'motion.loop is null or a loop') : p.motion.loop, where, file, drawn);
