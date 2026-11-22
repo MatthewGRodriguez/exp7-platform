@@ -5,8 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art, xform, frames, paints, idle and app
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform frames paints idle views chrome journal demo app states lang parity
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art, xform, frames, paints, idle, app and testpage
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform frames paints idle views chrome journal demo app states lang testpage parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -177,3 +177,10 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   earlier op replaced is left out alone; a call past the bound and a wrong type are faults that fail their rule alone; a
   page with no `circuit-wasm` still loads and each call fails alone; a trap at the boundary fails one call and a fresh
   instance serves the next; a request over 64 MiB fails alone. A 20,000-item atlas is timed (printed as info).
+- `testpage.mjs` (2026-11-22): the test page (`testpage/index.html`) loads a lean's shared blocks as the lean does.
+  `testpage/shared.js` plans each block: a block with no type runs (jrender and jrender-images from `src/`), a data block
+  (`type="text/plain"`: the art packs and `circuit-wasm`) goes in as the same tag with its own attributes and text and is
+  never run, and jr-wasm and the fonts come from `src/`. Every block planned to run compiles; the plan carried out as the
+  page does it (in a Node vm, `src/`'s binaries base64 under their ids) runs with no error and no failure record, Budget's
+  art pack is assigned and `Exp7Lang` starts; `src/` matches `provenance/manifest.json`. Before it, the page ran the four
+  data blocks as scripts: 4 SyntaxErrors, no art and no circuit module. Drawing is checked in Chrome on a Mac.

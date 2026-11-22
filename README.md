@@ -12,26 +12,26 @@ What ships is still the JRender code embedded in `exp7-platform/exp7-platform-le
 Extracted from:
 
 - Repo: [MatthewGRodriguez/exp7-platform](https://github.com/MatthewGRodriguez/exp7-platform)
-- Revision: `598a0999511a0b1597bdd40ee67193e9f6823bd5` (`origin/main`)
-- Release: **1.8.73**
-- File: `exp7-platform/exp7-platform-lean.html` (2,495,986 bytes)
-- SHA-256: `36e30e6c98769dadcaaf64cc5d66e3151cdf9a623091d3d9fa3cf500bb8659dc` (matches `exp7-platform/release.json`)
+- Revision: `19eb5941be5cbf4ba6e88f056c9a8cc7cba482b8` (`origin/main`)
+- Release: **1.8.124** (re-extracted 2026-11-22; `src/` was already byte-identical to it, so only `provenance/manifest.json` and this section changed. The first extract was 1.8.73, `598a099`.)
+- File: `exp7-platform/exp7-platform-lean.html` (3,110,172 bytes)
+- SHA-256: `5c245e36fba1e369bf1b29c86044d3823ec2ad0eef58e816377fa60266323d67` (matches `exp7-platform/release.json`)
 
 Ranges below are inclusive line numbers and byte offsets of the `<script>…</script>` blocks in that HTML. Full hashes and offsets are in `provenance/manifest.json`.
 
 | File in `src/` | What it is | Live HTML block | Size |
 | --- | --- | --- | ---: |
-| `jrender.js` | JS host: Core, Renderer, GPUContext, DL/Patch builders, `embedded()` / basE91 | `data-exp7-shared="jrender"` lines 6210–6959 (offsets 301345–381219) | 79,829 |
-| `jrender-images.js` | Host Image / bitmap ABI (JRDI). Textures live on the host; not a wasm DL op | `data-exp7-shared="jrender-images"` lines 7163–7818 (offsets 401845–425378) | 23,481 |
-| `jrender.wasm` | Core renderer, `wasm32-unknown-unknown`, **zero imports**. Decoded from basE91 | `id="jr-wasm"` line 7849 (offsets 439623–782636), unwrapped b91 | 283,095 |
-| `fonts/jr-font.jrf` | Default DejaVu regular, loaded by `JRViews.core()` | `id="jr-font"` lines 7850–8075, b91 wrapped at 120 | 22,193 |
-| `fonts/jr-font-bold.jrf` | Default DejaVu bold, loaded by `JRViews.core()` | `id="jr-font-bold"` lines 8076–8301, b91 wrapped at 120 | 22,173 |
-| `fonts/jr-font-ss3.jrf` | Source Sans 3 regular (Budget journal); the fuller 1.8.78 font, 687 characters (see CHANGES) | `id="jr-font-ss3"` lines 8302–8411, b91 wrapped at 120 | 80,676 |
-| `fonts/jr-font-ss3-semibold.jrf` | Source Sans 3 semibold (Budget journal); the fuller 1.8.78 font, 687 characters (see CHANGES) | `id="jr-font-ss3-semibold"` lines 8412–8522, b91 wrapped at 120 | 81,405 |
-| `shaders/jrender.wgsl` | Core paint shader. **Derived** from wasm memory slot 6; not a separate HTML block | `GPUContext` `createShaderModule` at line 6433 | 608 |
-| `shaders/jrender-images.wgsl` | Circular-clipped image shader. **Derived** from the `var code = […]` array | `JRender.Images` `createShaderModule` at line 7340 | 828 |
+| `jrender.js` | JS host: Core, Renderer, GPUContext, DL/Patch builders, `embedded()` / basE91 | `data-exp7-shared="jrender"` lines 1703–2534 (offsets 149742–240086) | 90,299 |
+| `jrender-images.js` | Host Image / bitmap ABI (JRDI). Textures live on the host; not a wasm DL op | `data-exp7-shared="jrender-images"` lines 2738–3393 (offsets 260712–284245) | 23,481 |
+| `jrender.wasm` | Core renderer, `wasm32-unknown-unknown`, **zero imports**. Decoded from basE91 | `id="jr-wasm"` line 3400 (offsets 288055–650458), unwrapped b91 | 299,098 |
+| `fonts/jr-font.jrf` | Default DejaVu regular, loaded by `JRViews.core()` | `id="jr-font"` lines 3450–3830, b91 wrapped at 120 | 37,534 |
+| `fonts/jr-font-bold.jrf` | Default DejaVu bold, loaded by `JRViews.core()` | `id="jr-font-bold"` lines 3831–4210, b91 wrapped at 120 | 37,438 |
+| `fonts/jr-font-ss3.jrf` | Source Sans 3 regular (Budget journal); the fuller 1.8.78 font, 687 characters (see CHANGES) | `id="jr-font-ss3"` lines 4310–5128, b91 wrapped at 120 | 80,682 |
+| `fonts/jr-font-ss3-semibold.jrf` | Source Sans 3 semibold (Budget journal); the fuller 1.8.78 font, 687 characters (see CHANGES) | `id="jr-font-ss3-semibold"` lines 5129–5955, b91 wrapped at 120 | 81,411 |
+| `shaders/jrender.wgsl` | Core paint shader. **Derived** from wasm memory slot 6; not a separate HTML block | `GPUContext` `createShaderModule` at line 1979 | 676 |
+| `shaders/jrender-images.wgsl` | Circular-clipped image shader. **Derived** from the `var code = […]` array | `JRender.Images` `createShaderModule` at line 2915 | 828 |
 
-Wasm SHA-256: `7a38472910d02abdc980df16a9eac1dddd8777dbd39de7f6784921f1742631f4`. That hash and the 283,095-byte size are the ones written in the `jrender.js` header comment, and they match the decoded `jr-wasm` payload.
+Wasm SHA-256: `815aff381b9ebac168e8f954433c17447e8c55ce04058e623e9906bf6578dd55` (299,098 bytes, the decoded `jr-wasm` payload of 1.8.124, which carries exp7-jrender #50). The 1.8.73 wasm was `7a384729…`, 283,095 bytes. Line numbers in the sections below still refer to 1.8.73 unless they say otherwise.
 
 ## Boot path (what actually runs)
 
@@ -160,7 +160,7 @@ python3 -m http.server 8000
 ```
 
 - **Views:** Home, Day schedule, Alternatives and Requirements, each at phone width (390×844) or wide (840). The links at the top switch them, or use `?view=home|schedule|alternatives|requirements` and `?w=390&h=844`.
-- **What it loads:** the renderer from `src/` (`jrender.js`, `jrender-images.js`, `jrender.wasm` and the four fonts). Everything else (JRViews, Exp7Views, the Budget journal views) comes from exp7-platform's lean HTML at the revision in `provenance/manifest.json`, fetched from GitHub. `?lean=<url>` uses another lean HTML instead, for example a newer exp7-platform main served from your own checkout.
+- **What it loads:** the renderer from `src/` (`jrender.js`, `jrender-images.js`, `jrender.wasm` and the four fonts). Everything else (JRViews, Exp7Views, the Budget journal views) comes from exp7-platform's lean HTML at the revision in `provenance/manifest.json`, fetched from GitHub. The lean's data blocks (the art packs and `circuit-wasm`, `<script type="text/plain">`) go into the page as the same tags and are never run; `testpage/shared.js` decides which block is which, and the `testpage` test layer checks it. `?lean=<url>` uses another lean HTML instead, for example a newer exp7-platform main served from your own checkout.
 - **Status line:** whether each `src/` file still matches the extract (it names any that changed), how many canvases were drawn, and any errors, console errors or WebGPU warnings.
 - **Data:** a few sample items built in memory (pay, rent, groceries, a commute step with two alternatives and one requirement). Nothing is saved to IndexedDB or localStorage.
 - To try a wasm rebuild, copy `rust/web/jrender.wasm` over `src/jrender.wasm` as described below and reload.

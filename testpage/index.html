@@ -20,6 +20,7 @@ html,body{margin:0;background:#e9e9ee;color:#24232B;font:14px/1.4 system-ui,sans
 <body>
 <div id="bar"><span id="views"></span><span id="widths"></span><div id="status">Loading…</div></div>
 <div id="frame"><div id="host"></div></div>
+<script src="shared.js"></script>
 <script>
 /* JRender test page: the real Budget journal views, drawn by the renderer in this repo's src/.
  * Renderer files come from ../src/ (jrender.js, jrender-images.js, jrender.wasm, the four .jrf fonts).
@@ -86,14 +87,17 @@ html,body{margin:0;background:#e9e9ee;color:#24232B;font:14px/1.4 system-ui,sans
       var t = document.createElement('script'); t.type = 'text/plain'; t.id = id; t.textContent = b64(mine[id]); document.head.appendChild(t);
     });
 
-    /* every other shared script from the lean HTML, in page order; the renderer blocks are swapped for ours */
+    /* every other shared block from the lean HTML, in page order (testpage/shared.js): scripts run, data blocks
+     * (art packs, circuit-wasm) go in as the same text/plain tags, and the renderer blocks are swapped for ours */
     var lean = new DOMParser().parseFromString(await get(leanUrl, 'text'), 'text/html');
     var dec = new TextDecoder();
-    lean.querySelectorAll('script[data-exp7-shared]').forEach(function (s) {
-      var k = s.getAttribute('data-exp7-shared');
-      if (/^jr-(wasm|font)/.test(k)) return;
-      if (k === 'jrender' || k === 'jrender-images') run(dec.decode(mine[k]), 'src/' + k + '.js');
-      else run(s.textContent, 'lean/' + k + '.js');
+    var blocks = Array.from(lean.querySelectorAll('script[data-exp7-shared]'), function (s) {
+      return { key: s.getAttribute('data-exp7-shared'), type: s.getAttribute('type'),
+        attrs: Array.from(s.attributes, function (a) { return [a.name, a.value]; }), text: s.textContent };
+    });
+    JRTestShared.plan(blocks).forEach(function (p) {
+      if (p.act === 'run') run(p.from === 'src' ? dec.decode(mine[p.key]) : p.text, p.from + '/' + p.key + '.js');
+      else if (p.act === 'data') { var t = document.createElement('script'); p.attrs.forEach(function (a) { t.setAttribute(a[0], a[1]); }); t.textContent = p.text; document.head.appendChild(t); }
     });
     if (!window.Exp7Views || !window.Exp7Journal) throw new Error('The lean HTML did not define Exp7Views.journal.');
 
