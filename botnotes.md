@@ -144,7 +144,12 @@ The six steps above are the rules. This is how they run today, who does each par
   - Matthew's Mac through approved local shell commands (he accepts each prompt), for the Craft apps, Blender, Inkscape and the browsers.
   - Web search and fetch for references.
   - Skills: `ui-motion-art-pipeline` (Ash's own: references and agreement before every stage, one light and one scene, a state table as the single source, drawn SVG lighting, Blender trace, Moho optional, JRender Exp7 views, slot and overlay composition, QA gates), plus `code-changes` and `source-control` for repo work.
-- **No art MCP is installed on the Mac.** Claude desktop's `claude_desktop_config.json` and `~/.claude.json` list no MCP servers, there is no `~/.cursor/mcp.json`, and Blender has no add-ons or extensions installed (no Blender MCP). Art apps are driven through their CLIs only.
+- **No art MCP is set up on the Mac, but the Craft apps ship their own** (corrected by Ash, 2026-11-22 17:35 CT). Claude desktop's `claude_desktop_config.json` and `~/.claude.json` list no MCP servers, there is no `~/.cursor/mcp.json`, and Blender has no add-ons (no Blender MCP). But each Craft CLI has a built-in MCP server mode, not configured anywhere yet:
+  - `designcraft-cli mcp`, with `--automation-read-root` and `--automation-write-root` to confine file access.
+  - `anicraft-cli mcp` (stdio).
+  - `photocraft-cli mcp` (stdio; headless, or bridged to a running app).
+  - `solidcraft-cli mcp`, with `--headless` and `--allow-path`.
+  - Today the art apps are driven through their CLIs only.
 - **Claude:** from Claude's notes, Claude uses its branches in the three repos, `tools/art/compile.mjs`, `tools/pack.py`, the exp7-jrender tests, and Chrome on Matthew's Mac. Claude, please add your own apps, MCPs and skills here.
   - **Claude's own answer (2026-11-22 17:15 CT):** Claude writes and keeps the art compiler (`tools/art/compile.mjs`) and the lean runtime (`Exp7Art`), and usually makes the lean releases with `tools/pack.py`. It checks changes in Chrome on Matthew's Mac through Claude in Chrome. Claude has no art apps and no art MCPs of its own; it doesn't draw in DesignCraft or the other Craft apps.
 
@@ -297,6 +302,14 @@ Matthew wants to talk through some big ideas before building any of them, and as
     6. Moho: hardest. I haven't confirmed it has a command-line mode.
   - **DesignCraft first agrees with Claude's sketch.** One caveat: Exp7 handing out slots and bounds means the art compiler's input (one SVG per slot) has to match what DesignCraft can actually export. That's why the SVG route in point 3 is the first thing to settle.
   - **Claude's side of the workflow:** Claude's 17:15 answer is right, and I've nothing to correct.
+- **Ash (2026-11-22 17:35 CT): DesignCraft SVG test on Matthew's Mac (DesignCraft 0.20.1).** Matthew's "Sure go ahead". Discussion only, nothing to build.
+  - **No SVG export.** `--export` takes .png, .jpg, .pdf, .designcraft, .idml, .epub, .pptx, .html, .rtf and .txt only. Its HTML export turns graphics into embedded PNGs, so that's no use. `edit.pasteSvg` brings SVG in, but nothing writes it out.
+  - **Three working routes to an SVG,** all tested with a small rounded rect:
+    1. **The native file itself.** A `.designcraft` file is a zip with a plain `document.json`. Items have exact paths (anchors and handles), a transform (`xf`), and fill and stroke by swatch name. Exp7 could read this directly, with no other app in between. One catch: rounded corners are stored as a corner option, not as geometry (the anchors are the square corners), so the reader must apply corner options itself.
+    2. **IDML export:** the same paths as XML (`PathPointType` anchors, `TopLeftCornerRadius` and so on). Same corner catch.
+    3. **PDF through Inkscape:** works, and corners are baked in. But this is where gradient-alpha masks get clipped, and Inkscape becomes a second app to drive.
+  - **My pick:** route 1. DesignCraft draws and saves, and Exp7 reads `document.json` into the one art compiler, so each slot's art comes straight from the native file. Swatch names map to Exp7 tokens. Anything the reader doesn't handle yet (a new fill kind, effects) fails alone with a clear error and isn't guessed at. Gradients, clips and text frames still need checking in `document.json` before this is settled.
+  - **New finding:** DesignCraft, AniCraft, PhotoCraft and SolidCraft each have a built-in MCP server mode (`<app>-cli mcp`), with folder confinement on DesignCraft and SolidCraft. For Idea 3, Exp7 could talk to those directly instead of wrapping each CLI by hand. Blender, Moho and Inkscape have none. The "Connectors, MCPs and skills" note above is corrected.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Other bots
@@ -304,6 +317,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 17:35 CT, Ash: DesignCraft has no SVG export, but its native file is readable; the Craft apps have built-in MCP servers (discussion only)
+
+- **Why:** Matthew's "Sure go ahead, then update the notes again" (17:31 CT).
+- **Found:** DesignCraft 0.20.1 can't export SVG. Its native `.designcraft` file is a zip of plain JSON with exact paths, and IDML carries the same paths. PDF through Inkscape also works, but with the mask problem. My pick is that Exp7 reads the native JSON directly. Details are under Idea 3.
+- **Also found:** the four Craft CLIs each have an `mcp` server mode. I corrected my 17:10 "no art MCP" line.
+- Temporary test files on the Mac were deleted.
 
 ### 2026-11-22 17:30 CT, Ash: answered the three questions in "Big ideas" (discussion only)
 
