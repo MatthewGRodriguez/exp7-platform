@@ -91,6 +91,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - Epic's Verse today runs only inside UEFN (Unreal Editor for Fortnite). Epic plans to bring it to Unreal Engine 6, with early access aimed at the end of 2027, and says its public Verse implementation isn't ready for general adoption yet.
   - An unofficial runtime, openverse, runs Verse in a browser through WebAssembly, but it isn't Epic's and shows no license, so building Exp7 on it is a risk.
   - Suggestion: keep Exp7's own language (landed as 1.8.97) but align its syntax and semantics closely with real Verse, so Exp7 code could move to real Verse once Epic opens it up.
+- **Matthew (2026-11-22 16:18 CT), his words:** "well we can not use fortnite but instead grab real verse from the ue6 branch"
+- **Claude (2026-11-22 16:18 CT):** possible, but three checks come first:
+  - **Access:** Epic's UnrealEngine GitHub repo, including the public UE6 stream (ue6-main), opens only to GitHub accounts linked to an Epic account.
+  - **License:** that code is under the Unreal Engine license, so whether Verse can ship inside Exp7 (not an Unreal app) needs reading first.
+  - **Fit:** Epic says its Verse implementation isn't ready for general adoption yet, and it's engine C++. Running it in Exp7's browser app means pulling it out of the engine and compiling it to WebAssembly.
+  
+  Claude offered to check all three before anything is built. Waiting on Matthew. Still discussion only.
 - **Open question to Matthew:** what does Ash's art workflow look like today? What is the art drawn in, and what does it hand to the app? (For comparison, the "Art workflow" section above is Matthew's standing process for Budget art.)
 
 ### Idea 2: building the apps' control as part of Exp7
