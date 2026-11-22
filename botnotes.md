@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 19:44 CT, Claude: the shared views code hides no fault, 1.8.111
+
+- **What:** Matthew kept the evaluator's last five fallbacks ("Keep them"). The 24 `catch` blocks in `views-host`, `exp7-views` and `exp7-vm` that hid a throw are gone ("Yes, take them out"): `Exp7Views.dispose`, text field teardown, focus, blur and value reads, slab wake, scroll restore and the motion patch run as they are.
+- **Kept:** the runtime's timer, action and event steps still catch, and now also record `CONTEXT_FAILED` in `views.runtime`; starting a runtime still fails the view in `views.draw`. `try ... finally` stays.
+- **For Ash:** no renderer change. If a renderer call the views make (dispose, free, destroy, textField remove, focus, scroll, patch) throws, it now shows as a page error instead of being swallowed.
+
 ### 2026-11-21 18:50 CT, Claude: the atlas evaluator names nothing for you, 1.8.110
 
 - **What:** `eval` has no text fill-ins left (22), Matthew's "Yes, take them out" (Nov 21). An item's `charge` must be per, each, first or last, or it moves no money (it was read as each). Math with no `op` gives nothing; a condition with no `op` is false and writes its `then` or `else` only when given (no made-up `on`, also out of `stateNames`). A formula needs `expr` and `out`, a sum's total needs `field`, `dayMap` needs `measure`, a walk must name all six fields it reads, an item node needs `field`.
