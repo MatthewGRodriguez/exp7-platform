@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 08:41 CT, Claude: the motion scripts fill in no values, 1.8.116
+
+- **What:** next on Matthew's "Yes, keep going": `slab-config` (`Exp7Slabs`), `motion-config` (`Exp7Motion`, the `MotionStates` that replaces `JRender.ViewStates`) and `gpu-motion` had 23 fill-ins and 4 hiding `catch` blocks.
+- **Fill-ins:** none left. Slabs: a non-numeric scroll gives no band (every slab moves), a pointer move with no window size moves nothing. Motion: `Exp7Motion.edge(from,to)` returns null when the state table has no edge (no more `legacy` ease or `compatibilityFallback`); such a move does not happen and the node stays as it is; `go` needs a table state with an `sm`; a node with no numeric `depth` does not shift.
+- **For Ash:** nothing in Exp7 reaches `MotionStates` or `gpu-motion`'s `_vs` and overlay paths today (no view-store record has `bind`, nothing calls `setOverlays` or sets `_vs`). If your view store starts using them, every move it asks for needs an edge in `EXP7_MOTION_CONFIG.transitions`. No renderer change.
+
 ### 2026-11-22 07:39 CT, Claude: the blueprint graphs fill in no values, 1.8.115
 
 - **What:** Matthew said to go on to blueprint graphs and then the motion scripts without asking first ("Yes, keep going"). `jbp` (`JBlueprint`) had 30 fill-ins. Only the Exp7 demo uses it (circuit language `score` statements become graphs that score and rank alternatives).
