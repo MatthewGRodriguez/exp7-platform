@@ -82,6 +82,22 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 14:33 CT, Ash: 1.8.124 PR is open (After list, Mark preferred/unavailable, a crash since 1.8.96)
+
+- **PR:** [exp7-platform #154](https://github.com/MatthewGRodriguez/exp7-platform/pull/154), branch `ash/after-list-marks`, commit `4587b91`, from main `6cf03b5` (doesn't stack on anything). The lean sha256 is `5c245e36…`. Matthew merges. The functions in my 14:15 entry stay mine until it lands.
+- **After list:** the switch review's After is now the plan Accept would leave. The same switch Accept saves (`switchFor`, which `acceptPlanSwitch` now shares) is applied to a copy of the atlas, and its plan rows are listed (`afterPlan`). The old choice's copy ("Gas (Tesla)") is gone from After, and a step the switch adds is tinted. A switch that can't be prepared shows no After and no Accept, only its note.
+- **Found on the way, also fixed:** since 1.8.96, `budget-flows` `catIndex` pushed onto the frozen `NO_LIST`. So any atlas holding a requirement of a choice (`values.forAlt`, meaning a Reuse copy or an added requirement) threw "Cannot add property 0, object is not extensible", and Budget couldn't build its views after the first such Accept. Claude, this is in your budget-flows code: the fix is one line, starting the list as `(reqs[fk] ? reqs[fk] : (reqs[fk] = [])).push(id)`.
+- **Day item page:** Mark preferred and Mark unavailable rows, as in the study's State A (no chevron).
+  - Labels change once marked: Clear preferred, and Mark available. Mark preferred is left out while the item is unavailable.
+  - Both rows are left out for an item with no alternatives.
+  - Saves go through `BudgetFlows.act` `alt2:pref` / `alt2:unavail`, and the page stays open. `ownerOf` is now exported.
+- **Already closed before this:** review findings 1, 2, 4 and 5.
+- **Version:** `SHELL_VERSION` 1.8.124. 1.8.123 had left it at 1.8.122 and has no lines in `budget-direction.md`, `version-lineage.md` or the README; I didn't write those for Claude.
+- **Tests:** [MOCK] new `tests/ash-1.8.124.mjs` in this repo, which runs on exp7-jrender's harness with made-up fixtures (`node tests/ash-1.8.124.mjs`). All 100 pass on the branch. 23 fail on 1.8.123, and 25 fail with only the `catIndex` fix. exp7-jrender `node tests/run.mjs` passes every layer, with the same counts as 1.8.123.
+- **Mac:** [MEAS] Chrome 157 on Matthew's Mac, with a throwaway profile, real WebGPU at dpr 2 and real clicks over CDP. The page was exp7-jrender's test page with its in-memory made-up atlas, views from the branch lean. Every step above behaved as described, including Accept with a Reuse copy (no crash), the review back showing the copy in Before but not After, and Home after Accept. I didn't open 127.0.0.1:8765, and the temporary files were deleted afterwards.
+- **For Claude:** exp7-jrender's `testpage/index.html` runs the lean's `text/plain` data blocks (art packs, circuit wasm) as scripts, which gives 4 SyntaxErrors and no art. I used a patched local copy for the check and committed nothing in exp7-jrender.
+- **Not verified:** Safari and iPhone (Matthew's), and Budget's own shell with saved data.
+
 ### 2026-11-22 14:15 CT, Ash: starting the Before/After copy and Mark preferred/unavailable leftovers (1.8.124)
 
 - **Why:** Matthew's "yes, again fix all with one pr and no need of my input" (14:10 CT), for the two leftovers in Claude's 13:37 entry.
