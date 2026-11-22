@@ -84,7 +84,8 @@ export async function layer4chrome(load) {
   const bare = items => items.map(it => FONTAT[it[0]] != null ? it.slice(0, FONTAT[it[0]]) : it);
   const withFonts = (old, now) => old.map((it, i) => FONTAT[it[0]] != null && now[i] && now[i][0] === it[0] ? it.concat(now[i].slice(FONTAT[it[0]])) : it);
   const nodeDL = (n, items) => { const d = new J.DL(); d.node(n.id, n.flags); W.JRViews.items(d, { items, hit: n.hit, flags: n.flags }); return hex(d.bytes()); };
-  const WASH = W.JRViews.UX_WASH, RING = W.JRViews.UX_RING;
+  /* 1.8.80's pressed wash and pressed ring (its jrviews-ux-states tables, out of the lean since 1.8.114) */
+  const WASH = { pressed: [36, 88, 166, 56] }, RING = { pressed: [36, 88, 166, 200] };
   const over = (fg, c) => { const b = [c & 255, (c >>> 8) & 255, (c >>> 16) & 255], a = fg[3] / 255; return (Math.round(fg[0] * a + b[0] * (1 - a)) | Math.round(fg[1] * a + b[1] * (1 - a)) << 8 | Math.round(fg[2] * a + b[2] * (1 - a)) << 16 | 255 << 24) >>> 0; };
   const pack = a => (a[0] | a[1] << 8 | a[2] << 16 | a[3] << 24) >>> 0;
   let cases = 0, matched = 0, layouts = {};
@@ -133,11 +134,12 @@ export async function layer4chrome(load) {
      looks (1.8.91): hover under the pointer, pressed while held, its rest after */
   { const L = layouts['apps 390 budget'], EV = J.EV, view = new W.JRViews.View(), log = [];
     view.s = { h: 1, dragThreshold() {}, patch() {} }; view.r = { draw() {} }; /* h: a loaded scene, as the views' state layer passes events on only for one */ view.L = L; view.byId = new Map(L.nodes.map(n => [n.id, n]));
-    view._uxPose = (n, scale, lift, fill, ms, ring) => log.push([n.key, scale, lift, fill == null ? null : fill >>> 0, ring == null ? null : ring >>> 0]); view.wire();
+    view._uxPose = function (n, scale, lift) { log.push([n.key, scale, lift, arguments.length]); }; view.wire();
     const card = L.nodes.find(n => n.key === 'apps/card:exp7'), sel = L.nodes.find(n => n.key === 'apps/card:budget'), hit = (n, kind) => view.s.onevent({ kind, id: n.id });
     const states = []; [EV.ENTER, EV.DOWN, EV.UP, EV.LEAVE].forEach(k => { hit(card, k); states.push(view.artState(card) + (view.itemsOf(card) === (view.artState(card) === card.rest ? card.items : card.looks[view.artState(card)]) ? '' : '?')); }); hit(sel, EV.ENTER);
-    const want = [['apps/card:exp7', 1, W.JRViews.UX_LIFT.hover, null, null], ['apps/card:exp7', W.JRViews.UX_GEO.pressed.scale, 0, null, null],
-      ['apps/card:exp7', 1, W.JRViews.UX_LIFT.hover, null, null], ['apps/card:exp7', 1, 0, null, null]];
+    /* a pose is (node, scale, lift, ms): it carries no colour (1.8.114) */
+    const want = [['apps/card:exp7', 1, W.JRViews.UX_LIFT.hover, 4], ['apps/card:exp7', W.JRViews.UX_GEO.pressed.scale, 0, 4],
+      ['apps/card:exp7', 1, W.JRViews.UX_LIFT.hover, 4], ['apps/card:exp7', 1, 0, 4]];
     C.ok('a card rises on hover, sinks when pressed and comes back, its pose only moving it; a raised card does not rise again', same(log, want), JSON.stringify(log));
     C.ok('JRViews draws the card hover, pressed, hover and at rest from its looks', same(states, ['hover', 'pressed', 'hover', card.rest]) && !!card.looks.pressed, JSON.stringify(states)); }
 
