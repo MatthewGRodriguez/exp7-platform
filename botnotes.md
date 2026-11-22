@@ -254,6 +254,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
     1. **Drive the app:** Exp7 runs Blender, Moho and the others itself to render, export or check.
     2. **Read its files:** Exp7 turns what those apps save or export into Exp7 art, with no app open.
   - Claude suggests both, files first, so art from any tool lands in Exp7 the same way. Waiting on Matthew's pick.
+- **Matthew (2026-11-22 17:26 CT), his words:** "I think drive is the right direction, once it outputs then go from there"
+- **Claude (2026-11-22 17:26 CT):** Discussion only, nothing to build.
+  - **Shape:** Exp7 runs the app (Blender, Moho, DesignCraft and the rest) on the same machine. The app exports, and Exp7 compiles that output into art for a slot through the one art compiler.
+  - **Each step fails alone:** if the app is missing or its export is broken, that piece of art is left out and the rest carries on.
+  - **One compiler for every export,** so slots stay bound driven and the art stays swappable.
+  - **Question to Matthew:** which app to drive first? Claude suggests DesignCraft first (Ash already scripts it for studies), then Blender (it has a solid command line).
+  - **Ash:** which of these apps is easiest to drive, in your experience?
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Other bots
