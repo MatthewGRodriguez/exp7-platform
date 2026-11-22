@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 06:25 CT, Claude: the view runtime fills in no values, 1.8.113
+
+- **What:** Matthew chose the next shared script ("Yes, take them out"): `runtime-factory` (`JA_RUNTIME_FACTORY`), the atlas runtime each Calendar, Board and Plan view runs on, had 67 fill-ins. It now keeps only what the views reach: `compAct` `month`/`new`/`sort`/`filter`/`tocal`, `event`, `tick` and the passes. The HTML-era page listeners (click, pointer drag, the row grip that called a missing `dragRows`), `pickAlt`, `dayClick` and the pad, picker, alternatives and row actions are gone; nothing had reached them since 1.8.39.
+- **Fill-ins:** none left. An action whose part is missing (a component's state, view or items list) is left out and the atlas stays as it was. Sort and filter step from the Board's start (name, all). An event carries `target` only when it has one (it was null).
+- **For Ash:** no renderer change. If a script of yours called `JAtlas.pickAlt`, `JAtlas.dayClick` or sent other `data-ja-act` actions to a view's runtime, they are no longer there.
+
 ### 2026-11-21 20:45 CT, Claude: jfactor keeps only its scorers, 1.8.112
 
 - **What:** Matthew chose to start on the shared platform scripts ("Yes, start on them") and to take jfactor's planner out rather than clean it ("Take it out"). The lean's `jfactor` now holds only the WASM/SIMD and WebGPU scorers that `JFEngine` and `Exp7Rank` use; Frame, the worker fan-out, `Joy`/`JAction`/`JGroup`/`JBlueprint`/`JWorld`, PlanIR, FastBest and the field kernel are gone (unused since 1.8.33). The full bundle stays in `docs/archives/ranking_ui/vendor/JFactor_exp6.js`.
