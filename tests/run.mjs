@@ -1,12 +1,12 @@
 /* Runs the Exp7 design-system test layers (docs/design-system.md section 9) against an exp7-platform lean file.
- *   node tests/run.mjs [static|bounds|screens|rollback|journeys|glyphs|art|xform|frames|paints|views|chrome|journal|demo|app|states|lang|parity ...]
- *   (default: static bounds screens rollback journeys glyphs art xform frames paints views chrome journal demo app states lang)
+ *   node tests/run.mjs [static|bounds|screens|rollback|journeys|glyphs|art|xform|frames|paints|idle|views|chrome|journal|demo|app|states|lang|parity ...]
+ *   (default: static bounds screens rollback journeys glyphs art xform frames paints idle views chrome journal demo app states lang)
  * EXP7_LEAN picks the lean file (default: ../exp7-platform/exp7-platform/exp7-platform-lean.html).
  * Exit code 1 when any check fails. */
 import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
 import { print } from './lib/check.mjs';
 
-const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs', 'art', 'xform', 'frames', 'paints', 'views', 'chrome', 'journal', 'demo', 'app', 'states', 'lang'];
+const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs', 'art', 'xform', 'frames', 'paints', 'idle', 'views', 'chrome', 'journal', 'demo', 'app', 'states', 'lang'];
 /* load(o): a fresh lean window; o.patch changes the lean text first (in memory only) */
 const file = leanPath(), load = o => loadLean(file, { patch: s => exposeEntries(o && o.patch ? o.patch(s) : s) });
 console.log('Lean under test: ' + file);
@@ -22,6 +22,7 @@ for (const layer of want) {
   else if (layer === 'xform') { const { xform } = await import('./xform.mjs'); const c = await xform(load); print(c); failed += c.failed().length; }
   else if (layer === 'frames') { const { frames } = await import('./frames.mjs'); const c = await frames(); print(c); failed += c.failed().length; }
   else if (layer === 'paints') { const { paints } = await import('./paints.mjs'); const c = await paints(); print(c); failed += c.failed().length; }
+  else if (layer === 'idle') { const { idle } = await import('./idle.mjs'); const c = await idle(load); print(c); failed += c.failed().length; }
   else if (layer === 'views') { const { layer4 } = await import('./layer4-views.mjs'); const c = await layer4(load); print(c); failed += c.failed().length; }
   else if (layer === 'chrome') { const { layer4chrome } = await import('./layer4-chrome.mjs'); const c = await layer4chrome(load); print(c); failed += c.failed().length; }
   else if (layer === 'journal') { const { layer4journal } = await import('./layer4-journal.mjs'); const c = await layer4journal(load); print(c); failed += c.failed().length; }

@@ -258,21 +258,59 @@ export async function layerArt(load) {
       const T = { t: 0, q: [], red: false, hid: false }, shim = () => { HW.matchMedia = () => ({ get matches() { return T.red; }, addEventListener() {}, removeEventListener() {} });
         HW.requestAnimationFrame = fn => { T.q.push(fn); return T.q.length; }; HW.cancelAnimationFrame = id => { T.q[id - 1] = null; }; HW.performance = { now: () => T.t }; HW.document.hidden = false; HW.document.removeEventListener = () => {}; },
         unshim = () => { delete HW.matchMedia; HW.requestAnimationFrame = f => setTimeout(f, 0); delete HW.cancelAnimationFrame; HW.performance = performance; delete HW.document.hidden; delete HW.document.removeEventListener; };
+      /* 1.8.123: Home's scenes hold each looping row as a unit (JRViews.units, synced when painted): a frame is one patch of group
+         poses per view (Patch.pose, op 0x2b), no item drawn again; a hover refills the unit's nodes and the loop plays on */
+      const J0 = x => JSON.stringify(x), opsOf = b => { const u = new Uint32Array(b.buffer, b.byteOffset, b.byteLength >> 2), out = {}; for (let i = 2; i < u.length;) { const c = u[i] >>> 24; out[c] = (out[c] | 0) + 1; i += 1 + (u[i] & 0xffffff); } return out; };
+      const JV = HW.JRViews, views = [...new Set(nodesOf(after.value).filter(x => ln.includes(x.n)).map(x => x.view))];
       const homeOf = L => { const h = Object.create(HW.Exp7Journal.Home.prototype), patched = [], draws = [0];
         Object.assign(h, { drawOrder: Object.keys(L.Ls), layouts: L.Ls, overlayNodes: [], focusKey: null, targets: [], r: { draw() { draws[0]++; } }, views: {} });
-        Object.keys(L.Ls).forEach(k => { h.views[k] = { scene: { patch(p) { patched.push(k); } } }; }); return { h, patched, draws }; };
+        Object.keys(L.Ls).forEach(k => { h.views[k] = { scene: { patch(p) { patched.push({ k, ops: opsOf(p instanceof Uint8Array ? p : p.bytes()) }); } } }; JV.units(h.views[k].scene).sync(L.Ls[k], true); });
+        return { h, patched, draws }; };
       shim();
-      { const { h, patched, draws } = homeOf(after.value); h.loopPlay();
-        C.ok('Home plays its looping rows when painted, and asks for a frame', !!h.loop && ln.every(n => h.loop.has(n)) && h.loop.playing() && patched.length === 0);
+      { const { h, patched, draws } = homeOf(after.value);
+        C.ok('painted, each view with looping rows poses them once at their still phase, in one patch of poses only', patched.length === views.length && patched.every(x => J0(Object.keys(x.ops)) === J0(['43']) && x.ops[43] === ln.filter(n => nodesOf(after.value).find(y => y.n === n).view === x.k).length),
+          JSON.stringify(patched));
+        patched.length = 0; h.loopPlay();
+        C.ok('Home plays its looping rows when painted, and asks for a frame', !!h.loop && h.loop.playing() && patched.length === 0);
         T.t = 400; const q = T.q; T.q = []; q.forEach(f => f && f(T.t));
-        C.ok('each animation frame draws every looping row again and then the canvas once', patched.length === ln.length && draws[0] === 1 && T.q.length === 1, JSON.stringify([patched.length, ln.length, draws[0]]));
-        const n0 = ln[0], k0 = nodesOf(after.value).find(x => x.n === n0).view; h.over = { n: n0 }; const before = patched.length; h.drawState(k0, n0);
-        C.ok('a row the pointer moves over is drawn at once in its hover frame', patched.length === before + 1 && draws[0] === 2);
+        C.ok('each animation frame sends one patch of group poses per view, one pose a row, draws no item again, then draws the canvas once',
+          patched.length === views.length && patched.reduce((a, x) => a + x.ops[43], 0) === ln.length && patched.every(x => J0(Object.keys(x.ops)) === J0(['43'])) && draws[0] === 1 && T.q.length === 1,
+          JSON.stringify([patched, ln.length, draws[0]]));
+        const n0 = ln[0], k0 = nodesOf(after.value).find(x => x.n === n0).view, segs = JV.unitsOf(after.value.Ls[k0]).get(n0.id).ids.length; patched.length = 0; h.over = { n: n0 }; h.drawState(k0, n0);
+        C.ok('a row the pointer moves over is drawn at once in its hover look: each node of its unit refilled, nothing re-made, and the loop plays on',
+          patched.length === 1 && patched[0].ops[0x23] === segs && !patched[0].ops[0x21] && !patched[0].ops[0x20] && draws[0] === 2 && h.loop.playing(), JSON.stringify([patched, segs]));
         h.loop.stop(); C.ok('stopped, it asks for no more frames', !h.loop.playing()); }
-      T.red = true; { const { h, patched, draws } = homeOf(after.value); h.loopPlay();
-        C.ok('under reduced motion Home draws its looping rows once, still, and asks for no frames', !h.loop.playing() && patched.length === ln.length && draws[0] === 1 && T.q.every(f => !f));
+      T.red = true; { const { h, patched, draws } = homeOf(after.value); patched.length = 0; h.loopPlay();
+        C.ok('under reduced motion Home poses its looping rows once, still, and asks for no frames', !h.loop.playing() && patched.length === views.length && patched.every(x => J0(Object.keys(x.ops)) === J0(['43'])) && draws[0] === 1 && T.q.every(f => !f));
         h.loop.stop(); }
-      unshim(); HA.clear('budget', 'home');
+      unshim();
+      /* 1.8.123 on a real scene (the jrender.wasm Core in the lean): the units load, each part group is posed as Exp7Art.unit says,
+         a transform set on the looping node is folded into its parts' poses (the group table equals one built by setGroupPose
+         from the composed map p -> N(s(p - o) + o + t)), a hover refill and a frame keep it, and a diff to Home with nothing
+         looping removes every unit group and node */
+      { const core = await JV.core(), G = s => Buffer.from(s.buf(1)).toString('hex'), approx = (a, b) => Math.abs(a - b) < 1e-6, gone = (s, g) => { try { s.groupOpacity(g); return false; } catch (e) { return true; } };
+        for (const k of views) { const L = after.value.Ls[k], U = JV.unitsOf(L), s = core.createScene(L.W, L.VH, 1), ref = core.createScene(L.W, L.VH, 1);
+          s.load(JV.fullDL(L, L.W, L.VH)); ref.load(JV.fullDL(L, L.W, L.VH)); const R = JV.units(s).sync(L, true);
+          const parts = [...U.values()].flatMap(X => X.ids.map((d, i) => ({ X, d, i })).filter(z => z.d.group !== undefined));
+          C.ok('view ' + k + ': its looping rows load as units on a real scene, every part group posed at the still phase', parts.length > 0 && R.size() === U.size && parts.every(z => approx(s.groupOpacity(z.d.group), z.X.u.at(0)[z.i].a)),
+            JSON.stringify(parts.map(z => [s.groupOpacity(z.d.group), z.X.u.at(0)[z.i].a])));
+          R.at(800); parts.forEach(z => { const q = z.X.u.at(800)[z.i]; ref.setGroupPose(z.d.group, [q.s, 0, 0, q.s], q.o, q.t, q.a); });
+          C.ok('view ' + k + ': a frame 800 ms in poses every part as Exp7Art.unit says (group table equal to setGroupPose\'s)', G(s) === G(ref) && parts.some(z => z.X.u.at(800)[z.i].s !== 1));
+          const X0 = parts[0].X, N = [1.25, 0, 0, 1.25, -3, 2]; s.patch(new HW.JRender.Patch().xform(X0.n.id, N));
+          parts.filter(z => z.X === X0).forEach(z => { const q = z.X.u.at(800)[z.i], ox = (1 - q.s) * q.o[0] + q.t[0], oy = (1 - q.s) * q.o[1] + q.t[1];
+            ref.setGroupPose(z.d.group, [N[0] * q.s, N[1] * q.s, N[2] * q.s, N[3] * q.s], [0, 0], [N[0] * ox + N[2] * oy + N[4], N[1] * ox + N[3] * oy + N[5]], q.a); });
+          C.ok('view ' + k + ': a transform set on a looping row (a hover lift) is folded into its parts\' poses', G(s) === G(ref));
+          R.at(1200); parts.forEach(z => { const q = z.X.u.at(1200)[z.i], Nz = z.X === X0 ? N : [1, 0, 0, 1, 0, 0], ox = (1 - q.s) * q.o[0] + q.t[0], oy = (1 - q.s) * q.o[1] + q.t[1];
+            if (z.X === X0) ref.setGroupPose(z.d.group, [Nz[0] * q.s, Nz[1] * q.s, Nz[2] * q.s, Nz[3] * q.s], [0, 0], [Nz[0] * ox + Nz[2] * oy + Nz[4], Nz[1] * ox + Nz[3] * oy + Nz[5]], q.a); else ref.setGroupPose(z.d.group, [q.s, 0, 0, q.s], q.o, q.t, q.a); });
+          C.ok('view ' + k + ': the next frame keeps the fold', G(s) === G(ref));
+          let refill = ''; try { s.patch(JV.fillState(new HW.JRender.Patch(), L, X0.n, 'hover')); s.patch(JV.fillState(new HW.JRender.Patch(), L, X0.n, 'idle')); } catch (e) { refill = e.message; }
+          C.ok('view ' + k + ': a hover refill and back is taken by the scene and leaves the poses as they were', !refill && G(s) === G(ref), refill);
+          C.ok('view ' + k + ': the units are the ones Exp7Art draws', [...U.values()].every(X => HA.looping(X.n)));
+          let dmsg = ''; const P0 = attempt(HW, 'test.clear', () => HA.clear('budget', 'home')), Lp = home().value.Ls[k];
+          try { s.patch(JV.diff(L, Lp, Lp.W, Lp.VH).p); JV.units(s).sync(Lp, false); } catch (e) { dmsg = e.message; }
+          C.ok('view ' + k + ': a diff to Home with nothing looping removes every unit group and node', !P0.failed && !dmsg && JV.units(s).size() === 0 && parts.every(z => gone(s, z.d.group)), dmsg);
+          attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, JSON.parse(JSON.stringify(lpk.pieces[0])))); } }
+      HA.clear('budget', 'home');
       { const { h } = homeOf(home().value); h.loopPlay();
         C.ok('with nothing looping Home plays nothing, and needs no frames, clock or motion setting to do so', h.loop == null); }
       C.ok('clearing the looping piece gives Home its look back', changed(base, home()).length === 0);

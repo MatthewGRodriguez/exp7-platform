@@ -775,33 +775,45 @@ export async function layer1(W) {
     C.ok('at still 0.5 the part is moved 4 right and scaled 1.5 about its pivot, at half opacity, and the rest stays', !still.failed && J(R(still.value[1])) === J([22, 14, 12, 12]) && J(R(still.value[0])) === J([0, 0, 40, 40])
       && still.value[1][5] === (((Jr.hex('#112233') & 0xFFFFFF) | (128 << 24)) >>> 0) && still.value[0][5] === Jr.hex('#FFFFFF'), J(still.value && [R(still.value[1]), (still.value[1][5] >>> 24)]));
     if (loopFns) {
-      const node = (key, rect) => { const d = fit(lp(), [0, 0, 40, 40]).value; return { key: key, rest: 'idle', items: d.concat([['rect', 0, 0, 1, 1, 0xFF000000]]), art: [{ slot: 'link.background', variant: 'plain', rect: rect || [0, 0, 40, 40], drawn: { idle: d }, loop: { S: S0, piece: lp(), where: {} } }] }; };
+      const node = (key, rect) => { const d = fit(lp(), [0, 0, 40, 40]).value; return { key: key, rest: 'idle', items: d.concat([['rect', 0, 0, 1, 1, 0xFF000000]]), art: [{ slot: 'link.background', variant: 'plain', rect: rect || [0, 0, 40, 40], drawn: { idle: d }, loop: { S: S0, piece: lp(), where: {}, base: { idle: d } } }] }; };
       const n = node('good'), plain = { key: 'plain', rest: 'idle', items: [['rect', 0, 0, 1, 1, 0xFF000000]], art: [{ slot: 's', variant: 'plain', rect: [0, 0, 1, 1], drawn: { idle: [] } }] };
       C.ok('looping tells a node with looping art from one without', A.looping(n) && !A.looping(plain));
       const fr = attempt(W, 'test.art.loop', () => A.frame(n, 'idle', 250));
       C.ok('frame draws the node with its looping slot a quarter in (eased halfway to the middle key) and its other items as they are',
         !fr.failed && fr.value.length === 3 && J(R(fr.value[1])) === J([19, 15, 10, 10]) && (fr.value[1][5] >>> 24) === 191 && J(R(fr.value[2])) === J([0, 0, 1, 1]), J(fr.value && fr.value.map(R)));
       C.ok('frame gives null for a node that does not loop', attempt(W, 'test.art.loop', () => A.frame(plain, 'idle', 250)).value === null);
+      /* 1.8.123: a looping node is drawn as a unit whose parts the GPU poses (exp7-jrender #50): its items cut into segs (its own, then
+         each run of a part's items, then what follows), each part's pose in pixels from its keys, and the pose of the base is the frame */
+      const U = typeof A.unit === 'function' ? A.unit(n) : null, pose = (it, q) => [q.s * (it[1] - q.o[0]) + q.o[0] + q.t[0], q.s * (it[2] - q.o[1]) + q.o[1] + q.t[1], q.s * it[3], q.s * it[4]].map(v => Math.round(v * 1000) / 1000);
+      C.ok('unit cuts a looping node into its own items, the part\'s run and what follows (1.8.123)', !!U && J(U.segs) === J([{ part: null }, { part: { slot: 0, q: 0 } }, { part: null }])
+        && J(U.items('idle').map(x => x.map(R))) === J([[[0, 0, 40, 40]], [[16, 16, 8, 8]], [[0, 0, 1, 1]]]), J(U && [U.segs, U.items('idle').map(x => x.map(R))]));
+      const at = U ? U.at(250) : [];
+      C.ok('unit.at gives each part its pose in pixels (scale about the placed pivot, the placed move, the opacity), null for the rest',
+        at[0] === null && at[2] === null && !!at[1] && J([at[1].s, at[1].o, at[1].t, at[1].a]) === J([1.25, [20, 20], [4, 0], 0.75]), J(at));
+      C.ok('the part\'s base posed by unit.at is the frame frame draws, at 0, 250, 500 and 800 ms', !!U && [0, 250, 500, 800].every(ms => { const f = A.frame(n, 'idle', ms); return J(pose(U.items('idle')[1][0], U.at(ms)[1])) === J(R(f[1])); }),
+        J(U && [0, 250, 500, 800].map(ms => [pose(U.items('idle')[1][0], U.at(ms)[1]), R(A.frame(n, 'idle', ms)[1])])));
+      C.ok('a node that does not loop has no unit', A.unit(plain) === null);
+      { const r = chk(lp(undefined, { fit: 'nine', insets: [2, 2, 2, 2] })); C.ok('a loop in a nine piece is refused (ART_INVALID: fit or stretch)', r.failed && r.records.some(x => x.code === 'ART_INVALID' && /fit or stretch/.test(x.detail)), J(r.records)); }
       const env = () => { const e = { t: 0, q: [], red: false, hid: false, fns: [] };
         Object.assign(e, { raf: fn => { e.q.push(fn); return e.q.length; }, caf: id => { e.q[id - 1] = null; }, now: () => e.t, reduced: () => e.red, hidden: () => e.hid,
           listen: fn => { e.fns.push(fn); return () => { e.fns = e.fns.filter(g => g !== fn); }; },
           tick: ms => { e.t += ms; const q = e.q; e.q = []; q.forEach(g => g && g(e.t)); }, fire: () => e.fns.slice().forEach(g => g()) }); return e; };
-      F.clear(); const E = env(), got = [], bad2 = [], flushed = [0], nb = node('bad', [0, 0, 0, 0]);
-      const P = A.player([{ n: n, state: () => 'idle', draw: it => got.push(it) }, { n: nb, state: () => 'idle', draw: it => bad2.push(it) }], () => flushed[0]++, E);
-      C.ok('a player starts asking for frames, and draws nothing before the first', P.playing() && got.length === 0);
+      F.clear(); const E = env(), got = [], tries = [0], flushed = [0];
+      const P = A.player([{ key: 'good', at: ms => { got.push(U.at(ms)[1]); } }, { key: 'bad', at: () => { tries[0]++; return F.with('BOX_EMPTY', { detail: 'a test entry that fails' }); } }], () => flushed[0]++, E);
+      const sz = q => q && Math.round(q.s * 1000) / 1000;
+      C.ok('a player starts asking for frames, and poses nothing before the first', P.playing() && got.length === 0);
       E.tick(250);
-      C.ok('each frame draws the node at the time since it started, then flushes once', got.length === 1 && J(R(got[0][1])) === J([19, 15, 10, 10]) && flushed[0] === 1, J(got.map(x => R(x[1]))));
-      C.ok('a node whose frame fails draws nothing, recorded alone (art.loop:<key>), and the other node carries on', bad2.length === 0 && F.records().some(x => x.code === 'BOX_EMPTY' && x.context === 'art.loop:bad'), J(F.records()));
+      C.ok('each frame poses the loop at the time since it started, then flushes once', got.length === 1 && sz(got[0]) === 1.25 && flushed[0] === 1, J(got));
+      C.ok('an entry whose frame fails is recorded alone (art.loop:<key>), and the other carries on', tries[0] === 1 && F.records().some(x => x.code === 'BOX_EMPTY' && x.context === 'art.loop:bad'), J(F.records()));
       E.hid = true; E.fire(); E.tick(1000);
-      C.ok('on a hidden tab it pauses: no frames are asked for or drawn', !P.playing() && got.length === 1);
+      C.ok('on a hidden tab it pauses: no frames are asked for or posed', !P.playing() && got.length === 1);
       E.hid = false; E.fire(); E.tick(250);
-      C.ok('back on the tab it carries on from where it was (half way: the middle key)', got.length === 2 && J(R(got[1][1])) === J([22, 14, 12, 12]), J(got.map(x => R(x[1]))));
+      C.ok('back on the tab it carries on from where it was (half way: the middle key)', got.length === 2 && sz(got[1]) === 1.5, J(got));
       E.red = true; E.fire(); E.tick(100);
-      C.ok('under reduced motion it draws the still phase once and asks for no more frames', !P.playing() && got.length === 3 && J(R(got[2][1])) === J([16, 16, 8, 8]), J(got.map(x => R(x[1]))));
-      E.red = false; E.fire(); P.redraw(n);
-      C.ok('redraw draws a node it plays now, and has tells which nodes it plays', got.length === 4 && P.has(n) && !P.has(plain));
-      P.stop(); E.tick(100);
-      C.ok('stop ends it: no more frames, and it no longer listens for the tab or the motion setting', !P.playing() && got.length === 4 && E.fns.length === 0);
+      C.ok('under reduced motion it poses the still phase once and asks for no more frames', !P.playing() && got.length === 3 && sz(got[2]) === 1, J(got));
+      C.ok('the player keeps no redraw or has (1.8.123: a frame needs no node state, so a hover changes nothing it plays)', P.redraw === undefined && P.has === undefined);
+      E.red = false; E.fire(); P.stop(); E.tick(100);
+      C.ok('stop ends it: no more frames, and it no longer listens for the tab or the motion setting', !P.playing() && got.length === 3 && E.fns.length === 0);
       F.clear(); } }
 
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */

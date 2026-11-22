@@ -5,8 +5,8 @@ exp7-platform lean HTML into Node with the real `jrender.wasm` Core, so they nee
 data, never Matthew's.
 
 ```
-node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art, xform, frames, paints and app
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform frames paints views chrome journal demo app states lang parity
+node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art, xform, frames, paints, idle and app
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform frames paints idle views chrome journal demo app states lang parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -81,6 +81,13 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
 - `gpu/paints.html` (2026-11-22): opacity, pose, ellipse and tile pixels on WebGPU, plus rAF and present counts (idle, 10
   `draw()` calls, a 30-frame pose loop). `node tests/gpu/run.mjs` runs both GPU pages in headless Chrome with SwiftShader
   (playwright-core; `PLAYWRIGHT_CORE`, `CHROME`), with a server on port 8000 at the repo root.
+- `idle.mjs` (1.8.123): the lean ships `src/jrender.js` (`JRender.frame`, `frameStats`, `Patch.pose`); the slabs at rest sleep
+  until their ring next moves a 1/8 px step and never past it (`Slabs.prototype.wait` against the ring offset `tick()` draws,
+  over 400 made-up pointers, clocks and offsets); `next()` sleeps at rest, asks at once with momentum and sets nothing during a
+  drag, a scroll, a hidden tab or with the ambient motion off. Fails on 1.8.122.
+- `gpu/lean.mjs` (1.8.123): the lean itself in headless Chrome (`EXP7_LEAN`, `CHROME`, `PLAYWRIGHT_CORE`, no server): frames
+  asked for while still, a made-up looping node drawn as a unit and posed against the old redraw (pixels and tap targets at
+  0 to 800 ms, with and without a transform on the node), and frames and presents for a 2 s loop. Fails on 1.8.122.
 - `layer4-views.mjs` (1.8.81, phase 4 part 1): the Calendar, Board and Plan views. Both view packs in the lean are exactly
   what `tools/art/compile.mjs` makes from `../exp7-budget-studies/art/exp7-views` and `art/budget-journal`, and each app's
   pack covers the view components it draws; `design-views` registers them and has no throw, try, catch, `||` default or
