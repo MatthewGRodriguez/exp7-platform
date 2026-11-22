@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 07:39 CT, Claude: the blueprint graphs fill in no values, 1.8.115
+
+- **What:** Matthew said to go on to blueprint graphs and then the motion scripts without asking first ("Yes, keep going"). `jbp` (`JBlueprint`) had 30 fill-ins. Only the Exp7 demo uses it (circuit language `score` statements become graphs that score and rank alternatives).
+- **Fill-ins:** none left. A node needs a string id and type and an edge array `from` and `to`, or it is left out of the graph. A value that is not a number (missing or empty field) gives NaN, so that one item's score is NaN and ranking leaves it out. Unwired inputs give NaN (were 0, or 1 for multipliers, divisors and jfactor maxes); a joy with no reader gives NaN. Division by zero still gives 0, like the atlas evaluator.
+- **For Ash:** no renderer change. Demo scores and ranking are the same as 1.8.114.
+
 ### 2026-11-22 07:16 CT, Claude: the button states script fills in no values, 1.8.114
 
 - **What:** Matthew chose the next shared script ("Button states"): `jrviews-ux-states` had 30 fill-ins. It now keeps only the pose that moves the TopBar's buttons and the Apps cards (`n.pose { kind: 'free', rest }`) on hover, press, release and drag. The pass it wrapped around `JRViews.layout` for HTML-made nodes (state stamps, washes, rings, inset light, glass rims, ground shadows and `groundIdIn`, HTML pose kinds, fill and ring swaps), which nothing has called since 1.8.39, is out, about 600 lines.
