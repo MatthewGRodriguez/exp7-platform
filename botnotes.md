@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 10:05 CT, Claude: the motion settings nothing read are out, 1.8.118
+
+- **What:** Matthew's "Remove those too". `EXP7_MOTION_CONFIG` drops `easing`, `app`, `app_transitions` and `rules`; it keeps `version`, `element` and `transitions`. `exp7-vm` reads `element.hover.lift`, `element.pressed.scale` and each transition's `ms`, with its own easing.
+- **On screen / saved data:** nothing changes; probe output identical to 1.8.116.
+- **For Ash:** the state table rows still carry an `ease` name and other fields nothing reads; if your renderer wants easing curves from this config, they are no longer here. No renderer change.
+
 ### 2026-11-22 09:24 CT, Claude: the motion code nothing reached is out, 1.8.117
 
 - **What:** Matthew's pick "Unused motion code" (2026-11-22). `motion-config` keeps only `EXP7_MOTION_CONFIG` (exp7-vm reads it for hover lift, press scale and timings). On Matthew's "Remove those too", the config also lost the keys only `MotionStates` read: `parallax`, `integration`, `tiger`, `lighting_source`. Its `MotionStates` class, which replaced `JRender.ViewStates`, is gone with `Exp7Motion`, `JRender.MotionEdges`, `bindDepth` and the ambient drift. The `gpu-motion` script is gone (it wrapped `View.prototype.wire`, `show` and `setOverlays` and stepped `_vs` and overlays, none of which exist). `Exp7Slabs.verify` no longer touches `_vsRaf` or `_motionKick`.
