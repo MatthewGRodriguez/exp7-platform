@@ -669,9 +669,16 @@ export async function layer1(W) {
     const code = mc ? mc.code.replace(/\/\*[\s\S]*?\*\//g, '').trim() : '';
     C.ok('motion-config holds only the motion settings', /^window\.EXP7_MOTION_CONFIG=\{[^\n]*\};?$/.test(code), code.slice(0, 80) + ' ... ' + code.length);
     C.ok('the depth, drift, pointer shift and lighting settings only the state class read are gone', !!M && ['parallax', 'integration', 'tiger', 'lighting_source'].every(k => !(k in M)), JSON.stringify(M ? Object.keys(M) : null));
-    C.ok('the settings exp7-vm reads are all still there', !!M && !!M.easing && !!M.element && Array.isArray(M.transitions) && M.transitions.length > 0 && !!M.element.hover && !!M.element.pressed);
+    C.ok('the settings exp7-vm reads are all still there', !!M && !!M.element && Array.isArray(M.transitions) && M.transitions.length > 0 && !!M.element.hover && !!M.element.pressed);
     C.ok('the views\' wire, show and setOverlays carry no motion wrapper', !/_vs\b|_motionKick/.test(String(VP.wire)) && !/_motionInput/.test(String(VP.show)) && !/syncOverlays|kick\(/.test(String(VP.setOverlays)));
     C.ok('the slab parity check stops and restarts no other motion', !/_vsRaf|_motionKick/.test(String(W.Exp7Slabs.verify))); }
+  /* phase 5 (1.8.118): the motion settings nothing read are out, on Matthew's "Remove those too" (2026-11-22): the easing curves, the
+     app states and their transitions, and the motion rules. EXP7_MOTION_CONFIG keeps the element poses and the state table. */
+  { const M = W.EXP7_MOTION_CONFIG, keys = M ? Object.keys(M) : [];
+    C.ok('the motion settings nothing read are gone', !!M && ['easing', 'app', 'app_transitions', 'rules'].every(k => !(k in M)), JSON.stringify(keys));
+    C.ok('the motion settings hold only the version, the element poses and the state table', JSON.stringify(keys) === '["version","element","transitions"]', JSON.stringify(keys));
+    const hov = M && M.element && M.element.hover, pr = M && M.element && M.element.pressed, row = M && Array.isArray(M.transitions) && M.transitions.find(t => t.from === 'idle' && t.to === 'hover');
+    C.ok('the hover lift, press scale and timings the view model reads are as before', !!hov && hov.lift === 2 && !!pr && pr.scale === 0.985 && !!row && row.ms === 120, JSON.stringify([hov && hov.lift, pr && pr.scale, row && row.ms])); }
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
