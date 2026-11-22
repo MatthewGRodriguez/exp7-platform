@@ -570,6 +570,35 @@ export async function layer1(W) {
     const R = W.Exp7Rank, sc = R.jfactorRows([{ x: 3, y: 2, xMax: 10, yMax: 5 }, { y: 2, xMax: 10, yMax: 5 }]), rk = R.rank(['a', 'b'], sc);
     C.ok('a kernel row missing x scores NaN and rank leaves only that one out', Number.isFinite(sc[0]) && Number.isNaN(sc[1]) && rk.length === 1 && rk[0].ref === 'a', JSON.stringify([...sc]));
     C.ok('JFEngine takes no init options; the time limits are set in one place', /function init\(\) \{/.test(blk('jf-engine')) && /gpuTimeoutMs: 4000, probeTimeoutMs: 3000/.test(blk('jf-engine'))); }
+  /* phase 5 (1.8.113): the view runtime (runtime-factory) fills in no values. It keeps only what the views reach (compAct month,
+     new, sort, filter, tocal; event; tick); the HTML-era page listeners and actions are out. A step whose part is missing (a
+     component's state, view or items, a joy's number) is left out and the atlas stays as it was; the rest carries on. */
+  { const blk = k => (W.__blocks.find(b => b.key === k) || {}).code || '';
+    const fillNum = /\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/, fillText = /(^|[^'"\s])\s*\|\|\s*('[^'\n]*'|"[^"\n]*")/m;
+    const rf = blk('runtime-factory');
+    C.ok('runtime-factory fills in no values', rf.length > 0 && !fillNum.test(rf) && !fillText.test(rf));
+    const M = W.JAtlasModel, mk = atlas => { const app = { innerHTML: '' }, q = []; let ls = 0;
+      const fd = { getElementById: id => id === 'ja-atlas' ? { textContent: JSON.stringify(atlas) } : id === 'app' ? app : null, addEventListener() { ls++; } };
+      const fw = { JAtlasModel: M, JAtlasEval: W.JAtlasEval }; W.JA_RUNTIME_FACTORY(fw, fd, f => { q.push(f); return 0; }, () => 0, undefined);
+      return { J: fw.JAtlas, A: fw.JAtlas.atlas, ls, flush: () => { let n = 0; while (q.length && n++ < 50) q.shift()(); } }; };
+    /* a step that throws is a failed check here, not a crash of the layer */
+    const act = (R, comp, a, v) => { const at = { 'data-comp': comp, 'data-ja-act': a, 'data-v': v == null ? null : String(v) }; try { R.J.compAct({ getAttribute: k => k in at ? at[k] : null }); return null; } catch (e) { return e; } };
+    const w = M.empty('rt', 'RT'), cr = M.newComponent(w, 'Board'), cid = M.parse(cr).id, bare = M.newComponent(w, 'Bare'), bid = M.parse(bare).id;
+    delete w.components[bid].state; delete w.components[bid].items; delete w.components[bid].view;
+    const R = mk(w);
+    C.ok('the runtime adds no page listeners and keeps only the views\' entry points', R.ls === 0 && typeof R.J.compAct === 'function' && typeof R.J.event === 'function' && R.J.dayClick === undefined && R.J.pickAlt === undefined && !/dragRows|padKey|altReq|data-ja-act'\)\)/.test(rf));
+    act(R, cid, 'sort'); act(R, cid, 'filter');
+    C.ok('sort and filter step from the Board\'s start (name, all)', R.A.components[cid].state.sort === 'date' && R.A.components[cid].state.filter === 'unscheduled');
+    const n0 = Object.keys(R.A.items).length; const thrown = [act(R, bid, 'sort'), act(R, bid, 'filter'), act(R, bid, 'new'), act(R, bid, 'month', 1)].filter(Boolean);
+    C.ok('a component with no state, items or view: sort, filter, new and month are left out and nothing is filled in', thrown.length === 0 && !('state' in R.A.components[bid]) && !('items' in R.A.components[bid]) && !('view' in R.A.components[bid]) && Object.keys(R.A.items).length === n0);
+    act(R, cid, 'new'); act(R, 'comp:none', 'new');
+    C.ok('new adds an item to a component with an items list; an unknown component is left out', R.A.components[cid].items.length === 1 && Object.keys(R.A.items).length === n0 + 1);
+    const wt = M.empty('tk', 'TK'); wt.joys.clock = { id: 'clock', name: 'Clock' }; const RT = mk(wt); RT.J.tick();
+    wt.joys.clock.value = 3; const RT2 = mk(wt); RT2.J.tick();
+    C.ok('the clock joy with no number does not tick; with a number it counts up by one', !('value' in RT.A.joys.clock) && RT2.A.joys.clock.value === 4);
+    const R3 = mk(w); R3.J.event('click', cr, 'item:x');
+    const evs = [], orig = W.JAtlasEval.pass; W.JAtlasEval.pass = function (w2, s) { evs.push.apply(evs, s.events); return orig.apply(this, arguments); }; try { R3.flush(); } finally { W.JAtlasEval.pass = orig; }
+    C.ok('an event with no target carries none', evs.length >= 1 && evs.every(e => !('target' in e)), JSON.stringify(evs)); }
 
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
