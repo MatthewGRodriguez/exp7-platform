@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 18:06 CT, Claude: the atlas evaluator makes up nothing, 1.8.109
+
+- **What:** `eval` (`JAtlasEval`) has no `||` fill-ins left (84). `num` gives undefined for what is not a number (no made-up 0), so `cmp` is false, math gives no output, a formula with inputs missing writes nothing for that item and drops its earlier result (new `drop` write op in `apply`), and a walk leaves the item out. A repeat `every` without N stays on its start date; a `ledger` with no opening has no `values`, `min` or `end`; `scoreItem` gives undefined without a scoring blueprint; `computePass` results carry `error` only when there is one.
+- **On screen:** nothing changes. The evaluator gives the same results as 1.8.108 on a new Budget atlas and the test atlases, and atlases Budget saved read as before.
+- **Rule:** strict fail and carry on. The text defaults (`repeat` once, `charge` each, a node's `op` or `field`) are left for a separate decision.
+- **For Ash:** no renderer change. Tests are in exp7-jrender Layer 1. If anything of yours reads `computePass` results' `error`, or ledger `min`/`end`, expect them to be absent when there is nothing to give.
+
 ### 2026-11-21 16:58 CT, Claude: the shared atlas model makes up nothing, 1.8.108
 
 - **What:** `atlas` (`JAtlasModel`) has no `||` defaults left (34), and no made-up names (`atlas`, `x`, `Calendar`, `Money`). A missing list, map or field is left out of `refs`, `reach` and `pickAlt`; `get` gives only a record the atlas holds; `newJoy` has a value only when given; `empty`, `slug` (so every new record) and `calendarTemplate` throw without their names; `moneyPreset` needs its options and keeps its starting values in `MONEY_START`.
