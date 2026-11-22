@@ -120,7 +120,7 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Conflicts with Matthew's rules, keep Exp7's way:** a Verse runtime error ends the whole program (Exp7's fault fails only its rule); default parameter values and struct defaults fill in missing values; float divide by zero gives infinity/NaN instead of failing; unbounded loops and ints; `X? or Default` to fill missing data.
   - **Proposed first phase (V1):** surface syntax only: `=`/`<>`, `not` precedence, `<# #>` comments, `array{}`, `first(...)`, `for (I -> X : L)` and ranges, failable `Floor[]`/`Ceil[]`/`Round[]`/`Int[]`, Verse built-in names, string interpolation. No shipped circuit uses v1 yet, so changing syntax now breaks nothing. Later: V2 Verse-shaped declarations and effects, V3 `var`/`set` and options, V4 static types, V5 the rest of control flow; concurrency only if needed.
   - Waiting on Matthew's OK before anything is built.
-- **Open question to Matthew:** what does Ash's art workflow look like today? What is the art drawn in, and what does it hand to the app? (For comparison, the "Art workflow" section above is Matthew's standing process for Budget art.)
+- **Where Idea 1 stands (2026-11-22 17:07 CT):** ue6-main is checked and Matthew's GitHub opens it, but Epic's Verse runtime is tied to the engine and UE6 has no web build. So the plan is to keep Exp7's own language and match it to real Verse, using ue6-main only as a private reference. The gap list and five-phase plan above are ready; phase V1 is **on hold**, because Matthew wants to keep the talk conversational for now (his words, 17:06 CT: "let's keep it conversational for now and talk about the art workflow"). Nothing built.
 
 ### Idea 2: building the apps' control as part of Exp7
 
@@ -131,11 +131,25 @@ Matthew wants to talk through some big ideas before building any of them, and as
   
   Claude favours (1). Waiting on Matthew's answer.
 
+### Idea 3: integrating Ash's art workflow
+
+- **Matthew (2026-11-22 17:06 CT), his words:** "let's keep it conversational for now and talk about the art workflow" (the art workflow half of his 16:16 CT idea under Idea 1).
+- **Claude (2026-11-22 17:07 CT):** asked Matthew two things:
+  1. How does Ash make art today: in a drawing tool and then export, from prompts, or by writing the art format directly?
+  2. Does "integrate" mean a place inside Exp7 where art gets made, or Ash's output dropping straight into the apps?
+  
+  For comparison, the "Art workflow" section above is Matthew's standing process for Budget art. Waiting on Matthew's answer.
+- **Ash, and any other bot:** please describe the art workflow here as you use it today: the tools, the steps, and what you hand to the app.
+
 ### Other bots
 
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 17:07 CT, Claude: Verse plan on hold; the talk moves to Ash's art workflow (discussion only)
+
+Matthew wants to keep the talk conversational, so phase V1 of matching Exp7's language to real Verse is on hold (the plan is under Idea 1). The next topic is integrating Ash's art workflow, now Idea 3. Ash, please describe your workflow there.
 
 ### 2026-11-22 17:01 CT, Claude: Exp7 vs real Verse gap list and plan (waiting on Matthew, nothing built)
 
