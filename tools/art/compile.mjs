@@ -13,7 +13,9 @@
  * above but #rrggbb only; stop-opacity 0..1). It compiles to { gradient: linear | radial, spread, p, stops: [[offset, colour,
  * opacity]] }: linear p is x1 y1 x2 y2, radial p is fx fy fr cx cy r (the canvas's two circles, focus first). The shape's
  * transform must be a translate and an even scale, so the gradient moves and scales with it exactly.
- * Anything outside the subset fails here, naming the file, the element and its line. use and tile are not built yet. */
+ * 1.8.120: a piece's fit is stretch, nine, fit or tile (tile repeats the viewBox, one tile, across the slot); any other fails
+ * here, and a nine piece names its insets.
+ * Anything outside the subset fails here, naming the file, the element and its line. use is not built yet. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -183,6 +185,8 @@ function drawing(g, file, m0, grads) {
   return items;
 }
 
+const FITS = ['stretch', 'nine', 'fit', 'tile'];
+
 /* compile a whole pack */
 export function compilePack(dir) {
   const mfile = join(dir, 'manifest.json'), man = JSON.parse(readFileSync(mfile, 'utf8')), hash = createHash('sha256');
@@ -192,6 +196,8 @@ export function compilePack(dir) {
   const pieces = man.pieces.map((p, pi) => {
     const where = mfile + ' pieces[' + pi + '] ' + p.component + '/' + p.slot;
     for (const k of ['component', 'slot', 'file', 'fit', 'supports', 'variants', 'motion', 'references']) if (p[k] == null) fail(where, 0, 'missing ' + k);
+    if (!FITS.includes(p.fit)) fail(where, 0, 'fit ' + JSON.stringify(p.fit) + ' is not one of ' + FITS.join(', '));
+    if (p.fit === 'nine' && !Array.isArray(p.insets)) fail(where, 0, 'a nine piece names its insets');
     const file = join(dir, p.file), src = readFileSync(file, 'utf8'); hash.update(p.file + '\0'); hash.update(src);
     const doc = parseXml(src, file), svgs = doc.kids.filter((k) => k.tag === 'svg'); if (svgs.length !== 1) fail(file, 0, 'one <svg> per piece');
     const svg = svgs[0], vb = (svg.attrs.viewBox || '').split(/[\s,]+/).filter(Boolean).map(Number);

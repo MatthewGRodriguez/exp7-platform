@@ -14,6 +14,9 @@
  * - gradients (1.8.119): the compiler reads linear and radial gradients from a piece's <defs> (tests/fixtures/art-gradient) and
  *   refuses each way out of the subset; LinkRows drawn with them lay out Home as JRender paints, hover included, and a gradient
  *   with a dark stop under dark text fails with CONTRAST_LOW;
+ * - the tile fit (1.8.120): a tile piece (tests/fixtures/art-tile) compiles and passes the validator, a fit the compiler does not
+ *   know is refused, LinkRows drawn with it lay out Home as whole tiles filling each row, and dark tiles under dark text fail
+ *   with CONTRAST_LOW;
  * - nothing changes on screen (the phase 3 gate): against the previous release (EXP7_ART_PREV, a lean path, or
  *   EXP7_ART_PREV_REF, a git ref in the exp7-platform checkout, default 1.8.79's 9affc0a), Budget Home in every state and
  *   width on the ordinary and stress fixtures, and every other screen at 320, 390 and 1024 on the ordinary fixture, encode
@@ -185,6 +188,36 @@ export async function layerArt(load) {
       const dark = JSON.parse(JSON.stringify(gp.pieces.find(p => p.slot === 'link.background'))); dark.variants.plain.idle[0][5].stops[1] = [1, '#222222', 1];
       attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, dark)); const low = home();
       C.ok('a gradient with one dark stop under dark text fails with CONTRAST_LOW, naming that stop', low.failed && low.records.some(x => x.code === 'CONTRAST_LOW' && x.slot === 'link.background' && / over #222222$/.test(x.detail)), JSON.stringify(low.records));
+      HA.clear('budget', 'home'); C.ok('Home lays out again once that is cleared', !home().failed);
+    }
+    HF.clear(); }
+
+  /* 1.8.120: the tile fit (7.4). A piece whose viewBox is one tile repeats whole tiles across its slot, row by row; the
+     compiler takes fit tile and refuses a fit it does not know. Home with its LinkRow backgrounds tiled lays out with only the
+     LinkRows changed, and text over tiled art keeps its contrast, checked item by item in every tile. */
+  { const tdir = path.join(HERE, 'fixtures', 'art-tile'); let tp = null, tmsg = '';
+    try { tp = compilePack(tdir); } catch (e) { tmsg = e.message; }
+    C.ok('a test pack with a tile piece compiles', !!tp && tp.pieces[0].fit === 'tile', tmsg);
+    if (tp) { const r = attempt(W, 'test.art', () => A.check(tp.pieces[0])); C.ok('the tile piece passes the validator', !r.failed, JSON.stringify(r.records)); }
+    { const d = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'exp7-art-tile-')); fs.mkdirSync(path.join(d, 'LinkRow'));
+      fs.copyFileSync(path.join(tdir, 'LinkRow', 'link.background.svg'), path.join(d, 'LinkRow', 'link.background.svg'));
+      fs.writeFileSync(path.join(d, 'manifest.json'), fs.readFileSync(path.join(tdir, 'manifest.json'), 'utf8').replace('"fit": "tile"', '"fit": "wrap"')); let msg = '';
+      try { compilePack(d); } catch (e) { msg = e.message; }
+      C.ok('the compiler refuses a fit it does not know', /fit "wrap" is not one of stretch, nine, fit, tile/.test(msg), msg || 'it compiled'); }
+    if (tp) {
+      const ov = attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, JSON.parse(JSON.stringify(tp.pieces[0])))), after = home();
+      C.ok('Home lays out with the LinkRow backgrounds tiled', !ov.failed && !after.failed, JSON.stringify(ov.records.concat(after.records)));
+      C.ok('only the LinkRows draw differently', sameItems(changed(base, after), linkNodes), changed(base, after).join(', '));
+      const ln = nodesOf(after.value).filter(x => linkNodes.includes(x.n.key)).map(x => x.n), bgOf = n => n.art.find(a => a.slot === 'link.background');
+      C.ok('each LinkRow\'s background is whole tiles across its row: the nearest whole number each way, two items a tile, filling the row exactly', ln.length > 0 && ln.every(n => { const b = bgOf(n), it = b.drawn.idle,
+          nx = Math.max(1, Math.round(b.rect[2] / 24)), ny = Math.max(1, Math.round(b.rect[3] / 22)), last = it[it.length - 2];
+        return it.length === 2 * nx * ny && Math.abs(it[0][1] - b.rect[0]) < 1e-9 && Math.abs(it[0][2] - b.rect[1]) < 1e-9 && Math.abs(last[1] + last[3] - b.rect[0] - b.rect[2]) < 1e-6 && Math.abs(last[2] + last[4] - b.rect[1] - b.rect[3]) < 1e-6; }),
+        JSON.stringify(ln.length ? [bgOf(ln[0]).rect, bgOf(ln[0]).drawn.idle.length] : null));
+      C.ok('each LinkRow hovers with its tiles\' hover drawing, and encodes to draw-list bytes', ln.every(n => n.looks && n.looks.hover && nodeBytes(HW, n, n.items).length > 0 && nodeBytes(HW, n, n.looks.hover).length > 0));
+      HA.clear('budget', 'home'); C.ok('clearing the tile piece gives Home its look back', changed(base, home()).length === 0);
+      const dark = JSON.parse(JSON.stringify(tp.pieces[0])); dark.variants.plain.idle[0][5] = '#222222'; dark.variants.plain.idle[1][6] = '#222222';
+      attempt(HW, 'test.swap', () => HA.override('budget', 'home', null, dark)); const low = home();
+      C.ok('dark tiles under dark text fail with CONTRAST_LOW', low.failed && low.records.some(x => x.code === 'CONTRAST_LOW' && x.slot === 'link.background' && / over #222222$/.test(x.detail)), JSON.stringify(low.records));
       HA.clear('budget', 'home'); C.ok('Home lays out again once that is cleared', !home().failed);
     }
     HF.clear(); }

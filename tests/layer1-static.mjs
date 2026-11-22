@@ -709,6 +709,41 @@ export async function layer1(W) {
     const enc = items => { const dl = new Jr.DL(); dl.node(1, 0); W.JRViews.items(dl, { items, hit: null, flags: 0 }); return dl.bytes().length; };
     const solid = (fitted.value || []).map(it => { const o = it.slice(), ci = o[0] === 'stroke' ? 2 : o.length - 1; o[ci] = Jr.rgba(0, 0, 0, 255); return o; });
     C.ok('the placed art encodes to draw-list bytes carrying both paints', !fitted.failed && enc(fitted.value) > enc(solid), JSON.stringify([fitted.value ? enc(fitted.value) : 0, enc(solid)])); }
+  /* phase 5 (1.8.120): the tile fit repeats a piece across its slot (docs/design-system.md 7.4). The viewBox is one tile and
+     supports is the slot's range; the slot takes the nearest whole number of tiles each way, at least one, and the tiles stretch
+     a little so whole tiles fill it exactly, row by row. Art outside what the piece supports shrinks evenly and centres, as
+     stretch does. A piece that would make more than 1024 tiles at its largest size is refused (ART_INVALID). */
+  { const A = W.Exp7Art, Jr = W.JRender;
+    const tg = { gradient: 'linear', spread: 'pad', p: [0, 0, 20, 0], stops: [[0, '#FFFFFF', 1], [1, '#E0F0EA', 1]] };
+    const tile = (over) => Object.assign({ component: 'LinkRow', slot: 'link.background', fit: 'tile', viewBox: [0, 0, 20, 20], supports: { w: [40, 1000], h: [20, 200] },
+      variants: { plain: { idle: [['rect', 0, 0, 20, 20, tg], ['stroke', [['M', 2, 10], ['L', 18, 10]], '#112233', { width: 2, join: 'miter', cap: 'butt', miterLimit: 10 }]], hover: '=idle', pressed: '=idle', focus: '=idle' } },
+      motion: { loop: null, transitions: 'state-table' }, references: [] }, over || {});
+    const chk = p => attempt(W, 'test.art.tile', () => A.check(p)), rectOf = it => it ? [it[1], it[2], it[3], it[4]].map(v => Math.round(v * 1000) / 1000) : null;
+    const ok = chk(tile());
+    C.ok('a tile piece passes the art check', !ok.failed, JSON.stringify(ok.records));
+    const pl = A.place(tile(), tile().variants.plain.idle, [10, 30, 200, 40]);
+    C.ok('a 200 x 40 slot takes 10 x 2 tiles of 20 x 20, each drawing its two items', pl.length === 40, String(pl.length));
+    C.ok('the tiles go row by row from the slot\'s corner: the first at its corner, the second beside it, the last in its far corner',
+      JSON.stringify(rectOf(pl[0])) === JSON.stringify([10, 30, 20, 20]) && JSON.stringify(rectOf(pl[2])) === JSON.stringify([30, 30, 20, 20]) && JSON.stringify(rectOf(pl[38])) === JSON.stringify([190, 50, 20, 20]),
+      JSON.stringify([rectOf(pl[0]), rectOf(pl[2]), rectOf(pl[38])]));
+    const odd = A.place(tile(), tile().variants.plain.idle, [0, 0, 205, 30]);
+    C.ok('a slot that is no whole number of tiles takes the nearest (10 x 2 for 205 x 30), stretched to fill it exactly', odd.length === 40 && JSON.stringify(rectOf(odd[0])) === JSON.stringify([0, 0, 20.5, 15]) && JSON.stringify(rectOf(odd[39 - 1])) === JSON.stringify([184.5, 15, 20.5, 15]),
+      JSON.stringify([odd.length, rectOf(odd[0]), rectOf(odd[38])]));
+    const one = A.place(tile({ supports: { w: [1, 1000], h: [1, 200] } }), tile().variants.plain.idle, [0, 0, 8, 6]);
+    C.ok('a slot smaller than one tile still takes one whole tile', one.length === 2 && JSON.stringify(rectOf(one[0])) === JSON.stringify([0, 0, 8, 6]), JSON.stringify([one.length, rectOf(one[0])]));
+    const sh = A.place(tile(), tile().variants.plain.idle, [0, 0, 20, 20]);
+    C.ok('a slot under what the piece supports draws it at its smallest size (2 tiles), shrunk evenly and centred, strokes thinner too',
+      sh.length === 4 && JSON.stringify(rectOf(sh[0])) === JSON.stringify([0, 5, 10, 10]) && JSON.stringify(rectOf(sh[2])) === JSON.stringify([10, 5, 10, 10]) && sh[1][3].width === 1,
+      JSON.stringify([sh.length, rectOf(sh[0]), rectOf(sh[2]), sh[1] && sh[1][3]]));
+    C.ok('a gradient is placed with each tile: its points move to that tile', !!pl[2] && JSON.stringify(pl[2][5].p) === JSON.stringify([30, 30, 50, 30]) && JSON.stringify(pl[0][5].p) === JSON.stringify([10, 30, 30, 30]), JSON.stringify([pl[0] && pl[0][5].p, pl[2] && pl[2][5].p]));
+    const many = chk(tile({ supports: { w: [40, 20000], h: [20, 400] } }));
+    C.ok('a tile piece that would make more than 1024 tiles at its largest size is refused (ART_INVALID)', many.failed && many.records.some(x => x.code === 'ART_INVALID' && /1024/.test(x.detail)), JSON.stringify(many.records));
+    const spill = chk(tile({ variants: { plain: { idle: [['rect', -2, 0, 24, 20, '#FFFFFF']], hover: '=idle', pressed: '=idle', focus: '=idle' } } }));
+    C.ok('a tile whose drawing spills past its viewBox spills out of the slot at its edge and is refused (ART_OUTSIDE)', spill.failed && spill.records.some(x => x.code === 'ART_OUTSIDE'), JSON.stringify(spill.records));
+    const fitted = attempt(W, 'test.art.tile', () => A.fitArt({ app: 'budget', screen: 'test', token: () => F.FAIL, color: () => F.FAIL }, tile(), 'plain', 'idle', [0, 0, 100, 20], {}));
+    C.ok('fitArt draws every tile with its paints resolved (5 tiles, a JRender paint and a colour each)', !fitted.failed && fitted.value.length === 10 && fitted.value[8][5].gradient === 1 && fitted.value[9][2] === Jr.hex('#112233'),
+      JSON.stringify(fitted.records)); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
