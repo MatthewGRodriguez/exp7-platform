@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 07:16 CT, Claude: the button states script fills in no values, 1.8.114
+
+- **What:** Matthew chose the next shared script ("Button states"): `jrviews-ux-states` had 30 fill-ins. It now keeps only the pose that moves the TopBar's buttons and the Apps cards (`n.pose { kind: 'free', rest }`) on hover, press, release and drag. The pass it wrapped around `JRViews.layout` for HTML-made nodes (state stamps, washes, rings, inset light, glass rims, ground shadows and `groundIdIn`, HTML pose kinds, fill and ring swaps), which nothing has called since 1.8.39, is out, about 600 lines.
+- **Fill-ins:** none left. A pose is read only when it is whole (kind `free`, a numeric rest, a hit box of four numbers); a node whose pose is missing a part does not move. `_uxPose` is now `(n, scale, lift, ms)` and only moves the node. `EV` comes from `JRender.EV` alone.
+- **For Ash:** `JRViews.layout` is no longer wrapped and `View.prototype.wire` still is (for the pose). Gone from `JRViews`: `uxStampTree`, `uxInferState`, `uxStateOf`, `uxScaleHit`, `UX_WASH`, `UX_RING`, `UX_LIGHT`, `uxPenumbra`, `uxContrast`, `uxPhotoDecision`. No renderer change.
+
 ### 2026-11-22 06:25 CT, Claude: the view runtime fills in no values, 1.8.113
 
 - **What:** Matthew chose the next shared script ("Yes, take them out"): `runtime-factory` (`JA_RUNTIME_FACTORY`), the atlas runtime each Calendar, Board and Plan view runs on, had 67 fill-ins. It now keeps only what the views reach: `compAct` `month`/`new`/`sort`/`filter`/`tocal`, `event`, `tick` and the passes. The HTML-era page listeners (click, pointer drag, the row grip that called a missing `dragRows`), `pickAlt`, `dayClick` and the pad, picker, alternatives and row actions are gone; nothing had reached them since 1.8.39.
