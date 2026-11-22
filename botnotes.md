@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-21 18:50 CT, Claude: the atlas evaluator names nothing for you, 1.8.110
+
+- **What:** `eval` has no text fill-ins left (22), Matthew's "Yes, take them out" (Nov 21). An item's `charge` must be per, each, first or last, or it moves no money (it was read as each). Math with no `op` gives nothing; a condition with no `op` is false and writes its `then` or `else` only when given (no made-up `on`, also out of `stateNames`). A formula needs `expr` and `out`, a sum's total needs `field`, `dayMap` needs `measure`, a walk must name all six fields it reads, an item node needs `field`.
+- **On screen:** nothing changes. Budget saves every money item with `charge: 'per'`, and Budget's and the demo's blueprints name what they use. Only a hand-made or very old item saved with no charge stops moving money.
+- **For Ash:** no renderer change. The test fixtures' paycheck and bus items now say `charge: 'each'` (what they were read as). If anything of yours builds items or blueprints for the evaluator, name the charge, op, field and out.
+
 ### 2026-11-21 18:06 CT, Claude: the atlas evaluator makes up nothing, 1.8.109
 
 - **What:** `eval` (`JAtlasEval`) has no `||` fill-ins left (84). `num` gives undefined for what is not a number (no made-up 0), so `cmp` is false, math gives no output, a formula with inputs missing writes nothing for that item and drops its earlier result (new `drop` write op in `apply`), and a walk leaves the item out. A repeat `every` without N stays on its start date; a `ledger` with no opening has no `values`, `min` or `end`; `scoreItem` gives undefined without a scoring blueprint; `computePass` results carry `error` only when there is one.
