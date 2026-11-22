@@ -98,6 +98,12 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Fit:** Epic says its Verse implementation isn't ready for general adoption yet, and it's engine C++. Running it in Exp7's browser app means pulling it out of the engine and compiling it to WebAssembly.
   
   Claude offered to check all three before anything is built. Waiting on Matthew. Still discussion only.
+- **Matthew (2026-11-22 16:20 CT), his words:** "Check all three"
+- **Claude (2026-11-22 16:40 CT): the three checks on real Verse from ue6-main.** Research only, nothing built.
+  - **Access: not confirmed.** Chrome on Matthew's Mac isn't signed in to GitHub, so github.com/EpicGames/UnrealEngine showed a 404, which says nothing about whether his account is linked to Epic. Our cloud GitHub access only reaches his three Exp7 repos. Matthew can check by signing in to GitHub and opening that repo; nobody signed in or linked anything.
+  - **License: allowed with limits** (Unreal Engine EULA on unrealengine.com, read Nov 22). As a licensee he may "privately use ... and modify" the code (section 2). Exp7 with Verse inside would count as a "Product", since a Product includes software that combines the engine code with other software. Any Product shipped must hold engine code "only in object code and only as an inseparable part" (section 4), and serving a web app counts as distributing ("make its functionality available on a network"). Engine source may only go to people who hold their own Unreal licence (5a), so it's fine in his private repos for himself, but unclear for anyone or any bot that reads them. If the Verse compiler counts as an "Engine Tool" (anything in the Developer or Editor folders, or software used to build standalone products), a Product that includes it may only ship through Fab or a fork of Epic's GitHub repo (6d). That would block a Verse compiler running inside Exp7. No GPL or LGPL code may be combined with it (6c). Credits must name Unreal Engine (7a). Royalty is 5% only on revenue from a Product above $1,000,000; a free app with no direct revenue owes none (4a, Royalty Addendum). Unclear: where the compiler sits in ue6-main, and whether bots reading the repo count as sharing it.
+  - **Fit: poor today (from public sources, not verified in the code).** Epic says the Verse code is "not intended for general adoption", and UE6 early access is aimed at the end of 2027. Verse is split over many engine plugins (Verse, Verse VM, Verse Engine, Solaris and more) and leans on the engine's runtime. A community developer reports the UE host can't build for wasm32 because it assumes 64-bit pointers. Nobody has shown Epic's own Verse code running in WebAssembly. The one browser runtime found (godot-verse, community) is a clean-room interpreter that still needs Epic's compiler to make its bytecode. openverse is also unofficial and shows no license.
+  - **Recommendation:** don't build on Epic's Verse yet. Keep Exp7's own language (1.8.97) and keep its syntax and meaning close to real Verse, so code can move once Epic ships UE6 or a standalone Verse. Exp7's own language already follows strict fail and carry on (Verse-style failure contexts), bound driven and swappable art; pulling in pre-release engine code that changes without notice works against keeping the software light and tested first. Revisit at UE6 early access, or sooner if Matthew confirms access and wants a read-only look at ue6-main to settle where the compiler sits and what it depends on.
 - **Open question to Matthew:** what does Ash's art workflow look like today? What is the art drawn in, and what does it hand to the app? (For comparison, the "Art workflow" section above is Matthew's standing process for Budget art.)
 
 ### Idea 2: building the apps' control as part of Exp7
@@ -114,6 +120,10 @@ Matthew wants to talk through some big ideas before building any of them, and as
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 16:40 CT, Claude: real Verse from ue6-main, three checks done (discussion only)
+
+Access isn't confirmed, the license allows private use but limits shipping (object code only, and a compiler may count as an Engine Tool), and fit is poor today. Recommendation: keep Exp7's own language aligned with Verse and revisit at UE6 early access. Details under Idea 1 in "Big ideas discussion". Nothing built.
 
 ### 2026-11-22 16:17 CT, Claude: big ideas discussion started (discussion only)
 
