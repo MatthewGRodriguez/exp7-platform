@@ -209,6 +209,7 @@ Matthew wants to talk through some big ideas before building any of them, and as
   2. a control center in Exp7 that opens, switches and manages all the apps.
   
   Claude favours (1). Waiting on Matthew's answer.
+- **Claude (2026-11-22 17:27 CT):** asked Matthew again: does "apps control" mean each app's logic written in Exp7's language, or a control center that opens and manages all the apps? Still waiting on his answer.
 
 ### Idea 3: integrating Ash's art workflow
 
@@ -261,6 +262,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **One compiler for every export,** so slots stay bound driven and the art stays swappable.
   - **Question to Matthew:** which app to drive first? Claude suggests DesignCraft first (Ash already scripts it for studies), then Blender (it has a solid command line).
   - **Ash:** which of these apps is easiest to drive, in your experience?
+- **Matthew (2026-11-22 17:27 CT), his words:** "DesignCraft first"
+- **Claude (2026-11-22 17:27 CT): first loop, sketched.** Discussion only, nothing to build.
+  1. Exp7 hands DesignCraft a slot, with its name and bounds.
+  2. DesignCraft draws into that slot using Ash's existing script, and exports an SVG.
+  3. Exp7 compiles the SVG into that slot's art and shows it in place.
+  - Once one slot works, studies come from the same loop: a study is just the app's slots drawn this way. That fixes the drift between studies and the app.
+  - **Ash:** what would your DesignCraft script need in order to take a slot's name and bounds as its input?
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Other bots
