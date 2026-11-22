@@ -459,6 +459,45 @@ export async function layer1(W) {
     const br = M.broken(fw)[0], fx = M.fixRef(fw, br, null);
     C.ok('repairing a reference sets what is given', fx.ok && fw.items.i.alts.pref === null && M.broken(fw).length === 0); }
 
+  /* phase 5 (1.8.109): the atlas evaluator (eval) has no || fill-ins. What is missing is left out: a number that is not there
+     is no number (not 0), a repeat every N days without N stays on its start date, a ledger with no opening has no balance,
+     a formula whose inputs are missing writes nothing for that item and drops its earlier result, a pass with no error says none */
+  { const raw = (W.__blocks.find(b => b.key === 'eval') || {}).code || '';
+    const d = raw.match(/\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/g);
+    C.ok('eval has no || fill-ins (null, a number, an empty list, record or text)', raw.length > 0 && !d, d && d.slice(0, 6).join(' '));
+    const E = W.JAtlasEval, M = W.JAtlasModel;
+    const ev = E.occurrences({ values: { date: '2026-11-03', repeat: 'every' } }, '2026-11');
+    C.ok('a repeat every N days without N stays on its start date', JSON.stringify(ev) === JSON.stringify(['2026-11-03']), JSON.stringify(ev));
+    const e2 = E.occurrences({ values: { date: '2026-11-03', repeat: 'every', every: 10 } }, '2026-11');
+    C.ok('a repeat every 10 days still repeats', JSON.stringify(e2) === JSON.stringify(['2026-11-03', '2026-11-13', '2026-11-23']), JSON.stringify(e2));
+    const safe = f => { try { return f(); } catch (e) { return 'threw: ' + e.message; } };
+    C.ok('an item with nothing to read has no occurrences or charges, and no month has no days', safe(() => E.occurrences(undefined, '2026-11').length === 0 && Object.keys(E.charges(null, '2026-11')).length === 0 && E.monthDays(undefined).length === 0) === true);
+    const w = M.empty('e', 'e'); const T = M.calendarTemplate(w, 'Cal', '2026-11');
+    const cal = Object.keys(w.components).find(k => w.components[k].view && w.components[k].view.layout === 'calendar');
+    w.items.p = { id: 'p', name: 'Pay', values: { date: '2026-11-05', repeat: 'once', amount: 100, flow: 'in', charge: 'per' } }; w.components[cal].items = ['item:p'];
+    const L0 = E.ledger(w, 'comp:' + cal), L1 = E.ledger(w, 'comp:' + cal, 50);
+    C.ok('a ledger with no opening has its flows but no balance, minimum or end', L0.flows['2026-11-05'] === 100 && Object.keys(L0.values).length === 0 && !('min' in L0) && !('end' in L0), JSON.stringify([L0.min, L0.end]));
+    C.ok('a ledger with an opening has its balances', L1.values['2026-11-05'] === 150 && L1.end === 150);
+    C.ok('a blueprint that is missing, or run with no context, does nothing', E.evalBlueprint(w, 'nope', {}).error === 'missing' && E.evalBlueprint(w, Object.keys(w.blueprints)[0] || 'nope').writes.length === 0);
+    const fw = M.empty('f', 'f'); fw.components.g = { id: 'g', name: 'G', items: ['item:a', 'item:b'] };
+    fw.items.a = { id: 'a', name: 'A', values: { hours: 3 }, state: { calc: 99 } }; fw.items.b = { id: 'b', name: 'B', values: {}, state: { calc: 99 } };
+    fw.blueprints.f = { id: 'f', name: 'F', nodes: [{ id: 'n1', type: 'formula', p: { comp: 'comp:g', expr: 'hours * 2' } }], wires: [] };
+    const c = E.computePass(fw, 'all', [], []), r = c.results.find(x => x.bp === 'f');
+    C.ok('a pass with no error says none (no error: null)', r && !('error' in r));
+    E.apply(fw, c);
+    C.ok('a formula whose input is missing writes nothing for that item and drops its earlier result', fw.items.a.state.calc === 6 && !('calc' in fw.items.b.state), JSON.stringify([fw.items.a.state, fw.items.b.state]));
+    const vw = M.empty('v', 'v'); vw.components.g = { id: 'g', name: 'G', items: ['item:s'] };
+    vw.items.s = { id: 's', name: 'S', values: {}, state: { pick: 'item:o' } }; vw.items.o = { id: 'o', name: 'O', values: { hours: 4 } };
+    vw.blueprints.v = { id: 'v', name: 'V', nodes: [{ id: 'f', type: 'formula', p: { comp: 'comp:g', expr: "via('pick','hours')+via('simPick','hours')", out: 'th' } }], wires: [] };
+    const vc = E.computePass(vw, 'all', [], []); E.apply(vw, vc);
+    C.ok('via of no link reads as 0, so a sum over pick and simPick has the one that is there', vw.items.s.state.th === 4, JSON.stringify(vw.items.s.state));
+    const rw = M.empty('r', 'r'); rw.items.x = { id: 'x', name: 'X', values: {}, state: {} };
+    rw.items.y = { id: 'y', name: 'Y', values: { n: 5 }, state: {} };
+    rw.blueprints.k = { id: 'k', name: 'K', nodes: [{ id: 'i', type: 'item', p: { item: 'item:x', field: 'n' } }, { id: 'm', type: 'math', p: { op: 'add' } }, { id: 'c', type: 'math', p: { op: 'const', value: 1 } }, { id: 't', type: 'item', p: { item: 'item:y', field: 'n' } }],
+      wires: [{ from: ['i', 'value'], to: ['m', 'a'] }, { from: ['c', 'out'], to: ['m', 'b'] }, { from: ['m', 'out'], to: ['t', 'add'] }] };
+    const rr = E.evalBlueprint(rw, 'k', {});
+    C.ok('math on a number that is not there gives no output, so nothing is added', !rr.error && rr.writes.length === 0, JSON.stringify(rr)); }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
