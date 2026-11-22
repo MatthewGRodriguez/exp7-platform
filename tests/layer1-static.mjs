@@ -600,6 +600,33 @@ export async function layer1(W) {
     const evs = [], orig = W.JAtlasEval.pass; W.JAtlasEval.pass = function (w2, s) { evs.push.apply(evs, s.events); return orig.apply(this, arguments); }; try { R3.flush(); } finally { W.JAtlasEval.pass = orig; }
     C.ok('an event with no target carries none', evs.length >= 1 && evs.every(e => !('target' in e)), JSON.stringify(evs)); }
 
+  /* phase 5 (1.8.114): the button states script (jrviews-ux-states) fills in no values. It only moves a design node that carries a
+     pose (n.pose { kind: 'free', rest } and a hit box); a node whose pose is missing a part does not move and the rest carry on.
+     Its HTML-era layout pass (state stamps, washes, rings, inset light, glass, ground shadows), which nothing reached since 1.8.39,
+     is out. */
+  { const blk = k => (W.__blocks.find(b => b.key === k) || {}).code || '';
+    const fillNum = /\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/, fillText = /(^|[^'"\s])\s*\|\|\s*('[^'\n]*'|"[^"\n]*")/m;
+    const ux = blk('jrviews-ux-states'), JV = W.JRViews, EV = W.JRender.EV;
+    C.ok('jrviews-ux-states fills in no values', ux.length > 0 && !fillNum.test(ux) && !fillText.test(ux));
+    C.ok('the HTML layout pass is out: JRViews.layout is not wrapped and no state stamps, washes, rings, light or ground ids are kept',
+      !/V\.layout\s*=/.test(ux) && !/catch\s*\(/.test(ux) && ['uxStampTree', 'uxInferState', 'uxStateOf', 'uxScaleHit', 'UX_WASH', 'UX_RING', 'UX_LIGHT', 'uxPenumbra', 'uxContrast', 'uxPhotoDecision'].every(k => JV[k] === undefined)
+      && !/groundIdIn|glassRead|penumbraStrips|stampTree|dropFill/.test(ux));
+    const hit = [10, 20, 100, 40], full = { key: 'full', id: 1, hit: hit.slice(), pose: { kind: 'free', rest: 0 } };
+    const parts = [['no rest', { key: 'a', id: 2, hit: hit.slice(), pose: { kind: 'free' } }], ['a rest that is text', { key: 'b', id: 3, hit: hit.slice(), pose: { kind: 'free', rest: '0' } }],
+      ['an HTML pose kind', { key: 'c', id: 4, hit: hit.slice(), pose: { kind: 'day', rest: 0 } }], ['no hit box', { key: 'd', id: 5, pose: { kind: 'free', rest: 0 } }],
+      ['a hit box with a gap', { key: 'e', id: 6, hit: [10, null, 100, 40], pose: { kind: 'free', rest: 0 } }]];
+    C.ok('a full pose is read; a pose missing a part is not', typeof JV.uxPoseOf === 'function' && JV.uxPoseOf(full) === full.pose && parts.every(([, n]) => JV.uxPoseOf(n) === null), parts.filter(([, n]) => typeof JV.uxPoseOf === 'function' && JV.uxPoseOf(n) !== null).map(([k]) => k).join());
+    const view = new JV.View(), log = [], nodes = [full].concat(parts.map(([, n]) => n));
+    view.s = { h: 1, dragThreshold() {}, patch() {} }; view.r = { draw() {} }; view.L = { nodes }; view.byId = new Map(nodes.map(n => [n.id, n]));
+    view._uxPose = function (n, scale, lift) { log.push([n.key, arguments.length, scale, lift]); }; view.wire();
+    let threw = null; try { nodes.forEach(n => [EV.ENTER, EV.DOWN, EV.UP, EV.LEAVE].forEach(kind => view.s.onevent({ kind, id: n.id }))); } catch (e) { threw = e; }
+    C.ok('a node whose pose is missing a part does not move; a full pose rises, sinks and comes back, and a pose carries no colour', !threw && JSON.stringify(log) === JSON.stringify([['full', 4, 1, JV.UX_LIFT.hover], ['full', 4, JV.UX_GEO.pressed.scale, 0], ['full', 4, 1, JV.UX_LIFT.hover], ['full', 4, 1, 0]]), threw ? String(threw) : JSON.stringify(log));
+    const v2 = new JV.View(), patches = []; v2.s = { patch(p) { patches.push(p); } }; v2.r = { draw() {} };
+    const n0 = { id: 9, hit: hit.slice(), pose: { kind: 'free', rest: 0 } };
+    try { v2._uxPose(n0, 0, 0, 0); } catch (e) { threw = e; }
+    C.ok('a pose takes its scale and lift as given (a scale of 0 stays 0) and patches only the transform', !threw && n0._uxScale === 0 && n0._uxLift === 0 && patches.length === 1, JSON.stringify([n0._uxScale, n0._uxLift, patches.length]));
+    const pm = typeof JV.uxPoseMatrix === 'function' ? JV.uxPoseMatrix(n0, 1, 2).m : null;
+    C.ok('the pose turns about the hit box\'s centre and rises by its lift', !!pm && pm[0] === 1 && pm[4] === 0 && pm[5] === -2, JSON.stringify(pm)); }
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
