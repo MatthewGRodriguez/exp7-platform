@@ -136,7 +136,7 @@ export async function layer4journal(load) {
     h.focusKey = tn[0].key; HF.force('budget.focus'); HF.clear(); const r = h.render(); HF.unforce();
     C.ok('a forced failure of Home\'s focus ring fails the render (FAIL, nothing painted)', r === HF.FAIL && h.paints === paints && HF.records().some(x => x.code === 'FORCED'), JSON.stringify(HF.records()));
     h.render(); const sc = { selector: { scene: { load() {} } } }; Object.keys(h.built.Ls).forEach(k => { sc[k] = { scene: { patch() {} } }; });
-    Object.assign(h, { targets: tn, H: h.built.H, views: sc, r: { draw() {} }, blobs: {}, placeScenes() {} }); /* the GPU half the recorder leaves out (1.8.90: a focus move redraws the nodes it leaves and reaches, so each view has a scene) */
+    Object.assign(h, { targets: tn, H: h.built.H, views: sc, r: { draw() {} }, blobs: {}, placeScenes() {}, drawOrder: Object.keys(h.built.Ls).concat(['selector']), layouts: h.built.Ls }); /* the GPU half the recorder leaves out (1.8.90: a focus move redraws the nodes it leaves and reaches, so each view has a scene; 1.8.121: and plays what loops on what paint drew) */
     const moved = h.focus(tn[0].key) === true && h.focusKey === tn[0].key; HF.force('budget.focus'); const r2 = h.focus(tn[1].key); HF.unforce();
     C.ok('a focus move draws the ring first; a failed one returns FAIL and keeps the old focus', moved && r2 === HF.FAIL && h.focusKey === tn[0].key && !!h.lastFailure); }
 

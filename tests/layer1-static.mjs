@@ -709,6 +709,101 @@ export async function layer1(W) {
     const enc = items => { const dl = new Jr.DL(); dl.node(1, 0); W.JRViews.items(dl, { items, hit: null, flags: 0 }); return dl.bytes().length; };
     const solid = (fitted.value || []).map(it => { const o = it.slice(), ci = o[0] === 'stroke' ? 2 : o.length - 1; o[ci] = Jr.rgba(0, 0, 0, 255); return o; });
     C.ok('the placed art encodes to draw-list bytes carrying both paints', !fitted.failed && enc(fitted.value) > enc(solid), JSON.stringify([fitted.value ? enc(fitted.value) : 0, enc(solid)])); }
+  /* phase 5 (1.8.120): the tile fit repeats a piece across its slot (docs/design-system.md 7.4). The viewBox is one tile and
+     supports is the slot's range; the slot takes the nearest whole number of tiles each way, at least one, and the tiles stretch
+     a little so whole tiles fill it exactly, row by row. Art outside what the piece supports shrinks evenly and centres, as
+     stretch does. A piece that would make more than 1024 tiles at its largest size is refused (ART_INVALID). */
+  { const A = W.Exp7Art, Jr = W.JRender;
+    const tg = { gradient: 'linear', spread: 'pad', p: [0, 0, 20, 0], stops: [[0, '#FFFFFF', 1], [1, '#E0F0EA', 1]] };
+    const tile = (over) => Object.assign({ component: 'LinkRow', slot: 'link.background', fit: 'tile', viewBox: [0, 0, 20, 20], supports: { w: [40, 1000], h: [20, 200] },
+      variants: { plain: { idle: [['rect', 0, 0, 20, 20, tg], ['stroke', [['M', 2, 10], ['L', 18, 10]], '#112233', { width: 2, join: 'miter', cap: 'butt', miterLimit: 10 }]], hover: '=idle', pressed: '=idle', focus: '=idle' } },
+      motion: { loop: null, transitions: 'state-table' }, references: [] }, over || {});
+    const chk = p => attempt(W, 'test.art.tile', () => A.check(p)), rectOf = it => it ? [it[1], it[2], it[3], it[4]].map(v => Math.round(v * 1000) / 1000) : null;
+    const ok = chk(tile());
+    C.ok('a tile piece passes the art check', !ok.failed, JSON.stringify(ok.records));
+    const pl = A.place(tile(), tile().variants.plain.idle, [10, 30, 200, 40]);
+    C.ok('a 200 x 40 slot takes 10 x 2 tiles of 20 x 20, each drawing its two items', pl.length === 40, String(pl.length));
+    C.ok('the tiles go row by row from the slot\'s corner: the first at its corner, the second beside it, the last in its far corner',
+      JSON.stringify(rectOf(pl[0])) === JSON.stringify([10, 30, 20, 20]) && JSON.stringify(rectOf(pl[2])) === JSON.stringify([30, 30, 20, 20]) && JSON.stringify(rectOf(pl[38])) === JSON.stringify([190, 50, 20, 20]),
+      JSON.stringify([rectOf(pl[0]), rectOf(pl[2]), rectOf(pl[38])]));
+    const odd = A.place(tile(), tile().variants.plain.idle, [0, 0, 205, 30]);
+    C.ok('a slot that is no whole number of tiles takes the nearest (10 x 2 for 205 x 30), stretched to fill it exactly', odd.length === 40 && JSON.stringify(rectOf(odd[0])) === JSON.stringify([0, 0, 20.5, 15]) && JSON.stringify(rectOf(odd[39 - 1])) === JSON.stringify([184.5, 15, 20.5, 15]),
+      JSON.stringify([odd.length, rectOf(odd[0]), rectOf(odd[38])]));
+    const one = A.place(tile({ supports: { w: [1, 1000], h: [1, 200] } }), tile().variants.plain.idle, [0, 0, 8, 6]);
+    C.ok('a slot smaller than one tile still takes one whole tile', one.length === 2 && JSON.stringify(rectOf(one[0])) === JSON.stringify([0, 0, 8, 6]), JSON.stringify([one.length, rectOf(one[0])]));
+    const sh = A.place(tile(), tile().variants.plain.idle, [0, 0, 20, 20]);
+    C.ok('a slot under what the piece supports draws it at its smallest size (2 tiles), shrunk evenly and centred, strokes thinner too',
+      sh.length === 4 && JSON.stringify(rectOf(sh[0])) === JSON.stringify([0, 5, 10, 10]) && JSON.stringify(rectOf(sh[2])) === JSON.stringify([10, 5, 10, 10]) && sh[1][3].width === 1,
+      JSON.stringify([sh.length, rectOf(sh[0]), rectOf(sh[2]), sh[1] && sh[1][3]]));
+    C.ok('a gradient is placed with each tile: its points move to that tile', !!pl[2] && JSON.stringify(pl[2][5].p) === JSON.stringify([30, 30, 50, 30]) && JSON.stringify(pl[0][5].p) === JSON.stringify([10, 30, 30, 30]), JSON.stringify([pl[0] && pl[0][5].p, pl[2] && pl[2][5].p]));
+    const many = chk(tile({ supports: { w: [40, 20000], h: [20, 400] } }));
+    C.ok('a tile piece that would make more than 1024 tiles at its largest size is refused (ART_INVALID)', many.failed && many.records.some(x => x.code === 'ART_INVALID' && /1024/.test(x.detail)), JSON.stringify(many.records));
+    const spill = chk(tile({ variants: { plain: { idle: [['rect', -2, 0, 24, 20, '#FFFFFF']], hover: '=idle', pressed: '=idle', focus: '=idle' } } }));
+    C.ok('a tile whose drawing spills past its viewBox spills out of the slot at its edge and is refused (ART_OUTSIDE)', spill.failed && spill.records.some(x => x.code === 'ART_OUTSIDE'), JSON.stringify(spill.records));
+    const fitted = attempt(W, 'test.art.tile', () => A.fitArt({ app: 'budget', screen: 'test', token: () => F.FAIL, color: () => F.FAIL }, tile(), 'plain', 'idle', [0, 0, 100, 20], {}));
+    C.ok('fitArt draws every tile with its paints resolved (5 tiles, a JRender paint and a colour each)', !fitted.failed && fitted.value.length === 10 && fitted.value[8][5].gradient === 1 && fitted.value[9][2] === Jr.hex('#112233'),
+      JSON.stringify(fitted.records)); }
+
+  /* phase 5 (1.8.121): art can loop (docs/design-system.md 7.5). A piece's motion.loop moves parts of its drawing (sets of item
+     indices) about a pivot through keys of [t, dx, dy, s, o], eased between keys, over ms; the last key is the first so it closes.
+     draw draws the still phase. Every state at every key time is checked inside the slot, so no frame spills. A player draws the
+     frames on a clock, stays still under reduced motion and pauses on a hidden tab; a frame that fails is recorded alone. */
+  { const A = W.Exp7Art, Jr = W.JRender, S0 = { app: 'budget', screen: 'test', token: () => F.FAIL, color: () => F.FAIL };
+    const keys = [[0, 0, 0, 1, 1], [0.5, 4, 0, 1.5, 0.5], [1, 0, 0, 1, 1]];
+    const lp = (loop, over) => Object.assign({ component: 'LinkRow', slot: 'link.background', fit: 'stretch', viewBox: [0, 0, 20, 20], supports: { w: [20, 400], h: [20, 400] },
+      variants: { plain: { idle: [['rect', 0, 0, 20, 20, '#FFFFFF'], ['rect', 8, 8, 4, 4, '#112233']], hover: '=idle', pressed: '=idle', focus: '=idle' } },
+      motion: { loop: loop === undefined ? { ms: 1000, still: 0, parts: [{ items: [1], pivot: [10, 10], keys: keys }] } : loop, transitions: 'state-table' }, references: [] }, over || {});
+    const chk = p => attempt(W, 'test.art.loop', () => A.check(p)), R = it => it ? [it[1], it[2], it[3], it[4]].map(v => Math.round(v * 1000) / 1000) : null, J = x => JSON.stringify(x);
+    const loopFns = typeof A.player === 'function' && typeof A.frame === 'function' && typeof A.looping === 'function';
+    C.ok('Exp7Art plays loops: looping, frame, player, playView, browser', loopFns && typeof A.playView === 'function' && typeof A.browser === 'function');
+    const ok = chk(lp());
+    C.ok('a looping piece passes the art check', !ok.failed, J(ok.records));
+    const bad = (name, L, re) => { const r = chk(lp(L)); C.ok('a loop is refused (ART_INVALID) when ' + name, r.failed && r.records.some(x => x.code === 'ART_INVALID' && re.test(x.detail)), J(r.records)); };
+    bad('it lasts under 100 ms', { ms: 50, still: 0, parts: [{ items: [1], pivot: [10, 10], keys: keys }] }, /ms 50/);
+    bad('its still phase is 1 or more', { ms: 1000, still: 1, parts: [{ items: [1], pivot: [10, 10], keys: keys }] }, /still/);
+    bad('its last key is not its first', { ms: 1000, still: 0, parts: [{ items: [1], pivot: [10, 10], keys: [[0, 0, 0, 1, 1], [1, 4, 0, 1, 1]] }] }, /does not close/);
+    bad('its keys do not start at t 0', { ms: 1000, still: 0, parts: [{ items: [1], pivot: [10, 10], keys: [[0.2, 0, 0, 1, 1], [1, 0, 0, 1, 1]] }] }, /t 0 to t 1/);
+    bad('a key scales to 0', { ms: 1000, still: 0, parts: [{ items: [1], pivot: [10, 10], keys: [[0, 0, 0, 1, 1], [0.5, 0, 0, 0, 1], [1, 0, 0, 1, 1]] }] }, /scale 0/);
+    bad('an item is in two parts', { ms: 1000, still: 0, parts: [{ items: [1], pivot: [10, 10], keys: keys }, { items: [1], pivot: [0, 0], keys: keys }] }, /two parts/);
+    bad('a part names an item the drawing does not have', { ms: 1000, still: 0, parts: [{ items: [5], pivot: [10, 10], keys: keys }] }, /item|items/);
+    bad('it has a field it does not know', { ms: 1000, still: 0, parts: [{ items: [1], pivot: [10, 10], keys: keys }], spin: 1 }, /ms, still, parts/);
+    { const r = chk(lp({ ms: 1000, still: 0, parts: [{ items: [1], pivot: [10, 10], keys: [[0, 0, 0, 1, 1], [0.5, 10, 0, 1, 1], [1, 0, 0, 1, 1]] }] }));
+      C.ok('a loop that moves art out of its viewBox at a key time is refused (ART_OUTSIDE), naming the loop time', r.failed && r.records.some(x => x.code === 'ART_OUTSIDE' && /loop time 0\.5/.test(x.state)), J(r.records)); }
+    const fit = (p, rect) => attempt(W, 'test.art.loop', () => A.fitArt(S0, p, 'plain', 'idle', rect, {}));
+    const f0 = fit(lp(), [0, 0, 40, 40]), still = fit(lp({ ms: 1000, still: 0.5, parts: [{ items: [1], pivot: [10, 10], keys: keys }] }), [0, 0, 40, 40]);
+    C.ok('fitArt draws a loop at its still phase: at still 0 the drawing as it is', !f0.failed && J(R(f0.value[1])) === J([16, 16, 8, 8]) && f0.value[1][5] === Jr.hex('#112233'), J(f0.value && f0.value.map(R)));
+    C.ok('at still 0.5 the part is moved 4 right and scaled 1.5 about its pivot, at half opacity, and the rest stays', !still.failed && J(R(still.value[1])) === J([22, 14, 12, 12]) && J(R(still.value[0])) === J([0, 0, 40, 40])
+      && still.value[1][5] === (((Jr.hex('#112233') & 0xFFFFFF) | (128 << 24)) >>> 0) && still.value[0][5] === Jr.hex('#FFFFFF'), J(still.value && [R(still.value[1]), (still.value[1][5] >>> 24)]));
+    if (loopFns) {
+      const node = (key, rect) => { const d = fit(lp(), [0, 0, 40, 40]).value; return { key: key, rest: 'idle', items: d.concat([['rect', 0, 0, 1, 1, 0xFF000000]]), art: [{ slot: 'link.background', variant: 'plain', rect: rect || [0, 0, 40, 40], drawn: { idle: d }, loop: { S: S0, piece: lp(), where: {} } }] }; };
+      const n = node('good'), plain = { key: 'plain', rest: 'idle', items: [['rect', 0, 0, 1, 1, 0xFF000000]], art: [{ slot: 's', variant: 'plain', rect: [0, 0, 1, 1], drawn: { idle: [] } }] };
+      C.ok('looping tells a node with looping art from one without', A.looping(n) && !A.looping(plain));
+      const fr = attempt(W, 'test.art.loop', () => A.frame(n, 'idle', 250));
+      C.ok('frame draws the node with its looping slot a quarter in (eased halfway to the middle key) and its other items as they are',
+        !fr.failed && fr.value.length === 3 && J(R(fr.value[1])) === J([19, 15, 10, 10]) && (fr.value[1][5] >>> 24) === 191 && J(R(fr.value[2])) === J([0, 0, 1, 1]), J(fr.value && fr.value.map(R)));
+      C.ok('frame gives null for a node that does not loop', attempt(W, 'test.art.loop', () => A.frame(plain, 'idle', 250)).value === null);
+      const env = () => { const e = { t: 0, q: [], red: false, hid: false, fns: [] };
+        Object.assign(e, { raf: fn => { e.q.push(fn); return e.q.length; }, caf: id => { e.q[id - 1] = null; }, now: () => e.t, reduced: () => e.red, hidden: () => e.hid,
+          listen: fn => { e.fns.push(fn); return () => { e.fns = e.fns.filter(g => g !== fn); }; },
+          tick: ms => { e.t += ms; const q = e.q; e.q = []; q.forEach(g => g && g(e.t)); }, fire: () => e.fns.slice().forEach(g => g()) }); return e; };
+      F.clear(); const E = env(), got = [], bad2 = [], flushed = [0], nb = node('bad', [0, 0, 0, 0]);
+      const P = A.player([{ n: n, state: () => 'idle', draw: it => got.push(it) }, { n: nb, state: () => 'idle', draw: it => bad2.push(it) }], () => flushed[0]++, E);
+      C.ok('a player starts asking for frames, and draws nothing before the first', P.playing() && got.length === 0);
+      E.tick(250);
+      C.ok('each frame draws the node at the time since it started, then flushes once', got.length === 1 && J(R(got[0][1])) === J([19, 15, 10, 10]) && flushed[0] === 1, J(got.map(x => R(x[1]))));
+      C.ok('a node whose frame fails draws nothing, recorded alone (art.loop:<key>), and the other node carries on', bad2.length === 0 && F.records().some(x => x.code === 'BOX_EMPTY' && x.context === 'art.loop:bad'), J(F.records()));
+      E.hid = true; E.fire(); E.tick(1000);
+      C.ok('on a hidden tab it pauses: no frames are asked for or drawn', !P.playing() && got.length === 1);
+      E.hid = false; E.fire(); E.tick(250);
+      C.ok('back on the tab it carries on from where it was (half way: the middle key)', got.length === 2 && J(R(got[1][1])) === J([22, 14, 12, 12]), J(got.map(x => R(x[1]))));
+      E.red = true; E.fire(); E.tick(100);
+      C.ok('under reduced motion it draws the still phase once and asks for no more frames', !P.playing() && got.length === 3 && J(R(got[2][1])) === J([16, 16, 8, 8]), J(got.map(x => R(x[1]))));
+      E.red = false; E.fire(); P.redraw(n);
+      C.ok('redraw draws a node it plays now, and has tells which nodes it plays', got.length === 4 && P.has(n) && !P.has(plain));
+      P.stop(); E.tick(100);
+      C.ok('stop ends it: no more frames, and it no longer listens for the tab or the motion setting', !P.playing() && got.length === 4 && E.fns.length === 0);
+      F.clear(); } }
+
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});

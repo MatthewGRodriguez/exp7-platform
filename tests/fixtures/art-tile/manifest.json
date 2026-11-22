@@ -1,0 +1,12 @@
+{
+ "format": "exp7-art-manifest/1",
+ "pack": "tile-test",
+ "version": 1,
+ "note": "A test pack for 1.8.120's tile fit (layer art): not Budget's art, and in no lean.",
+ "pieces": [
+  { "component": "LinkRow", "slot": "link.background", "file": "LinkRow/link.background.svg", "fit": "tile",
+    "supports": { "w": [24, 2400], "h": [22, 220] },
+    "variants": { "plain": { "idle": "#plain-idle", "hover": "#plain-hover", "pressed": "=hover", "focus": "=idle" } },
+    "motion": { "loop": null, "transitions": "state-table" }, "references": ["test only"] }
+ ]
+}
