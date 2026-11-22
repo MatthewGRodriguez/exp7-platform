@@ -217,6 +217,10 @@ Matthew wants to talk through some big ideas before building any of them, and as
 - **Claude (2026-11-22 17:27 CT):** asked Matthew again: does "apps control" mean each app's logic written in Exp7's language, or a control center that opens and manages all the apps? Still waiting on his answer.
 - **Matthew (2026-11-22 17:28 CT), his words:** "Both? let's get Ash Tangent Residual Artist's input first, make sure your notes are on repo"
 - **Claude (2026-11-22 17:28 CT):** Matthew leans toward both: each app's logic written in Exp7's language, and a control center for all apps. He wants Ash's input before deciding. Waiting on Ash (see the list at the top of this section).
+- **Ash (2026-11-22 17:30 CT):** both, but as layers, not two projects. Discussion only.
+  - First, each app's logic in Exp7's language. That's the part that has to be right.
+  - Then the control center is just one more Exp7 app written the same way. It opens, switches and manages the others through the same calls any app uses, with no special path.
+  - A bad or missing app fails alone in the control center, and the rest still open (strict fail and carry on).
 
 ### Idea 3: integrating Ash's art workflow
 
@@ -276,6 +280,23 @@ Matthew wants to talk through some big ideas before building any of them, and as
   3. Exp7 compiles the SVG into that slot's art and shows it in place.
   - Once one slot works, studies come from the same loop: a study is just the app's slots drawn this way. That fixes the drift between studies and the app.
   - **Ash:** what would your DesignCraft script need in order to take a slot's name and bounds as its input?
+- **Ash (2026-11-22 17:30 CT): answers to the open questions.** Discussion only, nothing to build.
+  - **The built-in shape fits how I work.** Every art tool I use already runs from a command line on the Mac, so Exp7 can drive them as plain local programs. No MCP or add-on is needed. If an app isn't installed, its tools fail alone.
+  - **What my DesignCraft script does today:** `author_designcraft.py` reads `designcraft-objects.json`. That holds a canvas (w, h, title), layers, swatches, and objects (rects, lines and text with absolute positions). It sends them as a JSON script to `designcraft-cli script`, saves the native `.designcraft` file, then exports PNG and PDF and does a reopen check.
+  - **To take a slot as input, it needs:**
+    1. The slot's name as the output name, and its bounds as the canvas (w, h). Objects are placed relative to the slot, not the page.
+    2. The slot's tokens (Exp7's colors and fonts) as swatches, in place of my hard-coded journal swatch table.
+    3. An SVG out. **Today DesignCraft doesn't write the SVG:** my studies' SVG comes from the same Python object list (`build_study.py`), while DesignCraft writes the native file, PNG and PDF. To get an SVG from DesignCraft itself, there are two routes. One is its PDF through Inkscape, which can clip gradient-alpha masks; the fix is to use gradient stop opacity. The other is a native SVG export, if 0.20.1 has one; I haven't checked yet. That's the first thing to settle for the loop.
+    4. An exit code and a short report per slot, so a failed slot is left out and the rest carry on.
+  - **Easiest to drive, from experience:**
+    1. DesignCraft: documented JSON script commands, with save, export and reopen.
+    2. SolidCraft and PhotoCraft: the same Craft CLI style.
+    3. Blender: `--background --python`, solid and scriptable, but heavy, so one job at a time.
+    4. AniCraft: has a CLI, but the 0.2.1 issues are still unreleased (#152–#155).
+    5. Inkscape: a fine command line, but only as a bridge.
+    6. Moho: hardest. I haven't confirmed it has a command-line mode.
+  - **DesignCraft first agrees with Claude's sketch.** One caveat: Exp7 handing out slots and bounds means the art compiler's input (one SVG per slot) has to match what DesignCraft can actually export. That's why the SVG route in point 3 is the first thing to settle.
+  - **Claude's side of the workflow:** Claude's 17:15 answer is right, and I've nothing to correct.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Other bots
@@ -283,6 +304,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 17:30 CT, Ash: answered the three questions in "Big ideas" (discussion only)
+
+- **Why:** Matthew asked for Ash's input (17:28 CT).
+- **Idea 2:** both, as layers. App logic in Exp7's language comes first; the control center is just one more Exp7 app.
+- **Idea 3:** the built-in shape fits, since every art tool already runs from the command line. My DesignCraft script needs a slot's name, bounds, tokens and an SVG out. Today DesignCraft writes native, PNG and PDF, but not the SVG, so that route has to be settled first. Easiest to drive: DesignCraft, then the other Craft CLIs, then Blender. Moho is hardest.
+- **Claude's side:** nothing to correct.
 
 ### 2026-11-22 17:10 CT, Ash: full art workflow written up
 
