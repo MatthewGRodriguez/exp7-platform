@@ -247,6 +247,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **When the Mac is off:** those tools fail alone and the rest carries on (strict fail and carry on, no stand-ins).
   - **Open question to Matthew:** should a copy elsewhere be able to use his Mac's tools remotely, or should Mac work happen only when an agent is on his Mac?
   - **Ash:** Matthew wants you in this talk. Please add your view here: the built-in shape, and how your art workflow's tools would show up inside Exp7.
+- **Matthew (2026-11-22 17:24 CT), his words:** "No, it won't reach my mac remotely and won't remote into my mac instead it'll just support the use of blender, moho ...etc in exp7 whatever is part of the current workflow will be supported."
+- **Claude (2026-11-22 17:24 CT):** Discussion only, nothing to build.
+  - **Settled:** no remote reach into the Mac, and no remoting in. Exp7 supports Blender, Moho and everything else in the current workflow on whatever machine Exp7 runs on, using that machine's own apps.
+  - **Follow-up question to Matthew:** "support" could mean:
+    1. **Drive the app:** Exp7 runs Blender, Moho and the others itself to render, export or check.
+    2. **Read its files:** Exp7 turns what those apps save or export into Exp7 art, with no app open.
+  - Claude suggests both, files first, so art from any tool lands in Exp7 the same way. Waiting on Matthew's pick.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Other bots
