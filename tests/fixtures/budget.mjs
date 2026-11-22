@@ -31,7 +31,7 @@ export function fixtureAtlas(W, variant) {
   }
   for (const month of ['2026-08', '2026-11']) {
     const d = n => month + '-' + String(n).padStart(2, '0'), m = month.slice(5);
-    item('pay' + m, N ? N.pay : 'Paycheck', { type: 'income', flow: 'in', amount: stress ? 1800000 : 1800, gross: 2000, deductions: [], date: d(1), repeat: 'every', every: 14, allDay: true }, ids.income || 'board_income');
+    item('pay' + m, N ? N.pay : 'Paycheck', { type: 'income', flow: 'in', charge: 'each', amount: stress ? 1800000 : 1800, gross: 2000, deductions: [], date: d(1), repeat: 'every', every: 14, allDay: true }, ids.income || 'board_income');
     item('rent' + m, N ? N.rent : 'Rent', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -1200, date: d(1), repeat: 'monthdays', on: [1], allDay: true }, exp);
     item('groceries' + m, N ? N.groceries : 'Groceries', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -90, date: d(2), repeat: 'every', every: 7, time: '17:30', allDay: false }, exp);
     item('lunch' + m, stress ? 'Lunch out with a very long name that keeps going past the edge of a phone' : N ? N.lunch : 'Lunch out',
@@ -40,10 +40,10 @@ export function fixtureAtlas(W, variant) {
       { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -(i + 1) * 1111.11, date: d(20), repeat: 'once', time: String(i).padStart(2, '0') + ':' + (i % 2 ? '45' : '05'), allDay: false }, exp);
   }
   item('cash', N ? N.cash : 'Checking account', { type: 'asset', assetKind: 'cash', amount: 2400, asOf: '2026-08-01', date: '2026-08-01' }, ids.asset || 'board_asset');
-  item('bus_pass', N ? N.busPass : 'Monthly bus pass', { type: 'expense', flow: 'out', amount: -50, date: '2026-08-01', repeat: 'monthdays', on: [1], allDay: true }, null);
+  item('bus_pass', N ? N.busPass : 'Monthly bus pass', { type: 'expense', flow: 'out', charge: 'each', amount: -50, date: '2026-08-01', repeat: 'monthdays', on: [1], allDay: true }, null);
   item('drive', stress ? 'Drive to work along the long way round every weekday' : N ? N.drive : 'Drive to work', { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -60, date: '2026-08-03', repeat: 'every', every: 7, allDay: true }, exp,
     { jreq: 'item:bus_pass', state: { userPick: 'item:bus' }, alts: { name: stress ? 'Commute to the office every weekday morning and evening' : N ? N.commute : 'Commute', members: ['item:drive', 'item:bus'], pref: 'item:bus' } });
-  item('bus', N ? N.bus : 'Take the bus', { type: 'expense', flow: 'out', amount: -25, date: '2026-08-03', repeat: 'every', every: 7, allDay: true }, null);
+  item('bus', N ? N.bus : 'Take the bus', { type: 'expense', flow: 'out', charge: 'each', amount: -25, date: '2026-08-03', repeat: 'every', every: 7, allDay: true }, null);
   ops.push({ path: 'components/reqs/items', op: 'add', value: 'item:drive' });
   J.journalApplyOps(ops, A); A.rev = (A.rev || 0) + 1; return A;
 }

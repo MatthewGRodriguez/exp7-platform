@@ -481,7 +481,7 @@ export async function layer1(W) {
     C.ok('a blueprint that is missing, or run with no context, does nothing', E.evalBlueprint(w, 'nope', {}).error === 'missing' && E.evalBlueprint(w, Object.keys(w.blueprints)[0] || 'nope').writes.length === 0);
     const fw = M.empty('f', 'f'); fw.components.g = { id: 'g', name: 'G', items: ['item:a', 'item:b'] };
     fw.items.a = { id: 'a', name: 'A', values: { hours: 3 }, state: { calc: 99 } }; fw.items.b = { id: 'b', name: 'B', values: {}, state: { calc: 99 } };
-    fw.blueprints.f = { id: 'f', name: 'F', nodes: [{ id: 'n1', type: 'formula', p: { comp: 'comp:g', expr: 'hours * 2' } }], wires: [] };
+    fw.blueprints.f = { id: 'f', name: 'F', nodes: [{ id: 'n1', type: 'formula', p: { comp: 'comp:g', expr: 'hours * 2', out: 'calc' } }], wires: [] };
     const c = E.computePass(fw, 'all', [], []), r = c.results.find(x => x.bp === 'f');
     C.ok('a pass with no error says none (no error: null)', r && !('error' in r));
     E.apply(fw, c);
@@ -497,6 +497,49 @@ export async function layer1(W) {
       wires: [{ from: ['i', 'value'], to: ['m', 'a'] }, { from: ['c', 'out'], to: ['m', 'b'] }, { from: ['m', 'out'], to: ['t', 'add'] }] };
     const rr = E.evalBlueprint(rw, 'k', {});
     C.ok('math on a number that is not there gives no output, so nothing is added', !rr.error && rr.writes.length === 0, JSON.stringify(rr)); }
+
+  /* phase 5 (1.8.110): the atlas evaluator has no || text fill-ins either. A name that is not given is not made up: an item with
+     no charge (or another one) moves no money, math or a condition with no op gives nothing, a condition's missing then or else
+     leaves the state out, a formula with no out or a sum with no field writes no total, a days node with no measure counts
+     nothing, a walk or an item node with a field not named is left out */
+  { const raw = (W.__blocks.find(b => b.key === 'eval') || {}).code || '';
+    const d = raw.match(/(^|[^'"\s])\s*\|\|\s*('[^'\n]*'|"[^"\n]*")/gm); /* not the parser's own '||' token */
+    C.ok('eval has no || text fill-ins', raw.length > 0 && !d, d && d.slice(0, 6).join(' '));
+    const E = W.JAtlasEval, M = W.JAtlasModel;
+    const ch = c => JSON.stringify(E.charges({ values: Object.assign({ date: '2026-11-05', repeat: 'once', amount: 100, flow: 'in' }, c === undefined ? {} : { charge: c }) }, '2026-11'));
+    C.ok('an item with no charge, or one that is not per, each, first or last, moves no money', ch() === '{}' && ch('weekly') === '{}', ch() + ' ' + ch('weekly'));
+    C.ok('an item charged per, each, first or last still moves its money', ['per', 'each', 'first', 'last'].every(c => ch(c) === '{"2026-11-05":100}'), ['per', 'each', 'first', 'last'].map(ch).join(' '));
+    const bw = () => { const w = M.empty('b', 'b'); w.items.x = { id: 'x', name: 'X', values: { n: 5, initial: 1000, asOf: '2026-11-01', apr: 12, payDay: 1, cashPay: 100, terms0: 12 }, state: {} };
+      w.items.y = { id: 'y', name: 'Y', values: { n: 1 }, state: {} }; w.components.g = { id: 'g', name: 'G', items: ['item:x'] }; return w; };
+    const run = (nodes, wires) => { const w = bw(); w.blueprints.k = { id: 'k', name: 'K', nodes, wires }; return E.evalBlueprint(w, 'k', {}); };
+    const sink = () => ({ id: 't', type: 'item', p: { item: 'item:y', field: 'n' } });
+    const r1 = run([{ id: 'm', type: 'math', p: { value: 1 } }, sink()], [{ from: ['m', 'out'], to: ['t', 'add'] }]);
+    C.ok('math with no op gives no output', !r1.error && r1.writes.length === 0, JSON.stringify(r1.writes));
+    const r2 = run([{ id: 'i', type: 'item', p: { item: 'item:x', field: 'n' } }, { id: 'c', type: 'condition', p: { value: 1, then: 'busy' } }, sink()],
+      [{ from: ['i', 'value'], to: ['c', 'a'] }, { from: ['c', 'state'], to: ['t', 'state'] }]);
+    C.ok('a condition with no op is false, and with no else its state is left out', !r2.error && r2.writes.length === 0, JSON.stringify(r2.writes));
+    const r3 = run([{ id: 'i', type: 'item', p: { item: 'item:x', field: 'n' } }, { id: 'c', type: 'condition', p: { op: '>', value: 9, then: 'busy' } }, sink()],
+      [{ from: ['i', 'value'], to: ['c', 'a'] }, { from: ['c', 'state'], to: ['t', 'state'] }]);
+    const r4 = run([{ id: 'i', type: 'item', p: { item: 'item:x', field: 'n' } }, { id: 'c', type: 'condition', p: { op: '>', value: 1, then: 'busy' } }, sink()],
+      [{ from: ['i', 'value'], to: ['c', 'a'] }, { from: ['c', 'state'], to: ['t', 'state'] }]);
+    C.ok('a false condition with no else writes no state, and a true one writes its then', r3.writes.length === 0 && r4.writes.length === 1 && r4.writes[0].v === 'busy', JSON.stringify([r3.writes, r4.writes.map(x => x.v)]));
+    const r5 = run([{ id: 'f', type: 'formula', p: { comp: 'comp:g', expr: 'n * 2' } }], []);
+    const r6 = run([{ id: 'f', type: 'formula', p: { comp: 'comp:g', out: 'calc' } }], []);
+    C.ok('a formula with no out, or no expression, writes nothing', r5.writes.length === 0 && r6.writes.length === 0, JSON.stringify([r5.writes, r6.writes]));
+    const r7 = run([{ id: 's', type: 'sum', p: { comp: 'comp:g' } }, sink()], [{ from: ['s', 'total'], to: ['t', 'set'] }]);
+    const r8 = run([{ id: 's', type: 'sum', p: { comp: 'comp:g' } }, sink()], [{ from: ['s', 'count'], to: ['t', 'set'] }]);
+    C.ok('a sum with no field has a count and no total', r7.writes.length === 0 && r8.writes.length === 1 && r8.writes[0].v === 1, JSON.stringify([r7.writes, r8.writes.map(x => x.v)]));
+    const r9 = run([{ id: 'k', type: 'walk', p: { comp: 'comp:g' } }], []);
+    const r10 = run([{ id: 'k', type: 'walk', p: { comp: 'comp:g', start: 'initial', from: 'asOf', rate: 'apr', day: 'payDay', pay: 'cashPay', count: 'terms0' } }], []);
+    C.ok('a walk that does not name each field it reads is left out; one that names them still walks', r9.writes.length === 0 && r10.writes.length === 4, JSON.stringify([r9.writes.length, r10.writes.length]));
+    const r11 = run([{ id: 'i', type: 'item', p: { item: 'item:x' } }, sink()], [{ from: ['i', 'value'], to: ['t', 'set'] }]);
+    C.ok('an item node with no field reads nothing', r11.writes.length === 0, JSON.stringify(r11.writes));
+    const dw = M.empty('dd', 'dd'); M.calendarTemplate(dw, 'Cal', '2026-11'); const dc = Object.keys(dw.components).find(k => dw.components[k].view && dw.components[k].view.layout === 'calendar');
+    dw.items.p = { id: 'p', name: 'P', values: { date: '2026-11-05', repeat: 'once' } }; dw.components[dc].items = ['item:p'];
+    const sumOf = m => Object.values(m).reduce((t, v) => t + v, 0);
+    C.ok('a days node with no measure counts nothing; with count it counts', sumOf(E.dayMap(dw, 'comp:' + dc)) === 0 && sumOf(E.dayMap(dw, 'comp:' + dc, 'count')) === 1);
+    dw.components.z = { id: 'z', name: 'Z', items: [] }; dw.blueprints.s = { id: 's', name: 'S', nodes: [{ id: 'c', type: 'condition', p: { op: '>', else: 'calm' } }, { id: 'v', type: 'view', p: { comp: 'comp:z' } }], wires: [{ from: ['c', 'state'], to: ['v', 'style'] }] };
+    C.ok('the states a view can show leave out a then that is not given', JSON.stringify(E.stateNames(dw, 'comp:z')) === '["calm"]', JSON.stringify(E.stateNames(dw, 'comp:z'))); }
 
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
