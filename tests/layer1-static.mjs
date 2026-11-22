@@ -649,30 +649,29 @@ export async function layer1(W) {
     const gj = { version: 1, nodes: [nd('x', 'item.value', { field: 'x' }), nd('y', 'data.const', { value: 2 }), nd('xm', 'data.const', { value: 10 }), nd('ym', 'data.const', { value: 5 }), nd('j', 'jfactor.call'), nd('o', 'score.out')],
       edges: [ed('x', 'j', 'x'), ed('y', 'j', 'y'), ed('xm', 'j', 'xMax'), ed('ym', 'j', 'yMax'), ed('j', 'o', 'in')] }, cj = B.compile(gj, F), sb = cj.ok ? cj.scoreBatch([{ x: 3 }, {}, { x: 4 }]) : [];
     C.ok('in a batch, only the item missing a jfactor input scores no number', sb.length === 3 && Number.isFinite(sb[0]) && Number.isNaN(sb[1]) && Number.isFinite(sb[2]) && sb[0] === cj.score({ x: 3 }), JSON.stringify(Array.from(sb, String))); }
-  /* phase 5 (1.8.116): the motion scripts (slab-config, motion-config, gpu-motion) fill in no values and hide no faults. A move
-     between two motion states with no edge in the state table, or into a state with no pose, does not happen; a state name not in
-     the table is not entered; a scroll position that is not a number leaves the slab band out. */
+  /* phase 5 (1.8.116): the motion scripts (slab-config, motion-config) fill in no values and hide no faults; a scroll position that is
+     not a number leaves the slab band out. (1.8.117 took out the JMotion state class and gpu-motion, which 1.8.116 also checked.) */
   { const blk = k => (W.__blocks.find(b => b.key === k) || {}).code || '';
     const fillNum = /\|\|\s*(null|undefined|true|false|\{[^{}]*\}|\[\s*\]|''|""|-?\d[\d.]*)(?![\w$.])/, fillText = /(^|[^'"\s])\s*\|\|\s*('[^'\n]*'|"[^"\n]*")/m;
-    const MK = ['slab-config', 'motion-config', 'gpu-motion'], ms = MK.map(blk);
+    const MK = ['slab-config', 'motion-config'], ms = MK.map(blk);
     C.ok('the motion scripts fill in no values and hide no faults', ms.every(c => c.length > 0 && !fillNum.test(c) && !fillText.test(c) && !/catch\s*\(/.test(c)),
       JSON.stringify(MK.filter((k, i) => !ms[i] || fillNum.test(ms[i]) || fillText.test(ms[i]) || /catch\s*\(/.test(ms[i]))));
-    const M = W.Exp7Motion, Jr = W.JRender;
-    const eHas = M.edge('hover', 'pressed'), eAny = M.edge('selected', 'disabled'), eNone = M.edge('idle', 'dragging');
-    C.ok('a motion edge comes from the state table, and a move it has no edge for has none', eHas && eHas.ms === 60 && eAny && eAny.from === '*' && eNone === null, JSON.stringify(eNone));
-    const node = () => ({ id: 'n', motionSm: 'idle', semantic: 'idle', semanticAnim: 'none', state: 'idle', pointerSm: null, from: null, pose: { ...Jr.POSES.idle }, to: { ...Jr.POSES.idle }, anim: 'none' });
-    const ms0 = Object.create(Jr.ViewStates.prototype); ms0.states = { idle: { sm: 'idle' }, odd: { anim: 'pulse' } }; ms0.reduced = false; ms0.edgeMs = 120;
-    const n1 = node(); ms0.nodes = new Map([['n', n1]]);
-    const moved = ms0.pointer('n', 'dragstart', 0);
-    C.ok('a move with no edge does not happen and the node stays as it is', moved === false && n1.motionSm === 'idle' && n1.from === null && n1.pointerSm === null, JSON.stringify([moved, n1.motionSm, n1.pointerSm]));
-    const n2 = node(); ms0.nodes = new Map([['n', n2]]);
-    const g1 = ms0.go('n', 'nowhere', 0), g2 = ms0.go('n', 'odd', 0);
-    C.ok('a state that is not in the table, or has no sm, is not entered', g1 === false && g2 === false && n2.state === 'idle', JSON.stringify([g1, g2, n2.state]));
-    const n3 = node(); ms0.nodes = new Map([['n', n3]]);
-    C.ok('a move with an edge still eases as before', ms0.pointer('n', 'enter', 0) === true && n3.motionSm === 'hover' && n3.duration === 120 && n3.easing === 'out');
     const Sl = W.Exp7Slabs.Slabs, sb = Object.create(Sl.prototype);
     const band = y => { sb.view = { L: { VH: 100 } }; sb.scene = { scrollPos: () => [0, y] }; return sb.band(); };
     C.ok('a scroll position that is not a number leaves the slab band out; a number gives the band as before', band(NaN) === null && band(undefined) === null && JSON.stringify(band(50)) === '[-50,250]', JSON.stringify([band(NaN), band(50)])); }
+  /* phase 5 (1.8.117): the motion code nothing in the app reached is out, on Matthew's "Unused motion code" (2026-11-22). The JMotion
+     state class (no view record binds nodes to states, so none was made) and gpu-motion (it stepped only that class and overlay views,
+     and no view has either) are gone; motion-config holds only motion settings, without the depth, drift, pointer shift and lighting ones
+     (Matthew, 2026-11-22: "Remove those too"). */
+  { const blk = k => W.__blocks.find(b => b.key === k), mc = blk('motion-config'), Jr = W.JRender, VP = W.JRViews.View.prototype, M = W.EXP7_MOTION_CONFIG;
+    C.ok('there is no gpu-motion script and no Exp7Motion', !blk('gpu-motion') && W.Exp7Motion === undefined, JSON.stringify([!!blk('gpu-motion'), typeof W.Exp7Motion]));
+    C.ok('JRender.ViewStates is JRender\'s own class again, with no JMotion edge table beside it', Jr.ViewStates.name === 'ViewStates' && Jr.MotionEdges === undefined, Jr.ViewStates.name);
+    const code = mc ? mc.code.replace(/\/\*[\s\S]*?\*\//g, '').trim() : '';
+    C.ok('motion-config holds only the motion settings', /^window\.EXP7_MOTION_CONFIG=\{[^\n]*\};?$/.test(code), code.slice(0, 80) + ' ... ' + code.length);
+    C.ok('the depth, drift, pointer shift and lighting settings only the state class read are gone', !!M && ['parallax', 'integration', 'tiger', 'lighting_source'].every(k => !(k in M)), JSON.stringify(M ? Object.keys(M) : null));
+    C.ok('the settings exp7-vm reads are all still there', !!M && !!M.easing && !!M.element && Array.isArray(M.transitions) && M.transitions.length > 0 && !!M.element.hover && !!M.element.pressed);
+    C.ok('the views\' wire, show and setOverlays carry no motion wrapper', !/_vs\b|_motionKick/.test(String(VP.wire)) && !/_motionInput/.test(String(VP.show)) && !/syncOverlays|kick\(/.test(String(VP.setOverlays)));
+    C.ok('the slab parity check stops and restarts no other motion', !/_vsRaf|_motionKick/.test(String(W.Exp7Slabs.verify))); }
   /* failure contexts: rollback, nesting, no-rollback effects, fail logic, forcing */
   { F.clear(); const state = { a: 0, after: 0 };
     const r1 = F.context('t.ok', tx => { tx.stage(() => { state.a = 1; }); tx.after(() => { state.after = 1; }); return 'v'; }, () => {});
