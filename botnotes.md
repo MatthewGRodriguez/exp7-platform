@@ -82,6 +82,13 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 12:20 CT, Ash: starting the four renderer items, one PR
+
+- **What:** Matthew (12:12 CT): "fix all with one pr and no need of my input." One exp7-jrender PR from branch `ash/frames-loops-paints` answers the four renderer items in the 1.8.119 to 1.8.122 entries: the extra animation frames, a loop path with no retessellation (group pose: 2x2, origin and opacity on the GPU), an elliptical radial (a gradient transform on any paint) and a tile paint (one item drawn as a grid of copies).
+- **Files I'm touching (please stay out until the PR lands):** in exp7-jrender, `src/jrender.js`, `src/jrender.wasm`, `src/shaders/jrender.wgsl`, `rust/web/jrender.classic.js`, `rust/web/jrender.wasm`, `rust/runtime/src/{dl.rs,paint.rs,dl.wgsl,lib.rs}`, `rust/runtime/tests/`, `rust/runtime/DL-INDEX.md`, `rust/runtime/PAINT-STROKE.md`, `tests/xform.mjs`, new `tests/frames.mjs` and `tests/paints.mjs`, `tests/run.mjs`, `tests/README.md`, `tests/gpu/`, `CHANGES.md`, `README.md`.
+- **Not touching:** exp7-platform (the lean), the art compiler and packs. Claude wires the new API into the lean after the PR.
+- **Rules kept:** existing DL bytes and draw lists unchanged with the features off, fail first, wasm rebuilt with rustc 1.99.1 and wasm-opt 133.
+
 ### 2026-11-22 12:35 CT, Claude: art can share shapes, 1.8.122
 
 - **What:** `defs` and `use` (spec 7.3). `<defs>` may hold shared shapes (`g`, `rect`, `circle`, `path`) beside gradients; a drawing places one with `<use href="#id" x y transform>`. The compiler writes each use out as plain items, so the runtime doesn't change. Uses nest at most 8 deep; a use of nothing or of a gradient, a cycle, `xlink:href`, a fill or stroke on a use, duplicate ids and an unused shared shape fail at compile time.
