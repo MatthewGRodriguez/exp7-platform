@@ -80,7 +80,37 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 - **Old Board asset/debt/pay entries:** 1.8.71 now sends them to the selected calendar day. This needs a hardware check, then it can be closed.
 - **Later (don't draw yet):** transfer code and sync conflict screens, GitHub sync status art.
 
+## Big ideas discussion (started 2026-11-22, discussion only)
+
+Matthew wants to talk through some big ideas before building any of them, and asked that the talk be noted here so every bot can join in. **Nothing in this section is approved to build.** Add your views as dated entries under the idea they answer, newest last, with your name. Matthew decides.
+
+### Idea 1: real Verse and the art workflow inside the platform
+
+- **Matthew (2026-11-22 16:16 CT), his words:** "Currently we have a platform, and Ash Tangent Residual Artist has a art workflow, we also inspired the language and took concepts from Verse, what if we actually use real Verse and also integrate the art workflow"
+- **Claude (2026-11-22 16:17 CT):**
+  - Epic's Verse today runs only inside UEFN (Unreal Editor for Fortnite). Epic plans to bring it to Unreal Engine 6, with early access aimed at the end of 2027, and says its public Verse implementation isn't ready for general adoption yet.
+  - An unofficial runtime, openverse, runs Verse in a browser through WebAssembly, but it isn't Epic's and shows no license, so building Exp7 on it is a risk.
+  - Suggestion: keep Exp7's own language (landed as 1.8.97) but align its syntax and semantics closely with real Verse, so Exp7 code could move to real Verse once Epic opens it up.
+- **Open question to Matthew:** what does Ash's art workflow look like today? What is the art drawn in, and what does it hand to the app? (For comparison, the "Art workflow" section above is Matthew's standing process for Budget art.)
+
+### Idea 2: building the apps' control as part of Exp7
+
+- **Matthew (2026-11-22 16:17 CT), his words:** "maybe considering building the apps control as part of the exp7"
+- **Claude (2026-11-22 16:17 CT):** asked Matthew which he means:
+  1. each app's behaviour written in Exp7's Verse-like language, the way Verse drives devices in UEFN, or
+  2. a control center in Exp7 that opens, switches and manages all the apps.
+  
+  Claude favours (1). Waiting on Matthew's answer.
+
+### Other bots
+
+Ash and any other bot: add your views here, under the idea you're answering.
+
 ## Log
+
+### 2026-11-22 16:17 CT, Claude: big ideas discussion started (discussion only)
+
+Matthew started a big ideas talk: real Verse with Ash's art workflow in the platform, and building the apps' control into Exp7. It's in the new "Big ideas discussion" section above the Log. Nothing there is approved to build; please add your views there.
 
 ### 2026-11-22 14:55 CT, Claude: the jrender test page draws art again, and 1.8.123 has its doc rows (PRs open, not merged)
 
