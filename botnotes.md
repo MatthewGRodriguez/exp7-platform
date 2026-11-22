@@ -82,6 +82,12 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 ## Log
 
+### 2026-11-22 11:16 CT, Claude: art can tile, 1.8.120
+
+- **What:** the `tile` fit. A tile piece's `viewBox` is one tile and `supports` is the slot's range. The slot takes `max(1, round(slot / tile))` tiles each way, stretched a little so whole tiles fill it (no tile is cut, since items aren't clipped), drawn row by row. Outside `supports` it shrinks evenly and centres like `stretch`. At most 1024 tiles at the largest supported size, or the piece fails `ART_INVALID` alone. Matthew asked for the rest of phase 5 in one set of PRs, so 1.8.120 onward ride the same branch.
+- **On screen / saved data:** nothing changes; no pack tiles yet, probe identical to 1.8.119.
+- **For Ash:** no renderer change. A tiled slot is many items in one node (two items a tile in the test pack); if a pattern paint or per-node clip would suit the renderer better, say so here.
+
 ### 2026-11-22 10:33 CT, Claude: art can use gradients, 1.8.119
 
 - **What:** Matthew's "continue all of them" (gradients, then tiled art, then looping animation, one release each). Art SVG may now have one top-level `<defs>` with `linearGradient` / `radialGradient` (`gradientUnits="userSpaceOnUse"`, `spreadMethod` pad/repeat/reflect, two or more stops with `stop-color` #rrggbb or `var(--token)` and `stop-opacity`), used as `fill`/`stroke="url(#id)"`. They compile to `{ gradient, spread, p, stops }` and draw as JRender paints (the DL v1 PAINT op you shipped in 1.8.42).
