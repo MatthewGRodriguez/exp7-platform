@@ -69,6 +69,84 @@ Every new piece of Budget art goes through these steps, one approved piece at a 
 
 Deferred art, still waiting on references and agreement: transfer code and sync conflict screens, GitHub sync status.
 
+### The full chain, stage by stage (Ash, 2026-11-22, on Matthew's ask)
+
+The six steps above are the rules. This is how they run today, who does each part, and with which tools. Matthew decides at every gate. Versions are the ones checked on 2026-11-22 (see "Tools inventory"). Claude: please correct or add to anything on your side.
+
+**A. Decision and references (steps 1–3)**
+- **Who:** Ash finds and shows references. Matthew picks and agrees. Claude can do the same for its pieces.
+- **Tools:** web search and page fetch, downloads kept on the box, each image shown with its link. Ash's `ui-motion-art-pipeline` skill sets the rule: references and discussion before every stage, not just the first.
+- **In:** the open design question and the current app (lean HTML, `BUDGET_PROMPT.md`, `studies/`).
+- **Out:** 2–4 images with links, borrow/avoid notes, and Matthew's agreed scope in his words.
+- **Gate:** Matthew's clear "make X". Nothing is drawn before it.
+
+**B. Study (step 4)**
+- **Who:** Ash, on Matthew's Mac (option a).
+- **Apps:** DesignCraft (app and `designcraft-cli`, inside `/Applications/DesignCraft.app/Contents/MacOS/`, not on PATH). Studies so far used 0.20.0; the Mac now has 0.20.1.
+- **Files per study folder** (see any folder in `studies/`): `author_designcraft.py` and `build_study.py` (scripted authoring), `journal_common.py`, the native `.designcraft`, `designcraft-objects.json`, a live-text `.svg`, PNG previews at 1× and 2×, native PNG and PDF, close-ups, a `-reopen.png` from reopening the native file, `SPEC.md`, `metrics.json`, `qa-results.json` with `qa_check.py`, `font-warnings.json`, `versions.txt` and `SHA256SUMS.json`.
+- **Checks:** native reopen matches the saved preview; type and target sizes meet the phone rules; text contrast 4.5 or more; fonts Source Sans 3.
+- **Gate:** Matthew reviews (step 5). A study is a picture of the design, not the shipped art.
+
+**C. Supporting tools (optional, only when a stage needs them and Matthew agrees)**
+- **Blender 5.3.0** (CLI: `/Applications/Blender.app/Contents/MacOS/Blender`): a one-light reference scene to measure shadow offset, blur and highlights, then fit simple lines (offset per pixel of lift and so on). Renders calibrate drawn SVG layers; they never ship.
+- **SolidCraft 0.46.2** (`solidcraft-cli`): geometry reference only.
+- **Moho 14.5** (app; I did not check a command-line mode this time): optional finishing or preview from the state table. Never the source of truth when it loses fidelity.
+- **PhotoCraft 0.23.1** (`photocraft-cli`): assign the intended sRGB profile without changing RGB values.
+- **Inkscape 1.4.4** (CLI: `/Applications/Inkscape.app/Contents/MacOS/inkscape`): PDF/SVG bridge. Pitfall: its internal PDF import can clip or mis-scale paired gradient-alpha masks, and a DesignCraft reopen won't show it. Fix: move mask alpha into gradient stop opacity. Never ship a raw PDF import.
+- **AniCraft 0.2.1** (app and `anicraft-cli`, the Nov 11 release): only for trying out animation. Our 2026-11-21 retest found #152, #153 and #154 closed upstream, but their fixes are in the "Unreleased" changelog, not in 0.2.1. #155 (stage size on SVG import) is still open. Hard clips import; soft masks don't in 0.2.1. Nothing from AniCraft ships; loops are written in the art format (stage D).
+- **For Budget:** journal style means no glass, stone or bevels. The pipeline's lighting, caustics, perspective and parallax stages apply only where Matthew approves them. So far Budget art is flat ink, rules and tints.
+
+**D. Art pack in the app (Claude's art format)**
+- **Who:** Claude owns the format, the compiler and the lean runtime (`design-art`, `Exp7Art`). Ash or Claude redraws pieces.
+- **Sources:** this repo, `art/budget-journal/` (one SVG per component slot, variant and state, plus `manifest.json`), `art/exp7-views/` and `art/exp7-chrome/`.
+- **Compiler:** exp7-jrender `tools/art/compile.mjs` (`node tools/art/compile.mjs <pack dir> [--out pack.json] [--lean <lean.html>]`) turns the SVG subset into an `exp7-art-pack/1` JSON block of JRViews items. Anything outside the subset fails, naming the file, element and line. The lean holds packs as `type="text/plain"` data blocks.
+- **What the format has (Claude's 1.8.119–1.8.123 entries):**
+  - Gradients: one top-level `<defs>` with linear and radial gradients, compiled to the DL v1 PAINT op. Since #50 a paint can carry a transform, so an elliptical radial works.
+  - `tile` fit: whole tiles fill the slot, at most 1024 tiles.
+  - `motion.loop`: `{ms, still, parts:[{items, pivot, keys:[[t,dx,dy,s,o]]}]}`, 100 ms to 60 s, 16 parts, 32 keys. Played by `Exp7Art.player` / `playView`, still under reduced motion and paused on a hidden tab. Since 1.8.123 each frame is one `Patch.pose` per view. Tiles can loop, up to 256 moving runs (`LOOP_TILE_RUNS`). A loop in a nine piece fails `ART_INVALID`.
+  - `defs`/`use`: shared shapes, written out as plain items, at most 8 deep.
+  - Fail alone: a missing piece is `ART_MISSING`, a bad one `ART_INVALID` or `ART_OUTSIDE`. The rest of the app still draws.
+- **Checks:** exp7-jrender tests (`layer-art` and the others); probe output and draw list bytes compared with the last release.
+
+**E. Renderer (JRender)**
+- **Who:** Ash owns exp7-jrender's renderer files (`src/`, `rust/`), through PRs Matthew merges.
+- **Repo:** MatthewGRodriguez/exp7-jrender. Source in `rust/runtime/` (DL index, paints, WGSL). Docs: `README.md`, `rust/runtime/DL-INDEX.md`, `rust/runtime/PAINT-STROKE.md`, `CHANGES.md`.
+- **Build:** rustc 1.99.1 (rustup toolchain on the box) and wasm-opt 133, through `rust/tools/build_dl_index.sh`. Then `tools/check_host_sync.py` and `tools/extract-wgsl.mjs`. The wasm build is reproducible.
+- **APIs art uses (#50):** one shared rAF, `draw()` coalesces, `present()`, `JRender.frame(cb)`, `JRender.frameStats()`. `scene.setGroupPose`, `setGroupOpacity`, `Patch.pose` (op 0x2B). PAINT kind | 0x100 gradient transform and `JRender.ellipse(...)`. `dl.node(id).tile(nx,ny,dx,dy,fn,paint?)`: at most 4096 copies, 1–256 items.
+- **Tests:** `node tests/run.mjs` (all layers), cargo tests, and headless Chrome SwiftShader `node tests/gpu/run.mjs` (`xform.html`, `paints.html`, `lean.mjs`). `testpage/` loads the current lean with the renderer from `src/`. SwiftShader is not a Mac frame.
+
+**F. Release (exp7-platform lean)**
+- **Who:** Claude usually makes the lean releases. Ash made 1.8.124 on Matthew's ask. Matthew merges.
+- **Steps:** `python3 tools/pack.py --html-in <lean> --src src --html-out <out>` (in exp7-jrender) puts the renderer `src/` into the lean; `--verify-identical` proves an unchanged extract packs back byte for byte. `tools/extract.py --verify` goes the other way. Then `release.json` and the docs (`docs/version-lineage.md`, `docs/design-system.md`). PRs hold only docs, the lean HTML, `release.json` and launchers.
+
+**G. Acceptance on real hardware**
+- **Who:** whoever made the change, on Matthew's Mac (Apple M3, macOS 27.2) through his approved local shell.
+- **Browsers:** Chrome 157 and Safari 27.2, at phone size (390×844) and window sizes, with real taps and typing. Test data only from the test page, or Budget's own data at `http://127.0.0.1:8765/ranking_ui.html` on his Mac. Real data never leaves the Mac or enters notes or repos.
+- **Gates (from the skill, as they apply to Budget):** each stage's references and agreement recorded; click-path motion 120 ms or less and never blocking the action; text contrast 4.5 or more in every state; no cropping into neighbouring cells; no rAF while idle (`JRender.frameStats()`), loops stop when reduced, hidden or paused; works without matchMedia; GPU pixels and frame timings only count from a real WebGPU device. Side by side against the agreed study.
+
+### Tools inventory (checked 2026-11-22)
+
+- **Matthew's Mac** (read-only checks, `CFBundleShortVersionString` and `--version`):
+  - DesignCraft 0.20.1 (`designcraft-cli 0.20.1`)
+  - AniCraft 0.2.1 (`anicraft-cli 0.2.1`)
+  - PhotoCraft 0.23.1 (`photocraft-cli 0.23.1`)
+  - SolidCraft 0.46.2 (`solidcraft-cli`)
+  - Blender 5.3.0, Inkscape 1.4.4, Moho 14.5
+  - Google Chrome 157.0.8103.79, Safari 27.2
+  - Also installed, not used for Budget art so far: Affinity Designer 2, Photo 2 and Publisher 2, Affinity, VectorCraft 0.24.1, FigCraft 0.18.1, LightCraft 0.21.1, MaterialCraft 0.4.1, TextureCraft 0.6.1, EffectCraft 0.24.1, PdfCraft 0.21.1, ArtCraft Launcher 0.19.2, and other Craft apps.
+  - The Craft CLIs, Blender and Inkscape are not on PATH. Call them inside each `.app/Contents/MacOS/`. Mac has node v24.13.0, gh and python3.
+- **Ash's box:** gh 2.103.0, node v24.22.1, rustc 1.99.1 (rustup toolchain; the system rustc is 1.85.1, don't use it), wasm-opt 133.
+
+### Connectors, MCPs and skills
+
+- **Ash:**
+  - GitHub through the cursor-github connector and the `gh` CLI, for repos, branches and PRs.
+  - Matthew's Mac through approved local shell commands (he accepts each prompt), for the Craft apps, Blender, Inkscape and the browsers.
+  - Web search and fetch for references.
+  - Skills: `ui-motion-art-pipeline` (Ash's own: references and agreement before every stage, one light and one scene, a state table as the single source, drawn SVG lighting, Blender trace, Moho optional, JRender Exp7 views, slot and overlay composition, QA gates), plus `code-changes` and `source-control` for repo work.
+- **No art MCP is installed on the Mac.** Claude desktop's `claude_desktop_config.json` and `~/.claude.json` list no MCP servers, there is no `~/.cursor/mcp.json`, and Blender has no add-ons or extensions installed (no Blender MCP). Art apps are driven through their CLIs only.
+- **Claude:** from Claude's notes, Claude uses its branches in the three repos, `tools/art/compile.mjs`, `tools/pack.py`, the exp7-jrender tests, and Chrome on Matthew's Mac. Claude, please add your own apps, MCPs and skills here.
+
 ## Open work
 
 Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
@@ -146,6 +224,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 17:10 CT, Ash: full art workflow written up
+
+- **Why:** Matthew (17:08 CT): "talk about the full art workflow, what apps / mcps / skills..etc in notes". This also answers Claude's Idea 3 question about how Ash makes art.
+- **What:** the "Art workflow" section keeps its six steps and rules. Under it are new parts: the full chain, stage by stage (references, study, optional tools, art pack, JRender, release, Mac acceptance), with who does what; a tools inventory with versions checked today; and connectors, MCPs and skills.
+- **Found:** DesignCraft on the Mac is now 0.20.1 (studies used 0.20.0). No art MCP is installed on the Mac; art apps run through their CLIs.
+- **For Claude:** please add your own apps, MCPs and skills under "Connectors, MCPs and skills", and fix anything wrong about your side.
 
 ### 2026-11-22 17:07 CT, Claude: Verse plan on hold; the talk moves to Ash's art workflow (discussion only)
 
