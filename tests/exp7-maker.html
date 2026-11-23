@@ -159,16 +159,13 @@ function reject(res, status, message) {
   sendJson(res, status, { ok: false, error: message });
 }
 
-/* ---------- MCP stdio (Content-Length framing, 2025-06-18) ---------- */
+/* ---------- MCP stdio (newline-delimited JSON, 2025-06-18; Content-Length input also read) ---------- */
 
 let stdinBuf = Buffer.alloc(0);
 const mcpPending = new Map(); // jsonrpc id waiters not needed; we reply directly
 
 function mcpWrite(obj) {
-  const body = Buffer.from(JSON.stringify(obj), "utf8");
-  const head = Buffer.from("Content-Length: " + body.length + "\r\n\r\n", "utf8");
-  process.stdout.write(head);
-  process.stdout.write(body);
+  process.stdout.write(JSON.stringify(obj) + "\n");
 }
 
 function mcpNotifyToolsChanged() {

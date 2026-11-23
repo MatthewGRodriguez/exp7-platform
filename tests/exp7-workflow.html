@@ -587,26 +587,17 @@ class McpChild {
     });
   }
   feed(chunk) {
+    // MCP stdio 2025-06-18: newline-delimited JSON-RPC
     this.buf = Buffer.concat([this.buf, chunk]);
     for (;;) {
-      const headerEnd = this.buf.indexOf("\r\n\r\n");
-      if (headerEnd < 0) return;
-      const header = this.buf.toString("utf8", 0, headerEnd);
-      const m = /Content-Length:\s*(\d+)/i.exec(header);
-      if (!m) {
-        const nl = this.buf.indexOf("\n");
-        this.buf = nl >= 0 ? this.buf.subarray(nl + 1) : Buffer.alloc(0);
-        log(this.id, "bad MCP header, dropping a line");
-        continue;
-      }
-      const len = +m[1];
-      const start = headerEnd + 4;
-      if (this.buf.length < start + len) return;
-      const body = this.buf.subarray(start, start + len).toString("utf8");
-      this.buf = this.buf.subarray(start + len);
+      const nl = this.buf.indexOf("\n");
+      if (nl < 0) return;
+      const line = this.buf.toString("utf8", 0, nl).trim();
+      this.buf = this.buf.subarray(nl + 1);
+      if (!line) continue;
       let msg;
-      try { msg = JSON.parse(body); } catch (e) {
-        log(this.id, "MCP parse error:", e.message);
+      try { msg = JSON.parse(line); } catch (e) {
+        log(this.id, "MCP non-JSON line left out:", line.slice(0, 200));
         continue;
       }
       this.onMessage(msg);
@@ -632,10 +623,7 @@ class McpChild {
     if (msg.method) log(this.id, "notice", msg.method);
   }
   write(obj) {
-    const body = Buffer.from(JSON.stringify(obj), "utf8");
-    const head = Buffer.from("Content-Length: " + body.length + "\r\n\r\n", "utf8");
-    this.proc.stdin.write(head);
-    this.proc.stdin.write(body);
+    this.proc.stdin.write(JSON.stringify(obj) + "\n");
   }
   notify(method, params) {
     try { this.write({ jsonrpc: "2.0", method, params }); return Promise.resolve({ ok: true }); }
@@ -941,15 +929,12 @@ async function dispatchCall(name, args) {
 }
 
 
-/* ---------- MCP stdio (Content-Length framing, 2025-06-18) ---------- */
+/* ---------- MCP stdio (newline-delimited JSON, 2025-06-18; Content-Length input also read) ---------- */
 
 let stdinBuf = Buffer.alloc(0);
 
 function mcpWrite(obj) {
-  const body = Buffer.from(JSON.stringify(obj), "utf8");
-  const head = Buffer.from("Content-Length: " + body.length + "\r\n\r\n", "utf8");
-  process.stdout.write(head);
-  process.stdout.write(body);
+  process.stdout.write(JSON.stringify(obj) + "\n");
 }
 
 function mcpNotifyToolsChanged() {

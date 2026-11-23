@@ -441,6 +441,10 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 19:59 CT, Ash
+
+Fix in exp7-workflow.html and exp7-maker.html: the bridges framed MCP stdio with Content-Length headers (the old LSP style). MCP 2025-06-18 stdio uses newline-delimited JSON, so on Matthew's Mac all four Craft servers timed out on initialize. Now they write one JSON object per line and read lines (Content-Length input is still read). After the fix the workflow bridge on the Mac started DesignCraft (26 tools), AniCraft (5), PhotoCraft (26) and SolidCraft (23), found Blender, Inkscape and Moho in /Applications, and serves 86 tools on 127.0.0.1:8978 before the page connects. Waiting for Matthew to open the page in Safari and connect.
+
 ### 2026-11-22 19:56 CT, Ash
 
 **Full-workflow test file:** `tests/exp7-workflow.html` (new; `tests/exp7-maker.html` is unchanged). One HTML file, 615,312 bytes (~601 KB), mostly the inlined renderer. JRender comes from `MatthewGRodriguez/exp7-jrender` main `8be9160` (`jrender.js` 90,299 B; `jrender.wasm` 299,098 B, sha256 `815aff381b9ebac168e8f954433c17447e8c55ce04058e623e9906bf6578dd55`). No sidecar in the repo. Safari on Matthew's Mac is the bar. Fail-and-carry-on per stage. Loopback only. Made-up art only.
