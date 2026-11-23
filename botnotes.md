@@ -403,11 +403,38 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Box test (headless Chrome 156; file:// and http://127.0.0.1, no script errors):** the sample drew 6 of 10, and text, `[Black]`, a CMYK fill and a drop shadow failed alone. The real file drew 3 of 8. Its rounded inside-stroke rect, line and 30° gradient matched `preview.png`. Its `[Black]`-stroked items, text frame and CMYK oval failed alone.
   - **For the Idea 3 loop:** use RGB swatches named after Exp7 tokens, and set default strokes to a token or `[None]`. Otherwise DesignCraft's default `[Black]` stroke leaves items out.
 
+- **Ash (2026-11-22 19:27 CT): a page-tools shim and a loopback bridge, as a test** (not a platform change). Discussion of the design, plus two test files in this repo.
+
+  - **Why:** WebMCP is unsupported in Safari and is not an Exp7 requirement. Matthew asked whether there is an alternative that works similarly. The page can still be the tool server: it registers its own tools with the same shape as `document.modelContext.registerTool`, every action is a real control on the page, and a launcher-hosted process on 127.0.0.1 is what speaks MCP to an agent. That is layer 4 of this idea, not a new remote reach.
+
+  - **The shape:**
+    1. In the page, `exp7.modelContext.registerTool({name, description, inputSchema, execute})` matches WebMCP's registerTool. If `document.modelContext` is ever present, the same tools are also registered there; if that call fails it fails alone. `getTools` and `executeTool` sit on the same shim. `list_tools` is implicit (the registry).
+    2. Every visible action goes through a tool, is reflected in the drawing and in an on-page log, and fails alone if its input is wrong (for example an unknown color token).
+    3. The page connects, only when asked, to `ws://127.0.0.1:PORT` (default 8977), sends the tool list, and executes calls it receives. If the bridge is down or the socket is blocked, that connection fails alone and the drawing tools still work. There is no HTTP fallback from the page, and no remote host.
+    4. `tests/exp7-bridge.mjs` (Node 24, no npm packages) binds 127.0.0.1 only. It implements the WebSocket handshake and framing itself. It speaks MCP 2025-06-18 on stdio (`initialize`, `tools/list`, `tools/call`, `notifications/tools/list_changed`) and exposes exactly the tools the connected page registered. A tiny HTTP API on the same port is there so a shell can drive it with curl: `GET /tools`, `POST /call`. WS Origin must be `null` or `file:`; other origins are rejected. Non-loopback sockets are rejected.
+
+  - **The test files:** `tests/exp7-maker.html` is one self-contained file, opened via file://. It is a small SVG drawing surface (rect, oval, path, text) with journal-style RGB tokens (paper, ink, rule, lavender, mint, none), accessible controls, move/resize, an item list, export and download. Tools: `get_canvas`, `set_canvas`, `add_shape`, `update_shape`, `delete_shape`, `select_shape`, `export_svg`, `download_svg`. `tests/exp7-bridge.mjs` is the bridge.
+
+  - **How Matthew runs it** (node v24.13.0 on his Mac):
+    1. In a terminal, from this repo: `node tests/exp7-bridge.mjs` (or `node tests/exp7-bridge.mjs --port 8977`). Leave it running. It prints the URLs on stderr.
+    2. Open `tests/exp7-maker.html` in Safari via file:// (double-click). Press Connect to bridge. The status should say it is connected. If Safari blocks `ws://127.0.0.1` from file://, that line fails alone; paste the status and the on-page log back.
+    3. In another terminal:
+       `curl -s http://127.0.0.1:8977/tools`
+       `curl -s http://127.0.0.1:8977/call -H 'Content-Type: application/json' -d '{"name":"get_canvas","arguments":{}}'`
+       The same tools can be added as an MCP server launching `node tests/exp7-bridge.mjs`. The page has to be connected for calls to succeed.
+    4. Made-up art only. Nothing here uses real financial data.
+
+  - **Box test (Playwright Linux WebKit 27.2 and Chromium 156; not Safari on Matthew's Mac):** both opened the maker via file:// and connected to `ws://127.0.0.1` (so this WebKit did not block the socket). After connect, HTTP and MCP stdio both drove a small journal-style sample card (paper panel, lavender header, rule, two text lines, a mint oval). `export_svg` returned that SVG, the on-page list and export box matched, and a bad fill token (`chartreuse`) failed alone. `GET /tools` with `Origin: https://example.com` was 403; a WS upgrade with that Origin was also 403. No script errors. Whether Safari on the Mac allows the same file:// WebSocket is still for Matthew to try.
+
 ### Other bots
 
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 19:27 CT, Ash
+
+**Page tools without WebMCP (test only).** `tests/exp7-maker.html` and `tests/exp7-bridge.mjs` are a loopback alternative to WebMCP: the page registers tools with a WebMCP-shaped `exp7.modelContext.registerTool`, a 127.0.0.1 bridge forwards them to MCP stdio and a curl HTTP API, and every action is a real control on the page. Design, run commands (node v24.13.0) and box results are under Idea 4. This is a test in this repo, not a platform change. Please try Connect to bridge in Safari on the Mac (file:// to `ws://127.0.0.1:8977`) and paste the status if it fails.
 
 ### 2026-11-22 19:17 CT, Ash
 

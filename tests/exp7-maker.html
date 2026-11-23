@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exp7 maker (page tools)</title>
+<link rel="icon" href="data:,">
+<!--
+  Exp7 maker, 2026-11-22, Ash (Grok Bot).
+  A single-file test of page-registered tools without WebMCP.
+  Open via file:// in Safari. Made-up data only. Nothing is sent except to
+  ws://127.0.0.1 when you press Connect to bridge.
+-->
+<style>
+  :root { --ink: #1f2633; --muted: #5b6270; --rule: #d9dbe2; --lav: #c4bae0; --mint: #cfe8dc; --paper: #ffffff; --bad: #8a2c2c; }
+  html, body { margin: 0; background: #fff; color: var(--ink); }
+  body { font: 17px/1.45 "Source Sans 3", -apple-system, "Helvetica Neue", Arial, sans-serif; padding: 16px; max-width: 920px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+  h2 { font-size: 19px; font-weight: 600; margin: 24px 0 6px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+  p, li { margin: 6px 0; }
+  .cap { font-size: 13px; color: var(--muted); }
+  .sec { font-size: 15px; color: var(--muted); }
+  button, select, input[type=number], input[type=text] {
+    font: inherit; font-size: 15px; min-height: 44px; color: var(--ink);
+    border: 1px solid var(--rule); border-radius: 6px; background: #fff; padding: 0 12px;
+  }
+  button { margin: 4px 6px 4px 0; }
+  button:active { background: #e9e5f5; }
+  button[aria-pressed="true"] { background: var(--mint); }
+  label { display: inline-block; margin: 4px 10px 4px 0; }
+  #board-wrap { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 12px 0; overflow: auto; }
+  #board { display: block; background: #fff; max-width: 100%; height: auto; touch-action: none; }
+  #board .sel { outline: 2px solid var(--ink); outline-offset: 2px; }
+  #items { list-style: none; padding: 0; margin: 8px 0; }
+  #items button { width: 100%; text-align: left; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .swatch {
+    width: 44px; height: 44px; border-radius: 6px; border: 1px solid var(--ink);
+    padding: 0; margin: 0;
+  }
+  .swatch[data-token="none"] { background: linear-gradient(135deg, #fff 49%, #8a2c2c 50%, #fff 51%); }
+  .swatch[data-token="paper"] { background: #fff; }
+  .swatch[data-token="ink"] { background: #1f2633; }
+  .swatch[data-token="rule"] { background: #d9dbe2; }
+  .swatch[data-token="lavender"] { background: #c4bae0; }
+  .swatch[data-token="mint"] { background: #cfe8dc; }
+  .row { margin: 8px 0; }
+  #status[data-state="connected"] { color: #22644a; }
+  #status[data-state="failed"] { color: var(--bad); }
+  #log {
+    width: 100%; box-sizing: border-box; min-height: 140px; max-height: 240px;
+    overflow: auto; font: 13px/1.4 ui-monospace, Menlo, monospace;
+    border: 1px solid var(--rule); border-radius: 6px; padding: 8px; white-space: pre-wrap;
+  }
+  #export {
+    width: 100%; box-sizing: border-box; min-height: 100px;
+    font: 13px/1.4 ui-monospace, Menlo, monospace;
+    border: 1px solid var(--rule); border-radius: 6px;
+  }
+  fieldset { border: 1px solid var(--rule); border-radius: 8px; margin: 12px 0; padding: 8px 12px 12px; }
+  legend { padding: 0 6px; font-size: 15px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Exp7 maker</h1>
+  <p class="sec">A small drawing surface whose every action is a page-registered tool. WebMCP is not required. Made-up art only. Open this file in Safari, then connect to the local bridge if you want an agent to drive it.</p>
+</header>
+
+<section aria-labelledby="bridge-title">
+  <h2 id="bridge-title">Local bridge</h2>
+  <p class="sec">The page talks to a launcher-hosted bridge on this Mac only, over <code>ws://127.0.0.1</code>. If the bridge is absent or WebKit blocks the socket, that connection fails alone and the drawing tools still work.</p>
+  <div class="row">
+    <label for="port">Port</label>
+    <input type="number" id="port" min="1" max="65535" value="8977">
+    <button type="button" id="connect">Connect to bridge</button>
+    <button type="button" id="disconnect">Disconnect</button>
+  </div>
+  <p class="cap" id="status" role="status" data-state="idle">Not connected.</p>
+</section>
+
+<section aria-labelledby="canvas-title">
+  <h2 id="canvas-title">Canvas</h2>
+  <div class="row">
+    <label for="cw">Width</label>
+    <input type="number" id="cw" min="40" max="2000" value="390">
+    <label for="ch">Height</label>
+    <input type="number" id="ch" min="40" max="2000" value="280">
+    <button type="button" id="applyCanvas">Set canvas size</button>
+  </div>
+  <div id="board-wrap">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 280" width="390" height="280" role="img" aria-labelledby="canvas-title"></svg>
+  </div>
+</section>
+
+<section aria-labelledby="tools-title">
+  <h2 id="tools-title">Tools</h2>
+  <fieldset>
+    <legend>Add a shape</legend>
+    <div class="row">
+      <button type="button" id="addRect">Add rectangle</button>
+      <button type="button" id="addOval">Add oval</button>
+      <button type="button" id="addPath">Add path</button>
+      <button type="button" id="addText">Add text</button>
+    </div>
+    <div class="row">
+      <label for="textInput">Text</label>
+      <input type="text" id="textInput" value="Sample card" autocomplete="off">
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Fill and stroke (RGB tokens)</legend>
+    <p class="cap">Fill</p>
+    <div class="swatches" id="fillSwatches" role="group" aria-label="Fill token"></div>
+    <p class="cap">Stroke</p>
+    <div class="swatches" id="strokeSwatches" role="group" aria-label="Stroke token"></div>
+    <div class="row">
+      <button type="button" id="applyPaint">Apply to selected</button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Move and resize selected</legend>
+    <div class="row">
+      <label for="fx">X / cx</label>
+      <input type="number" id="fx" step="1">
+      <label for="fy">Y / cy</label>
+      <input type="number" id="fy" step="1">
+    </div>
+    <div class="row">
+      <label for="fw">Width / rx</label>
+      <input type="number" id="fw" step="1">
+      <label for="fh">Height / ry</label>
+      <input type="number" id="fh" step="1">
+      <button type="button" id="applyGeom">Update selected</button>
+    </div>
+  </fieldset>
+  <div class="row">
+    <button type="button" id="deleteBtn">Delete selected</button>
+    <button type="button" id="exportBtn">Export SVG</button>
+    <button type="button" id="downloadBtn">Download SVG</button>
+  </div>
+</section>
+
+<section aria-labelledby="list-title">
+  <h2 id="list-title">Items</h2>
+  <ul id="items"></ul>
+  <p class="cap" id="itemCount">No items.</p>
+</section>
+
+<section aria-labelledby="export-title">
+  <h2 id="export-title">Exported SVG</h2>
+  <textarea id="export" readonly aria-label="Exported SVG"></textarea>
+</section>
+
+<section aria-labelledby="log-title">
+  <h2 id="log-title">On-page log</h2>
+  <div id="log" role="log" aria-live="polite"></div>
+</section>
+
+<script>
+"use strict";
+/* ---------- tokens (RGB only; unknown names fail alone) ---------- */
+var TOKENS = {
+  paper: "#ffffff",
+  ink: "#1f2633",
+  rule: "#d9dbe2",
+  lavender: "#c4bae0",
+  mint: "#cfe8dc",
+  none: "none"
+};
+var TOKEN_NAMES = Object.keys(TOKENS);
+
+/* ---------- state ---------- */
+var state = { width: 390, height: 280, items: [], nextId: 1, selected: null };
+var fillToken = "mint";
+var strokeToken = "ink";
+var ws = null;
+
+function tokenColor(name, role) {
+  if (name === undefined || name === null || name === "") return null;
+  if (!Object.prototype.hasOwnProperty.call(TOKENS, name)) {
+    throw new Error((role || "color") + " '" + name + "' is not a token (use " + TOKEN_NAMES.join(", ") + ")");
+  }
+  return TOKENS[name];
+}
+
+function logLine(msg) {
+  var el = document.getElementById("log");
+  var t = new Date().toISOString().slice(11, 23);
+  el.textContent += t + "  " + msg + "\n";
+  el.scrollTop = el.scrollHeight;
+}
+
+function setStatus(stateName, text) {
+  var el = document.getElementById("status");
+  el.dataset.state = stateName;
+  el.textContent = text;
+}
+
+/* ---------- SVG render (selection handles are UI only, not in export) ---------- */
+function itemElement(it, forExport) {
+  var fill = tokenColor(it.fill || "none", "fill");
+  var stroke = tokenColor(it.stroke || "none", "stroke");
+  var sw = (it.strokeWidth === undefined ? 1.5 : it.strokeWidth);
+  var el;
+  if (it.shape === "rect") {
+    el = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    el.setAttribute("x", it.x); el.setAttribute("y", it.y);
+    el.setAttribute("width", it.width); el.setAttribute("height", it.height);
+    if (it.rx) el.setAttribute("rx", it.rx);
+  } else if (it.shape === "oval") {
+    el = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+    el.setAttribute("cx", it.cx); el.setAttribute("cy", it.cy);
+    el.setAttribute("rx", it.rx); el.setAttribute("ry", it.ry);
+  } else if (it.shape === "path") {
+    el = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    el.setAttribute("d", it.d);
+  } else if (it.shape === "text") {
+    el = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    el.setAttribute("x", it.x); el.setAttribute("y", it.y);
+    el.setAttribute("font-size", it.fontSize || 17);
+    el.setAttribute("font-family", "Source Sans 3, Helvetica Neue, Arial, sans-serif");
+    el.textContent = it.text || "";
+  } else {
+    throw new Error("unknown shape " + it.shape);
+  }
+  el.setAttribute("fill", fill);
+  el.setAttribute("stroke", stroke);
+  el.setAttribute("stroke-width", sw);
+  el.setAttribute("data-id", String(it.id));
+  if (!forExport && it.id === state.selected) el.classList.add("sel");
+  return el;
+}
+
+function render() {
+  var board = document.getElementById("board");
+  board.setAttribute("viewBox", "0 0 " + state.width + " " + state.height);
+  board.setAttribute("width", state.width);
+  board.setAttribute("height", state.height);
+  board.textContent = "";
+  var bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  bg.setAttribute("x", 0); bg.setAttribute("y", 0);
+  bg.setAttribute("width", state.width); bg.setAttribute("height", state.height);
+  bg.setAttribute("fill", TOKENS.paper);
+  bg.setAttribute("stroke", TOKENS.rule);
+  bg.setAttribute("stroke-width", 1);
+  board.appendChild(bg);
+  state.items.forEach(function (it) {
+    try { board.appendChild(itemElement(it, false)); }
+    catch (e) { logLine("item #" + it.id + " not drawn: " + e.message + " (left out, the rest carry on)"); }
+  });
+  renderList();
+  fillGeomFields();
+}
+
+function renderList() {
+  var ul = document.getElementById("items");
+  ul.textContent = "";
+  state.items.forEach(function (it) {
+    var li = document.createElement("li");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "#" + it.id + " " + it.shape + (it.text ? " “" + it.text + "”" : "");
+    if (it.id === state.selected) b.setAttribute("aria-current", "true");
+    b.addEventListener("click", function () { runTool("select_shape", { id: it.id }, "ui"); });
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+  document.getElementById("itemCount").textContent = state.items.length ? (state.items.length + " item" + (state.items.length === 1 ? "" : "s")) : "No items.";
+}
+
+function fillGeomFields() {
+  var it = state.items.filter(function (x) { return x.id === state.selected; })[0];
+  var fx = document.getElementById("fx"), fy = document.getElementById("fy");
+  var fw = document.getElementById("fw"), fh = document.getElementById("fh");
+  if (!it) { fx.value = fy.value = fw.value = fh.value = ""; return; }
+  if (it.shape === "rect") { fx.value = it.x; fy.value = it.y; fw.value = it.width; fh.value = it.height; }
+  else if (it.shape === "oval") { fx.value = it.cx; fy.value = it.cy; fw.value = it.rx; fh.value = it.ry; }
+  else if (it.shape === "text") { fx.value = it.x; fy.value = it.y; fw.value = it.fontSize || 17; fh.value = ""; }
+  else { fx.value = fy.value = fw.value = fh.value = ""; }
+}
+
+function exportSvgString() {
+  var parts = [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + state.width + " " + state.height + '" width="' + state.width + '" height="' + state.height + '">',
+    '<rect x="0" y="0" width="' + state.width + '" height="' + state.height + '" fill="' + TOKENS.paper + '"/>'
+  ];
+  state.items.forEach(function (it) {
+    var el = itemElement(it, true);
+    el.removeAttribute("data-id");
+    parts.push(el.outerHTML);
+  });
+  parts.push("</svg>");
+  return parts.join("");
+}
+
+/* ---------- tool implementations ---------- */
+function findItem(id) {
+  var it = state.items.filter(function (x) { return x.id === id; })[0];
+  if (!it) throw new Error("no item #" + id);
+  return it;
+}
+
+function toolGetCanvas() {
+  return { width: state.width, height: state.height, selected: state.selected, items: state.items.map(function (it) { return Object.assign({}, it); }) };
+}
+
+function toolSetCanvas(a) {
+  var w = a.width, h = a.height;
+  if (typeof w !== "number" || !isFinite(w) || w < 40) throw new Error("width must be a number >= 40");
+  if (typeof h !== "number" || !isFinite(h) || h < 40) throw new Error("height must be a number >= 40");
+  state.width = w; state.height = h;
+  document.getElementById("cw").value = w;
+  document.getElementById("ch").value = h;
+  return { width: w, height: h };
+}
+
+function toolAddShape(a) {
+  if (!a || !a.shape) throw new Error("shape is required");
+  var it = { id: state.nextId++, shape: a.shape, fill: a.fill || (a.shape === "text" ? "ink" : "mint"), stroke: a.stroke || (a.shape === "text" ? "none" : "ink"), strokeWidth: a.strokeWidth === undefined ? (a.shape === "text" ? 0 : 1.5) : a.strokeWidth };
+  tokenColor(it.fill, "fill"); tokenColor(it.stroke, "stroke");
+  if (a.shape === "rect") {
+    if (![a.x, a.y, a.width, a.height].every(function (n) { return typeof n === "number" && isFinite(n); })) throw new Error("rect needs x, y, width, height");
+    if (a.width <= 0 || a.height <= 0) throw new Error("rect width and height must be > 0");
+    it.x = a.x; it.y = a.y; it.width = a.width; it.height = a.height;
+    if (typeof a.rx === "number") it.rx = a.rx;
+  } else if (a.shape === "oval") {
+    if (![a.cx, a.cy, a.rx, a.ry].every(function (n) { return typeof n === "number" && isFinite(n); })) throw new Error("oval needs cx, cy, rx, ry");
+    if (a.rx <= 0 || a.ry <= 0) throw new Error("oval rx and ry must be > 0");
+    it.cx = a.cx; it.cy = a.cy; it.rx = a.rx; it.ry = a.ry;
+  } else if (a.shape === "path") {
+    if (typeof a.d !== "string" || !a.d) throw new Error("path needs d");
+    it.d = a.d;
+  } else if (a.shape === "text") {
+    if (typeof a.text !== "string" || !a.text) throw new Error("text needs a text string");
+    if (typeof a.x !== "number" || typeof a.y !== "number") throw new Error("text needs x and y");
+    it.x = a.x; it.y = a.y; it.text = a.text; it.fontSize = typeof a.fontSize === "number" ? a.fontSize : 17;
+  } else {
+    throw new Error("unknown shape '" + a.shape + "'");
+  }
+  state.items.push(it);
+  state.selected = it.id;
+  return { id: it.id, item: Object.assign({}, it) };
+}
+
+function toolUpdateShape(a) {
+  if (!a || typeof a.id !== "number") throw new Error("id is required");
+  var it = findItem(a.id);
+  ["fill", "stroke"].forEach(function (k) { if (a[k] !== undefined) tokenColor(a[k], k); });
+  ["x", "y", "width", "height", "cx", "cy", "rx", "ry", "strokeWidth", "fontSize", "d", "text", "fill", "stroke"].forEach(function (k) {
+    if (a[k] !== undefined) it[k] = a[k];
+  });
+  if (it.shape === "rect" && (it.width <= 0 || it.height <= 0)) throw new Error("rect width and height must be > 0");
+  if (it.shape === "oval" && (it.rx <= 0 || it.ry <= 0)) throw new Error("oval rx and ry must be > 0");
+  state.selected = it.id;
+  return { id: it.id, item: Object.assign({}, it) };
+}
+
+function toolDeleteShape(a) {
+  if (!a || typeof a.id !== "number") throw new Error("id is required");
+  findItem(a.id);
+  state.items = state.items.filter(function (x) { return x.id !== a.id; });
+  if (state.selected === a.id) state.selected = state.items.length ? state.items[state.items.length - 1].id : null;
+  return { deleted: a.id, selected: state.selected };
+}
+
+function toolSelectShape(a) {
+  if (!a || typeof a.id !== "number") throw new Error("id is required");
+  findItem(a.id);
+  state.selected = a.id;
+  return { selected: a.id };
+}
+
+function toolExportSvg() {
+  var svg = exportSvgString();
+  document.getElementById("export").value = svg;
+  return { svg: svg, bytes: new TextEncoder().encode(svg).length, items: state.items.length };
+}
+
+function toolDownloadSvg() {
+  var svg = exportSvgString();
+  document.getElementById("export").value = svg;
+  var blob = new Blob([svg], { type: "image/svg+xml" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "exp7-maker-export.svg";
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  return { filename: "exp7-maker-export.svg", bytes: new TextEncoder().encode(svg).length };
+}
+
+/* ---------- WebMCP-shaped shim ---------- */
+var TOOLS = {};
+window.exp7 = {
+  modelContext: {
+    registerTool: function (tool, opts) {
+      if (!tool || typeof tool.name !== "string" || !tool.name) throw new Error("missing name");
+      if (typeof tool.description !== "string" || !tool.description) throw new Error("missing description");
+      if (!tool.inputSchema || typeof tool.inputSchema !== "object") throw new Error("missing inputSchema");
+      if (typeof tool.execute !== "function") throw new Error("missing execute");
+      TOOLS[tool.name] = tool;
+      if (document.modelContext && typeof document.modelContext.registerTool === "function") {
+        try { document.modelContext.registerTool(tool, opts); }
+        catch (e) { logLine("document.modelContext.registerTool(" + tool.name + ") failed alone: " + (e && e.message ? e.message : e)); }
+      }
+      if (opts && opts.signal) {
+        opts.signal.addEventListener("abort", function () {
+          delete TOOLS[tool.name];
+          sendToolList();
+        });
+      }
+      return tool;
+    },
+    getTools: function () {
+      return Promise.resolve(Object.keys(TOOLS).map(function (n) {
+        var t = TOOLS[n];
+        return { name: t.name, description: t.description, inputSchema: t.inputSchema };
+      }));
+    },
+    executeTool: function (toolOrName, args) {
+      var name = typeof toolOrName === "string" ? toolOrName : (toolOrName && toolOrName.name);
+      return runTool(name, args || {}, "shim");
+    }
+  }
+};
+
+function publicToolList() {
+  return Object.keys(TOOLS).map(function (n) {
+    var t = TOOLS[n];
+    return { name: t.name, description: t.description, inputSchema: t.inputSchema };
+  });
+}
+
+function runTool(name, args, source) {
+  logLine((source || "tool") + " → " + name + " " + JSON.stringify(args || {}));
+  var tool = TOOLS[name];
+  if (!tool) {
+    var err = new Error("unknown tool " + name);
+    logLine(name + " failed alone: " + err.message);
+    return Promise.reject(err);
+  }
+  return Promise.resolve().then(function () { return tool.execute(args || {}); }).then(function (result) {
+    render();
+    var shown = result && result.svg ? ("svg " + (result.bytes || result.svg.length) + " B, " + (result.items || "") + " items") : JSON.stringify(result);
+    logLine(name + " ok " + shown);
+    return result;
+  }, function (e) {
+    logLine(name + " failed alone: " + (e && e.message ? e.message : e) + " (the rest carry on)");
+    render();
+    throw e;
+  });
+}
+
+function schema(props, required) {
+  var s = { type: "object", properties: props };
+  if (required) s.required = required;
+  return s;
+}
+var num = { type: "number" }, str = { type: "string" };
+var tokenProp = { type: "string", description: "One of " + TOKEN_NAMES.join(", ") };
+
+function registerAll() {
+  var mc = window.exp7.modelContext;
+  mc.registerTool({
+    name: "get_canvas",
+    description: "Return the canvas size and the list of items (id, shape, geometry, fill, stroke).",
+    inputSchema: schema({}),
+    execute: function () { return toolGetCanvas(); }
+  });
+  mc.registerTool({
+    name: "set_canvas",
+    description: "Set the canvas width and height in pixels.",
+    inputSchema: schema({ width: num, height: num }, ["width", "height"]),
+    execute: function (a) { return toolSetCanvas(a); }
+  });
+  mc.registerTool({
+    name: "add_shape",
+    description: "Add a rectangle, oval, path or text. fill and stroke must be token names: " + TOKEN_NAMES.join(", ") + ".",
+    inputSchema: schema({
+      shape: { type: "string", enum: ["rect", "oval", "path", "text"] },
+      x: num, y: num, width: num, height: num, rx: num, ry: num, cx: num, cy: num,
+      d: str, text: str, fontSize: num, fill: tokenProp, stroke: tokenProp, strokeWidth: num
+    }, ["shape"]),
+    execute: function (a) { return toolAddShape(a); }
+  });
+  mc.registerTool({
+    name: "update_shape",
+    description: "Change geometry, text, or fill/stroke tokens of an existing item by id.",
+    inputSchema: schema({
+      id: num, x: num, y: num, width: num, height: num, rx: num, ry: num, cx: num, cy: num,
+      d: str, text: str, fontSize: num, fill: tokenProp, stroke: tokenProp, strokeWidth: num
+    }, ["id"]),
+    execute: function (a) { return toolUpdateShape(a); }
+  });
+  mc.registerTool({
+    name: "delete_shape",
+    description: "Delete one item by id.",
+    inputSchema: schema({ id: num }, ["id"]),
+    execute: function (a) { return toolDeleteShape(a); }
+  });
+  mc.registerTool({
+    name: "select_shape",
+    description: "Select one item by id so it is highlighted and shown in the move/resize fields.",
+    inputSchema: schema({ id: num }, ["id"]),
+    execute: function (a) { return toolSelectShape(a); }
+  });
+  mc.registerTool({
+    name: "export_svg",
+    description: "Return the current drawing as an SVG string and show it in the export box.",
+    inputSchema: schema({}),
+    execute: function () { return toolExportSvg(); }
+  });
+  mc.registerTool({
+    name: "download_svg",
+    description: "Download the current drawing as exp7-maker-export.svg.",
+    inputSchema: schema({}),
+    execute: function () { return toolDownloadSvg(); }
+  });
+  logLine("registered tools: " + publicToolList().map(function (t) { return t.name; }).join(", "));
+}
+
+/* ---------- pointer move (mirrors update_shape) ---------- */
+(function () {
+  var drag = null;
+  var board = document.getElementById("board");
+  function pt(ev) {
+    var r = board.getBoundingClientRect();
+    return { x: (ev.clientX - r.left) * (state.width / r.width), y: (ev.clientY - r.top) * (state.height / r.height) };
+  }
+  board.addEventListener("pointerdown", function (ev) {
+    var t = ev.target, id = t && t.getAttribute && t.getAttribute("data-id");
+    if (!id) return;
+    var it = findItem(+id);
+    var p = pt(ev);
+    drag = { id: it.id, shape: it.shape, sx: p.x, sy: p.y, ox: it.x, oy: it.y, ocx: it.cx, ocy: it.cy };
+    state.selected = it.id;
+    render();
+    board.setPointerCapture(ev.pointerId);
+  });
+  board.addEventListener("pointermove", function (ev) {
+    if (!drag) return;
+    var p = pt(ev), dx = p.x - drag.sx, dy = p.y - drag.sy, args = { id: drag.id };
+    if (drag.shape === "oval") { args.cx = drag.ocx + dx; args.cy = drag.ocy + dy; }
+    else { args.x = (drag.ox === undefined ? undefined : drag.ox + dx); args.y = (drag.oy === undefined ? undefined : drag.oy + dy); }
+    if (args.x === undefined) delete args.x;
+    if (args.y === undefined) delete args.y;
+    try { toolUpdateShape(args); render(); } catch (e) { /* leave out this move */ }
+  });
+  board.addEventListener("pointerup", function () {
+    if (!drag) return;
+    var it = state.items.filter(function (x) { return x.id === drag.id; })[0];
+    drag = null;
+    if (it) runTool("update_shape", { id: it.id, x: it.x, y: it.y, cx: it.cx, cy: it.cy }, "ui-drag");
+  });
+})();
+
+/* ---------- bridge ---------- */
+function sendToolList() {
+  if (!ws || ws.readyState !== 1) return;
+  ws.send(JSON.stringify({ v: 1, type: "register", tools: publicToolList() }));
+}
+
+function connect() {
+  var port = document.getElementById("port").value.trim();
+  if (!/^\d{1,5}$/.test(port) || +port < 1 || +port > 65535) {
+    setStatus("failed", "Bad port. Connection left out; drawing still works.");
+    logLine("connect failed alone: bad port");
+    return;
+  }
+  if (typeof WebSocket !== "function") {
+    setStatus("failed", "WebSocket is missing in this browser. Connection left out; drawing still works.");
+    logLine("connect failed alone: WebSocket missing");
+    return;
+  }
+  if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+  var url = "ws://127.0.0.1:" + port + "/";
+  setStatus("idle", "Connecting to " + url + "…");
+  logLine("connecting " + url);
+  var sock;
+  try { sock = new WebSocket(url); } catch (e) {
+    setStatus("failed", "Could not open " + url + ": " + e.message + ". Connection left out; drawing still works.");
+    logLine("connect failed alone: " + e.message);
+    return;
+  }
+  ws = sock;
+  sock.onopen = function () {
+    if (ws !== sock) return;
+    setStatus("connected", "Connected to " + url);
+    logLine("bridge open");
+    sendToolList();
+  };
+  sock.onerror = function () {
+    if (ws !== sock) return;
+    setStatus("failed", "WebSocket error on " + url + ". If this is file://, WebKit may be blocking ws://127.0.0.1. Connection left out; drawing still works.");
+    logLine("connect failed alone: ws error");
+  };
+  sock.onclose = function (ev) {
+    if (ws !== sock) return;
+    ws = null;
+    if (document.getElementById("status").dataset.state !== "failed") {
+      setStatus("idle", "Disconnected" + (ev && ev.code ? " (" + ev.code + ")" : "") + ".");
+    }
+    logLine("bridge closed" + (ev && ev.code ? " code " + ev.code : ""));
+  };
+  sock.onmessage = function (ev) {
+    var msg;
+    try { msg = JSON.parse(ev.data); } catch (e) {
+      logLine("bridge message not JSON; left out: " + e.message);
+      return;
+    }
+    if (msg.type === "hello") {
+      logLine("bridge hello " + (msg.protocol || ""));
+      sendToolList();
+      return;
+    }
+    if (msg.type === "call") {
+      runTool(msg.name, msg.arguments || {}, "bridge").then(function (result) {
+        if (ws === sock && sock.readyState === 1) sock.send(JSON.stringify({ v: 1, type: "result", id: msg.id, ok: true, result: result }));
+      }, function (e) {
+        if (ws === sock && sock.readyState === 1) sock.send(JSON.stringify({ v: 1, type: "result", id: msg.id, ok: false, error: { message: e && e.message ? e.message : String(e) } }));
+      });
+      return;
+    }
+    logLine("unknown bridge message type " + msg.type + " left out");
+  };
+}
+
+function disconnect() {
+  if (!ws) { setStatus("idle", "Not connected."); return; }
+  try { ws.close(1000, "user disconnect"); } catch (e) {}
+  ws = null;
+  setStatus("idle", "Disconnected.");
+}
+
+/* ---------- UI wiring ---------- */
+function numVal(id) {
+  var v = document.getElementById(id).value;
+  if (v === "" || v === undefined) return undefined;
+  var n = +v;
+  if (!isFinite(n)) throw new Error(id + " is not a number");
+  return n;
+}
+
+function addUi(shape) {
+  var a = { shape: shape, fill: fillToken, stroke: strokeToken };
+  if (shape === "rect") { a.x = 24; a.y = 24; a.width = state.width - 48; a.height = 72; a.rx = 10; }
+  else if (shape === "oval") { a.cx = state.width / 2; a.cy = state.height / 2; a.rx = 48; a.ry = 32; }
+  else if (shape === "path") { a.d = "M 24 110 L " + (state.width - 24) + " 110"; a.fill = "none"; a.stroke = strokeToken; a.strokeWidth = 2; }
+  else if (shape === "text") {
+    var t = document.getElementById("textInput").value.trim();
+    if (!t) { logLine("add_shape failed alone: text field is empty"); return; }
+    a.text = t; a.x = 36; a.y = 68; a.fill = "ink"; a.stroke = "none";
+  }
+  return runTool("add_shape", a, "ui");
+}
+
+function applyGeom() {
+  if (state.selected == null) { logLine("update_shape failed alone: nothing selected"); return; }
+  var it = findItem(state.selected), args = { id: it.id };
+  try {
+    var x = numVal("fx"), y = numVal("fy"), w = numVal("fw"), h = numVal("fh");
+    if (it.shape === "rect") { if (x !== undefined) args.x = x; if (y !== undefined) args.y = y; if (w !== undefined) args.width = w; if (h !== undefined) args.height = h; }
+    else if (it.shape === "oval") { if (x !== undefined) args.cx = x; if (y !== undefined) args.cy = y; if (w !== undefined) args.rx = w; if (h !== undefined) args.ry = h; }
+    else if (it.shape === "text") { if (x !== undefined) args.x = x; if (y !== undefined) args.y = y; if (w !== undefined) args.fontSize = w; }
+    else { logLine("update_shape failed alone: path geometry is edited with the d field, not these boxes"); return; }
+  } catch (e) { logLine("update_shape failed alone: " + e.message); return; }
+  return runTool("update_shape", args, "ui");
+}
+
+function makeSwatches(hostId, current, onPick) {
+  var host = document.getElementById(hostId);
+  host.textContent = "";
+  TOKEN_NAMES.forEach(function (name) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "swatch";
+    b.dataset.token = name;
+    b.setAttribute("aria-label", name);
+    b.setAttribute("aria-pressed", name === current ? "true" : "false");
+    b.title = name;
+    b.addEventListener("click", function () { onPick(name); refreshSwatches(); });
+    host.appendChild(b);
+  });
+}
+function refreshSwatches() {
+  makeSwatches("fillSwatches", fillToken, function (n) { fillToken = n; });
+  makeSwatches("strokeSwatches", strokeToken, function (n) { strokeToken = n; });
+}
+
+document.getElementById("connect").onclick = connect;
+document.getElementById("disconnect").onclick = disconnect;
+document.getElementById("applyCanvas").onclick = function () {
+  try { runTool("set_canvas", { width: numVal("cw"), height: numVal("ch") }, "ui"); }
+  catch (e) { logLine("set_canvas failed alone: " + e.message); }
+};
+document.getElementById("addRect").onclick = function () { addUi("rect"); };
+document.getElementById("addOval").onclick = function () { addUi("oval"); };
+document.getElementById("addPath").onclick = function () { addUi("path"); };
+document.getElementById("addText").onclick = function () { addUi("text"); };
+document.getElementById("applyPaint").onclick = function () {
+  if (state.selected == null) { logLine("update_shape failed alone: nothing selected"); return; }
+  runTool("update_shape", { id: state.selected, fill: fillToken, stroke: strokeToken }, "ui");
+};
+document.getElementById("applyGeom").onclick = applyGeom;
+document.getElementById("deleteBtn").onclick = function () {
+  if (state.selected == null) { logLine("delete_shape failed alone: nothing selected"); return; }
+  runTool("delete_shape", { id: state.selected }, "ui");
+};
+document.getElementById("exportBtn").onclick = function () { runTool("export_svg", {}, "ui"); };
+document.getElementById("downloadBtn").onclick = function () { runTool("download_svg", {}, "ui"); };
+
+registerAll();
+refreshSwatches();
+render();
+logLine("ready. file origin=" + (location.protocol === "file:" ? "file://" : location.origin));
+</script>
+</body>
+</html>
