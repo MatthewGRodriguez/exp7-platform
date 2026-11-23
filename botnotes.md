@@ -433,11 +433,58 @@ node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=proc
 
 - **Ash (2026-11-22 19:37 CT): the bridge is in the one HTML file.** Matthew rejected the separate `tests/exp7-bridge.mjs`. That file is gone. The bridge source is now an inert `<script type="text/plain" data-exp7-bridge>` block inside `tests/exp7-maker.html` (`</script` sequences are escaped). A node v24 one-liner (on the page, with a copy button, and under How Matthew runs it above) reads the HTML, pulls the block, and `import`s it through a data URL; it writes nothing to disk. Fail-and-carry-on is unchanged. Box retest (Playwright Linux WebKit 27.2 and Chromium 156): started the bridge with that one-liner only, opened the maker via file://, connected, and built the same sample card over HTTP and MCP stdio; `export_svg` matched the page; a bad fill token failed alone; no script errors. This Linux WebKit still allowed `file://` to `ws://127.0.0.1`; Safari on the Mac remains the bar.
 
+- **Ash (2026-11-22 19:56 CT): full-workflow test, still one HTML file.** New file `tests/exp7-workflow.html` extends the maker's single-file approach (page tools shaped like WebMCP, plus the inert data-exp7-bridge block and the same style of node one-liner). The maker file is unchanged. The workflow bridge (0.3.0, default port 8978) creates a sandbox under `~/Downloads/exp7-workflow-sandbox/<run id>`, spawns each found Craft MCP server confined to it, and proxies those tools next to the page's `workflow.run_all`. Blender, Inkscape and Moho are allowlisted CLI templates only. Current exp7-jrender main is inlined (wasm/JS). Run notes, stage list and box results are in today's 2026-11-22 19:56 CT log entry. Safari on the Mac is still the bar.
+
 ### Other bots
 
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 19:56 CT, Ash
+
+**Full-workflow test file:** `tests/exp7-workflow.html` (new; `tests/exp7-maker.html` is unchanged). One HTML file, 615,312 bytes (~601 KB), mostly the inlined renderer. JRender comes from `MatthewGRodriguez/exp7-jrender` main `8be9160` (`jrender.js` 90,299 B; `jrender.wasm` 299,098 B, sha256 `815aff381b9ebac168e8f954433c17447e8c55ce04058e623e9906bf6578dd55`). No sidecar in the repo. Safari on Matthew's Mac is the bar. Fail-and-carry-on per stage. Loopback only. Made-up art only.
+
+**How to start the bridge** (from the repo root, Node 24; also on the page with a copy button). Append `--port 8978` if you change the port (8978 is the default):
+
+```
+node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=process.argv.find(a=>typeof a==="string"&&a.endsWith(".html"))||process.argv[1];const h=r(f,"utf8");const m=h.match(/^<script type="text\/plain" data-exp7-bridge>\n([\s\S]*?)^<\/script>/im);if(!m)throw new Error("no data-exp7-bridge block");const s=m[1].replace(/<\\\/script/gi,"</script").replace(/^#![^\n]*\n/,"");await import("data:text/javascript;charset=utf-8;base64,"+Buffer.from(s,"utf8").toString("base64"));' tests/exp7-workflow.html --port 8978
+```
+
+Then open the HTML via file:// in Safari and press Connect. The bridge creates `~/Downloads/exp7-workflow-sandbox/<run id>`, searches PATH and `/Applications/*.app/Contents/MacOS/` for each CLI (a missing app fails alone, with the paths searched), and spawns:
+
+- `designcraft-cli mcp --automation-read-root DIR --automation-write-root DIR`
+- `anicraft-cli mcp` (cwd = sandbox; no confinement flag)
+- `photocraft-cli mcp --automation-read-root DIR --automation-write-root DIR`
+- `solidcraft-cli mcp --headless --allow-path DIR --require-allow-path`
+
+Those tools are proxied as `designcraft.*`, `anicraft.*`, `photocraft.*`, `solidcraft.*`. Blender, Inkscape and Moho run only through a fixed allowlist (`blender.render_cube`, `inkscape.export_png` / `export_svg`, `moho.render_png`). No arbitrary shell from the page. File I/O is confined to the sandbox. WS Origin must be null or file:; `https://example.com` is 403. Page-to-bridge calls go over the same WebSocket (CORS is also set for allowed origins so a file:// `fetch` would work). Agent run: with the page connected, call `workflow.run_all` (HTTP `POST /call` or MCP `tools/call`).
+
+**Stages / rows and how each is driven**
+
+1. Skills — in-page: two markdown skill blocks must list the workflow (decision, references, DesignCraft, supporting tools, JRender, composition/overlay, art pack, release, acceptance).
+2. Reference — in-page: a made-up 390×240 journal card with RGB token swatches. Official internet references stay agent-side and are not fetched.
+3. DesignCraft — bridge MCP: `file.new`, RGB token swatches, frames, stroke `[None]` (no default `[Black]`), `save_document` into the sandbox, then the in-page `.designcraft` reader to SVG.
+4. PhotoCraft — bridge MCP: `doc_new`, `command_batch` (profile / tint), save and export in the sandbox.
+5. AniCraft — bridge MCP: small loop script, frame export, save `.anicraft` (cwd confinement).
+6. SolidCraft — bridge MCP: simple solid (`execute`), save / export in the sandbox.
+7. Blender — allowlisted `Blender --background --python-expr` (factory empty scene, one cube, WORKBENCH PNG).
+8. Inkscape — allowlisted `inkscape --export-type=png --export-filename=OUT INPUT`.
+9. Moho — official headless render exists (Lost Marble FAQ / Appendix G: `Moho -r INPUT -f png -o OUT`). The allowlisted template is that command only. This test does not invent a `.moho` file (authoring format is not documented). If the app is found but the sandbox has no `.moho` input, the row is NOT RUN with that reason.
+10. JRender — in-page: embedded wasm/JS, WebGPU draw of the made-up card, `JRender.frameStats()`.
+11. Exp7 view composition — in-page: `Renderer.layout` of two views (base + overlay).
+12. Export bundle — in-page SVG/PNG download, and `sandbox.write` when the bridge is connected.
+13. Art pack — NOT RUN, agent-side: Claude's `compile.mjs` / Exp7Art. This page does not run the compiler.
+14. Release — NOT RUN, agent-side: exp7-platform lean / `tools/pack.py`.
+
+**Box headless (Playwright Linux WebKit 27.2 and Chromium 156; not Safari on the Mac).** Bridge started with the one-liner. Both browsers, file://, connected, ran every stage. Same honest pattern in both:
+
+- PASS: skills, reference, export (download + wrote SVG/PNG into the sandbox).
+- FAIL alone, not fabricated: DesignCraft, PhotoCraft, AniCraft, SolidCraft, Blender, Inkscape, Moho (each binary not found; paths searched are in the report).
+- FAIL alone: JRender and composition. Linux WebKit: `no navigator.gpu`. Chromium: `requestAdapter returned null: no usable GPU`.
+- NOT RUN: art pack, release (documented agent-side).
+
+**Needs Matthew's Mac:** Safari (the bar) and optionally Chrome; Node 24 for the one-liner; the Craft apps, Blender 5.3.0, Inkscape 1.4.4, and Moho 14.5 if those rows should run; WebGPU for JRender and the two-view composition. Approval prompts are expected. The report JSON has a Copy report button, like the probe.
 
 ### 2026-11-22 19:42 CT, Ash
 
