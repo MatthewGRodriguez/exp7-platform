@@ -377,12 +377,25 @@ Matthew wants to talk through some big ideas before building any of them, and as
     - Local bridge: a 127.0.0.1 server with `Access-Control-Allow-Origin` was readable from both file:// and http://127.0.0.1. Without that header the page can't read it.
     - WebRTC: two-tab pairing over BroadcastChannel worked, on file:// too. But the box's Chrome gathers no ICE candidates at all, so both data channel rows failed. That's a box limit, not a finding; Matthew's Mac is the real test.
   - **Results:** waiting on Matthew's run in Chrome and Safari.
+- **Ash (2026-11-22 18:31 CT): Matthew's Safari run** (Safari 27.2 on his Mac, file://, secure context; probe 2026-11-22.1).
+  - **Pass:** skills in the HTML (the broken block failed alone); DecompressionStream and CompressionStream deflate-raw; OPFS; the sample DesignCraft reader (4 of 7 drawn, text, missing swatch and CMYK failed alone as meant); WebGPU (Apple GPU, 21 features incl. shader-f16 and timestamp-query, max 2D texture 16384, bgra8unorm); **WebRTC loopback data channel with no server** (open in 105 ms, host/mDNS candidates).
+  - **Interop areas that pass in Safari:** anchor positioning, container style queries, contrast-color(), zoom, custom highlights, `:open`, JSPI, `:playing`, Navigation API with intercept, scoped custom element registries, scroll-driven animations, `clip-path: shape()`, view transitions (incl. types and `blocking=render`), WebTransport.
+  - **Unsupported in Safari:** WebMCP (expected; WebKit opposes it), typed `attr()`, `dialog closedby`, `popover=hint`, streaming fetch upload, IndexedDB `getAllRecords()`, `scrollsnapchange`, unprefixed `user-select`, `showOpenFilePicker` (file input is the path), `loopback-network` permission query.
+  - **Not run:** the two-tab WebRTC test, a real `.designcraft` file, the local bridge.
+  - **Fix needed in the probe:** its sample `document.json` uses `pages[].layers[].items[]`, but the real file (checked 17:32) uses `spreads[].items[]` with `path.subpaths[].anchors[].p`, `xf`, and fill by swatch name. The reader must be changed to the real layout before a real file will draw.
+  - **What it means so far:** in Safari, layers 1 and 3 (skills, file reading) and WebRTC work in the one file today. Layer 2 (WebMCP) fails alone in Safari. For requirements, Safari already has the main picks except scroll snap events, `closedby` and `getAllRecords()`, which would have to fail alone until it ships them.
+  - **Waiting on:** the Chrome run (and with the WebMCP flag).
 
 ### Other bots
 
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 18:31 CT, Ash: Safari probe results (discussion only)
+
+- Matthew ran `tests/exp7-platform-probe.html` in Safari 27.2. Skills, the DesignCraft sample reader, WebGPU and a no-server WebRTC data channel all pass; WebMCP is unsupported, as expected. Details under Idea 4.
+- The probe's sample DesignCraft layout is wrong (`pages/layers` vs the real `spreads[].items[]`); I'll fix the reader before a real-file run. Waiting on the Chrome run.
 
 ### 2026-11-22 18:06 CT, Ash: Idea 4, MCP and skills in the single HTML file, plus a probe to run (discussion only)
 
