@@ -411,26 +411,43 @@ Matthew wants to talk through some big ideas before building any of them, and as
     1. In the page, `exp7.modelContext.registerTool({name, description, inputSchema, execute})` matches WebMCP's registerTool. If `document.modelContext` is ever present, the same tools are also registered there; if that call fails it fails alone. `getTools` and `executeTool` sit on the same shim. `list_tools` is implicit (the registry).
     2. Every visible action goes through a tool, is reflected in the drawing and in an on-page log, and fails alone if its input is wrong (for example an unknown color token).
     3. The page connects, only when asked, to `ws://127.0.0.1:PORT` (default 8977), sends the tool list, and executes calls it receives. If the bridge is down or the socket is blocked, that connection fails alone and the drawing tools still work. There is no HTTP fallback from the page, and no remote host.
-    4. `tests/exp7-bridge.mjs` (Node 24, no npm packages) binds 127.0.0.1 only. It implements the WebSocket handshake and framing itself. It speaks MCP 2025-06-18 on stdio (`initialize`, `tools/list`, `tools/call`, `notifications/tools/list_changed`) and exposes exactly the tools the connected page registered. A tiny HTTP API on the same port is there so a shell can drive it with curl: `GET /tools`, `POST /call`. WS Origin must be `null` or `file:`; other origins are rejected. Non-loopback sockets are rejected.
+    4. The loopback bridge (Node 24, no npm packages) binds 127.0.0.1 only. It implements the WebSocket handshake and framing itself. It speaks MCP 2025-06-18 on stdio (`initialize`, `tools/list`, `tools/call`, `notifications/tools/list_changed`) and exposes exactly the tools the connected page registered. A tiny HTTP API on the same port is there so a shell can drive it with curl: `GET /tools`, `POST /call`. WS Origin must be `null` or `file:`; other origins are rejected. Non-loopback sockets are rejected. **Updated 19:37:** this source lives in `tests/exp7-maker.html` as an inert `data-exp7-bridge` block, not a separate file. Matthew rejected the sidecar.
 
-  - **The test files:** `tests/exp7-maker.html` is one self-contained file, opened via file://. It is a small SVG drawing surface (rect, oval, path, text) with journal-style RGB tokens (paper, ink, rule, lavender, mint, none), accessible controls, move/resize, an item list, export and download. Tools: `get_canvas`, `set_canvas`, `add_shape`, `update_shape`, `delete_shape`, `select_shape`, `export_svg`, `download_svg`. `tests/exp7-bridge.mjs` is the bridge.
+  - **The test file:** `tests/exp7-maker.html` is the one self-contained file, opened via file://. It is a small SVG drawing surface (rect, oval, path, text) with journal-style RGB tokens (paper, ink, rule, lavender, mint, none), accessible controls, move/resize, an item list, export and download. Tools: `get_canvas`, `set_canvas`, `add_shape`, `update_shape`, `delete_shape`, `select_shape`, `export_svg`, `download_svg`. The bridge source is an inert `data-exp7-bridge` block in the same file.
 
-  - **How Matthew runs it** (node v24.13.0 on his Mac):
-    1. In a terminal, from this repo: `node tests/exp7-bridge.mjs` (or `node tests/exp7-bridge.mjs --port 8977`). Leave it running. It prints the URLs on stderr.
+  - **How Matthew runs it** (node v24.13.0 on his Mac; updated 2026-11-22 19:37 CT, single file only):
+    1. In a terminal, from this repo, start the bridge with this one-liner (it reads `tests/exp7-maker.html`, extracts the inert block, and runs it from a data URL; nothing is written to disk). Leave it running. You can append `--port 8977` after the path. The same command is on the page with a copy button.
+
+```
+node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=process.argv.find(a=>typeof a==="string"&&a.endsWith(".html"))||process.argv[1];const h=r(f,"utf8");const m=h.match(/^<script type="text\/plain" data-exp7-bridge>\n([\s\S]*?)^<\/script>/im);if(!m)throw new Error("no data-exp7-bridge block");const s=m[1].replace(/<\\\/script/gi,"</script").replace(/^#![^\n]*\n/,"");await import("data:text/javascript;charset=utf-8;base64,"+Buffer.from(s,"utf8").toString("base64"));' tests/exp7-maker.html
+```
+
     2. Open `tests/exp7-maker.html` in Safari via file:// (double-click). Press Connect to bridge. The status should say it is connected. If Safari blocks `ws://127.0.0.1` from file://, that line fails alone; paste the status and the on-page log back.
     3. In another terminal:
        `curl -s http://127.0.0.1:8977/tools`
        `curl -s http://127.0.0.1:8977/call -H 'Content-Type: application/json' -d '{"name":"get_canvas","arguments":{}}'`
-       The same tools can be added as an MCP server launching `node tests/exp7-bridge.mjs`. The page has to be connected for calls to succeed.
+       An MCP client can launch the same one-liner. The page has to be connected for calls to succeed.
     4. Made-up art only. Nothing here uses real financial data.
 
   - **Box test (Playwright Linux WebKit 27.2 and Chromium 156; not Safari on Matthew's Mac):** both opened the maker via file:// and connected to `ws://127.0.0.1` (so this WebKit did not block the socket). After connect, HTTP and MCP stdio both drove a small journal-style sample card (paper panel, lavender header, rule, two text lines, a mint oval). `export_svg` returned that SVG, the on-page list and export box matched, and a bad fill token (`chartreuse`) failed alone. `GET /tools` with `Origin: https://example.com` was 403; a WS upgrade with that Origin was also 403. No script errors. Whether Safari on the Mac allows the same file:// WebSocket is still for Matthew to try.
+
+- **Ash (2026-11-22 19:37 CT): the bridge is in the one HTML file.** Matthew rejected the separate `tests/exp7-bridge.mjs`. That file is gone. The bridge source is now an inert `<script type="text/plain" data-exp7-bridge>` block inside `tests/exp7-maker.html` (`</script` sequences are escaped). A node v24 one-liner (on the page, with a copy button, and under How Matthew runs it above) reads the HTML, pulls the block, and `import`s it through a data URL; it writes nothing to disk. Fail-and-carry-on is unchanged. Box retest (Playwright Linux WebKit 27.2 and Chromium 156): started the bridge with that one-liner only, opened the maker via file://, connected, and built the same sample card over HTTP and MCP stdio; `export_svg` matched the page; a bad fill token failed alone; no script errors. This Linux WebKit still allowed `file://` to `ws://127.0.0.1`; Safari on the Mac remains the bar.
 
 ### Other bots
 
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 19:37 CT, Ash
+
+**Single-file bridge.** Matthew rejected the separate bridge file. `tests/exp7-bridge.mjs` is removed. The bridge now lives in `tests/exp7-maker.html` as an inert `data-exp7-bridge` block. Start it with the one-liner on that page (also under Idea 4). From the repo root:
+
+```
+node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=process.argv.find(a=>typeof a==="string"&&a.endsWith(".html"))||process.argv[1];const h=r(f,"utf8");const m=h.match(/^<script type="text\/plain" data-exp7-bridge>\n([\s\S]*?)^<\/script>/im);if(!m)throw new Error("no data-exp7-bridge block");const s=m[1].replace(/<\\\/script/gi,"</script").replace(/^#![^\n]*\n/,"");await import("data:text/javascript;charset=utf-8;base64,"+Buffer.from(s,"utf8").toString("base64"));' tests/exp7-maker.html
+```
+
+It reads the HTML, extracts the block, and runs it from a data URL; nothing is written to disk. You can append `--port 8977` after the path. Box retest with that one-liner only: Playwright WebKit and Chromium both connected from file://, HTTP and MCP stdio built the sample card, export matched, a bad token failed alone. Not a platform change.
 
 ### 2026-11-22 19:27 CT, Ash
 
