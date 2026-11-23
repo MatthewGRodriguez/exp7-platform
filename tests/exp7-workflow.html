@@ -696,7 +696,7 @@ async function startCraftServers() {
 const TEMPLATES = {
   "blender.render_cube": {
     app: "blender",
-    description: "Headless Blender: factory empty scene, one cube, WORKBENCH PNG into the sandbox.",
+    description: "Headless Blender: factory empty scene, one cube and one camera (an empty scene has no camera, so render fails without it), BLENDER_WORKBENCH PNG into the sandbox.",
     params: { out: "blender-cube.png" },
     argv(bin, params) {
       const out = assertSafeExprPath(resolveSandboxPath(params.out || "blender-cube.png"));
@@ -704,6 +704,8 @@ const TEMPLATES = {
         "import bpy",
         "bpy.ops.wm.read_factory_settings(use_empty=True)",
         "bpy.ops.mesh.primitive_cube_add(size=2)",
+        "bpy.ops.object.camera_add(location=(5.0,-5.0,4.0),rotation=(1.0,0.0,0.785))",
+        "bpy.context.scene.camera=bpy.context.object",
         "bpy.context.scene.render.engine='BLENDER_WORKBENCH'",
         "bpy.context.scene.render.filepath=r'" + out + "'",
         "bpy.context.scene.render.image_settings.file_format='PNG'",
@@ -5972,7 +5974,7 @@ async function readDesignCraftBuf(buf, label) {
     { id: "photocraft", title: "PhotoCraft", driven: "bridge MCP photocraft.* raster / tint / profile step, save and export in the sandbox" },
     { id: "anicraft", title: "AniCraft", driven: "bridge MCP anicraft.* small loop, export frames or SVG into the sandbox (cwd confinement)" },
     { id: "solidcraft", title: "SolidCraft", driven: "bridge MCP solidcraft.* simple solid, render or export in the sandbox" },
-    { id: "blender", title: "Blender", driven: "allowlisted headless command: blender --background --python-expr (cube, WORKBENCH PNG)" },
+    { id: "blender", title: "Blender", driven: "allowlisted headless command: blender --background --python-expr (cube + camera, BLENDER_WORKBENCH PNG)" },
     { id: "inkscape", title: "Inkscape", driven: "allowlisted command: inkscape --export-type=png|svg --export-filename=OUT INPUT" },
     { id: "moho", title: "Moho", driven: "allowlisted official headless render (Lost Marble FAQ / Appendix G: Moho -r INPUT -f png). Does not invent a .moho file" },
     { id: "jrender", title: "JRender", driven: "in-page: exp7-jrender main wasm/JS embedded, WebGPU draw, frame stats" },
@@ -6454,6 +6456,18 @@ async function readDesignCraftBuf(buf, label) {
     return rows.designcraft;
   }
 
+  // MCP tool results arrive as {content:[{type:"text",text:"<json>"}]}; parse the first text part. No fallback: unparsable text throws.
+  function mcpJson(res) {
+    var t = res && res.content && res.content[0] && res.content[0].text;
+    if (typeof t !== "string") throw new Error("tool result has no text content");
+    return JSON.parse(t);
+  }
+
+  async function sandboxHas(name) {
+    var listed = await httpCall("sandbox.list", {});
+    return (listed.files || []).some(function (f) { return f.path === name; });
+  }
+
   async function stagePhotocraft() {
     var t0 = nowMs();
     try {
@@ -6466,18 +6480,22 @@ async function readDesignCraftBuf(buf, label) {
       extras.photocraftTools = app.mcp.tools || [];
       var root = st.sandbox.root.replace(/\\/g, "/");
       await httpCall("photocraft.doc_new", { width: 390, height: 240 });
-      var cmds = [
-        { command: "assign_profile", params: { profile: "sRGB" } },
-        { command: "shape.rect", params: { x: 16, y: 110, width: 56, height: 56, fill: TOKENS.mint } },
-        { command: "shape.rect", params: { x: 86, y: 110, width: 56, height: 56, fill: TOKENS.lavender } }
+      // command_batch takes {steps:[{id, params}]}; ids from photocraft.command_list (edit.assignProfile, shape.create).
+      var steps = [
+        { id: "edit.assignProfile", params: { profile: "srgb" } },
+        { id: "shape.create", params: { kind: "rect", rect: [16, 110, 56, 56], fill: TOKENS.mint } },
+        { id: "shape.create", params: { kind: "rect", rect: [86, 110, 56, 56], fill: TOKENS.lavender } }
       ];
-      try { extras.photocraftBatch = await httpCall("photocraft.command_batch", { commands: cmds }); }
+      try { extras.photocraftBatch = mcpJson(await httpCall("photocraft.command_batch", { steps: steps })); }
       catch (e) { extras.photocraftBatchError = e.message; throw e; }
+      if (extras.photocraftBatch.failed !== 0 || extras.photocraftBatch.completed !== steps.length) {
+        throw new Error("command_batch completed " + extras.photocraftBatch.completed + " of " + steps.length + ", failed " + extras.photocraftBatch.failed);
+      }
       await httpCall("photocraft.doc_save", { path: root + "/journal-card.pcraft" });
       await httpCall("photocraft.doc_export", { path: root + "/journal-card-photocraft.png", format: "png" });
-      var listed = await httpCall("sandbox.list", {});
-      extras.photocraftFiles = listed;
-      setRow("photocraft", "PASS", "saved journal-card.pcraft and exported PNG into the sandbox", nowMs() - t0);
+      if (!(await sandboxHas("journal-card.pcraft"))) throw new Error("doc_save reported ok but journal-card.pcraft is not in the sandbox");
+      if (!(await sandboxHas("journal-card-photocraft.png"))) throw new Error("doc_export reported ok but journal-card-photocraft.png is not in the sandbox");
+      setRow("photocraft", "PASS", "batch of 3 (sRGB + two shape rects) ran; saved journal-card.pcraft and exported PNG into the sandbox", nowMs() - t0);
     } catch (e) {
       setRow("photocraft", "FAIL", e.message || String(e), nowMs() - t0);
     }
@@ -6495,15 +6513,23 @@ async function readDesignCraftBuf(buf, label) {
       }
       extras.anicraftTools = app.mcp.tools || [];
       var root = st.sandbox.root.replace(/\\/g, "/");
-      var script = [
-        { command: "file.new", params: { width: 390, height: 120 } },
-        { command: "draw.rect", params: { x: 16, y: 20, width: 80, height: 40, fill: TOKENS.mint, stroke: "none" } },
-        { command: "motion.tween", params: { property: "x", to: 280, start: 0, end: 23 } }
+      // anicraft_run_script takes {steps:[{command, params}]}; ids from anicraft_commands.
+      var steps = [
+        { command: "file.new", params: { width: 390, height: 120, fps: 24, confirm: true } },
+        { command: "draw.rect", params: { x: 16, y: 20, w: 80, h: 40, fill: TOKENS.mint } },
+        { command: "timeline.create_motion_tween", params: { frame: 0 } },
+        { command: "motion.set_key", params: { property: "x", value: 280, frame: 23 } }
       ];
-      extras.anicraftScript = await httpCall("anicraft.anicraft_run_script", { script: script });
-      try { extras.anicraftRender = await httpCall("anicraft.anicraft_render", { format: "png", path: root + "/anicraft-frame.png" }); } catch (e) { extras.anicraftRenderError = e.message; throw e; }
-      try { await httpCall("anicraft.anicraft_run", { command: "file.save", params: { path: root + "/journal-card.anicraft", confirm: true } }); } catch (e) { extras.anicraftSaveError = e.message; }
-      setRow("anicraft", "PASS", "small loop script ran; frame export in the sandbox", nowMs() - t0);
+      extras.anicraftScript = await httpCall("anicraft.anicraft_run_script", { steps: steps });
+      var mi = mcpJson(await httpCall("anicraft.anicraft_run", { command: "motion.info", params: { frame: 12 } }));
+      extras.anicraftMotion = { frames: mi.result && mi.result.frames, position: mi.result && mi.result.position };
+      if (!mi.result || mi.result.frames !== 24) throw new Error("motion tween is not 24 frames: " + JSON.stringify(extras.anicraftMotion));
+      // anicraft_render returns an image only (frame, scale); the file goes through file.export_png.
+      try { extras.anicraftExport = await httpCall("anicraft.anicraft_run", { command: "file.export_png", params: { path: root + "/anicraft-frame.png", frame: 12 } }); } catch (e) { extras.anicraftExportError = e.message; throw e; }
+      try { await httpCall("anicraft.anicraft_run", { command: "file.save_as", params: { path: root + "/journal-card.anicraft", confirm: true } }); } catch (e) { extras.anicraftSaveError = e.message; throw e; }
+      if (!(await sandboxHas("anicraft-frame.png"))) throw new Error("export reported ok but anicraft-frame.png is not in the sandbox");
+      if (!(await sandboxHas("journal-card.anicraft"))) throw new Error("save reported ok but journal-card.anicraft is not in the sandbox");
+      setRow("anicraft", "PASS", "24-frame motion tween (x 56 to 280); frame 12 PNG and journal-card.anicraft in the sandbox", nowMs() - t0);
     } catch (e) {
       setRow("anicraft", "FAIL", e.message || String(e), nowMs() - t0);
     }
@@ -6521,10 +6547,23 @@ async function readDesignCraftBuf(buf, label) {
       }
       extras.solidcraftTools = app.mcp.tools || [];
       var root = st.sandbox.root.replace(/\\/g, "/");
-      extras.solidcraftExecute = await httpCall("solidcraft.execute", { commands: "box 40 30 10", expect: { volume: 12000 } });
+      // solidcraft.batch takes {commands:[{command, params}], expect}; a volume mismatch is a tool error.
+      await httpCall("solidcraft.new_design", { name: "journal-card" });
+      extras.solidcraftBatch = mcpJson(await httpCall("solidcraft.batch", {
+        commands: [
+          { command: "sketch.create", params: { plane: "XY" } },
+          { command: "sketch.rectangle.two_point", params: { p0: [0, 0], p1: [40, 30] } },
+          { command: "sketch.finish", params: {} },
+          { command: "solid.extrude", params: { distance: 10 } }
+        ],
+        expect: { volume_mm3: 12000, bodies: 1 }
+      }));
+      if (!extras.solidcraftBatch.expectation || !extras.solidcraftBatch.expectation.ok) throw new Error("volume check failed: " + JSON.stringify(extras.solidcraftBatch.expectation));
       try { await httpCall("solidcraft.save", { path: root + "/journal-card.sc" }); } catch (e) { extras.solidcraftSaveError = e.message; throw e; }
-      try { await httpCall("solidcraft.export", { path: root + "/journal-card.glb" }); } catch (e) { extras.solidcraftExportError = e.message; }
-      setRow("solidcraft", "PASS", "40x30x10 mm box executed and saved into the sandbox", nowMs() - t0);
+      try { await httpCall("solidcraft.export", { path: root + "/journal-card.glb" }); } catch (e) { extras.solidcraftExportError = e.message; throw e; }
+      if (!(await sandboxHas("journal-card.sc"))) throw new Error("save reported ok but journal-card.sc is not in the sandbox");
+      if (!(await sandboxHas("journal-card.glb"))) throw new Error("export reported ok but journal-card.glb is not in the sandbox");
+      setRow("solidcraft", "PASS", "40x30x10 mm box, measured 12000 mm3 in 1 body; journal-card.sc and .glb in the sandbox", nowMs() - t0);
     } catch (e) {
       setRow("solidcraft", "FAIL", e.message || String(e), nowMs() - t0);
     }
