@@ -1,0 +1,14 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "box-example",
+ "title": "Shipping box",
+ "object": { "kind": "box", "lengthMm": 300, "widthMm": 220, "heightMm": 200, "wallMm": 3, "body": "kraft", "tape": true, "tapeWidthMm": 48, "tapeColor": "tape" },
+ "palette": { "paper": "#FFFFFF", "ink": "#1F1D2B", "mutedInk": "#5A5670", "rule": "#E3E0EA", "lavender": "#C9B8F2", "mint": "#BFE8D6", "kraft": "#C4A27A", "tape": "#D9C3A0" },
+ "views": { "object": { "w": 360, "h": 320 }, "card": { "w": 420, "h": 320 } },
+ "card": { "title": "Shipping box", "button": "Open", "buttonClose": "Close", "result": "Closed", "resultOpen": "Open", "buttonFill": "mint" },
+ "light": { "type": "AREA", "sizeM": 0.6, "azimuthDeg": -40, "elevationDeg": 50, "distanceM": 2.2 },
+ "camera": { "focalMm": 85, "elevationDeg": 28, "azimuthDeg": 32, "framing": 1.2 },
+ "poses": { "hoverLiftMm": 8, "pressScale": 0.97, "openDeg": 115, "overshootDeg": 6, "openFrames": 8, "order": "long-then-short" },
+ "timing": { "pressMs": 60, "openFrameMs": 45 },
+ "render": { "samples": 128, "scale": 2 }
+}

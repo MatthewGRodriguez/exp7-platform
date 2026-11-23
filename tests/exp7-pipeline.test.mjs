@@ -1,4 +1,4 @@
-// Unit checks for the d20 pipeline block in exp7-workflow.html (node tests/exp7-pipeline.test.mjs). No apps, no network.
+// Unit checks for the pipeline block (d20 and box kinds) in exp7-workflow.html (node tests/exp7-pipeline.test.mjs). No apps, no network.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import zlib from "node:zlib";
@@ -89,6 +89,53 @@ t("art SVG reader: rgb paths, alpha fills, per-object gradients; CMYK and effect
 });
 t("bridge: gates approve only from a trusted page click; Blender job template is fixed", () => {
   assert.match(bridge, /if \(msg\.trusted !== true\)/); assert.match(bridge, /"pipeline\.blender_job": \{/); assert.match(bridge, /timeoutMs: 900000/);
-  assert.match(bridge, /const BLENDER_JOB_PY = "# exp7 pipeline Blender job/); assert.doesNotMatch(bridge, /name === "gate\.approve"/);
+  assert.match(bridge, /const BLENDER_JOB_PY = "# exp7 pipeline Blender job/); assert.match(bridge, /def run_box\(\)/); assert.match(bridge, /geometry\.objFile/); assert.doesNotMatch(bridge, /name === "gate\.approve"/);
+});
+
+// ---------- box kind ----------
+const bx = JSON.parse(readFileSync(new URL("./exp7-box-example-spec.json", import.meta.url), "utf8"));
+const bclone = () => JSON.parse(JSON.stringify(bx));
+t("box example spec is valid; d20 still valid", () => { assert.deepEqual(JSON.parse(JSON.stringify(P.validate(bx).errors)), []); assert.ok(P.validate(ex).ok); });
+t("box spec: short-first order, meeting short flaps, unknown kind fail", () => {
+  const a = bclone(); a.poses.order = "short-then-long"; assert.match(P.validate(a).errors.join(), /long-then-short/);
+  const b = bclone(); b.object.lengthMm = b.object.widthMm; assert.match(P.validate(b).errors.join(), /must not meet/);
+  const c = bclone(); c.object.kind = "cube"; assert.match(P.validate(c).errors.join(), /object\.kind/);
+});
+t("box geometry: 7 bodies, body 14 faces, exact body volume, faces cover every part", () => {
+  const G = P.box.geo(bx), o = bx.object, L = o.lengthMm, W = o.widthMm, H = o.heightMm, w = o.wallMm;
+  assert.deepEqual(JSON.parse(JSON.stringify(G.parts.map((p) => p.id))), ["Body", "FlapXp", "FlapXn", "FlapYp", "FlapYn", "TapeYp", "TapeYn"]);
+  assert.equal(G.faces.filter((f) => f.part === "Body").length, 14);
+  assert.ok(Math.abs(G.bodyVolumeMm3 - (L * W * (H - w) - (L - 2 * w) * (W - 2 * w) * (H - 2 * w) - 2 * w * (W - 2 * w) * w)) < 1e-6);
+  G.parts.filter((p) => p.id !== "Body").forEach((p) => assert.equal(G.faces.filter((f) => f.part === p.id).length, 6));
+});
+t("box hinges: flaps turn about their own top edge, outward and up; tape follows its flap", () => {
+  const G = P.box.geo(bx);
+  G.parts.filter((p) => p.pivot).forEach((p) => {
+    const R = P.box.rotAxis(p.axis, 90), c = p.V.reduce((a, v) => [a[0] + v[0] / p.V.length, a[1] + v[1] / p.V.length, a[2] + v[2] / p.V.length], [0, 0, 0]);
+    const q = P.mv3(R, [c[0] - p.pivot[0], c[1] - p.pivot[1], c[2] - p.pivot[2]]); assert.ok(q[2] > 20, p.id + " goes up");
+    assert.ok(p.V.some((v) => Math.abs(v[0] - p.pivot[0]) + Math.abs(v[1] - p.pivot[1]) < 1e-9 || (p.axis[0] && Math.abs(v[1] - p.pivot[1]) < 1e-9 && Math.abs(v[2] - p.pivot[2]) < 1e-9) || (p.axis[1] && Math.abs(v[0] - p.pivot[0]) < 1e-9 && Math.abs(v[2] - p.pivot[2]) < 1e-9)) || p.kind === "tape", p.id + " hinge on an edge");
+  });
+  assert.equal(G.parts.find((p) => p.id === "TapeYp").follows, "FlapYp");
+});
+t("box opening: long flaps lead, short follow, overshoot then settle at openDeg", () => {
+  const A = (u) => P.box.angles(bx, u), O = bx.poses.openDeg;
+  assert.equal(A(0).FlapYp, 0); assert.equal(A(0.3).FlapXp, 0); assert.ok(A(0.3).FlapYp > 30);
+  assert.ok(Math.abs(A(1).FlapYp - O) < 1e-9 && Math.abs(A(1).FlapXp - O) < 1e-9);
+  let mx = 0; for (let u = 0; u <= 1; u += 0.01) mx = Math.max(mx, A(u).FlapXp); assert.ok(Math.abs(mx - O - bx.poses.overshootDeg) < 0.05);
+  const names = P.box.poses(bx).map((p) => p.name); assert.deepEqual(names.filter((n) => /^opening-/.test(n)).length, bx.poses.openFrames); ["closed", "hover", "pressed", "open", "open-hover", "open-pressed", "ground"].forEach((n) => assert.ok(names.includes(n)));
+});
+t("box params: SolidCraft plan expects every body; hinge tests land on the analytic bbox; id colours distinct", () => {
+  const prm = P.box.params(bx), sp = P.box.solidPlan(prm);
+  assert.deepEqual(JSON.parse(JSON.stringify(Object.keys(sp.expect).sort())), JSON.parse(JSON.stringify(prm.geometry.parts.map((p) => p.id).sort()))); assert.equal(sp.hinges.length, 4);
+  const seen = new Set(prm.idColors.map((c) => c.join(","))); assert.equal(seen.size, prm.idColors.length);
+  assert.equal(prm.geometry.objFile, "box.obj"); assert.ok(prm.frustum.chosenOk);
+});
+t("box state table: click path within 120 ms, open and close both reachable", () => {
+  const st = P.box.stateTable(bx).json; assert.deepEqual(JSON.parse(JSON.stringify(P.checkStateTable(st))), []);
+  assert.ok(st.transitions.some((x) => x.from === "pressed" && x.to === "opening")); assert.ok(st.transitions.some((x) => x.from === "openPressed" && x.to === "closing"));
+});
+t("box face-id decoding: exact and dithered colours map back; strange colours are counted", () => {
+  const codes = [[0, 0, 0], P.box.idColor(1), P.box.idColor(2)], d = new Uint8Array([...codes[1], 255, codes[2][0] + 1, codes[2][1] - 1, codes[2][2], 255, 1, 1, 1, 255, 250, 5, 250, 255]);
+  const r = P.box.decodeIds({ w: 4, h: 1, data: d }, codes); assert.deepEqual(Array.from(r.fid), [1, 2, 0, 255]); assert.equal(r.unknown, 1);
 });
 console.log(n + " checks passed");
