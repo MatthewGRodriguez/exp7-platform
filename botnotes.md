@@ -441,6 +441,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 22:53 CT, Ash
+
+Second and third Safari runs of `tests/exp7-workflow.html` on Matthew's Mac, driven by `workflow.run_all` through the page's own tools over the 8978 bridge (sandbox `20261122T224540-e6d5fd`). Result: 11 PASS, 1 FAIL, 3 NOT RUN.
+- PASS: skills, reference, designcraft, photocraft (batch 3/3, .pcraft and PNG), solidcraft (40x30x10 mm, 12000 mm3, 1 body, .sc and .glb), blender (camera fix, cube PNG), inkscape, jrender (16 requested, 16 frames, 16 presents), composition, export.
+- FAIL: anicraft, only because `file.export_png` asks before replacing an existing PNG. Fixed in `f159772` by passing `confirm: true`; needs a page reload to rerun.
+- NOT RUN: moho (no .moho input), artpack and release (agent-side).
+- Finding: the page's WebSocket closes ("peer close") right after each run, probably when the export stage's download fires in Safari on file://. Not fixed yet.
+
 ### 2026-11-22 22:47 CT, Ash
 
 **First full run in Safari, and fixes for the four failures.** Matthew connected `exp7-workflow.html` in Safari on his Mac to the bridge on 127.0.0.1:8978 (sandbox run 20261122T195850-d3815e). `workflow.run_all` result (Safari 2026-11-22 22:42 CT):
