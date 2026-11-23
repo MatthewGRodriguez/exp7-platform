@@ -143,10 +143,10 @@ Full chain:
   - SolidCraft MCP: `solidcraft-cli mcp --headless --allow-path DIR --require-allow-path` (23 tools). Simple solid, render or export.
   - Blender 5.3.0 CLI: `/Applications/Blender.app/Contents/MacOS/Blender --background --python-expr` (or `--python`). Renders calibrate; they never ship.
   - Inkscape 1.4.4 CLI: `/Applications/Inkscape.app/Contents/MacOS/inkscape --export-type=svg|png`.
-  - Moho 14.5: official headless render exists (Lost Marble FAQ / Appendix G: `Moho -r INPUT -f png -o OUT`). This test does not invent a `.moho` file.
-- **D. Art pack.** Agent-side: Claude's `tools/art/compile.mjs` / Exp7Art. This page does not run the compiler.
+  - Moho 14.5: official headless render (Lost Marble FAQ / Appendix G: `Moho -r INPUT -f png -o OUT`). The input is a template bundled inside Moho.app, which the bridge copies into the sandbox (`moho.sample`). This test does not invent a `.moho` file.
+- **D. Art pack.** exp7-jrender `tools/art/compile.mjs` (Exp7 art compiler), run by the bridge with its own Node on a made-up pack the page writes into the sandbox. exp7-jrender is cloned read-only (depth 1) into the sandbox.
 - **E. Renderer (JRender).** Embed current exp7-jrender (main) and draw the composed art on WebGPU. Report frame stats. Safari on Matthew's Mac is the bar.
-- **F. Release.** Agent-side: exp7-platform lean and `tools/pack.py`. Not packed from this test.
+- **F. Release.** exp7-jrender `tools/extract.py` then `tools/pack.py --verify-identical` on a read-only clone of exp7-platform's lean, written into the sandbox only. A test pack: nothing is pushed, opened as a PR or published.
 - **G. Acceptance.** Run this file in Safari (and Chrome) on Matthew's Mac. WebKit/Safari is the standard, not Chrome.
 
 Each stage fails alone. No fallbacks, no placeholders, no remote reach. Loopback (127.0.0.1) only for the bridge.
@@ -207,7 +207,7 @@ import { spawn } from "node:child_process";
 
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const PROTOCOL = "2025-06-18";
-const BRIDGE_VERSION = "0.3.0";
+const BRIDGE_VERSION = "0.4.0";
 const CALL_TIMEOUT_MS = 120000;
 const DEFAULT_PORT = 8978;
 
@@ -234,7 +234,9 @@ function parseArgs(argv) {
 }
 
 function log(...args) {
-  process.stderr.write(args.map(String).join(" ") + "\n");
+  const d = new Date(), p = (n, w) => String(n).padStart(w || 2, "0");
+  const t = p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) + "." + p(d.getMilliseconds(), 3);
+  process.stderr.write(t + " " + args.map(String).join(" ") + "\n");
 }
 
 function isLoopbackAddress(addr) {
@@ -435,11 +437,52 @@ const APP_SPECS = {
     bundles: ["Moho.app", "Moho 14.5.app", "Moho 14.app", "Moho Pro.app", "Moho 14.5 Pro.app"],
     rel: ["Contents/MacOS/Moho", "Contents/MacOS/moho"],
   },
+  node: { id: "node", self: true, names: [], bundles: [], rel: [] },
+  python3: { id: "python3", names: ["python3"], bundles: [], rel: [] },
+  git: { id: "git", names: ["git"], bundles: [], rel: [] },
 };
+
+/* Read-only clones for the art pack and release stages: public URL names only, depth 1, into <sandbox>/repos/<name>. */
+const REPO_ALLOW = {
+  "exp7-jrender": "https://github.com/MatthewGRodriguez/exp7-jrender.git",
+  "exp7-platform": "https://github.com/MatthewGRodriguez/exp7-platform.git",
+};
+function repoDir(name) {
+  if (!Object.prototype.hasOwnProperty.call(REPO_ALLOW, name)) throw new Error("repo not allowlisted: " + name + " (allowed: " + Object.keys(REPO_ALLOW).join(", ") + ")");
+  return resolveSandboxPath("repos/" + name);
+}
+function needFile(abs, what) {
+  if (!fs.existsSync(abs)) throw new Error(what + " is missing at " + abs + " (run repo.clone first)");
+  return abs;
+}
+const LEAN_REL = "exp7-platform/exp7-platform-lean.html";
+
+/* Bundled Moho templates only (inside Moho.app). Night Sky first: its frame 1 is drawn (Simple Titles is blank on frame 1). */
+const MOHO_SAMPLE_PREFS = ["Contents/Resources/Support/Pro/Templates/Night Sky.moho", "Contents/Resources/Support/Pro/Templates/Simple Titles.moho"];
+async function toolMohoSample() {
+  const rec = discovered.moho;
+  if (!rec || !rec.found) return { ok: false, error: "moho not found" };
+  const app = rec.path.replace(/\/Contents\/MacOS\/[^/]+$/, "");
+  const tried = [];
+  let src = null;
+  for (const rel of MOHO_SAMPLE_PREFS) { const p = path.join(app, rel); tried.push(p); if (fs.existsSync(p)) { src = p; break; } }
+  if (!src) {
+    const dir = path.join(app, "Contents/Resources/Support/Pro/Templates");
+    tried.push(dir + "/*.moho");
+    try { const f = (await fsp.readdir(dir)).filter((n) => /\.moho$/i.test(n)).sort()[0]; if (f) src = path.join(dir, f); } catch { /* none */ }
+  }
+  if (!src) return { ok: false, error: "no bundled .moho template inside " + app, tried };
+  const dest = resolveSandboxPath("moho-sample.moho");
+  await fsp.copyFile(src, dest);
+  const st = await fsp.stat(dest);
+  log("moho.sample copied", src);
+  return { ok: true, source: src, path: "moho-sample.moho", size: st.size };
+}
 
 function discoverOne(id) {
   const spec = APP_SPECS[id];
-  const hit = findBinary(spec);
+  // node is the bridge's own Node (process.execPath), so the art compiler runs on the same Node 24 that runs the bridge.
+  const hit = spec.self ? { path: process.execPath, searched: [process.execPath], via: "bridge process" } : findBinary(spec);
   const rec = {
     id,
     found: !!hit.path,
@@ -750,7 +793,61 @@ const TEMPLATES = {
       return [bin, "-r", inp, "-f", "png", "-o", out, "-start", "1", "-end", "1", "-v"];
     },
   },
+  "repo.clone": {
+    app: "git",
+    description: "git clone --depth 1 of an allowlisted repo (exp7-jrender, exp7-platform) into <sandbox>/repos/<name>. Read-only: nothing is pushed. A clone already made in this sandbox is reported with git rev-parse instead.",
+    params: { repo: "exp7-jrender" },
+    argv(bin, params) {
+      const dir = repoDir(params.repo);
+      if (fs.existsSync(path.join(dir, ".git"))) return [bin, "-C", dir, "rev-parse", "HEAD"];
+      return [bin, "clone", "--depth", "1", "--quiet", REPO_ALLOW[params.repo], dir];
+    },
+  },
+  "repo.head": {
+    app: "git",
+    description: "git -C <sandbox>/repos/<name> rev-parse HEAD",
+    params: { repo: "exp7-jrender" },
+    argv(bin, params) { return [bin, "-C", needFile(repoDir(params.repo), params.repo + " clone"), "rev-parse", "HEAD"]; },
+  },
+  "artpack.compile": {
+    app: "node",
+    description: "node <sandbox>/repos/exp7-jrender/tools/art/compile.mjs <sandbox>/<input pack dir> --out <sandbox>/<out>. No --lean: nothing outside the sandbox is written.",
+    params: { input: "artpack", out: "artpack/pack.json" },
+    argv(bin, params) {
+      const compiler = needFile(path.join(repoDir("exp7-jrender"), "tools/art/compile.mjs"), "exp7-jrender tools/art/compile.mjs");
+      if (!params.input || !params.out) throw new Error("artpack.compile needs input (pack dir) and out");
+      const dir = resolveSandboxPath(params.input);
+      needFile(path.join(dir, "manifest.json"), "art pack manifest.json");
+      return [bin, compiler, dir, "--out", resolveSandboxPath(params.out)];
+    },
+  },
+  "release.extract": {
+    app: "python3",
+    description: "python3 exp7-jrender/tools/extract.py --html <exp7-platform clone lean> --out <sandbox>/<out>",
+    params: { out: "release/src" },
+    argv(bin, params) {
+      const tool = needFile(path.join(repoDir("exp7-jrender"), "tools/extract.py"), "exp7-jrender tools/extract.py");
+      const lean = needFile(path.join(repoDir("exp7-platform"), LEAN_REL), "exp7-platform lean");
+      return [bin, tool, "--html", lean, "--out", resolveSandboxPath(params.out || "release/src")];
+    },
+  },
+  "release.pack": {
+    app: "python3",
+    description: "python3 exp7-jrender/tools/pack.py --html-in <exp7-platform clone lean> --src <sandbox>/<input> --html-out <sandbox>/<out> --verify-identical (a test pack in the sandbox; nothing is published)",
+    params: { input: "release/src", out: "release/exp7-platform-lean.test-pack.html" },
+    argv(bin, params) {
+      const tool = needFile(path.join(repoDir("exp7-jrender"), "tools/pack.py"), "exp7-jrender tools/pack.py");
+      const lean = needFile(path.join(repoDir("exp7-platform"), LEAN_REL), "exp7-platform lean");
+      const src = needFile(resolveSandboxPath(params.input || "release/src"), "extracted release src");
+      return [bin, tool, "--html-in", lean, "--src", src, "--html-out", resolveSandboxPath(params.out || "release/exp7-platform-lean.test-pack.html"), "--verify-identical"];
+    },
+  },
 };
+
+function lastLine(text) {
+  const l = String(text || "").trim().split(/\r?\n/).filter(Boolean).pop();
+  return l ? ": " + l.slice(0, 300) : "";
+}
 
 async function runTemplate(name, params) {
   const tmpl = TEMPLATES[name];
@@ -771,7 +868,7 @@ async function runTemplate(name, params) {
     const out = await runCaptured(argv[0], argv.slice(1), { timeout: 120000, cwd: sandbox.root });
     return {
       ok: out.code === 0,
-      error: out.code === 0 ? null : (tmpl.app + " exited " + out.code),
+      error: out.code === 0 ? null : (tmpl.app + " exited " + out.code + lastLine(out.stderr || out.stdout)),
       code: out.code,
       signal: out.signal,
       stdout: (out.stdout || "").slice(0, 8000),
@@ -804,6 +901,8 @@ async function toolSandboxList() {
       const r = rel ? rel + "/" + e.name : e.name;
       if (e.isDirectory()) {
         names.push({ path: r, dir: true });
+        // Read-only repo clones under repos/ are listed by name only, not walked.
+        if (rel === "repos") continue;
         await walk(path.join(dir, e.name), r);
       } else {
         const st = await fsp.stat(path.join(dir, e.name));
@@ -867,7 +966,8 @@ const BRIDGE_TOOL_DEFS = [
   { name: "sandbox.read", description: "Read a file from the sandbox. encoding is utf8 or base64.", inputSchema: { type: "object", properties: { path: { type: "string" }, encoding: { type: "string" } }, required: ["path"] } },
   { name: "sandbox.write", description: "Write a file inside the sandbox. encoding is utf8 or base64.", inputSchema: { type: "object", properties: { path: { type: "string" }, contents: { type: "string" }, encoding: { type: "string" } }, required: ["path", "contents"] } },
   { name: "cli.status", description: "CLI discovery (PATH and /Applications bundles) and Craft MCP spawn results. A missing app fails alone.", inputSchema: { type: "object", properties: {} } },
-  { name: "cli.run", description: "Run one allowlisted command template (blender.render_cube, inkscape.export_png, inkscape.export_svg, moho.render_png). No arbitrary shell.", inputSchema: { type: "object", properties: { template: { type: "string" }, input: { type: "string" }, out: { type: "string" } }, required: ["template"] } },
+  { name: "cli.run", description: "Run one allowlisted command template (blender.render_cube, inkscape.export_png, inkscape.export_svg, moho.render_png, repo.clone, repo.head, artpack.compile, release.extract, release.pack). No arbitrary shell.", inputSchema: { type: "object", properties: { template: { type: "string" }, input: { type: "string" }, out: { type: "string" }, repo: { type: "string" } }, required: ["template"] } },
+  { name: "moho.sample", description: "Copy a template bundled inside Moho.app (Support/Pro/Templates, Night Sky first) into the sandbox as moho-sample.moho. Fails alone if Moho or its templates are missing.", inputSchema: { type: "object", properties: {} } },
 ];
 
 async function runBridgeTool(name, args) {
@@ -877,6 +977,7 @@ async function runBridgeTool(name, args) {
     if (name === "sandbox.read") return { ok: true, result: await toolSandboxRead(args || {}) };
     if (name === "sandbox.write") return { ok: true, result: await toolSandboxWrite(args || {}) };
     if (name === "cli.status") return { ok: true, result: cliStatus() };
+    if (name === "moho.sample") { const out = await toolMohoSample(); return out.ok ? { ok: true, result: out } : { ok: false, error: out.error, result: out }; }
     if (name === "cli.run") {
       const tmpl = (args && args.template) || "";
       const out = await runTemplate(tmpl, args || {});
@@ -1145,6 +1246,7 @@ function onPageMessage(text) {
     return;
   }
   if (msg.type === "bridge-call") {
+    log("ws call", msg.name);
     const id = msg.id;
     const sock = pageConn.socket;
     dispatchCall(msg.name, msg.arguments || {}).then((out) => {
@@ -1261,7 +1363,10 @@ function attachWsParser(socket, onText, onClose) {
         buf = buf.subarray(off + len);
 
         if (opcode === 8) {
-          onClose("peer close");
+          // The close payload is a 2-byte code then a UTF-8 reason. 1001 (going away) is what a browser sends on navigation or unload.
+          const code = payload.length >= 2 ? payload.readUInt16BE(0) : null;
+          const reason = payload.length > 2 ? payload.subarray(2).toString("utf8") : "";
+          onClose("peer close" + (code != null ? " code=" + code : " (no code)") + (reason ? " reason=" + JSON.stringify(reason) : ""));
           try { socket.end(); } catch { /* ignore */ }
           return;
         }
@@ -1430,6 +1535,7 @@ async function handleHttp(req, res) {
     const name = msg.name;
     const args = msg.arguments || msg.args || {};
     if (!name) { reject(res, 400, "missing name", origin); return; }
+    log("http call", name, "origin=" + (origin === undefined ? "(absent)" : JSON.stringify(origin)));
     const out = await dispatchCall(name, args);
     sendJson(res, out.ok ? 200 : 400, out, origin);
     return;
@@ -5976,12 +6082,12 @@ async function readDesignCraftBuf(buf, label) {
     { id: "solidcraft", title: "SolidCraft", driven: "bridge MCP solidcraft.* simple solid, render or export in the sandbox" },
     { id: "blender", title: "Blender", driven: "allowlisted headless command: blender --background --python-expr (cube + camera, BLENDER_WORKBENCH PNG)" },
     { id: "inkscape", title: "Inkscape", driven: "allowlisted command: inkscape --export-type=png|svg --export-filename=OUT INPUT" },
-    { id: "moho", title: "Moho", driven: "allowlisted official headless render (Lost Marble FAQ / Appendix G: Moho -r INPUT -f png). Does not invent a .moho file" },
+    { id: "moho", title: "Moho", driven: "bridge copies a template bundled in Moho.app into the sandbox (moho.sample), then the allowlisted official headless render (Moho -r INPUT -f png). Does not invent a .moho file" },
     { id: "jrender", title: "JRender", driven: "in-page: exp7-jrender main wasm/JS embedded, WebGPU draw, frame stats" },
     { id: "composition", title: "Exp7 view composition", driven: "in-page: JRender layout of two views (base + overlay), as in the official workflow" },
-    { id: "export", title: "Export bundle", driven: "in-page SVG/PNG download, and sandbox.write when the bridge is connected" },
-    { id: "artpack", title: "Art pack", driven: "agent-side: Claude's compile.mjs / Exp7Art; this page does not run the compiler" },
-    { id: "release", title: "Release", driven: "agent-side: exp7-platform lean / tools/pack.py; not run from this test" }
+    { id: "export", title: "Export bundle", driven: "bridge connected: sandbox.write of the SVG and PNG (no browser download, which closes the bridge WebSocket in Safari). Page only: browser download" },
+    { id: "artpack", title: "Art pack", driven: "bridge: read-only clone of exp7-jrender, then node tools/art/compile.mjs on a made-up pack in the sandbox" },
+    { id: "release", title: "Release", driven: "bridge: read-only clones of exp7-jrender and exp7-platform, tools/extract.py then tools/pack.py --verify-identical into the sandbox (test pack, nothing published)" }
   ];
 
   var REQUIRED_SKILL_TERMS = [
@@ -5994,7 +6100,8 @@ async function readDesignCraftBuf(buf, label) {
   var startedAt = null;
   var jrState = { renderer: null, stats: null, error: null };
   var art = { referencePng: null, referenceSvg: null, dcSvg: null, exportSvg: null, exportPng: null };
-  var bridge = { port: DEFAULT_PORT, ws: null, connected: false, hello: null, lastError: null };
+  var bridge = { port: DEFAULT_PORT, ws: null, connected: false, hello: null, lastError: null, closes: [], connects: 0 };
+  var currentStage = null;
 
   function $(id) { return document.getElementById(id); }
   function nowMs() { return performance.now(); }
@@ -6047,7 +6154,9 @@ async function readDesignCraftBuf(buf, label) {
         connected: bridge.connected,
         port: bridge.port,
         hello: bridge.hello || null,
-        lastError: bridge.lastError || null
+        lastError: bridge.lastError || null,
+        connects: bridge.connects,
+        closes: bridge.closes
       },
       jrender: {
         repo: "MatthewGRodriguez/exp7-jrender",
@@ -6219,6 +6328,7 @@ async function readDesignCraftBuf(buf, label) {
         if (msg.type === "hello") {
           bridge.hello = msg;
           bridge.connected = true;
+          bridge.connects++;
           bridge.lastError = null;
           try { ws.send(JSON.stringify({ v: 1, type: "register", tools: toolListForBridge() })); } catch (e) { logLine("register failed alone: " + e.message); }
           updateSummary();
@@ -6245,7 +6355,10 @@ async function readDesignCraftBuf(buf, label) {
           reject(new Error("WS error"));
         }
       });
-      ws.addEventListener("close", function () {
+      ws.addEventListener("close", function (ev) {
+        // Every close is recorded in the report with the stage that was running, so an unexpected one is never hidden.
+        bridge.closes.push({ at: new Date().toISOString(), stage: currentStage, code: ev.code, reason: ev.reason || "", wasClean: ev.wasClean, current: bridge.ws === ws });
+        logLine("WS close code=" + ev.code + (ev.reason ? " reason=" + ev.reason : "") + (currentStage ? " during " + currentStage : ""));
         if (bridge.ws === ws) {
           bridge.connected = false;
           bridge.ws = null;
@@ -6616,28 +6729,23 @@ async function readDesignCraftBuf(buf, label) {
     try {
       var st = await cliStatus();
       var app = st.apps && st.apps.moho;
-      var official = "Official headless route exists: Lost Marble FAQ / user manual Appendix G, Moho -r INPUT -f png -o OUT -start 1 -end 1 -v. This test allowlists that template and does not invent a .moho project (authoring format is not documented).";
       if (!app || !app.found) {
-        setRow("moho", "FAIL", appMissingDetail(st, "moho") + ". " + official, nowMs() - t0);
+        setRow("moho", "FAIL", appMissingDetail(st, "moho"), nowMs() - t0);
         return rows.moho;
       }
+      // Input: a template bundled inside Moho.app, copied into the sandbox by the bridge. Nothing is invented.
+      var sample = await httpCall("moho.sample", {});
+      extras.mohoSample = sample;
+      var out = await httpCall("cli.run", { template: "moho.render_png", input: sample.path, out: "moho-frame.png" });
+      extras.moho = { code: out.code, stdout: out.stdout, argvPreview: out.argvPreview };
+      if (!/Done!/.test(out.stdout || "")) throw new Error("Moho exited 0 but did not print Done!: " + String(out.stdout || "").slice(-300));
+      // Moho numbers the frame: -o moho-frame.png writes moho-frame_00001.png.
       var listed = await httpCall("sandbox.list", {});
-      var input = (listed.files || []).map(function (f) { return f.path; }).filter(function (p) { return /\.moho$/i.test(p); })[0];
-      if (!input) {
-        setRow("moho", "NOT RUN", app.path + " found. " + official + " No .moho file is in the sandbox, so the render was not started.", nowMs() - t0);
-        extras.moho = { found: true, path: app.path, version: app.version, reason: "no .moho input; authoring format not invented" };
-        return rows.moho;
-      }
-      var out = await httpCall("cli.run", { template: "moho.render_png", input: input, out: "moho-frame" });
-      extras.moho = out;
-      setRow("moho", "PASS", "official -r render of " + input, nowMs() - t0);
+      var frame = (listed.files || []).filter(function (f) { return /^moho-frame.*\.png$/i.test(f.path); })[0];
+      if (!frame) throw new Error("Moho reported Done! but no moho-frame*.png is in the sandbox");
+      setRow("moho", "PASS", "official -r render of bundled template " + sample.source.split("/").pop() + " frame 1 wrote " + frame.path + " (" + frame.size + " B)", nowMs() - t0);
     } catch (e) {
-      var msg = e.message || String(e);
-      if (/no input|does not invent/i.test(msg)) {
-        setRow("moho", "NOT RUN", msg, nowMs() - t0);
-      } else {
-        setRow("moho", "FAIL", msg, nowMs() - t0);
-      }
+      setRow("moho", "FAIL", e.message || String(e), nowMs() - t0);
     }
     return rows.moho;
   }
@@ -6803,30 +6911,32 @@ async function readDesignCraftBuf(buf, label) {
       art.exportSvg = svg;
       var png = await svgToPngBlob(svg, 390, 240);
       art.exportPng = png;
-      downloadBlob(new Blob([svg], { type: "image/svg+xml" }), "exp7-workflow-card.svg");
-      downloadBlob(png, "exp7-workflow-card.png");
-      notes.push("download SVG " + svg.length + " B and PNG " + png.size + " B");
+      // With the bridge connected the bundle goes to the sandbox only. A browser download (a.click on a download link) in Safari
+      // on file:// closes the bridge WebSocket (seen as "page disconnected: peer close" right after this stage), so it is not
+      // started then. Page-only runs (no bridge) download as before.
       var sandboxWritten = false;
+      var downloaded = false;
       if (bridge.connected) {
         try {
           await httpCall("sandbox.write", { path: "exp7-workflow-card.svg", contents: svg, encoding: "utf8" });
           var b64 = await blobToBase64(png);
           await httpCall("sandbox.write", { path: "exp7-workflow-card.png", contents: b64, encoding: "base64" });
           sandboxWritten = true;
-          notes.push("wrote both into the sandbox");
+          notes.push("wrote SVG " + svg.length + " B and PNG " + png.size + " B into the sandbox (no browser download while the bridge is connected)");
         } catch (e) {
           notes.push("sandbox write failed alone: " + (e.message || e));
         }
       } else {
-        notes.push("sandbox write not run (bridge not connected)");
+        downloadBlob(new Blob([svg], { type: "image/svg+xml" }), "exp7-workflow-card.svg");
+        downloadBlob(png, "exp7-workflow-card.png");
+        downloaded = true;
+        notes.push("page only: download SVG " + svg.length + " B and PNG " + png.size + " B");
       }
-      extras.export = { svgBytes: svg.length, pngBytes: png.size, sandboxWritten: sandboxWritten };
-      var ok = sandboxWritten || !bridge.connected;
-      // Download is required. Sandbox write is required when the bridge is connected.
-      if (!sandboxWritten && bridge.connected) {
-        setRow("export", "FAIL", notes.join(". "), nowMs() - t0);
-      } else {
+      extras.export = { svgBytes: svg.length, pngBytes: png.size, sandboxWritten: sandboxWritten, downloaded: downloaded };
+      if (sandboxWritten || downloaded) {
         setRow("export", "PASS", notes.join(". "), nowMs() - t0);
+      } else {
+        setRow("export", "FAIL", notes.join(". "), nowMs() - t0);
       }
     } catch (e) {
       setRow("export", "FAIL", (e.message || String(e)) + (notes.length ? " (" + notes.join("; ") + ")" : ""), nowMs() - t0);
@@ -6834,15 +6944,86 @@ async function readDesignCraftBuf(buf, label) {
     return rows.export;
   }
 
+  // Made-up test art only: a journal card in the compiler's SVG subset (no text; colours as #rrggbb).
+  var TEST_PACK_MANIFEST = {
+    format: "exp7-art-manifest/1", pack: "exp7-workflow-test", version: 1, app: "exp7-workflow",
+    note: "Made-up test art written by exp7-workflow.html. Not real data.",
+    pieces: [{
+      component: "Card", slot: "card.journal", file: "Card/card.journal.svg", fit: "stretch",
+      supports: { w: [1, 65536], h: [1, 65536] },
+      variants: { card: { idle: "#card-idle", hover: "#card-hover", press: "=hover" } },
+      motion: { loop: null, transitions: "state-table" },
+      references: ["made-up journal card drawn by exp7-workflow.html"]
+    }]
+  };
+  function testPackSvg() {
+    function card(id, paper, edge) {
+      return '  <g id="' + id + '">\n' +
+        '    <rect x="0" y="0" width="390" height="240" rx="12" fill="' + paper + '" stroke="' + edge + '" stroke-width="1"/>\n' +
+        '    <rect x="16" y="56" width="358" height="1" fill="#E6E1D8"/>\n' +
+        '    <rect x="16" y="110" width="56" height="56" fill="' + TOKENS.mint.toUpperCase() + '"/>\n' +
+        '    <rect x="86" y="110" width="56" height="56" fill="' + TOKENS.lavender.toUpperCase() + '"/>\n' +
+        '  </g>\n';
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 240" width="390" height="240" data-piece="Card/card.journal">\n' +
+      card("card-idle", "#FFFFFF", "#D9D4CC") + card("card-hover", "#FBFAF7", "#C9C3B8") + '</svg>\n';
+  }
+
+  function stdoutLine(out) { return String((out && out.stdout) || "").trim().split(/\r?\n/).filter(Boolean).pop() || ""; }
+
+  async function cloneRepo(name) {
+    var out = await httpCall("cli.run", { template: "repo.clone", repo: name });
+    var head = await httpCall("cli.run", { template: "repo.head", repo: name });
+    var sha = stdoutLine(head);
+    if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(name + " clone has no HEAD sha: " + sha);
+    return { repo: name, sha: sha, cloned: out.argvPreview && out.argvPreview[1] === "clone" };
+  }
+
   async function stageArtpack() {
     var t0 = nowMs();
-    setRow("artpack", "NOT RUN", "agent-side only: Claude's compile.mjs / Exp7Art compiles the art pack. This page does not run that compiler and does not pretend it did.", nowMs() - t0);
+    try {
+      var st = await cliStatus();
+      ["git", "node"].forEach(function (id) { if (!st.apps[id] || !st.apps[id].found) throw new Error(appMissingDetail(st, id)); });
+      await httpCall("sandbox.write", { path: "artpack/manifest.json", contents: JSON.stringify(TEST_PACK_MANIFEST, null, 1), encoding: "utf8" });
+      await httpCall("sandbox.write", { path: "artpack/Card/card.journal.svg", contents: testPackSvg(), encoding: "utf8" });
+      var repo = await cloneRepo("exp7-jrender");
+      var out = await httpCall("cli.run", { template: "artpack.compile", input: "artpack", out: "artpack/exp7-workflow-test.pack.json" });
+      var line = stdoutLine(out);
+      if (!/^compiled /.test(line)) throw new Error("compiler did not report compiled: " + line);
+      var file = await httpCall("sandbox.read", { path: "artpack/exp7-workflow-test.pack.json", encoding: "utf8" });
+      var pack = JSON.parse(file.contents);
+      if (pack.format !== "exp7-art-pack/1") throw new Error("compiled pack format is " + pack.format);
+      var piece = pack.pieces && pack.pieces[0];
+      var idle = piece && piece.variants && piece.variants.card && piece.variants.card.idle;
+      // Expected from the compiler's rules: rounded rect fill -> rrect, its stroke -> border, three plain rects -> rect.
+      var kinds = Array.isArray(idle) ? idle.map(function (it) { return it[0]; }).join(",") : "none";
+      if (kinds !== "rrect,border,rect,rect,rect") throw new Error("card idle drawing compiled to [" + kinds + "], expected [rrect,border,rect,rect,rect]");
+      extras.artpack = { repo: repo, compiler: line, sources: pack.sources, pieces: pack.pieces.length, idleItems: idle.map(function (it) { return it[0]; }), bytes: file.size };
+      setRow("artpack", "PASS", "exp7-jrender " + repo.sha.slice(0, 7) + " tools/art/compile.mjs: " + line + "; " + pack.format + ", card idle = " + extras.artpack.idleItems.join(", "), nowMs() - t0);
+    } catch (e) {
+      setRow("artpack", "FAIL", e.message || String(e), nowMs() - t0);
+    }
     return rows.artpack;
   }
 
   async function stageRelease() {
     var t0 = nowMs();
-    setRow("release", "NOT RUN", "agent-side only: the exp7-platform lean and tools/pack.py live in the product repo. This test does not pack a release.", nowMs() - t0);
+    try {
+      var st = await cliStatus();
+      ["git", "python3"].forEach(function (id) { if (!st.apps[id] || !st.apps[id].found) throw new Error(appMissingDetail(st, id)); });
+      var jr = await cloneRepo("exp7-jrender");
+      var pf = await cloneRepo("exp7-platform");
+      var ex = await httpCall("cli.run", { template: "release.extract", out: "release/src" });
+      var pk = await httpCall("cli.run", { template: "release.pack", input: "release/src", out: "release/exp7-platform-lean.test-pack.html" });
+      var text = String(pk.stdout || "") + "\n" + String(pk.stderr || "");
+      if (!/byte-identical/.test(text)) throw new Error("pack.py did not report byte-identical: " + text.slice(-300));
+      var wrote = /wrote \S+ \((\d+) bytes, sha256 ([0-9a-f]{64})\)/.exec(text);
+      if (!(await sandboxHas("release/exp7-platform-lean.test-pack.html"))) throw new Error("pack.py reported ok but the test pack is not in the sandbox");
+      extras.release = { jrender: jr, platform: pf, extract: stdoutLine(ex), pack: stdoutLine(pk), bytes: wrote ? +wrote[1] : null, sha256: wrote ? wrote[2] : null };
+      setRow("release", "PASS", "test pack in the sandbox only: exp7-platform " + pf.sha.slice(0, 7) + " lean extracted and repacked with exp7-jrender " + jr.sha.slice(0, 7) + " tools/pack.py, byte-identical" + (wrote ? " (" + wrote[1] + " B, sha256 " + wrote[2].slice(0, 12) + ")" : "") + ". Nothing pushed or published", nowMs() - t0);
+    } catch (e) {
+      setRow("release", "FAIL", e.message || String(e), nowMs() - t0);
+    }
     return rows.release;
   }
 
@@ -6866,11 +7047,14 @@ async function readDesignCraftBuf(buf, label) {
   async function runStage(id) {
     var fn = STAGE_FNS[id];
     if (!fn) throw new Error("unknown stage: " + id);
+    currentStage = id;
     try {
       return await fn();
     } catch (e) {
       setRow(id, "FAIL", e.message || String(e), 0);
       return rows[id];
+    } finally {
+      currentStage = null;
     }
   }
 
