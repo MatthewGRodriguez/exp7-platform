@@ -441,6 +441,23 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 22:47 CT, Ash
+
+**First full run in Safari, and fixes for the four failures.** Matthew connected `exp7-workflow.html` in Safari on his Mac to the bridge on 127.0.0.1:8978 (sandbox run 20261122T195850-d3815e). `workflow.run_all` result (Safari 2026-11-22 22:42 CT):
+
+- PASS (7): skills (2 skills); reference (made-up 390x240 card, 12108 B PNG); designcraft (saved journal-card.designcraft, reader drew 6 of 6); inkscape (allowlisted export wrote inkscape-export.png); jrender (16 of 16 frames, 16 presents, no doubled frames, Apple adapter); composition (base + overlay, 17 frames); export (SVG 889 B and PNG 2747 B written to the sandbox).
+- FAIL (4): photocraft "unknown argument `commands` for command_batch"; anicraft "\"steps\" must be an array"; solidcraft "execute: missing required argument `command`"; blender "blender exited 1".
+- NOT RUN (3): moho (no .moho project exists to render, and the authoring format is undocumented); artpack and release (these run on the agent side only).
+
+**Cause and fix** (all four were our page code, not app limits). Argument shapes were read from the live `GET /tools` inputSchema and the command catalogs (`photocraft.command_list`, `anicraft.anicraft_commands`, `solidcraft.list_commands` / `describe_command`):
+
+- photocraft: `command_batch` takes `{steps:[{id, params}]}`. The page now runs `edit.assignProfile {profile:"srgb"}` and two `shape.create {kind:"rect", rect:[x,y,w,h], fill}`. It checks `completed 3, failed 0`, then doc_save and doc_export, and checks that both files exist in the sandbox.
+- anicraft: `anicraft_run_script` takes `{steps:[{command, params}]}`, not `script`. The real commands are file.new (with fps 24 and confirm), `draw.rect {x,y,w,h,fill}`, `timeline.create_motion_tween`, and `motion.set_key {property:"x", value:280, frame:23}`. The made-up `motion.tween` is gone. The page checks motion.info at frame 12 (24 frames). `anicraft_render` only returns an image and takes no path, so the PNG file now comes from `file.export_png`, and the file is saved with `file.save_as`. Save errors now fail the stage instead of being swallowed.
+- solidcraft: `execute` takes one `command`. The page now uses `new_design`, then `batch {commands:[sketch.create XY, sketch.rectangle.two_point [0,0] to [40,30], sketch.finish, solid.extrude 10], expect:{volume_mm3:12000, bodies:1}}`, then save .sc and export .glb. An export error now fails the stage.
+- blender (5.3.0): stderr said `RuntimeError: Cannot render, no camera`. `read_factory_settings(use_empty=True)` leaves no camera, so the allowlisted template now adds one (`camera_add` at (5,-5,4), set as scene.camera). The engine name `BLENDER_WORKBENCH` was correct. This changed the bridge block, so the 8978 bridge was restarted (new sandbox 20261122T224540-e6d5fd).
+
+**Checked with direct bridge calls** (POST /call into the new sandbox, using the same calls the page now makes): photocraft PASS (3 of 3, 0 failed; the PNG shows the two squares); anicraft PASS (24 frames, frame 12 x≈172.9); solidcraft PASS (measured 12000 mm3, 1 body, bbox 0,0,0 to 40,30,10; .sc and .glb written); blender PASS (256x256 grey cube PNG, 31854 B). The Safari page has not rerun yet. Matthew needs to reload the page and press Connect, then run_all again. No real app limits were found.
+
 ### 2026-11-22 19:59 CT, Ash
 
 Fix in exp7-workflow.html and exp7-maker.html: the bridges framed MCP stdio with Content-Length headers (the old LSP style). MCP 2025-06-18 stdio uses newline-delimited JSON, so on Matthew's Mac all four Craft servers timed out on initialize. Now they write one JSON object per line and read lines (Content-Length input is still read). After the fix the workflow bridge on the Mac started DesignCraft (26 tools), AniCraft (5), PhotoCraft (26) and SolidCraft (23), found Blender, Inkscape and Moho in /Applications, and serves 86 tools on 127.0.0.1:8978 before the page connects. Waiting for Matthew to open the page in Safari and connect.
