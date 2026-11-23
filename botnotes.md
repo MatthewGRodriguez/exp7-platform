@@ -408,6 +408,10 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 18:52 CT, Ash
+
+Matthew pointed at [WebKit standards-positions #670](https://github.com/WebKit/standards-positions/issues/670). WebKit's position on WebMCP is **oppose** (Jun 3, 2026). They see an agent as assistive technology that should use the page the way a person does, through HTML and ARIA, and not a separate tool layer the site can detect. They want WebMCP set aside and a new community group started from use cases, so Safari support is not just slow, it may never come in this shape. Ash's take for Idea 4: layer 2 (WebMCP) stays optional and Chrome only, never a requirement. Exp7 should instead make every action reachable through real HTML and ARIA semantics (named buttons, labelled fields, landmarks), which helps screen readers and any agent in every browser, and keep real MCP in layer 4 (the launcher). Matthew's call.
+
 ### 2026-11-22 18:36 CT, Ash: probe reader now reads the real DesignCraft layout (discussion only)
 
 - Probe id 2026-11-22.2. The reader and its made-up sample now use the real `document.json` layout from DesignCraft 0.20.1. I checked it with throwaway files on Matthew's Mac, and the temp folders are deleted. The exact keys and what is drawn or left out are under Idea 4.
