@@ -1,0 +1,134 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "t-tin",
+ "title": "Tin",
+ "views": {
+  "object": {
+   "w": 320,
+   "h": 320
+  },
+  "card": {
+   "w": 400,
+   "h": 320
+  }
+ },
+ "light": {
+  "type": "AREA",
+  "sizeM": 0.5,
+  "azimuthDeg": -40,
+  "elevationDeg": 50,
+  "distanceM": 1.6
+ },
+ "camera": {
+  "focalMm": 105,
+  "elevationDeg": 26,
+  "azimuthDeg": 32,
+  "framing": 1.25
+ },
+ "render": {
+  "samples": 96,
+  "scale": 2
+ },
+ "object": {
+  "kind": "parts",
+  "parts": [
+   {
+    "name": "Can",
+    "primitive": {
+     "type": "cylinder",
+     "sides": 24,
+     "radiusMm": 50,
+     "heightMm": 90
+    },
+    "material": {
+     "color": "mint",
+     "roughness": 0.3,
+     "specular": 0.6
+    }
+   },
+   {
+    "name": "Lid",
+    "primitive": {
+     "type": "cylinder",
+     "sides": 24,
+     "radiusMm": 53,
+     "heightMm": 14
+    },
+    "at": [
+     0,
+     0,
+     90
+    ],
+    "material": {
+     "color": "lavender",
+     "roughness": 0.3,
+     "specular": 0.6
+    }
+   }
+  ]
+ },
+ "motions": [
+  {
+   "id": "lift",
+   "trigger": "click",
+   "part": "Lid",
+   "kind": "translate",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "from": 0,
+   "to": 45,
+   "durationMs": 520,
+   "easing": "easeOut",
+   "overshoot": 4,
+   "toggle": true
+  },
+  {
+   "id": "twist",
+   "trigger": "click",
+   "part": "Lid",
+   "kind": "rotate",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "from": 0,
+   "to": 30,
+   "durationMs": 300,
+   "easing": "easeInOut",
+   "toggle": true
+  }
+ ],
+ "interaction": {
+  "interrupt": "ignore"
+ },
+ "palette": {
+  "paper": "#FFFFFF",
+  "ink": "#1F1D2B",
+  "mutedInk": "#5A5670",
+  "rule": "#E3E0EA",
+  "lavender": "#C9B8F2",
+  "mint": "#BFE8D6"
+ },
+ "card": {
+  "title": "Tin",
+  "button": "Open",
+  "buttonEnd": "Close",
+  "result": "Closed",
+  "resultEnd": "Open",
+  "resultBusy": "Opening...",
+  "resultBusyBack": "Closing...",
+  "buttonFill": "mint"
+ },
+ "poses": {
+  "hoverLiftMm": 5,
+  "pressScale": 0.97,
+  "framesPerMotion": 8
+ },
+ "timing": {
+  "pressMs": 60
+ }
+}

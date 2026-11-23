@@ -248,7 +248,7 @@ import zlib from "node:zlib";
 
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const PROTOCOL = "2025-06-18";
-const BRIDGE_VERSION = "0.7.0";
+const BRIDGE_VERSION = "0.8.0";
 const CALL_TIMEOUT_MS = 120000;
 const DEFAULT_PORT = 8978;
 
@@ -919,7 +919,7 @@ const TEMPLATES = {
   "pipeline.blender_job": {
     app: "blender",
     timeoutMs: 900000,
-    description: "Headless Blender (Cycles, one AREA light, the UI camera) on the pipeline's own files: <sandbox>/<dir>/params.json and <dir>/geometry/<params geometry.objFile> (SolidCraft: d20.obj or box.obj), PNG per pose (+ a flat face-id PNG per pose for the box) + projections.json into <dir>/blender. The Python is fixed in this bridge (written to a temp file); the first Metal render compiles kernels, so the timeout is 15 min.",
+    description: "Headless Blender (Cycles, one AREA light, the UI camera) on the pipeline's own files: <sandbox>/<dir>/params.json and <dir>/geometry/<params geometry.objFile> (SolidCraft: d20.obj or object.obj), PNG per pose (+ a flat face-id PNG per pose for part objects) + projections.json into <dir>/blender. The Python is fixed in this bridge (written to a temp file); the first Metal render compiles kernels, so the timeout is 15 min.",
     params: { dir: "pipeline/<brief id>" },
     argv(bin, params) {
       if (typeof params.dir !== "string" || !/^pipeline\/[a-z0-9][a-z0-9-]{0,63}$/.test(params.dir)) throw new Error("pipeline.blender_job dir must be pipeline/<brief id>");
@@ -1189,7 +1189,7 @@ function pushPage(obj) {
 }
 
 // The Blender job: fixed Python (below), data only from the sandbox parameters file and the SolidCraft geometry.
-const BLENDER_JOB_PY = "# exp7 pipeline Blender job (fixed in the bridge; reads only the parameters file and the SolidCraft geometry). One light, one scene.\nimport bpy, json, sys, math, os, time\nfrom mathutils import Matrix, Vector\nfrom bpy_extras.object_utils import world_to_camera_view\nargv = sys.argv[sys.argv.index(\"--\") + 1:]\nparams_path, geo_path, out_dir = argv[0], argv[1], argv[2]\nP = json.load(open(params_path))\nMM = 0.001\nKIND = P.get(\"kind\", \"d20\")\nos.makedirs(out_dir, exist_ok=True)\nreport = {\"blender\": bpy.app.version_string, \"kind\": KIND, \"params\": os.path.basename(params_path), \"geometry\": os.path.basename(geo_path), \"poses\": {}, \"notes\": []}\nbpy.ops.wm.read_factory_settings(use_empty=True)\nsc = bpy.context.scene\nbpy.ops.wm.obj_import(filepath=geo_path, forward_axis='Y', up_axis='Z', global_scale=MM)\nmeshes = [o for o in bpy.context.selected_objects if o.type == 'MESH']\n\ndef mat(name, rgb, rough, spec=None):\n    m = bpy.data.materials.new(name); m.use_nodes = True\n    b = m.node_tree.nodes.get(\"Principled BSDF\")\n    b.inputs[\"Base Color\"].default_value = (rgb[0], rgb[1], rgb[2], 1.0)\n    b.inputs[\"Roughness\"].default_value = rough\n    if spec is not None:\n        for key in (\"Specular IOR Level\", \"Specular\"):\n            if key in b.inputs:\n                b.inputs[key].default_value = spec\n    return m, b\nC = P[\"colorsLinear\"]\nmground, bg = mat(\"ground\", C[\"ground\"], 1.0, 0.0)\nbpy.ops.mesh.primitive_plane_add(size=4.0 if KIND != \"box\" else 8.0, location=(0, 0, 0))\nground = bpy.context.object; ground.data.materials.append(mground)\nworld = bpy.data.worlds.new(\"none\"); world.use_nodes = False; world.color = (0, 0, 0); sc.world = world\n\nL = P[\"light\"]\nld = bpy.data.lights.new(\"key\", 'AREA'); ld.shape = 'SQUARE'; ld.size = L[\"sizeM\"]; ld.energy = L[\"powerW\"]\nlo_ = bpy.data.objects.new(\"key\", ld); sc.collection.objects.link(lo_)\nlp = Vector(L[\"posMm\"]) * MM; lt = Vector(L[\"target\"]) * MM\nlo_.location = lp\nlo_.rotation_euler = (lt - lp).to_track_quat('-Z', 'Y').to_euler()\n\nK = P[\"camera\"]\ncd = bpy.data.cameras.new(\"ui\"); cd.lens = K[\"focalMm\"]; cd.sensor_width = K[\"sensorMm\"]; cd.sensor_fit = 'HORIZONTAL'\ncd.clip_start = K[\"nearMm\"] * MM; cd.clip_end = K[\"farMm\"] * MM\ncam = bpy.data.objects.new(\"ui\", cd); sc.collection.objects.link(cam)\nr_, u_, f_ = Vector(K[\"right\"]), Vector(K[\"up\"]), Vector(K[\"fwd\"])\np_ = Vector(K[\"posMm\"]) * MM\ncam.matrix_world = Matrix(((r_.x, u_.x, -f_.x, p_.x), (r_.y, u_.y, -f_.y, p_.y), (r_.z, u_.z, -f_.z, p_.z), (0, 0, 0, 1)))\nsc.camera = cam\n\nR = P[\"render\"]\ndev_used = \"CPU\"\ndef cycles_setup():\n    global dev_used\n    sc.render.engine = 'CYCLES'\n    try:\n        prefs = bpy.context.preferences.addons['cycles'].preferences\n        prefs.compute_device_type = 'METAL'\n        prefs.get_devices()\n        metal = [d for d in prefs.devices if d.type == 'METAL']\n        for d in prefs.devices:\n            d.use = d.type == 'METAL'\n        if metal:\n            sc.cycles.device = 'GPU'; dev_used = \"GPU METAL \" + \", \".join(d.name for d in metal)\n    except Exception as e:\n        report[\"notes\"].append(\"GPU setup: %s\" % e)\n    sc.cycles.samples = R[\"samples\"]\n    sc.cycles.use_denoising = bool(R[\"denoise\"])\n    sc.cycles.caustics_reflective = bool(L[\"caustics\"])\n    sc.cycles.caustics_refractive = bool(L[\"caustics\"])\n    sc.cycles.max_bounces = L[\"bounces\"][\"max\"]\n    sc.cycles.transmission_bounces = L[\"bounces\"][\"transmission\"]\n    sc.cycles.seed = 0\ncycles_setup()\nreport[\"device\"] = dev_used\nsc.render.resolution_x = R[\"w\"]; sc.render.resolution_y = R[\"h\"]; sc.render.resolution_percentage = 100\nsc.view_settings.view_transform = R[\"viewTransform\"]\nsc.view_settings.look = 'None'\nsc.render.film_transparent = False\nsc.render.image_settings.file_format = 'PNG'\nsc.render.image_settings.color_mode = 'RGB'\nsc.render.image_settings.color_depth = '8'\n\ndef proj(w):\n    q = world_to_camera_view(sc, cam, w)\n    return [q.x * R[\"w\"], (1 - q.y) * R[\"h\"]]\n\ndef run_d20():\n    if len(meshes) != 1:\n        raise SystemExit(\"expected one mesh from the geometry file, got %d\" % len(meshes))\n    die = meshes[0]\n    bpy.ops.object.select_all(action='DESELECT'); die.select_set(True)\n    bpy.context.view_layer.objects.active = die\n    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)\n    G = P[\"geometry\"]\n    faces = P[\"numbering\"][\"faces\"]\n    planes = [(Vector(f[\"n\"]), Vector(f[\"n\"]).dot(Vector(f[\"c\"]))) for f in faces]\n    dev = 0.0\n    lo = [1e9] * 3; hi = [-1e9] * 3\n    for v in die.data.vertices:\n        p = v.co / MM\n        dev = max(dev, abs(max(n.dot(p) - d for (n, d) in planes)))\n        for i in range(3):\n            lo[i] = min(lo[i], p[i]); hi[i] = max(hi[i], p[i])\n    report[\"meshCheck\"] = {\"vertices\": len(die.data.vertices), \"polygons\": len(die.data.polygons), \"maxPlaneDeviationMm\": dev, \"bboxMm\": [lo, hi]}\n    if dev > 0.01:\n        raise SystemExit(\"imported geometry is not the parameter file's icosahedron: a vertex is %.4f mm off the face planes\" % dev)\n    mbody, _ = mat(\"body\", C[\"body\"], 0.35)\n    mnum, _ = mat(\"numerals\", C[\"numerals\"], 0.5)\n    die.data.materials.clear(); die.data.materials.append(mbody)\n    die.matrix_world = Matrix.Identity(4)\n    nums = []\n    N = P[\"numerals\"]\n    for f in faces:\n        cu = bpy.data.curves.new(\"n%d\" % f[\"number\"], 'FONT')\n        cu.body = str(f[\"number\"]) + (\".\" if f[\"number\"] in (6, 9) else \"\")\n        cu.size = N[\"heightMm\"] * MM / 0.72\n        cu.align_x = 'CENTER'; cu.align_y = 'CENTER'\n        cu.extrude = N[\"depthMm\"] * MM / 2\n        ob = bpy.data.objects.new(\"n%d\" % f[\"number\"], cu)\n        sc.collection.objects.link(ob)\n        ob.data.materials.append(mnum)\n        r, u, n, c = Vector(f[\"r\"]), Vector(f[\"u\"]), Vector(f[\"n\"]), Vector(f[\"c\"])\n        t = (c + n * (N[\"offsetMm\"] + N[\"depthMm\"] / 2)) * MM\n        ob.parent = die\n        ob.matrix_parent_inverse = Matrix.Identity(4)\n        ob.matrix_basis = Matrix(((r.x, u.x, n.x, t.x), (r.y, u.y, n.y, t.y), (r.z, u.z, n.z, t.z), (0, 0, 0, 1)))\n        nums.append(ob)\n    V = [Vector(v) for v in G[\"V\"]]\n    for pose in P[\"poses\"]:\n        t0 = time.time()\n        Rm = pose[\"R\"]; s = pose[\"scale\"]; t = Vector(pose[\"t\"]) * MM\n        M = Matrix.Translation(t) @ Matrix(((Rm[0], Rm[1], Rm[2], 0), (Rm[3], Rm[4], Rm[5], 0), (Rm[6], Rm[7], Rm[8], 0), (0, 0, 0, 1))) @ Matrix.Diagonal((s, s, s, 1))\n        die.matrix_world = M\n        hide = bool(pose.get(\"hidden\"))\n        die.hide_render = hide\n        for ob in nums:\n            ob.hide_render = hide\n        bpy.context.view_layer.update()\n        out = os.path.join(out_dir, pose[\"name\"] + \".png\")\n        sc.render.filepath = out\n        bpy.ops.render.render(write_still=True)\n        verts = [proj(M @ (v * MM)) for v in V]\n        vis = []\n        for i, fc in enumerate(faces):\n            n = (M.to_3x3() @ Vector(fc[\"n\"])).normalized()\n            c = M @ (Vector(fc[\"c\"]) * MM)\n            if n.dot(cam.matrix_world.translation - c) > 0:\n                vis.append(i)\n        report[\"poses\"][pose[\"name\"]] = {\"png\": pose[\"name\"] + \".png\", \"verts\": verts, \"visible\": vis, \"hidden\": hide, \"seconds\": round(time.time() - t0, 2)}\n        print(\"rendered\", pose[\"name\"], round(time.time() - t0, 2), \"s\")\n\ndef srgb_to_lin(c):\n    c = c / 255.0\n    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4\n\ndef run_box():\n    G = P[\"geometry\"]\n    parts = {p[\"id\"]: p for p in G[\"parts\"]}\n    byname = {o.name: o for o in meshes}\n    # OBJ import may suffix duplicate names; the SolidCraft body names must come through as they are\n    if sorted(byname.keys()) != sorted(parts.keys()):\n        raise SystemExit(\"geometry objects %s are not the parameters' parts %s\" % (sorted(byname.keys()), sorted(parts.keys())))\n    mats = {\"kraft\": mat(\"kraft\", C[\"kraft\"], P[\"materials\"][\"kraft\"][\"roughness\"], P[\"materials\"][\"kraft\"][\"specular\"])[0],\n            \"tape\": mat(\"tape\", C[\"tape\"], P[\"materials\"][\"tape\"][\"roughness\"], P[\"materials\"][\"tape\"][\"specular\"])[0]}\n    ids = P[\"idColors\"]\n    idm = []\n    for k, c in enumerate(ids):\n        m = bpy.data.materials.new(\"id%d\" % k)\n        m.diffuse_color = (srgb_to_lin(c[0]), srgb_to_lin(c[1]), srgb_to_lin(c[2]), 1.0)\n        idm.append(m)\n    faces_by_part = {}\n    for f in G[\"faces\"]:\n        faces_by_part.setdefault(f[\"part\"], []).append(f)\n    check = {}\n    idobjs = {}\n    for pid, ob in byname.items():\n        bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob\n        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)\n        pt = parts[pid]\n        lo = [1e9] * 3; hi = [-1e9] * 3\n        for v in ob.data.vertices:\n            p = v.co / MM\n            for i in range(3):\n                lo[i] = min(lo[i], p[i]); hi[i] = max(hi[i], p[i])\n        bdev = max(max(abs(lo[i] - pt[\"min\"][i]), abs(hi[i] - pt[\"max\"][i])) for i in range(3))\n        # classify every polygon onto one of the part's analytic faces (normal, plane, inside one of its rectangles)\n        unc = 0; unc_area = 0.0; tot_area = 0.0; assign = []\n        for poly in ob.data.polygons:\n            c = poly.center / MM; n = poly.normal; a = poly.area / (MM * MM); tot_area += a\n            hit = 0\n            for f in faces_by_part.get(pid, []):\n                fn = Vector(f[\"n\"])\n                if n.dot(fn) < 0.999:\n                    continue\n                q0 = Vector(f[\"polys\"][0][0])\n                if abs((c - q0).dot(fn)) > 0.02:\n                    continue\n                inside = False\n                for rect in f[\"polys\"]:\n                    xs = [v[0] for v in rect]; ys = [v[1] for v in rect]; zs = [v[2] for v in rect]\n                    if min(xs) - 0.02 <= c.x <= max(xs) + 0.02 and min(ys) - 0.02 <= c.y <= max(ys) + 0.02 and min(zs) - 0.02 <= c.z <= max(zs) + 0.02:\n                        inside = True; break\n                if inside:\n                    hit = f[\"id\"]; break\n            if not hit:\n                unc += 1; unc_area += a\n            assign.append(hit)\n        check[pid] = {\"vertices\": len(ob.data.vertices), \"polygons\": len(ob.data.polygons), \"bboxMm\": [lo, hi], \"bboxDevMm\": bdev, \"unclassifiedPolygons\": unc, \"unclassifiedAreaMm2\": unc_area, \"areaMm2\": tot_area}\n        if bdev > 0.01:\n            raise SystemExit(\"%s: imported bbox is %.4f mm off the parameters' part\" % (pid, bdev))\n        if unc_area > 1e-6 * max(1.0, tot_area):\n            raise SystemExit(\"%s: %d polygons (%.3f mm2) lie on no analytic face\" % (pid, unc, unc_area))\n        ob.data.materials.clear(); ob.data.materials.append(mats[pt[\"material\"]])\n        # the face-id twin: same mesh, one flat material per analytic face\n        twin = ob.copy(); twin.data = ob.data.copy(); twin.name = pid + \".id\"; sc.collection.objects.link(twin)\n        twin.data.materials.clear()\n        for m in idm:\n            twin.data.materials.append(m)\n        twin.data.polygons.foreach_set(\"material_index\", assign)\n        twin.hide_render = True\n        idobjs[pid] = twin\n    report[\"meshCheck\"] = check\n    def pose_matrix(pt, pose):\n        s = pose[\"scale\"]; t = Vector(pose[\"t\"]) * MM\n        M = Matrix.Translation(t) @ Matrix.Diagonal((s, s, s, 1))\n        if pt[\"pivot\"]:\n            ang = pose[\"angles\"].get(pt[\"follows\"], 0.0)\n            pv = Vector(pt[\"pivot\"]) * MM\n            M = M @ Matrix.Translation(pv) @ Matrix.Rotation(math.radians(ang), 4, Vector(pt[\"axis\"])) @ Matrix.Translation(-pv)\n        return M\n    for pose in P[\"poses\"]:\n        t0 = time.time()\n        hide = bool(pose.get(\"hidden\"))\n        Ms = {pid: pose_matrix(parts[pid], pose) for pid in byname}\n        for pid, ob in byname.items():\n            ob.matrix_world = Ms[pid]; ob.hide_render = hide\n            idobjs[pid].matrix_world = Ms[pid]; idobjs[pid].hide_render = True\n        ground.hide_render = False\n        bpy.context.view_layer.update()\n        cycles_setup()\n        sc.render.filepath = os.path.join(out_dir, pose[\"name\"] + \".png\")\n        bpy.ops.render.render(write_still=True)\n        t1 = time.time()\n        rec = {\"png\": pose[\"name\"] + \".png\", \"hidden\": hide, \"seconds\": round(t1 - t0, 2), \"parts\": {}}\n        if not hide:\n            # face-id pass: Workbench, flat material colours, no anti-aliasing, ground and box hidden\n            for pid, ob in byname.items():\n                ob.hide_render = True; idobjs[pid].hide_render = False\n            ground.hide_render = True\n            sc.render.engine = 'BLENDER_WORKBENCH'\n            sh = sc.display.shading\n            sh.light = 'FLAT'; sh.color_type = 'MATERIAL'\n            for attr, val in ((\"show_shadows\", False), (\"show_cavity\", False), (\"show_object_outline\", False), (\"show_specular_highlight\", False), (\"show_xray\", False), (\"use_dof\", False), (\"show_backface_culling\", False)):\n                if hasattr(sh, attr):\n                    setattr(sh, attr, val)\n            if hasattr(sh, \"background_type\"):\n                sh.background_type = 'WORLD'\n            sc.display.render_aa = 'OFF'\n            sc.render.filepath = os.path.join(out_dir, pose[\"name\"] + \".id.png\")\n            bpy.ops.render.render(write_still=True)\n            rec[\"idPng\"] = pose[\"name\"] + \".id.png\"\n            for pid in byname:\n                idobjs[pid].hide_render = True\n        for pid, pt in parts.items():\n            rec[\"parts\"][pid] = [proj(Ms[pid] @ (Vector(v) * MM)) for v in pt[\"V\"]]\n        rec[\"idSeconds\"] = round(time.time() - t1, 2)\n        report[\"poses\"][pose[\"name\"]] = rec\n        print(\"rendered\", pose[\"name\"], rec[\"seconds\"], \"s + id\", rec[\"idSeconds\"], \"s\")\n\nif KIND == \"box\":\n    run_box()\nelse:\n    run_d20()\njson.dump(report, open(os.path.join(out_dir, \"projections.json\"), \"w\"), indent=1)\nprint(\"exp7 blender job done:\", len(P[\"poses\"]), \"poses,\", dev_used)\n";
+const BLENDER_JOB_PY = "# exp7 pipeline Blender job (fixed in the bridge; reads only the parameters file and the SolidCraft geometry). One light, one scene.\nimport bpy, json, sys, math, os, time\nfrom mathutils import Matrix, Vector\nfrom bpy_extras.object_utils import world_to_camera_view\nargv = sys.argv[sys.argv.index(\"--\") + 1:]\nparams_path, geo_path, out_dir = argv[0], argv[1], argv[2]\nP = json.load(open(params_path))\nMM = 0.001\nKIND = P.get(\"kind\", \"d20\")\nos.makedirs(out_dir, exist_ok=True)\nreport = {\"blender\": bpy.app.version_string, \"kind\": KIND, \"params\": os.path.basename(params_path), \"geometry\": os.path.basename(geo_path), \"poses\": {}, \"notes\": []}\nbpy.ops.wm.read_factory_settings(use_empty=True)\nsc = bpy.context.scene\nbpy.ops.wm.obj_import(filepath=geo_path, forward_axis='Y', up_axis='Z', global_scale=MM)\nmeshes = [o for o in bpy.context.selected_objects if o.type == 'MESH']\n\ndef mat(name, rgb, rough, spec=None):\n    m = bpy.data.materials.new(name); m.use_nodes = True\n    b = m.node_tree.nodes.get(\"Principled BSDF\")\n    b.inputs[\"Base Color\"].default_value = (rgb[0], rgb[1], rgb[2], 1.0)\n    b.inputs[\"Roughness\"].default_value = rough\n    if spec is not None:\n        for key in (\"Specular IOR Level\", \"Specular\"):\n            if key in b.inputs:\n                b.inputs[key].default_value = spec\n    return m, b\nC = P[\"colorsLinear\"]\nmground, bg = mat(\"ground\", C[\"ground\"], 1.0, 0.0)\nbpy.ops.mesh.primitive_plane_add(size=4.0 if KIND == \"d20\" else 8.0, location=(0, 0, 0))\nground = bpy.context.object; ground.data.materials.append(mground)\nworld = bpy.data.worlds.new(\"none\"); world.use_nodes = False; world.color = (0, 0, 0); sc.world = world\n\nL = P[\"light\"]\nld = bpy.data.lights.new(\"key\", 'AREA'); ld.shape = 'SQUARE'; ld.size = L[\"sizeM\"]; ld.energy = L[\"powerW\"]\nlo_ = bpy.data.objects.new(\"key\", ld); sc.collection.objects.link(lo_)\nlp = Vector(L[\"posMm\"]) * MM; lt = Vector(L[\"target\"]) * MM\nlo_.location = lp\nlo_.rotation_euler = (lt - lp).to_track_quat('-Z', 'Y').to_euler()\n\nK = P[\"camera\"]\ncd = bpy.data.cameras.new(\"ui\"); cd.lens = K[\"focalMm\"]; cd.sensor_width = K[\"sensorMm\"]; cd.sensor_fit = 'HORIZONTAL'\ncd.clip_start = K[\"nearMm\"] * MM; cd.clip_end = K[\"farMm\"] * MM\ncam = bpy.data.objects.new(\"ui\", cd); sc.collection.objects.link(cam)\nr_, u_, f_ = Vector(K[\"right\"]), Vector(K[\"up\"]), Vector(K[\"fwd\"])\np_ = Vector(K[\"posMm\"]) * MM\ncam.matrix_world = Matrix(((r_.x, u_.x, -f_.x, p_.x), (r_.y, u_.y, -f_.y, p_.y), (r_.z, u_.z, -f_.z, p_.z), (0, 0, 0, 1)))\nsc.camera = cam\n\nR = P[\"render\"]\ndev_used = \"CPU\"\ndef cycles_setup():\n    global dev_used\n    sc.render.engine = 'CYCLES'\n    try:\n        prefs = bpy.context.preferences.addons['cycles'].preferences\n        prefs.compute_device_type = 'METAL'\n        prefs.get_devices()\n        metal = [d for d in prefs.devices if d.type == 'METAL']\n        for d in prefs.devices:\n            d.use = d.type == 'METAL'\n        if metal:\n            sc.cycles.device = 'GPU'; dev_used = \"GPU METAL \" + \", \".join(d.name for d in metal)\n    except Exception as e:\n        report[\"notes\"].append(\"GPU setup: %s\" % e)\n    sc.cycles.samples = R[\"samples\"]\n    sc.cycles.use_denoising = bool(R[\"denoise\"])\n    sc.cycles.caustics_reflective = bool(L[\"caustics\"])\n    sc.cycles.caustics_refractive = bool(L[\"caustics\"])\n    sc.cycles.max_bounces = L[\"bounces\"][\"max\"]\n    sc.cycles.transmission_bounces = L[\"bounces\"][\"transmission\"]\n    sc.cycles.seed = 0\ncycles_setup()\nreport[\"device\"] = dev_used\nsc.render.resolution_x = R[\"w\"]; sc.render.resolution_y = R[\"h\"]; sc.render.resolution_percentage = 100\nsc.view_settings.view_transform = R[\"viewTransform\"]\nsc.view_settings.look = 'None'\nsc.render.film_transparent = False\nsc.render.image_settings.file_format = 'PNG'\nsc.render.image_settings.color_mode = 'RGB'\nsc.render.image_settings.color_depth = '8'\n\ndef proj(w):\n    q = world_to_camera_view(sc, cam, w)\n    return [q.x * R[\"w\"], (1 - q.y) * R[\"h\"]]\n\ndef run_d20():\n    if len(meshes) != 1:\n        raise SystemExit(\"expected one mesh from the geometry file, got %d\" % len(meshes))\n    die = meshes[0]\n    bpy.ops.object.select_all(action='DESELECT'); die.select_set(True)\n    bpy.context.view_layer.objects.active = die\n    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)\n    G = P[\"geometry\"]\n    faces = P[\"numbering\"][\"faces\"]\n    planes = [(Vector(f[\"n\"]), Vector(f[\"n\"]).dot(Vector(f[\"c\"]))) for f in faces]\n    dev = 0.0\n    lo = [1e9] * 3; hi = [-1e9] * 3\n    for v in die.data.vertices:\n        p = v.co / MM\n        dev = max(dev, abs(max(n.dot(p) - d for (n, d) in planes)))\n        for i in range(3):\n            lo[i] = min(lo[i], p[i]); hi[i] = max(hi[i], p[i])\n    report[\"meshCheck\"] = {\"vertices\": len(die.data.vertices), \"polygons\": len(die.data.polygons), \"maxPlaneDeviationMm\": dev, \"bboxMm\": [lo, hi]}\n    if dev > 0.01:\n        raise SystemExit(\"imported geometry is not the parameter file's icosahedron: a vertex is %.4f mm off the face planes\" % dev)\n    mbody, _ = mat(\"body\", C[\"body\"], 0.35)\n    mnum, _ = mat(\"numerals\", C[\"numerals\"], 0.5)\n    die.data.materials.clear(); die.data.materials.append(mbody)\n    die.matrix_world = Matrix.Identity(4)\n    nums = []\n    N = P[\"numerals\"]\n    for f in faces:\n        cu = bpy.data.curves.new(\"n%d\" % f[\"number\"], 'FONT')\n        cu.body = str(f[\"number\"]) + (\".\" if f[\"number\"] in (6, 9) else \"\")\n        cu.size = N[\"heightMm\"] * MM / 0.72\n        cu.align_x = 'CENTER'; cu.align_y = 'CENTER'\n        cu.extrude = N[\"depthMm\"] * MM / 2\n        ob = bpy.data.objects.new(\"n%d\" % f[\"number\"], cu)\n        sc.collection.objects.link(ob)\n        ob.data.materials.append(mnum)\n        r, u, n, c = Vector(f[\"r\"]), Vector(f[\"u\"]), Vector(f[\"n\"]), Vector(f[\"c\"])\n        t = (c + n * (N[\"offsetMm\"] + N[\"depthMm\"] / 2)) * MM\n        ob.parent = die\n        ob.matrix_parent_inverse = Matrix.Identity(4)\n        ob.matrix_basis = Matrix(((r.x, u.x, n.x, t.x), (r.y, u.y, n.y, t.y), (r.z, u.z, n.z, t.z), (0, 0, 0, 1)))\n        nums.append(ob)\n    V = [Vector(v) for v in G[\"V\"]]\n    for pose in P[\"poses\"]:\n        t0 = time.time()\n        Rm = pose[\"R\"]; s = pose[\"scale\"]; t = Vector(pose[\"t\"]) * MM\n        M = Matrix.Translation(t) @ Matrix(((Rm[0], Rm[1], Rm[2], 0), (Rm[3], Rm[4], Rm[5], 0), (Rm[6], Rm[7], Rm[8], 0), (0, 0, 0, 1))) @ Matrix.Diagonal((s, s, s, 1))\n        die.matrix_world = M\n        hide = bool(pose.get(\"hidden\"))\n        die.hide_render = hide\n        for ob in nums:\n            ob.hide_render = hide\n        bpy.context.view_layer.update()\n        out = os.path.join(out_dir, pose[\"name\"] + \".png\")\n        sc.render.filepath = out\n        bpy.ops.render.render(write_still=True)\n        verts = [proj(M @ (v * MM)) for v in V]\n        vis = []\n        for i, fc in enumerate(faces):\n            n = (M.to_3x3() @ Vector(fc[\"n\"])).normalized()\n            c = M @ (Vector(fc[\"c\"]) * MM)\n            if n.dot(cam.matrix_world.translation - c) > 0:\n                vis.append(i)\n        report[\"poses\"][pose[\"name\"]] = {\"png\": pose[\"name\"] + \".png\", \"verts\": verts, \"visible\": vis, \"hidden\": hide, \"seconds\": round(time.time() - t0, 2)}\n        print(\"rendered\", pose[\"name\"], round(time.time() - t0, 2), \"s\")\n\ndef srgb_to_lin(c):\n    c = c / 255.0\n    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4\n\ndef run_parts():\n    G = P[\"geometry\"]\n    parts = {p[\"id\"]: p for p in G[\"parts\"]}\n    byname = {o.name: o for o in meshes}\n    # OBJ import may suffix duplicate names; the SolidCraft body names must come through as they are\n    if sorted(byname.keys()) != sorted(parts.keys()):\n        raise SystemExit(\"geometry objects %s are not the parameters' parts %s\" % (sorted(byname.keys()), sorted(parts.keys())))\n    mats = {k: mat(k, m[\"linear\"], m[\"roughness\"], m[\"specular\"])[0] for k, m in P[\"materials\"].items()}\n    ids = P[\"idColors\"]\n    idm = []\n    for k, c in enumerate(ids):\n        m = bpy.data.materials.new(\"id%d\" % k)\n        m.diffuse_color = (srgb_to_lin(c[0]), srgb_to_lin(c[1]), srgb_to_lin(c[2]), 1.0)\n        idm.append(m)\n    faces_by_part = {}\n    for f in G[\"faces\"]:\n        faces_by_part.setdefault(f[\"part\"], []).append(f)\n    check = {}\n    idobjs = {}\n    for pid, ob in byname.items():\n        bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob\n        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)\n        pt = parts[pid]\n        lo = [1e9] * 3; hi = [-1e9] * 3\n        for v in ob.data.vertices:\n            p = v.co / MM\n            for i in range(3):\n                lo[i] = min(lo[i], p[i]); hi[i] = max(hi[i], p[i])\n        bdev = max(max(abs(lo[i] - pt[\"min\"][i]), abs(hi[i] - pt[\"max\"][i])) for i in range(3))\n        # classify every polygon onto one of the part's analytic faces (normal, plane, inside one of its rectangles)\n        unc = 0; unc_area = 0.0; tot_area = 0.0; assign = []\n        for poly in ob.data.polygons:\n            c = poly.center / MM; n = poly.normal; a = poly.area / (MM * MM); tot_area += a\n            hit = 0\n            for f in faces_by_part.get(pid, []):\n                fn = Vector(f[\"n\"])\n                if n.dot(fn) < 0.999:\n                    continue\n                q0 = Vector(f[\"polys\"][0][0])\n                if abs((c - q0).dot(fn)) > 0.02:\n                    continue\n                inside = False\n                for rect in f[\"polys\"]:\n                    xs = [v[0] for v in rect]; ys = [v[1] for v in rect]; zs = [v[2] for v in rect]\n                    if min(xs) - 0.02 <= c.x <= max(xs) + 0.02 and min(ys) - 0.02 <= c.y <= max(ys) + 0.02 and min(zs) - 0.02 <= c.z <= max(zs) + 0.02:\n                        inside = True; break\n                if inside:\n                    hit = f[\"id\"]; break\n            if not hit:\n                unc += 1; unc_area += a\n            assign.append(hit)\n        check[pid] = {\"vertices\": len(ob.data.vertices), \"polygons\": len(ob.data.polygons), \"bboxMm\": [lo, hi], \"bboxDevMm\": bdev, \"unclassifiedPolygons\": unc, \"unclassifiedAreaMm2\": unc_area, \"areaMm2\": tot_area}\n        if bdev > 0.01:\n            raise SystemExit(\"%s: imported bbox is %.4f mm off the parameters' part\" % (pid, bdev))\n        if unc_area > 1e-6 * max(1.0, tot_area):\n            raise SystemExit(\"%s: %d polygons (%.3f mm2) lie on no analytic face\" % (pid, unc, unc_area))\n        ob.data.materials.clear(); ob.data.materials.append(mats[pt[\"material\"]])\n        # the face-id twin: same mesh, one flat material per analytic face\n        twin = ob.copy(); twin.data = ob.data.copy(); twin.name = pid + \".id\"; sc.collection.objects.link(twin)\n        twin.data.materials.clear()\n        for m in idm:\n            twin.data.materials.append(m)\n        twin.data.polygons.foreach_set(\"material_index\", assign)\n        twin.hide_render = True\n        idobjs[pid] = twin\n    report[\"meshCheck\"] = check\n    def pose_matrix(pt, pose):\n        # the page's model computes every part's placement per pose (motions about pivots, parent chain, press scale, lift), in mm\n        rows = pose[\"matrices\"][pt[\"id\"]]\n        M = Matrix(rows)\n        for i in range(3):\n            M[i][3] = rows[i][3] * MM\n        return M\n    for pose in P[\"poses\"]:\n        t0 = time.time()\n        hide = bool(pose.get(\"hidden\"))\n        Ms = {pid: pose_matrix(parts[pid], pose) for pid in byname}\n        for pid, ob in byname.items():\n            ob.matrix_world = Ms[pid]; ob.hide_render = hide\n            idobjs[pid].matrix_world = Ms[pid]; idobjs[pid].hide_render = True\n        ground.hide_render = False\n        bpy.context.view_layer.update()\n        cycles_setup()\n        sc.render.filepath = os.path.join(out_dir, pose[\"name\"] + \".png\")\n        bpy.ops.render.render(write_still=True)\n        t1 = time.time()\n        rec = {\"png\": pose[\"name\"] + \".png\", \"hidden\": hide, \"seconds\": round(t1 - t0, 2), \"parts\": {}}\n        if not hide:\n            # face-id pass: Workbench, flat material colours, no anti-aliasing, ground and box hidden\n            for pid, ob in byname.items():\n                ob.hide_render = True; idobjs[pid].hide_render = False\n            ground.hide_render = True\n            sc.render.engine = 'BLENDER_WORKBENCH'\n            sh = sc.display.shading\n            sh.light = 'FLAT'; sh.color_type = 'MATERIAL'\n            for attr, val in ((\"show_shadows\", False), (\"show_cavity\", False), (\"show_object_outline\", False), (\"show_specular_highlight\", False), (\"show_xray\", False), (\"use_dof\", False), (\"show_backface_culling\", False)):\n                if hasattr(sh, attr):\n                    setattr(sh, attr, val)\n            if hasattr(sh, \"background_type\"):\n                sh.background_type = 'WORLD'\n            sc.display.render_aa = 'OFF'\n            sc.render.filepath = os.path.join(out_dir, pose[\"name\"] + \".id.png\")\n            bpy.ops.render.render(write_still=True)\n            rec[\"idPng\"] = pose[\"name\"] + \".id.png\"\n            for pid in byname:\n                idobjs[pid].hide_render = True\n        for pid, pt in parts.items():\n            rec[\"parts\"][pid] = [proj(Ms[pid] @ (Vector(v) * MM)) for v in pt[\"V\"]]\n        rec[\"idSeconds\"] = round(time.time() - t1, 2)\n        report[\"poses\"][pose[\"name\"]] = rec\n        print(\"rendered\", pose[\"name\"], rec[\"seconds\"], \"s + id\", rec[\"idSeconds\"], \"s\")\n\nif KIND == \"object\":\n    run_parts()\nelse:\n    run_d20()\njson.dump(report, open(os.path.join(out_dir, \"projections.json\"), \"w\"), indent=1)\nprint(\"exp7 blender job done:\", len(P[\"poses\"]), \"poses,\", dev_used)\n";
 
 const BRIDGE_TOOL_DEFS = [
   { name: "sandbox.info", description: "Sandbox folder created by this bridge (path, run id).", inputSchema: { type: "object", properties: {} } },
@@ -7726,7 +7726,8 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
   function get(o, path) { return path.split(".").reduce(function (a, k) { return a == null ? undefined : a[k]; }, o); }
   function validate(raw) {
     if (isObj(raw) && isObj(raw.object) && raw.object.kind === "box") return validateBox(raw);
-    if (isObj(raw) && isObj(raw.object) && raw.object.kind !== "d20") return { ok: false, errors: ["object.kind: d20 (a regular icosahedron) or box (a regular slotted carton), got " + JSON.stringify(raw.object.kind)], spec: null };
+    if (isObj(raw) && isObj(raw.object) && raw.object.kind === "parts") return validateParts(raw);
+    if (isObj(raw) && isObj(raw.object) && raw.object.kind !== "d20") return { ok: false, errors: ["object.kind: parts (any rigid parts + motions), d20 (a regular icosahedron, rolled) or box (a regular slotted carton), got " + JSON.stringify(raw.object.kind)], spec: null };
     var e = [];
     if (!isObj(raw)) return { ok: false, errors: ["spec must be an object"], spec: null };
     Object.keys(KEYS).forEach(function (p) {
@@ -7825,7 +7826,7 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
   function camera(spec, g, opt) {
     opt = opt || {};
     var view = spec.views.die || spec.views.object, f = opt.focalMm || spec.camera.focalMm, W = view.w, H = view.h, sc = spec.render.scale;
-    var target = [0, 0, g.inradius], wf = spec.camera.framing * 2 * g.circumradius, D = wf * f / 36;
+    var target = g.center || [0, 0, g.inradius], wf = spec.camera.framing * 2 * g.circumradius, D = wf * f / 36;
     var pos = add(target, sph(spec.camera.azimuthDeg, spec.camera.elevationDeg, D));
     var fwd = norm(sub(target, pos)), right = norm(cross(fwd, [0, 0, 1])), up = cross(right, fwd);
     return { pos: pos, target: target, fwd: fwd, right: right, up: up, focalMm: f, sensorMm: 36, distanceMm: D, framingMm: wf, viewW: W, viewH: H, scale: sc, renderW: W * sc, renderH: H * sc };
@@ -8326,89 +8327,363 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
   }
   function rotAxis(a, deg) { var r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), C = 1 - c, x = a[0], y = a[1], z = a[2];
     return [c + x * x * C, x * y * C - z * s, x * z * C + y * s, y * x * C + z * s, c + y * y * C, y * z * C - x * s, z * x * C - y * s, z * y * C + x * s, c + z * z * C]; }
+
+  /* ================= rigid-part objects: one generic model (parts + motions) for any brief ================= */
+  // A spec describes rigid parts (a convex mesh, or a primitive that compiles to one) and the motions a click or hover plays on
+  // them; every later stage (SolidCraft, Blender, trace, draw, states, views) reads only this model. Units mm, world Z up,
+  // ground z = 0. The box (regular slotted carton) is sugar: it compiles to the same model (its body is not convex, so it keeps
+  // its own SolidCraft recipe and analytic faces).
+  var PNAME = /^[A-Za-z][A-Za-z0-9]{0,23}$/, CNAME = /^[a-z][A-Za-z0-9]{0,23}$/;
+  var EASINGS = ["linear", "easeIn", "easeOut", "easeInOut", "smoothstep"];
+  var PRIMS = { box: ["sizeMm"], pyramid: ["sides", "heightMm"], cone: ["sides", "heightMm"], prism: ["sides", "heightMm"], cylinder: ["sides", "heightMm"], icosahedron: ["edgeMm"] };
+  var I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  function easeFn(name) {
+    if (name === "linear") return function (x) { return x; };
+    if (name === "easeIn") return function (x) { return x * x * x; };
+    if (name === "easeOut") return function (x) { return 1 - Math.pow(1 - x, 3); };
+    if (name === "easeInOut") return function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    if (name === "smoothstep") return function (x) { return x * x * (3 - 2 * x); };
+    throw new Error("unknown easing " + name);
+  }
+  // value of a motion at time t (ms from the click); with an overshoot it passes the end by that much at 80% of its time,
+  // then settles back on a cosine
+  function motionValue(m, tMs) {
+    var s = Math.max(0, Math.min(1, (tMs - (m.delayMs || 0)) / m.durationMs)), E = easeFn(m.easing), d = m.to - m.from, O = m.overshoot || 0;
+    if (!O) return m.from + d * E(s);
+    var sg = d >= 0 ? 1 : -1;
+    if (s <= 0.8) return m.from + (d + sg * O) * E(s / 0.8);
+    return m.to + sg * O * (1 + Math.cos(Math.PI * (s - 0.8) / 0.2)) / 2;
+  }
+  function acomp(A, B) { return { R: mm3(A.R, B.R), t: add(mv3(A.R, B.t), A.t) }; }
+  function aapply(A, v) { return add(mv3(A.R, v), A.t); }
+  function arot(axis, deg, c) { var R = rotAxis(axis, deg); return { R: R, t: sub(c, mv3(R, c)) }; }
+  function newell(P) { var n = [0, 0, 0]; for (var i = 0; i < P.length; i++) { var a = P[i], b = P[(i + 1) % P.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); } return n; }
+
+  // primitives compile to convex meshes resting on z = 0, centred on the Z axis; n-sided round shapes are faceted (n sides)
+  function ngon(n, r, z) { var out = []; for (var k = 0; k < n; k++) { var a = Math.PI / n + 2 * Math.PI * k / n; out.push([r * Math.cos(a), r * Math.sin(a), z]); } return out; }
+  function primMesh(pr) {
+    var t = pr.type, V = [], F = [], k;
+    if (t === "box") { var x = pr.sizeMm[0] / 2, y = pr.sizeMm[1] / 2, z = pr.sizeMm[2]; V = [[-x, -y, 0], [x, -y, 0], [x, y, 0], [-x, y, 0], [-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]]; F = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]; }
+    else if (t === "pyramid" || t === "cone" || t === "prism" || t === "cylinder") {
+      var n = pr.sides, r = pr.radiusMm != null ? pr.radiusMm : pr.sideMm / (2 * Math.sin(Math.PI / n)), h = pr.heightMm;
+      V = ngon(n, r, 0); var base = []; for (k = n - 1; k >= 0; k--) base.push(k); F.push(base);
+      if (t === "pyramid" || t === "cone") { V.push([0, 0, h]); for (k = 0; k < n; k++) F.push([k, (k + 1) % n, n]); }
+      else { V = V.concat(ngon(n, r, h)); var top = []; for (k = 0; k < n; k++) top.push(n + k); F.push(top); for (k = 0; k < n; k++) F.push([k, (k + 1) % n, n + (k + 1) % n, n + k]); }
+    } else if (t === "icosahedron") { var g = icosa(pr.edgeMm), mz = Math.min.apply(null, g.V.map(function (v) { return v[2]; })); V = g.V.map(function (v) { return [v[0], v[1], v[2] - mz]; }); F = g.F.map(function (f) { return f.slice(); }); }
+    else throw new Error("unknown primitive " + t);
+    return { V: V, F: F };
+  }
+  // a convex polyhedron from vertices + polygon faces: planar faces, outward orientation, every vertex behind every face,
+  // closed (each edge in exactly two faces, opposite ways); coplanar faces group into one plane (= one SolidCraft face)
+  function convexPart(name, V, F) {
+    var scale = 1, i; V.forEach(function (v) { scale = Math.max(scale, Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])); });
+    var tol = 1e-6 * scale, c = [0, 0, 0], used = {};
+    V.forEach(function (v) { c = add(c, v); }); c = mul(c, 1 / V.length);
+    var faces = F.map(function (f, fi) {
+      if (!Array.isArray(f) || f.length < 3) throw new Error(name + ": face " + fi + " needs 3+ vertices");
+      f.forEach(function (ix) { if (!(ix >= 0 && ix < V.length && Math.round(ix) === ix)) throw new Error(name + ": face " + fi + " names vertex " + ix + " (0.." + (V.length - 1) + ")"); used[ix] = 1; });
+      var P = f.map(function (ix) { return V[ix]; }), nn = newell(P), l = len(nn);
+      if (l < 1e-9 * scale * scale) throw new Error(name + ": face " + fi + " is degenerate (no area)");
+      var n = mul(nn, 1 / l), d = dot(n, P[0]);
+      P.forEach(function (p, k) { if (Math.abs(dot(n, p) - d) > 1e-5 * scale) throw new Error(name + ": face " + fi + " is not planar (vertex " + f[k] + " is " + Math.abs(dot(n, p) - d).toFixed(4) + " mm off)"); });
+      var idx = f.slice();
+      if (dot(n, c) > d) { n = mul(n, -1); d = -d; idx.reverse(); }
+      return { idx: idx, n: n, d: d };
+    });
+    for (i = 0; i < V.length; i++) if (!used[i]) throw new Error(name + ": vertex " + i + " is in no face");
+    faces.forEach(function (f, fi) { V.forEach(function (v, vi) { if (dot(f.n, v) - f.d > tol * 10) throw new Error(name + ": not convex: vertex " + vi + " lies " + (dot(f.n, v) - f.d).toFixed(4) + " mm outside face " + fi + " (split the part into convex parts)"); }); });
+    var edges = {};
+    faces.forEach(function (f) { f.idx.forEach(function (a, k) { var b = f.idx[(k + 1) % f.idx.length], key = a + ">" + b; if (edges[key]) throw new Error(name + ": edge " + a + "-" + b + " is used twice the same way (faces overlap or flip)"); edges[key] = 1; }); });
+    Object.keys(edges).forEach(function (k) { var ab = k.split(">"); if (!edges[ab[1] + ">" + ab[0]]) throw new Error(name + ": edge " + ab[0] + "-" + ab[1] + " has one face only: the mesh is not closed"); });
+    var planes = [];
+    faces.forEach(function (f) {
+      var pl = null; planes.forEach(function (q) { if (dot(q.n, f.n) > 1 - 1e-9 && Math.abs(q.d - f.d) < 1e-6 * scale) pl = q; });
+      if (!pl) { pl = { n: f.n, d: f.d, polys: [], verts: {} }; planes.push(pl); }
+      pl.polys.push(f.idx.map(function (ix) { return V[ix]; })); f.idx.forEach(function (ix) { pl.verts[ix] = 1; });
+    });
+    var vol = 0; faces.forEach(function (f) { var p0 = V[f.idx[0]]; for (var k = 1; k + 1 < f.idx.length; k++) vol += dot(p0, cross(V[f.idx[k]], V[f.idx[k + 1]])) / 6; });
+    var corners = 0; V.forEach(function (v, vi) { var m = 0; planes.forEach(function (q) { if (q.verts[vi]) m++; }); if (m >= 3) corners++; });
+    var lo = [1e18, 1e18, 1e18], hi = [-1e18, -1e18, -1e18]; V.forEach(function (v) { for (var k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], v[k]); hi[k] = Math.max(hi[k], v[k]); } });
+    return { V: V.map(function (v) { return v.slice(); }), planes: planes.map(function (q) { return { n: q.n, d: q.d, point: mul(q.n, q.d), polys: q.polys }; }), volumeMm3: vol,
+      faces: planes.length, vertices: corners, edges: corners + planes.length - 2, min: lo, max: hi };
+  }
+
+
+  var PARTS_RANGES = {
+    "views.object.w": [120, 640], "views.object.h": [120, 640], "views.card.w": [200, 800], "views.card.h": [120, 640],
+    "light.sizeM": [0.01, 2], "light.azimuthDeg": [-180, 180], "light.elevationDeg": [10, 85], "light.distanceM": [0.1, 8],
+    "camera.focalMm": [18, 200], "camera.elevationDeg": [5, 85], "camera.azimuthDeg": [-180, 180], "camera.framing": [1.05, 3],
+    "poses.hoverLiftMm": [0.5, 40], "poses.pressScale": [0.85, 0.999], "poses.framesPerMotion": [2, 24], "timing.pressMs": [16, 120],
+    "render.samples": [16, 1024], "render.scale": [1, 3]
+  };
+  var PARTS_INTS = { "views.object.w": 1, "views.object.h": 1, "views.card.w": 1, "views.card.h": 1, "poses.framesPerMotion": 1, "render.samples": 1, "render.scale": 1 };
+  var PARTS_KEYS = {
+    "": [["format", "briefId", "title", "object", "motions", "interaction", "palette", "views", "card", "light", "camera", "poses", "timing", "render"], []],
+    object: [["kind", "parts"], []], interaction: [["interrupt"], []], views: [["object", "card"], []], "views.object": [["w", "h"], []], "views.card": [["w", "h"], []],
+    card: [["title", "button", "result", "resultBusy", "buttonFill"], ["buttonEnd", "resultEnd", "resultBusyBack"]], light: [["type", "sizeM", "azimuthDeg", "elevationDeg", "distanceM"], []],
+    camera: [["focalMm", "elevationDeg", "azimuthDeg", "framing"], []], poses: [["hoverLiftMm", "pressScale", "framesPerMotion"], []], timing: [["pressMs"], []], render: [["samples", "scale"], []]
+  };
+  function isVec(v) { return Array.isArray(v) && v.length === 3 && v.every(isNum); }
+  function keysCheck(o, where, req, opt, e) {
+    if (!isObj(o)) { e.push(where + ": must be an object"); return false; }
+    Object.keys(o).forEach(function (k) { if (req.indexOf(k) < 0 && opt.indexOf(k) < 0) e.push(where + "." + k + ": unknown key"); });
+    req.forEach(function (k) { if (o[k] === undefined) e.push(where + "." + k + ": missing"); });
+    return true;
+  }
+  function validateParts(raw) {
+    var e = [];
+    Object.keys(PARTS_KEYS).forEach(function (p) { var o = p ? get(raw, p) : raw; keysCheck(o, p || "spec", PARTS_KEYS[p][0], PARTS_KEYS[p][1], e); });
+    if (!isObj(raw.palette)) e.push("palette: must be an object");
+    if (e.length) return { ok: false, errors: e, spec: null };
+    if (raw.format !== "exp7-pipeline/1") e.push("format: must be exp7-pipeline/1");
+    if (typeof raw.briefId !== "string" || !/^[A-Za-z0-9._-]{1,64}$/.test(raw.briefId)) e.push("briefId: 1..64 of [A-Za-z0-9._-]");
+    if (!plain(raw.title, 60)) e.push("title: 1..60 printable ASCII characters");
+    TOKENS.forEach(function (t) { if (raw.palette[t] === undefined) e.push("palette." + t + ": missing (the Exp7 tokens)"); });
+    Object.keys(raw.palette).forEach(function (t) { if (!CNAME.test(t)) e.push("palette." + t + ": names are [a-z][A-Za-z0-9]*"); else if (typeof raw.palette[t] !== "string" || !HEX.test(raw.palette[t])) e.push("palette." + t + ": #rrggbb"); });
+    var pal = raw.palette, card = raw.card;
+    ["title", "button", "result", "resultBusy", "buttonEnd", "resultEnd", "resultBusyBack"].forEach(function (k) { if (card[k] !== undefined && !plain(card[k], 40)) e.push("card." + k + ": 1..40 printable ASCII characters"); });
+    if (!pal[card.buttonFill] || card.buttonFill === "paper") e.push("card.buttonFill: a palette colour other than paper");
+    if (raw.light.type !== "AREA") e.push("light.type: one AREA light (one light, one scene)");
+    Object.keys(PARTS_RANGES).forEach(function (p) {
+      var v = get(raw, p), r = PARTS_RANGES[p];
+      if (!isNum(v)) { e.push(p + ": must be a number"); return; }
+      if (PARTS_INTS[p] && Math.round(v) !== v) e.push(p + ": must be a whole number");
+      if (v < r[0] || v > r[1]) e.push(p + ": must be within " + r[0] + ".." + r[1] + ", got " + v);
+    });
+    if (raw.object.kind !== "parts") e.push("object.kind: parts");
+    var parts = raw.object.parts, names = {};
+    if (!Array.isArray(parts) || parts.length < 1 || parts.length > 24) { e.push("object.parts: 1..24 parts"); return { ok: false, errors: e, spec: null }; }
+    parts.forEach(function (p, i) {
+      var w = "object.parts[" + i + "]";
+      if (!keysCheck(p, w, ["name", "material"], ["primitive", "mesh", "at", "pivot", "parent"], e)) return;
+      if (!PNAME.test(p.name || "")) e.push(w + ".name: [A-Za-z][A-Za-z0-9]{0,23}"); else if (names[p.name]) e.push(w + ".name: " + p.name + " twice"); else names[p.name] = p;
+      if ((p.primitive === undefined) === (p.mesh === undefined)) e.push(w + ": exactly one of primitive or mesh");
+      ["at", "pivot"].forEach(function (k) { if (p[k] !== undefined && !isVec(p[k])) e.push(w + "." + k + ": [x, y, z] mm"); });
+      if (keysCheck(p.material, w + ".material", ["color", "roughness"], ["specular"], e)) {
+        if (!pal[p.material.color] || p.material.color === "paper") e.push(w + ".material.color: a palette colour other than paper");
+        if (!(isNum(p.material.roughness) && p.material.roughness >= 0 && p.material.roughness <= 1)) e.push(w + ".material.roughness: 0..1");
+        if (p.material.specular !== undefined && !(isNum(p.material.specular) && p.material.specular >= 0 && p.material.specular <= 1)) e.push(w + ".material.specular: 0..1");
+      }
+      if (p.primitive !== undefined && isObj(p.primitive)) {
+        var pr = p.primitive, need = PRIMS[pr.type];
+        if (!need) e.push(w + ".primitive.type: one of " + Object.keys(PRIMS).join(", "));
+        else {
+          var round = ["pyramid", "cone", "prism", "cylinder"].indexOf(pr.type) >= 0;
+          keysCheck(pr, w + ".primitive", ["type"].concat(need), round ? ["sideMm", "radiusMm"] : [], e);
+          if (round) {
+            if ((pr.sideMm === undefined) === (pr.radiusMm === undefined)) e.push(w + ".primitive: exactly one of sideMm or radiusMm");
+            if (!(Math.round(pr.sides) === pr.sides && pr.sides >= 3 && pr.sides <= 64)) e.push(w + ".primitive.sides: 3..64");
+          }
+          ["heightMm", "sideMm", "radiusMm", "edgeMm"].forEach(function (k) { if (pr[k] !== undefined && !(isNum(pr[k]) && pr[k] >= 1 && pr[k] <= 2000)) e.push(w + ".primitive." + k + ": 1..2000 mm"); });
+          if (pr.type === "box" && !(isVec(pr.sizeMm) && pr.sizeMm.every(function (v) { return v >= 1 && v <= 2000; }))) e.push(w + ".primitive.sizeMm: [x, y, z] each 1..2000 mm");
+        }
+      } else if (p.primitive !== undefined) e.push(w + ".primitive: must be an object");
+      if (p.mesh !== undefined) {
+        if (keysCheck(p.mesh, w + ".mesh", ["vertices", "faces"], [], e)) {
+          if (!Array.isArray(p.mesh.vertices) || p.mesh.vertices.length < 4 || p.mesh.vertices.length > 2000 || !p.mesh.vertices.every(isVec)) e.push(w + ".mesh.vertices: 4..2000 [x, y, z]");
+          if (!Array.isArray(p.mesh.faces) || p.mesh.faces.length < 4 || p.mesh.faces.length > 4000 || !p.mesh.faces.every(function (f) { return Array.isArray(f) && f.length >= 3; })) e.push(w + ".mesh.faces: 4..4000 faces of 3+ vertex indices");
+        }
+      }
+    });
+    parts.forEach(function (p, i) {
+      if (!isObj(p) || p.parent === undefined) return;
+      if (!names[p.parent]) { e.push("object.parts[" + i + "].parent: no part " + p.parent); return; }
+      var seen = {}, q = p; while (q && q.parent) { if (seen[q.name]) { e.push("object.parts[" + i + "].parent: a cycle through " + q.name); break; } seen[q.name] = 1; q = names[q.parent]; }
+    });
+    var M = raw.motions, ids = {};
+    if (!Array.isArray(M) || M.length < 1 || M.length > 16) e.push("motions: 1..16 motions");
+    else M.forEach(function (m, i) {
+      var w = "motions[" + i + "]";
+      if (!keysCheck(m, w, ["id", "trigger", "part", "kind", "axis", "from", "to", "durationMs", "easing"], ["delayMs", "overshoot", "toggle", "loop"], e)) return;
+      if (!PNAME.test(m.id || "")) e.push(w + ".id: [A-Za-z][A-Za-z0-9]{0,23}"); else if (ids[m.id]) e.push(w + ".id: " + m.id + " twice"); else ids[m.id] = 1;
+      if (["click", "hover"].indexOf(m.trigger) < 0) e.push(w + ".trigger: click or hover");
+      if (!names[m.part]) e.push(w + ".part: no part " + m.part);
+      if (["rotate", "translate"].indexOf(m.kind) < 0) e.push(w + ".kind: rotate or translate");
+      if (!isVec(m.axis) || len(m.axis) < 1e-9) e.push(w + ".axis: a non-zero [x, y, z]");
+      if (!isNum(m.from) || !isNum(m.to)) e.push(w + ".from/.to: numbers (deg for rotate, mm for translate)");
+      if (!(isNum(m.durationMs) && m.durationMs >= 50 && m.durationMs <= 10000)) e.push(w + ".durationMs: 50..10000");
+      if (m.delayMs !== undefined && !(isNum(m.delayMs) && m.delayMs >= 0 && m.delayMs <= 10000)) e.push(w + ".delayMs: 0..10000");
+      if (EASINGS.indexOf(m.easing) < 0) e.push(w + ".easing: one of " + EASINGS.join(", "));
+      if (m.overshoot !== undefined && !(isNum(m.overshoot) && m.overshoot >= 0 && m.overshoot <= 30)) e.push(w + ".overshoot: 0..30 (deg or mm)");
+      ["toggle", "loop"].forEach(function (k) { if (m[k] !== undefined && typeof m[k] !== "boolean") e.push(w + "." + k + ": true or false"); });
+      if (m.trigger === "hover" && (m.toggle || m.loop || m.delayMs)) e.push(w + ": a hover motion holds its end pose while hovered (no toggle, loop or delay)");
+    });
+    if (["ignore", "queue", "restart"].indexOf(raw.interaction.interrupt) < 0) e.push("interaction.interrupt: ignore, queue or restart (what a click does while the click motion plays)");
+    if (e.length) return { ok: false, errors: e, spec: null };
+    var clicks = M.filter(function (m) { return m.trigger === "click"; });
+    if (!clicks.length) e.push("motions: at least one click motion (the brief's click)");
+    var tg = clicks.map(function (m) { return !!m.toggle; }), lp = clicks.map(function (m) { return !!m.loop; });
+    if (tg.some(function (x) { return x !== tg[0]; })) e.push("motions: click motions must agree on toggle");
+    if (lp.some(function (x) { return x !== lp[0]; })) e.push("motions: click motions must agree on loop");
+    var toggle = !!tg[0], loop = !!lp[0];
+    if (toggle && loop) e.push("motions: toggle and loop exclude each other");
+    if (!toggle) clicks.forEach(function (m) {
+      var d = m.to - m.from;
+      if (m.kind === "rotate" ? Math.abs(d / 360 - Math.round(d / 360)) > 1e-9 : Math.abs(d) > 1e-9) e.push("motions." + m.id + ": a click motion without toggle must end where it started (whole turns, or set toggle)");
+    });
+    if ((toggle || loop) && raw.interaction.interrupt !== "ignore") e.push("interaction.interrupt: ignore for a toggle or loop (the click already means close or stop)");
+    if (toggle) ["buttonEnd", "resultEnd", "resultBusyBack"].forEach(function (k) { if (card[k] === undefined) e.push("card." + k + ": needed for a toggle"); });
+    ["ink", "mutedInk"].forEach(function (t) { var c = contrast(pal[t], pal.paper); if (c < 4.5) e.push("palette." + t + ": contrast on paper is " + c.toFixed(2) + ":1, needs >= 4.5:1"); });
+    var cb = contrast(pal.ink, pal[card.buttonFill]); if (cb < 4.5) e.push("card.buttonFill: ink label contrast " + cb.toFixed(2) + ":1, needs >= 4.5:1");
+    if (e.length) return { ok: false, errors: e, spec: null };
+    try { compile(raw); } catch (x) { e.push("object: " + x.message); }
+    return e.length ? { ok: false, errors: e, spec: null } : { ok: true, errors: [], spec: JSON.parse(JSON.stringify(raw)) };
+  }
+
+  // spec -> model { kind, G {parts, faces}, motions, materials, toggle, loop, interrupt, frames, timelineMs, card, ... }
+  function compile(spec) {
+    if (spec.object.kind === "box") return compileBox(spec);
+    if (spec.object.kind !== "parts") throw new Error("object.kind " + spec.object.kind + " has no part model");
+    var parts = [], faces = [], mats = {}, pal = spec.palette;
+    spec.object.parts.forEach(function (sp) {
+      var m = sp.mesh ? { V: sp.mesh.vertices, F: sp.mesh.faces } : primMesh(sp.primitive), at = sp.at || [0, 0, 0];
+      var cp = convexPart(sp.name, m.V.map(function (v) { return add(v, at); }), m.F);
+      var mk = sp.material.color + "-r" + Math.round(sp.material.roughness * 100);
+      mats[mk] = { token: sp.material.color, hex: pal[sp.material.color], roughness: sp.material.roughness, specular: sp.material.specular == null ? 0.5 : sp.material.specular };
+      var pivot = sp.pivot || [(cp.min[0] + cp.max[0]) / 2, (cp.min[1] + cp.max[1]) / 2, cp.min[2]];
+      cp.planes.forEach(function (pl, k) { faces.push({ id: faces.length + 1, part: sp.name, key: "f" + k, n: pl.n, polys: pl.polys }); });
+      parts.push({ id: sp.name, kind: sp.primitive ? sp.primitive.type : "mesh", material: mk, V: cp.V, min: cp.min, max: cp.max, pivot: pivot, parent: sp.parent || null,
+        volumeMm3: cp.volumeMm3, faces: cp.faces, edges: cp.edges, vertices: cp.vertices, planes: cp.planes.map(function (pl) { return { n: pl.n, point: pl.point }; }), primitive: sp.primitive || null });
+    });
+    if (faces.length > 3 * 49 - 1) throw new Error(faces.length + " faces: the face-id pass codes at most 146");
+    var motions = spec.motions.map(function (m) { return { id: m.id, trigger: m.trigger, part: m.part, kind: m.kind, axis: norm(m.axis), from: m.from, to: m.to, durationMs: m.durationMs, delayMs: m.delayMs || 0, easing: m.easing, overshoot: m.overshoot || 0 }; });
+    var clicks = spec.motions.filter(function (m) { return m.trigger === "click"; }), T = 0;
+    clicks.forEach(function (m) { T = Math.max(T, (m.delayMs || 0) + m.durationMs); });
+    var top = 0; parts.forEach(function (p) { top = Math.max(top, p.max[2]); });
+    var c = spec.card;
+    return { kind: "parts", G: { kind: "parts", parts: parts, faces: faces, inradius: top / 2, circumradius: 0 }, motions: motions, materials: mats,
+      toggle: !!clicks[0].toggle, loop: !!clicks[0].loop, interrupt: spec.interaction.interrupt, frames: spec.poses.framesPerMotion, timelineMs: T,
+      hoverLiftMm: spec.poses.hoverLiftMm, pressScale: spec.poses.pressScale, pressMs: spec.timing.pressMs,
+      card: { title: c.title, button: c.button, buttonEnd: c.buttonEnd || null, result: c.result, resultEnd: c.resultEnd || null, resultBusy: c.resultBusy, resultBusyBack: c.resultBusyBack || null, buttonFill: c.buttonFill },
+      solid: "planes" };
+  }
+  // the carton as sugar: its analytic parts and faces, the four flap hinges as click rotations on one timeline (long flaps
+  // over the first 60%, short flaps over the last 60%), a toggle
+  function compileBox(spec) {
+    var G = boxGeo(spec), N = spec.poses.openFrames, T = (N + 1) * spec.timing.openFrameMs, motions = [];
+    G.parts.forEach(function (p) {
+      p.parent = p.follows && p.follows !== p.id ? p.follows : null;
+      if (p.pivot && p.follows === p.id) motions.push({ id: "open" + p.id, trigger: "click", part: p.id, kind: "rotate", axis: p.axis, from: 0, to: spec.poses.openDeg,
+        delayMs: p.kind === "long" ? 0 : 0.4 * T, durationMs: 0.6 * T, easing: "smoothstep", overshoot: spec.poses.overshootDeg });
+      if (!p.pivot) p.pivot = [0, 0, 0];
+    });
+    var c = spec.card;
+    return { kind: "box", G: G, motions: motions,
+      materials: { kraft: { token: spec.object.body, hex: spec.palette[spec.object.body], roughness: 0.9, specular: 0.2, note: "corrugated kraft: matte, almost no sheen" },
+        tape: { token: spec.object.tapeColor, hex: spec.palette[spec.object.tapeColor], roughness: 0.35, specular: 0.5, note: "packing tape: a little gloss" } },
+      toggle: true, loop: false, interrupt: "ignore", frames: N, timelineMs: T, hoverLiftMm: spec.poses.hoverLiftMm, pressScale: spec.poses.pressScale, pressMs: spec.timing.pressMs,
+      card: { title: c.title, button: c.button, buttonEnd: c.buttonClose, result: c.result, resultEnd: c.resultOpen, resultBusy: "Opening...", resultBusyBack: "Closing...", buttonFill: c.buttonFill },
+      solid: "rsc", box: { lengthMm: G.L, widthMm: G.W, heightMm: G.H, wallMm: G.t, clearanceMm: G.clearanceMm, tapeMm: G.tapeMm, tape: G.tape, bodyVolumeMm3: G.bodyVolumeMm3, order: spec.poses.order } };
+  }
   function partOf(G, id) { for (var i = 0; i < G.parts.length; i++) if (G.parts[i].id === id) return G.parts[i]; return null; }
-  // world point of a part-local (closed pose) point
-  function boxWorld(G, partId, pose, v) {
-    var p = partOf(G, partId), q = v;
-    if (p.pivot) { var R = rotAxis(p.axis, pose.angles[p.follows] || 0); q = add(mv3(R, sub(v, p.pivot)), p.pivot); }
-    return add(mul(q, pose.scale), pose.t);
-  }
-  function boxAngles(spec, u) {
-    var A = spec.poses.openDeg, O = spec.poses.overshootDeg;
-    function ease(s) { s = Math.max(0, Math.min(1, s)); if (s <= 0.8) { var x = s / 0.8; return (A + O) * x * x * (3 - 2 * x); } return A + O * (1 + Math.cos(Math.PI * (s - 0.8) / 0.2)) / 2; }
-    var lg = ease(u / 0.6), sh = ease((u - 0.4) / 0.6);
-    return { FlapYp: lg, FlapYn: lg, FlapXp: sh, FlapXn: sh };
-  }
-  function boxPoses(spec) {
-    var P = spec.poses, out = [], N = P.openFrames, h = P.hoverLiftMm;
-    function push(name, kind, u, scale, lift, extra) { var o = { name: name, kind: kind, u: u, angles: boxAngles(spec, u), scale: scale, liftMm: lift, t: [0, 0, lift] }; for (var k in (extra || {})) o[k] = extra[k]; out.push(o); }
-    push("ground", "ground", 0, 1, 0, { hidden: true });
-    push("closed", "state", 0, 1, 0);
-    push("hover", "state", 0, 1, h);
-    push("pressed", "state", 0, P.pressScale, 0);
-    for (var i = 0; i < N; i++) push("opening-" + i, "frame", (i + 1) / (N + 1), 1, 0);
-    push("open", "state", 1, 1, 0);
-    push("open-hover", "state", 1, 1, h);
-    push("open-pressed", "state", 1, P.pressScale, 0);
-    [2, 3].forEach(function (k) { push("lift-" + Math.round(h * k * 100) / 100, "lift", 0, 1, h * k); });
+  // poses: idle, hover, pressed, the click timeline sampled at N frames, the end pose set for a toggle, and lifts for the shadow fit
+  function objPoses(M) {
+    var out = [], N = M.frames, h = M.hoverLiftMm, T = M.timelineMs;
+    function vals(tMs, end, hov) { var v = {}; M.motions.forEach(function (m) { v[m.id] = m.trigger === "hover" ? (hov ? m.to : m.from) : end === null ? motionValue(m, tMs) : end ? m.to : m.from; }); return v; }
+    function push(name, kind, u, values, scale, lift, extra) { var o = { name: name, kind: kind, u: u, values: values, scale: scale, liftMm: lift, t: [0, 0, lift] }; for (var k in (extra || {})) o[k] = extra[k]; out.push(o); }
+    push("ground", "ground", 0, vals(0, false, false), 1, 0, { hidden: true });
+    push("idle", "state", 0, vals(0, false, false), 1, 0);
+    push("hover", "state", 0, vals(0, false, true), 1, h);
+    push("pressed", "state", 0, vals(0, false, true), M.pressScale, 0);
+    for (var i = 0; i < N; i++) { var u = (i + 1) / (N + 1); push("play-" + i, "frame", u, vals(u * T, null, false), 1, 0, { tMs: Math.round(u * T * 10) / 10 }); }
+    if (M.toggle) {
+      push("end", "state", 1, vals(T, true, false), 1, 0);
+      push("end-hover", "state", 1, vals(T, true, true), 1, h);
+      push("end-pressed", "state", 1, vals(T, true, true), M.pressScale, 0);
+    }
+    [2, 3].forEach(function (k) { push("lift-" + Math.round(h * k * 100) / 100, "lift", 0, vals(0, false, false), 1, h * k); });
     return out;
   }
-  function boxPoseVerts(G, pose) { var W = []; G.parts.forEach(function (p) { p.V.forEach(function (v) { W.push(boxWorld(G, p.id, pose, v)); }); }); return W; }
-  function boxSetup(spec) {
-    var G = boxGeo(spec), P = boxPoses(spec), R = 0, target = [0, 0, G.inradius];
-    P.forEach(function (p) { if (p.scale === 1 && p.liftMm === 0) boxPoseVerts(G, p).forEach(function (v) { R = Math.max(R, len(sub(v, target))); }); });
-    G.circumradius = R;
-    return { G: G, P: P, cam: camera(spec, G) };
+  // part placement in a pose: the part's own motions about its pivot (spec order), inside its parent's placement, inside the
+  // pose's press scale and lift
+  function partAffine(M, pid, pose) {
+    var p = partOf(M.G, pid), A = { R: I3, t: [0, 0, 0] };
+    if (!p) throw new Error("no part " + pid);
+    M.motions.forEach(function (m) { if (m.part !== pid) return; var v = pose.values[m.id] || 0; A = acomp(m.kind === "rotate" ? arot(m.axis, v, p.pivot) : { R: I3, t: mul(m.axis, v) }, A); });
+    return p.parent ? acomp(partAffine(M, p.parent, pose), A) : A;
   }
-  function boxIdColor(k) { return [24 + 36 * (k % 7), 24 + 36 * (Math.floor(k / 7) % 7), 40 + 72 * (Math.floor(k / 49) % 3)]; }
-  function boxShadowHull(spec, G, pose, cam) {
-    var L = lightPos(spec, G);
-    var ground = boxPoseVerts(G, pose).map(function (p) { var t = L[2] / (L[2] - p[2]); return add(L, mul(sub(p, L), t)); });
-    return hull(ground.map(function (p) { return [p[0], p[1]]; })).map(function (p) { var v = project(cam, [p[0], p[1], 0]); return [v[0], v[1]]; });
+  function poseXf(M, pose) {
+    if (pose._xf && pose._xfM === M) return pose._xf;
+    var s = pose.scale, out = {};
+    M.G.parts.forEach(function (p) { out[p.id] = acomp({ R: [s, 0, 0, 0, s, 0, 0, 0, s], t: pose.t }, partAffine(M, p.id, pose)); });
+    Object.defineProperty(pose, "_xf", { value: out, enumerable: false, configurable: true, writable: true });
+    Object.defineProperty(pose, "_xfM", { value: M, enumerable: false, configurable: true, writable: true });
+    return out;
   }
-  function boxFrustum(spec, G, P) {
-    var open = P.filter(function (p) { return p.name === "open"; })[0], out = [];
+  function objWorld(M, pid, pose, v) { return aapply(poseXf(M, pose)[pid], v); }
+  function objPoseVerts(M, pose) { var W = []; M.G.parts.forEach(function (p) { p.V.forEach(function (v) { W.push(objWorld(M, p.id, pose, v)); }); }); return W; }
+  // framing radius: every drawn pose's vertices and the ground points of its cast shadow (the shadow is drawn too)
+  function objSetup(spec) {
+    var M = compile(spec), P = objPoses(M), R = 0, Lp = lightPos(spec, M.G), pts = [], lo = [1e18, 1e18, 1e18], hi = [-1e18, -1e18, -1e18];
+    P.forEach(function (p) { if (p.kind === "state" || p.kind === "frame") objPoseVerts(M, p).forEach(function (v) { pts.push(v); if (v[2] < Lp[2]) { var t = Lp[2] / (Lp[2] - v[2]); pts.push(add(Lp, mul(sub(v, Lp), t))); } }); });
+    pts.forEach(function (v) { for (var k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], v[k]); hi[k] = Math.max(hi[k], v[k]); } });
+    var target = mul(add(lo, hi), 0.5); pts.forEach(function (v) { R = Math.max(R, len(sub(v, target))); });
+    M.G.center = target;
+    M.G.circumradius = R;
+    return { M: M, G: M.G, P: P, cam: camera(spec, M.G) };
+  }
+  function idColor(k) { return [24 + 36 * (k % 7), 24 + 36 * (Math.floor(k / 7) % 7), 40 + 72 * (Math.floor(k / 49) % 3)]; }
+  function objShadowHull(spec, S, pose) {
+    var L = lightPos(spec, S.G);
+    var ground = objPoseVerts(S.M, pose).map(function (p) { var t = L[2] / (L[2] - p[2]); return add(L, mul(sub(p, L), t)); });
+    return hull(ground.map(function (p) { return [p[0], p[1]]; })).map(function (p) { var v = project(S.cam, [p[0], p[1], 0]); return [v[0], v[1]]; });
+  }
+  function objFrustum(spec, S) {
+    var out = [], P = S.P.filter(function (p) { return p.kind === "state" || p.kind === "frame"; });
     [18, 24, 35, 50, 70, 85, 105, 135, 200].forEach(function (f) {
-      var cam = camera(spec, G, { focalMm: f }), W = boxPoseVerts(G, open);
-      var err = 0; W.forEach(function (p) { var a = project(cam, p)[0], q = sub(p, cam.pos), b = dot(q, cam.right) * cam.focalMm / cam.sensorMm * cam.viewW / cam.distanceMm + cam.viewW / 2; err = Math.max(err, Math.abs(a - b)); });
+      var cam = camera(spec, S.G, { focalMm: f }), err = 0;
+      P.forEach(function (pose) { objPoseVerts(S.M, pose).forEach(function (p) { var a = project(cam, p)[0], q = sub(p, cam.pos), b = dot(q, cam.right) * cam.focalMm / cam.sensorMm * cam.viewW / cam.distanceMm + cam.viewW / 2; err = Math.max(err, Math.abs(a - b)); }); });
       out.push({ focalMm: f, distanceMm: Math.round(cam.distanceMm * 10) / 10, maxPx: Math.round(err * 100) / 100, pctOfWidth: Math.round(err / cam.viewW * 10000) / 100 });
     });
     var ok = out.filter(function (r) { return r.pctOfWidth <= 3; }), pick = ok.length ? ok[0].focalMm : null;
     return { rows: out, shortestUnder3pct: pick, chosen: spec.camera.focalMm, chosenOk: pick !== null && spec.camera.focalMm >= pick };
   }
-  function boxParams(spec) {
-    var S = boxSetup(spec), G = S.G, cam = S.cam, P = S.P, L = lightPos(spec, G), pal = spec.palette, lift = 3 * spec.poses.hoverLiftMm;
+  // every drawn pose's faces and shadow outline must sit inside the view with a margin for the shadow's soft edge
+  function objFramingCheck(spec, S) {
+    var W = S.cam.viewW, H = S.cam.viewH, m = 0.04 * Math.min(W, H), lo = [1e9, 1e9], hi = [-1e9, -1e9], worst = null;
+    S.P.forEach(function (p) {
+      if (p.kind !== "state" && p.kind !== "frame") return;
+      objPoseVerts(S.M, p).map(function (v) { return project(S.cam, v); }).concat(objShadowHull(spec, S, p)).forEach(function (q) { lo[0] = Math.min(lo[0], q[0]); lo[1] = Math.min(lo[1], q[1]); hi[0] = Math.max(hi[0], q[0]); hi[1] = Math.max(hi[1], q[1]); });
+    });
+    var ok = lo[0] >= m && lo[1] >= m && hi[0] <= W - m && hi[1] <= H - m;
+    return { ok: ok, marginPx: m, boundsPx: [lo[0], lo[1], hi[0], hi[1]].map(function (x) { return Math.round(x * 10) / 10; }), view: [W, H] };
+  }
+  function m4(A) { return [[A.R[0], A.R[1], A.R[2], A.t[0]], [A.R[3], A.R[4], A.R[5], A.t[1]], [A.R[6], A.R[7], A.R[8], A.t[2]], [0, 0, 0, 1]]; }
+  function objParams(spec) {
+    var S = objSetup(spec), M = S.M, G = S.G, cam = S.cam, P = S.P, L = lightPos(spec, G), pal = spec.palette, lift = 3 * M.hoverLiftMm, mats = {};
+    Object.keys(M.materials).forEach(function (k) { var m = M.materials[k]; mats[k] = { token: m.token, hex: m.hex, linear: linHex(m.hex), roughness: m.roughness, specular: m.specular, note: m.note || null }; });
+    var geometry = { kind: M.kind, objFile: "object.obj", boundRadiusMm: G.circumradius, parts: G.parts, faces: G.faces };
+    if (M.box) Object.keys(M.box).forEach(function (k) { geometry[k] = M.box[k]; });
     return {
-      format: "exp7-pipeline-params/1", kind: "box", briefId: spec.briefId, title: spec.title, units: "mm",
+      format: "exp7-pipeline-params/1", kind: "object", model: M.kind, briefId: spec.briefId, title: spec.title, units: "mm",
       panel: { object: spec.views.object, card: spec.views.card },
       light: { type: "AREA", sizeM: spec.light.sizeM, azimuthDeg: spec.light.azimuthDeg, elevationDeg: spec.light.elevationDeg, distanceM: spec.light.distanceM, powerW: lightPower(spec), powerRule: "P = E pi d^2 / sin(elevation) with E = 0.8 pi: a white Lambertian ground under the light reads 0.8 linear before the trace calibration", posMm: L, target: [0, 0, G.inradius], caustics: false, bounces: { max: 6, transmission: 0 } },
       camera: { focalMm: cam.focalMm, sensorMm: 36, sensorFit: "HORIZONTAL", elevationDeg: spec.camera.elevationDeg, azimuthDeg: spec.camera.azimuthDeg, framing: spec.camera.framing, posMm: cam.pos, targetMm: cam.target, right: cam.right, up: cam.up, fwd: cam.fwd, nearMm: Math.max(1, cam.distanceMm - 3 * G.circumradius - lift), farMm: cam.distanceMm + 6 * G.circumradius + 4 * lift },
       render: { w: cam.renderW, h: cam.renderH, scale: cam.scale, samples: spec.render.samples, engine: "CYCLES", viewTransform: "Standard", denoise: true, idPass: "BLENDER_WORKBENCH flat, no anti-aliasing: one colour per face (idColors)" },
-      colorsLinear: { kraft: linHex(pal[spec.object.body]), tape: linHex(pal[spec.object.tapeColor]), ground: linHex(pal.paper) },
-      colorsHex: { kraft: pal[spec.object.body], tape: pal[spec.object.tapeColor], ground: pal.paper },
-      materials: { kraft: { roughness: 0.9, specular: 0.2, note: "corrugated kraft: matte, almost no sheen" }, tape: { roughness: 0.35, specular: 0.5, note: "packing tape: a little gloss" } },
-      geometry: { kind: "box", objFile: "box.obj", rule: "regular slotted carton (FEFCO 0201): open-top shell, short walls notched by the wall so the short flaps sit between the long walls; flaps W/2 deep; the long flaps meet at the centre with " + (2 * G.clearanceMm) + " mm between them", lengthMm: G.L, widthMm: G.W, heightMm: G.H, wallMm: G.t, clearanceMm: G.clearanceMm, tapeMm: G.tapeMm, tape: G.tape, bodyVolumeMm3: G.bodyVolumeMm3, boundRadiusMm: G.circumradius, parts: G.parts, faces: G.faces },
-      idColors: [[0, 0, 0]].concat(G.faces.map(function (f) { return boxIdColor(f.id); })),
-      opening: { order: spec.poses.order, longPhase: [0, 0.6], shortPhase: [0.4, 1], openDeg: spec.poses.openDeg, overshootDeg: spec.poses.overshootDeg, easing: "smoothstep to open + overshoot over the first 80% of a flap's phase, cosine settle back to open over the last 20%", frames: spec.poses.openFrames, frameMs: spec.timing.openFrameMs },
-      poses: P.map(function (p) { return { name: p.name, kind: p.kind, u: p.u, angles: p.angles, scale: p.scale, liftMm: p.liftMm, t: p.t, hidden: !!p.hidden }; }),
-      frustum: boxFrustum(spec, G, P),
+      colorsLinear: { ground: linHex(pal.paper) }, colorsHex: { ground: pal.paper },
+      materials: mats, geometry: geometry,
+      idColors: [[0, 0, 0]].concat(G.faces.map(function (f) { return idColor(f.id); })),
+      motions: M.motions,
+      timeline: { ms: M.timelineMs, frames: M.frames, frameMs: M.timelineMs / (M.frames + 1), toggle: M.toggle, loop: M.loop, interrupt: M.interrupt, sampling: "frame i at t = (i + 1) / (frames + 1) of the click timeline; each motion eased on its own delay and duration" },
+      poses: P.map(function (p) { var X = poseXf(M, p), mx = {}; G.parts.forEach(function (pt) { mx[pt.id] = m4(X[pt.id]); }); return { name: p.name, kind: p.kind, u: p.u, tMs: p.tMs == null ? null : p.tMs, values: p.values, scale: p.scale, liftMm: p.liftMm, t: p.t, hidden: !!p.hidden, matrices: mx }; }),
+      frustum: objFrustum(spec, S), framing: objFramingCheck(spec, S),
       thresholds: { perceptionLum: 0.03, perceptionPx: 0.5, perspectiveTolPx: 1.0, idMinPx: 3 },
-      timing: spec.timing
+      timing: { pressMs: M.pressMs, frameMs: M.timelineMs / (M.frames + 1) }
     };
   }
-  function boxPerspectiveCheck(spec, blender, opt) {
+  function objPerspectiveCheck(spec, blender, opt) {
     opt = opt || {};
-    var S = boxSetup(spec), G = S.G, cam = camera(spec, G, { focalMm: opt.focalMm }), sc = spec.render.scale, worst = 0, rows = [];
+    var S = objSetup(spec), cam = camera(spec, S.G, { focalMm: opt.focalMm }), sc = spec.render.scale, worst = 0, rows = [];
     S.P.forEach(function (p) {
       var b = blender.poses && blender.poses[p.name]; if (!b || !b.parts) return;
       var m = 0;
-      G.parts.forEach(function (pt) { var bv = b.parts[pt.id]; if (!bv) { m = Infinity; return; } pt.V.forEach(function (v, i) { var q = project(cam, boxWorld(G, pt.id, p, v)); m = Math.max(m, Math.hypot(q[0] - bv[i][0] / sc, q[1] - bv[i][1] / sc)); }); });
+      S.G.parts.forEach(function (pt) { var bv = b.parts[pt.id]; if (!bv) { m = Infinity; return; } pt.V.forEach(function (v, i) { var q = project(cam, objWorld(S.M, pt.id, p, v)); m = Math.max(m, Math.hypot(q[0] - bv[i][0] / sc, q[1] - bv[i][1] / sc)); }); });
       rows.push({ pose: p.name, maxPx: Math.round(m * 1000) / 1000 }); worst = Math.max(worst, m);
     });
     return { focalMm: cam.focalMm, poses: rows.length, maxPx: worst, ok: rows.length > 0 && worst <= (opt.tolPx || 1) };
   }
 
-  /* ---------- box trace: per-face shades from the Cycles render, visibility and paint order from the face-id pass ---------- */
+  /* ---------- object trace: per-face shades from the Cycles render, visibility and paint order from the face-id pass ---------- */
   function inPoly(poly, x, y) { var pos = false, neg = false; for (var i = 0; i < poly.length; i++) { var a = poly[i], b = poly[(i + 1) % poly.length], s = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]); if (s > 0) pos = true; else if (s < 0) neg = true; if (pos && neg) return false; } return true; }
   function rasterPolys(w, h, polys, bits, id) {
     var list = [];
@@ -8429,15 +8704,15 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     }
     return { fid: fid, unknown: unknown };
   }
-  function boxTrace(spec, proj, images, idImages) {
-    var S = boxSetup(spec), G = S.G, cam = S.cam, P = S.P, sc = spec.render.scale, T = 0.03, notes = [];
-    var codes = [[0, 0, 0]].concat(G.faces.map(function (f) { return boxIdColor(f.id); }));
-    var Gimg = images.ground; if (!Gimg) throw new Error("no ground render (box hidden): shadows cannot be measured");
+  function objTrace(spec, proj, images, idImages) {
+    var S = objSetup(spec), M = S.M, G = S.G, cam = S.cam, P = S.P, sc = spec.render.scale, T = 0.03, notes = [];
+    var codes = [[0, 0, 0]].concat(G.faces.map(function (f) { return idColor(f.id); }));
+    var Gimg = images.ground; if (!Gimg) throw new Error("no ground render (object hidden): shadows cannot be measured");
     var contact = (function () { var p = project(cam, [0, 0, 0]); return [p[0] * sc, p[1] * sc]; })();
     var gl = []; for (var y = 0; y < Gimg.h; y++) for (var x = 0; x < Gimg.w; x++) if (Math.hypot(x - contact[0], y - contact[1]) < Gimg.w * 0.3) gl.push(lumRel(px(Gimg, x, y)));
     var groundLin = median(gl), paperLin = lumRel(hexRgb(spec.palette.paper)), k = paperLin / groundLin;
-    if (!(groundLin > 0.01)) throw new Error("ground render is black near the box (light missing?): linear " + groundLin);
-    var out = { format: "exp7-pipeline-fits/1", kind: "box", briefId: spec.briefId, calibration: { groundLinear: groundLin, paperLinear: paperLin, exposureK: k }, poses: {}, notes: notes };
+    if (!(groundLin > 0.01)) throw new Error("ground render is black near the object (light missing?): linear " + groundLin);
+    var out = { format: "exp7-pipeline-fits/1", kind: "object", model: M.kind, briefId: spec.briefId, calibration: { groundLinear: groundLin, paperLinear: paperLin, exposureK: k }, poses: {}, notes: notes };
     function Lcal(L) { return unlin(lin(L * 255) * k) / 255; }
     P.forEach(function (p) {
       if (p.hidden) return;
@@ -8451,7 +8726,7 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
       if (D.unknown > Math.max(20, obj * 0.005)) throw new Error(p.name + ": " + D.unknown + " face-id pixels match no face colour (of " + obj + "): the id pass is not the parameters' faces");
       var faces = [], vis = [], polysPx = {}, depth = {}, dropped = [];
       G.faces.forEach(function (f) {
-        var polys = f.polys.map(function (poly) { return poly.map(function (v) { var r = project(cam, boxWorld(G, f.part, p, v)); return [r[0] * sc, r[1] * sc, r[2]]; }); });
+        var polys = f.polys.map(function (poly) { return poly.map(function (v) { var r = project(cam, objWorld(M, f.part, p, v)); return [r[0] * sc, r[1] * sc, r[2]]; }); });
         polysPx[f.id] = polys;
         var zs = 0, nz = 0; polys.forEach(function (poly) { poly.forEach(function (v) { zs += v[2]; nz++; }); }); depth[f.id] = zs / nz;
         if (count[f.id] === 0) return;
@@ -8497,15 +8772,15 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
         var pick = ready[0]; order.push(pick); done[pick] = 1; left.splice(left.indexOf(pick), 1);
       }
       if (broken) notes.push(p.name + ": " + broken + " occlusion cycle(s) broken by depth");
-      // shadow: outside the box's id silhouette (dilated 2 px)
+      // shadow: outside the object's id silhouette (dilated 2 px)
       var mask = new Uint8Array(N); for (q = 0; q < N; q++) if (fid[q]) { var x = q % w, y = (q - x) / w; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h) mask[yy * w + xx] = 1; } }
-      var outline = boxShadowHull(spec, G, p, cam).map(function (v) { return [v[0] * sc, v[1] * sc]; });
+      var outline = objShadowHull(spec, S, p).map(function (v) { return [v[0] * sc, v[1] * sc]; });
       var sh = measureShadow(img, Gimg, mask, contact, 0, outline);
       out.poses[p.name] = { kind: p.kind, u: p.u, liftMm: p.liftMm, scale: p.scale, faces: faces, order: order, occlusionPairs: pairs, dropped: dropped, unknownIdPx: D.unknown,
         shadow: sh.found ? { offset: [sh.offset[0] / sc, sh.offset[1] / sc], spread: sh.spread / sc, peak: sh.peak, pixels: sh.pixels, sigma: sh.sigma == null ? null : sh.sigma / sc, outlineVisible: sh.outlineVisible } : { found: false } };
       if (dropped.length) notes.push(p.name + ": under 3 id px, dropped: " + dropped.join(", "));
     });
-    var lifts = P.filter(function (p) { return (p.kind === "lift" || p.name === "closed" || p.name === "hover") && out.poses[p.name].shadow.offset; });
+    var lifts = P.filter(function (p) { return (p.kind === "lift" || p.name === "idle" || p.name === "hover") && out.poses[p.name].shadow.offset; });
     if (lifts.length >= 3) {
       var xs = lifts.map(function (p) { return p.liftMm; });
       var fx = linfit(xs, lifts.map(function (p) { return out.poses[p.name].shadow.offset[0]; })), fy = linfit(xs, lifts.map(function (p) { return out.poses[p.name].shadow.offset[1]; }));
@@ -8540,15 +8815,15 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     });
     return { w: spec.views.card.w, h: spec.views.card.h, drawings: card, layout: Lc };
   }
-  // box drawings: shadow rings, then every visible face in the traced paint order (flat fill, or a two-stop gradient when its
+  // drawings: shadow rings, then every visible face in the traced paint order (flat fill, or a two-stop gradient when its
   // shade changes by 3% or more across it). Faces carry their own gradient, so the order holds within the one body layer.
-  function boxDrawPlan(spec, fits) {
+  function objDrawPlan(spec, fits) {
     if (!fits || !fits.poses) throw new Error("no fits: run stage 4 (trace) first");
-    var S = boxSetup(spec), G = S.G, cam = S.cam, drawings = [];
+    var S = objSetup(spec), drawings = [];
     S.P.filter(function (p) { return p.kind === "state" || p.kind === "frame"; }).forEach(function (p) {
       var f = fits.poses[p.name]; if (!f) throw new Error("fits have no pose " + p.name);
       var shapes = [], byId = {}; f.faces.forEach(function (fc) { byId[fc.face] = fc; });
-      if (f.shadow && f.shadow.peak != null) ringsFor(boxShadowHull(spec, G, p, cam), f.shadow.sigma || 0, f.shadow.peak).forEach(function (r) { shapes.push({ role: "shadow", anchors: r.pts.map(function (q) { return { p: q }; }), fill: spec.palette.ink, alpha: r.alpha }); });
+      if (f.shadow && f.shadow.peak != null) ringsFor(objShadowHull(spec, S, p), f.shadow.sigma || 0, f.shadow.peak).forEach(function (r) { shapes.push({ role: "shadow", anchors: r.pts.map(function (q) { return { p: q }; }), fill: spec.palette.ink, alpha: r.alpha }); });
       f.order.forEach(function (id) {
         var fc = byId[id]; if (!fc) throw new Error(p.name + ": face " + id + " is in the paint order but was not measured");
         fc.polys.forEach(function (poly) {
@@ -8561,77 +8836,121 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
       });
       drawings.push({ id: p.name, shapes: shapes });
     });
-    return { box: { w: spec.views.object.w, h: spec.views.object.h, drawings: drawings }, card: cardDrawings(spec, fits.fits) };
+    return { object: { w: spec.views.object.w, h: spec.views.object.h, drawings: drawings }, card: cardDrawings({ palette: spec.palette, views: spec.views, card: { buttonFill: S.M.card.buttonFill } }, fits.fits) };
   }
-  function boxStateTable(spec) {
-    var t = spec.timing, N = spec.poses.openFrames, ms = N * t.openFrameMs;
+  function motionWords(M) {
+    return M.motions.map(function (m) { return m.id + ": " + m.trigger + " " + m.kind + " " + m.part + " " + m.from + "->" + m.to + (m.kind === "rotate" ? " deg" : " mm") + " about/along [" + m.axis.map(function (x) { return Math.round(x * 1000) / 1000; }).join(", ") + "] over " + Math.round(m.durationMs) + " ms" + (m.delayMs ? " after " + Math.round(m.delayMs) + " ms" : "") + ", " + m.easing + (m.overshoot ? " + " + m.overshoot + " overshoot" : ""); }).join("; ");
+  }
+  function objStateTable(spec) {
+    var M = compile(spec), N = M.frames, T = Math.round(M.timelineMs), c = M.card, last = "play-" + (N - 1), what = motionWords(M);
     var states = {
-      closed: { box: "closed", button: "button-idle", label: spec.card.button, text: spec.card.result, note: "rest: flaps shut, tape seam on top" },
-      hover: { box: "hover", button: "button-idle", note: "pointer over the box: lifted " + spec.poses.hoverLiftMm + " mm (Blender pose), its shadow drawn from the trace" },
-      pressed: { box: "pressed", button: "button-idle", note: "click path: pressed pose (scale " + spec.poses.pressScale + ")" },
-      opening: { box: "opening-0..opening-" + (N - 1), note: "long (outer) flaps first, then short (inner) flaps, to " + spec.poses.openDeg + " deg with a " + spec.poses.overshootDeg + " deg overshoot and settle; traced from Blender" },
-      open: { box: "open", button: "button-idle", label: spec.card.buttonClose, text: spec.card.resultOpen, note: "flaps at " + spec.poses.openDeg + " deg" },
-      openHover: { box: "open-hover", note: "pointer over the open box" },
-      openPressed: { box: "open-pressed", note: "click path on the open box" },
-      closing: { box: "opening-" + (N - 1) + "..opening-0", note: "the opening frames reversed: short flaps first, then long" }
+      idle: { art: "idle", button: "button-idle", label: c.button, text: c.result, note: "rest pose" },
+      hover: { art: "hover", button: "button-idle", note: "pointer over the object: lifted " + M.hoverLiftMm + " mm (Blender pose), hover motions at their end" },
+      pressed: { art: "pressed", button: "button-idle", note: "click path: pressed pose (scale " + M.pressScale + ")" },
+      playing: { art: "play-0.." + last, text: c.resultBusy, note: N + " traced frames over " + T + " ms: " + what }
     };
     var tr = [
-      { from: "closed", to: "hover", event: "pointerenter", ms: 120, easing: "step", clickPath: false },
-      { from: "hover", to: "closed", event: "pointerleave", ms: 120, easing: "step", clickPath: false },
-      { from: "hover", to: "pressed", event: "pointerdown", ms: t.pressMs, easing: "step", clickPath: true },
+      { from: "idle", to: "hover", event: "pointerenter", ms: 120, easing: "step", clickPath: false },
+      { from: "hover", to: "idle", event: "pointerleave", ms: 120, easing: "step", clickPath: false },
+      { from: "hover", to: "pressed", event: "pointerdown", ms: M.pressMs, easing: "step", clickPath: true },
       { from: "pressed", to: "hover", event: "pointercancel", ms: 120, easing: "step", clickPath: true, note: "press cancelled" },
-      { from: "pressed", to: "opening", event: "click", ms: 0, easing: "step", clickPath: true, note: "first opening frame on the next frame" },
-      { from: "opening", to: "open", event: "frames-end", ms: ms, easing: "frames", clickPath: false },
-      { from: "open", to: "openHover", event: "pointerenter", ms: 120, easing: "step", clickPath: false },
-      { from: "openHover", to: "open", event: "pointerleave", ms: 120, easing: "step", clickPath: false },
-      { from: "openHover", to: "openPressed", event: "pointerdown", ms: t.pressMs, easing: "step", clickPath: true },
-      { from: "openPressed", to: "openHover", event: "pointercancel", ms: 120, easing: "step", clickPath: true },
-      { from: "openPressed", to: "closing", event: "click", ms: 0, easing: "step", clickPath: true },
-      { from: "closing", to: "closed", event: "frames-end", ms: ms, easing: "frames", clickPath: false },
-      { from: "opening", to: "open", event: "reduced-motion", ms: 0, easing: "step", clickPath: false, note: "reduced motion: no frames, show the end pose" },
-      { from: "closing", to: "closed", event: "reduced-motion", ms: 0, easing: "step", clickPath: false },
-      { from: "opening", to: "open", event: "hidden", ms: 0, easing: "step", clickPath: false, note: "tab hidden: stop and finish" },
-      { from: "closing", to: "closed", event: "hidden", ms: 0, easing: "step", clickPath: false }
+      { from: "pressed", to: "playing", event: "click", ms: 0, easing: "step", clickPath: true, note: "first frame on the next frame" }
     ];
-    var json = { format: "exp7-state-table/1", kind: "box", briefId: spec.briefId, clickPathMaxMs: 120, states: states, transitions: tr, app: { ready: "card + box views loaded from the store", busy: "clicks during opening/closing are ignored" } };
+    var busy;
+    if (M.toggle) {
+      states.end = { art: "end", button: "button-idle", label: c.buttonEnd, text: c.resultEnd, note: "every click motion at its end" };
+      states.endHover = { art: "end-hover", note: "pointer over the object at its end pose" };
+      states.endPressed = { art: "end-pressed", note: "click path at the end pose" };
+      states.reversing = { art: last + "..play-0", text: c.resultBusyBack, note: "the same frames reversed" };
+      tr.push({ from: "playing", to: "end", event: "frames-end", ms: T, easing: "frames", clickPath: false },
+        { from: "end", to: "endHover", event: "pointerenter", ms: 120, easing: "step", clickPath: false },
+        { from: "endHover", to: "end", event: "pointerleave", ms: 120, easing: "step", clickPath: false },
+        { from: "endHover", to: "endPressed", event: "pointerdown", ms: M.pressMs, easing: "step", clickPath: true },
+        { from: "endPressed", to: "endHover", event: "pointercancel", ms: 120, easing: "step", clickPath: true },
+        { from: "endPressed", to: "reversing", event: "click", ms: 0, easing: "step", clickPath: true },
+        { from: "reversing", to: "idle", event: "frames-end", ms: T, easing: "frames", clickPath: false },
+        { from: "playing", to: "end", event: "reduced-motion", ms: 0, easing: "step", clickPath: false, note: "reduced motion: no frames, the end pose" },
+        { from: "reversing", to: "idle", event: "reduced-motion", ms: 0, easing: "step", clickPath: false },
+        { from: "playing", to: "end", event: "hidden", ms: 0, easing: "step", clickPath: false, note: "tab hidden: stop and finish" },
+        { from: "reversing", to: "idle", event: "hidden", ms: 0, easing: "step", clickPath: false });
+      busy = "clicks while the frames play are ignored";
+    } else if (M.loop) {
+      states.stopping = { art: "play-i.." + last, text: c.resultBusy, note: "finishes the current cycle, then rests" };
+      tr.push({ from: "playing", to: "playing", event: "frames-end", ms: T, easing: "frames", clickPath: false, note: "loops" },
+        { from: "playing", to: "stopping", event: "click", ms: 0, easing: "step", clickPath: true, note: "a click stops the loop at the end of the cycle" },
+        { from: "stopping", to: "idle", event: "frames-end", ms: T, easing: "frames", clickPath: false },
+        { from: "pressed", to: "idle", event: "reduced-motion", ms: 0, easing: "step", clickPath: false, note: "reduced motion: the loop does not start; the still pose stays" },
+        { from: "playing", to: "idle", event: "hidden", ms: 0, easing: "step", clickPath: false, note: "tab hidden: stop" });
+      busy = "a click while looping stops it at the end of the cycle";
+    } else {
+      tr.push({ from: "playing", to: "idle", event: "frames-end", ms: T, easing: "frames", clickPath: false, note: "back to rest (hover if the pointer is over it): the motion ends where it started" });
+      if (M.interrupt === "queue") {
+        states.queued = { art: "play-i.." + last, text: c.resultBusy, note: "one more run is queued" };
+        tr.push({ from: "playing", to: "queued", event: "click", ms: 0, easing: "step", clickPath: true, note: "queues one more run (further clicks while queued are ignored)" },
+          { from: "queued", to: "playing", event: "frames-end", ms: 0, easing: "step", clickPath: false, note: "the queued run starts at once" },
+          { from: "queued", to: "idle", event: "hidden", ms: 0, easing: "step", clickPath: false, note: "tab hidden: the queue is dropped" });
+        busy = "one click while playing queues one more run";
+      } else if (M.interrupt === "restart") {
+        tr.push({ from: "playing", to: "playing", event: "click", ms: 0, easing: "step", clickPath: true, note: "restarts from the first frame" });
+        busy = "a click while playing restarts it";
+      } else busy = "clicks while playing are ignored";
+      tr.push({ from: "pressed", to: "idle", event: "reduced-motion", ms: 0, easing: "step", clickPath: false, note: "reduced motion: no frames; the still pose stays (the status line says it ran)" },
+        { from: "playing", to: "idle", event: "hidden", ms: 0, easing: "step", clickPath: false, note: "tab hidden: stop and finish" });
+    }
+    var json = { format: "exp7-state-table/1", kind: "object", model: M.kind, briefId: spec.briefId, clickPathMaxMs: 120, states: states, transitions: tr,
+      timeline: { frames: N, frameMs: M.timelineMs / (N + 1), ms: M.timelineMs, toggle: M.toggle, loop: M.loop, interrupt: M.interrupt },
+      app: { ready: "card + object views loaded from the store", busy: busy } };
     var md = "| from | to | event | ms | easing | click path |\n|---|---|---|---|---|---|\n" + tr.map(function (x) { return "| " + [x.from, x.to, x.event, x.ms, x.easing, x.clickPath ? "yes" : "no"].join(" | ") + " |"; }).join("\n") + "\n";
-    var mm = "stateDiagram-v2\n  [*] --> closed\n" + tr.map(function (x) { return "  " + x.from + " --> " + x.to + " : " + x.event + " " + x.ms + "ms"; }).join("\n") + "\n";
+    var mm = "stateDiagram-v2\n  [*] --> idle\n" + tr.map(function (x) { return "  " + x.from + " --> " + x.to + " : " + x.event + " " + x.ms + "ms"; }).join("\n") + "\n";
     return { json: json, md: md, mermaid: mm };
   }
-  var BOX = { TOKENS: BOX_TOKENS, PARTS: BOX_PARTS, geo: boxGeo, setup: boxSetup, poses: boxPoses, angles: boxAngles, world: boxWorld, poseVerts: boxPoseVerts, rotAxis: rotAxis,
-    idColor: boxIdColor, params: boxParams, perspectiveCheck: boxPerspectiveCheck, trace: boxTrace, drawPlan: boxDrawPlan, stateTable: boxStateTable, shadowHull: boxShadowHull, decodeIds: decodeIds };
 
-
-  // SolidCraft recipe for stage 2 and its measured checks: the body is a box shelled open at the top with the short walls
-  // notched by one wall; each flap (and tape half) is its own box body; every hinge is tested by turning a copy of the flap
-  // about its hinge line to the open angle and measuring where it lands.
-  function boxSolidPlan(prm) {
-    var G = prm.geometry, L = G.lengthMm, W = G.widthMm, H = G.heightMm, t = G.wallMm, steps = [], expect = {}, hinges = [];
+  // SolidCraft recipe for stage 2 and its measured checks. Convex parts: a cube around the part split by each of its face
+  // planes (the outer pieces removed); the box keeps its carton recipe. Each rotate motion is tested by turning a copy of
+  // its part about the motion's axis through the part's pivot and measuring where it lands.
+  function objSolidPlan(prm) {
+    var G = prm.geometry, steps = [], expect = {}, tests = [];
     function r6(v) { return Math.round(v * 1e6) / 1e6; }
-    steps.push({ command: "solid.box", params: { length: L, width: W, height: H - t, corner: [-L / 2, -W / 2, 0], body_name: "Body" }, creates: "Body" });
-    steps.push({ command: "solid.shell", params: { faces: [[0, 0, H - t]], thickness: t, direction: "inside", body: "Body" } });
-    [1, -1].forEach(function (s) {
-      var name = "NotchX" + (s > 0 ? "p" : "n");
-      steps.push({ command: "solid.box", params: { length: t, width: W - 2 * t, height: t, corner: [s > 0 ? L / 2 - t : -L / 2, -W / 2 + t, H - 2 * t], body_name: name, operation: "new" }, creates: name });
-      steps.push({ command: "solid.combine", params: { target: "Body", tools: [name], operation: "cut" }, consumes: name });
+    if (G.kind === "box") {
+      var L = G.lengthMm, W = G.widthMm, H = G.heightMm, t = G.wallMm;
+      steps.push({ command: "solid.box", params: { length: L, width: W, height: H - t, corner: [-L / 2, -W / 2, 0], body_name: "Body" }, creates: "Body" });
+      steps.push({ command: "solid.shell", params: { faces: [[0, 0, H - t]], thickness: t, direction: "inside", body: "Body" } });
+      [1, -1].forEach(function (s) {
+        var name = "NotchX" + (s > 0 ? "p" : "n");
+        steps.push({ command: "solid.box", params: { length: t, width: W - 2 * t, height: t, corner: [s > 0 ? L / 2 - t : -L / 2, -W / 2 + t, H - 2 * t], body_name: name, operation: "new" }, creates: name });
+        steps.push({ command: "solid.combine", params: { target: "Body", tools: [name], operation: "cut" }, consumes: name });
+      });
+      G.parts.forEach(function (p) {
+        if (p.id !== "Body") steps.push({ command: "solid.box", params: { length: r6(p.max[0] - p.min[0]), width: r6(p.max[1] - p.min[1]), height: r6(p.max[2] - p.min[2]), corner: p.min, body_name: p.id, operation: "new" }, creates: p.id });
+        expect[p.id] = { volumeMm3: p.volumeMm3, bbox: { min: p.min, max: p.max }, faces: p.id === "Body" ? 14 : 6, planesOnly: true, closed: true };
+      });
+    } else {
+      G.parts.forEach(function (p) {
+        var c = [(p.min[0] + p.max[0]) / 2, (p.min[1] + p.max[1]) / 2, (p.min[2] + p.max[2]) / 2], ext = Math.max(p.max[0] - p.min[0], p.max[1] - p.min[1], p.max[2] - p.min[2]), S = Math.ceil(ext * 1.5 + 2);
+        steps.push({ command: "solid.box", params: { length: S, width: S, height: S, center: c.map(r6), body_name: p.id, operation: "new" }, creates: p.id });
+        p.planes.forEach(function (pl) { steps.push({ command: "solid.split_body", params: { body: p.id, plane: { origin: pl.point.map(r6), normal: pl.n.map(function (x) { return -x; }) } }, keeps: p.id }); });
+        expect[p.id] = { volumeMm3: p.volumeMm3, bbox: { min: p.min, max: p.max }, faces: p.faces, edges: p.edges, vertices: p.vertices, planesOnly: true, closed: true };
+      });
+    }
+    (prm.motions || []).forEach(function (m) {
+      if (m.kind !== "rotate") return;
+      var p = null; G.parts.forEach(function (q) { if (q.id === m.part) p = q; });
+      var turns = Math.abs((m.to - m.from) / 360 - Math.round((m.to - m.from) / 360)) < 1e-9, ang = turns ? 37 : m.to - m.from;
+      var R = rotAxis(m.axis, ang), lo = [1e18, 1e18, 1e18], hi = [-1e18, -1e18, -1e18];
+      p.V.forEach(function (v) { var q = add(mv3(R, sub(v, p.pivot)), p.pivot); for (var i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], q[i]); hi[i] = Math.max(hi[i], q[i]); } });
+      tests.push({ motion: m.id, body: p.id, copy: "Test" + p.id, axis: m.axis, origin: p.pivot, angle: ang, bbox: { min: lo, max: hi }, why: turns ? "the motion makes whole turns (which land where they start), so the axis is tested at 37 deg" : "the motion's own sweep" });
     });
-    G.parts.forEach(function (p) {
-      if (p.id !== "Body") steps.push({ command: "solid.box", params: { length: r6(p.max[0] - p.min[0]), width: r6(p.max[1] - p.min[1]), height: r6(p.max[2] - p.min[2]), corner: p.min, body_name: p.id, operation: "new" }, creates: p.id });
-      expect[p.id] = { volumeMm3: p.volumeMm3, bbox: { min: p.min, max: p.max }, faces: p.id === "Body" ? 14 : 6, planesOnly: true, closed: true };
-      if (p.pivot && p.id === p.follows) {
-        var R = rotAxis(p.axis, prm.opening.openDeg), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-        p.V.forEach(function (v) { var q = add(mv3(R, sub(v, p.pivot)), p.pivot); for (var i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], q[i]); hi[i] = Math.max(hi[i], q[i]); } });
-        hinges.push({ body: p.id, copy: "Hinge" + p.id, axis: p.axis, origin: p.pivot, angle: prm.opening.openDeg, bbox: { min: lo, max: hi } });
-      }
-    });
-    return { steps: steps, expect: expect, hinges: hinges };
+    return { steps: steps, expect: expect, hinges: tests, tests: tests, files: ["object.sc", "object.obj", "object.glb"] };
   }
-  BOX.solidPlan = boxSolidPlan;
+  var OBJ = { compile: compile, validate: validateParts, convexPart: convexPart, primMesh: primMesh, motionValue: motionValue, easeFn: easeFn, setup: objSetup, poses: objPoses,
+    world: objWorld, poseVerts: objPoseVerts, poseXf: poseXf, rotAxis: rotAxis, idColor: idColor, params: objParams, perspectiveCheck: objPerspectiveCheck, trace: objTrace,
+    drawPlan: objDrawPlan, stateTable: objStateTable, shadowHull: objShadowHull, decodeIds: decodeIds, solidPlan: objSolidPlan, boxGeo: boxGeo, motionWords: motionWords };
+
   root.Exp7Pipeline = { TOKENS: TOKENS, validate: validate, icosa: icosa, numbering: numbering, checkNumbering: checkNumbering, faceFrame: faceFrame, camera: camera, project: project,
     lightPos: lightPos, poses: poses, settledRotation: settledRotation, symmetry: symmetry, worldVerts: worldVerts, poseFaces: poseFaces, numeralAffine: numeralAffine, shadowHull: shadowHull,
     frustumStudy: frustumStudy, params: params, perspectiveCheck: perspectiveCheck, trace: trace, measureFace: measureFace, measureShadow: measureShadow, drawPlan: drawPlan, dcSteps: dcSteps, numeralLayout: numeralLayout,
     dcToArtSvg: dcToArtSvg, stateTable: stateTable, checkStateTable: checkStateTable, asciiOnly: asciiOnly, rollNumber: rollNumber, cardLayout: cardLayout, isRotation: isRotation,
-    contrast: contrast, hexRgb: hexRgb, rgbHex: rgbHex, mv3: mv3, mm3: mm3, ROLES: ROLES, box: BOX, cardDrawings: cardDrawings };
+    contrast: contrast, hexRgb: hexRgb, rgbHex: rgbHex, mv3: mv3, mm3: mm3, ROLES: ROLES, object: OBJ, box: OBJ, cardDrawings: cardDrawings };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script id="exp7-spec">
@@ -10640,7 +10959,7 @@ async function readDesignCraftBuf(buf, label) {
   var PL = { spec: null, dir: null, refs: [], refImgs: {}, gates: {}, st: {}, running: null, out: {}, view: null, metrics: { clickPath: [], rolls: [] } };
   PLS.forEach(function (s) { PL.st[s.n] = { status: "NOT RUN", detail: "", ms: null, startedAt: null, gateSeq: null }; });
 
-  function plKind() { return PL.spec && PL.spec.object && PL.spec.object.kind === "box" ? "box" : "d20"; }
+  function plKind() { return PL.spec && PL.spec.object && PL.spec.object.kind !== "d20" ? "object" : "d20"; }
   function plDir(spec) { return "pipeline/" + spec.briefId.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/^-+/, "").slice(0, 64); }
   function plWrite(rel, contents, enc) { return httpCall("sandbox.write", { path: PL.dir + "/" + rel, contents: contents, encoding: enc || "utf8" }); }
   function plJson(rel, obj) { return plWrite(rel, JSON.stringify(obj, null, 1)); }
@@ -10769,7 +11088,7 @@ async function readDesignCraftBuf(buf, label) {
 
   /* 1: parameters file */
   async function pl1() {
-    if (plKind() === "box") return pb1();
+    if (plKind() === "object") return pb1();
     var P = Exp7Pipeline.params(PL.spec);
     var bad = Exp7Pipeline.checkNumbering(Exp7Pipeline.icosa(PL.spec.object.edgeMm), P.numbering.nums);
     if (bad.length) throw new Error("numbering: " + bad.join("; "));
@@ -10782,7 +11101,7 @@ async function readDesignCraftBuf(buf, label) {
 
   /* 2: SolidCraft icosahedron */
   async function pl2() {
-    if (plKind() === "box") return pb2();
+    if (plKind() === "object") return pb2();
     var P = PL.out.params || JSON.parse(await plReadText(PL.dir + "/params.json")); PL.out.params = P;
     var st = await cliStatus(), app = st.apps && st.apps.solidcraft;
     if (!app || !app.found || !app.mcp || !app.mcp.ok) throw new Error(appMissingDetail(st, "solidcraft"));
@@ -10804,6 +11123,7 @@ async function readDesignCraftBuf(buf, label) {
     if (b.faces !== 20 || b.edges !== 30 || b.vertices !== 12 || !b.closed || !planesOnly || volErr > 1e-6)
       throw new Error("not a regular icosahedron: faces " + b.faces + ", edges " + b.edges + ", vertices " + b.vertices + ", closed " + b.closed + ", face types " + JSON.stringify(b.face_types) + ", volume " + b.volume_mm3 + " vs " + G.volumeMm3);
     var gd = PL.dir + "/geometry/";
+    await plJson("geometry/recipe.json", { format: "exp7-pipeline-solid-recipe/1", recipe: "box " + L + " mm split by the 20 face planes of params.json", planes: P.numbering.faces.map(function (f) { return { origin: f.c, normal: f.n }; }) }); // also makes the folder
     await httpCall("solidcraft.save", { path: root + "/" + gd + "d20.sc" });
     await httpCall("solidcraft.export", { path: root + "/" + gd + "d20.obj" });
     await httpCall("solidcraft.export", { path: root + "/" + gd + "d20.glb" });
@@ -10823,7 +11143,7 @@ async function readDesignCraftBuf(buf, label) {
     var P = PL.out.params || JSON.parse(await plReadText(PL.dir + "/params.json")); PL.out.params = P;
     var names = P.poses.map(function (p) { return p.name; }), missing = names.filter(function (n) { return !pj.poses[n]; });
     if (missing.length) throw new Error("Blender did not render: " + missing.join(", "));
-    var box = plKind() === "box";
+    var box = plKind() === "object";
     if (!box && (!pj.meshCheck || !(pj.meshCheck.maxPlaneDeviationMm <= 0.01))) throw new Error("the imported mesh is not the parameters' icosahedron: " + JSON.stringify(pj.meshCheck));
     if (box) {
       var mc = pj.meshCheck || {}, partsBad = P.geometry.parts.filter(function (p) { var c = mc[p.id]; return !c || !(c.bboxDevMm <= 0.01) || c.unclassifiedPolygons; });
@@ -10833,15 +11153,15 @@ async function readDesignCraftBuf(buf, label) {
     }
     PL.out.blender = pj;
     var secs = names.reduce(function (a, n) { return a + (pj.poses[n].seconds || 0); }, 0);
-    var gal = $("plBlender"), show = box ? /^(closed|hover|pressed|opening-1|opening-3|opening-5|open)$/ : /^(settled|hover|pressed|lift-|tumble-0|tumble-3)/;
+    var gal = $("plBlender"), show = box ? /^(idle|hover|pressed|play-(1|3|5|7|9|11)|end)$/ : /^(settled|hover|pressed|lift-|tumble-0|tumble-3)/;
     if (gal) { gal.innerHTML = ""; for (var i = 0; i < names.length; i++) { var n = names[i]; if (!show.test(n)) continue; var b64 = await plReadB64(PL.dir + "/blender/" + n + ".png"); gal.insertAdjacentHTML("beforeend", '<figure><img src="data:image/png;base64,' + b64 + '" alt="Blender ' + escHtml(n) + '"><figcaption>' + escHtml(n) + "</figcaption></figure>"); } }
-    if (box) return "Blender " + pj.blender + " on " + pj.device + ": " + names.length + " poses of the SolidCraft carton (" + P.geometry.parts.length + " bodies, flaps turned on their hinges per pose), one AREA light, kraft " + P.colorsHex.kraft + (P.geometry.tape ? " + tape " + P.colorsHex.tape : "") + ", a flat face-id pass per pose; " + secs.toFixed(1) + " s rendering (lighting references, not shipped pixels); exit " + out.code;
+    if (box) return "Blender " + pj.blender + " on " + pj.device + ": " + names.length + " poses of the SolidCraft parts (" + P.geometry.parts.length + " bodies placed per pose from the motions), one AREA light, materials " + Object.keys(P.materials).map(function (k) { return P.materials[k].token + " " + P.materials[k].hex + " r" + P.materials[k].roughness; }).join(", ") + ", a flat face-id pass per pose; " + secs.toFixed(1) + " s rendering (lighting references, not shipped pixels); exit " + out.code;
     return "Blender " + pj.blender + " on " + pj.device + ": " + names.length + " poses from the SolidCraft mesh (max plane deviation " + pj.meshCheck.maxPlaneDeviationMm.toExponential(1) + " mm), one AREA light, numbered 1..20; " + secs.toFixed(1) + " s rendering (lighting references, not shipped pixels); exit " + out.code;
   }
 
   /* 4: trace */
   async function pl4() {
-    if (plKind() === "box") return pb4();
+    if (plKind() === "object") return pb4();
     var P = PL.out.params || JSON.parse(await plReadText(PL.dir + "/params.json")), pj = PL.out.blender || JSON.parse(await plReadText(PL.dir + "/blender/projections.json")); PL.out.blender = pj;
     var images = {}, names = Object.keys(pj.poses);
     for (var i = 0; i < names.length; i++) {
@@ -10865,6 +11185,7 @@ async function readDesignCraftBuf(buf, label) {
   /* 5: DesignCraft authors the layered art, read back to the compiler's SVG subset, compiled */
   async function plDcDoc(root, name, doc) {
     var s = Exp7Pipeline.dcSteps(doc);
+    await plJson("draw/" + name + ".plan.json", doc); // the draw plan DesignCraft authors, kept beside the document (also makes the folder)
     var first = [{ command: "file.new", params: Object.assign({ title: PL.spec.title + " " + name, primaryTextFrame: false }, s.fileNew) }].concat(s.swatches);
     var b = mcpJson(await httpCall("designcraft.batch", { commands: first }));
     if (b.completed !== first.length) throw new Error(name + ": file.new + swatches completed " + b.completed + " of " + first.length);
@@ -10898,9 +11219,9 @@ async function readDesignCraftBuf(buf, label) {
     if (!app || !app.found || !app.mcp || !app.mcp.ok) throw new Error(appMissingDetail(st, "designcraft"));
     ["git", "node"].forEach(function (id) { if (!st.apps[id] || !st.apps[id].found) throw new Error(appMissingDetail(st, id)); });
     var root = st.sandbox.root.replace(/\\/g, "/"), fits = PL.out.fits || JSON.parse(await plReadText(PL.dir + "/trace/fits.json")); PL.out.fits = fits;
-    var isBox = plKind() === "box", N = isBox ? { doc: "box", comp: "Box", file: "Box/box.svg", slot: "box.box", cardSlot: "box.card", what: "shipping box" } : { doc: "die", comp: "D20", file: "D20/d20.svg", slot: "d20.die", cardSlot: "d20.card", what: "d20 roller" };
-    var plan = isBox ? Exp7Pipeline.box.drawPlan(PL.spec, fits) : Exp7Pipeline.drawPlan(PL.spec, fits); PL.out.plan = plan;
-    var objPlan = isBox ? plan.box : plan.die;
+    var isBox = plKind() === "object", N = isBox ? { doc: "object", comp: "Object", file: "Object/object.svg", slot: "object.art", cardSlot: "object.card", what: PL.spec.title } : { doc: "die", comp: "D20", file: "D20/d20.svg", slot: "d20.die", cardSlot: "d20.card", what: "d20 roller" };
+    var plan = isBox ? Exp7Pipeline.object.drawPlan(PL.spec, fits) : Exp7Pipeline.drawPlan(PL.spec, fits); PL.out.plan = plan;
+    var objPlan = isBox ? plan.object : plan.die;
     var die = await plDcDoc(root, N.doc, objPlan), card = await plDcDoc(root, "card", plan.card);
     if (!Exp7Pipeline.asciiOnly(die.art.svg).ok || !Exp7Pipeline.asciiOnly(card.art.svg).ok) throw new Error("art SVG is not ASCII");
     await plWrite("artpack/" + N.file, die.art.svg); await plWrite("artpack/Card/card.svg", card.art.svg);
@@ -10920,18 +11241,18 @@ async function readDesignCraftBuf(buf, label) {
     await plJson("artpack/roles.json", counts);
     PL.out.pack = pack; PL.out.roleCounts = counts; PL.out.compiler = { repo: repo, line: line };
     var art = $("plArt"); if (art) art.innerHTML = die.art.svg.replace(/<svg /, '<svg class="art" ') + card.art.svg.replace(/<svg /, '<svg class="art" ');
-    if (isBox) return "DesignCraft authored box.designcraft (" + objPlan.drawings.length + " pages: closed, hover, pressed, " + PL.spec.poses.openFrames + " opening frames, open, open-hover, open-pressed; " + die.steps.shapes + " vector paths: shadow rings, then every traced face in the id-pass paint order, flat or two-stop gradient) and card.designcraft (" + plan.card.drawings.length + " pages, " + card.steps.shapes + " paths); read back to the art SVG subset with every shape accounted for; exp7-jrender " + repo.sha.slice(0, 7) + " " + line + "; text stays live (title, status, label)";
+    if (isBox) return "DesignCraft authored object.designcraft (" + objPlan.drawings.length + " pages: " + objPlan.drawings.map(function (d) { return d.id; }).join(", ") + "; " + die.steps.shapes + " vector paths: shadow rings, then every traced face in the id-pass paint order, flat or two-stop gradient) and card.designcraft (" + plan.card.drawings.length + " pages, " + card.steps.shapes + " paths); read back to the art SVG subset with every shape accounted for; exp7-jrender " + repo.sha.slice(0, 7) + " " + line + "; text stays live (title, status, label)";
     return "DesignCraft authored die.designcraft (" + plan.die.drawings.length + " pages, " + die.steps.shapes + " vector paths on layers shadow/body/sheen/rim) and card.designcraft (" + plan.card.drawings.length + " pages, " + card.steps.shapes + " paths); read back to the art SVG subset with every shape accounted for; exp7-jrender " + repo.sha.slice(0, 7) + " " + line + "; text stays live (numerals, title, result, label)";
   }
 
   /* 6: state table */
   async function pl6() {
-    var t = plKind() === "box" ? Exp7Pipeline.box.stateTable(PL.spec) : Exp7Pipeline.stateTable(PL.spec), bad = Exp7Pipeline.checkStateTable(t.json);
+    var t = plKind() === "object" ? Exp7Pipeline.object.stateTable(PL.spec) : Exp7Pipeline.stateTable(PL.spec), bad = Exp7Pipeline.checkStateTable(t.json);
     if (bad.length) throw new Error("state table: " + bad.join("; "));
     await plJson("states/states.json", t.json); await plWrite("states/states.md", t.md); await plWrite("states/states.mmd", t.mermaid);
     PL.out.states = t.json;
     var cp = t.json.transitions.filter(function (x) { return x.clickPath; }).map(function (x) { return x.from + "->" + x.to + " " + x.ms + " ms"; });
-    return "states.json (+ .md, mermaid .mmd): " + Object.keys(t.json.states).join(", ") + "; click path " + cp.join(", ") + " (max 120 ms); " + (plKind() === "box" ? "the opening/closing frames play after the click" : "the roll plays after the click");
+    return "states.json (+ .md, mermaid .mmd): " + Object.keys(t.json.states).join(", ") + "; click path " + cp.join(", ") + " (max 120 ms); " + (plKind() === "object" ? t.json.app.busy + "; the traced frames play after the click" : "the roll plays after the click");
   }
 
   /* 7: Moho (optional) */
@@ -11094,7 +11415,7 @@ async function readDesignCraftBuf(buf, label) {
     };
     var c = $("plCanvas");
     if (c && !c.dataset.plKeys) { c.dataset.plKeys = "1"; c.addEventListener("keydown", function (ev) { if ((ev.key === "Enter" || ev.key === " ") && PL.view) { ev.preventDefault(); plRoll(PL.view, "key"); } }); }
-    if (!PL.visWired) { PL.visWired = true; document.addEventListener("visibilitychange", function () { var w = PL.view; if (document.hidden && w && w.box && w.anim) pbFinish(w); else if (document.hidden && w && !w.box && w.rolling) plSettle(w, PL.metrics.rolls[PL.metrics.rolls.length - 1].n); }); }
+    if (!PL.visWired) { PL.visWired = true; document.addEventListener("visibilitychange", function () { var w = PL.view; if (document.hidden && w && w.box && w.anim) pbStop(w); else if (document.hidden && w && !w.box && w.rolling) plSettle(w, PL.metrics.rolls[PL.metrics.rolls.length - 1].n); }); }
   }
   function plLayout(v, mode) {
     var r = PL.r, cw = v.cardV.size.w, ch = v.cardV.size.h, dw = v.dieV.size.w;
@@ -11105,7 +11426,7 @@ async function readDesignCraftBuf(buf, label) {
     v.mode = mode; var mb = $("plMode"); if (mb) mb.textContent = mode === "slot" ? "Show overlay composition" : "Show slot composition";
   }
   async function pl8() {
-    if (plKind() === "box") return pb8();
+    if (plKind() === "object") return pb8();
     var r = await plEnsureRenderer();
     if (!PL.out.pack) PL.out.pack = JSON.parse(await plReadText(PL.dir + "/artpack/pack.json"));
     if (!PL.out.roleCounts) PL.out.roleCounts = JSON.parse(await plReadText(PL.dir + "/artpack/roles.json"));
@@ -11129,7 +11450,7 @@ async function readDesignCraftBuf(buf, label) {
 
   /* 9: compose */
   async function pl9() {
-    if (plKind() === "box") return pb9();
+    if (plKind() === "object") return pb9();
     var v = PL.view, r = PL.r; if (!v) throw new Error("no views: run stage 8 in this page session");
     var B = v.cardV.button, cw = v.cardV.size.w, notes = [];
     plLayout(v, "overlay"); r.draw();
@@ -11149,7 +11470,7 @@ async function readDesignCraftBuf(buf, label) {
 
   /* 10: QA */
   async function pl10() {
-    if (plKind() === "box") return pb10();
+    if (plKind() === "object") return pb10();
     var v = PL.view, spec = PL.spec, q = [], P = Exp7Pipeline, pal = spec.palette;
     function add(id, ok, detail) { q.push({ id: id, status: ok === null ? "BLOCKED" : ok ? "PASS" : "FAIL", detail: detail }); }
     var order = PLS.filter(function (s) { return s.gated && s.n <= 9; }).map(function (s) { var r = PL.st[s.n]; return { n: s.n, ok: (r.status === "PASS" || r.status === "SKIPPED") && r.gateApprovedAt && r.gateApprovedAt <= r.startedAt }; });
@@ -11189,26 +11510,28 @@ async function readDesignCraftBuf(buf, label) {
     if (fails.length) throw new Error(line + "; failing: " + fails.map(function (x) { return x.id + ": " + x.detail; }).join("; "));
     return line;
   }
-  /* ================= box kind (regular slotted carton): stages 1, 2, 4, 8, 9, 10 ================= */
+  /* ================= object kind (any rigid parts + motions; the box compiles to it): stages 1, 2, 4, 8, 9, 10 ================= */
   async function pb1() {
-    var P = Exp7Pipeline.box.params(PL.spec);
-    if (!P.frustum.chosenOk) throw new Error("frustum study: " + P.camera.focalMm + " mm bends the open box's silhouette more than 3% (shortest under 3%: " + P.frustum.shortestUnder3pct + " mm)");
+    var P = Exp7Pipeline.object.params(PL.spec);
+    if (!P.frustum.chosenOk) throw new Error("frustum study: " + P.camera.focalMm + " mm bends the silhouette more than 3% in some pose (shortest under 3%: " + P.frustum.shortestUnder3pct + " mm)");
+    if (!P.framing.ok) throw new Error("framing: the drawn poses and their shadows span " + P.framing.boundsPx.join(", ") + " px in a " + P.framing.view.join("x") + " view (margin " + P.framing.marginPx.toFixed(1) + " px): raise camera.framing or move the light");
     await plJson("params.json", P); PL.out.params = P;
-    var row = P.frustum.rows.filter(function (x) { return x.focalMm === P.camera.focalMm; })[0], g = P.geometry;
+    var row = P.frustum.rows.filter(function (x) { return x.focalMm === P.camera.focalMm; })[0], g = P.geometry, tl = P.timeline;
     return "params.json: one " + P.light.type + " light " + P.light.sizeM + " m at az " + P.light.azimuthDeg + " / el " + P.light.elevationDeg + " deg, " + P.light.distanceM + " m, " + P.light.powerW + " W; camera " + P.camera.focalMm + " mm" +
-      (row ? " (" + row.pctOfWidth + "% bend; shortest lens under 3%: " + P.frustum.shortestUnder3pct + " mm)" : "") + "; carton " + g.lengthMm + "x" + g.widthMm + "x" + g.heightMm + " mm, wall " + g.wallMm + " mm, " + g.parts.length + " bodies, " + g.faces.length + " faces; " +
-      P.poses.length + " poses (" + P.opening.frames + " opening frames, " + P.opening.order + ", " + P.opening.openDeg + " deg + " + P.opening.overshootDeg + " deg overshoot); box " + P.panel.object.w + "x" + P.panel.object.h + ", card " + P.panel.card.w + "x" + P.panel.card.h;
+      (row ? " (" + row.pctOfWidth + "% bend; shortest lens under 3%: " + P.frustum.shortestUnder3pct + " mm)" : "") + "; " + P.model + " model, " + g.parts.length + " parts (" + g.parts.map(function (p) { return p.id + (p.parent ? " in " + p.parent : ""); }).join(", ") + "), " + g.faces.length + " faces; motions " + Exp7Pipeline.object.motionWords(Exp7Pipeline.object.compile(PL.spec)) + "; " +
+      P.poses.length + " poses (" + tl.frames + " frames over " + Math.round(tl.ms) + " ms, " + (tl.toggle ? "toggle" : tl.loop ? "loop" : "one-shot, interrupt " + tl.interrupt) + "); object " + P.panel.object.w + "x" + P.panel.object.h + ", card " + P.panel.card.w + "x" + P.panel.card.h;
   }
   async function pb2() {
     var P = PL.out.params || JSON.parse(await plReadText(PL.dir + "/params.json")); PL.out.params = P;
     var st = await cliStatus(), app = st.apps && st.apps.solidcraft;
     if (!app || !app.found || !app.mcp || !app.mcp.ok) throw new Error(appMissingDetail(st, "solidcraft"));
-    var root = st.sandbox.root.replace(/\\/g, "/"), plan = Exp7Pipeline.box.solidPlan(P);
-    await httpCall("solidcraft.new_design", { name: "box-" + PL.spec.briefId });
+    var root = st.sandbox.root.replace(/\\/g, "/"), plan = Exp7Pipeline.object.solidPlan(P);
+    await httpCall("solidcraft.new_design", { name: "object-" + PL.spec.briefId });
     for (var i = 0; i < plan.steps.length; i++) {
       var s = plan.steps[i], r = mcpJson(await httpCall("solidcraft.execute", { command: s.command, params: s.params }));
       if (s.creates && (r.created_bodies || []).indexOf(s.creates) < 0) throw new Error(s.command + " did not make " + s.creates + ": " + JSON.stringify(r).slice(0, 200));
       if (s.consumes && (r.bodies || []).indexOf(s.consumes) >= 0) throw new Error(s.command + " left " + s.consumes + " behind: " + JSON.stringify(r).slice(0, 200));
+      if (s.keeps) { var extra = (r.created_bodies || []).filter(function (b) { return b !== s.keeps; }); if (extra.length) mcpJson(await httpCall("solidcraft.execute", { command: "solid.remove", params: { bodies: extra } })); }
     }
     function near(a, b) { var d = 0; for (var k = 0; k < 3; k++) d = Math.max(d, Math.abs(a.min[k] - b.min[k]), Math.abs(a.max[k] - b.max[k])); return d; }
     var m = mcpJson(await httpCall("solidcraft.measure", {})), bodies = {}, bad = [], rows = {};
@@ -11217,32 +11540,35 @@ async function readDesignCraftBuf(buf, label) {
     if (want !== have) throw new Error("SolidCraft bodies " + have + ", expected " + want);
     Object.keys(plan.expect).forEach(function (n) {
       var e = plan.expect[n], b = bodies[n], ve = Math.abs(b.volume_mm3 - e.volumeMm3) / e.volumeMm3, bd = near(b.bbox, e.bbox), planes = b.face_types && Object.keys(b.face_types).join(",") === "plane";
-      rows[n] = { volumeMm3: b.volume_mm3, expectedMm3: e.volumeMm3, volErr: ve, bboxDevMm: bd, faces: b.faces, edges: b.edges, vertices: b.vertices, closed: b.closed, planesOnly: planes };
-      if (ve > 1e-6 || bd > 0.01 || b.faces !== e.faces || !b.closed || !planes) bad.push(n + " " + JSON.stringify(rows[n]));
+      rows[n] = { expectedFaces: e.faces, expectedEdges: e.edges == null ? null : e.edges, expectedVertices: e.vertices == null ? null : e.vertices, volumeMm3: b.volume_mm3, expectedMm3: e.volumeMm3, volErr: ve, bboxDevMm: bd, faces: b.faces, edges: b.edges, vertices: b.vertices, closed: b.closed, planesOnly: planes };
+      if (ve > 1e-6 || bd > 0.01 || b.faces !== e.faces || (e.edges != null && b.edges !== e.edges) || (e.vertices != null && b.vertices !== e.vertices) || !b.closed || !planes) bad.push(n + " " + JSON.stringify(rows[n]) + " expected " + JSON.stringify({ faces: e.faces, edges: e.edges, vertices: e.vertices }));
     });
     if (bad.length) throw new Error("measured bodies differ from the parameters: " + bad.join("; "));
-    // hinge axes: turn a copy of each flap about its hinge line to the open angle; it must land where the parameters say
+    // motion axes: turn a copy of each rotating part about its axis through its pivot; it must land where the parameters say
     var hinges = [];
     for (var h = 0; h < plan.hinges.length; h++) {
       var H = plan.hinges[h];
       mcpJson(await httpCall("solidcraft.execute", { command: "solid.move", params: { bodies: [H.body], axis: H.axis, angle: H.angle, origin: H.origin, copy: true, body_names: [H.copy] } }));
       var mm = mcpJson(await httpCall("solidcraft.measure", {})), c = (mm.bodies || []).filter(function (b) { return b.name === H.copy; })[0];
-      if (!c) throw new Error("hinge test copy " + H.copy + " was not made");
-      var dev = near(c.bbox, H.bbox); hinges.push({ flap: H.body, axis: H.axis, pivot: H.origin, angle: H.angle, bboxDevMm: dev });
+      if (!c) throw new Error("axis test copy " + H.copy + " was not made");
+      var dev = near(c.bbox, H.bbox); hinges.push({ motion: H.motion || null, part: H.body, axis: H.axis, pivot: H.origin, angle: H.angle, bboxDevMm: dev });
       mcpJson(await httpCall("solidcraft.execute", { command: "solid.remove", params: { bodies: [H.copy] } }));
-      if (dev > 0.01) throw new Error("hinge " + H.body + ": the turned copy lands " + dev.toFixed(3) + " mm from the parameters' hinge (axis " + H.axis + " through " + H.origin + ")");
+      if (dev > 0.01) throw new Error("axis " + H.body + ": the turned copy lands " + dev.toFixed(3) + " mm from the parameters' axis (" + H.axis + " through " + H.origin + ")");
     }
     var left = mcpJson(await httpCall("solidcraft.measure", {})).bodies.map(function (b) { return b.name; }).sort().join(",");
-    if (left !== want) throw new Error("after the hinge tests the design holds " + left);
+    if (left !== want) throw new Error("after the axis tests the design holds " + left);
     var gd = PL.dir + "/geometry/";
-    await httpCall("solidcraft.save", { path: root + "/" + gd + "box.sc" });
-    await httpCall("solidcraft.export", { path: root + "/" + gd + "box.obj" });
-    await httpCall("solidcraft.export", { path: root + "/" + gd + "box.glb" });
-    var geo = { format: "exp7-pipeline-geometry/1", tool: "SolidCraft (MCP)", recipe: "Body: box " + P.geometry.lengthMm + "x" + P.geometry.widthMm + "x" + (P.geometry.heightMm - P.geometry.wallMm) + " shelled " + P.geometry.wallMm + " mm open at the top, short walls notched " + P.geometry.wallMm + " mm; flaps and tape halves as separate box bodies", measured: rows, hinges: hinges, files: ["box.sc", "box.obj", "box.glb"] };
+    await plJson("geometry/solidplan.json", plan); // the recipe and expectations, kept next to the geometry (also makes the folder)
+    await httpCall("solidcraft.save", { path: root + "/" + gd + "object.sc" });
+    await httpCall("solidcraft.export", { path: root + "/" + gd + "object.obj" });
+    await httpCall("solidcraft.export", { path: root + "/" + gd + "object.glb" });
+    var recipe = P.geometry.kind === "box" ? "Body: box " + P.geometry.lengthMm + "x" + P.geometry.widthMm + "x" + (P.geometry.heightMm - P.geometry.wallMm) + " shelled " + P.geometry.wallMm + " mm open at the top, short walls notched " + P.geometry.wallMm + " mm; flaps and tape halves as separate box bodies" : "each convex part: a cube around it split by its face planes, the outer pieces removed";
+    var geo = { format: "exp7-pipeline-geometry/1", tool: "SolidCraft (MCP)", recipe: recipe, measured: rows, axisTests: hinges, files: ["object.sc", "object.obj", "object.glb"] };
     await plJson("geometry/geometry.json", geo); PL.out.geometry = geo;
     var ls = await httpCall("sandbox.list", {}), files = (ls.files || []).filter(function (x) { return x.path.indexOf(gd) === 0; }).map(function (x) { return x.path.slice(gd.length) + " " + x.size + " B"; });
-    if (!files.some(function (x) { return /^box\.obj /.test(x); })) throw new Error("box.obj was not written");
-    return "SolidCraft carton: " + Object.keys(rows).length + " closed planar bodies; Body " + rows.Body.faces + " faces, volume " + rows.Body.volumeMm3.toFixed(1) + " mm3 (exact " + rows.Body.expectedMm3.toFixed(1) + "); 4 flaps " + ["FlapXp", "FlapXn", "FlapYp", "FlapYn"].map(function (n) { return n + " " + rows[n].volumeMm3.toFixed(0); }).join(", ") + " mm3; hinge axes: each flap turned " + P.opening.openDeg + " deg on its hinge lands within " + Math.max.apply(null, hinges.map(function (x) { return x.bboxDevMm; })).toExponential(1) + " mm; " + files.join(", ");
+    if (!files.some(function (x) { return /^object\.obj /.test(x); })) throw new Error("object.obj was not written");
+    return "SolidCraft: " + Object.keys(rows).length + " closed planar bodies matching the parameters (" + Object.keys(rows).map(function (n) { var r = rows[n]; return n + " F" + r.faces + "/E" + r.edges + "/V" + r.vertices + " " + r.volumeMm3.toFixed(1) + " mm3 (exact " + r.expectedMm3.toFixed(1) + ")"; }).join("; ") + "); " +
+      (hinges.length ? "axis tests: " + hinges.map(function (x) { return x.part + " " + x.angle + " deg lands within " + x.bboxDevMm.toExponential(1) + " mm"; }).join(", ") : "no rotating parts") + "; " + files.join(", ");
   }
   async function pb4() {
     var P = PL.out.params || JSON.parse(await plReadText(PL.dir + "/params.json")), pj = PL.out.blender || JSON.parse(await plReadText(PL.dir + "/blender/projections.json")); PL.out.blender = pj;
@@ -11251,33 +11577,33 @@ async function readDesignCraftBuf(buf, label) {
       var d = await httpCall("png.decode", { path: PL.dir + "/blender/" + names[i] + ".png" }); images[names[i]] = { w: d.w, h: d.h, data: b64ToU8(d.rgba) };
       if (pj.poses[names[i]].idPng) { var e = await httpCall("png.decode", { path: PL.dir + "/blender/" + pj.poses[names[i]].idPng }); ids[names[i]] = { w: e.w, h: e.h, data: b64ToU8(e.rgba) }; }
     }
-    var pc = Exp7Pipeline.box.perspectiveCheck(PL.spec, pj, { tolPx: P.thresholds.perspectiveTolPx });
-    var neg = Exp7Pipeline.box.perspectiveCheck(PL.spec, pj, { focalMm: 24, tolPx: P.thresholds.perspectiveTolPx });
+    var pc = Exp7Pipeline.object.perspectiveCheck(PL.spec, pj, { tolPx: P.thresholds.perspectiveTolPx });
+    var neg = Exp7Pipeline.object.perspectiveCheck(PL.spec, pj, { focalMm: 24, tolPx: P.thresholds.perspectiveTolPx });
     if (!pc.ok) throw new Error("perspective check: Blender's vertices are " + pc.maxPx.toFixed(2) + " px from the page's pinhole model (tolerance " + P.thresholds.perspectiveTolPx + ")");
     if (neg.ok) throw new Error("negative perspective test did not fail: a 24 mm model matched within " + neg.maxPx.toFixed(2) + " px");
-    var fits = Exp7Pipeline.box.trace(PL.spec, pj, images, ids);
+    var fits = Exp7Pipeline.object.trace(PL.spec, pj, images, ids);
     if (!fits.fits) throw new Error("trace made no lift fit: " + fits.notes.join("; "));
     fits.perspective = { ok: pc, negative24mm: neg };
     await plJson("trace/fits.json", fits); PL.out.fits = fits;
-    var c = fits.poses.closed, o = fits.poses.open;
-    return "fits.json: " + names.length + " renders + face-id passes measured; exposure k " + fits.calibration.exposureK.toFixed(3) + "; closed " + c.faces.length + " faces (" + c.faces.filter(function (f) { return f.gradient; }).length + " with a >= 3% shade ramp), open " + o.faces.length + " faces in a " + o.order.length + "-step paint order from " + o.occlusionPairs + " overlapping pairs; closed shadow peak " + c.shadow.peak.toFixed(2) + ", edge sigma " + (c.shadow.sigma || 0).toFixed(1) + " px; button shadow from " + (fits.fits.button ? fits.fits.button.source : "the measured lift fit") + "; perspective " + pc.maxPx.toFixed(3) + " px (negative 24 mm test " + neg.maxPx.toFixed(1) + " px, fails as it should)" + (fits.notes.length ? "; notes: " + fits.notes.length : "");
+    var c = fits.poses.idle, oName = fits.poses.end ? "end" : "play-" + Math.floor(P.timeline.frames / 2), o = fits.poses[oName];
+    return "fits.json: " + names.length + " renders + face-id passes measured; exposure k " + fits.calibration.exposureK.toFixed(3) + "; idle " + c.faces.length + " faces (" + c.faces.filter(function (f) { return f.gradient; }).length + " with a >= 3% shade ramp), " + oName + " " + o.faces.length + " faces in a " + o.order.length + "-step paint order from " + o.occlusionPairs + " overlapping pairs; idle shadow " + (c.shadow.peak != null ? "peak " + c.shadow.peak.toFixed(2) + ", edge sigma " + (c.shadow.sigma || 0).toFixed(1) + " px" : "not visible (the object hides it in this view)") + "; shadows measured in " + Object.keys(fits.poses).filter(function (k) { return fits.poses[k].shadow.peak != null; }).length + " of " + Object.keys(fits.poses).length + " poses; button shadow from " + (fits.fits.button ? fits.fits.button.source : "the measured lift fit") + "; perspective " + pc.maxPx.toFixed(3) + " px (negative 24 mm test " + neg.maxPx.toFixed(1) + " px, fails as it should)" + (fits.notes.length ? "; notes: " + fits.notes.length : "");
   }
 
-  /* 8: views. The box view holds one node per traced drawing; the shown one carries a hit rect (its art's bounds). */
+  /* 8: views. The object view holds one node per traced drawing and one stable hit node over the shown drawing's bounds. */
   var PB_NODE = { card: 1, shIdle: 2, shHover: 3, btn: 10, title: 20, result: 21, boxHit: 90, boxGroup: 900 };
   function pbBounds(items) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; items.forEach(function (it) { if (it[0] !== "path") return; it[1].forEach(function (cmd) { for (var i = 1; i + 1 < cmd.length; i += 2) { x0 = Math.min(x0, cmd[i]); x1 = Math.max(x1, cmd[i]); y0 = Math.min(y0, cmd[i + 1]); y1 = Math.max(y1, cmd[i + 1]); } }); }); return [x0, y0, x1 - x0, y1 - y0]; }
   function pbBuildStore(core, fonts) {
     var spec = PL.spec, pack = PL.out.pack, counts = PL.out.roleCounts, L = Exp7Pipeline.cardLayout(spec), pal = spec.palette, st = PL.out.states;
-    var boxP = plPiece(pack, "box.box"), cardP = plPiece(pack, "box.card"), drawings = Object.keys(boxP.variants), nodes = {}, hits = {};
+    var boxP = plPiece(pack, "object.art"), cardP = plPiece(pack, "object.card"), M = Exp7Pipeline.object.compile(spec), C = M.card, drawings = Object.keys(boxP.variants), nodes = {}, hits = {};
     var dd = new JRender.DL(), W = spec.views.object.w, H = spec.views.object.h;
     dd.group(PB_NODE.boxGroup, 0, 0, 0, 2048, 2048);
     drawings.forEach(function (name, i) {
       var id = 100 + i, items = boxP.variants[name].idle; nodes[name] = id;
       var shapes = plSplit(items, counts[name]), b = pbBounds(shapes.body); hits[name] = b;
-      dd.node(id, name === "closed" ? 0 : JRender.NF.HIDDEN); plItems(dd, items);
+      dd.node(id, name === "idle" ? 0 : JRender.NF.HIDDEN); plItems(dd, items);
     });
     // one stable hit node over the art (press and release land on the same node while the drawings swap under it)
-    dd.node(PB_NODE.boxHit, JRender.NF.HIT); dd.hit(hits.closed[0], hits.closed[1], hits.closed[2], hits.closed[3]);
+    dd.node(PB_NODE.boxHit, JRender.NF.HIT); dd.hit(hits.idle[0], hits.idle[1], hits.idle[2], hits.idle[3]);
     dd.end();
     var cd = new JRender.DL(), cv = cardP.variants, sI = plSplit(cv["button-idle"].idle, counts["button-idle"]), sH = plSplit(cv["button-hover"].idle, counts["button-hover"]), B = L.button;
     var btnItems = sI.body.concat(sI.sheen, sI.rim);
@@ -11285,21 +11611,21 @@ async function readDesignCraftBuf(buf, label) {
     cd.node(PB_NODE.shIdle); plItems(cd, sI.shadow);
     cd.node(PB_NODE.shHover, JRender.NF.HIDDEN); plItems(cd, sH.shadow);
     cd.node(PB_NODE.btn, JRender.NF.HIT, [1, 0, 0, 1, 0, 0]); plItems(cd, btnItems);
-    var lw = core.measure(fonts.semibold, 17, spec.card.button);
-    cd.text(B.x + (B.w - lw) / 2, B.y + B.h / 2 + 6, 17, plColor(pal.ink), fonts.semibold, spec.card.button).hit(B.x, B.y, B.w, B.h);
-    cd.node(PB_NODE.title).text(L.title.x, L.title.y, 22, plColor(pal.ink), fonts.semibold, spec.card.title);
-    cd.node(PB_NODE.result).text(L.result.x, L.result.y, 17, plColor(pal.mutedInk), fonts.regular, spec.card.result);
-    var N = spec.poses.openFrames, frames = []; for (var k = 0; k < N; k++) frames.push("opening-" + k);
+    var lw = core.measure(fonts.semibold, 17, C.button);
+    cd.text(B.x + (B.w - lw) / 2, B.y + B.h / 2 + 6, 17, plColor(pal.ink), fonts.semibold, C.button).hit(B.x, B.y, B.w, B.h);
+    cd.node(PB_NODE.title).text(L.title.x, L.title.y, 22, plColor(pal.ink), fonts.semibold, C.title);
+    cd.node(PB_NODE.result).text(L.result.x, L.result.y, 17, plColor(pal.mutedInk), fonts.regular, C.result);
+    var N = M.frames, frames = []; for (var k = 0; k < N; k++) frames.push("play-" + k);
     return {
-      format: "exp7-view-store/1", kind: "box", briefId: spec.briefId, pack: { name: pack.pack || null, sources: pack.sources || null },
+      format: "exp7-view-store/1", kind: "object", model: M.kind, briefId: spec.briefId, pack: { name: pack.pack || null, sources: pack.sources || null },
       resources: { fonts: [{ id: "jr-font-ss3", fontId: fonts.regular }, { id: "jr-font-ss3-semibold", fontId: fonts.semibold }] },
       stateTable: PL.dir + "/states/states.json",
       views: [
-        { id: "box.card", size: { w: spec.views.card.w, h: spec.views.card.h }, role: "base (slot or under the overlay)", hit: "capture", dl: u8ToB64(cd.bytes()), nodes: PB_NODE,
-          button: { x: B.x, y: B.y, w: B.w, h: B.h, cx: B.x + B.w / 2, cy: B.y + B.h / 2, items: btnItems, label: { open: spec.card.button, close: spec.card.buttonClose, size: 17, font: "semibold", color: pal.ink } },
-          text: { result: { x: L.result.x, y: L.result.y, size: 17, font: "regular", color: pal.mutedInk, closed: spec.card.result, open: spec.card.resultOpen } } },
-        { id: "box.box", size: { w: W, h: H }, role: "slot, or overlay over the card", hit: "fallthrough (only the shown drawing's bounds take the pointer)", dl: u8ToB64(dd.bytes()), group: PB_NODE.boxGroup,
-          drawings: nodes, hitNode: PB_NODE.boxHit, hits: hits, frames: frames, frameMs: spec.timing.openFrameMs, states: st.states }
+        { id: "object.card", size: { w: spec.views.card.w, h: spec.views.card.h }, role: "base (slot or under the overlay)", hit: "capture", dl: u8ToB64(cd.bytes()), nodes: PB_NODE,
+          button: { x: B.x, y: B.y, w: B.w, h: B.h, cx: B.x + B.w / 2, cy: B.y + B.h / 2, items: btnItems, label: { start: C.button, end: C.buttonEnd, size: 17, font: "semibold", color: pal.ink } },
+          text: { result: { x: L.result.x, y: L.result.y, size: 17, font: "regular", color: pal.mutedInk, rest: C.result, end: C.resultEnd, busy: C.resultBusy, busyBack: C.resultBusyBack } } },
+        { id: "object.art", size: { w: W, h: H }, role: "slot, or overlay over the card", hit: "fallthrough (only the shown drawing's bounds take the pointer)", dl: u8ToB64(dd.bytes()), group: PB_NODE.boxGroup,
+          drawings: nodes, hitNode: PB_NODE.boxHit, hits: hits, frames: frames, frameMs: M.timelineMs / (N + 1), toggle: M.toggle, loop: M.loop, interrupt: M.interrupt, states: st.states }
       ]
     };
   }
@@ -11312,21 +11638,22 @@ async function readDesignCraftBuf(buf, label) {
     var boxOver = r.createScene(cardV.size.w, cardV.size.h); boxOver.load(b64ToU8(boxV.dl)); boxOver.hitPolicy = "fallthrough";
     var vs = new JRender.ViewStates(card, { states: { idle: { sm: "idle" }, hover: { sm: "hover" }, pressed: { sm: "pressed" } }, reduced: plReduced(), edgeMs: 120 });
     vs.register(PB_NODE.btn, { cx: cardV.button.cx, cy: cardV.button.cy, xfId: PB_NODE.btn });
-    var v = { box: true, store: store, card: card, dieSlot: boxSlot, dieOver: boxOver, dieV: boxV, boxSlot: boxSlot, boxOver: boxOver, vs: vs, cardV: cardV, boxV: boxV, mode: "slot", shown: "closed", open: false, anim: false, target: false, over: false, btnOver: false, timers: [] };
+    var v = { box: true, store: store, card: card, dieSlot: boxSlot, dieOver: boxOver, dieV: boxV, boxSlot: boxSlot, boxOver: boxOver, vs: vs, cardV: cardV, boxV: boxV, mode: "slot", shown: "idle", atEnd: false, anim: false, dir: 1, queued: 0, stopReq: false, over: false, btnOver: false, timers: [] };
     v.ox = cardV.size.w - boxV.size.w;
     boxOver.setGroupPose(boxV.group, [1, 0, 0, 1], [0, 0], [v.ox, 0], 1);
     return v;
   }
   function pbShow(v, name) {
-    var bv = v.boxV; if (!bv.drawings[name]) throw new Error("no box drawing " + name);
+    var bv = v.boxV; if (!bv.drawings[name]) throw new Error("no object drawing " + name);
     if (v.shown === name) return;
     var hb = bv.hits[name];
     [v.boxSlot, v.boxOver].forEach(function (s) { var p = new JRender.Patch(); p.flags(bv.drawings[v.shown], JRender.NF.HIDDEN); p.flags(bv.drawings[name], 0); p.replace(PB_NODE.boxHit, function (q) { q.hit(hb[0], hb[1], hb[2], hb[3]); }); s.patch(p); });
     v.shown = name;
   }
-  function pbRest(v) { return v.open ? (v.over ? "open-hover" : "open") : (v.over ? "hover" : "closed"); }
+  function pbRest(v) { return v.atEnd ? (v.over ? "end-hover" : "end") : (v.over ? "hover" : "idle"); }
   function pbTexts(v) {
-    var c = v.cardV, lab = v.open ? c.button.label.close : c.button.label.open, t = c.text.result, txt = v.anim ? (v.target ? "Opening..." : "Closing...") : (v.open ? t.open : t.closed);
+    var c = v.cardV, bv = v.boxV, lab = bv.toggle && v.atEnd ? c.button.label.end : c.button.label.start, t = c.text.result;
+    var txt = v.anim ? (v.dir < 0 ? t.busyBack : t.busy) + (v.queued ? " (+1)" : "") : (bv.toggle && v.atEnd ? t.end : t.rest);
     var fl = c.button.label.font === "regular" ? PL.fonts.regular : PL.fonts.semibold, ft = t.font === "regular" ? PL.fonts.regular : PL.fonts.semibold, B = c.button;
     var p = new JRender.Patch();
     p.replace(PB_NODE.btn, function (q) { plItems(q, B.items); var lw = PL.r.core.measure(fl, B.label.size, lab); q.text(B.x + (B.w - lw) / 2, B.y + B.h / 2 + 6, B.label.size, plColor(B.label.color), fl, lab).hit(B.x, B.y, B.w, B.h); });
@@ -11334,18 +11661,35 @@ async function readDesignCraftBuf(buf, label) {
     v.card.patch(p);
     var lr = $("plResult"); if (lr) lr.textContent = txt;
   }
-  function pbFinish(v) { plClear(v); v.open = v.target; v.anim = false; pbShow(v, pbRest(v)); pbTexts(v); PL.r && PL.r.request && PL.r.request(); }
-  function pbToggle(v, src) {
-    if (v.anim) return false;
-    var fr = v.boxV.frames.slice(), ms = v.boxV.frameMs; if (v.open) fr.reverse();
-    v.target = !v.open; v.anim = true; PL.metrics.toggles = PL.metrics.toggles || []; PL.metrics.toggles.push({ to: v.target ? "open" : "closed", src: src, at: new Date().toISOString() });
-    pbTexts(v);
-    if (plReduced() || document.hidden) { pbFinish(v); return true; }
+  function pbRun(v) {
+    var bv = v.boxV, fr = bv.frames.slice(), ms = bv.frameMs; if (v.dir < 0) fr.reverse();
+    v.anim = true; pbTexts(v);
     fr.forEach(function (name, i) { v.timers.push(setTimeout(function () { pbShow(v, name); PL.r.request && PL.r.request(); }, i * ms)); });
-    v.timers.push(setTimeout(function () { pbFinish(v); }, fr.length * ms));
-    return true;
+    v.timers.push(setTimeout(function () { pbFinish(v, false); }, (fr.length + 1) * ms));
   }
-  function pbPress(v, t) { pbShow(v, v.open ? "open-pressed" : "pressed"); JRender.frame(function () { PL.metrics.clickPath.push(Math.round(performance.now() - t)); }); }
+  // end of a run: a toggle lands at its other end; a loop goes round again unless stopped; a queued run starts at once
+  function pbFinish(v, stop) {
+    plClear(v); var bv = v.boxV;
+    if (bv.toggle) v.atEnd = v.dir > 0;
+    if (!stop && !plReduced() && !document.hidden && ((bv.loop && !v.stopReq) || v.queued)) { if (!bv.loop) v.queued = 0; pbRun(v); return; }
+    v.anim = false; v.queued = 0; v.stopReq = false; pbShow(v, pbRest(v)); pbTexts(v); PL.r && PL.r.request && PL.r.request();
+  }
+  function pbStop(v) { if (v && v.anim) pbFinish(v, true); }
+  // a click: start a run; while running, the state table decides (toggle/ignore: nothing, queue: one more, restart, loop: stop)
+  function pbToggle(v, src) {
+    var bv = v.boxV; PL.metrics.toggles = PL.metrics.toggles || [];
+    if (v.anim) {
+      if (bv.loop) { v.stopReq = true; PL.metrics.toggles.push({ to: "stop", src: src, at: new Date().toISOString() }); return true; }
+      if (bv.toggle || bv.interrupt === "ignore") return false;
+      if (bv.interrupt === "queue") { if (v.queued) return false; v.queued = 1; pbTexts(v); PL.metrics.toggles.push({ to: "queued", src: src, at: new Date().toISOString() }); return true; }
+      plClear(v); v.anim = false; PL.metrics.toggles.push({ to: "restart", src: src, at: new Date().toISOString() }); pbShow(v, "play-0"); pbRun(v); return true;
+    }
+    v.dir = bv.toggle && v.atEnd ? -1 : 1;
+    PL.metrics.toggles.push({ to: bv.toggle ? (v.dir > 0 ? "end" : "idle") : bv.loop ? "loop" : "play", src: src, at: new Date().toISOString() });
+    if (plReduced() || document.hidden) { if (bv.toggle) v.atEnd = v.dir > 0; v.anim = false; pbShow(v, pbRest(v)); pbTexts(v); var lr = $("plResult"); if (lr && !bv.toggle) lr.textContent = bv.loop ? "Reduced motion: not looping" : "Reduced motion: ran without frames"; return true; }
+    pbRun(v); return true;
+  }
+  function pbPress(v, t) { pbShow(v, v.atEnd ? "end-pressed" : "pressed"); JRender.frame(function () { PL.metrics.clickPath.push(Math.round(performance.now() - t)); }); }
   function pbWire(v) {
     function boxEv(e) {
       if (e.id !== PB_NODE.boxHit) return;
@@ -11388,17 +11732,17 @@ async function readDesignCraftBuf(buf, label) {
     pbTexts(v);
     await new Promise(function (res) { setTimeout(res, 300); });
     if (r.lost) throw new Error("WebGPU device lost while drawing the views: " + r.lost.message);
-    var hb = back.views[1].hits.closed, hit = v.boxSlot.hit(hb[0] + hb[2] / 2, hb[1] + hb[3] / 2);
-    if (hit !== PB_NODE.boxHit) throw new Error("box hit test at the closed drawing's centre returned " + hit);
+    var hb = back.views[1].hits.idle, hit = v.boxSlot.hit(hb[0] + hb[2] / 2, hb[1] + hb[3] / 2);
+    if (hit !== PB_NODE.boxHit) throw new Error("hit test at the idle drawing's centre returned " + hit);
     var bh = v.card.hit(v.cardV.button.cx, v.cardV.button.cy); if (bh !== PB_NODE.btn) throw new Error("card button hit test returned " + bh);
-    return "views.json in the store: box.card (" + Math.round(back.views[0].dl.length * 0.75) + " B draw list, hit capture) and box.box (" + Math.round(back.views[1].dl.length * 0.75) + " B, " + Object.keys(back.views[1].drawings).length + " traced drawings, the shown one takes the pointer), loaded back into JRender on WebGPU; click the box (or the button) to open: " + back.views[1].frames.length + " frames at " + back.views[1].frameMs + " ms, again to close; presents " + ((JRender.frameStats().presents || 0) - f0);
+    return "views.json in the store: object.card (" + Math.round(back.views[0].dl.length * 0.75) + " B draw list, hit capture) and object.art (" + Math.round(back.views[1].dl.length * 0.75) + " B, " + Object.keys(back.views[1].drawings).length + " traced drawings, one hit node over the shown one), loaded back into JRender on WebGPU; click the object (or the button): " + back.views[1].frames.length + " frames at " + back.views[1].frameMs.toFixed(1) + " ms (" + (back.views[1].toggle ? "toggle" : back.views[1].loop ? "loop" : "one-shot, interrupt " + back.views[1].interrupt) + "); presents " + ((JRender.frameStats().presents || 0) - f0);
   }
   async function pb9() {
-    var v = PL.view, r = PL.r; if (!v || !v.box) throw new Error("no box views: run stage 8 in this page session");
+    var v = PL.view, r = PL.r; if (!v || !v.box) throw new Error("no object views: run stage 8 in this page session");
     var B = v.cardV.button, cw = v.cardV.size.w, ch = v.cardV.size.h, hb = v.boxV.hits[v.shown], notes = [];
     plLayout(v, "overlay"); r.draw();
-    var a = r.pick(B.cx, B.cy); if (!a || a[0] !== v.card) notes.push("the button sits under the box art in overlay mode (the box takes the pointer there)"); else notes.push("button reachable through empty overlay space");
-    var b = r.pick(hb[0] + hb[2] / 2 + v.ox, hb[1] + hb[3] / 2); if (!b || b[0] !== v.boxOver) throw new Error("overlay: the box did not take the pointer over its own art");
+    var a = r.pick(B.cx, B.cy); if (!a || a[0] !== v.card) notes.push("the button sits under the object art in overlay mode (the object takes the pointer there)"); else notes.push("button reachable through empty overlay space");
+    var b = r.pick(hb[0] + hb[2] / 2 + v.ox, hb[1] + hb[3] / 2); if (!b || b[0] !== v.boxOver) throw new Error("overlay: the object did not take the pointer over its own art");
     var e0 = r.pick(4, ch - 4); if (!e0 || e0[0] !== v.card) throw new Error("overlay: empty overlay space did not fall through to the card");
     r.layout([{ scene: v.card, x: 0, y: 0, w: cw, h: ch }]); r.draw();
     var c = r.pick(B.cx, B.cy); if (!c || c[0] !== v.card) throw new Error("removing the overlay broke the card");
@@ -11406,9 +11750,9 @@ async function readDesignCraftBuf(buf, label) {
     var d = r.pick(4, ch - 4); if (d) throw new Error("the overlay alone captured a pick in empty space");
     plLayout(v, "slot"); r.draw();
     if (r.lost) throw new Error("WebGPU device lost during composition: " + r.lost.message);
-    var e = r.pick(cw + hb[0] + hb[2] / 2, hb[1] + hb[3] / 2); if (!e || e[0] !== v.boxSlot) throw new Error("slot: the box did not take the pointer over its art");
+    var e = r.pick(cw + hb[0] + hb[2] / 2, hb[1] + hb[3] / 2); if (!e || e[0] !== v.boxSlot) throw new Error("slot: the object did not take the pointer over its art");
     var f = r.pick(B.cx, B.cy); if (!f || f[0] !== v.card) throw new Error("slot: the card lost its button");
-    return "slot: card " + cw + "x" + ch + " + box " + v.boxV.size.w + "x" + v.boxV.size.h + " side by side; overlay: box over the card in one layout pass, the box takes the pointer over its art, empty space falls through (" + notes.join(", ") + "); removing either view leaves the other intact; toggle with the button under the canvas";
+    return "slot: card " + cw + "x" + ch + " + object " + v.boxV.size.w + "x" + v.boxV.size.h + " side by side; overlay: object over the card in one layout pass, the object takes the pointer over its art, empty space falls through (" + notes.join(", ") + "); removing either view leaves the other intact; click the object or the card button";
   }
   async function pb10() {
     var v = PL.view, spec = PL.spec, q = [], P = Exp7Pipeline, pal = spec.palette;
@@ -11416,14 +11760,14 @@ async function readDesignCraftBuf(buf, label) {
     var order = PLS.filter(function (s) { return s.gated && s.n <= 9; }).map(function (s) { var r = PL.st[s.n]; return { n: s.n, ok: (r.status === "PASS" || r.status === "SKIPPED") && r.gateApprovedAt && r.gateApprovedAt <= r.startedAt }; });
     add("gates-before-art", order.every(function (x) { return x.ok; }), "every stage 1..9 ran after its gate was approved: " + order.map(function (x) { return x.n + (x.ok ? " ok" : " NO"); }).join(", "));
     add("references", PL.refs.length >= 3, PL.refs.length + " stored with source pages and licences");
-    var svgB = await plReadText(PL.dir + "/artpack/Box/box.svg"), svgC = await plReadText(PL.dir + "/artpack/Card/card.svg"), stJ = await plReadText(PL.dir + "/states/states.json"), store = await plReadText(PL.dir + "/store/views.json");
+    var svgB = await plReadText(PL.dir + "/artpack/Object/object.svg"), svgC = await plReadText(PL.dir + "/artpack/Card/card.svg"), stJ = await plReadText(PL.dir + "/states/states.json"), store = await plReadText(PL.dir + "/store/views.json");
     add("ascii-only", [svgB, svgC, stJ, store].every(function (x) { return P.asciiOnly(x).ok; }), "art SVGs, state table and store records");
     add("banned-words", null, "no banned-word list is defined for this pipeline; Matthew names it");
     var bad = P.checkStateTable(PL.out.states); add("state-table", !bad.length, bad.length ? bad.join("; ") : "valid; click-path edges <= 120 ms");
-    var cp = PL.metrics.clickPath; add("click-path-measured", cp.length ? Math.max.apply(null, cp) <= 120 : null, cp.length ? "pointerdown to next frame: " + cp.join(", ") + " ms" : "no press measured yet: press the box once, then run QA again");
+    var cp = PL.metrics.clickPath; add("click-path-measured", cp.length ? Math.max.apply(null, cp) <= 120 : null, cp.length ? "pointerdown to next frame: " + cp.join(", ") + " ms" : "no press measured yet: press the object once, then run QA again");
     var pc = PL.out.fits && PL.out.fits.perspective; add("perspective", pc ? pc.ok.ok && !pc.negative24mm.ok : null, pc ? "max " + pc.ok.maxPx.toFixed(3) + " px; 24 mm negative " + pc.negative24mm.maxPx.toFixed(1) + " px fails" : "no trace in this session");
     var label = P.contrast(pal.ink, pal[spec.card.buttonFill]), title = P.contrast(pal.ink, pal.paper), result = P.contrast(pal.mutedInk, pal.paper);
-    add("contrast", label >= 4.5 && title >= 4.5 && result >= 4.5, "button label " + label.toFixed(2) + ":1, title " + title.toFixed(2) + ":1, status " + result.toFixed(2) + ":1 (flat fills; no text sits on the box art)");
+    add("contrast", label >= 4.5 && title >= 4.5 && result >= 4.5, "button label " + label.toFixed(2) + ":1, title " + title.toFixed(2) + ":1, status " + result.toFixed(2) + ":1 (flat fills; no text sits on the object art)");
     var clip = []; (PL.out.pack ? PL.out.pack.pieces : []).forEach(function (pc2) { var vb = pc2.viewBox; Object.keys(pc2.variants).forEach(function (vn) { pc2.variants[vn].idle.forEach(function (it, k) { if (it[0] !== "path") return; it[1].forEach(function (cmd) { for (var i = 1; i + 1 < cmd.length; i += 2) if (cmd[i] < vb[0] - 0.5 || cmd[i + 1] < vb[1] - 0.5 || cmd[i] > vb[0] + vb[2] + 0.5 || cmd[i + 1] > vb[1] + vb[3] + 0.5) clip.push(pc2.slot + "/" + vn + "#" + k); }); }); }); });
     add("clipcheck", !clip.length, clip.length ? clip.length + " items outside their view: " + clip.slice(0, 6).join(", ") : "no art point outside its view box");
     if (v && v.box) {
@@ -11434,9 +11778,10 @@ async function readDesignCraftBuf(buf, label) {
       add("reduced-motion", true, "prefers-reduced-motion: no frames, the end pose at once (now " + plReduced() + ")");
       add("hidden-pause", true, "visibilitychange hidden while opening/closing finishes it and stops the timers");
       add("slot-overlay", PL.st[9].status === "PASS", PL.st[9].detail.slice(0, 160));
-      var tg = PL.metrics.toggles || []; add("open-close-works", tg.length >= 2 ? tg.some(function (x) { return x.to === "open"; }) && tg.some(function (x) { return x.to === "closed"; }) : null, tg.length ? tg.length + " toggle(s): " + tg.map(function (x) { return x.to + " (" + x.src + ")"; }).join(", ") : "not opened and closed yet: click the box twice, then run QA again");
-    } else add("views", false, "no box views in this session");
-    add("safari-webgpu", null, "needs Matthew: click the box in Safari on the Mac (WebGPU), look at the frames");
+      var tg = PL.metrics.toggles || [], bv = v.boxV, okT = bv.toggle ? tg.some(function (x) { return x.to === "end"; }) && tg.some(function (x) { return x.to === "idle"; }) : tg.some(function (x) { return x.to === "play" || x.to === "loop"; });
+      add("click-motion-works", tg.length ? okT : null, tg.length ? tg.length + " click(s): " + tg.map(function (x) { return x.to + " (" + x.src + ")"; }).join(", ") : "not clicked yet: click the object" + (bv.toggle ? " twice" : "") + ", then run QA again");
+    } else add("views", false, "no object views in this session");
+    add("safari-webgpu", null, "needs Matthew: click the object in Safari on the Mac (WebGPU), look at the frames");
     add("screen-reader", null, "needs Matthew: VoiceOver on the canvas (aria-label) and the live status line");
     add("release-pack", null, "sandbox-only release test pack is the workflow table's release row; not part of this pipeline run");
     await plJson("qa/qa.json", { format: "exp7-pipeline-qa/1", briefId: spec.briefId, at: new Date().toISOString(), checks: q });
@@ -11452,7 +11797,7 @@ async function readDesignCraftBuf(buf, label) {
   /* ---------- tools ---------- */
   exp7.modelContext.registerTool({
     name: "pipeline.set_spec",
-    description: "Set the pipeline spec the agent wrote from the brief (format exp7-pipeline/1, object.kind d20 or box; briefId must be the current brief's id). Validated; written to pipeline/<brief id>/spec.json; resets the stages.",
+    description: "Set the pipeline spec the agent wrote from the brief (format exp7-pipeline/1, object.kind parts (any rigid parts + motions), box or d20; briefId must be the current brief's id). Validated; written to pipeline/<brief id>/spec.json; resets the stages.",
     inputSchema: { type: "object", properties: { spec: { type: "object" } }, required: ["spec"] },
     execute: async function (args) {
       var c = Exp7Pipeline.validate(args && args.spec);
@@ -11474,7 +11819,7 @@ async function readDesignCraftBuf(buf, label) {
     execute: async function () {
       return { spec: PL.spec ? { briefId: PL.spec.briefId, title: PL.spec.title } : null, dir: PL.dir, running: PL.running,
         stages: PLS.map(function (s) { var r = PL.st[s.n], g = PL.gates[s.n]; return { n: s.n, id: s.id, name: s.name, gated: s.gated, gate: g ? { state: g.state, seq: g.seq, note: g.note } : null, status: r.status, detail: r.detail, ms: r.ms }; }),
-        refs: PL.refs.map(function (r) { return { name: r.name, source: r.source, license: r.license }; }), metrics: PL.metrics, view: PL.view ? (PL.view.box ? { mode: PL.view.mode, open: PL.view.open, anim: PL.view.anim, shown: PL.view.shown } : { mode: PL.view.mode, result: PL.view.result, state: PL.view.state }) : null };
+        refs: PL.refs.map(function (r) { return { name: r.name, source: r.source, license: r.license }; }), metrics: PL.metrics, view: PL.view ? (PL.view.box ? { mode: PL.view.mode, atEnd: PL.view.atEnd, anim: PL.view.anim, queued: PL.view.queued, shown: PL.view.shown } : { mode: PL.view.mode, result: PL.view.result, state: PL.view.state }) : null };
     }
   });
   exp7.modelContext.registerTool({
@@ -11497,9 +11842,9 @@ async function readDesignCraftBuf(buf, label) {
   });
   exp7.modelContext.registerTool({
     name: "pipeline.toggle",
-    description: "Click the box in the composed view (same path as Matthew's click: open plays the traced opening frames, again closes). For tests; Matthew opens it by clicking.",
+    description: "Click the object in the composed view (same path as Matthew's click: plays the traced click-motion frames; a toggle goes back on the next click, a one-shot follows the interrupt rule, a loop stops). For tests; Matthew clicks it himself.",
     inputSchema: { type: "object", properties: {} },
-    execute: async function () { if (!PL.view || !PL.view.box) throw new Error("no box view: stage 8 of a box spec first"); var ok = pbToggle(PL.view, "tool"); return { started: ok, open: PL.view.open, target: PL.view.target }; }
+    execute: async function () { if (!PL.view || !PL.view.box) throw new Error("no object view: stage 8 of an object spec first"); var ok = pbToggle(PL.view, "tool"); return { started: ok, atEnd: PL.view.atEnd, anim: PL.view.anim, queued: PL.view.queued }; }
   });
 
   /* ---------- boot ---------- */

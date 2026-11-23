@@ -1,4 +1,4 @@
-// Unit checks for the pipeline block (d20 and box kinds) in exp7-workflow.html (node tests/exp7-pipeline.test.mjs). No apps, no network.
+// Unit checks for the pipeline block (d20, box and generic parts kinds) in exp7-workflow.html (node tests/exp7-pipeline.test.mjs). No apps, no network.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import zlib from "node:zlib";
@@ -89,7 +89,7 @@ t("art SVG reader: rgb paths, alpha fills, per-object gradients; CMYK and effect
 });
 t("bridge: gates approve only from a trusted page click; Blender job template is fixed", () => {
   assert.match(bridge, /if \(msg\.trusted !== true\)/); assert.match(bridge, /"pipeline\.blender_job": \{/); assert.match(bridge, /timeoutMs: 900000/);
-  assert.match(bridge, /const BLENDER_JOB_PY = "# exp7 pipeline Blender job/); assert.match(bridge, /def run_box\(\)/); assert.match(bridge, /geometry\.objFile/); assert.doesNotMatch(bridge, /name === "gate\.approve"/);
+  assert.match(bridge, /const BLENDER_JOB_PY = "# exp7 pipeline Blender job/); assert.match(bridge, /def run_parts\(\)/); assert.match(bridge, /geometry\.objFile/); assert.doesNotMatch(bridge, /name === "gate\.approve"/);
 });
 
 // ---------- box kind ----------
@@ -102,40 +102,76 @@ t("box spec: short-first order, meeting short flaps, unknown kind fail", () => {
   const c = bclone(); c.object.kind = "cube"; assert.match(P.validate(c).errors.join(), /object\.kind/);
 });
 t("box geometry: 7 bodies, body 14 faces, exact body volume, faces cover every part", () => {
-  const G = P.box.geo(bx), o = bx.object, L = o.lengthMm, W = o.widthMm, H = o.heightMm, w = o.wallMm;
+  const G = P.object.boxGeo(bx), o = bx.object, L = o.lengthMm, W = o.widthMm, H = o.heightMm, w = o.wallMm;
   assert.deepEqual(JSON.parse(JSON.stringify(G.parts.map((p) => p.id))), ["Body", "FlapXp", "FlapXn", "FlapYp", "FlapYn", "TapeYp", "TapeYn"]);
   assert.equal(G.faces.filter((f) => f.part === "Body").length, 14);
   assert.ok(Math.abs(G.bodyVolumeMm3 - (L * W * (H - w) - (L - 2 * w) * (W - 2 * w) * (H - 2 * w) - 2 * w * (W - 2 * w) * w)) < 1e-6);
   G.parts.filter((p) => p.id !== "Body").forEach((p) => assert.equal(G.faces.filter((f) => f.part === p.id).length, 6));
 });
-t("box hinges: flaps turn about their own top edge, outward and up; tape follows its flap", () => {
-  const G = P.box.geo(bx);
-  G.parts.filter((p) => p.pivot).forEach((p) => {
-    const R = P.box.rotAxis(p.axis, 90), c = p.V.reduce((a, v) => [a[0] + v[0] / p.V.length, a[1] + v[1] / p.V.length, a[2] + v[2] / p.V.length], [0, 0, 0]);
-    const q = P.mv3(R, [c[0] - p.pivot[0], c[1] - p.pivot[1], c[2] - p.pivot[2]]); assert.ok(q[2] > 20, p.id + " goes up");
-    assert.ok(p.V.some((v) => Math.abs(v[0] - p.pivot[0]) + Math.abs(v[1] - p.pivot[1]) < 1e-9 || (p.axis[0] && Math.abs(v[1] - p.pivot[1]) < 1e-9 && Math.abs(v[2] - p.pivot[2]) < 1e-9) || (p.axis[1] && Math.abs(v[0] - p.pivot[0]) < 1e-9 && Math.abs(v[2] - p.pivot[2]) < 1e-9)) || p.kind === "tape", p.id + " hinge on an edge");
-  });
-  assert.equal(G.parts.find((p) => p.id === "TapeYp").follows, "FlapYp");
+t("box compiles to the generic model: 4 hinge rotations on one toggle timeline, tape parented to its flap", () => {
+  const M = P.object.compile(bx); assert.equal(M.kind, "box"); assert.equal(M.toggle, true); assert.equal(M.motions.length, 4);
+  assert.equal(M.G.parts.find((p) => p.id === "TapeYp").parent, "FlapYp");
+  const S = P.object.setup(bx), pose = (n) => S.P.find((p) => p.name === n), O = bx.poses.openDeg;
+  // flaps go up (centroid rises) and the tape moves with its flap
+  ["FlapXp", "FlapYp"].forEach((id) => { const p = M.G.parts.find((q) => q.id === id), c = p.V.reduce((a, v) => a.map((x, k) => x + v[k] / p.V.length), [0, 0, 0]); assert.ok(P.object.world(S.M, id, pose("end"), c)[2] > c[2] + 20, id + " up when open"); });
+  const tp = M.G.parts.find((p) => p.id === "TapeYp"), v = tp.V[0], a = P.object.world(S.M, "TapeYp", pose("end"), v), fp = M.G.parts.find((p) => p.id === "FlapYp");
+  const R = P.object.rotAxis(fp.axis, O), b = R.map((x) => x); const q = P.mv3(b, [v[0] - fp.pivot[0], v[1] - fp.pivot[1], v[2] - fp.pivot[2]]);
+  assert.ok(Math.hypot(a[0] - q[0] - fp.pivot[0], a[1] - q[1] - fp.pivot[1], a[2] - q[2] - fp.pivot[2]) < 1e-9, "tape follows its flap");
 });
 t("box opening: long flaps lead, short follow, overshoot then settle at openDeg", () => {
-  const A = (u) => P.box.angles(bx, u), O = bx.poses.openDeg;
-  assert.equal(A(0).FlapYp, 0); assert.equal(A(0.3).FlapXp, 0); assert.ok(A(0.3).FlapYp > 30);
-  assert.ok(Math.abs(A(1).FlapYp - O) < 1e-9 && Math.abs(A(1).FlapXp - O) < 1e-9);
-  let mx = 0; for (let u = 0; u <= 1; u += 0.01) mx = Math.max(mx, A(u).FlapXp); assert.ok(Math.abs(mx - O - bx.poses.overshootDeg) < 0.05);
-  const names = P.box.poses(bx).map((p) => p.name); assert.deepEqual(names.filter((n) => /^opening-/.test(n)).length, bx.poses.openFrames); ["closed", "hover", "pressed", "open", "open-hover", "open-pressed", "ground"].forEach((n) => assert.ok(names.includes(n)));
+  const M = P.object.compile(bx), T = M.timelineMs, ang = (id, u) => P.object.motionValue(M.motions.find((m) => m.part === id), u * T), O = bx.poses.openDeg;
+  assert.equal(ang("FlapYp", 0), 0); assert.equal(ang("FlapXp", 0.3), 0); assert.ok(ang("FlapYp", 0.3) > 30);
+  assert.ok(Math.abs(ang("FlapYp", 1) - O) < 1e-9 && Math.abs(ang("FlapXp", 1) - O) < 1e-9);
+  let mx = 0; for (let u = 0; u <= 1; u += 0.01) mx = Math.max(mx, ang("FlapXp", u)); assert.ok(Math.abs(mx - O - bx.poses.overshootDeg) < 0.05);
+  const names = P.object.setup(bx).P.map((p) => p.name); assert.equal(names.filter((n) => /^play-/.test(n)).length, bx.poses.openFrames); ["idle", "hover", "pressed", "end", "end-hover", "end-pressed", "ground"].forEach((n) => assert.ok(names.includes(n)));
 });
-t("box params: SolidCraft plan expects every body; hinge tests land on the analytic bbox; id colours distinct", () => {
-  const prm = P.box.params(bx), sp = P.box.solidPlan(prm);
-  assert.deepEqual(JSON.parse(JSON.stringify(Object.keys(sp.expect).sort())), JSON.parse(JSON.stringify(prm.geometry.parts.map((p) => p.id).sort()))); assert.equal(sp.hinges.length, 4);
+t("box params: SolidCraft plan expects every body; hinge tests land on the analytic bbox; id colours distinct; matrices per pose", () => {
+  const prm = P.object.params(bx), sp = P.object.solidPlan(prm);
+  assert.deepEqual(JSON.parse(JSON.stringify(Object.keys(sp.expect).sort())), JSON.parse(JSON.stringify(prm.geometry.parts.map((p) => p.id).sort()))); assert.equal(sp.tests.length, 4);
   const seen = new Set(prm.idColors.map((c) => c.join(","))); assert.equal(seen.size, prm.idColors.length);
-  assert.equal(prm.geometry.objFile, "box.obj"); assert.ok(prm.frustum.chosenOk);
+  assert.equal(prm.geometry.objFile, "object.obj"); assert.ok(prm.frustum.chosenOk); assert.equal(prm.kind, "object");
+  prm.poses.forEach((p) => assert.equal(Object.keys(p.matrices).sort().join(), prm.geometry.parts.map((q) => q.id).sort().join()));
 });
 t("box state table: click path within 120 ms, open and close both reachable", () => {
-  const st = P.box.stateTable(bx).json; assert.deepEqual(JSON.parse(JSON.stringify(P.checkStateTable(st))), []);
-  assert.ok(st.transitions.some((x) => x.from === "pressed" && x.to === "opening")); assert.ok(st.transitions.some((x) => x.from === "openPressed" && x.to === "closing"));
+  const st = P.object.stateTable(bx).json; assert.deepEqual(JSON.parse(JSON.stringify(P.checkStateTable(st))), []);
+  assert.ok(st.transitions.some((x) => x.from === "pressed" && x.to === "playing")); assert.ok(st.transitions.some((x) => x.from === "endPressed" && x.to === "reversing"));
 });
-t("box face-id decoding: exact and dithered colours map back; strange colours are counted", () => {
-  const codes = [[0, 0, 0], P.box.idColor(1), P.box.idColor(2)], d = new Uint8Array([...codes[1], 255, codes[2][0] + 1, codes[2][1] - 1, codes[2][2], 255, 1, 1, 1, 255, 250, 5, 250, 255]);
-  const r = P.box.decodeIds({ w: 4, h: 1, data: d }, codes); assert.deepEqual(Array.from(r.fid), [1, 2, 0, 255]); assert.equal(r.unknown, 1);
+t("face-id decoding: exact and dithered colours map back; strange colours are counted", () => {
+  const codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)], d = new Uint8Array([...codes[1], 255, codes[2][0] + 1, codes[2][1] - 1, codes[2][2], 255, 1, 1, 1, 255, 250, 5, 250, 255]);
+  const r = P.object.decodeIds({ w: 4, h: 1, data: d }, codes); assert.deepEqual(Array.from(r.fid), [1, 2, 0, 255]); assert.equal(r.unknown, 1);
+});
+
+// ---------- generic parts kind: any rigid parts + motions ----------
+const OS = Object.fromEntries(["pyramid", "tin", "lamp"].map((k) => [k, JSON.parse(readFileSync(new URL("./exp7-object-specs/" + k + ".json", import.meta.url), "utf8"))]));
+t("object example specs (pyramid spin, tin lid lift + twist, lamp arm + shade chain) are valid", () => { Object.entries(OS).forEach(([k, s]) => assert.deepEqual(JSON.parse(JSON.stringify(P.validate(s).errors)), [], k)); });
+t("convex parts: exact counts and volumes (pyramid F5/E8/V5, b^2 h/3; 24-gon cylinder F26/E72/V48)", () => {
+  const py = P.object.compile(OS.pyramid).G.parts[0], pr = OS.pyramid.object.parts[0].primitive;
+  assert.deepEqual([py.faces, py.edges, py.vertices], [5, 8, 5]); assert.ok(Math.abs(py.volumeMm3 - pr.sideMm * pr.sideMm * pr.heightMm / 3) < 1e-6);
+  const can = P.object.compile(OS.tin).G.parts[0], r = 50, h = 90; assert.deepEqual([can.faces, can.edges, can.vertices], [26, 72, 48]);
+  assert.ok(Math.abs(can.volumeMm3 - 0.5 * 24 * r * r * Math.sin(2 * Math.PI / 24) * h) < 1e-6);
+  const shade = P.object.compile(OS.lamp).G.parts.find((p) => p.id === "Shade"); assert.deepEqual([shade.faces, shade.edges, shade.vertices], [10, 24, 16]);
+});
+t("bad meshes fail alone: non-convex, open, non-planar, unknown parent, toggle-less translate", () => {
+  const nc = JSON.parse(JSON.stringify(OS.lamp)); nc.object.parts[3].mesh.vertices[0][2] += 60; assert.match(P.validate(nc).errors.join(), /not (convex|planar)/);
+  const op = JSON.parse(JSON.stringify(OS.lamp)); op.object.parts[3].mesh.faces.pop(); assert.match(P.validate(op).errors.join(), /not closed/);
+  const pa = JSON.parse(JSON.stringify(OS.lamp)); pa.object.parts[3].parent = "Nope"; assert.match(P.validate(pa).errors.join(), /no part Nope/);
+  const tr = JSON.parse(JSON.stringify(OS.tin)); tr.motions.forEach((m) => delete m.toggle); delete tr.card.buttonEnd; assert.match(P.validate(tr).errors.join(), /must end where it started/);
+  const lp = JSON.parse(JSON.stringify(OS.pyramid)); lp.motions[0].loop = true; assert.match(P.validate(lp).errors.join(), /interrupt/);
+});
+t("motions: pyramid spin is a whole turn eased in-out; lamp shade rides its arm (parent chain) and peeks on hover", () => {
+  const S = P.object.setup(OS.pyramid), sp = S.M.motions[0]; assert.equal(P.object.motionValue(sp, 0), 0); assert.ok(Math.abs(P.object.motionValue(sp, 450) - 180) < 1e-9); assert.equal(P.object.motionValue(sp, 900), 360);
+  assert.equal(S.P.filter((p) => p.kind === "frame").length, 12); assert.ok(!S.P.some((p) => p.name === "end"));
+  const L = P.object.setup(OS.lamp), pose = (n) => L.P.find((p) => p.name === n), tip = [124, 0, 118];
+  const a0 = P.object.world(L.M, "Shade", pose("idle"), tip), a1 = P.object.world(L.M, "Shade", pose("end"), tip), h = P.object.world(L.M, "Shade", pose("hover"), [150, 0, 118]);
+  assert.ok(a1[2] > a0[2] + 40, "raised arm lifts the shade"); assert.ok(Math.abs(h[1]) > 1, "hover peek turns the shade about Z");
+  const tin = P.object.setup(OS.tin), lid = P.object.world(tin.M, "Lid", tin.P.find((p) => p.name === "end"), [53, 0, 90]); assert.ok(Math.abs(lid[2] - 135) < 1e-9);
+});
+t("object params, SolidCraft plans and state tables for every example", () => {
+  Object.entries(OS).forEach(([k, s]) => {
+    const prm = P.object.params(s), sp = P.object.solidPlan(prm), st = P.object.stateTable(s).json;
+    assert.ok(prm.frustum.chosenOk, k + " lens"); assert.deepEqual(JSON.parse(JSON.stringify(P.checkStateTable(st))), [], k);
+    assert.ok(sp.steps.filter((x) => x.command === "solid.split_body").length === prm.geometry.parts.reduce((a, p) => a + p.faces, 0), k + " one split per face plane");
+  });
+  assert.ok(P.object.stateTable(OS.pyramid).json.states.queued, "pyramid queues a click while spinning");
 });
 console.log(n + " checks passed");

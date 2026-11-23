@@ -1,0 +1,342 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "t-lamp",
+ "title": "Desk lamp",
+ "views": {
+  "object": {
+   "w": 320,
+   "h": 320
+  },
+  "card": {
+   "w": 400,
+   "h": 320
+  }
+ },
+ "light": {
+  "type": "AREA",
+  "sizeM": 0.5,
+  "azimuthDeg": -40,
+  "elevationDeg": 50,
+  "distanceM": 1.6
+ },
+ "camera": {
+  "focalMm": 105,
+  "elevationDeg": 26,
+  "azimuthDeg": 32,
+  "framing": 1.25
+ },
+ "render": {
+  "samples": 96,
+  "scale": 2
+ },
+ "object": {
+  "kind": "parts",
+  "parts": [
+   {
+    "name": "Base",
+    "primitive": {
+     "type": "cylinder",
+     "sides": 16,
+     "radiusMm": 60,
+     "heightMm": 12
+    },
+    "material": {
+     "color": "lavender",
+     "roughness": 0.5
+    }
+   },
+   {
+    "name": "Post",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      16,
+      16,
+      140
+     ]
+    },
+    "at": [
+     0,
+     0,
+     12
+    ],
+    "material": {
+     "color": "lavender",
+     "roughness": 0.5
+    }
+   },
+   {
+    "name": "Arm",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      130,
+      12,
+      12
+     ]
+    },
+    "at": [
+     65,
+     0,
+     152
+    ],
+    "pivot": [
+     0,
+     0,
+     158
+    ],
+    "material": {
+     "color": "mint",
+     "roughness": 0.4
+    }
+   },
+   {
+    "name": "Shade",
+    "mesh": {
+     "vertices": [
+      [
+       148.0209,
+       9.9498,
+       118
+      ],
+      [
+       133.9498,
+       24.0209,
+       118
+      ],
+      [
+       114.0502,
+       24.0209,
+       118
+      ],
+      [
+       99.9791,
+       9.9498,
+       118
+      ],
+      [
+       99.9791,
+       -9.9498,
+       118
+      ],
+      [
+       114.0502,
+       -24.0209,
+       118
+      ],
+      [
+       133.9498,
+       -24.0209,
+       118
+      ],
+      [
+       148.0209,
+       -9.9498,
+       118
+      ],
+      [
+       132.3149,
+       3.4442,
+       150
+      ],
+      [
+       127.4442,
+       8.3149,
+       150
+      ],
+      [
+       120.5558,
+       8.3149,
+       150
+      ],
+      [
+       115.6851,
+       3.4442,
+       150
+      ],
+      [
+       115.6851,
+       -3.4442,
+       150
+      ],
+      [
+       120.5558,
+       -8.3149,
+       150
+      ],
+      [
+       127.4442,
+       -8.3149,
+       150
+      ],
+      [
+       132.3149,
+       -3.4442,
+       150
+      ]
+     ],
+     "faces": [
+      [
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ],
+      [
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15
+      ],
+      [
+       0,
+       1,
+       9,
+       8
+      ],
+      [
+       1,
+       2,
+       10,
+       9
+      ],
+      [
+       2,
+       3,
+       11,
+       10
+      ],
+      [
+       3,
+       4,
+       12,
+       11
+      ],
+      [
+       4,
+       5,
+       13,
+       12
+      ],
+      [
+       5,
+       6,
+       14,
+       13
+      ],
+      [
+       6,
+       7,
+       15,
+       14
+      ],
+      [
+       7,
+       0,
+       8,
+       15
+      ]
+     ]
+    },
+    "parent": "Arm",
+    "pivot": [
+     124,
+     0,
+     158
+    ],
+    "material": {
+     "color": "mint",
+     "roughness": 0.4
+    }
+   }
+  ]
+ },
+ "motions": [
+  {
+   "id": "raise",
+   "trigger": "click",
+   "part": "Arm",
+   "kind": "rotate",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "from": 0,
+   "to": -35,
+   "durationMs": 600,
+   "easing": "smoothstep",
+   "overshoot": 4,
+   "toggle": true
+  },
+  {
+   "id": "tilt",
+   "trigger": "click",
+   "part": "Shade",
+   "kind": "rotate",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "from": 0,
+   "to": 25,
+   "durationMs": 450,
+   "delayMs": 200,
+   "easing": "easeInOut",
+   "toggle": true
+  },
+  {
+   "id": "peek",
+   "trigger": "hover",
+   "part": "Shade",
+   "kind": "rotate",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "from": 0,
+   "to": 12,
+   "durationMs": 120,
+   "easing": "easeOut"
+  }
+ ],
+ "interaction": {
+  "interrupt": "ignore"
+ },
+ "palette": {
+  "paper": "#FFFFFF",
+  "ink": "#1F1D2B",
+  "mutedInk": "#5A5670",
+  "rule": "#E3E0EA",
+  "lavender": "#C9B8F2",
+  "mint": "#BFE8D6"
+ },
+ "card": {
+  "title": "Desk lamp",
+  "button": "Raise",
+  "buttonEnd": "Lower",
+  "result": "Down",
+  "resultEnd": "Raised",
+  "resultBusy": "Raising...",
+  "resultBusyBack": "Lowering...",
+  "buttonFill": "mint"
+ },
+ "poses": {
+  "hoverLiftMm": 4,
+  "pressScale": 0.98,
+  "framesPerMotion": 8
+ },
+ "timing": {
+  "pressMs": 60
+ }
+}
