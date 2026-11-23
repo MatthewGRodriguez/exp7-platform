@@ -6,9 +6,10 @@
 <title>Exp7 platform probe</title>
 <link rel="icon" href="data:,">
 <!--
-  Exp7 platform probe, 2026-11-22 (probe id 2026-11-22.2), Ash (Grok Bot).
+  Exp7 platform probe, 2026-11-22 (probe id 2026-11-22.3), Ash (Grok Bot).
+  WebKit (Safari) is the standard: an Exp7 requirement has to work there.
   One self-contained file: no network fetches, no dependencies, no real data, no secrets.
-  Open it via file:// or http://127.0.0.1 in Chrome and Safari, press "Run all", then "Copy report".
+  Open it via file:// in Safari, press "Run all", then "Copy report".
   Each probe fails alone. Nothing here stands in for a missing feature.
 -->
 <script type="text/markdown" data-skill="exp7-art-slot">
@@ -36,7 +37,16 @@ description: Matthew's rule. A missing field stays missing and the part that nee
 ---
 name: broken-sample
 ---
-This block has no description on purpose. It must fail alone while the two above still load.
+This block has no description on purpose. It must fail alone while the others still load.
+</script>
+<script type="text/markdown" data-skill="exp7-fill-sample-form" data-action="fill-sample-form">
+---
+name: exp7-fill-sample-form
+description: Fill the probe's sample form with made-up values. Not real data.
+---
+# Fill the sample form
+
+This skill declares data-action="fill-sample-form". The page maps that name to a built-in action that fills the sample Slot name and Note fields with made-up probe values, then the probe checks the fields. The markdown is data, not executed script.
 </script>
 <script type="application/json" id="sample-designcraft-document">
 {"note":"Made-up mini document in the real DesignCraft 0.20.1 document.json layout. Not real data.","title":"probe-sample (made up)","settings":{"intent":"web","pageWidth":390.0,"pageHeight":200.0,"facingPages":false,"horizontalUnits":"points","verticalUnits":"points"},"spreads":[{"id":6,"pages":[{"id":4,"width":390.0,"height":200.0,"x":0.0,"parent":3,"side":"single"}],"items":[
@@ -86,26 +96,88 @@ This block has no description on purpose. It must fail alone while the two above
   textarea { width: 100%; box-sizing: border-box; min-height: 160px; font: 13px/1.4 ui-monospace, Menlo, monospace; border: 1px solid var(--rule); border-radius: 6px; }
   #svgbox { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 8px 0; min-height: 40px; }
   #svgbox svg { max-width: 100%; height: auto; background: #fafafa; }
+  #dcDrop { border: 1px dashed var(--rule); border-radius: 6px; padding: 16px; min-height: 44px; text-align: center; color: var(--muted); margin: 8px 0; }
+  #dcDrop.over { background: var(--mint); border-color: var(--ink); color: var(--ink); }
+  #skill-list { margin: 8px 0; padding-left: 1.2em; }
+  #skill-list li.fail { color: var(--bad); }
+  #sample-app { margin: 8px 0 16px; }
+  #sample-form label { display: inline-block; min-width: 7em; }
+  #sample-form input[type=text] { font: inherit; font-size: 15px; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; padding: 0 8px; width: min(100%, 280px); }
+  #sdpOut, #sdpIn { width: 100%; box-sizing: border-box; min-height: 90px; font: 13px/1.4 ui-monospace, Menlo, monospace; border: 1px solid var(--rule); border-radius: 6px; margin: 6px 0; }
+  #vt-a, #vt-b { display: inline-block; width: 48px; height: 28px; line-height: 28px; text-align: center; font-size: 13px; margin-right: 8px; }
+  #vt-a { background: var(--lav); }
+  #vt-b { background: var(--mint); }
+  dialog { border: 1px solid var(--rule); border-radius: 8px; padding: 16px; max-width: 360px; }
 </style>
 </head>
 <body>
 <h1>Exp7 platform probe</h1>
-<p class="sec">Checks what this browser offers a single-file Exp7: WebMCP tools, embedded skills, reading a DesignCraft file, WebRTC, WebGPU, the Interop 2026 features, and an optional local bridge. Made-up data only. Nothing is sent anywhere.</p>
+<p class="sec">Checks what this browser offers a single-file Exp7. WebKit (Safari) is the standard: a requirement has to work there. Embedded skills, reading a DesignCraft file, WebRTC, WebGPU, Interop 2026 features, agent-readable HTML, and an optional local bridge. Made-up data only. Nothing is sent anywhere. Each check fails alone.</p>
 <p><button id="runAll">Run all</button><button id="copy">Copy report</button></p>
 <p class="cap" id="copyMsg"></p>
 
 <h2>Results</h2>
 <table id="results"><tbody></tbody></table>
 
+<h2>Skills in this file</h2>
+<p class="sec">Skill blocks live in the HTML as markdown. The list is built from those blocks. One skill declares a <code>data-action</code>; the page maps that name to a built-in action on the sample form. The markdown is not executed as script.</p>
+<ul id="skill-list"></ul>
+<p><button type="button" id="runSkill">Run skill on sample form</button></p>
+
+<section id="sample-app" aria-labelledby="sample-app-title">
+  <header>
+    <h2 id="sample-app-title">Sample Exp7 form (made-up data)</h2>
+  </header>
+  <main>
+    <form id="sample-form" aria-labelledby="sample-form-title">
+      <h3 id="sample-form-title">Sample entry</h3>
+      <p>
+        <label for="sample-slot">Slot name</label>
+        <input id="sample-slot" name="slot" type="text" autocomplete="off">
+      </p>
+      <p>
+        <label for="sample-note">Note</label>
+        <input id="sample-note" name="note" type="text" autocomplete="off">
+      </p>
+      <p>
+        <button type="button" id="sample-save">Save sample entry</button>
+        <button type="button" id="sample-open-dialog" aria-haspopup="dialog">Open sample note</button>
+        <button type="button" id="sample-popover-btn" popovertarget="sample-popover">Open sample popover</button>
+      </p>
+    </form>
+    <p>
+      <span id="vt-a">A</span>
+      <span id="vt-b">B</span>
+    </p>
+  </main>
+  <dialog id="sample-dialog" aria-labelledby="sample-dialog-title">
+    <h3 id="sample-dialog-title">Sample note</h3>
+    <p id="sample-dialog-body">Made-up probe text. Not real data.</p>
+    <button type="button" id="sample-dialog-close">Close sample note</button>
+  </dialog>
+  <div id="sample-popover" popover>Sample popover (made-up). Not real data.</div>
+</section>
+
 <h2>DesignCraft file (optional)</h2>
-<p class="sec">Pick a <code>.designcraft</code> file to read its <code>document.json</code> in the page. The sample runs without a file. The reader follows the real DesignCraft 0.20.1 layout (checked on Matthew's Mac, Nov 22). Anything it doesn't draw yet fails alone, and the report lists the file's outline (keys and shapes, no text).</p>
+<p class="sec">Pick a <code>.designcraft</code> file, or drop one on the zone, to read its <code>document.json</code> in the page. The sample runs without a file. The reader follows the real DesignCraft 0.20.1 layout (checked on Matthew's Mac, Nov 22). Anything it doesn't draw yet fails alone, and the report lists the file's outline (keys and shapes, no text).</p>
 <p><button id="dcSample">Try sample</button><button id="dcPicker">Open with file picker</button></p>
-<p><input type="file" id="dcFile" accept=".designcraft,.zip,application/zip"></p>
+<p><input type="file" id="dcFile" accept=".designcraft"></p>
+<div id="dcDrop" tabindex="0" role="button" aria-label="Drop a DesignCraft file here">Drop a .designcraft file here</div>
 <div id="svgbox" class="cap">No preview yet.</div>
 
 <h2>WebRTC between two tabs (optional)</h2>
-<p class="sec">Open this same page in a second tab of the same browser, then press Join in both tabs. Signaling goes over BroadcastChannel, so no server is involved.</p>
-<p><button id="rtcJoin">Join two-tab test</button></p>
+<p class="sec">Press "Open second tab". This tab and the new one exchange offer, answer and ICE over BroadcastChannel, with no server. The test measures channel open time, 50 echoed messages, and a 1 MB transfer. If BroadcastChannel is missing or does not work on file://, that row fails alone. The manual SDP fields below are a separate test, not a fallback.</p>
+<p><button id="rtcOpen">Open second tab</button><button id="rtcJoin">Join two-tab test</button></p>
+<p class="cap" id="rtcMsg"></p>
+
+<h2>WebRTC manual signaling (separate test, not a fallback)</h2>
+<p class="sec">Use this only as its own test, in two tabs, if you want to check copy-and-paste SDP. It does not stand in for BroadcastChannel. Create an offer in one tab, paste it into the other, create an answer, paste the answer back. The SDP is copied after ICE gathering finishes, so candidates are included.</p>
+<p><button id="sdpOffer">Create offer</button><button id="sdpAnswer">Accept offer and create answer</button><button id="sdpSetAnswer">Set remote answer</button></p>
+<p class="cap">Local SDP</p>
+<textarea id="sdpOut" placeholder="local SDP appears here"></textarea>
+<p class="cap">Paste the other tab's SDP here</p>
+<textarea id="sdpIn" placeholder="paste the other tab's SDP here"></textarea>
+<p class="cap" id="sdpMsg"></p>
 
 <h2>Local bridge (optional)</h2>
 <p class="sec">Only if a launcher is serving on this Mac. Enter its port and press Probe. Leave blank to skip. It only reads <code>http://127.0.0.1:PORT/</code>.</p>
@@ -116,7 +188,7 @@ This block has no description on purpose. It must fail alone while the two above
 
 <script>
 "use strict";
-var PROBE_VERSION = "2026-11-22.2";
+var PROBE_VERSION = "2026-11-22.3";
 var rows = [];
 var extra = {};
 var tbody = document.querySelector("#results tbody");
@@ -183,11 +255,30 @@ function probeSkills() {
   var blocks = document.querySelectorAll('script[type="text/markdown"][data-skill]');
   var ok = 0, failed = [];
   blocks.forEach(function (el) {
-    try { SKILLS.push(parseSkill(el)); ok++; } catch (e) { failed.push(el.dataset.skill + " (" + e.message + ")"); }
+    try {
+      var s = parseSkill(el);
+      s.action = el.dataset.action || "";
+      SKILLS.push(s); ok++;
+    } catch (e) { failed.push(el.dataset.skill + " (" + e.message + ")"); }
   });
-  var expected = failed.length === 1 && /^broken-sample/.test(failed[0]) && ok === 2;
+  var expected = failed.length === 1 && /^broken-sample/.test(failed[0]) && ok === 3;
   setRow("skills", "Skills inside the HTML", "Markdown skill blocks parse; the broken one fails alone", expected ? "PASS" : "FAIL",
     ok + " loaded (" + SKILLS.map(function (s) { return s.name; }).join(", ") + "); failed alone: " + failed.join("; "));
+  var ul = document.getElementById("skill-list");
+  if (ul) {
+    ul.textContent = "";
+    SKILLS.forEach(function (s) {
+      var li = document.createElement("li");
+      li.textContent = s.name + " — " + s.description + (s.action ? " (action: " + s.action + ")" : "");
+      ul.appendChild(li);
+    });
+    failed.forEach(function (f) {
+      var li = document.createElement("li");
+      li.className = "fail";
+      li.textContent = f + " — left out, the rest carry on";
+      ul.appendChild(li);
+    });
+  }
 }
 
 /* ---------- WebMCP ---------- */
@@ -203,10 +294,10 @@ function probeWebMCP() {
   var legacy = !!navigator.modelContext;
   if (!mc) {
     setRow("mcp", area, "document.modelContext present", "UNSUPPORTED",
-      "Not present" + (legacy ? " (old navigator.modelContext is present)" : "") + ". In Chrome turn on chrome://flags/#enable-webmcp-testing and relaunch. An origin trial token cannot apply to file://. WebKit's position is oppose.");
+      "Not present" + (legacy ? " (old navigator.modelContext is present)" : "") + ". WebKit opposes WebMCP, so this is not an Exp7 requirement.");
     return Promise.resolve();
   }
-  setRow("mcp", area, "document.modelContext present", "PASS", "methods: " + ["registerTool", "getTools", "executeTool"].filter(function (k) { return typeof mc[k] === "function"; }).join(", "));
+  setRow("mcp", area, "document.modelContext present", "PASS", "optional, not an Exp7 requirement (WebKit opposes WebMCP). methods: " + ["registerTool", "getTools", "executeTool"].filter(function (k) { return typeof mc[k] === "function"; }).join(", "));
   if (mcpAbort) mcpAbort.abort();
   mcpAbort = new AbortController();
   var tools = [
@@ -577,15 +668,123 @@ function probeRTCLoopback() {
 
 /* ---------- WebRTC two tabs over BroadcastChannel ---------- */
 var rtcTab = null;
+function rtcMsg(t) { var el = document.getElementById("rtcMsg"); if (el) el.textContent = t || ""; }
+function rtcPeerUrl() {
+  var base = location.href.split("#")[0];
+  if (/[?&]exp7rtc=1(?:&|$)/.test(base)) return location.href;
+  return base + (base.indexOf("?") >= 0 ? "&" : "?") + "exp7rtc=1" + (location.hash || "");
+}
+function openSecondTab() {
+  var area = "WebRTC (Interop 2026)";
+  if (typeof BroadcastChannel !== "function") {
+    setRow("rtc-tabs-bc", area, "BroadcastChannel signaling for two tabs", "FAIL", "BroadcastChannel missing. The manual SDP fields below are a separate test, not a fallback.");
+    setRow("rtc-tabs", area, "two tabs, BroadcastChannel signaling, 50 echoes and 1 MB", "FAIL", "not started; BroadcastChannel missing");
+    rtcMsg("BroadcastChannel missing. Manual SDP is a separate test, not a fallback.");
+    return;
+  }
+  var w = window.open(rtcPeerUrl(), "_blank");
+  if (!w) {
+    setRow("rtc-tabs", area, "two tabs, BroadcastChannel signaling, 50 echoes and 1 MB", "FAIL", "window.open was blocked. Allow pop-ups for this file, or open the same file in a second tab and press Join.");
+    rtcMsg("Pop-up blocked. Allow pop-ups, or open this file in a second tab and press Join.");
+    rtcJoin();
+    return;
+  }
+  rtcMsg("Opened a second tab. Both tabs will join over BroadcastChannel.");
+  rtcJoin();
+}
+function rtcSendChunks(ch, bytes, chunk) {
+  return new Promise(function (res, rej) {
+    var sent = 0, payload = new Uint8Array(chunk);
+    for (var i = 0; i < payload.length; i++) payload[i] = i & 255;
+    function more() {
+      try {
+        while (sent < bytes && ch.bufferedAmount < 262144) {
+          var n = Math.min(chunk, bytes - sent);
+          ch.send(n === chunk ? payload : payload.slice(0, n));
+          sent += n;
+        }
+      } catch (e) { rej(e); return; }
+      if (sent >= bytes) res(sent);
+      else { ch.bufferedAmountLowThreshold = 65536; ch.onbufferedamountlow = more; }
+    }
+    more();
+  });
+}
+function rtcBench(ch, offerer, st) {
+  var area = "WebRTC (Interop 2026)", rid = "rtc-tabs", nm = "two tabs, BroadcastChannel signaling, 50 echoes and 1 MB";
+  var N = 50, BYTES = 1048576, CHUNK = 16384;
+  ch.binaryType = "arraybuffer";
+  if (!offerer) {
+    var got = 0, need = 0, x0 = 0;
+    ch.onmessage = function (m) {
+      var d = m.data;
+      if (typeof d === "string") {
+        if (d.indexOf("e:") === 0) ch.send("r:" + d.slice(2));
+        else if (d.indexOf("xstart:") === 0) { need = +d.slice(7); got = 0; x0 = performance.now(); }
+      } else if (d) {
+        got += d.byteLength || 0;
+        if (need && got >= need) {
+          var ms = performance.now() - x0;
+          ch.send("xdone:" + got + ":" + ms.toFixed(1));
+          setRow(rid, area, nm, "PASS", "answering tab: open " + Math.round(st.tOpen - st.t0) + " ms, received " + got + " B in " + ms.toFixed(1) + " ms (" + ((got / 1048576) / (ms / 1000)).toFixed(2) + " MB/s)");
+          extra.webrtc_tabs = { role: "answerer", openMs: Math.round(st.tOpen - st.t0), receivedBytes: got, receiveMs: +ms.toFixed(1) };
+        }
+      }
+    };
+    return;
+  }
+  var rtts = [], n = 0;
+  function finish(msg, ev) {
+    extra.webrtc_tabs = ev;
+    var avg = rtts.reduce(function (a, b) { return a + b; }, 0) / (rtts.length || 1);
+    var min = Math.min.apply(null, rtts), max = Math.max.apply(null, rtts);
+    var bits = ev.mbps !== undefined ? ev.mbps.toFixed(2) + " MB/s" : "no transfer";
+    var det = "open " + ev.openMs + " ms, 50 echoes min/avg/max " + min.toFixed(2) + "/" + avg.toFixed(2) + "/" + max.toFixed(2) + " ms, 1 MB in " + ev.xferMs.toFixed(1) + " ms (" + bits + "), ice " + (st.pc ? st.pc.iceConnectionState : "?");
+    setRow(rid, area, nm, msg === "ok" ? "PASS" : "FAIL", det + (msg === "ok" ? "" : "; " + msg));
+    rtcMsg(det);
+  }
+  function startXfer() {
+    var tX = performance.now();
+    ch.onmessage = function (m) {
+      var d = m.data;
+      if (typeof d === "string" && d.indexOf("xdone:") === 0) {
+        var parts = d.split(":"), xferMs = performance.now() - tX;
+        var mbps = (BYTES / 1048576) / (xferMs / 1000);
+        finish("ok", { role: "offerer", openMs: Math.round(st.tOpen - st.t0), rtts: rtts.slice(), xferMs: xferMs, bytes: BYTES, mbps: mbps, answererReceiveMs: +parts[2] || null });
+      }
+    };
+    ch.send("xstart:" + BYTES);
+    rtcSendChunks(ch, BYTES, CHUNK).catch(function (e) { setRow(rid, area, nm, "FAIL", "1 MB send failed: " + errText(e)); });
+  }
+  function sendEcho() {
+    if (n >= N) { startXfer(); return; }
+    var id = String(n++), t0 = performance.now();
+    ch.onmessage = function (m) {
+      if (m.data !== "r:" + id) return;
+      rtts.push(performance.now() - t0);
+      sendEcho();
+    };
+    ch.send("e:" + id);
+  }
+  ch.onmessage = function () {};
+  sendEcho();
+}
 function rtcJoin() {
-  var area = "WebRTC (Interop 2026)", rid = "rtc-tabs", nm = "two tabs, BroadcastChannel signaling";
-  if (typeof BroadcastChannel !== "function") { setRow(rid, area, nm, "UNSUPPORTED", "BroadcastChannel missing"); return; }
-  if (rtcTab) { rtcTab.bc.close(); if (rtcTab.pc) rtcTab.pc.close(); }
-  var me = Math.random().toString(36).slice(2, 10), bc = new BroadcastChannel("exp7-probe-rtc"), st = { bc: bc, pc: null, peer: null, t0: performance.now() };
+  var area = "WebRTC (Interop 2026)", rid = "rtc-tabs", nm = "two tabs, BroadcastChannel signaling, 50 echoes and 1 MB";
+  if (typeof BroadcastChannel !== "function") {
+    setRow("rtc-tabs-bc", area, "BroadcastChannel signaling for two tabs", "FAIL", "BroadcastChannel missing. The manual SDP fields below are a separate test, not a fallback.");
+    setRow(rid, area, nm, "FAIL", "BroadcastChannel missing");
+    rtcMsg("BroadcastChannel missing. Manual SDP is a separate test, not a fallback.");
+    return;
+  }
+  if (typeof RTCPeerConnection !== "function") { setRow(rid, area, nm, "UNSUPPORTED", "RTCPeerConnection missing"); return; }
+  if (rtcTab) { try { rtcTab.bc.close(); } catch (e) {} if (rtcTab.pc) rtcTab.pc.close(); }
+  var me = Math.random().toString(36).slice(2, 10), bc = new BroadcastChannel("exp7-probe-rtc");
+  var st = { bc: bc, pc: null, peer: null, t0: performance.now(), q: [], cands: 0, done: false };
   rtcTab = st;
   setRow(rid, area, nm, "NOT RUN", "waiting for the other tab (id " + me + ")");
+  rtcMsg("Waiting for the other tab (id " + me + ").");
   function send(m) { m.from = me; m.to = st.peer; bc.postMessage(JSON.stringify(m)); }
-  st.q = []; st.cands = 0;
   function mkpc() {
     var pc = new RTCPeerConnection(); st.pc = pc;
     pc.onicecandidate = function (e) { if (e.candidate) { st.cands++; send({ t: "cand", c: e.candidate.toJSON() }); } };
@@ -593,11 +792,13 @@ function rtcJoin() {
   }
   function flush() { st.q.splice(0).forEach(function (c) { st.pc.addIceCandidate(c).catch(function () {}); }); }
   function wire(ch, offerer) {
-    ch.onopen = function () { if (offerer) { st.tOpen = performance.now(); ch.send("ping"); } };
-    ch.onmessage = function (m) {
-      if (m.data === "ping") { ch.send("pong"); setRow(rid, area, nm, "PASS", "answering tab: got ping over the data channel"); }
-      else if (m.data === "pong") setRow(rid, area, nm, "PASS", "offering tab: open " + Math.round(st.tOpen - st.t0) + " ms after join, round trip " + (performance.now() - st.tOpen).toFixed(1) + " ms");
+    ch.onopen = function () {
+      st.tOpen = performance.now();
+      setRow("rtc-tabs-bc", area, "BroadcastChannel signaling for two tabs", "PASS", "paired with tab " + st.peer + "; data channel open in " + Math.round(st.tOpen - st.t0) + " ms");
+      rtcMsg("Data channel open. Running 50 echoes and a 1 MB transfer.");
+      rtcBench(ch, offerer, st);
     };
+    ch.onerror = function () { if (!st.done) setRow(rid, area, nm, "FAIL", "data channel error"); };
   }
   bc.onmessage = function (ev) {
     var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
@@ -605,6 +806,7 @@ function rtcJoin() {
     if (m.t === "hello" || m.t === "hello-ack") {
       if (st.peer) return;
       st.peer = m.from;
+      setRow("rtc-tabs-bc", area, "BroadcastChannel signaling for two tabs", "PASS", "hello from tab " + m.from + " on file origin " + (location.protocol === "file:" ? "file://" : location.origin));
       setRow(rid, area, nm, "NOT RUN", "paired with tab " + m.from + " over BroadcastChannel; connecting");
       if (m.t === "hello") send({ t: "hello-ack" });
       if (me < m.from) {
@@ -620,7 +822,82 @@ function rtcJoin() {
     else if (m.t === "cand") { if (st.pc && st.pc.remoteDescription) st.pc.addIceCandidate(m.c).catch(function () {}); else st.q.push(m.c); }
   };
   send({ t: "hello" });
-  setTimeout(function () { var r = rows.filter(function (x) { return x.id === rid; })[0]; if (r && r.status === "NOT RUN") setRow(rid, area, nm, "FAIL", st.peer ? "paired with tab " + st.peer + " but no data channel within 20 s; my candidates " + st.cands + ", ice " + (st.pc ? st.pc.iceConnectionState : "no connection") : "no answer from another tab within 20 s (is the page open and joined in a second tab? on file:// some browsers keep tabs apart)"); }, 20000);
+  setTimeout(function () {
+    var r = rows.filter(function (x) { return x.id === rid; })[0];
+    if (r && r.status === "NOT RUN") {
+      var why = st.peer
+        ? "paired with tab " + st.peer + " but no data channel within 30 s; my candidates " + st.cands + ", ice " + (st.pc ? st.pc.iceConnectionState : "no connection")
+        : "no answer from another tab within 30 s (is the page open and joined in a second tab? on file:// some browsers keep tabs apart). The manual SDP fields below are a separate test, not a fallback.";
+      setRow(rid, area, nm, "FAIL", why);
+      if (!st.peer) setRow("rtc-tabs-bc", area, "BroadcastChannel signaling for two tabs", "FAIL", "no hello from another tab within 30 s on this origin. The manual SDP fields below are a separate test, not a fallback.");
+    }
+  }, 30000);
+}
+
+/* ---------- WebRTC manual SDP (separate test, not a fallback) ---------- */
+var sdpSt = null;
+function sdpNote(t) { var el = document.getElementById("sdpMsg"); if (el) el.textContent = t || ""; }
+function waitIce(pc, ms) {
+  if (pc.iceGatheringState === "complete") return Promise.resolve();
+  return withTimeout(new Promise(function (res) {
+    pc.addEventListener("icegatheringstatechange", function fn() {
+      if (pc.iceGatheringState === "complete") { pc.removeEventListener("icegatheringstatechange", fn); res(); }
+    });
+  }), ms, "ICE gathering");
+}
+function wireManual(ch, offerer) {
+  var area = "WebRTC manual signaling (separate test)", rid = "rtc-manual", nm = "manual copy/paste SDP data channel";
+  ch.binaryType = "arraybuffer";
+  ch.onopen = function () { if (offerer) ch.send("ping"); };
+  ch.onmessage = function (m) {
+    if (m.data === "ping") { ch.send("pong"); setRow(rid, area, nm, "PASS", "answering tab: data channel open over manual SDP"); sdpNote("Data channel open (answerer)."); }
+    else if (m.data === "pong") { setRow(rid, area, nm, "PASS", "offering tab: data channel open over manual SDP"); sdpNote("Data channel open (offerer)."); }
+  };
+}
+function sdpCreateOffer() {
+  var area = "WebRTC manual signaling (separate test)", rid = "rtc-manual", nm = "manual copy/paste SDP data channel";
+  if (typeof RTCPeerConnection !== "function") { setRow(rid, area, nm, "UNSUPPORTED", "RTCPeerConnection missing"); return; }
+  if (sdpSt && sdpSt.pc) sdpSt.pc.close();
+  var pc = new RTCPeerConnection(), ch = pc.createDataChannel("exp7-manual");
+  sdpSt = { pc: pc, offerer: true };
+  wireManual(ch, true);
+  setRow(rid, area, nm, "NOT RUN", "creating offer and gathering ICE");
+  pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { return waitIce(pc, 10000).catch(function () {}); })
+    .then(function () {
+      document.getElementById("sdpOut").value = JSON.stringify(pc.localDescription.toJSON());
+      setRow(rid, area, nm, "NOT RUN", "offer ready (" + pc.iceGatheringState + "). Paste it into the other tab, then set the answer here.");
+      sdpNote("Offer ready. Copy Local SDP into the other tab.");
+    }).catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); sdpNote(errText(e)); });
+}
+function sdpAcceptOffer() {
+  var area = "WebRTC manual signaling (separate test)", rid = "rtc-manual", nm = "manual copy/paste SDP data channel";
+  if (typeof RTCPeerConnection !== "function") { setRow(rid, area, nm, "UNSUPPORTED", "RTCPeerConnection missing"); return; }
+  var raw = document.getElementById("sdpIn").value.trim();
+  if (!raw) { setRow(rid, area, nm, "FAIL", "no offer pasted"); return; }
+  var desc; try { desc = JSON.parse(raw); } catch (e) { setRow(rid, area, nm, "FAIL", "SDP is not JSON: " + errText(e)); return; }
+  if (sdpSt && sdpSt.pc) sdpSt.pc.close();
+  var pc = new RTCPeerConnection();
+  sdpSt = { pc: pc, offerer: false };
+  pc.ondatachannel = function (e) { wireManual(e.channel, false); };
+  setRow(rid, area, nm, "NOT RUN", "accepting offer and gathering ICE");
+  pc.setRemoteDescription(desc).then(function () { return pc.createAnswer(); }).then(function (o) { return pc.setLocalDescription(o); })
+    .then(function () { return waitIce(pc, 10000).catch(function () {}); })
+    .then(function () {
+      document.getElementById("sdpOut").value = JSON.stringify(pc.localDescription.toJSON());
+      setRow(rid, area, nm, "NOT RUN", "answer ready (" + pc.iceGatheringState + "). Paste Local SDP back into the offering tab and press Set remote answer.");
+      sdpNote("Answer ready. Copy Local SDP back to the offering tab.");
+    }).catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); sdpNote(errText(e)); });
+}
+function sdpSetAnswer() {
+  var area = "WebRTC manual signaling (separate test)", rid = "rtc-manual", nm = "manual copy/paste SDP data channel";
+  if (!sdpSt || !sdpSt.pc) { setRow(rid, area, nm, "FAIL", "create an offer in this tab first"); return; }
+  var raw = document.getElementById("sdpIn").value.trim();
+  if (!raw) { setRow(rid, area, nm, "FAIL", "no answer pasted"); return; }
+  var desc; try { desc = JSON.parse(raw); } catch (e) { setRow(rid, area, nm, "FAIL", "SDP is not JSON: " + errText(e)); return; }
+  sdpSt.pc.setRemoteDescription(desc).then(function () {
+    setRow(rid, area, nm, "NOT RUN", "remote answer set; waiting for the data channel");
+    sdpNote("Remote answer set. Waiting for the data channel.");
+  }).catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); sdpNote(errText(e)); });
 }
 
 /* ---------- WebGPU ---------- */
@@ -720,26 +997,547 @@ function probeBridge() {
   });
 }
 
+/* ---------- skill action on the sample form ---------- */
+var SKILL_ACTIONS = {
+  "fill-sample-form": function () {
+    var slot = document.getElementById("sample-slot"), note = document.getElementById("sample-note");
+    slot.value = "home.amount-row";
+    note.value = "probe sample (made up)";
+    return { slot: slot.value, note: note.value };
+  }
+};
+function probeSkillAction() {
+  var area = "Skills inside the HTML", nm = "declared data-action fills the sample form";
+  return guard("skill-action", area, nm, function () {
+    var el = document.querySelector('script[type="text/markdown"][data-skill][data-action]');
+    if (!el) throw new Error("no skill block declared a data-action");
+    var action = el.dataset.action, skill = parseSkill(el);
+    skill.action = action;
+    if (typeof SKILL_ACTIONS[action] !== "function") throw new Error("skill " + skill.name + " declared data-action=" + action + " but the page has no action by that name");
+    document.getElementById("sample-slot").value = "";
+    document.getElementById("sample-note").value = "";
+    SKILL_ACTIONS[action]();
+    var slot = document.getElementById("sample-slot").value, note = document.getElementById("sample-note").value;
+    var ok = slot === "home.amount-row" && note === "probe sample (made up)";
+    if (!ok) throw new Error("fields after action: slot=" + slot + ", note=" + note);
+    setRow("skill-action", area, nm, "PASS", "skill " + skill.name + " ran data-action " + action + "; slot=" + slot + ", note=" + note);
+  });
+}
+
+/* ---------- agent-readable HTML / ARIA ---------- */
+function probeA11yAuthored() {
+  var area = "Agent-readable HTML/ARIA", root = document.getElementById("sample-app");
+  var issues = [];
+  if (!root) { setRow("a11y-authored", area, "sample form has named buttons, labelled fields, landmarks, dialog", "FAIL", "sample-app missing"); return; }
+  if (!root.querySelector("header") && !root.querySelector("[role=banner]")) issues.push("no header/banner landmark");
+  if (!root.querySelector("main") && !root.querySelector("[role=main]")) issues.push("no main landmark");
+  if (!root.querySelector("form")) issues.push("no form");
+  if (!root.querySelector("dialog")) issues.push("no dialog");
+  root.querySelectorAll("button").forEach(function (btn) {
+    var name = (btn.textContent || "").trim() || btn.getAttribute("aria-label") || btn.getAttribute("aria-labelledby");
+    if (!name) issues.push("unnamed button#" + (btn.id || ""));
+  });
+  root.querySelectorAll("input, textarea, select").forEach(function (inp) {
+    var labelled = (inp.labels && inp.labels.length) || inp.getAttribute("aria-label") || inp.getAttribute("aria-labelledby");
+    if (!labelled) issues.push("unlabelled field#" + (inp.id || inp.name || ""));
+  });
+  setRow("a11y-authored", area, "sample form has named buttons, labelled fields, landmarks, dialog", issues.length ? "FAIL" : "PASS",
+    issues.length ? issues.join("; ") : "header, main, labelled Slot name and Note, named buttons, dialog with title");
+}
+function probeA11yComputed() {
+  var area = "Agent-readable HTML/ARIA", nm = "computedRole / computedName tree", root = document.getElementById("sample-app");
+  return guard("a11y-computed", area, nm, function () {
+    if (!root) throw new Error("sample-app missing");
+    var hasRole = "computedRole" in Element.prototype || "computedRole" in root;
+    var hasName = "computedName" in Element.prototype || "computedName" in root;
+    var getNode = (typeof root.getComputedAccessibleNode === "function") ? function (el) { return el.getComputedAccessibleNode(); }
+      : (typeof window.getComputedAccessibleNode === "function") ? function (el) { return window.getComputedAccessibleNode(el); } : null;
+    if (!hasRole && !hasName && !getNode) {
+      setRow("a11y-computed", area, nm, "UNSUPPORTED", "computedRole and computedName are not on elements in this browser. An assistive agent would still see the authored HTML and ARIA (see the authored row).");
+      return;
+    }
+    var interesting = root.querySelectorAll("header, main, form, h2, h3, label, input, button, dialog, [popover], [role]");
+    function one(el) {
+      var rec = { tag: el.tagName.toLowerCase(), id: el.id || "" };
+      if (hasRole) rec.computedRole = el.computedRole;
+      if (hasName) rec.computedName = el.computedName;
+      return rec;
+    }
+    function report(tree) {
+      extra.a11y_computed = tree;
+      setRow("a11y-computed", area, nm, "PASS", tree.map(function (t) { return (t.id || t.tag) + "=" + t.computedRole + ":" + t.computedName; }).join("; "));
+    }
+    if (getNode && !hasRole && !hasName) {
+      return Promise.all(Array.from(interesting).slice(0, 24).map(function (el) {
+        return Promise.resolve(getNode(el)).then(function (n) {
+          return { tag: el.tagName.toLowerCase(), id: el.id || "", computedRole: n && n.role, computedName: n && n.name };
+        });
+      })).then(report);
+    }
+    report(Array.from(interesting).slice(0, 24).map(one));
+  });
+}
+function probeA11yNotify() {
+  var area = "Agent-readable HTML/ARIA", root = document.getElementById("sample-app");
+  return guard("a11y-notify", area, "ariaNotify", function () {
+    var fn = null, where = "";
+    if (typeof document.ariaNotify === "function") { fn = document.ariaNotify.bind(document); where = "document.ariaNotify"; }
+    else if (root && typeof Element.prototype.ariaNotify === "function") { fn = root.ariaNotify.bind(root); where = "Element.ariaNotify"; }
+    if (!fn) { setRow("a11y-notify", area, "ariaNotify", "UNSUPPORTED", "ariaNotify is not on document or elements"); return; }
+    fn("Exp7 probe sample announcement (made-up).");
+    setRow("a11y-notify", area, "ariaNotify", "PASS", where + " called");
+  });
+}
+function probeA11yReflection() {
+  var area = "Agent-readable HTML/ARIA", nm = "ARIA reflection (role, ariaLabel)";
+  return guard("a11y-reflection", area, nm, function () {
+    var el = document.getElementById("sample-save");
+    if (!el) throw new Error("sample-save missing");
+    if (!("role" in el) || !("ariaLabel" in el)) { setRow("a11y-reflection", area, nm, "UNSUPPORTED", "role or ariaLabel not reflected on the element"); return; }
+    var prev = el.ariaLabel;
+    el.ariaLabel = "Save sample entry (reflection check)";
+    var ok = el.getAttribute("aria-label") === "Save sample entry (reflection check)" && el.ariaLabel === "Save sample entry (reflection check)";
+    var roleNow = el.role;
+    if (prev == null) el.removeAttribute("aria-label"); else el.ariaLabel = prev;
+    if (!ok) throw new Error("setting ariaLabel did not reflect to the aria-label attribute");
+    setRow("a11y-reflection", area, nm, "PASS", "ariaLabel reflects to the attribute; role=" + JSON.stringify(roleNow) + "; labelledByElements=" + ("ariaLabelledByElements" in el));
+  });
+}
+function probeA11yInternals() {
+  var area = "Agent-readable HTML/ARIA", nm = "ElementInternals role and ariaLabel on a custom element";
+  return guard("a11y-internals", area, nm, function () {
+    if (typeof customElements === "undefined" || typeof HTMLElement.prototype.attachInternals !== "function") {
+      setRow("a11y-internals", area, nm, "UNSUPPORTED", "custom elements or attachInternals missing");
+      return;
+    }
+    if (!customElements.get("exp7-probe-action")) {
+      class Exp7ProbeAction extends HTMLElement {
+        constructor() {
+          super();
+          try {
+            this._i = this.attachInternals();
+            this._i.role = "button";
+            this._i.ariaLabel = "Sample custom action";
+          } catch (e) { this._err = e; }
+        }
+      }
+      customElements.define("exp7-probe-action", Exp7ProbeAction);
+    }
+    var host = document.getElementById("sample-app") || document.body;
+    var node = document.getElementById("exp7-probe-action-el");
+    if (!node) {
+      node = document.createElement("exp7-probe-action");
+      node.id = "exp7-probe-action-el";
+      host.appendChild(node);
+    }
+    if (node._err) throw node._err;
+    var i = node._i;
+    if (!i) throw new Error("attachInternals did not stick");
+    var ok = i.role === "button" && i.ariaLabel === "Sample custom action";
+    if (!ok) throw new Error("internals role=" + i.role + ", ariaLabel=" + i.ariaLabel);
+    var extraBit = ("computedRole" in node) ? ("; computedRole=" + node.computedRole + ", computedName=" + node.computedName) : "; computedRole not available";
+    setRow("a11y-internals", area, nm, "PASS", "ElementInternals role=button, ariaLabel=Sample custom action" + extraBit);
+  });
+}
+function probeA11yAll() {
+  probeA11yAuthored();
+  return Promise.resolve().then(probeA11yComputed).then(probeA11yNotify).then(probeA11yReflection).then(probeA11yInternals);
+}
+
+/* ---------- WebGPU compute and OffscreenCanvas in a worker ---------- */
+function probeWebGPUCompute() {
+  var area = "WebGPU (Exp7 renderer)", nm = "compute shader round trip (buffer add)";
+  if (!navigator.gpu) { setRow("gpu-compute", area, nm, "UNSUPPORTED", "navigator.gpu missing"); return Promise.resolve(); }
+  return guard("gpu-compute", area, nm, function () {
+    return withTimeout(navigator.gpu.requestAdapter().then(function (ad) {
+      if (!ad) throw new Error("requestAdapter returned null");
+      return ad.requestDevice().then(function (dev) {
+        var t0 = performance.now(), n = 16, srcData = new Uint32Array(n);
+        for (var i = 0; i < n; i++) srcData[i] = i + 1;
+        var src = dev.createBuffer({ size: srcData.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+        var dst = dev.createBuffer({ size: srcData.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+        var read = dev.createBuffer({ size: srcData.byteLength, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+        dev.queue.writeBuffer(src, 0, srcData);
+        var shader = dev.createShaderModule({ code: [
+          "@group(0) @binding(0) var<storage, read> src: array<u32>;",
+          "@group(0) @binding(1) var<storage, read_write> dst: array<u32>;",
+          "@compute @workgroup_size(16)",
+          "fn main(@builtin(global_invocation_id) id: vec3<u32>) {",
+          "  let i = id.x;",
+          "  if (i < arrayLength(&src)) { dst[i] = src[i] + 1u; }",
+          "}"
+        ].join("\n") });
+        var pipeline = dev.createComputePipeline({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
+        var bg = dev.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
+          { binding: 0, resource: { buffer: src } },
+          { binding: 1, resource: { buffer: dst } }
+        ] });
+        var enc = dev.createCommandEncoder();
+        var pass = enc.beginComputePass();
+        pass.setPipeline(pipeline); pass.setBindGroup(0, bg); pass.dispatchWorkgroups(1); pass.end();
+        enc.copyBufferToBuffer(dst, 0, read, 0, srcData.byteLength);
+        dev.queue.submit([enc.finish()]);
+        return read.mapAsync(GPUMapMode.READ).then(function () {
+          var out = new Uint32Array(read.getMappedRange()).slice();
+          read.unmap();
+          var ms = performance.now() - t0, bad = [];
+          for (var i = 0; i < n; i++) if (out[i] !== srcData[i] + 1) bad.push(i + ":" + out[i]);
+          try { src.destroy(); dst.destroy(); read.destroy(); dev.destroy(); } catch (e) {}
+          if (bad.length) throw new Error("compute output mismatch at " + bad.join(","));
+          setRow("gpu-compute", area, nm, "PASS", n + " u32 values each +1, " + ms.toFixed(1) + " ms");
+          extra.webgpu_compute_ms = +ms.toFixed(1);
+        });
+      });
+    }), 15000, "WebGPU compute");
+  });
+}
+function probeOffscreenWebGPU() {
+  var area = "WebGPU (Exp7 renderer)", nm = "OffscreenCanvas WebGPU in a worker";
+  if (typeof OffscreenCanvas !== "function") { setRow("gpu-offscreen", area, nm, "UNSUPPORTED", "OffscreenCanvas missing"); return Promise.resolve(); }
+  if (typeof Worker !== "function") { setRow("gpu-offscreen", area, nm, "UNSUPPORTED", "Worker missing"); return Promise.resolve(); }
+  return guard("gpu-offscreen", area, nm, function () {
+    var canvas = document.createElement("canvas");
+    canvas.width = 8; canvas.height = 8;
+    if (typeof canvas.transferControlToOffscreen !== "function") { setRow("gpu-offscreen", area, nm, "UNSUPPORTED", "transferControlToOffscreen missing"); return; }
+    var off = canvas.transferControlToOffscreen();
+    var code = [
+      "self.onmessage = function (e) {",
+      "  var canvas = e.data.canvas, t0 = performance.now();",
+      "  Promise.resolve().then(function () {",
+      "    if (!navigator.gpu) throw new Error('navigator.gpu missing in worker');",
+      "    return navigator.gpu.requestAdapter().then(function (ad) {",
+      "      if (!ad) throw new Error('requestAdapter returned null in worker');",
+      "      return ad.requestDevice().then(function (dev) {",
+      "        var ctx = canvas.getContext('webgpu');",
+      "        if (!ctx) throw new Error(\"getContext('webgpu') returned null on OffscreenCanvas\");",
+      "        var fmt = navigator.gpu.getPreferredCanvasFormat();",
+      "        ctx.configure({ device: dev, format: fmt, alphaMode: 'opaque' });",
+      "        var tex = ctx.getCurrentTexture();",
+      "        var enc = dev.createCommandEncoder();",
+      "        var pass = enc.beginRenderPass({ colorAttachments: [{ view: tex.createView(), clearValue: { r: 0.1, g: 0.2, b: 0.3, a: 1 }, loadOp: 'clear', storeOp: 'store' }] });",
+      "        pass.end(); dev.queue.submit([enc.finish()]);",
+      "        return dev.queue.onSubmittedWorkDone().then(function () {",
+      "          var ms = performance.now() - t0; try { dev.destroy(); } catch (e) {}",
+      "          self.postMessage({ ok: true, ms: ms, format: fmt, size: [canvas.width, canvas.height] });",
+      "        });",
+      "      });",
+      "    });",
+      "  }).catch(function (err) { self.postMessage({ ok: false, error: (err && err.message) ? err.message : String(err) }); });",
+      "};"
+    ].join("\n");
+    var url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    var w = new Worker(url);
+    return withTimeout(new Promise(function (res, rej) {
+      w.onmessage = function (e) {
+        w.terminate(); URL.revokeObjectURL(url);
+        if (!e.data || !e.data.ok) {
+          var err = (e.data && e.data.error) || "worker reported failure";
+          if (/navigator\.gpu missing/.test(err)) { setRow("gpu-offscreen", area, nm, "UNSUPPORTED", err); res(); }
+          else rej(new Error(err));
+        } else { setRow("gpu-offscreen", area, nm, "PASS", "cleared 8x8 " + e.data.format + " in " + Number(e.data.ms).toFixed(1) + " ms"); extra.webgpu_offscreen_ms = +Number(e.data.ms).toFixed(1); res(); }
+      };
+      w.onerror = function (e) { w.terminate(); URL.revokeObjectURL(url); rej(new Error(e.message || "worker error")); };
+      w.postMessage({ canvas: off }, [off]);
+    }), 15000, "OffscreenCanvas WebGPU worker");
+  });
+}
+
+/* ---------- extra WebKit-relevant checks ---------- */
+function probeBroadcastChannel() {
+  var area = "Files and storage (not Interop)", nm = "BroadcastChannel same-document delivery";
+  if (typeof BroadcastChannel !== "function") { setRow("xk-bc", area, nm, "UNSUPPORTED", "BroadcastChannel missing"); return Promise.resolve(); }
+  return guard("xk-bc", area, nm, function () {
+    var name = "exp7-probe-bc-" + Math.random().toString(36).slice(2), a = new BroadcastChannel(name), b = new BroadcastChannel(name), t0 = performance.now();
+    return withTimeout(new Promise(function (res, rej) {
+      b.onmessage = function (e) {
+        a.close(); b.close();
+        if (!e.data || e.data.ping !== "exp7") rej(new Error("unexpected payload"));
+        else { setRow("xk-bc", area, nm, "PASS", "delivered in " + (performance.now() - t0).toFixed(2) + " ms on " + (location.protocol === "file:" ? "file://" : location.origin)); res(); }
+      };
+      a.postMessage({ ping: "exp7" });
+    }), 3000, "BroadcastChannel");
+  });
+}
+function probeWebLocks() {
+  var area = "Files and storage (not Interop)", nm = "Web Locks request and query";
+  if (!navigator.locks || typeof navigator.locks.request !== "function") { setRow("xk-locks", area, nm, "UNSUPPORTED", "navigator.locks missing"); return Promise.resolve(); }
+  return guard("xk-locks", area, nm, function () {
+    return withTimeout(navigator.locks.request("exp7-probe-lock", { mode: "exclusive" }, function (lock) {
+      if (!lock) throw new Error("lock was not granted");
+      return navigator.locks.query().then(function (q) {
+        var held = (q.held || []).some(function (h) { return h.name === "exp7-probe-lock"; });
+        setRow("xk-locks", area, nm, held ? "PASS" : "FAIL", held ? "exclusive lock held and visible in query()" : "lock granted but not listed in query()");
+      });
+    }), 5000, "Web Locks");
+  });
+}
+function probeOpfs5MB() {
+  var area = "Files and storage (not Interop)", nm = "OPFS write/read 5 MB file";
+  if (!(navigator.storage && typeof navigator.storage.getDirectory === "function")) { setRow("xk-opfs", area, nm, "UNSUPPORTED", "navigator.storage.getDirectory missing"); return Promise.resolve(); }
+  return guard("xk-opfs", area, nm, function () {
+    var fname = "exp7-probe-5mb.bin", bytes = 5 * 1024 * 1024;
+    return withTimeout(navigator.storage.getDirectory().then(function (root) {
+      return root.getFileHandle(fname, { create: true }).then(function (fh) {
+        return fh.createWritable().then(function (w) {
+          var chunk = 512 * 1024, first = new Uint8Array(chunk), last = new Uint8Array(chunk);
+          first[0] = 0xE7; first[1] = 0x07; last[chunk - 1] = 0xA5;
+          var t0 = performance.now(), nChunks = bytes / chunk, chain = Promise.resolve(), i;
+          for (i = 0; i < nChunks; i++) chain = (function (i, chain) {
+            return chain.then(function () { return w.write(i === 0 ? first : (i === nChunks - 1 ? last : first)); });
+          })(i, chain);
+          return chain.then(function () { return w.close(); }).then(function () {
+            var writeMs = performance.now() - t0;
+            return fh.getFile().then(function (f) {
+              if (f.size !== bytes) throw new Error("size " + f.size + " != " + bytes);
+              var t1 = performance.now();
+              return Promise.all([f.slice(0, 2).arrayBuffer(), f.slice(bytes - 1, bytes).arrayBuffer()]).then(function (parts) {
+                var readMs = performance.now() - t1;
+                var head = new Uint8Array(parts[0]), tail = new Uint8Array(parts[1]);
+                var ok = head[0] === 0xE7 && head[1] === 0x07 && tail[0] === 0xA5;
+                return root.removeEntry(fname).catch(function () {}).then(function () {
+                  if (!ok) throw new Error("readback mismatch (head " + head[0] + "," + head[1] + ", tail " + tail[0] + ")");
+                  setRow("xk-opfs", area, nm, "PASS", "wrote 5 MB in " + writeMs.toFixed(1) + " ms (512 KB chunks), read ends in " + readMs.toFixed(1) + " ms");
+                  extra.opfs_5mb = { writeMs: +writeMs.toFixed(1), readMs: +readMs.toFixed(1) };
+                });
+              });
+            });
+          });
+        });
+      });
+    }), 20000, "OPFS 5 MB");
+  });
+}
+function blobWorker(code, type, timeout, onCreate) {
+  var url = URL.createObjectURL(new Blob([code], { type: type || "text/javascript" }));
+  var w = onCreate(url);
+  return withTimeout(new Promise(function (res, rej) {
+    w.onmessage = function (e) { res(e.data); };
+    w.onerror = function (e) { rej(new Error(e.message || "worker error")); };
+  }), timeout, "worker").then(function (d) { w.terminate(); URL.revokeObjectURL(url); return d; }, function (e) { try { w.terminate(); } catch (x) {} URL.revokeObjectURL(url); throw e; });
+}
+function probeWorkerBlob() {
+  var area = "Files and storage (not Interop)", nm = "Worker from blob URL";
+  if (typeof Worker !== "function") { setRow("xk-worker", area, nm, "UNSUPPORTED", "Worker missing"); return Promise.resolve(); }
+  return guard("xk-worker", area, nm, function () {
+    return blobWorker("self.onmessage=function(e){self.postMessage('echo:'+e.data);};", "text/javascript", 5000, function (url) {
+      var w = new Worker(url); w.postMessage("exp7"); return w;
+    }).then(function (d) {
+      if (d !== "echo:exp7") throw new Error("unexpected reply " + d);
+      setRow("xk-worker", area, nm, "PASS", "blob worker echoed");
+    });
+  });
+}
+function probeSharedWorkerBlob() {
+  var area = "Files and storage (not Interop)", nm = "SharedWorker from blob URL";
+  if (typeof SharedWorker !== "function") { setRow("xk-shared", area, nm, "UNSUPPORTED", "SharedWorker missing"); return Promise.resolve(); }
+  return guard("xk-shared", area, nm, function () {
+    var code = "self.onconnect=function(e){var p=e.ports[0];p.onmessage=function(m){p.postMessage('echo:'+m.data);};};";
+    var url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    var w = new SharedWorker(url, "exp7-probe-sw");
+    return withTimeout(new Promise(function (res, rej) {
+      w.onerror = function (e) { rej(new Error(e.message || "SharedWorker error")); };
+      w.port.onmessage = function (e) { res(e.data); };
+      w.port.start();
+      w.port.postMessage("exp7");
+    }), 5000, "SharedWorker").then(function (d) {
+      URL.revokeObjectURL(url);
+      if (d !== "echo:exp7") throw new Error("unexpected reply " + d);
+      setRow("xk-shared", area, nm, "PASS", "blob SharedWorker echoed");
+    }, function (e) { URL.revokeObjectURL(url); throw e; });
+  });
+}
+function probeModuleWorker() {
+  var area = "Files and storage (not Interop)", nm = "module worker from blob URL";
+  if (typeof Worker !== "function") { setRow("xk-modworker", area, nm, "UNSUPPORTED", "Worker missing"); return Promise.resolve(); }
+  return guard("xk-modworker", area, nm, function () {
+    var code = "self.onmessage=function(e){self.postMessage({ok:true,data:e.data,mod:true});};";
+    return blobWorker(code, "text/javascript", 5000, function (url) {
+      var w = new Worker(url, { type: "module" }); w.postMessage("exp7"); return w;
+    }).then(function (d) {
+      if (!d || d.data !== "exp7") throw new Error("unexpected reply " + JSON.stringify(d));
+      setRow("xk-modworker", area, nm, "PASS", "module blob worker echoed");
+    });
+  });
+}
+function probeCompressionRoundTrip() {
+  var area = "Files and storage (not Interop)", nm = "compression round trip (deflate-raw)";
+  if (typeof CompressionStream !== "function" || typeof DecompressionStream !== "function") {
+    setRow("xk-comp", area, nm, "UNSUPPORTED", "CompressionStream or DecompressionStream missing"); return Promise.resolve();
+  }
+  return guard("xk-comp", area, nm, function () {
+    var raw = new TextEncoder().encode("exp7-probe-".repeat(2000)), t0 = performance.now();
+    var cs = new CompressionStream("deflate-raw");
+    return new Response(new Blob([raw]).stream().pipeThrough(cs)).arrayBuffer().then(function (comp) {
+      var ds = new DecompressionStream("deflate-raw");
+      return new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer().then(function (back) {
+        var out = new Uint8Array(back), ms = performance.now() - t0;
+        if (out.length !== raw.length) throw new Error("length " + out.length + " != " + raw.length);
+        for (var i = 0; i < raw.length; i++) if (out[i] !== raw[i]) throw new Error("mismatch at " + i);
+        setRow("xk-comp", area, nm, "PASS", raw.length + " B -> " + comp.byteLength + " B -> " + out.length + " B in " + ms.toFixed(1) + " ms");
+      });
+    });
+  });
+}
+function probeStructuredCloneTransfer() {
+  var area = "Files and storage (not Interop)", nm = "structuredClone transfer an ArrayBuffer";
+  return guard("xk-clone", area, nm, function () {
+    if (typeof structuredClone !== "function") { setRow("xk-clone", area, nm, "UNSUPPORTED", "structuredClone missing"); return; }
+    var buf = new ArrayBuffer(4096);
+    new Uint8Array(buf)[0] = 42; new Uint8Array(buf)[4095] = 99;
+    var copy = structuredClone(buf, { transfer: [buf] });
+    if (buf.byteLength !== 0) throw new Error("source not detached (byteLength " + buf.byteLength + ")");
+    var out = new Uint8Array(copy);
+    if (copy.byteLength !== 4096 || out[0] !== 42 || out[4095] !== 99) throw new Error("transferred copy mismatch");
+    setRow("xk-clone", area, nm, "PASS", "4096 B detached from the source and intact in the copy");
+  });
+}
+function probeStoragePersist() {
+  var area = "Files and storage (not Interop)", nm = "navigator.storage.persist()";
+  if (!(navigator.storage && typeof navigator.storage.persist === "function")) { setRow("xk-persist", area, nm, "UNSUPPORTED", "storage.persist missing"); return Promise.resolve(); }
+  return guard("xk-persist", area, nm, function () {
+    return withTimeout(navigator.storage.persist(), 8000, "storage.persist").then(function (v) {
+      setRow("xk-persist", area, nm, "PASS", "persisted=" + v);
+    });
+  });
+}
+function probeStorageEstimate() {
+  var area = "Files and storage (not Interop)", nm = "navigator.storage.estimate()";
+  if (!(navigator.storage && typeof navigator.storage.estimate === "function")) { setRow("xk-estimate", area, nm, "UNSUPPORTED", "storage.estimate missing"); return Promise.resolve(); }
+  return guard("xk-estimate", area, nm, function () {
+    return withTimeout(navigator.storage.estimate(), 8000, "storage.estimate").then(function (e) {
+      extra.storage_estimate = { usage: e.usage, quota: e.quota };
+      setRow("xk-estimate", area, nm, "PASS", "usage " + e.usage + " / quota " + e.quota);
+    });
+  });
+}
+function probePopoverBasic() {
+  var area = "Dialogs and popovers", nm = "Popover API showPopover / hidePopover";
+  return guard("xk-popover", area, nm, function () {
+    var el = document.getElementById("sample-popover");
+    if (!el) throw new Error("sample-popover missing");
+    if (typeof el.showPopover !== "function") { setRow("xk-popover", area, nm, "UNSUPPORTED", "showPopover missing"); return; }
+    el.showPopover();
+    var state = "not matching";
+    try { if (el.matches(":popover-open")) state = ":popover-open"; else if (el.matches(":open")) state = ":open"; } catch (e) {}
+    el.hidePopover();
+    if (state === "not matching") throw new Error("showPopover ran but the element did not match :popover-open or :open");
+    setRow("xk-popover", area, nm, "PASS", "showPopover matched " + state + ", then hidePopover");
+  });
+}
+function probeDialogShowModal() {
+  var area = "Dialogs and popovers", nm = "dialog showModal";
+  return guard("xk-dialog", area, nm, function () {
+    var d = document.getElementById("sample-dialog");
+    if (!d) throw new Error("sample-dialog missing");
+    if (typeof d.showModal !== "function") { setRow("xk-dialog", area, nm, "UNSUPPORTED", "showModal missing"); return; }
+    if (d.open) d.close();
+    d.showModal();
+    var ok = d.open === true, modal = false;
+    try { modal = d.matches(":modal"); } catch (e) {}
+    d.close();
+    if (!ok) throw new Error("showModal did not set dialog.open");
+    setRow("xk-dialog", area, nm, "PASS", "showModal opened" + (modal ? " and matched :modal" : "") + ", then close()");
+  });
+}
+function probeViewTransitionCrossElement() {
+  var area = "View transitions", nm = "View Transition cross-element (same name on A then B)";
+  return guard("xk-vt", area, nm, function () {
+    if (typeof document.startViewTransition !== "function") { setRow("xk-vt", area, nm, "UNSUPPORTED", "document.startViewTransition missing"); return; }
+    var a = document.getElementById("vt-a"), b = document.getElementById("vt-b");
+    if (!a || !b) throw new Error("vt-a/vt-b missing");
+    a.style.viewTransitionName = "exp7-probe-slot";
+    b.style.viewTransitionName = "none";
+    var t0 = performance.now();
+    var vt = document.startViewTransition(function () {
+      a.style.viewTransitionName = "none";
+      b.style.viewTransitionName = "exp7-probe-slot";
+    });
+    return withTimeout(vt.finished, 8000, "view transition").then(function () {
+      b.style.viewTransitionName = "none";
+      setRow("xk-vt", area, nm, "PASS", "finished in " + (performance.now() - t0).toFixed(1) + " ms");
+    }, function (e) {
+      a.style.viewTransitionName = "none"; b.style.viewTransitionName = "none";
+      throw e;
+    });
+  });
+}
+function probeExtras() {
+  return Promise.resolve()
+    .then(probeBroadcastChannel)
+    .then(probeWebLocks)
+    .then(probeOpfs5MB)
+    .then(probeWorkerBlob)
+    .then(probeSharedWorkerBlob)
+    .then(probeModuleWorker)
+    .then(probeCompressionRoundTrip)
+    .then(probeStructuredCloneTransfer)
+    .then(probeStoragePersist)
+    .then(probeStorageEstimate)
+    .then(probePopoverBasic)
+    .then(probeDialogShowModal)
+    .then(probeViewTransitionCrossElement);
+}
+
+function ingestDesignCraftFile(f) {
+  if (!f) return;
+  extra.designcraft_file_name = f.name;
+  extra.designcraft_file_size = f.size;
+  return f.arrayBuffer().then(function (b) { return readDesignCraft(b, "file"); });
+}
+
 /* ---------- wiring ---------- */
 function runAll() {
+  document.body.dataset.result = "running";
   probeEnv(); probeSkills();
   return Promise.resolve()
-    .then(probeWebMCP).then(probeDesignCraftSample).then(probeRTCLoopback).then(probeWebGPU).then(probeInterop)
+    .then(probeSkillAction)
+    .then(probeA11yAll)
+    .then(probeWebMCP)
+    .then(probeDesignCraftSample)
+    .then(probeRTCLoopback)
+    .then(probeWebGPU)
+    .then(probeWebGPUCompute)
+    .then(probeOffscreenWebGPU)
+    .then(probeInterop)
+    .then(probeExtras)
     .then(function () { if (!rows.some(function (r) { return r.id === "bridge"; })) setRow("bridge", "Local bridge (optional)", "fetch http://127.0.0.1:PORT/", "NOT RUN", "no port entered"); })
     .then(function () { document.body.dataset.result = "done"; });
 }
+
 document.getElementById("runAll").onclick = runAll;
 document.getElementById("dcSample").onclick = probeDesignCraftSample;
 document.getElementById("dcFile").onchange = function (e) {
   var f = e.target.files && e.target.files[0]; if (!f) return;
-  f.arrayBuffer().then(function (b) { return readDesignCraft(b, "file"); });
+  ingestDesignCraftFile(f);
 };
 document.getElementById("dcPicker").onclick = function () {
   if (typeof window.showOpenFilePicker !== "function") { setRow("dc-picker", "DesignCraft reader", "showOpenFilePicker", "UNSUPPORTED", "use the file input instead"); return; }
-  window.showOpenFilePicker({ multiple: false }).then(function (h) { return h[0].getFile(); }).then(function (f) { return f.arrayBuffer(); })
-    .then(function (b) { return readDesignCraft(b, "file"); }, function (e) { setRow("dc-picker", "DesignCraft reader", "showOpenFilePicker", "FAIL", errText(e)); });
+  window.showOpenFilePicker({ multiple: false, types: [{ description: "DesignCraft", accept: { "application/zip": [".designcraft"] } }] }).then(function (h) { return h[0].getFile(); })
+    .then(function (f) { return ingestDesignCraftFile(f); }, function (e) { setRow("dc-picker", "DesignCraft reader", "showOpenFilePicker", "FAIL", errText(e)); });
 };
+(function () {
+  var zone = document.getElementById("dcDrop");
+  if (!zone) return;
+  zone.addEventListener("dragover", function (e) { e.preventDefault(); zone.classList.add("over"); });
+  zone.addEventListener("dragenter", function (e) { e.preventDefault(); zone.classList.add("over"); });
+  zone.addEventListener("dragleave", function () { zone.classList.remove("over"); });
+  zone.addEventListener("drop", function (e) {
+    e.preventDefault(); zone.classList.remove("over");
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) { setRow("dc-drop", "DesignCraft reader (file)", "drop a .designcraft file", "FAIL", "drop had no file"); return; }
+    ingestDesignCraftFile(f);
+  });
+  zone.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.getElementById("dcFile").click(); } });
+})();
+document.getElementById("rtcOpen").onclick = openSecondTab;
 document.getElementById("rtcJoin").onclick = rtcJoin;
+document.getElementById("sdpOffer").onclick = sdpCreateOffer;
+document.getElementById("sdpAnswer").onclick = sdpAcceptOffer;
+document.getElementById("sdpSetAnswer").onclick = sdpSetAnswer;
+document.getElementById("runSkill").onclick = function () { probeSkills(); probeSkillAction(); };
+document.getElementById("sample-open-dialog").onclick = function () { document.getElementById("sample-dialog").showModal(); };
+document.getElementById("sample-dialog-close").onclick = function () { document.getElementById("sample-dialog").close(); };
+document.getElementById("sample-save").onclick = function () { /* sample only, no save */ };
 document.getElementById("bridge").onclick = probeBridge;
 document.getElementById("copy").onclick = function () {
   var txt = JSON.stringify(report(), null, 1), msg = document.getElementById("copyMsg");
@@ -749,6 +1547,10 @@ document.getElementById("copy").onclick = function () {
     function (e) { msg.textContent = "Copy failed (" + errText(e) + "). Select the report box below and copy it by hand."; });
 };
 probeEnv(); probeSkills();
+if (/[?&]exp7rtc=1(?:&|$)/.test(location.search)) {
+  rtcMsg("This tab was opened for the two-tab WebRTC test and will join automatically.");
+  setTimeout(rtcJoin, 200);
+}
 </script>
 </body>
 </html>

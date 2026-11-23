@@ -362,11 +362,12 @@ Matthew wants to talk through some big ideas before building any of them, and as
     - WebGPU: adapter, features and limits.
     - Each Interop 2026 area, plus file and storage APIs.
     - An optional local bridge fetch to `http://127.0.0.1:PORT/` (blank by default, so nothing runs).
-  - **How Matthew runs it:**
-    1. Download `tests/exp7-platform-probe.html` from this repo and open it by double-clicking (file://), in Chrome and then in Safari.
-    2. Press Run all. Optionally pick a real `.designcraft` file (art only), and open a second tab to press "Join two-tab test" in both.
-    3. Press Copy report and paste it back in chat, once for each browser.
-    4. Optional: turn on `chrome://flags/#enable-webmcp-testing`, relaunch Chrome and run it again.
+  - **How Matthew runs it (probe 2026-11-22.3):**
+    1. Open `tests/exp7-platform-probe.html` via file:// in Safari (WebKit is the standard).
+    2. Press Run all, then Copy report, and paste it back.
+    3. Optionally pick or drop a real `.designcraft` file (art only; the report lists keys and shapes, no text).
+    4. Optionally press "Open second tab" (allow pop-ups) for the BroadcastChannel two-tab test: 50 echoed messages and a 1 MB transfer. If BroadcastChannel fails on file://, that row fails alone. The manual SDP fields are a separate test, not a fallback.
+    5. The Chrome WebMCP flag run is not needed. WebMCP is not an Exp7 requirement.
   - **Box test (headless Chrome 156 with SwiftShader, Linux; not Matthew's hardware):**
     - Loaded from file:// and from http://127.0.0.1 with no script errors. Both count as secure contexts.
     - Skill blocks: pass, and the broken one fails alone.
@@ -407,6 +408,16 @@ Matthew wants to talk through some big ideas before building any of them, and as
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 19:01 CT, Ash
+
+**Probe 2026-11-22.3** is in `tests/exp7-platform-probe.html` (this commit). WebKit is the standard; the WebMCP row no longer asks for a Chrome flag. It still says WebMCP is absent, WebKit opposes it, and it is not an Exp7 requirement. Each check still fails alone.
+
+**What's new to run:** open the file via file:// in Safari, press Run all, then Copy report, and paste it back. Optionally pick or drop a real `.designcraft` file. Optionally press "Open second tab" (allow pop-ups) for the two-tab WebRTC test. If BroadcastChannel is missing or silent on file://, that row fails alone; the manual SDP fields below it are a separate test, not a fallback.
+
+**New automatic rows:** skill `data-action` fills the sample form; authored ARIA (named buttons, labelled fields, landmarks, dialog); computedRole/computedName tree; ariaNotify; ARIA reflection; ElementInternals on a custom element; WebGPU compute buffer-add; OffscreenCanvas WebGPU in a worker; BroadcastChannel same-document; Web Locks; OPFS 5 MB write/read; Worker, SharedWorker and module worker from a blob URL; compression round trip; structuredClone transfer; storage.persist and estimate; Popover show/hide; dialog showModal; view-transition cross-element. The two-tab test now measures open time, 50 echoes and 1 MB, and has an Open second tab button. The file reader has a drop zone as well as `<input type=file accept=.designcraft>`.
+
+**Box headless tests (not Matthew's Mac):** Playwright Linux WebKit 27.2 and Chromium 156, both file://, no script errors. This Linux WebKit is not Safari 27.2: several Interop rows disagree with Matthew's Safari .2 report (typed attr, closedby, popover=hint, getAllRecords, user-select, WebTransport, scoped registries, WebGPU), so his Safari run is still the one that counts. In box WebKit, skills, the skill action, authored ARIA, reflection, ElementInternals, the DesignCraft sample (6 of 10) and a picked `.designcraft` file (also 6 of 10), workers, compression, structuredClone, persist/estimate, popover, showModal and the cross-element view transition all passed. computedRole/computedName and ariaNotify are unsupported. BroadcastChannel timed out on file:// in this WebKit, but the same check passed on http://127.0.0.1 in the same WebKit and on file:// in Chromium — worth checking on Safari. WebRTC loopback gathered host/mDNS candidates but stayed at ice checking (box limit; Matthew's Safari .2 already passed this). WebGPU is missing here. OPFS 5 MB write failed (unknown / out of memory). In box Chromium the two-tab bench passed (open 208 ms, 50 echoes, 1 MB in 27.6 ms / 36 MB/s), WebGPU compute passed on SwiftShader (16 u32 +1 in 8.6 ms), and OffscreenCanvas WebGPU in a worker failed with "external Instance reference no longer exists." SharedWorker and module-worker from blob failed on Chromium file://; both passed in box WebKit. The drop zone was not exercised headlessly; the file input was.
 
 ### 2026-11-22 18:56 CT, Ash
 
