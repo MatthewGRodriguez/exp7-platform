@@ -441,6 +441,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 23:20 CT, Ash
+- Matthew: "next there should be a text input for what for to make". tests/exp7-workflow.html now has a "What to make" field + Make button. Make records a brief {id, text, time} in the page and sends it to the bridge (log "brief received id=… chars=…"; `GET /brief`). Bridge 0.5.0.
+- New page tools: `brief.get {}` → {brief, pending}; `brief.set_status {id, status, state: working|done|failed}` (shown under the field). `workflow.run_all {spec?}` and `workflow.run_stage {id, spec?}` take an optional piece spec the agent writes from the brief. The page calls no LLM.
+- Spec (validated in `<script id="exp7-spec">`, window.Exp7Spec): title, size {w,h}, palette {paper, ink, mutedInk, rule, lavender, mint} (ink/mutedInk >= 4.5:1 on paper), shapes rect|circle|text, motion? {shape, property x|y, by, frames, fps}, solid? {w,d,h mm, color}. Core/motion/solid fail alone, no defaults. Moho stays on the bundled sample; release is spec-independent; no spec = old fixed card.
+- New cli template `blender.render_box {size:[w,d,h], color}`. JRF fonts jr-font-ss3(+semibold) copied verbatim from exp7-platform lean so JRender draws spec text.
+- Tests: `node tests/exp7-spec.test.mjs` (26 pass); box WebKit integration with a box bridge (brief UI/tools, spec reference/export/artpack, invalid-part failures). Mac: deployed, bridge restarted by PID (10200 → 12374), blender.render_box verified. Needs Safari reload + Connect.
+
 ### 2026-11-22 23:03 CT, Ash
 
 Full workflow, two back-to-back runs of `workflow.run_all` from Safari on Matthew's Mac (page and bridge 0.4.0 at `fb936db`, sandbox `20261122T225903-d5dc2f`): 14 of 14 PASS in both, 0 FAIL, 0 NOT RUN. Moho renders bundled Night Sky.moho headless; artpack compiles via exp7-jrender 8be9160 `tools/art/compile.mjs`; release is a sandbox-only test pack of exp7-platform 521521f, byte-identical (3,110,172 B). `report.bridge.closes` stayed empty and connects stayed 1 across both runs, so the disconnect was the export's browser download and is fixed. Run 1 took about 5.5 s, run 2 about 3.3 s. Nothing pushed or published.
