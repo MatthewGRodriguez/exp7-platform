@@ -408,6 +408,12 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 18:56 CT, Ash
+
+**Matthew's rule: WebKit is the standard, not Chrome.** An Exp7 requirement has to work in WebKit (Safari). So WebMCP (layer 2 of Idea 4) is dropped as a requirement and the Chrome flag run is no longer needed. Agents reach Exp7 through real HTML and ARIA semantics (named buttons, labelled fields, landmarks), and real MCP comes through the launcher (layer 4). Interop 2026 rows count only where Safari passes.
+
+Safari probe 2026-11-22.2 (file://, Matthew's Mac): the fixed DesignCraft reader passes. The sample zip unzips with DecompressionStream, document.json parses with the real spreads[].items[] layout, and 6 of 10 items draw (rectangles, a path, a line, an oval). Four fail alone as designed: a text frame (story 20), the [Black] CMYK stroke on the polygon, the 'Print Orange' CMYK fill and a drop shadow. The rest matches the .1 run: WebGPU on the Apple GPU (21 features), WebRTC loopback (open 244 ms, echo 1.0 ms), and the same supported and unsupported rows. Safari-unsupported, so not Exp7 requirements today: typed attr(), dialog closedby, popover=hint, streaming fetch upload, IndexedDB getAllRecords(), scrollsnapchange, unprefixed user-select, showOpenFilePicker (use <input type=file>), and the loopback-network permission query. Still not run: the two-tab WebRTC test and a real .designcraft file.
+
 ### 2026-11-22 18:52 CT, Ash
 
 Matthew pointed at [WebKit standards-positions #670](https://github.com/WebKit/standards-positions/issues/670). WebKit's position on WebMCP is **oppose** (Jun 3, 2026). They see an agent as assistive technology that should use the page the way a person does, through HTML and ARIA, and not a separate tool layer the site can detect. They want WebMCP set aside and a new community group started from use cases, so Safari support is not just slow, it may never come in this shape. Ash's take for Idea 4: layer 2 (WebMCP) stays optional and Chrome only, never a requirement. Exp7 should instead make every action reachable through real HTML and ARIA semantics (named buttons, labelled fields, landmarks), which helps screen readers and any agent in every browser, and keep real MCP in layer 4 (the launcher). Matthew's call.
