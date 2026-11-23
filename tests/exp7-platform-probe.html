@@ -6,7 +6,7 @@
 <title>Exp7 platform probe</title>
 <link rel="icon" href="data:,">
 <!--
-  Exp7 platform probe, 2026-11-22, Ash (Grok Bot).
+  Exp7 platform probe, 2026-11-22 (probe id 2026-11-22.2), Ash (Grok Bot).
   One self-contained file: no network fetches, no dependencies, no real data, no secrets.
   Open it via file:// or http://127.0.0.1 in Chrome and Safari, press "Run all", then "Copy report".
   Each probe fails alone. Nothing here stands in for a missing feature.
@@ -39,50 +39,28 @@ name: broken-sample
 This block has no description on purpose. It must fail alone while the two above still load.
 </script>
 <script type="application/json" id="sample-designcraft-document">
-{
-  "format": "designcraft-sample",
-  "note": "Made-up mini document shaped after Ash's 17:32 CT description of document.json. Not a real DesignCraft file.",
-  "swatches": [
-    {"name": "Paper", "color": "#ffffff"},
-    {"name": "Journal Ink", "color": "#1f2633"},
-    {"name": "Rule", "color": [0.80, 0.80, 0.84]},
-    {"name": "Lavender", "color": {"r": 196, "g": 186, "b": 224}},
-    {"name": "Mint", "color": "#cfe8dc"},
-    {"name": "Print Black", "color": {"cmyk": [0, 0, 0, 100]}}
-  ],
-  "pages": [{
-    "name": "home.amount-row",
-    "width": 390, "height": 120,
-    "layers": [{
-      "name": "art",
-      "items": [
-        {"kind": "rect", "name": "row card", "xf": [1, 0, 0, 1, 0, 0],
-         "paths": [{"closed": true, "points": [{"anchor": [8, 8]}, {"anchor": [382, 8]}, {"anchor": [382, 112]}, {"anchor": [8, 112]}]}],
-         "fill": "Paper", "stroke": "Rule", "strokeWidth": 1, "options": {"cornerRadius": 12}},
-        {"kind": "rect", "name": "lavender band", "xf": [1, 0, 0, 1, 20, 24],
-         "paths": [{"closed": true, "points": [{"anchor": [0, 0]}, {"anchor": [120, 0]}, {"anchor": [120, 28]}, {"anchor": [0, 28]}]}],
-         "fill": {"gradient": {"type": "linear", "angle": 0, "stops": [{"offset": 0, "swatch": "Lavender"}, {"offset": 1, "swatch": "Mint"}]}},
-         "options": {"cornerRadius": [14, 14, 14, 14]}},
-        {"kind": "path", "name": "check mark", "xf": [1, 0, 0, 1, 330, 40],
-         "paths": [{"closed": false, "points": [
-           {"anchor": [0, 18], "out": [6, 22]},
-           {"anchor": [12, 30], "in": [8, 30], "out": [16, 24]},
-           {"anchor": [34, 0], "in": [26, 6]}]}],
-         "stroke": "Journal Ink", "strokeWidth": 3},
-        {"kind": "line", "name": "rule", "xf": [1, 0, 0, 1, 0, 0],
-         "paths": [{"closed": false, "points": [{"anchor": [20, 80]}, {"anchor": [370, 80]}]}],
-         "stroke": "Rule", "strokeWidth": 1},
-        {"kind": "text", "name": "label", "xf": [1, 0, 0, 1, 20, 100], "text": "Rent"},
-        {"kind": "rect", "name": "bad swatch", "xf": [1, 0, 0, 1, 200, 24],
-         "paths": [{"closed": true, "points": [{"anchor": [0, 0]}, {"anchor": [40, 0]}, {"anchor": [40, 28]}, {"anchor": [0, 28]}]}],
-         "fill": "Missing Swatch"},
-        {"kind": "rect", "name": "cmyk fill", "xf": [1, 0, 0, 1, 250, 24],
-         "paths": [{"closed": true, "points": [{"anchor": [0, 0]}, {"anchor": [40, 0]}, {"anchor": [40, 28]}, {"anchor": [0, 28]}]}],
-         "fill": "Print Black"}
-      ]
-    }]
-  }]
-}
+{"note":"Made-up mini document in the real DesignCraft 0.20.1 document.json layout. Not real data.","title":"probe-sample (made up)","settings":{"intent":"web","pageWidth":390.0,"pageHeight":200.0,"facingPages":false,"horizontalUnits":"points","verticalUnits":"points"},"spreads":[{"id":6,"pages":[{"id":4,"width":390.0,"height":200.0,"x":0.0,"parent":3,"side":"single"}],"items":[
+{"id":7,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[10,10]},{"p":[380,10]},{"p":[380,120]},{"p":[10,120]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Mint","tint":0.5,"overprint":false},"stroke":{"swatch":"Journal Ink","tint":1.0,"weight":2.0,"type":{"kind":"solid"},"align":"inside","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"rounded","size":14.0},{"shape":"rounded","size":14.0},{"shape":"rounded","size":14.0},{"shape":"rounded","size":14.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":8,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[28,30]},{"p":[168,30]},{"p":[168,62]},{"p":[28,62]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Lavender to Mint","tint":1.0,"overprint":false,"gradientAngle":20.0},"stroke":{"swatch":"[Black]","tint":1.0,"weight":0.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"rounded","size":16.0},{"shape":"rounded","size":16.0},{"shape":"rounded","size":16.0},{"shape":"rounded","size":16.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":9,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[186,30]},{"p":[262,30]},{"p":[262,62]},{"p":[186,62]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Lavender","tint":1.0,"overprint":false},"stroke":{"swatch":"Journal Ink","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"outside","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"rounded","size":6.0},{"shape":"none","size":0.0},{"shape":"bevel","size":8.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":10,"layer":1,"shape":"path","path":{"subpaths":[{"anchors":[{"p":[300,52]},{"p":[318,80],"in":[306,80],"out":[332,80],"kind":"Smooth"},{"p":[362,34]}],"closed":false}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"[None]","tint":1.0,"overprint":false},"stroke":{"swatch":"Journal Ink","tint":1.0,"weight":3.0,"type":{"kind":"solid"},"align":"center","cap":"round","join":"round","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":11,"layer":1,"shape":"graphicLine","path":{"subpaths":[{"anchors":[{"p":[28,96]},{"p":[362,96]}],"closed":false}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"[None]","tint":1.0,"overprint":false},"stroke":{"swatch":"Rule","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":12,"layer":1,"shape":"oval","path":{"subpaths":[{"anchors":[{"p":[28,150],"in":[28,158.28],"out":[28,141.72],"kind":"Smooth"},{"p":[43,135],"in":[34.72,135],"out":[51.28,135],"kind":"Smooth"},{"p":[58,150],"in":[58,141.72],"out":[58,158.28],"kind":"Smooth"},{"p":[43,165],"in":[51.28,165],"out":[34.72,165],"kind":"Smooth"}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Mint","tint":1.0,"overprint":false},"stroke":{"swatch":"Journal Ink","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":13,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[72,136]},{"p":[220,136]},{"p":[220,164]},{"p":[72,164]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"[None]","tint":1.0,"overprint":false},"stroke":{"swatch":"[None]","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[Basic Text Frame]","content":{"type":"text","story":20,"options":{"columns":1}}},
+{"id":14,"layer":1,"shape":"polygon","path":{"subpaths":[{"anchors":[{"p":[260,135]},{"p":[280,143.75]},{"p":[280,161.25]},{"p":[260,170]},{"p":[240,161.25]},{"p":[240,143.75]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"[Paper]","tint":1.0,"overprint":false},"stroke":{"swatch":"[Black]","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":15,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[300,136]},{"p":[360,136]},{"p":[360,164]},{"p":[300,164]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Print Orange","tint":1.0,"overprint":false},"stroke":{"swatch":"[None]","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":false,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":7.0,"size":5.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}},
+{"id":16,"layer":1,"shape":"rectangle","path":{"subpaths":[{"anchors":[{"p":[300,170]},{"p":[360,170]},{"p":[360,190]},{"p":[300,190]}],"closed":true}]},"xf":[1.0,0,0,1.0,0,0],"fill":{"swatch":"Lavender","tint":1.0,"overprint":false},"stroke":{"swatch":"[None]","tint":1.0,"weight":1.0,"type":{"kind":"solid"},"align":"center","cap":"butt","join":"miter","miterLimit":4.0,"start":"none","end":"none","gapSwatch":"[None]","gapTint":1.0,"overprint":false},"corners":{"corners":[{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0},{"shape":"none","size":0.0}]},"opacity":1.0,"blend":"Normal","effects":{"dropShadow":{"on":true,"color":"[Black]","opacity":0.75,"angle":120.0,"distance":4.0,"size":4.0,"spread":0.0,"mode":"Multiply"},"feather":0.0},"wrap":{"mode":"none","offsets":[0,0,0,0],"invert":false,"side":"bothSides","contour":"sameAsClipping"},"locked":false,"hidden":false,"nonprinting":false,"objectStyle":"[None]","content":{"type":"unassigned"}}
+]}],"parents":[],"layers":[{"id":1,"name":"Layer 1","visible":true,"locked":false,"printable":true}],"stories":{"20":{"id":20,"text":"Rent","paras":[{"style":"[Basic Paragraph]"}],"chars":[{"len":4,"style":"[None]"}],"frames":[13]}},"styles":{},"swatches":[
+{"name":"[None]","value":{"kind":"none"},"locked":true,"named":true},
+{"name":"[Registration]","value":{"kind":"registration"},"locked":true,"named":true},
+{"name":"[Paper]","value":{"kind":"paper","color":{"model":"rgb","r":1,"g":1,"b":1}},"locked":true,"named":true},
+{"name":"[Black]","value":{"kind":"color","color":{"model":"cmyk","c":0,"m":0,"y":0,"k":1.0},"color_type":"process"},"locked":true,"named":true},
+{"name":"Journal Ink","value":{"kind":"color","color":{"model":"rgb","r":0.1216,"g":0.149,"b":0.2},"color_type":"process"},"locked":false,"named":true},
+{"name":"Rule","value":{"kind":"color","color":{"model":"rgb","r":0.851,"g":0.859,"b":0.886},"color_type":"process"},"locked":false,"named":true},
+{"name":"Lavender","value":{"kind":"color","color":{"model":"rgb","r":0.7686,"g":0.7294,"b":0.8784},"color_type":"process"},"locked":false,"named":true},
+{"name":"Mint","value":{"kind":"color","color":{"model":"rgb","r":0.8118,"g":0.9098,"b":0.8627},"color_type":"process"},"locked":false,"named":true},
+{"name":"Print Orange","value":{"kind":"color","color":{"model":"cmyk","c":0,"m":0.5,"y":1.0,"k":0},"color_type":"process"},"locked":false,"named":true},
+{"name":"Lavender to Mint","value":{"kind":"gradient","gradient":{"kind":"Linear","stops":[{"offset":0.0,"color":{"model":"rgb","r":0.7686,"g":0.7294,"b":0.8784},"opacity":1.0,"midpoint":0.5,"swatch":"Lavender"},{"offset":1.0,"color":{"model":"rgb","r":0.8118,"g":0.9098,"b":0.8627},"opacity":1.0,"midpoint":0.5,"swatch":"Mint"}]}},"locked":false,"named":true}],"nextId":21}
 </script>
 <style>
   :root { --ink: #1f2633; --muted: #5b6270; --rule: #d9dbe2; --lav: #e9e5f5; --mint: #e3f2ea; --bad: #8a2c2c; }
@@ -120,7 +98,7 @@ This block has no description on purpose. It must fail alone while the two above
 <table id="results"><tbody></tbody></table>
 
 <h2>DesignCraft file (optional)</h2>
-<p class="sec">Pick a <code>.designcraft</code> file to read its <code>document.json</code> in the page. The sample runs without a file. The reader's idea of the file layout is a guess from Ash's notes, so the report also lists the file's real outline (keys and item kinds, no text).</p>
+<p class="sec">Pick a <code>.designcraft</code> file to read its <code>document.json</code> in the page. The sample runs without a file. The reader follows the real DesignCraft 0.20.1 layout (checked on Matthew's Mac, Nov 22). Anything it doesn't draw yet fails alone, and the report lists the file's outline (keys and shapes, no text).</p>
 <p><button id="dcSample">Try sample</button><button id="dcPicker">Open with file picker</button></p>
 <p><input type="file" id="dcFile" accept=".designcraft,.zip,application/zip"></p>
 <div id="svgbox" class="cap">No preview yet.</div>
@@ -138,7 +116,7 @@ This block has no description on purpose. It must fail alone while the two above
 
 <script>
 "use strict";
-var PROBE_VERSION = "2026-11-22.1";
+var PROBE_VERSION = "2026-11-22.2";
 var rows = [];
 var extra = {};
 var tbody = document.querySelector("#results tbody");
@@ -316,143 +294,218 @@ function deflateRaw(bytes) {
   return new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer().then(function (b) { return new Uint8Array(b); });
 }
 
-/* ---------- document.json to SVG ---------- */
-var KNOWN_KINDS = { rect: 1, path: 1, line: 1, polygon: 1, ellipse: 0 };
+/* ---------- document.json to SVG (real DesignCraft 0.20.1 layout, checked on Matthew's Mac 2026-11-22) ----------
+   settings.pageWidth/pageHeight; spreads[].pages[] {id,width,height,x}; spreads[].items[] with
+   shape, path.subpaths[].anchors[] {p, in?, out?, kind?}, closed, xf [a b c d e f], fill {swatch, tint, overprint,
+   gradientAngle? | gradientVector? [x0,y0,x1,y1]}, stroke {swatch, tint, weight, type.kind, align, cap, join,
+   miterLimit, start, end, ...}, corners.corners[4] {shape, size} (top-left, top-right, bottom-right, bottom-left),
+   opacity, blend, effects, content {type: unassigned|text|...}. Swatches: [{name, value: {kind: none|paper|color|
+   gradient|registration, color: {model: rgb|cmyk, ...} 0..1, gradient: {kind: Linear|Radial, stops: [{offset 0..1,
+   color, opacity, midpoint, swatch?}]}}}]. Unnamed gradients are hidden swatches named "Gradient N".
+   Anything not handled fails alone; nothing is guessed (CMYK needs DesignCraft's color profile, so it fails). */
+var DC_SHAPES = { rectangle: 1, graphicLine: 1, path: 1, oval: 1, polygon: 1 };
+var DC_ITEM_KEYS = { id: 1, layer: 1, shape: 1, path: 1, xf: 1, fill: 1, stroke: 1, corners: 1, opacity: 1, blend: 1, effects: 1, wrap: 1, locked: 1, hidden: 1, nonprinting: 1, objectStyle: 1, content: 1, name: 1 };
+var DC_FILL_KEYS = { swatch: 1, tint: 1, overprint: 1, gradientAngle: 1, gradientVector: 1 };
+var DC_STROKE_KEYS = { swatch: 1, tint: 1, weight: 1, type: 1, align: 1, cap: 1, join: 1, miterLimit: 1, start: 1, end: 1, gapSwatch: 1, gapTint: 1, overprint: 1 };
 function num(v) { return typeof v === "number" && isFinite(v); }
-function pt(v) {
-  if (Array.isArray(v) && v.length >= 2 && num(v[0]) && num(v[1])) return [v[0], v[1]];
-  if (v && num(v.x) && num(v.y)) return [v.x, v.y];
-  return null;
+function f2(v) { return Math.round(v * 100) / 100; }
+function pt(v) { return Array.isArray(v) && v.length === 2 && num(v[0]) && num(v[1]) ? v : null; }
+function rgbOf(c, what) {
+  if (!c || typeof c !== "object") throw new Error(what + ": no color");
+  if (c.model !== "rgb") throw new Error(what + ": color model '" + c.model + "' not drawn (needs DesignCraft's color profile; not guessed)");
+  if (![c.r, c.g, c.b].every(function (x) { return num(x) && x >= 0 && x <= 1; })) throw new Error(what + ": rgb values not 0..1");
+  return [c.r, c.g, c.b];
 }
-function colorOf(c) {
-  if (typeof c === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c)) return c;
-  var a = Array.isArray(c) ? c : (c && num(c.r) && num(c.g) && num(c.b) ? [c.r, c.g, c.b] : null);
-  if (a && a.length >= 3 && a.every(num)) {
-    var scale = a.slice(0, 3).every(function (x) { return x <= 1; }) ? 255 : 1;
-    return "rgb(" + a.slice(0, 3).map(function (x) { return Math.round(x * scale); }).join(",") + ")";
-  }
-  throw new Error("color format not handled: " + JSON.stringify(c).slice(0, 60));
-}
-function swatchTable(doc) {
-  var t = {}, list = doc.swatches;
-  if (list && !Array.isArray(list) && typeof list === "object") list = Object.keys(list).map(function (k) { var v = list[k]; return typeof v === "object" && !Array.isArray(v) && v.name ? v : { name: k, color: v }; });
-  (list || []).forEach(function (s) { if (s && s.name) t[s.name] = s; });
+function css(rgb) { return "rgb(" + rgb.map(function (x) { return Math.round(x * 255); }).join(",") + ")"; }
+function tinted(rgb, t) { return rgb.map(function (x) { return 1 - t * (1 - x); }); } /* tint mixes toward paper white; checked against DesignCraft's preview.png */
+function dcSwatches(doc) {
+  var t = {};
+  if (!Array.isArray(doc.swatches)) throw new Error("swatches is not a list");
+  doc.swatches.forEach(function (s) { if (s && typeof s.name === "string" && s.value) t[s.name] = s.value; });
   return t;
 }
-function paintOf(p, sw, defs, id) {
-  if (p === undefined || p === null || p === "None" || p === "none") return "none";
-  if (typeof p === "string") { if (!sw[p]) throw new Error("swatch '" + p + "' not found"); return colorOf(sw[p].color); }
-  if (p.swatch) return paintOf(p.swatch, sw, defs, id);
-  if (p.gradient) {
-    var g = p.gradient;
-    if (g.type !== "linear") throw new Error("gradient type '" + g.type + "' not handled");
-    if (!Array.isArray(g.stops) || g.stops.length < 2) throw new Error("gradient needs 2+ stops");
-    var ang = num(g.angle) ? g.angle : null;
-    if (ang === null) throw new Error("linear gradient without angle not handled");
-    var r = ang * Math.PI / 180, x = Math.cos(r) / 2, y = Math.sin(r) / 2;
-    var stops = g.stops.map(function (s) {
-      var off = num(s.offset) ? s.offset : (num(s.pos) ? s.pos : null);
-      if (off === null) throw new Error("gradient stop without offset");
-      var col = s.swatch !== undefined ? paintOf(s.swatch, sw, defs, id) : colorOf(s.color);
-      return '<stop offset="' + off + '" stop-color="' + col + '"/>';
+function bboxOf(subpaths) {
+  var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  subpaths.forEach(function (sp) { sp.anchors.forEach(function (a) { x0 = Math.min(x0, a.p[0]); y0 = Math.min(y0, a.p[1]); x1 = Math.max(x1, a.p[0]); y1 = Math.max(y1, a.p[1]); }); });
+  return [x0, y0, x1, y1];
+}
+/* returns {paint, opacity} for fills and strokes; gradient defs go into defs */
+function dcPaint(p, sw, defs, id, it, subpaths, role) {
+  var name = p.swatch, v = sw[name];
+  if (typeof name !== "string") throw new Error(role + ": no swatch name");
+  if (!v) throw new Error(role + ": swatch '" + name + "' not found");
+  var tint = num(p.tint) ? p.tint : 1;
+  if (v.kind === "none") return "none";
+  if (v.kind === "paper" || v.kind === "color") {
+    if (role === "fill" && (p.gradientAngle !== undefined || p.gradientVector !== undefined)) throw new Error("fill: gradient settings on a solid swatch");
+    return css(tinted(rgbOf(v.color, role + " swatch '" + name + "'"), tint));
+  }
+  if (v.kind === "gradient") {
+    var g = v.gradient || {};
+    if (g.kind !== "Linear") throw new Error(role + ": gradient kind '" + g.kind + "' not drawn yet");
+    if (tint !== 1) throw new Error(role + ": tint on a gradient not drawn");
+    if (!isIdentity(it.xf)) throw new Error(role + ": gradient on a transformed item not checked yet");
+    if (!Array.isArray(g.stops) || g.stops.length < 2) throw new Error(role + ": gradient needs 2+ stops");
+    var stops = g.stops.map(function (s, k) {
+      if (!num(s.offset)) throw new Error(role + ": gradient stop " + k + " without offset");
+      if (num(s.midpoint) && Math.abs(s.midpoint - 0.5) > 1e-6) throw new Error(role + ": gradient midpoint " + s.midpoint + " not drawn");
+      var op = num(s.opacity) ? s.opacity : 1;
+      return '<stop offset="' + f2(s.offset) + '" stop-color="' + css(rgbOf(s.color, role + " gradient stop " + k)) + '"' + (op !== 1 ? ' stop-opacity="' + f2(op) + '"' : "") + "/>";
     }).join("");
-    defs.push('<linearGradient id="' + id + '" x1="' + (0.5 - x) + '" y1="' + (0.5 - y) + '" x2="' + (0.5 + x) + '" y2="' + (0.5 + y) + '">' + stops + "</linearGradient>");
+    var x1, y1, x2, y2;
+    if (p.gradientVector !== undefined) {
+      var gv = p.gradientVector;
+      if (!Array.isArray(gv) || gv.length !== 4 || !gv.every(num)) throw new Error(role + ": gradientVector not readable");
+      x1 = gv[0]; y1 = gv[1]; x2 = gv[2]; y2 = gv[3];
+    } else {
+      var b = bboxOf(subpaths), ang = num(p.gradientAngle) ? p.gradientAngle : 0, r = ang * Math.PI / 180;
+      var dx = Math.cos(r), dy = -Math.sin(r); /* angle turns counterclockwise on screen; checked against preview.png */
+      var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, L = (Math.abs((b[2] - b[0]) * dx) + Math.abs((b[3] - b[1]) * dy)) / 2;
+      x1 = cx - dx * L; y1 = cy - dy * L; x2 = cx + dx * L; y2 = cy + dy * L;
+    }
+    defs.push('<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + f2(x1) + '" y1="' + f2(y1) + '" x2="' + f2(x2) + '" y2="' + f2(y2) + '">' + stops + "</linearGradient>");
     return "url(#" + id + ")";
   }
-  throw new Error("paint not handled: " + JSON.stringify(p).slice(0, 60));
+  throw new Error(role + ": swatch kind '" + v.kind + "' not drawn");
 }
-function cornerRadii(item, n) {
-  var o = item.options || item.cornerOptions || {}, r = o.cornerRadius !== undefined ? o.cornerRadius : (o.corners !== undefined ? o.corners : item.cornerRadius);
-  var odd = Object.keys(o).filter(function (k) { return /corner|radius/i.test(k) && k !== "cornerRadius" && k !== "corners"; });
-  if (odd.length) throw new Error("corner option keys not handled: " + odd.join(", "));
-  if (r === undefined) return null;
-  if (num(r)) { var a = []; for (var i = 0; i < n; i++) a.push(r); return a; }
-  if (Array.isArray(r) && r.length === n && r.every(num)) return r;
-  throw new Error("corner radius value not handled: " + JSON.stringify(r));
+function isIdentity(xf) { return Array.isArray(xf) && xf.length === 6 && xf[0] === 1 && xf[1] === 0 && xf[2] === 0 && xf[3] === 1 && xf[4] === 0 && xf[5] === 0; }
+function xfAttr(xf) {
+  if (!Array.isArray(xf) || xf.length !== 6 || !xf.every(num)) throw new Error("xf not readable: " + JSON.stringify(xf));
+  return isIdentity(xf) ? "" : ' transform="matrix(' + xf.join(" ") + ')"';
 }
-function f2(v) { return Math.round(v * 100) / 100; }
-function pathD(pth, radii) {
-  var P = pth.points || pth.anchors;
-  if (!Array.isArray(P) || P.length < 2) throw new Error("path has fewer than 2 points");
-  var pts = P.map(function (p) {
-    var a = pt(p.anchor !== undefined ? p.anchor : p);
-    if (!a) throw new Error("point not readable: " + JSON.stringify(p).slice(0, 60));
-    var hin = p["in"] !== undefined ? pt(p["in"]) : null, hout = p.out !== undefined ? pt(p.out) : null;
-    if ((p["in"] !== undefined && !hin) || (p.out !== undefined && !hout)) throw new Error("handle not readable");
-    return { a: a, i: hin, o: hout };
+function readSubpaths(it) {
+  var sps = it.path && it.path.subpaths;
+  if (!Array.isArray(sps) || !sps.length) throw new Error("path.subpaths missing");
+  return sps.map(function (sp, k) {
+    if (!Array.isArray(sp.anchors) || sp.anchors.length < 2) throw new Error("subpath " + k + " has fewer than 2 anchors");
+    return { closed: sp.closed === true, anchors: sp.anchors.map(function (a, j) {
+      var p = pt(a.p), hin = a["in"] === undefined ? null : pt(a["in"]), hout = a.out === undefined ? null : pt(a.out);
+      if (!p) throw new Error("anchor " + j + " has no p");
+      if ((a["in"] !== undefined && !hin) || (a.out !== undefined && !hout)) throw new Error("anchor " + j + " handle not readable");
+      return { p: p, i: hin, o: hout };
+    }) };
   });
-  var closed = !!pth.closed;
-  if (radii) {
-    if (!closed) throw new Error("corner radius on an open path not handled");
-    if (pts.some(function (p) { return p.i || p.o; })) throw new Error("corner radius on a curved path not handled");
-    var area = 0; for (var k = 0; k < pts.length; k++) { var A = pts[k].a, B = pts[(k + 1) % pts.length].a; area += A[0] * B[1] - B[0] * A[1]; }
+}
+function cornerList(it) {
+  var c = it.corners && it.corners.corners;
+  if (c === undefined) return null;
+  if (!Array.isArray(c) || c.length !== 4) throw new Error("corners.corners is not 4 entries");
+  var active = c.some(function (x) { return x && x.shape !== "none" && num(x.size) && x.size > 0; });
+  if (!active) return null;
+  c.forEach(function (x, k) { if (!x || ["none", "rounded", "bevel"].indexOf(x.shape) < 0 || !num(x.size)) throw new Error("corner " + k + " shape '" + (x && x.shape) + "' not drawn yet"); });
+  return c;
+}
+function subpathD(sp, corners) {
+  var A = sp.anchors;
+  if (corners) {
+    if (!sp.closed || A.length !== 4) throw new Error("corner options on a path that is not a closed 4-point shape (" + A.length + " points) not drawn yet");
+    if (A.some(function (a) { return a.i || a.o; })) throw new Error("corner options on a curved path not drawn yet");
+    var area = 0; for (var k = 0; k < 4; k++) { var P = A[k].p, Q = A[(k + 1) % 4].p; area += P[0] * Q[1] - Q[0] * P[1]; }
     var sweep = area > 0 ? 1 : 0, d = "";
-    for (var j = 0; j < pts.length; j++) {
-      var prev = pts[(j - 1 + pts.length) % pts.length].a, cur = pts[j].a, next = pts[(j + 1) % pts.length].a;
+    for (var j = 0; j < 4; j++) {
+      var prev = A[(j + 3) % 4].p, cur = A[j].p, next = A[(j + 1) % 4].p, cn = corners[j];
       var l1 = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]), l2 = Math.hypot(next[0] - cur[0], next[1] - cur[1]);
-      var r = Math.min(radii[j], l1 / 2, l2 / 2);
+      var r = cn.shape === "none" ? 0 : Math.min(cn.size, l1 / 2, l2 / 2);
       var s = [cur[0] + (prev[0] - cur[0]) * r / l1, cur[1] + (prev[1] - cur[1]) * r / l1];
       var e = [cur[0] + (next[0] - cur[0]) * r / l2, cur[1] + (next[1] - cur[1]) * r / l2];
-      d += (j === 0 ? "M" : "L") + f2(s[0]) + " " + f2(s[1]) + (r > 0 ? " A" + f2(r) + " " + f2(r) + " 0 0 " + sweep + " " + f2(e[0]) + " " + f2(e[1]) : "") + " ";
+      d += (j === 0 ? "M" : "L") + f2(s[0]) + " " + f2(s[1]);
+      if (r > 0) d += cn.shape === "rounded" ? " A" + f2(r) + " " + f2(r) + " 0 0 " + sweep + " " + f2(e[0]) + " " + f2(e[1]) : " L" + f2(e[0]) + " " + f2(e[1]);
+      d += " ";
     }
     return d + "Z";
   }
-  var out = "M" + f2(pts[0].a[0]) + " " + f2(pts[0].a[1]);
-  function seg(p, q) {
-    if (p.o || q.i) { var c1 = p.o || p.a, c2 = q.i || q.a; return " C" + [c1[0], c1[1], c2[0], c2[1], q.a[0], q.a[1]].map(f2).join(" "); }
-    return " L" + f2(q.a[0]) + " " + f2(q.a[1]);
+  var out = "M" + f2(A[0].p[0]) + " " + f2(A[0].p[1]);
+  function seg(a, b) {
+    if (a.o || b.i) { var c1 = a.o || a.p, c2 = b.i || b.p; return " C" + [c1[0], c1[1], c2[0], c2[1], b.p[0], b.p[1]].map(f2).join(" "); }
+    return " L" + f2(b.p[0]) + " " + f2(b.p[1]);
   }
-  for (var m = 1; m < pts.length; m++) out += seg(pts[m - 1], pts[m]);
-  if (closed) out += seg(pts[pts.length - 1], pts[0]) + " Z";
+  for (var m = 1; m < A.length; m++) out += seg(A[m - 1], A[m]);
+  if (sp.closed) out += seg(A[A.length - 1], A[0]) + " Z";
   return out;
 }
-function xfAttr(xf) {
-  if (xf === undefined) return "";
-  var a = Array.isArray(xf) ? xf : (xf && ["a", "b", "c", "d", "e", "f"].every(function (k) { return num(xf[k]); }) ? [xf.a, xf.b, xf.c, xf.d, xf.e, xf.f] : (xf && ["a", "b", "c", "d", "tx", "ty"].every(function (k) { return num(xf[k]); }) ? [xf.a, xf.b, xf.c, xf.d, xf.tx, xf.ty] : null));
-  if (!a || a.length !== 6 || !a.every(num)) throw new Error("xf not handled: " + JSON.stringify(xf).slice(0, 60));
-  return ' transform="matrix(' + a.join(" ") + ')"';
-}
-function findItems(node, out, path) {
-  if (Array.isArray(node)) { node.forEach(function (c, i) { findItems(c, out, path + "[" + i + "]"); }); return; }
-  if (!node || typeof node !== "object") return;
-  var isItem = (typeof node.kind === "string" || typeof node.type === "string") && /(items|children|objects)\[\d+\]$/.test(path);
-  if (isItem) out.push({ path: path, item: node });
-  Object.keys(node).forEach(function (k) { if (k !== "paths" && k !== "points") findItems(node[k], out, path + "." + k); });
+var STROKE_CAP = { butt: "butt", round: "round", projecting: "square" }, STROKE_JOIN = { miter: "miter", round: "round", bevel: "bevel" };
+function dcItemSvg(it, sw, defs, id, layersHidden) {
+  var odd = Object.keys(it).filter(function (k) { return !DC_ITEM_KEYS[k]; });
+  if (odd.length) throw new Error("item keys not handled: " + odd.join(", "));
+  if (!DC_SHAPES[it.shape]) throw new Error("shape '" + it.shape + "' not drawn yet");
+  var ct = it.content && it.content.type;
+  if (ct !== undefined && ct !== "unassigned") throw new Error("content type '" + ct + "' not drawn yet (" + (ct === "text" ? "text frame, story " + it.content.story : "frame content") + ")");
+  if (it.blend !== undefined && it.blend !== "Normal") throw new Error("blend '" + it.blend + "' not drawn");
+  var ef = it.effects || {};
+  if (ef.dropShadow && ef.dropShadow.on) throw new Error("drop shadow not drawn yet");
+  if (num(ef.feather) && ef.feather > 0) throw new Error("feather not drawn");
+  Object.keys(ef).forEach(function (k) { if (k !== "dropShadow" && k !== "feather") throw new Error("effect '" + k + "' not drawn"); });
+  var f = it.fill || {}, s = it.stroke || {};
+  Object.keys(f).forEach(function (k) { if (!DC_FILL_KEYS[k]) throw new Error("fill key '" + k + "' not handled"); });
+  Object.keys(s).forEach(function (k) { if (!DC_STROKE_KEYS[k]) throw new Error("stroke key '" + k + "' not handled"); });
+  var sps = readSubpaths(it), corners = cornerList(it);
+  if (corners && sps.length !== 1) throw new Error("corner options on a compound path not drawn yet");
+  var d = sps.map(function (sp) { return subpathD(sp, corners); }).join(" ");
+  var anyClosed = sps.some(function (sp) { return sp.closed; });
+  var fill = anyClosed ? dcPaint(f, sw, defs, id + "-f", it, sps, "fill") : "none";
+  if (!anyClosed && f.swatch && sw[f.swatch] && sw[f.swatch].kind !== "none") throw new Error("fill on an open path not drawn");
+  var w = num(s.weight) ? s.weight : 0, stroke = "none", align = s.align || "center";
+  if (w > 0 && s.swatch !== "[None]") {
+    if (s.type && s.type.kind !== "solid") throw new Error("stroke type '" + s.type.kind + "' not drawn yet");
+    if ((s.start && s.start !== "none") || (s.end && s.end !== "none")) throw new Error("stroke arrowheads not drawn yet");
+    if (s.cap && !STROKE_CAP[s.cap]) throw new Error("stroke cap '" + s.cap + "' not handled");
+    if (s.join && !STROKE_JOIN[s.join]) throw new Error("stroke join '" + s.join + "' not handled");
+    if (["center", "inside", "outside"].indexOf(align) < 0) throw new Error("stroke align '" + align + "' not handled");
+    stroke = dcPaint(s, sw, defs, id + "-s", it, sps, "stroke");
+  }
+  var tr = xfAttr(it.xf), op = num(it.opacity) ? it.opacity : 1;
+  var sAttr = stroke === "none" ? "" : ' stroke="' + stroke + '" stroke-linecap="' + (STROKE_CAP[s.cap] || "butt") + '" stroke-linejoin="' + (STROKE_JOIN[s.join] || "miter") + '"' + (num(s.miterLimit) ? ' stroke-miterlimit="' + s.miterLimit + '"' : "");
+  var out = "";
+  if (stroke === "none" || align === "center" || !anyClosed) {
+    out = '<path d="' + d + '" fill="' + fill + '"' + (stroke === "none" ? "" : sAttr + ' stroke-width="' + w + '"') + "/>";
+  } else if (align === "inside") {
+    defs.push('<clipPath id="' + id + '-clip"><path d="' + d + '"/></clipPath>');
+    out = '<path d="' + d + '" fill="' + fill + '"/><path d="' + d + '" fill="none"' + sAttr + ' stroke-width="' + 2 * w + '" clip-path="url(#' + id + '-clip)"/>';
+  } else {
+    defs.push('<mask id="' + id + '-mask" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000"><rect x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><path d="' + d + '" fill="#000"/></mask>');
+    out = '<path d="' + d + '" fill="none"' + sAttr + ' stroke-width="' + 2 * w + '" mask="url(#' + id + '-mask)"/><path d="' + d + '" fill="' + fill + '"/>';
+  }
+  return "<g" + tr + (op !== 1 ? ' opacity="' + f2(op) + '"' : "") + ">" + out + "</g>";
 }
 function outline(node, depth) {
   if (depth > 5) return "...";
   if (Array.isArray(node)) return node.length ? [node.length + " x", outline(node[0], depth + 1)] : [];
-  if (node && typeof node === "object") { var o = {}; Object.keys(node).slice(0, 40).forEach(function (k) { o[k] = outline(node[k], depth + 1); }); return o; }
+  if (node && typeof node === "object") { var o = {}; Object.keys(node).slice(0, 60).forEach(function (k) { o[k] = outline(node[k], depth + 1); }); return o; }
   return typeof node;
 }
 function docToSvg(doc, label) {
   var area = "DesignCraft reader (" + label + ")";
-  var sw = swatchTable(doc), items = [], defs = [], body = [], ok = 0, failed = 0, kinds = {};
-  findItems(doc, items, "doc");
-  var page = (doc.pages && doc.pages[0]) || doc.page || doc;
-  var W = num(page.width) ? page.width : (num(page.w) ? page.w : null), H = num(page.height) ? page.height : (num(page.h) ? page.h : null);
-  if (W === null || H === null) setRow("dc-size-" + label, area, "page size", "FAIL", "page width/height not found; preview uses item bounds only");
-  items.forEach(function (rec, i) {
-    var it = rec.item, kind = it.kind || it.type, id = "dc-" + label + "-" + i, nm = kind + (it.name ? " '" + it.name + "'" : "") + " at " + rec.path;
-    kinds[kind] = (kinds[kind] || 0) + 1;
+  var sw = dcSwatches(doc), defs = [], body = [], ok = 0, failed = 0, total = 0, shapes = {}, keySets = {};
+  var spreads = doc.spreads;
+  if (!Array.isArray(spreads) || !spreads.length) throw new Error("spreads missing");
+  var sp0 = spreads[0], pg = sp0.pages && sp0.pages[0];
+  var st = doc.settings || {};
+  var W = pg && num(pg.width) ? pg.width : (num(st.pageWidth) ? st.pageWidth : null);
+  var H = pg && num(pg.height) ? pg.height : (num(st.pageHeight) ? st.pageHeight : null);
+  var X = pg && num(pg.x) ? pg.x : 0, Y = pg && num(pg.y) ? pg.y : 0;
+  if (W === null || H === null) throw new Error("page size missing (spreads[0].pages[0].width/height and settings.pageWidth/pageHeight)");
+  var hiddenLayers = {};
+  (doc.layers || []).forEach(function (l) { if (l && l.visible === false) hiddenLayers[l.id] = l.name; });
+  if (spreads.length > 1) setRow("dc-spreads-" + label, area, "spreads 2.." + spreads.length, "FAIL", "the probe draws spread 1 only; " + (spreads.length - 1) + " left out");
+  if ((sp0.pages || []).length > 1) setRow("dc-pages-" + label, area, "pages on spread 1", "FAIL", "the probe draws page 1 only; " + (sp0.pages.length - 1) + " left out");
+  var parentItems = (doc.parents || []).reduce(function (n, p) { return n + ((p && p.items) ? p.items.length : 0); }, 0);
+  if (parentItems) setRow("dc-parents-" + label, area, "parent (master) page items", "FAIL", parentItems + " parent items not drawn yet");
+  (sp0.items || []).forEach(function (it, i) {
+    total++;
+    var id = "dc-" + label + "-" + i, nm = (it.shape || "?") + " #" + it.id;
+    shapes[it.shape] = (shapes[it.shape] || 0) + 1;
+    var ks = Object.keys(it).sort().join(","); keySets[ks] = (keySets[ks] || 0) + 1;
     try {
-      if (!KNOWN_KINDS[kind]) throw new Error("item kind '" + kind + "' not handled yet");
-      var paths = it.paths || (it.points ? [{ points: it.points, closed: it.closed }] : null);
-      if (!Array.isArray(paths) || !paths.length) throw new Error("no paths");
-      var radii = cornerRadii(it, (paths[0].points || paths[0].anchors || []).length);
-      var d = paths.map(function (p, k) { return pathD(p, k === 0 ? radii : null); }).join(" ");
-      var fill = paintOf(it.fill, sw, defs, id + "-g");
-      var stroke = paintOf(it.stroke, sw, defs, id + "-s");
-      var swd = num(it.strokeWidth) ? it.strokeWidth : (stroke === "none" ? 0 : null);
-      if (swd === null) throw new Error("stroke without strokeWidth");
-      body.push('<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + swd + '"' + xfAttr(it.xf) + "/>");
+      if (it.hidden === true) { setRow(id, area, nm, "INFO", "hidden in DesignCraft, not drawn"); return; }
+      if (hiddenLayers[it.layer] !== undefined) { setRow(id, area, nm, "INFO", "on hidden layer '" + hiddenLayers[it.layer] + "', not drawn"); return; }
+      body.push(dcItemSvg(it, sw, defs, id));
       ok++;
-      setRow(id, area, nm, "PASS", "drawn");
+      setRow(id, area, nm, "PASS", "drawn" + (it.content && it.content.type ? "" : ""));
     } catch (e) { failed++; setRow(id, area, nm, "FAIL", e.message + " (left out, the rest carry on)"); }
   });
-  extra["designcraft_" + label] = { itemKinds: kinds, drawn: ok, failedAlone: failed, outline: outline(doc, 0) };
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (W || 400) + " " + (H || 200) + '" width="' + (W || 400) + '" height="' + (H || 200) + '"><defs>' + defs.join("") + "</defs>" + body.join("") + "</svg>";
-  return { svg: svg, ok: ok, failed: failed, total: items.length };
+  extra["designcraft_" + label] = { shapes: shapes, itemKeySets: keySets, drawn: ok, failedAlone: failed };
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [X, Y, W, H].join(" ") + '" width="' + W + '" height="' + H + '"><rect x="' + X + '" y="' + Y + '" width="' + W + '" height="' + H + '" fill="#fff"/><defs>' + defs.join("") + "</defs>" + body.join("") + "</svg>";
+  return { svg: svg, ok: ok, failed: failed, total: total };
 }
 function showSvg(svg) { var box = document.getElementById("svgbox"); box.innerHTML = svg; }
 function readDesignCraft(buf, label) {
@@ -464,6 +517,7 @@ function readDesignCraft(buf, label) {
     if (!e) throw new Error("no document.json; entries: " + z.entries.map(function (x) { return x.name; }).join(", "));
     return zipEntryBytes(z, e).then(function (bytes) {
       var doc = JSON.parse(new TextDecoder().decode(bytes));
+      extra["designcraft_" + label + "_outline"] = outline(doc, 0);
       setRow("dc-zip-" + label, area, "unzip and parse document.json", "PASS", z.entries.length + " entries, document.json method " + e.method + ", " + bytes.length + " B");
       var res = docToSvg(doc, label);
       showSvg(res.svg);

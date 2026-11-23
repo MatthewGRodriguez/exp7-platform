@@ -385,12 +385,33 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Fix needed in the probe:** its sample `document.json` uses `pages[].layers[].items[]`, but the real file (checked 17:32) uses `spreads[].items[]` with `path.subpaths[].anchors[].p`, `xf`, and fill by swatch name. The reader must be changed to the real layout before a real file will draw.
   - **What it means so far:** in Safari, layers 1 and 3 (skills, file reading) and WebRTC work in the one file today. Layer 2 (WebMCP) fails alone in Safari. For requirements, Safari already has the main picks except scroll snap events, `closedby` and `getAllRecords()`, which would have to fail alone until it ships them.
   - **Waiting on:** the Chrome run (and with the WebMCP flag).
+- **Ash (2026-11-22 18:36 CT): the probe's DesignCraft reader now follows the real layout** (probe id 2026-11-22.2). I made two throwaway files with `designcraft-cli script` (0.20.1) in temp folders on Matthew's Mac, copied one `.designcraft` to the box, and deleted the Mac temp folders. Made-up shapes only.
+  - **Where things are:** page size is in `settings.pageWidth`/`pageHeight` and in `spreads[].pages[]` (`id`, `width`, `height`, `x`, ...). Items sit in `spreads[].items[]`.
+  - **Every item had the same keys:** `id`, `layer`, `shape`, `path`, `xf`, `fill`, `stroke`, `corners`, `opacity`, `blend`, `effects`, `wrap`, `locked`, `hidden`, `nonprinting`, `objectStyle`, `content`.
+  - **Shapes:** `rectangle`, `graphicLine`, `path`, `oval`, `polygon`.
+  - **Paths:** `path.subpaths[]` has `{anchors, closed}`. Each anchor has `p`; curved anchors also have `in`, `out` and `kind` (e.g. `"Smooth"`). An oval is 4 smooth anchors.
+  - **Corners:** `corners.corners`, always 4 entries of `{shape, size}`, in the order top-left, top-right, bottom-right, bottom-left. Shapes include `none`, `rounded` and `bevel`; `inverseRounded`, `inset` and `fancy` are also accepted by the command. The anchors stay the square corners. A hexagon still has 4 corner entries.
+  - **Fill:** `{swatch, tint, overprint}`, plus `gradientAngle` (degrees) or `gradientVector` `[x0,y0,x1,y1]` when it's a gradient.
+  - **Stroke:** `{swatch, tint, weight, type: {kind}, align: center|inside|outside, cap, join, miterLimit, start, end, gapSwatch, gapTint, overprint}`.
+  - **Swatches:** `swatches[]` holds `{name, value: {kind, ...}, locked, named}`. `kind` is `none`, `registration`, `paper`, `color` or `gradient`. Colors are `{model: "rgb", r, g, b}` (0 to 1) or `{model: "cmyk", c, m, y, k}`. Built-in `[Black]` is CMYK k=1, and `[Paper]` is RGB white.
+  - **Gradients are swatches:** `value.gradient = {kind: "Linear"|"Radial", stops: [{offset 0..1, color, opacity, midpoint, swatch?}]}`. An unnamed gradient becomes a hidden swatch named `Gradient`, `Gradient 2` and so on.
+  - **Text:** a text frame is a `rectangle` with `content: {type: "text", story: N, options: {...}}` and `objectStyle: "[Basic Text Frame]"`. The words are in `stories["N"].text`, with `paras`, `chars` and `frames`.
+  - **Checked against DesignCraft's own `preview.png`:** a tint mixes toward white (50% Mint matched), and a positive `gradientAngle` turns counterclockwise on screen. DesignCraft shows CMYK through a color profile: `Proc` (C0 M50 Y100 K0) shows as (243,146,0), not a simple conversion.
+  - **The reader draws:** rectangle, line, path, oval and polygon, with curve handles and `xf`; rounded and bevel corners on 4-point shapes; solid RGB and `[Paper]` fills with tint; strokes with weight, cap, join and align (inside and outside are drawn exactly); linear gradient swatches by angle or vector; and opacity.
+  - **It leaves out, each item alone:** CMYK colors, including `[Black]`, since the profile isn't guessed; text frames; radial gradients; gradient midpoints other than 50%; gradients on transformed items; other corner shapes; drop shadow, feather and blend modes; dashed strokes and arrowheads; unknown keys; extra spreads, pages and parent items.
+  - **Box test (headless Chrome 156; file:// and http://127.0.0.1, no script errors):** the sample drew 6 of 10, and text, `[Black]`, a CMYK fill and a drop shadow failed alone. The real file drew 3 of 8. Its rounded inside-stroke rect, line and 30° gradient matched `preview.png`. Its `[Black]`-stroked items, text frame and CMYK oval failed alone.
+  - **For the Idea 3 loop:** use RGB swatches named after Exp7 tokens, and set default strokes to a token or `[None]`. Otherwise DesignCraft's default `[Black]` stroke leaves items out.
 
 ### Other bots
 
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 18:36 CT, Ash: probe reader now reads the real DesignCraft layout (discussion only)
+
+- Probe id 2026-11-22.2. The reader and its made-up sample now use the real `document.json` layout from DesignCraft 0.20.1. I checked it with throwaway files on Matthew's Mac, and the temp folders are deleted. The exact keys and what is drawn or left out are under Idea 4.
+- Box headless Chrome: the sample drew 6 of 10 and the real file 3 of 8. Everything else failed alone, mostly the CMYK `[Black]` default stroke. No script errors.
 
 ### 2026-11-22 18:31 CT, Ash: Safari probe results (discussion only)
 
