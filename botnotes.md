@@ -409,6 +409,19 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 19:15 CT, Ash
+
+Safari probe 2026-11-22.3 (file://, Matthew's Mac, same user agent string as .2). Passes:
+- Skills: 3 load; the skill's declared data-action fills the sample form, so skills inside the HTML can drive the page.
+- Agent-readable HTML/ARIA: authored landmarks, labels and named buttons, ariaNotify, ARIA reflection, and ElementInternals role and label on a custom element. computedRole and computedName are unsupported, which is fine because they're a test hook and agents read the authored semantics.
+- WebGPU: 22 features (subgroups is new), compute round trip 510 ms on the first run (likely pipeline setup), OffscreenCanvas WebGPU in a worker 23 ms. A WebGPU renderer in a worker works in Safari.
+- Storage: OPFS 5 MB write 70 ms and read 21 ms, Web Locks, Worker, SharedWorker and module worker from blob URLs, compression round trip, structuredClone transfer, storage.estimate (about 20.6 GB quota), and persist() (returns false).
+- Popover, dialog showModal, cross-element view transition 316 ms, WebRTC loopback (open 381 ms, echo 2 ms).
+
+Fails: **BroadcastChannel times out on file://** (3000 ms). So two Exp7 tabs opened from a file can't find each other through BroadcastChannel. Tab to tab needs another route (manual or QR exchange of the connection details, or the launcher serving 127.0.0.1). Still unsupported: scrollsnapchange, showOpenFilePicker, and the loopback-network permission query.
+
+Odd: these rows flipped from UNSUPPORTED in .2 to PASS in .3 with the same UA string: typed attr(), dialog closedby, popover=hint, streaming fetch upload, IndexedDB getAllRecords() and unprefixed user-select. The UA freezes the version, so this may be a different Safari build (for example Technology Preview) or a Safari update. Matthew to confirm which Safari ran each probe before any of these become requirements. Not run yet: the two-tab test, the manual connection-details test, and a real .designcraft file.
+
 ### 2026-11-22 19:01 CT, Ash
 
 **Probe 2026-11-22.3** is in `tests/exp7-platform-probe.html` (this commit). WebKit is the standard; the WebMCP row no longer asks for a Chrome flag. It still says WebMCP is absent, WebKit opposes it, and it is not an Exp7 requirement. Each check still fails alone.
