@@ -441,6 +441,44 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 23:00 CT, Ash
+
+**exp7-workflow: Safari disconnect fixed, and Moho, art pack and release now run from the page** (commit fb936db, bridge 0.4.0). Matthew asked to "fix that next, then try", and then said "we want to execute the full workflow".
+
+**Disconnect.** After each `workflow.run_all` the bridge log showed `page disconnected: peer close` right after the inkscape cli.run.
+- "peer close" means the browser sent a WebSocket close frame. The page never calls `ws.close()` during stages (only inside connectBridge), so the browser closed it.
+- The export stage is the only stage that starts a browser download: `a.click()` on a blob link with `download`, run from file://. Safari closes the page's WebSocket when that starts.
+- The sandbox writes in that stage still worked because `httpCall` switches to HTTP once the WebSocket is closed. That hid the drop.
+- This is inferred from the code and the log order. The close code was not logged, so the next run confirms it.
+
+**Fix (no fallback added).**
+- When the bridge is connected, export writes the SVG and PNG with `sandbox.write` only and starts no browser download. A page-only run (no bridge) still downloads, as before.
+- Every WebSocket close is now recorded in `report.bridge.closes`: time, the running stage, code, reason, wasClean. The count of connects is in `report.bridge.connects`.
+- The bridge log now has HH:MM:SS.mmm timestamps. It logs each `ws call` / `http call` by name, and the WebSocket close code and reason (1001 = going away).
+- No hidden auto-reconnect was added. The existing reconnect in `requireBridge` (on the next stage's cli.status) now shows in `closes` and `connects`.
+
+**Moho.** `Moho -r` works headless on Moho 14.5. Run directly on the Mac:
+- `Night Sky.moho`, a template bundled in Moho.app (Support/Pro/Templates): frame 1 = `moho-night_00001.png`, 872x486, 15534 B, about 1 s. Viewed: night-sky gradient, stars and a moon.
+- `Simple Titles.moho`: frame 1 is blank white (2123 B); frame 120 has the titles.
+- Moho names the output `<out>_00001.png`.
+- New bridge tool `moho.sample` copies the bundled template into the sandbox as `moho-sample.moho` (Night Sky first) and fails alone if none exists. Nothing is invented, and no personal projects are used.
+- The page stage now checks for `Done!` and for `moho-frame_00001.png`.
+
+**Art pack.** The compiler is exp7-jrender `tools/art/compile.mjs`; it is not in exp7-platform.
+- The page writes a made-up pack (`artpack/manifest.json` plus `Card/card.journal.svg`, idle/hover/press) into the sandbox.
+- The bridge clones exp7-jrender read-only (`git clone --depth 1` into `<sandbox>/repos/`), then runs `node compile.mjs artpack --out artpack/exp7-workflow-test.pack.json` with the bridge's own Node 24. There is no `--lean`, so nothing outside the sandbox is written.
+- Direct run on the Mac: `compiled exp7-workflow-test v1: 1 pieces`, format exp7-art-pack/1, card idle = rrect, border, rect, rect, rect (exp7-jrender 8be9160).
+
+**Release.** The bridge also clones exp7-platform read-only, then runs exp7-jrender `tools/extract.py` and `tools/pack.py --verify-identical` with /usr/bin/python3 (3.9.6).
+- Direct run: `release/exp7-platform-lean.test-pack.html`, 3110172 B, sha256 5c245e36…, "byte-identical to input HTML" (exp7-platform 521521f).
+- This is a test pack in the sandbox only. Nothing was pushed, no PR was opened, nothing was published.
+
+**New allowlisted templates:** repo.clone, repo.head, artpack.compile, release.extract, release.pack. Repos are limited to exp7-jrender and exp7-platform.
+- `sandbox.list` lists `repos/*` by name only.
+- A failed template now reports its last stderr line.
+
+**State.** The new page is deployed to ~/Downloads/exp7-workflow (sha256 94f1e300…). The bridge was restarted by PID (now 10200; new sandbox 20261122T225903-d5dc2f). Matthew needs to reload the page in Safari, press Connect, and run `workflow.run_all` twice. If the connection survives both runs, `report.bridge.closes` should be empty.
+
 ### 2026-11-22 22:54 CT, Ash
 
 Fourth Safari run of `tests/exp7-workflow.html` (page at `f159772`) after Matthew's reload: 12 PASS, 0 FAIL, 3 NOT RUN (moho has no .moho input; artpack and release are agent-side). AniCraft now passes: 24-frame tween, frame 12 PNG and .anicraft saved. The whole chain ran in about 4 s, driven only through the page's tools over the in-file loopback bridge.
