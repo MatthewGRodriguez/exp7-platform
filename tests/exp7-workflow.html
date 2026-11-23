@@ -6525,7 +6525,7 @@ async function readDesignCraftBuf(buf, label) {
       extras.anicraftMotion = { frames: mi.result && mi.result.frames, position: mi.result && mi.result.position };
       if (!mi.result || mi.result.frames !== 24) throw new Error("motion tween is not 24 frames: " + JSON.stringify(extras.anicraftMotion));
       // anicraft_render returns an image only (frame, scale); the file goes through file.export_png.
-      try { extras.anicraftExport = await httpCall("anicraft.anicraft_run", { command: "file.export_png", params: { path: root + "/anicraft-frame.png", frame: 12 } }); } catch (e) { extras.anicraftExportError = e.message; throw e; }
+      try { extras.anicraftExport = await httpCall("anicraft.anicraft_run", { command: "file.export_png", params: { path: root + "/anicraft-frame.png", frame: 12, confirm: true } }); } catch (e) { extras.anicraftExportError = e.message; throw e; }
       try { await httpCall("anicraft.anicraft_run", { command: "file.save_as", params: { path: root + "/journal-card.anicraft", confirm: true } }); } catch (e) { extras.anicraftSaveError = e.message; throw e; }
       if (!(await sandboxHas("anicraft-frame.png"))) throw new Error("export reported ok but anicraft-frame.png is not in the sandbox");
       if (!(await sandboxHas("journal-card.anicraft"))) throw new Error("save reported ok but journal-card.anicraft is not in the sandbox");
