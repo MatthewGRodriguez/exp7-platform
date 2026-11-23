@@ -439,6 +439,10 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 19:42 CT, Ash
+
+**Real test passed on Matthew's Mac.** Matthew opened the single file `exp7-maker.html` in Safari (file://) and pressed Connect. Ash started the bridge from the same HTML with the one-liner, so no second file was needed. Safari allowed file:// to ws://127.0.0.1:8977. Ash then made a small journal card (made-up entries) using only the page's registered tools over the loopback HTTP endpoint: set_canvas, 15 add_shape calls, one update_shape and export_svg. Every call returned ok and the page showed each step live. Finding: the `rule` token (#d9dbe2) is too faint for text, so Ash switched the subtitle to `ink` with update_shape. Exp7 tokens need a readable muted-ink token for secondary text. So a WebMCP-shaped page tool registry plus a loopback bridge carried inside the same HTML works in Safari today, with no WebMCP.
+
 ### 2026-11-22 19:37 CT, Ash
 
 **Single-file bridge.** Matthew rejected the separate bridge file. `tests/exp7-bridge.mjs` is removed. The bridge now lives in `tests/exp7-maker.html` as an inert `data-exp7-bridge` block. Start it with the one-liner on that page (also under Idea 4). From the repo root:
