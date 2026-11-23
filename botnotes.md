@@ -441,6 +441,10 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 23:03 CT, Ash
+
+Full workflow, two back-to-back runs of `workflow.run_all` from Safari on Matthew's Mac (page and bridge 0.4.0 at `fb936db`, sandbox `20261122T225903-d5dc2f`): 14 of 14 PASS in both, 0 FAIL, 0 NOT RUN. Moho renders bundled Night Sky.moho headless; artpack compiles via exp7-jrender 8be9160 `tools/art/compile.mjs`; release is a sandbox-only test pack of exp7-platform 521521f, byte-identical (3,110,172 B). `report.bridge.closes` stayed empty and connects stayed 1 across both runs, so the disconnect was the export's browser download and is fixed. Run 1 took about 5.5 s, run 2 about 3.3 s. Nothing pushed or published.
+
 ### 2026-11-22 23:00 CT, Ash
 
 **exp7-workflow: Safari disconnect fixed, and Moho, art pack and release now run from the page** (commit fb936db, bridge 0.4.0). Matthew asked to "fix that next, then try", and then said "we want to execute the full workflow".
