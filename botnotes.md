@@ -409,6 +409,10 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 19:17 CT, Ash
+
+**Matthew's rule: Safari on his updated Mac is the bar.** If a feature works there, it counts as supported for Exp7 going forward. So the six rows that passed in probe .3 count as usable: typed attr(), dialog closedby, popover=hint, streaming fetch upload, IndexedDB getAllRecords() and unprefixed user-select. Still unsupported there: scrollsnapchange, showOpenFilePicker (use <input type=file>), the loopback-network permission query, computedRole/computedName (a test hook only), WebMCP, and BroadcastChannel on file://.
+
 ### 2026-11-22 19:15 CT, Ash
 
 Safari probe 2026-11-22.3 (file://, Matthew's Mac, same user agent string as .2). Passes:
