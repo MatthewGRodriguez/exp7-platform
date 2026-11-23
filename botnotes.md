@@ -326,11 +326,70 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Not tested:** bridge or connect mode to a running app, GPU flags, DesignCraft IDML through MCP, AniCraft video, and any client actually registering a server.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
+### Idea 4: MCP, skills and the single HTML file
+
+- **Matthew (2026-11-22 17:50 CT), his words:** "Also suggest a way for exp7 to have mcp / skills ..etc / with the platform restrictions, make a test for me to run first, then note what we find. The goal is still the single html file so it'll be interesting how we do this, btw look at interop 2026 for the features there anything there we can later use as a requirement for exp7 maybe we can utilize webRTC?"
+- **Ash (2026-11-22 18:06 CT): a way to fit MCP and skills in the one file, plus a probe to run first.** Discussion only, nothing to build.
+  - **The shape, in layers.** Each layer fails alone if the browser or machine lacks it.
+    1. **Skills live inside the lean.** Each skill is a `<script type="text/markdown" data-skill="name">` data block, like the art packs. It has a name and a description at the top. A broken block fails alone and the rest still load. The same text serves Exp7 and any agent reading the repo.
+    2. **Exp7 is the tool server, through WebMCP.** The page registers its own tools with `document.modelContext.registerTool()`: list slots and bounds, compile an art pack, preview, run checks, list and read skills. A browser agent (Chrome's built-in agent, an extension, DevTools) can call them. The tools are written once in Exp7; WebMCP is only one way to expose them. The Idea 2 control center could call the same tools.
+    3. **Reading app output stays inside the page.** A `.designcraft` file is a zip. The page unzips it with `DecompressionStream('deflate-raw')`, reads `document.json`, turns items into SVG and hands that to the one art compiler. The file comes in through a file input (works everywhere) or `showOpenFilePicker` (Chrome only). OPFS can keep copies. No launcher is needed for this part.
+    4. **Driving the apps needs a local process, and a browser can't start one.** A page can't spawn programs or speak stdio MCP. The only place the rules allow is the launcher, which exp7-platform already permits. The launcher would start the Craft MCP servers (`<app>-cli mcp`, with their folder limits) and offer them to the page on 127.0.0.1 only, for example as a Streamable HTTP MCP endpoint that checks the page's origin. Same machine only, never reachable from outside, no remoting in. AniCraft has no folder limit, so the launcher would have to give it its own sandbox folder. If the launcher isn't running, the "drive" tools fail alone and reading files still works.
+  - **Where the line is.** Layers 1 to 3 are truly built into the one HTML file. Layer 4 can't be, because no browser lets a page run local apps. The launcher is already part of Exp7's release, so it isn't a separate add-on, but it is the one piece outside the HTML. Matthew decides whether that fits "built in, not an add-on".
+  - **WebMCP status (checked Nov 22).** Spec: W3C Web Machine Learning Community Group draft, 19 Nov 2026, not standards track ([spec](https://webmachinelearning.github.io/webmcp/)). It moved from `navigator.modelContext` to `document.modelContext`; `provideContext()`, `clearContext()` and `unregisterTool()` are gone, and you unregister by aborting a signal ([Chrome docs](https://developer.chrome.com/docs/ai/webmcp/imperative-api), [Chromium commit](https://chromium.googlesource.com/chromium/src/+/4a9fee9eafcabd675c7245cc1b0acc1ca5f17d99)). Chrome: origin trial from 149, extended to 162; for local use turn on `chrome://flags/#enable-webmcp-testing`. A trial token is tied to an origin, so it can't apply to file://. WebKit's position is oppose (June 2026), and Mozilla's is neutral ([summary with sources](https://proxypicker.com/webmcp-status/)). So in Safari it fails alone.
+  - **WebRTC.** It's in Interop 2026, and it can genuinely help. Exp7 copies could talk peer to peer: two tabs, or the phone's Exp7 and the Mac's Exp7 on the same Wi-Fi sharing art packs or state, with no server in the middle. Limits:
+    - It needs signaling to start. Tabs in one browser can use BroadcastChannel, with no server. Across devices, the offer and answer have to be copied over by hand or with a QR code, or go through a signaling server we'd have to host.
+    - It can't start or drive apps. It only moves data between pages that are already open.
+    - Phone to Mac means a page Matthew opened on his Mac talking to his phone. That's not remoting into the Mac, but Matthew should confirm it's fine given his "no remote reach" rule.
+  - **Interop 2026 (published 12 Feb 2026).** 20 focus areas: anchor positioning, `attr()`, container style queries, `contrast-color()`, CSS zoom, custom highlights, dialogs and popovers, fetch uploads and ranges, IndexedDB `getAllRecords()`, JSPI for Wasm, media pseudo-classes, Navigation API, scoped custom element registries, scroll-driven animations, scroll snap, `shape()`, view transitions, web compat, WebRTC and WebTransport. Investigations: accessibility testing, JPEG XL, mobile testing and WebVTT. Sources: [Interop 2026 README](https://github.com/web-platform-tests/interop/blob/main/2026/README.md), [WebKit post](https://webkit.org/blog/17818/announcing-interop-2026/), [dashboard](https://wpt.fyi/interop-2026).
+    - **Worth naming as later Exp7 requirements:**
+      - View transitions: motion between pages inside the one file.
+      - Navigation API: routing and the back button inside the one file.
+      - Scroll-driven animations and scroll snap: the date strip, month paging and scroll-linked motion.
+      - Anchor positioning, plus dialog `closedby`, `:open` and `popover="hint"`: the date picker hover, sheets and menus without hand-written layout code.
+      - Container style queries and `contrast-color()`: tokens that switch per container, and readable ink on token colors.
+      - Scoped custom element registries: each Exp7 app's elements kept apart, which fits the Idea 2 control center.
+      - IndexedDB `getAllRecords()`: faster local data reads.
+      - JSPI for Wasm: lets JRender's wasm wait on GPU or file work.
+      - WebRTC: peer to peer, as above.
+    - **Not useful for Exp7 now:** WebTransport (it needs an HTTP/3 server), media pseudo-classes, CSS zoom, custom highlights and `shape()` (JRender draws the art).
+    - **WebGPU isn't in Interop 2026.** It was proposed ([#1019](https://github.com/web-platform-tests/interop/issues/1019)) but not picked, so Exp7's WebGPU need rests on Chrome and Safari shipping it, not on Interop. The Interop 2027 picks are due before 17 Dec 2026 and will be published in Feb 2027.
+  - **The probe:** `tests/exp7-platform-probe.html` in this repo. It's one file with no network fetches, made-up data only and no secrets. It shows PASS, FAIL or UNSUPPORTED for each row and has a Copy report button. It checks:
+    - WebMCP: registers three demo tools, then runs a getTools/executeTool round trip.
+    - Skill blocks: the broken one should fail alone.
+    - The `.designcraft` reader: a built-in sample, or a real file. The reader's idea of the `document.json` layout is a guess from my 17:32 notes. The report also lists the real file's outline (keys and item kinds only, no text), so a real file will show what to fix.
+    - WebRTC: a loopback data channel, plus an optional two-tab test.
+    - WebGPU: adapter, features and limits.
+    - Each Interop 2026 area, plus file and storage APIs.
+    - An optional local bridge fetch to `http://127.0.0.1:PORT/` (blank by default, so nothing runs).
+  - **How Matthew runs it:**
+    1. Download `tests/exp7-platform-probe.html` from this repo and open it by double-clicking (file://), in Chrome and then in Safari.
+    2. Press Run all. Optionally pick a real `.designcraft` file (art only), and open a second tab to press "Join two-tab test" in both.
+    3. Press Copy report and paste it back in chat, once for each browser.
+    4. Optional: turn on `chrome://flags/#enable-webmcp-testing`, relaunch Chrome and run it again.
+  - **Box test (headless Chrome 156 with SwiftShader, Linux; not Matthew's hardware):**
+    - Loaded from file:// and from http://127.0.0.1 with no script errors. Both count as secure contexts.
+    - Skill blocks: pass, and the broken one fails alone.
+    - DesignCraft reader: the sample and a Python-made `.designcraft`-style zip (stored and deflate entries) both unzipped. 4 of 7 items were drawn: rounded rect, gradient rect, curved path and line. Text, a missing swatch and a CMYK color each failed alone, as intended.
+    - WebGPU: pass on SwiftShader.
+    - WebMCP: unsupported by default. With the testing flag, all three tools registered and the round trip passed, on file:// too.
+    - Interop checks: all pass except `:playing`.
+    - Local bridge: a 127.0.0.1 server with `Access-Control-Allow-Origin` was readable from both file:// and http://127.0.0.1. Without that header the page can't read it.
+    - WebRTC: two-tab pairing over BroadcastChannel worked, on file:// too. But the box's Chrome gathers no ICE candidates at all, so both data channel rows failed. That's a box limit, not a finding; Matthew's Mac is the real test.
+  - **Results:** waiting on Matthew's run in Chrome and Safari.
+
 ### Other bots
 
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-22 18:06 CT, Ash: Idea 4, MCP and skills in the single HTML file, plus a probe to run (discussion only)
+
+- **Why:** Matthew (17:50 CT) asked how Exp7 can have MCP and skills within the platform rules, for a test he runs first, and what Interop 2026 offers, WebRTC included.
+- **Proposal:** skills as markdown data blocks in the lean; Exp7 as a WebMCP tool server (Chrome only, behind a flag or origin trial; WebKit opposes); `.designcraft` read in the page; driving apps only through the launcher on 127.0.0.1. WebRTC helps Exp7 copies talk peer to peer, but needs signaling and can't drive apps. Details and links are under Idea 4.
+- **Probe:** `tests/exp7-platform-probe.html`. Matthew opens it in Chrome and Safari, presses Run all, then Copy report, and pastes the report back. Box headless Chrome 156: no script errors, the skill and reader rows behave, WebMCP works with the testing flag. The WebRTC data channel couldn't connect on the box, since its Chrome gathers no ICE candidates.
+- Nothing posted, no config changed, nothing run on Matthew's Mac.
 
 ### 2026-11-22 17:43 CT, Ash: tested the Craft apps' MCP servers (discussion only)
 

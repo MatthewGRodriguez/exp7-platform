@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exp7 platform probe</title>
+<link rel="icon" href="data:,">
+<!--
+  Exp7 platform probe, 2026-11-22, Ash (Grok Bot).
+  One self-contained file: no network fetches, no dependencies, no real data, no secrets.
+  Open it via file:// or http://127.0.0.1 in Chrome and Safari, press "Run all", then "Copy report".
+  Each probe fails alone. Nothing here stands in for a missing feature.
+-->
+<script type="text/markdown" data-skill="exp7-art-slot">
+---
+name: exp7-art-slot
+description: Draw art for one Exp7 slot from its name and bounds, then compile it through the one art compiler.
+---
+# Exp7 art slot (sample skill, made up for the probe)
+
+1. Read the slot's name and bounds from the app's slot list.
+2. Draw inside those bounds only, using the slot's tokens as swatches.
+3. Compile the drawing with the art compiler. A slot that fails is left out; the rest carry on.
+</script>
+<script type="text/markdown" data-skill="exp7-fail-and-carry-on">
+---
+name: exp7-fail-and-carry-on
+description: Matthew's rule. A missing field stays missing and the part that needs it is left out. No fallbacks.
+---
+# Fail and carry on (sample skill, made up for the probe)
+
+- Never guess a missing value.
+- Report the failure where it happens, then keep going with everything else.
+</script>
+<script type="text/markdown" data-skill="broken-sample">
+---
+name: broken-sample
+---
+This block has no description on purpose. It must fail alone while the two above still load.
+</script>
+<script type="application/json" id="sample-designcraft-document">
+{
+  "format": "designcraft-sample",
+  "note": "Made-up mini document shaped after Ash's 17:32 CT description of document.json. Not a real DesignCraft file.",
+  "swatches": [
+    {"name": "Paper", "color": "#ffffff"},
+    {"name": "Journal Ink", "color": "#1f2633"},
+    {"name": "Rule", "color": [0.80, 0.80, 0.84]},
+    {"name": "Lavender", "color": {"r": 196, "g": 186, "b": 224}},
+    {"name": "Mint", "color": "#cfe8dc"},
+    {"name": "Print Black", "color": {"cmyk": [0, 0, 0, 100]}}
+  ],
+  "pages": [{
+    "name": "home.amount-row",
+    "width": 390, "height": 120,
+    "layers": [{
+      "name": "art",
+      "items": [
+        {"kind": "rect", "name": "row card", "xf": [1, 0, 0, 1, 0, 0],
+         "paths": [{"closed": true, "points": [{"anchor": [8, 8]}, {"anchor": [382, 8]}, {"anchor": [382, 112]}, {"anchor": [8, 112]}]}],
+         "fill": "Paper", "stroke": "Rule", "strokeWidth": 1, "options": {"cornerRadius": 12}},
+        {"kind": "rect", "name": "lavender band", "xf": [1, 0, 0, 1, 20, 24],
+         "paths": [{"closed": true, "points": [{"anchor": [0, 0]}, {"anchor": [120, 0]}, {"anchor": [120, 28]}, {"anchor": [0, 28]}]}],
+         "fill": {"gradient": {"type": "linear", "angle": 0, "stops": [{"offset": 0, "swatch": "Lavender"}, {"offset": 1, "swatch": "Mint"}]}},
+         "options": {"cornerRadius": [14, 14, 14, 14]}},
+        {"kind": "path", "name": "check mark", "xf": [1, 0, 0, 1, 330, 40],
+         "paths": [{"closed": false, "points": [
+           {"anchor": [0, 18], "out": [6, 22]},
+           {"anchor": [12, 30], "in": [8, 30], "out": [16, 24]},
+           {"anchor": [34, 0], "in": [26, 6]}]}],
+         "stroke": "Journal Ink", "strokeWidth": 3},
+        {"kind": "line", "name": "rule", "xf": [1, 0, 0, 1, 0, 0],
+         "paths": [{"closed": false, "points": [{"anchor": [20, 80]}, {"anchor": [370, 80]}]}],
+         "stroke": "Rule", "strokeWidth": 1},
+        {"kind": "text", "name": "label", "xf": [1, 0, 0, 1, 20, 100], "text": "Rent"},
+        {"kind": "rect", "name": "bad swatch", "xf": [1, 0, 0, 1, 200, 24],
+         "paths": [{"closed": true, "points": [{"anchor": [0, 0]}, {"anchor": [40, 0]}, {"anchor": [40, 28]}, {"anchor": [0, 28]}]}],
+         "fill": "Missing Swatch"},
+        {"kind": "rect", "name": "cmyk fill", "xf": [1, 0, 0, 1, 250, 24],
+         "paths": [{"closed": true, "points": [{"anchor": [0, 0]}, {"anchor": [40, 0]}, {"anchor": [40, 28]}, {"anchor": [0, 28]}]}],
+         "fill": "Print Black"}
+      ]
+    }]
+  }]
+}
+</script>
+<style>
+  :root { --ink: #1f2633; --muted: #5b6270; --rule: #d9dbe2; --lav: #e9e5f5; --mint: #e3f2ea; --bad: #8a2c2c; }
+  html, body { margin: 0; background: #fff; color: var(--ink); }
+  body { font: 17px/1.45 "Source Sans 3", -apple-system, "Helvetica Neue", Arial, sans-serif; padding: 16px; max-width: 840px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
+  h2 { font-size: 19px; font-weight: 600; margin: 28px 0 6px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+  p, li { margin: 6px 0; }
+  .cap { font-size: 13px; color: var(--muted); }
+  .sec { font-size: 15px; color: var(--muted); }
+  button, input[type=number], input[type=file] { font: inherit; font-size: 15px; min-height: 44px; }
+  button { border: 1px solid var(--rule); background: #fff; color: var(--ink); padding: 0 14px; margin: 4px 6px 4px 0; border-radius: 6px; }
+  button:active { background: var(--lav); }
+  input[type=number] { width: 110px; border: 1px solid var(--rule); border-radius: 6px; padding: 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { border-top: 1px solid var(--rule); padding: 8px 4px; vertical-align: top; }
+  td.st { width: 108px; text-align: right; font-weight: 600; white-space: nowrap; }
+  td.area { width: 30%; }
+  tr.PASS td.st { color: #22644a; }
+  tr.FAIL td.st { color: var(--bad); }
+  tr.UNSUPPORTED td.st, tr.NOTRUN td.st, tr.INFO td.st { color: var(--muted); }
+  .detail { font-size: 13px; color: var(--muted); word-break: break-word; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 160px; font: 13px/1.4 ui-monospace, Menlo, monospace; border: 1px solid var(--rule); border-radius: 6px; }
+  #svgbox { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 8px 0; min-height: 40px; }
+  #svgbox svg { max-width: 100%; height: auto; background: #fafafa; }
+</style>
+</head>
+<body>
+<h1>Exp7 platform probe</h1>
+<p class="sec">Checks what this browser offers a single-file Exp7: WebMCP tools, embedded skills, reading a DesignCraft file, WebRTC, WebGPU, the Interop 2026 features, and an optional local bridge. Made-up data only. Nothing is sent anywhere.</p>
+<p><button id="runAll">Run all</button><button id="copy">Copy report</button></p>
+<p class="cap" id="copyMsg"></p>
+
+<h2>Results</h2>
+<table id="results"><tbody></tbody></table>
+
+<h2>DesignCraft file (optional)</h2>
+<p class="sec">Pick a <code>.designcraft</code> file to read its <code>document.json</code> in the page. The sample runs without a file. The reader's idea of the file layout is a guess from Ash's notes, so the report also lists the file's real outline (keys and item kinds, no text).</p>
+<p><button id="dcSample">Try sample</button><button id="dcPicker">Open with file picker</button></p>
+<p><input type="file" id="dcFile" accept=".designcraft,.zip,application/zip"></p>
+<div id="svgbox" class="cap">No preview yet.</div>
+
+<h2>WebRTC between two tabs (optional)</h2>
+<p class="sec">Open this same page in a second tab of the same browser, then press Join in both tabs. Signaling goes over BroadcastChannel, so no server is involved.</p>
+<p><button id="rtcJoin">Join two-tab test</button></p>
+
+<h2>Local bridge (optional)</h2>
+<p class="sec">Only if a launcher is serving on this Mac. Enter its port and press Probe. Leave blank to skip. It only reads <code>http://127.0.0.1:PORT/</code>.</p>
+<p><input type="number" id="port" min="1" max="65535" placeholder="port"> <button id="bridge">Probe bridge</button></p>
+
+<h2>Report</h2>
+<textarea id="report" readonly></textarea>
+
+<script>
+"use strict";
+var PROBE_VERSION = "2026-11-22.1";
+var rows = [];
+var extra = {};
+var tbody = document.querySelector("#results tbody");
+
+function setRow(id, area, name, status, detail) {
+  var r = null;
+  for (var i = 0; i < rows.length; i++) if (rows[i].id === id) r = rows[i];
+  if (!r) { r = { id: id }; rows.push(r); }
+  r.area = area; r.name = name; r.status = status; r.detail = detail === undefined ? "" : String(detail);
+  render();
+}
+function render() {
+  tbody.textContent = "";
+  rows.forEach(function (r) {
+    var tr = document.createElement("tr");
+    tr.className = r.status.replace(/\s/g, "");
+    var a = document.createElement("td"); a.className = "area"; a.textContent = r.area;
+    var n = document.createElement("td");
+    var nn = document.createElement("div"); nn.textContent = r.name; n.appendChild(nn);
+    if (r.detail) { var d = document.createElement("div"); d.className = "detail"; d.textContent = r.detail; n.appendChild(d); }
+    var s = document.createElement("td"); s.className = "st"; s.textContent = r.status;
+    tr.appendChild(a); tr.appendChild(n); tr.appendChild(s); tbody.appendChild(tr);
+  });
+  document.getElementById("report").value = JSON.stringify(report(), null, 1);
+  var c = { PASS: 0, FAIL: 0, UNSUPPORTED: 0 };
+  rows.forEach(function (r) { if (c[r.status] !== undefined) c[r.status]++; });
+  document.title = "Exp7 platform probe: " + c.PASS + " pass, " + c.FAIL + " fail, " + c.UNSUPPORTED + " unsupported";
+}
+function report() {
+  return { probe: PROBE_VERSION, at: new Date().toISOString(), userAgent: navigator.userAgent,
+    origin: location.protocol === "file:" ? "file://" : location.origin, secureContext: window.isSecureContext,
+    rows: rows.map(function (r) { return { area: r.area, name: r.name, status: r.status, detail: r.detail }; }), extra: extra };
+}
+function errText(e) { return e && (e.name ? e.name + ": " : "") + (e && e.message ? e.message : String(e)); }
+function guard(id, area, name, fn) {
+  return Promise.resolve().then(fn).catch(function (e) { setRow(id, area, name, "FAIL", errText(e)); });
+}
+function withTimeout(p, ms, what) {
+  return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error(what + " timed out after " + ms + " ms")); }, ms); })]);
+}
+
+/* ---------- environment ---------- */
+function probeEnv() {
+  setRow("env", "Environment", "Page origin and secure context", "INFO",
+    (location.protocol === "file:" ? "file://" : location.origin) + ", isSecureContext=" + window.isSecureContext + ", " + navigator.userAgent);
+}
+
+/* ---------- embedded skills ---------- */
+function parseSkill(el) {
+  var txt = el.textContent.replace(/^\s+/, "");
+  var m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(txt);
+  if (!m) throw new Error("no front matter");
+  var meta = {};
+  m[1].split("\n").forEach(function (line) { var k = /^([a-z_]+):\s*(.*)$/.exec(line.trim()); if (k) meta[k[1]] = k[2]; });
+  if (!meta.name) throw new Error("missing name");
+  if (meta.name !== el.dataset.skill) throw new Error("name does not match data-skill");
+  if (!meta.description) throw new Error("missing description");
+  var headings = m[2].split("\n").filter(function (l) { return /^#{1,6}\s/.test(l); });
+  return { name: meta.name, description: meta.description, body: m[2], headings: headings };
+}
+var SKILLS = [];
+function probeSkills() {
+  SKILLS = [];
+  var blocks = document.querySelectorAll('script[type="text/markdown"][data-skill]');
+  var ok = 0, failed = [];
+  blocks.forEach(function (el) {
+    try { SKILLS.push(parseSkill(el)); ok++; } catch (e) { failed.push(el.dataset.skill + " (" + e.message + ")"); }
+  });
+  var expected = failed.length === 1 && /^broken-sample/.test(failed[0]) && ok === 2;
+  setRow("skills", "Skills inside the HTML", "Markdown skill blocks parse; the broken one fails alone", expected ? "PASS" : "FAIL",
+    ok + " loaded (" + SKILLS.map(function (s) { return s.name; }).join(", ") + "); failed alone: " + failed.join("; "));
+}
+
+/* ---------- WebMCP ---------- */
+var SAMPLE_SLOTS = [
+  { slot: "home.amount-row", w: 390, h: 120 },
+  { slot: "home.date-strip", w: 390, h: 64 },
+  { slot: "day.item-header", w: 390, h: 96 }
+];
+var mcpAbort = null;
+function probeWebMCP() {
+  var area = "WebMCP (page as tool server)";
+  var mc = (document.modelContext ? document.modelContext : null);
+  var legacy = !!navigator.modelContext;
+  if (!mc) {
+    setRow("mcp", area, "document.modelContext present", "UNSUPPORTED",
+      "Not present" + (legacy ? " (old navigator.modelContext is present)" : "") + ". In Chrome turn on chrome://flags/#enable-webmcp-testing and relaunch. An origin trial token cannot apply to file://. WebKit's position is oppose.");
+    return Promise.resolve();
+  }
+  setRow("mcp", area, "document.modelContext present", "PASS", "methods: " + ["registerTool", "getTools", "executeTool"].filter(function (k) { return typeof mc[k] === "function"; }).join(", "));
+  if (mcpAbort) mcpAbort.abort();
+  mcpAbort = new AbortController();
+  var tools = [
+    { name: "exp7_list_slots", description: "List the Exp7 app's art slots with their bounds (made-up probe data).",
+      inputSchema: { type: "object", properties: {} },
+      execute: function () { return JSON.stringify(SAMPLE_SLOTS); } },
+    { name: "exp7_skill_list", description: "List the skills embedded in this Exp7 HTML file.",
+      inputSchema: { type: "object", properties: {} },
+      execute: function () { return JSON.stringify(SKILLS.map(function (s) { return { name: s.name, description: s.description }; })); } },
+    { name: "exp7_skill_read", description: "Read one embedded skill's markdown by name.",
+      inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] },
+      execute: function (a) { var s = SKILLS.filter(function (x) { return x.name === (a && a.name); })[0]; if (!s) throw new Error("no skill " + (a && a.name)); return s.body; } }
+  ];
+  return Promise.all(tools.map(function (t) {
+    return guard("mcp-" + t.name, area, "registerTool " + t.name, function () {
+      return Promise.resolve(mc.registerTool(t, { signal: mcpAbort.signal })).then(function () { setRow("mcp-" + t.name, area, "registerTool " + t.name, "PASS", "registered"); });
+    });
+  })).then(function () {
+    if (typeof mc.getTools !== "function") { setRow("mcp-get", area, "getTools / executeTool round trip", "UNSUPPORTED", "getTools missing"); return; }
+    return guard("mcp-get", area, "getTools / executeTool round trip", function () {
+      return mc.getTools().then(function (list) {
+        var names = list.map(function (t) { return t.name; });
+        var mine = list.filter(function (t) { return t.name === "exp7_list_slots"; })[0];
+        if (!mine) throw new Error("exp7_list_slots not in getTools(): " + names.join(", "));
+        if (typeof mc.executeTool !== "function") { setRow("mcp-get", area, "getTools / executeTool round trip", "FAIL", "listed " + names.join(", ") + "; executeTool missing"); return; }
+        return Promise.resolve(mc.executeTool(mine, {})).then(function (out) {
+          var s = typeof out === "string" ? out : JSON.stringify(out);
+          var good = s.indexOf("home.amount-row") >= 0;
+          setRow("mcp-get", area, "getTools / executeTool round trip", good ? "PASS" : "FAIL", "listed " + names.join(", ") + "; exp7_list_slots returned " + s.slice(0, 120));
+        });
+      });
+    });
+  });
+}
+
+/* ---------- zip reader (stored and deflate) ---------- */
+function u16(d, o) { return d[o] | (d[o + 1] << 8); }
+function u32(d, o) { return (d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0; }
+function readZip(buf) {
+  var d = new Uint8Array(buf), eocd = -1;
+  for (var i = d.length - 22; i >= Math.max(0, d.length - 65558); i--) if (u32(d, i) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("not a zip (no end record)");
+  var n = u16(d, eocd + 10), off = u32(d, eocd + 16), entries = [];
+  for (var k = 0; k < n; k++) {
+    if (u32(d, off) !== 0x02014b50) throw new Error("bad central directory");
+    var method = u16(d, off + 10), csize = u32(d, off + 20), usize = u32(d, off + 24);
+    var nl = u16(d, off + 28), el = u16(d, off + 30), cl = u16(d, off + 32), lho = u32(d, off + 42);
+    var name = new TextDecoder().decode(d.subarray(off + 46, off + 46 + nl));
+    entries.push({ name: name, method: method, csize: csize, usize: usize, lho: lho });
+    off += 46 + nl + el + cl;
+  }
+  return { data: d, entries: entries };
+}
+function zipEntryBytes(z, e) {
+  var d = z.data, o = e.lho;
+  if (u32(d, o) !== 0x04034b50) return Promise.reject(new Error("bad local header for " + e.name));
+  var start = o + 30 + u16(d, o + 26) + u16(d, o + 28);
+  var raw = d.subarray(start, start + e.csize);
+  if (e.method === 0) return Promise.resolve(raw);
+  if (e.method !== 8) return Promise.reject(new Error("unsupported zip method " + e.method + " for " + e.name));
+  if (typeof DecompressionStream !== "function") return Promise.reject(new Error("DecompressionStream missing"));
+  var ds = new DecompressionStream("deflate-raw");
+  var out = new Blob([raw]).stream().pipeThrough(ds);
+  return new Response(out).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+}
+/* builds a small zip in the page so the reader is tested without any file */
+function crc32(d) { var c, t = crc32.t; if (!t) { t = crc32.t = []; for (var n = 0; n < 256; n++) { c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } }
+  c = 0xFFFFFFFF; for (var i = 0; i < d.length; i++) c = t[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) { /* files: [{name, data(Uint8Array raw), comp(Uint8Array), method}] */
+  var parts = [], central = [], off = 0, enc = new TextEncoder();
+  function le(n, b) { var a = []; for (var i = 0; i < b; i++) a.push((n >>> (8 * i)) & 255); return a; }
+  files.forEach(function (f) {
+    var nm = enc.encode(f.name), crc = crc32(f.data);
+    var lh = [].concat(le(0x04034b50, 4), le(20, 2), le(0, 2), le(f.method, 2), le(0, 4), le(crc, 4), le(f.comp.length, 4), le(f.data.length, 4), le(nm.length, 2), le(0, 2));
+    parts.push(new Uint8Array(lh), nm, f.comp);
+    central.push(new Uint8Array([].concat(le(0x02014b50, 4), le(20, 2), le(20, 2), le(0, 2), le(f.method, 2), le(0, 4), le(crc, 4), le(f.comp.length, 4), le(f.data.length, 4), le(nm.length, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(off, 4))), nm);
+    off += lh.length + nm.length + f.comp.length;
+  });
+  var csize = central.reduce(function (s, p) { return s + p.length; }, 0);
+  var end = new Uint8Array([].concat(le(0x06054b50, 4), le(0, 4), le(files.length, 2), le(files.length, 2), le(csize, 4), le(off, 4), le(0, 2)));
+  return new Blob(parts.concat(central, [end])).arrayBuffer();
+}
+function deflateRaw(bytes) {
+  var cs = new CompressionStream("deflate-raw");
+  return new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+}
+
+/* ---------- document.json to SVG ---------- */
+var KNOWN_KINDS = { rect: 1, path: 1, line: 1, polygon: 1, ellipse: 0 };
+function num(v) { return typeof v === "number" && isFinite(v); }
+function pt(v) {
+  if (Array.isArray(v) && v.length >= 2 && num(v[0]) && num(v[1])) return [v[0], v[1]];
+  if (v && num(v.x) && num(v.y)) return [v.x, v.y];
+  return null;
+}
+function colorOf(c) {
+  if (typeof c === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c)) return c;
+  var a = Array.isArray(c) ? c : (c && num(c.r) && num(c.g) && num(c.b) ? [c.r, c.g, c.b] : null);
+  if (a && a.length >= 3 && a.every(num)) {
+    var scale = a.slice(0, 3).every(function (x) { return x <= 1; }) ? 255 : 1;
+    return "rgb(" + a.slice(0, 3).map(function (x) { return Math.round(x * scale); }).join(",") + ")";
+  }
+  throw new Error("color format not handled: " + JSON.stringify(c).slice(0, 60));
+}
+function swatchTable(doc) {
+  var t = {}, list = doc.swatches;
+  if (list && !Array.isArray(list) && typeof list === "object") list = Object.keys(list).map(function (k) { var v = list[k]; return typeof v === "object" && !Array.isArray(v) && v.name ? v : { name: k, color: v }; });
+  (list || []).forEach(function (s) { if (s && s.name) t[s.name] = s; });
+  return t;
+}
+function paintOf(p, sw, defs, id) {
+  if (p === undefined || p === null || p === "None" || p === "none") return "none";
+  if (typeof p === "string") { if (!sw[p]) throw new Error("swatch '" + p + "' not found"); return colorOf(sw[p].color); }
+  if (p.swatch) return paintOf(p.swatch, sw, defs, id);
+  if (p.gradient) {
+    var g = p.gradient;
+    if (g.type !== "linear") throw new Error("gradient type '" + g.type + "' not handled");
+    if (!Array.isArray(g.stops) || g.stops.length < 2) throw new Error("gradient needs 2+ stops");
+    var ang = num(g.angle) ? g.angle : null;
+    if (ang === null) throw new Error("linear gradient without angle not handled");
+    var r = ang * Math.PI / 180, x = Math.cos(r) / 2, y = Math.sin(r) / 2;
+    var stops = g.stops.map(function (s) {
+      var off = num(s.offset) ? s.offset : (num(s.pos) ? s.pos : null);
+      if (off === null) throw new Error("gradient stop without offset");
+      var col = s.swatch !== undefined ? paintOf(s.swatch, sw, defs, id) : colorOf(s.color);
+      return '<stop offset="' + off + '" stop-color="' + col + '"/>';
+    }).join("");
+    defs.push('<linearGradient id="' + id + '" x1="' + (0.5 - x) + '" y1="' + (0.5 - y) + '" x2="' + (0.5 + x) + '" y2="' + (0.5 + y) + '">' + stops + "</linearGradient>");
+    return "url(#" + id + ")";
+  }
+  throw new Error("paint not handled: " + JSON.stringify(p).slice(0, 60));
+}
+function cornerRadii(item, n) {
+  var o = item.options || item.cornerOptions || {}, r = o.cornerRadius !== undefined ? o.cornerRadius : (o.corners !== undefined ? o.corners : item.cornerRadius);
+  var odd = Object.keys(o).filter(function (k) { return /corner|radius/i.test(k) && k !== "cornerRadius" && k !== "corners"; });
+  if (odd.length) throw new Error("corner option keys not handled: " + odd.join(", "));
+  if (r === undefined) return null;
+  if (num(r)) { var a = []; for (var i = 0; i < n; i++) a.push(r); return a; }
+  if (Array.isArray(r) && r.length === n && r.every(num)) return r;
+  throw new Error("corner radius value not handled: " + JSON.stringify(r));
+}
+function f2(v) { return Math.round(v * 100) / 100; }
+function pathD(pth, radii) {
+  var P = pth.points || pth.anchors;
+  if (!Array.isArray(P) || P.length < 2) throw new Error("path has fewer than 2 points");
+  var pts = P.map(function (p) {
+    var a = pt(p.anchor !== undefined ? p.anchor : p);
+    if (!a) throw new Error("point not readable: " + JSON.stringify(p).slice(0, 60));
+    var hin = p["in"] !== undefined ? pt(p["in"]) : null, hout = p.out !== undefined ? pt(p.out) : null;
+    if ((p["in"] !== undefined && !hin) || (p.out !== undefined && !hout)) throw new Error("handle not readable");
+    return { a: a, i: hin, o: hout };
+  });
+  var closed = !!pth.closed;
+  if (radii) {
+    if (!closed) throw new Error("corner radius on an open path not handled");
+    if (pts.some(function (p) { return p.i || p.o; })) throw new Error("corner radius on a curved path not handled");
+    var area = 0; for (var k = 0; k < pts.length; k++) { var A = pts[k].a, B = pts[(k + 1) % pts.length].a; area += A[0] * B[1] - B[0] * A[1]; }
+    var sweep = area > 0 ? 1 : 0, d = "";
+    for (var j = 0; j < pts.length; j++) {
+      var prev = pts[(j - 1 + pts.length) % pts.length].a, cur = pts[j].a, next = pts[(j + 1) % pts.length].a;
+      var l1 = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]), l2 = Math.hypot(next[0] - cur[0], next[1] - cur[1]);
+      var r = Math.min(radii[j], l1 / 2, l2 / 2);
+      var s = [cur[0] + (prev[0] - cur[0]) * r / l1, cur[1] + (prev[1] - cur[1]) * r / l1];
+      var e = [cur[0] + (next[0] - cur[0]) * r / l2, cur[1] + (next[1] - cur[1]) * r / l2];
+      d += (j === 0 ? "M" : "L") + f2(s[0]) + " " + f2(s[1]) + (r > 0 ? " A" + f2(r) + " " + f2(r) + " 0 0 " + sweep + " " + f2(e[0]) + " " + f2(e[1]) : "") + " ";
+    }
+    return d + "Z";
+  }
+  var out = "M" + f2(pts[0].a[0]) + " " + f2(pts[0].a[1]);
+  function seg(p, q) {
+    if (p.o || q.i) { var c1 = p.o || p.a, c2 = q.i || q.a; return " C" + [c1[0], c1[1], c2[0], c2[1], q.a[0], q.a[1]].map(f2).join(" "); }
+    return " L" + f2(q.a[0]) + " " + f2(q.a[1]);
+  }
+  for (var m = 1; m < pts.length; m++) out += seg(pts[m - 1], pts[m]);
+  if (closed) out += seg(pts[pts.length - 1], pts[0]) + " Z";
+  return out;
+}
+function xfAttr(xf) {
+  if (xf === undefined) return "";
+  var a = Array.isArray(xf) ? xf : (xf && ["a", "b", "c", "d", "e", "f"].every(function (k) { return num(xf[k]); }) ? [xf.a, xf.b, xf.c, xf.d, xf.e, xf.f] : (xf && ["a", "b", "c", "d", "tx", "ty"].every(function (k) { return num(xf[k]); }) ? [xf.a, xf.b, xf.c, xf.d, xf.tx, xf.ty] : null));
+  if (!a || a.length !== 6 || !a.every(num)) throw new Error("xf not handled: " + JSON.stringify(xf).slice(0, 60));
+  return ' transform="matrix(' + a.join(" ") + ')"';
+}
+function findItems(node, out, path) {
+  if (Array.isArray(node)) { node.forEach(function (c, i) { findItems(c, out, path + "[" + i + "]"); }); return; }
+  if (!node || typeof node !== "object") return;
+  var isItem = (typeof node.kind === "string" || typeof node.type === "string") && /(items|children|objects)\[\d+\]$/.test(path);
+  if (isItem) out.push({ path: path, item: node });
+  Object.keys(node).forEach(function (k) { if (k !== "paths" && k !== "points") findItems(node[k], out, path + "." + k); });
+}
+function outline(node, depth) {
+  if (depth > 5) return "...";
+  if (Array.isArray(node)) return node.length ? [node.length + " x", outline(node[0], depth + 1)] : [];
+  if (node && typeof node === "object") { var o = {}; Object.keys(node).slice(0, 40).forEach(function (k) { o[k] = outline(node[k], depth + 1); }); return o; }
+  return typeof node;
+}
+function docToSvg(doc, label) {
+  var area = "DesignCraft reader (" + label + ")";
+  var sw = swatchTable(doc), items = [], defs = [], body = [], ok = 0, failed = 0, kinds = {};
+  findItems(doc, items, "doc");
+  var page = (doc.pages && doc.pages[0]) || doc.page || doc;
+  var W = num(page.width) ? page.width : (num(page.w) ? page.w : null), H = num(page.height) ? page.height : (num(page.h) ? page.h : null);
+  if (W === null || H === null) setRow("dc-size-" + label, area, "page size", "FAIL", "page width/height not found; preview uses item bounds only");
+  items.forEach(function (rec, i) {
+    var it = rec.item, kind = it.kind || it.type, id = "dc-" + label + "-" + i, nm = kind + (it.name ? " '" + it.name + "'" : "") + " at " + rec.path;
+    kinds[kind] = (kinds[kind] || 0) + 1;
+    try {
+      if (!KNOWN_KINDS[kind]) throw new Error("item kind '" + kind + "' not handled yet");
+      var paths = it.paths || (it.points ? [{ points: it.points, closed: it.closed }] : null);
+      if (!Array.isArray(paths) || !paths.length) throw new Error("no paths");
+      var radii = cornerRadii(it, (paths[0].points || paths[0].anchors || []).length);
+      var d = paths.map(function (p, k) { return pathD(p, k === 0 ? radii : null); }).join(" ");
+      var fill = paintOf(it.fill, sw, defs, id + "-g");
+      var stroke = paintOf(it.stroke, sw, defs, id + "-s");
+      var swd = num(it.strokeWidth) ? it.strokeWidth : (stroke === "none" ? 0 : null);
+      if (swd === null) throw new Error("stroke without strokeWidth");
+      body.push('<path d="' + d + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + swd + '"' + xfAttr(it.xf) + "/>");
+      ok++;
+      setRow(id, area, nm, "PASS", "drawn");
+    } catch (e) { failed++; setRow(id, area, nm, "FAIL", e.message + " (left out, the rest carry on)"); }
+  });
+  extra["designcraft_" + label] = { itemKinds: kinds, drawn: ok, failedAlone: failed, outline: outline(doc, 0) };
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (W || 400) + " " + (H || 200) + '" width="' + (W || 400) + '" height="' + (H || 200) + '"><defs>' + defs.join("") + "</defs>" + body.join("") + "</svg>";
+  return { svg: svg, ok: ok, failed: failed, total: items.length };
+}
+function showSvg(svg) { var box = document.getElementById("svgbox"); box.innerHTML = svg; }
+function readDesignCraft(buf, label) {
+  var area = "DesignCraft reader (" + label + ")";
+  return guard("dc-zip-" + label, area, "unzip and parse document.json", function () {
+    var z = readZip(buf);
+    var e = z.entries.filter(function (x) { return /(^|\/)document\.json$/.test(x.name); })[0];
+    extra["designcraft_" + label + "_entries"] = z.entries.map(function (x) { return x.name + " (method " + x.method + ", " + x.usize + " B)"; });
+    if (!e) throw new Error("no document.json; entries: " + z.entries.map(function (x) { return x.name; }).join(", "));
+    return zipEntryBytes(z, e).then(function (bytes) {
+      var doc = JSON.parse(new TextDecoder().decode(bytes));
+      setRow("dc-zip-" + label, area, "unzip and parse document.json", "PASS", z.entries.length + " entries, document.json method " + e.method + ", " + bytes.length + " B");
+      var res = docToSvg(doc, label);
+      showSvg(res.svg);
+      setRow("dc-sum-" + label, area, "items drawn to SVG", res.ok > 0 ? "PASS" : "FAIL", res.ok + " of " + res.total + " drawn, " + res.failed + " failed alone");
+    });
+  });
+}
+function probeDesignCraftSample() {
+  var area = "DesignCraft reader (sample)";
+  setRow("dc-deflate", "DesignCraft reader", "DecompressionStream('deflate-raw')", (function () { try { new DecompressionStream("deflate-raw"); return "PASS"; } catch (e) { return "UNSUPPORTED"; } })(), "");
+  var json = document.getElementById("sample-designcraft-document").textContent;
+  var raw = new TextEncoder().encode(json);
+  return guard("dc-build", area, "build sample zip in page (stored + deflate entries)", function () {
+    return deflateRaw(raw).then(function (comp) {
+      var meta = new TextEncoder().encode('{"app":"sample"}');
+      return makeZip([{ name: "meta.json", data: meta, comp: meta, method: 0 }, { name: "document.json", data: raw, comp: comp, method: 8 }]);
+    }).then(function (buf) {
+      setRow("dc-build", area, "build sample zip in page (stored + deflate entries)", "PASS", buf.byteLength + " B");
+      return readDesignCraft(buf, "sample");
+    });
+  });
+}
+
+/* ---------- WebRTC loopback ---------- */
+function candType(c) { var m = / typ (\w+)/.exec(c || ""); var addr = (c || "").split(" ")[4] || ""; return (m ? m[1] : "?") + (/\.local$/.test(addr) ? "/mdns" : ""); }
+function probeRTCLoopback() {
+  var area = "WebRTC (Interop 2026)";
+  if (typeof RTCPeerConnection !== "function") { setRow("rtc-loop", area, "loopback data channel, no server", "UNSUPPORTED", "RTCPeerConnection missing"); return Promise.resolve(); }
+  return guard("rtc-loop", area, "loopback data channel, no server", function () {
+    var t0 = performance.now(), a = new RTCPeerConnection(), b = new RTCPeerConnection(), types = [];
+    function trickle(from, to) {
+      var q = [];
+      from.onicecandidate = function (e) { if (!e.candidate) return; if (from === a) types.push(candType(e.candidate.candidate)); if (to.remoteDescription) to.addIceCandidate(e.candidate).catch(function () {}); else q.push(e.candidate); };
+      return function () { q.splice(0).forEach(function (c) { to.addIceCandidate(c).catch(function () {}); }); };
+    }
+    var flushB = trickle(a, b), flushA = trickle(b, a);
+    var ch = a.createDataChannel("exp7");
+    var done = new Promise(function (res, rej) {
+      b.ondatachannel = function (e) { e.channel.onmessage = function (m) { e.channel.send("echo:" + m.data); }; };
+      ch.onopen = function () { var tOpen = performance.now(); ch.onmessage = function (m) { res({ open: tOpen - t0, rtt: performance.now() - tOpen, msg: m.data }); }; ch.send("hello from exp7"); };
+      ch.onerror = function (e) { rej(new Error("channel error")); };
+    });
+    return a.createOffer().then(function (o) { return a.setLocalDescription(o); })
+      .then(function () { return b.setRemoteDescription(a.localDescription); }).then(flushB)
+      .then(function () { return b.createAnswer(); }).then(function (o) { return b.setLocalDescription(o); })
+      .then(function () { return a.setRemoteDescription(b.localDescription); }).then(flushA)
+      .then(function () { return withTimeout(done, 10000, "data channel").catch(function (e) {
+        var why = e.message + "; candidates gathered: " + (types.length ? types.join(",") : "none") + ", ice " + a.iceConnectionState + ", gathering " + a.iceGatheringState;
+        a.close(); b.close(); throw new Error(why); }); })
+      .then(function (r) {
+        setRow("rtc-loop", area, "loopback data channel, no server", r.msg === "echo:hello from exp7" ? "PASS" : "FAIL",
+          "open " + Math.round(r.open) + " ms, echo " + r.rtt.toFixed(1) + " ms, candidates " + types.join(",") + ", ice " + a.iceConnectionState);
+        a.close(); b.close();
+      });
+  });
+}
+
+/* ---------- WebRTC two tabs over BroadcastChannel ---------- */
+var rtcTab = null;
+function rtcJoin() {
+  var area = "WebRTC (Interop 2026)", rid = "rtc-tabs", nm = "two tabs, BroadcastChannel signaling";
+  if (typeof BroadcastChannel !== "function") { setRow(rid, area, nm, "UNSUPPORTED", "BroadcastChannel missing"); return; }
+  if (rtcTab) { rtcTab.bc.close(); if (rtcTab.pc) rtcTab.pc.close(); }
+  var me = Math.random().toString(36).slice(2, 10), bc = new BroadcastChannel("exp7-probe-rtc"), st = { bc: bc, pc: null, peer: null, t0: performance.now() };
+  rtcTab = st;
+  setRow(rid, area, nm, "NOT RUN", "waiting for the other tab (id " + me + ")");
+  function send(m) { m.from = me; m.to = st.peer; bc.postMessage(JSON.stringify(m)); }
+  st.q = []; st.cands = 0;
+  function mkpc() {
+    var pc = new RTCPeerConnection(); st.pc = pc;
+    pc.onicecandidate = function (e) { if (e.candidate) { st.cands++; send({ t: "cand", c: e.candidate.toJSON() }); } };
+    return pc;
+  }
+  function flush() { st.q.splice(0).forEach(function (c) { st.pc.addIceCandidate(c).catch(function () {}); }); }
+  function wire(ch, offerer) {
+    ch.onopen = function () { if (offerer) { st.tOpen = performance.now(); ch.send("ping"); } };
+    ch.onmessage = function (m) {
+      if (m.data === "ping") { ch.send("pong"); setRow(rid, area, nm, "PASS", "answering tab: got ping over the data channel"); }
+      else if (m.data === "pong") setRow(rid, area, nm, "PASS", "offering tab: open " + Math.round(st.tOpen - st.t0) + " ms after join, round trip " + (performance.now() - st.tOpen).toFixed(1) + " ms");
+    };
+  }
+  bc.onmessage = function (ev) {
+    var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.from === me || (m.to && m.to !== me)) return;
+    if (m.t === "hello" || m.t === "hello-ack") {
+      if (st.peer) return;
+      st.peer = m.from;
+      setRow(rid, area, nm, "NOT RUN", "paired with tab " + m.from + " over BroadcastChannel; connecting");
+      if (m.t === "hello") send({ t: "hello-ack" });
+      if (me < m.from) {
+        var pc = mkpc(), ch = pc.createDataChannel("exp7-tabs"); wire(ch, true);
+        pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { send({ t: "offer", sdp: pc.localDescription.toJSON() }); })
+          .catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); });
+      }
+    } else if (m.t === "offer") {
+      var pc2 = mkpc(); pc2.ondatachannel = function (e) { wire(e.channel, false); };
+      pc2.setRemoteDescription(m.sdp).then(flush).then(function () { return pc2.createAnswer(); }).then(function (o) { return pc2.setLocalDescription(o); })
+        .then(function () { send({ t: "answer", sdp: pc2.localDescription.toJSON() }); }).catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); });
+    } else if (m.t === "answer") { st.pc.setRemoteDescription(m.sdp).then(flush).catch(function (e) { setRow(rid, area, nm, "FAIL", errText(e)); }); }
+    else if (m.t === "cand") { if (st.pc && st.pc.remoteDescription) st.pc.addIceCandidate(m.c).catch(function () {}); else st.q.push(m.c); }
+  };
+  send({ t: "hello" });
+  setTimeout(function () { var r = rows.filter(function (x) { return x.id === rid; })[0]; if (r && r.status === "NOT RUN") setRow(rid, area, nm, "FAIL", st.peer ? "paired with tab " + st.peer + " but no data channel within 20 s; my candidates " + st.cands + ", ice " + (st.pc ? st.pc.iceConnectionState : "no connection") : "no answer from another tab within 20 s (is the page open and joined in a second tab? on file:// some browsers keep tabs apart)"); }, 20000);
+}
+
+/* ---------- WebGPU ---------- */
+function probeWebGPU() {
+  var area = "WebGPU (Exp7 renderer)";
+  if (!navigator.gpu) { setRow("gpu", area, "navigator.gpu adapter and device", "UNSUPPORTED", "navigator.gpu missing (isSecureContext=" + window.isSecureContext + ")"); return Promise.resolve(); }
+  return guard("gpu", area, "navigator.gpu adapter and device", function () {
+    return navigator.gpu.requestAdapter().then(function (ad) {
+      if (!ad) throw new Error("requestAdapter returned null");
+      var info = ad.info || {}, L = ad.limits, feats = Array.from(ad.features).sort();
+      var lim = ["maxTextureDimension2D", "maxBufferSize", "maxStorageBufferBindingSize", "maxComputeWorkgroupSizeX", "maxBindGroups"].map(function (k) { return k + "=" + L[k]; }).join(", ");
+      extra.webgpu = { vendor: info.vendor, architecture: info.architecture, features: feats, preferredFormat: navigator.gpu.getPreferredCanvasFormat() };
+      return ad.requestDevice().then(function (dev) {
+        setRow("gpu", area, "navigator.gpu adapter and device", "PASS", (info.vendor || "?") + " " + (info.architecture || "") + "; " + feats.length + " features; " + lim + "; format " + navigator.gpu.getPreferredCanvasFormat());
+        dev.destroy();
+      });
+    });
+  });
+}
+
+/* ---------- Interop 2026 feature checks ---------- */
+function sup(s) { try { return CSS.supports(s); } catch (e) { return false; } }
+function containerStyleQuery() {
+  var st = document.createElement("style"), host = document.createElement("div"), kid = document.createElement("span");
+  st.textContent = "#csq-host{--csq:1} @container style(--csq: 1){#csq-kid{color:rgb(1, 2, 3)}}";
+  host.id = "csq-host"; kid.id = "csq-kid"; host.appendChild(kid); host.style.position = "absolute"; host.style.left = "-9999px";
+  document.head.appendChild(st); document.body.appendChild(host);
+  var ok = getComputedStyle(kid).color === "rgb(1, 2, 3)";
+  st.remove(); host.remove(); return ok;
+}
+function requestStreams() {
+  try { var dup = false; var has = new Request("data:,", { body: new ReadableStream(), method: "POST", get duplex() { dup = true; return "half"; } }).headers.has("Content-Type"); return dup && !has; } catch (e) { return false; }
+}
+function popoverHint() { try { var d = document.createElement("div"); d.setAttribute("popover", "hint"); return d.popover === "hint"; } catch (e) { return false; } }
+function scopedRegistry() { try { new CustomElementRegistry(); return true; } catch (e) { return false; } }
+var INTEROP = [
+  ["Anchor positioning", "anchor-name and position-anchor", function () { return sup("anchor-name: --a") && sup("position-anchor: --a") && sup("top: anchor(bottom)"); }, "tooltips and menus tied to a row without JS layout"],
+  ["Advanced attr()", "typed attr(type(<color>))", function () { return sup("color: attr(data-c type(<color>), red)"); }, ""],
+  ["Container style queries", "@container style(--x: 1) applies", containerStyleQuery, "theme tokens switching per container"],
+  ["contrast-color()", "contrast-color(lavender)", function () { return sup("color: contrast-color(lavender)"); }, "readable ink on token colors"],
+  ["CSS zoom", "zoom property", function () { return sup("zoom: 1.5"); }, ""],
+  ["Custom highlights", "CSS.highlights and Highlight", function () { return !!(window.CSS && CSS.highlights) && typeof Highlight === "function"; }, ""],
+  ["Dialogs and popovers", "dialog closedby", function () { return "closedBy" in HTMLDialogElement.prototype; }, "date picker and sheets close rules"],
+  ["Dialogs and popovers", ":open pseudo-class", function () { return sup("selector(:open)"); }, ""],
+  ["Dialogs and popovers", "popover=hint", popoverHint, ""],
+  ["Fetch uploads and ranges", "ReadableStream request body (duplex)", requestStreams, ""],
+  ["IndexedDB", "getAllRecords()", function () { return typeof IDBObjectStore !== "undefined" && "getAllRecords" in IDBObjectStore.prototype; }, "fast reads of large local data"],
+  ["JSPI for Wasm", "WebAssembly.Suspending and promising", function () { return typeof WebAssembly !== "undefined" && typeof WebAssembly.Suspending === "function" && typeof WebAssembly.promising === "function"; }, "JRender wasm can await GPU and file work"],
+  ["Media pseudo-classes", ":playing", function () { return sup("selector(:playing)"); }, ""],
+  ["Navigation API", "window.navigation", function () { return "navigation" in window && typeof window.navigation.addEventListener === "function"; }, "one-file app routing and back button"],
+  ["Navigation API", "NavigateEvent.intercept", function () { return typeof NavigateEvent === "function" && "intercept" in NavigateEvent.prototype; }, ""],
+  ["Scoped custom element registries", "new CustomElementRegistry()", scopedRegistry, "each Exp7 app's tags kept apart"],
+  ["Scroll-driven animations", "animation-timeline: scroll()", function () { return sup("animation-timeline: scroll()") && typeof ScrollTimeline === "function"; }, "scroll-linked motion off the main thread"],
+  ["Scroll snap", "scroll-snap-type and scrollsnapchange", function () { return sup("scroll-snap-type: x mandatory") && "onscrollsnapchange" in window; }, "date strip and month paging"],
+  ["CSS shape()", "clip-path: shape()", function () { return sup("clip-path: shape(from 0 0, line to 10px 10px, close)"); }, ""],
+  ["View transitions", "document.startViewTransition", function () { return typeof document.startViewTransition === "function"; }, "page to page motion inside the one file"],
+  ["View transitions", ":active-view-transition-type()", function () { return sup("selector(:active-view-transition-type(x))"); }, ""],
+  ["View transitions", "blocking=render", function () { return "blocking" in HTMLScriptElement.prototype; }, ""],
+  ["Web compat", "unprefixed user-select", function () { return sup("user-select: none"); }, ""],
+  ["WebRTC", "RTCPeerConnection and data channels", function () { return typeof RTCPeerConnection === "function" && typeof RTCDataChannel === "function"; }, "peer to peer between Exp7 copies"],
+  ["WebTransport", "window.WebTransport", function () { return typeof WebTransport === "function"; }, "needs an HTTP/3 server, so not for the one file alone"]
+];
+var OTHER = [
+  ["Files and storage (not Interop)", "showOpenFilePicker", function () { return typeof window.showOpenFilePicker === "function"; }, "Safari has no picker; <input type=file> works everywhere"],
+  ["Files and storage (not Interop)", "OPFS navigator.storage.getDirectory", function () { return !!(navigator.storage && navigator.storage.getDirectory); }, ""],
+  ["Files and storage (not Interop)", "CompressionStream deflate-raw", function () { try { new CompressionStream("deflate-raw"); return true; } catch (e) { return false; } }, ""],
+  ["Local network (not Interop)", "Permissions name loopback-network", null, ""]
+];
+function probeInterop() {
+  INTEROP.concat(OTHER).forEach(function (r, i) {
+    if (!r[2]) return;
+    var ok = false, err = "";
+    try { ok = !!r[2](); } catch (e) { err = errText(e); }
+    setRow("io-" + i, r[0], r[1], ok ? "PASS" : (err ? "FAIL" : "UNSUPPORTED"), (r[3] ? "Exp7 use: " + r[3] : "") + (err ? " " + err : ""));
+  });
+  var pid = "io-lna", area = "Local network (not Interop)", nm = "permissions.query loopback-network";
+  if (!navigator.permissions) { setRow(pid, area, nm, "UNSUPPORTED", "navigator.permissions missing"); return Promise.resolve(); }
+  return navigator.permissions.query({ name: "loopback-network" }).then(function (s) { setRow(pid, area, nm, "PASS", "state " + s.state); },
+    function (e) { setRow(pid, area, nm, "UNSUPPORTED", errText(e)); });
+}
+
+/* ---------- local bridge ---------- */
+function probeBridge() {
+  var area = "Local bridge (optional)", nm = "fetch http://127.0.0.1:PORT/";
+  var port = document.getElementById("port").value.trim();
+  if (!port) { setRow("bridge", area, nm, "NOT RUN", "no port entered"); return Promise.resolve(); }
+  if (!/^\d{1,5}$/.test(port) || +port < 1 || +port > 65535) { setRow("bridge", area, nm, "FAIL", "bad port"); return Promise.resolve(); }
+  var url = "http://127.0.0.1:" + port + "/";
+  nm = "fetch " + url;
+  var opt = { method: "GET", mode: "cors", cache: "no-store", targetAddressSpace: "loopback" };
+  return withTimeout(fetch(url, opt), 8000, "cors fetch").then(function (r) {
+    return r.text().then(function (t) { setRow("bridge", area, nm, "PASS", "cors read ok, status " + r.status + ", " + t.length + " chars, starts " + JSON.stringify(t.slice(0, 60))); });
+  }, function (e1) {
+    return withTimeout(fetch(url, { mode: "no-cors", cache: "no-store", targetAddressSpace: "loopback" }), 8000, "no-cors fetch").then(function () {
+      setRow("bridge", area, nm, "FAIL", "server reached but the page may not read it (CORS or local network permission): " + errText(e1));
+    }, function (e2) { setRow("bridge", area, nm, "FAIL", "not reachable: " + errText(e1) + " / " + errText(e2)); });
+  });
+}
+
+/* ---------- wiring ---------- */
+function runAll() {
+  probeEnv(); probeSkills();
+  return Promise.resolve()
+    .then(probeWebMCP).then(probeDesignCraftSample).then(probeRTCLoopback).then(probeWebGPU).then(probeInterop)
+    .then(function () { if (!rows.some(function (r) { return r.id === "bridge"; })) setRow("bridge", "Local bridge (optional)", "fetch http://127.0.0.1:PORT/", "NOT RUN", "no port entered"); })
+    .then(function () { document.body.dataset.result = "done"; });
+}
+document.getElementById("runAll").onclick = runAll;
+document.getElementById("dcSample").onclick = probeDesignCraftSample;
+document.getElementById("dcFile").onchange = function (e) {
+  var f = e.target.files && e.target.files[0]; if (!f) return;
+  f.arrayBuffer().then(function (b) { return readDesignCraft(b, "file"); });
+};
+document.getElementById("dcPicker").onclick = function () {
+  if (typeof window.showOpenFilePicker !== "function") { setRow("dc-picker", "DesignCraft reader", "showOpenFilePicker", "UNSUPPORTED", "use the file input instead"); return; }
+  window.showOpenFilePicker({ multiple: false }).then(function (h) { return h[0].getFile(); }).then(function (f) { return f.arrayBuffer(); })
+    .then(function (b) { return readDesignCraft(b, "file"); }, function (e) { setRow("dc-picker", "DesignCraft reader", "showOpenFilePicker", "FAIL", errText(e)); });
+};
+document.getElementById("rtcJoin").onclick = rtcJoin;
+document.getElementById("bridge").onclick = probeBridge;
+document.getElementById("copy").onclick = function () {
+  var txt = JSON.stringify(report(), null, 1), msg = document.getElementById("copyMsg");
+  document.getElementById("report").value = txt;
+  if (!navigator.clipboard || !navigator.clipboard.writeText) { msg.textContent = "Clipboard API missing here. Select the report box below and copy it by hand."; return; }
+  navigator.clipboard.writeText(txt).then(function () { msg.textContent = "Report copied (" + txt.length + " characters). Paste it back in chat."; },
+    function (e) { msg.textContent = "Copy failed (" + errText(e) + "). Select the report box below and copy it by hand."; });
+};
+probeEnv(); probeSkills();
+</script>
+</body>
+</html>
