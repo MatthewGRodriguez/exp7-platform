@@ -441,6 +441,10 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-22 22:54 CT, Ash
+
+Fourth Safari run of `tests/exp7-workflow.html` (page at `f159772`) after Matthew's reload: 12 PASS, 0 FAIL, 3 NOT RUN (moho has no .moho input; artpack and release are agent-side). AniCraft now passes: 24-frame tween, frame 12 PNG and .anicraft saved. The whole chain ran in about 4 s, driven only through the page's tools over the in-file loopback bridge.
+
 ### 2026-11-22 22:53 CT, Ash
 
 Second and third Safari runs of `tests/exp7-workflow.html` on Matthew's Mac, driven by `workflow.run_all` through the page's own tools over the 8978 bridge (sandbox `20261122T224540-e6d5fd`). Result: 11 PASS, 1 FAIL, 3 NOT RUN.
