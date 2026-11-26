@@ -9,7 +9,7 @@
 // Builders DL (draw list) and Patch write the binary formats documented in API.md. Per frame, JS only uploads the dirty
 // vertex ranges the wasm reports and issues one draw call per contiguous vertex range (usually one per scene).
 const EV = { ENTER: 1, LEAVE: 2, DOWN: 3, UP: 4, CLICK: 5, SCROLL: 6, WHEEL: 7, KEYDOWN: 8, KEYUP: 9, MOVE: 10, CANCEL: 11, DRAGSTART: 12, DRAG: 13, DRAGEND: 14 };
-const XFERR = { '-1': 'unknown group', '-2': 'not finite', '-3': 'rotation or shear on a group with child groups', '-5': 'no scene', '-6': 'opacity outside 0..1' };
+const XFERR = { '-1': 'unknown group', '-2': 'not finite', '-5': 'no scene', '-6': 'opacity outside 0..1' };
 const PATCHERR = { '-3': 'GPOSE rotation or shear on a group with child groups', '-4': 'a group inserted into a rotated or sheared group', '-7': 'GPOSE in a patch with insert, append or remove' };
 const EVNAME = ['', 'enter', 'leave', 'down', 'up', 'click', 'scroll', 'wheel', 'keydown', 'keyup', 'move', 'cancel', 'dragstart', 'drag', 'dragend'];
 const NF = { HIT: 1, HIDDEN: 2, MOVE: 4, XF: 8, DRAG: 16 };      // node flags (DRAG: opt in to drag events and touch drags)
@@ -209,12 +209,23 @@ class DLScene {
   hit(x, y) { const r = this.x.jrd_hit(this.h, x, y) >>> 0; return r === 0xffffffff ? null : r; }
   // group transform on the GPU, no retessellation: m = [a, b, c, d] (x' = a x + c y, y' = b x + d y) about origin [ox, oy] in the
   // group's content px, applied before its scroll / placement offset; gid 0 = the root group. Child groups inherit it; hit tests
-  // and event coordinates use the inverse. Throws (nothing changed) for an unknown group, a value that is not finite, or rotation /
-  // shear on a group that has child groups. Tessellation keeps 0.2 device px only up to the scale it was made at: after scaling
-  // past about 2x call retessGroup(gid).
+  // and event coordinates use the inverse. Any group may rotate or shear, including one with child groups: a child's clip under a
+  // rotated (or projective) parent is tested exactly on the GPU and in hit(). A group's own clip is its rect in its parent's space,
+  // so its own transform does not move it: to turn a clip with its content, transform the parent (for a whole view, gid 0).
+  // Throws (nothing changed) for an unknown group or a value that is not finite. Tessellation keeps 0.2 device px only up to the
+  // scale it was made at: after scaling past about 2x call retessGroup(gid).
   setGroupTransform(gid, m, origin = [0, 0]) { if (!m || m.length !== 4 || !origin || origin.length !== 2) throw Error('setGroupTransform: m must be [a, b, c, d] and origin [ox, oy]');
     const r = this.x.jrd_group_xform(this.h, gid, m[0], m[1], m[2], m[3], origin[0], origin[1]);
     if (r < 0) throw Error('setGroupTransform(' + gid + ') rejected (' + r + (XFERR[r] ? ': ' + XFERR[r] : '') + ')'); this.kick(); }
+  // projective group transform on the GPU, no retessellation: h = [h0 .. h8], a row-major 3x3 on the group's content px
+  // (x' = (h0 x + h1 y + h2) / (h6 x + h7 y + h8), y' = (h3 x + h4 y + h5) / (h6 x + h7 y + h8)), applied before its scroll /
+  // placement offset in place of setGroupTransform's matrix / origin / translation (until one of setGroupTransform / setGroupPose
+  // is called again; the opacity is kept). Perspective, distort (four free corners: JRender.quadMatrix) and skew. Child groups and
+  // their clips follow it; hit tests and event coordinates use the inverse; what lies where the map's w is 0 or negative is not
+  // drawn and cannot be hit. Throws (nothing changed) for an unknown group or a value that is not finite.
+  setGroupMatrix(gid, h) { if (!h || h.length !== 9) throw Error('setGroupMatrix: h must be a row-major 3x3 [h0 .. h8]');
+    const r = this.x.jrd_group_matrix(this.h, gid, h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], h[8]);
+    if (r < 0) throw Error('setGroupMatrix(' + gid + ') rejected (' + r + (XFERR[r] ? ': ' + XFERR[r] : '') + ')'); this.kick(); }
   // group opacity on the GPU (0..1, children multiply), no retessellation: a = 0.5 halves every vertex alpha in the group. It is a
   // per-vertex fade, not a layer: overlapping items inside the group show through each other (as fading each item would). Throws
   // (nothing changed) for an unknown group or an opacity that is not a number in 0..1.
@@ -823,7 +834,21 @@ class TextField {
   remove() { this.blur(); this.off(); clearInterval(this.bt); const F = this.r.fields, k = F.indexOf(this); if (k >= 0) F.splice(k, 1); if (this.s.h) this.s.patch(new Patch().remove(this.id).remove(this.gid)); this.r.request(); }
 }
 
-root.JRender = { EV, linear, radial, conic, ellipse, frame, frameStats, EVNAME, NF, MOD, RS, GF, F, rgba, hex, b64ToBytes, b91ToBytes, embedded, DL, Patch, Core, DLScene, GPUContext, Renderer, ANIM, SMNAME, POSES, ViewStates, graphemeBounds, TextEdit, TextField };
+// row-major 3x3 homography taking the rect r = [x, y, w, h] (content px) to the quad q = [[x, y] top-left, top-right, bottom-right,
+// bottom-left] (for setGroupMatrix: distort and perspective by corners). Throws for a degenerate rect or quad.
+function quadMatrix(r, q) {
+  if (!r || r.length !== 4 || !(r[2] > 0 && r[3] > 0) || !q || q.length !== 4) throw Error('quadMatrix: r = [x, y, w, h] (w, h > 0) and q = four [x, y] corners');
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1; if (!(Math.abs(den) > 1e-12)) throw Error('quadMatrix: degenerate quad');
+  const g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+  // unit square -> quad (Heckbert), then the rect -> unit square
+  const S = [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1];
+  const N = [1 / r[2], 0, -r[0] / r[2], 0, 1 / r[3], -r[1] / r[3], 0, 0, 1], M = [];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) M.push(S[i * 3] * N[j] + S[i * 3 + 1] * N[3 + j] + S[i * 3 + 2] * N[6 + j]);
+  if (!M.every(Number.isFinite)) throw Error('quadMatrix: degenerate quad'); return M;
+}
+
+root.JRender = { quadMatrix, EV, linear, radial, conic, ellipse, frame, frameStats, EVNAME, NF, MOD, RS, GF, F, rgba, hex, b64ToBytes, b91ToBytes, embedded, DL, Patch, Core, DLScene, GPUContext, Renderer, ANIM, SMNAME, POSES, ViewStates, graphemeBounds, TextEdit, TextField };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 

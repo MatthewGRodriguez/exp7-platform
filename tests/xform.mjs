@@ -32,7 +32,7 @@ async function coreOf(JR, wasm) { const c = await JR.Core.create(wasm); for (con
 const words = (s, k) => new Uint32Array(s.buf(k).slice().buffer);
 /* everything a host reads after a step; groups split into the old 8-word record and the new matrix words */
 function state(s, stride) { const g = words(s, 1), n = g.length / stride, head = [], mat = [];
-  for (let i = 0; i < n; i++) { head.push(...g.slice(i * stride, i * stride + 8)); if (stride === 12) mat.push(...g.slice(i * stride + 8, i * stride + 12)); }
+  for (let i = 0; i < n; i++) { head.push(...g.slice(i * stride, i * stride + 8)); if (stride >= 12) mat.push(...g.slice(i * stride + 8, i * stride + 12)); }
   return { v: sha(Buffer.from(s.buf(0))), r: sha(Buffer.from(s.buf(3))), u: sha(Buffer.from(s.buf(2))), d: sha(Buffer.from(s.buf(4))), g: sha(Buffer.from(new Uint32Array(head).buffer)), n, mat, fl: s.flags() }; }
 const ONE = 0x3f800000;
 const identityMats = st => { for (let i = 0; i < st.mat.length; i += 4) if (st.mat[i] !== ONE || st.mat[i + 1] !== 0 || st.mat[i + 2] !== 0 || st.mat[i + 3] !== ONE) return false; return st.mat.length === st.n * 4; };
@@ -73,7 +73,7 @@ export async function xform(load) {
   /* 1 parity: synthetic corpus */
   { const so = co.createScene(400, 700, 1), sn = cn.createScene(400, 700, 1), steps = corpus(JR), probes = [];
     for (let y = 5; y < 700; y += 23) for (let x = 7; x < 400; x += 29) probes.push([x, y]);
-    for (const [name, f] of steps) { f(so); f(sn); const a = state(so, 8), b = state(sn, 12);
+    for (const [name, f] of steps) { f(so); f(sn); const a = state(so, 8), b = state(sn, 32);
       C.ok('synthetic / ' + name + ': same vertices, ranges, uniforms and dirty ranges', a.v === b.v && a.r === b.r && a.u === b.u && a.d === b.d, JSON.stringify({ a, b }));
       C.ok('synthetic / ' + name + ': same group offsets and clips, identity matrices', a.g === b.g && a.n === b.n && identityMats(b));
       const bad = probes.filter(([x, y]) => so.hit(x, y) !== sn.hit(x, y)); C.ok('synthetic / ' + name + ': same hit results at ' + probes.length + ' points', bad.length === 0, JSON.stringify(bad.slice(0, 4)));
@@ -83,7 +83,7 @@ export async function xform(load) {
   if (load) { let views = 0, bytes = 0; const bad = [];
     const one = (tag, W, L) => { Object.keys(L.Ls).forEach(k => { const V = L.Ls[k], dl = new JR.U8(W.JRViews.fullDL(V, L.colW, V.H).bytes()); /* copied into the host's realm */ views++; bytes += dl.length;
       for (const dpr of [1, 2]) { const so = co.createScene(L.colW, Math.max(1, V.H), dpr), sn = cn.createScene(L.colW, Math.max(1, V.H), dpr);
-        so.load(dl); sn.load(dl); let a = state(so, 8), b = state(sn, 12);
+        so.load(dl); sn.load(dl); let a = state(so, 8), b = state(sn, 32);
         if (!(a.v === b.v && a.r === b.r && a.u === b.u && a.g === b.g && identityMats(b))) bad.push(tag + ' ' + k + ' dpr ' + dpr);
         for (let y = 3; y < V.H; y += 17) for (let x = 5; x < L.colW; x += 41) if (so.hit(x, y) !== sn.hit(x, y)) { bad.push(tag + ' ' + k + ' hit ' + x + ',' + y); y = V.H; break; }
         so.free(); sn.free(); } }); };

@@ -62,7 +62,7 @@ export async function paints() {
     const posed = recs.find(r => r[8] === 1.5); C.ok('the posed group record has fade 1 - 0.4 and the matrix', posed && Math.abs(posed[2] - 0.6) < 1e-6 && posed[11] === 1.5, JSON.stringify(posed));
     C.ok('groupOpacity reads it back', Math.abs(s.groupOpacity(50) - 0.4) < 1e-6 && s.groupOpacity(0) === 1);
     C.ok('the posed part still hits where it is drawn (scaled about 120, 90)', s.hit(120, 90) === 51 && s.hit(95, 90) === 51 && s.hit(150, 90) === null, [s.hit(120, 90), s.hit(95, 90), s.hit(150, 90)]);
-    s.setGroupOpacity(60, 0.5); s.setGroupOpacity(61, 0.5); const g2 = F32(s, 1); const fades = []; for (let i = 0; i < g2.length / 12; i++) fades.push(g2[i * 12 + 2]);
+    s.setGroupOpacity(60, 0.5); s.setGroupOpacity(61, 0.5); const g2 = F32(s, 1); const fades = []; for (let i = 0; i < g2.length / 32; i++) fades.push(g2[i * 32 + 2]);
     C.ok('a child group\'s fade multiplies with its parent\'s (0.5 x 0.5 opacity is fade 0.75)', fades.includes(0.75) && fades.includes(0.5), fades.join(','));
     const t0 = sha(Buffer.from(s.buf(1)));
     C.ok('bad poses throw and change nothing', throws(() => s.setGroupPose(50, [1, 0, 0, 1], [0, 0], [0, 0], 1.2), /opacity outside/) && throws(() => s.setGroupOpacity(50, NaN), /not finite/)

@@ -21,7 +21,7 @@ fn board(n: u32) -> Vec<u8> {
 fn drawn(h: u32, m: f32) -> Vec<u32> {
     let v = words(h, 0); let r = words(h, 3); let g: Vec<f32> = words(h, 1).iter().map(|&x| f32::from_bits(x)).collect(); let (sw, sh) = (900.0f32, 620.0f32); let mut out = vec![];
     for p in r.chunks_exact(2) { for t in (p[0] as usize..(p[0] + p[1]) as usize).step_by(3) { let s = &v[t * 4..(t + 3) * 4]; if s.iter().all(|&x| x == 0) { continue }
-        { let gi = s[3] as usize; let (ox, oy) = (g[gi * 12], g[gi * 12 + 1]); let c = [g[gi * 12 + 4].max(0.0) - m, g[gi * 12 + 5].max(0.0) - m, g[gi * 12 + 6].min(sw) + m, g[gi * 12 + 7].min(sh) + m];
+        { let gi = s[3] as usize; let (ox, oy) = (g[gi * GW], g[gi * GW + 1]); let c = [g[gi * GW + 4].max(0.0) - m, g[gi * GW + 5].max(0.0) - m, g[gi * GW + 6].min(sw) + m, g[gi * GW + 7].min(sh) + m];
             let ys = [f32::from_bits(s[1]) + oy, f32::from_bits(s[5]) + oy, f32::from_bits(s[9]) + oy]; let xs = [f32::from_bits(s[0]) + ox, f32::from_bits(s[4]) + ox, f32::from_bits(s[8]) + ox];
             if xs.iter().cloned().fold(f32::MIN, f32::max) < c[0] || xs.iter().cloned().fold(f32::MAX, f32::min) > c[2] || ys.iter().cloned().fold(f32::MIN, f32::max) < c[1] || ys.iter().cloned().fold(f32::MAX, f32::min) > c[3] { continue } }
         out.extend_from_slice(s) } }
