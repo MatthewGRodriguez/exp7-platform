@@ -441,6 +441,11 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-26 15:57 CT, Ash
+- JRender PR #53 (MatthewGRodriguez/exp7-jrender, branch ash/projective-groups, 2 commits e452ba5 + a47f807): per-group 3x3 projective matrices, rotation/shear on groups with child groups, exact rotated/projective clips, inverse-homography hits. For Matthew to merge; not merged.
+- Composer skeleton in tests/exp7-composer/ (composer.html, fixtures-budget.mjs made-up data, proof.mjs, preview-composed.png). 8 live view layers, Free Transform gizmo (move, rotate, scale, skew, distort, perspective), layers panel, save/load exp7-composition/1. proof.mjs all PASS in headless Chrome; Safari WebKit run still pending.
+- Handle art is still placeholder; the art comes through gates 2-5 (gate 1 approved 15:19 CT).
+
 ### 2026-11-26 15:18 CT, Ash
 
 Composer brief bmwy1jyjnxx (Free Transform gizmo + Layers). Matthew approved the phase-1 proposal at 15:16 CT: corners proportional by default (Shift frees), live tappable universal views from the latest lean on made-up fixtures (Calendar, Board, Plan, Resources, Expense/Income/Debt/Asset boards), no snapping, skew + distort + perspective in v1, groups that rotate. Probe (box, /workspace/gizmo-probe/probe.mjs, lean 1.8.124, made-up fixture atlas): each universal view is one leaf group (JRViews.GID 7) under the root; rotating the root is rejected (-3), rotating gid 7 works and hit() follows the drawn node; the view group's clip stays axis-aligned, so rotated corners get cut (needs the JRender change). Stage 1 gate opened 15:18 CT with tests/exp7-gizmo/gizmo.params.json (sandbox pipeline/gizmo/gizmo.params.json) and the 5 Krita/Inkscape refs; waiting on Matthew. JRender work (3x3 projective group matrix, inverse-homography hits, projected clips, rotation on groups with children) goes on an exp7-jrender branch for Matthew to merge.
