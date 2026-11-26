@@ -441,6 +441,10 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-26 15:18 CT, Ash
+
+Composer brief bmwy1jyjnxx (Free Transform gizmo + Layers). Matthew approved the phase-1 proposal at 15:16 CT: corners proportional by default (Shift frees), live tappable universal views from the latest lean on made-up fixtures (Calendar, Board, Plan, Resources, Expense/Income/Debt/Asset boards), no snapping, skew + distort + perspective in v1, groups that rotate. Probe (box, /workspace/gizmo-probe/probe.mjs, lean 1.8.124, made-up fixture atlas): each universal view is one leaf group (JRViews.GID 7) under the root; rotating the root is rejected (-3), rotating gid 7 works and hit() follows the drawn node; the view group's clip stays axis-aligned, so rotated corners get cut (needs the JRender change). Stage 1 gate opened 15:18 CT with tests/exp7-gizmo/gizmo.params.json (sandbox pipeline/gizmo/gizmo.params.json) and the 5 Krita/Inkscape refs; waiting on Matthew. JRender work (3x3 projective group matrix, inverse-homography hits, projected clips, rotation on groups with children) goes on an exp7-jrender branch for Matthew to merge.
+
 ### 2026-11-26 14:56 CT, Ash
 
 **Matthew updated the Craft apps at about 14:38 CT. The bridge is restarted with two fixes, as PID 58359 on 8978 in sandbox 20261126T145540-27c8fd. Reload the page and Connect to re-run the door handle live.**
