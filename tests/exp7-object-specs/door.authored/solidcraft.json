@@ -1,0 +1,266 @@
+{
+ "note": "Door handle (brief bmwxuthbqgz): a long escutcheon backplate with rounded corners and a raised rose boss, a square spindle, a hub and a curved lever swept along a 3D spline with a rounded grip end.",
+ "steps": [
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.box",
+    "params": {
+     "length": 48,
+     "width": 8,
+     "height": 200,
+     "corner": [
+      -24,
+      -8,
+      0
+     ],
+     "body_name": "Plate"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Plate",
+     "edges": [
+      [
+       -24,
+       -4,
+       0
+      ],
+      [
+       24,
+       -4,
+       0
+      ],
+      [
+       -24,
+       -4,
+       200
+      ],
+      [
+       24,
+       -4,
+       200
+      ]
+     ],
+     "radius": 16
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      -8,
+      140
+     ],
+     "axis": [
+      0,
+      -1,
+      0
+     ],
+     "radius": 18,
+     "height": 6,
+     "operation": "join",
+     "targets": [
+      "Plate"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Plate",
+     "edges": [
+      [
+       0,
+       -14,
+       158
+      ]
+     ],
+     "radius": 2.5
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Plate",
+     "edges": [
+      [
+       -24,
+       -8,
+       100
+      ],
+      [
+       24,
+       -8,
+       100
+      ]
+     ],
+     "radius": 2.5
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.box",
+    "params": {
+     "length": 8,
+     "width": 12,
+     "height": 8,
+     "corner": [
+      -4,
+      -14,
+      136
+     ],
+     "body_name": "Lever"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      0,
+      -14,
+      140
+     ],
+     "axis": [
+      0,
+      -1,
+      0
+     ],
+     "radius": 10,
+     "height": 20,
+     "operation": "join",
+     "targets": [
+      "Lever"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.create",
+    "params": {
+     "plane": "XY",
+     "name": "ArmPath"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.options",
+    "params": {
+     "sketch_3d": true
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.spline3d",
+    "params": {
+     "points": [
+      [
+       0,
+       -22,
+       140
+      ],
+      [
+       40,
+       -26,
+       140
+      ],
+      [
+       82,
+       -28,
+       136
+      ],
+      [
+       115,
+       -24,
+       128
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.finish",
+    "params": {}
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.pipe",
+    "params": {
+     "path_sketch": "ArmPath",
+     "path": [
+      "w1"
+     ],
+     "diameter": 17,
+     "operation": "join",
+     "targets": [
+      "Lever"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.sphere",
+    "params": {
+     "center": [
+      115,
+      -24,
+      128
+     ],
+     "radius": 9.3,
+     "operation": "join",
+     "targets": [
+      "Lever"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Lever",
+     "edges": [
+      [
+       0,
+       -34,
+       150
+      ]
+     ],
+     "radius": 1.5
+    }
+   }
+  }
+ ]
+}

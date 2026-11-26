@@ -1,0 +1,138 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "bmwxuthbqgz",
+ "title": "Door handle",
+ "views": {
+  "object": {
+   "w": 320,
+   "h": 320
+  },
+  "card": {
+   "w": 400,
+   "h": 320
+  }
+ },
+ "light": {
+  "type": "AREA",
+  "sizeM": 0.5,
+  "azimuthDeg": -55,
+  "elevationDeg": 42,
+  "distanceM": 1.4
+ },
+ "camera": {
+  "focalMm": 135,
+  "elevationDeg": 18,
+  "azimuthDeg": -34,
+  "framing": 1.1
+ },
+ "render": {
+  "samples": 128,
+  "scale": 2
+ },
+ "object": {
+  "kind": "parts",
+  "parts": [
+   {
+    "name": "Plate",
+    "boundsMm": {
+     "min": [
+      -24,
+      -14,
+      0
+     ],
+     "max": [
+      24,
+      0,
+      200
+     ]
+    },
+    "material": {
+     "color": "nickel",
+     "roughness": 0.35,
+     "specular": 0.5
+    }
+   },
+   {
+    "name": "Lever",
+    "boundsMm": {
+     "min": [
+      -10,
+      -37,
+      118
+     ],
+     "max": [
+      125,
+      -2,
+      150
+     ]
+    },
+    "pivot": [
+     0,
+     -20,
+     140
+    ],
+    "material": {
+     "color": "nickel",
+     "roughness": 0.28,
+     "specular": 0.5
+    }
+   }
+  ]
+ },
+ "motions": [
+  {
+   "id": "pull",
+   "trigger": "press",
+   "part": "Lever",
+   "kind": "rotate",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "from": 0,
+   "to": 38,
+   "durationMs": 200,
+   "easing": "easeOut",
+   "release": {
+    "durationMs": 360,
+    "easing": "easeOut",
+    "overshoot": 3
+   }
+  }
+ ],
+ "interaction": {
+  "interrupt": "ignore"
+ },
+ "palette": {
+  "paper": "#FFFFFF",
+  "ink": "#1F1D2B",
+  "mutedInk": "#5A5670",
+  "rule": "#E3E0EA",
+  "lavender": "#C9B8F2",
+  "mint": "#BFE8D6",
+  "nickel": "#C7C9CC"
+ },
+ "card": {
+  "title": "Door handle",
+  "button": "Press and hold",
+  "result": "Latched",
+  "resultEnd": "Unlatched",
+  "resultBusy": "Pulling down...",
+  "resultBusyBack": "Springing back...",
+  "buttonFill": "mint"
+ },
+ "poses": {
+  "hoverLiftMm": 1,
+  "pressScale": 0.98,
+  "framesPerMotion": 8
+ },
+ "timing": {
+  "pressMs": 60
+ },
+ "authoring": {
+  "solid": "authored/solidcraft.json",
+  "look": "authored/look.py",
+  "toneBands": 4
+ }
+}

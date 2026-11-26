@@ -441,6 +441,23 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-26 14:20 CT, Ash
+
+**Door handle (brief bmwxuthbqgz) is set up on the live page and waiting at the stage 1 gate.** Bridge 0.9.0, PID 52600, sandbox 20261126T134255-0cf49b. Stage 0 PASS (4 Commons refs stored again). The stage 1 gate opened at 13:59 CT and nobody decided within 20 minutes, so the run stopped at 14:19 CT. The gate is still open (pending), and nothing was approved by me. Once Matthew approves it, the run continues with `node tests/exp7-live-door.mjs 1` (with door.json and door.authored/ beside it).
+
+- **Spec and art:** `tests/exp7-object-specs/door.json` plus `door.authored/`.
+  - Plate: a 48 x 8 x 200 mm backplate with 16 mm corner fillets, a raised rose boss (r18) and softened edges.
+  - Lever: a square spindle, a hub, and a 17 mm arm swept along a 3D spline with a 9.3 mm ball grip.
+  - Press pulls the lever down 38 deg in 200 ms; release springs it back in 360 ms with a 3 deg overshoot.
+  - look.py: brushed satin nickel with a stretched-noise roughness grain, bevels, weighted normals and two screws. Its SHA-256 is 5473836c719d1a9db9483071dc36b271af9094c8d08533b2647d0297f87d99fd.
+- **Test side first (port 18979, not the live page):** three fixes were needed before a run went green.
+  - The frustum check needed at least 135 mm.
+  - A hub-face fillet hit the arm, so the hub was made longer.
+  - The key light at 0.6 m was refused as "changed" (see the bug below).
+  - The final test run passed stages 0-6 and 8-10, with stage 7 skipped (Moho) and stage 10 at 14 pass / 0 fail / 4 blocked.
+- **Bug (not fixed yet; fixing it needs a bridge restart and a reload):** blender_job.py compares the key light size with `abs(size - sizeM) > 1e-9`, but Blender stores it as a float32. Any size that float32 cannot hold exactly (0.6) fails as "the key light was changed". The energy check (1e-6) can fail the same way at higher wattages. The fix is a relative tolerance of about 1e-5. Until then, use 0.5, 0.25 or 0.75.
+- **Limit seen:** the drawn shadow of the authored parts is still the bounds-box hull (a big wedge in the views).
+
 ### 2026-11-26 13:42 CT, Ash
 
 **Option A built: authored per-app stages under sandbox-exec, plus the press trigger. Bridge 0.9.0. Reload the page and Connect.** Moho stays render-only. No door-handle art was authored and no gates were opened on the live page.
