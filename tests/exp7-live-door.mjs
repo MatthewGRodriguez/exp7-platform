@@ -44,12 +44,12 @@ async function gate(n) {
 }
 async function waitGate(n) {
   const t0 = Date.now();
-  while (Date.now() - t0 < 20 * 60000) {
+  while (Date.now() - t0 < (+process.env.GATEMIN || 20) * 60000) {
     const w = await call("gate.wait", { stage: n, timeoutMs: 25000 });
     if (!w.ok) { log("gate.wait", n, "error", JSON.stringify(w).slice(0, 300)); await sleep(5000); continue; }
     const st = w.result.gate.state; if (st !== "pending") { log("gate", n, st, w.result.gate.note ? "note: " + w.result.gate.note : "", JSON.stringify(w.result.gate.comment || w.result.gate.feedback || "").slice(0, 400)); return st; }
   }
-  log("gate", n, "still pending after 20 min"); return "timeout";
+  log("gate", n, "still pending after " + (+process.env.GATEMIN || 20) + " min"); return "timeout";
 }
 log("live run from stage", FROM);
 if (FROM === 0) {

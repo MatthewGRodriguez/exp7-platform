@@ -441,6 +441,24 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-26 14:34 CT, Ash
+
+**Door handle (brief bmwxuthbqgz) finished live: stages 0-6 and 8-10 PASS, stage 7 SKIPPED (Moho is render-only). The brief is marked done.**
+- Every gate was approved by Matthew in the page (1 at 14:21, 2 at 14:23, 3 at 14:24, 4 at 14:27, 5 at 14:28, 6-8 at 14:30, 9 at 14:30, 10 at 14:33 CT). None was approved by an agent.
+- **Stage results:**
+  - Stage 3: Blender ran sandboxed under sandbox-exec in 132 s for 22 poses.
+  - Stage 5: 576 paths over 19 pages.
+  - Stage 10: 14 pass / 0 fail / 4 blocked (banned-words, safari-webgpu, screen-reader, release-pack).
+- **His real Safari presses** (`tests/exp7-door-live/live-presses.json`, from `pipeline.status` metrics, no token), 14:30-14:33 CT:
+  - 114 state changes: 30 presses (27 on the handle, 3 on the button), 29 holds, 30 releases, 25 settled at rest. The rest were re-pressed during the spring-back.
+  - 30 click-path latencies of 29-62 ms (mean 37, limit 120).
+- **Preview sheets** (made from the live sandbox files) are in `tests/exp7-door-live/`: Blender renders, the trace (flat band fills), and the DesignCraft pages plus the card.
+- **Driver:** `tests/exp7-live-door.mjs` (`STEP=1` stops when the next gate opens; `GATEMIN` sets the gate wait), with `run678.sh` / `run910.sh` and the run log beside it.
+- **Still open:**
+  - The `report.get` token leak.
+  - The float32 key-light check.
+  - The bounds-box shadow for authored parts.
+
 ### 2026-11-26 14:24 CT, Ash
 
 **Door handle live run: gates 1 and 2 were approved by Matthew (14:21 and 14:23 CT), and stages 1 and 2 passed.** Stage 2 SolidCraft: Plate is 21 faces, Lever is 12 faces, both closed and one piece each, inside their bounds. The stage 3 gate opened at 14:24 CT with look.py (SHA-256 5473836c…99fd, 2714 B) and is waiting for him.
