@@ -142,7 +142,7 @@ t("face-id decoding: exact and dithered colours map back; strange colours are co
 });
 
 // ---------- generic parts kind: any rigid parts + motions ----------
-const OS = Object.fromEntries(["pyramid", "tin", "lamp"].map((k) => [k, JSON.parse(readFileSync(new URL("./exp7-object-specs/" + k + ".json", import.meta.url), "utf8"))]));
+const OS = Object.fromEntries(["pyramid", "tin", "lamp", "plunger"].map((k) => [k, JSON.parse(readFileSync(new URL("./exp7-object-specs/" + k + ".json", import.meta.url), "utf8"))]));
 t("object example specs (pyramid spin, tin lid lift + twist, lamp arm + shade chain) are valid", () => { Object.entries(OS).forEach(([k, s]) => assert.deepEqual(JSON.parse(JSON.stringify(P.validate(s).errors)), [], k)); });
 t("convex parts: exact counts and volumes (pyramid F5/E8/V5, b^2 h/3; 24-gon cylinder F26/E72/V48)", () => {
   const py = P.object.compile(OS.pyramid).G.parts[0], pr = OS.pyramid.object.parts[0].primitive;
@@ -169,9 +169,96 @@ t("motions: pyramid spin is a whole turn eased in-out; lamp shade rides its arm 
 t("object params, SolidCraft plans and state tables for every example", () => {
   Object.entries(OS).forEach(([k, s]) => {
     const prm = P.object.params(s), sp = P.object.solidPlan(prm), st = P.object.stateTable(s).json;
-    assert.ok(prm.frustum.chosenOk, k + " lens"); assert.deepEqual(JSON.parse(JSON.stringify(P.checkStateTable(st))), [], k);
+    assert.ok(prm.frustum.chosenOk, k + " lens"); assert.ok(prm.framing.ok, k + " framing " + JSON.stringify(prm.framing)); assert.deepEqual(JSON.parse(JSON.stringify(P.checkStateTable(st))), [], k);
     assert.ok(sp.steps.filter((x) => x.command === "solid.split_body").length === prm.geometry.parts.reduce((a, p) => a + p.faces, 0), k + " one split per face plane");
   });
   assert.ok(P.object.stateTable(OS.pyramid).json.states.queued, "pyramid queues a click while spinning");
+});
+t("press trigger: down plays from -> to and holds, release plays back with its own timing (generic, any part)", () => {
+  const s = OS.plunger, M = P.object.compile(s), poses = P.object.poses(M), names = poses.map((p) => p.name);
+  assert.equal(M.mode, "press"); assert.equal(M.timelineMs, 260); assert.equal(M.releaseMs, 360);
+  assert.ok(!names.includes("pressed"), "no click squish pose in press mode"); assert.ok(names.includes("end"));
+  assert.equal(names.filter((n) => /^play-/.test(n)).length, 8); assert.equal(names.filter((n) => /^back-/.test(n)).length, 8);
+  const push = M.motions.find((m) => m.id === "push");
+  assert.equal(P.object.releaseValue(push, 0), -16); assert.equal(P.object.releaseValue(push, 360), 0);
+  assert.ok(Math.max(...poses.filter((p) => /^back-/.test(p.name)).map((p) => p.values.push)) > 1.5, "release overshoot springs past rest");
+  assert.ok(poses.filter((p) => /^play-/.test(p.name)).every((p) => p.values.push <= 0 && p.values.push >= -16), "no overshoot on the way down (none set)");
+  const st = P.object.stateTable(s).json; assert.deepEqual(Object.keys(st.states).join(), "idle,hover,pressing,held,releasing");
+  assert.ok(st.transitions.some((x) => x.from === "pressing" && x.to === "releasing" && /pointerleave/.test(x.event)), "leaving while pressed releases");
+  assert.ok(st.transitions.some((x) => x.from === "releasing" && x.to === "pressing"), "pressing again while it returns picks up");
+  const bad = (f) => { const c = JSON.parse(JSON.stringify(s)); f(c); return P.validate(c).errors.join(); };
+  assert.match(bad((c) => { c.motions[0].toggle = true; }), /no toggle or loop/);
+  assert.match(bad((c) => { c.motions[0].to = 0; }), /must move/);
+  assert.match(bad((c) => { c.motions[0].release.easing = "bounce"; }), /release\.easing/);
+  assert.match(bad((c) => { c.motions.push({ id: "spin", trigger: "click", part: "Base", kind: "rotate", axis: [0, 0, 1], from: 0, to: 360, durationMs: 300, easing: "linear" }); }), /exclude each other/);
+  assert.match(bad((c) => { c.interaction.interrupt = "queue"; }), /ignore for press/);
+  assert.match(bad((c) => { delete c.card.resultBusyBack; }), /resultBusyBack/);
+  assert.match(bad((c) => { c.motions[1].trigger = "click"; c.motions[1].release = { durationMs: 100, easing: "linear" }; }), /only a press motion has a release/);
+  const prm = P.object.params(s); assert.equal(prm.timeline.mode, "press"); assert.equal(prm.timeline.releaseFrameMs, 40);
+});
+
+t("free path: authored parts need bounds + authoring; the lever spec is valid; params carry a per-part id pass", () => {
+  const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8"));
+  const v = P.object.validate(L); assert.deepEqual(JSON.parse(JSON.stringify(v.errors)), []);
+  const bad = (f) => { const c = JSON.parse(JSON.stringify(L)); f(c); return P.object.validate(c).errors.join(" | "); };
+  assert.match(bad((c) => { delete c.authoring; }), /needs spec.authoring/);
+  assert.match(bad((c) => { c.authoring.look = "../look.py"; }), /authoring.look/);
+  assert.match(bad((c) => { c.authoring.solid = "authored/x.py"; }), /authoring.solid/);
+  assert.match(bad((c) => { c.object.parts[0].primitive = { type: "box", sizeMm: [1, 1, 1] }; }), /exactly one of primitive, mesh or boundsMm/);
+  assert.match(bad((c) => { c.object.parts[0].boundsMm.max[2] = 0.5; }), /each axis 1..2000/);
+  assert.match(bad((c) => { c.authoring.toneBands = 9; }), /toneBands/);
+  const prm = P.object.params(L);
+  assert.equal(prm.geometry.idMode, "part"); assert.equal(prm.idColors.length, 3); assert.equal(prm.geometry.authoring.look, "authored/look.py");
+  assert.ok(prm.framing.ok); assert.equal(P.object.solidPlan(prm).steps.length, 0);
+  // the plunger with an authoring block keeps its primitive recipe for its parts and drops the formula checks to structural ones
+  const pl = JSON.parse(JSON.stringify(OS.plunger)); pl.authoring = { solid: "authored/solidcraft.json", look: "authored/look.py" };
+  const pp = P.object.params(pl); assert.equal(pp.geometry.idMode, "part"); assert.ok(P.object.solidPlan(pp).steps.length > 0); assert.equal(P.object.solidPlan(pp).hinges.length, 0);
+});
+t("free path: structural solid checks (names, closed, one piece, inside and filling the bounds, hinge on its part)", () => {
+  const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8")), prm = P.object.params(L);
+  const good = { bodies: [
+    { name: "Plate", closed: true, kernel: { shells: 1 }, volume_mm3: 54788, faces: 10, bbox: { min: [-20, -10, 0], max: [20, 0, 140] } },
+    { name: "Lever", closed: true, kernel: { shells: 1 }, volume_mm3: 23313, faces: 7, bbox: { min: [-9, -43.5, 76.5], max: [120.5, -10, 104] } }] };
+  const ok = P.object.freeCheck(prm, good); assert.ok(ok.ok, ok.bad.join("; ")); assert.equal(ok.pivots.length, 1);
+  const tweak = (f) => { const m = JSON.parse(JSON.stringify(good)); f(m); return P.object.freeCheck(prm, m).bad.join(" | "); };
+  assert.match(tweak((m) => { m.bodies[1].kernel.shells = 2; }), /2 separate pieces/);
+  assert.match(tweak((m) => { m.bodies[1].closed = false; }), /not closed/);
+  assert.match(tweak((m) => { m.bodies[1].bbox.max[0] = 125; }), /outside its declared bounds/);
+  assert.match(tweak((m) => { m.bodies[1].bbox.max[0] = 40; }), /fills only/);
+  assert.match(tweak((m) => { m.bodies.push({ name: "Extra", closed: true, volume_mm3: 1, bbox: { min: [0, 0, 0], max: [1, 1, 1] } }); }), /SolidCraft bodies/);
+  assert.match(tweak((m) => { m.bodies[1].bbox.max[1] = -14; m.bodies[1].bbox.min[1] = -44; }), /pivot .* off Lever/);
+});
+t("mask trace pieces: crack loops (outer, holes, pinches), Douglas-Peucker, enclosure", () => {
+  const w = 40, h = 30, sel = new Uint8Array(w * h);
+  for (let y = 5; y < 25; y++) for (let x = 5; x < 30; x++) sel[y * w + x] = 1;
+  for (let y = 10; y < 18; y++) for (let x = 12; x < 20; x++) sel[y * w + x] = 0;
+  const L = JSON.parse(JSON.stringify(P.object.crackLoops(sel, w, h)));
+  assert.deepEqual(L.map((l) => l.area).sort((a, b) => a - b), [-500, 64]);
+  assert.deepEqual(P.object.dpClosed(L.find((l) => l.area < 0).pts, 0.7).length, 4);
+  assert.equal(P.object.enclosedBy(sel, w, h).length, 64);
+  const d = new Uint8Array(w * h); d[0] = 1; d[w + 1] = 1; // diagonal pinch: one figure-eight loop covering both pixels (same orientation, so it fills both)
+  assert.equal(JSON.parse(JSON.stringify(P.object.crackLoops(d, w, h))).reduce((a, l) => a + l.area, 0), -2);
+});
+t("mask trace: synthetic renders give per-part silhouettes, tone bands with gradients, a lift fit; a hole fails", () => {
+  const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8")), S = P.object.setup(L), sc = L.render.scale;
+  const W = S.cam.renderW, H = S.cam.renderH, codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)];
+  const mk = (fill) => { const d = new Uint8Array(W * H * 4); for (let q = 0; q < W * H; q++) { const c = fill(q % W, Math.floor(q / W)); d[q * 4] = c[0]; d[q * 4 + 1] = c[1]; d[q * 4 + 2] = c[2]; d[q * 4 + 3] = 255; } return { w: W, h: H, data: d }; };
+  const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
+  const plate = (x, y) => x >= 200 && x < 280 && y >= 200 && y < 480, lever = (x, y, lift) => x >= 240 && x < 470 && y >= 250 - lift && y < 280 - lift;
+  S.P.forEach((p) => {
+    if (p.hidden) return; const lift = Math.round((p.liftMm || 0) * 2);
+    images[p.name] = mk((x, y) => lever(x, y, lift) ? [120 + (x - 240) / 2, 100 + (x - 240) / 2, 200] : plate(x, y) ? (x < 240 ? [150, 200, 170] : [190, 240, 210]) : (x > 280 + lift && x < 330 + lift && y > 300 && y < 480 ? [150, 150, 150] : [230, 230, 230]));
+    ids[p.name] = mk((x, y) => lever(x, y, lift) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]);
+  });
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, ids))), idle = f.poses.idle;
+  assert.equal(f.mode, "masks"); assert.deepEqual(idle.order.slice().sort(), ["Lever", "Plate"]);
+  const pl = idle.parts.find((x) => x.part === "Plate"), lv = idle.parts.find((x) => x.part === "Lever");
+  assert.ok(pl.bands >= 2, "plate has two tones"); assert.ok(lv.layers.some((l) => l.gradient), "the lever's ramp becomes a gradient");
+  const plan = P.object.drawPlan(L, f); assert.ok(plan.object.drawings.find((d) => d.id === "idle").shapes.filter((s) => s.role === "body").length >= 3);
+  // the plate drawn first, under the lever: its silhouette extends under the lever (no seam)
+  if (idle.order[0] === "Plate") { const sil = pl.layers[0].loops[0]; assert.ok(Math.max(...sil.map((q) => q[0])) >= 280 / sc - 0.5); }
+  // a through-hole in a part fails
+  const hole = JSON.parse(JSON.stringify({})); const idsH = Object.assign({}, ids); idsH.idle = mk((x, y) => (x >= 225 && x < 235 && y >= 400 && y < 420) ? [0, 0, 0] : lever(x, y, 0) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]);
+  assert.throws(() => P.object.maskTrace(L, hole, images, idsH), /hole/);
 });
 console.log(n + " checks passed");

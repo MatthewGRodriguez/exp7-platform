@@ -1,0 +1,138 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "t-lever",
+ "title": "Lever (test)",
+ "views": {
+  "object": {
+   "w": 320,
+   "h": 320
+  },
+  "card": {
+   "w": 400,
+   "h": 320
+  }
+ },
+ "light": {
+  "type": "AREA",
+  "sizeM": 0.5,
+  "azimuthDeg": -50,
+  "elevationDeg": 48,
+  "distanceM": 1.6
+ },
+ "camera": {
+  "focalMm": 105,
+  "elevationDeg": 22,
+  "azimuthDeg": -38,
+  "framing": 1.25
+ },
+ "render": {
+  "samples": 96,
+  "scale": 2
+ },
+ "object": {
+  "kind": "parts",
+  "parts": [
+   {
+    "name": "Plate",
+    "boundsMm": {
+     "min": [
+      -20,
+      -10,
+      0
+     ],
+     "max": [
+      20,
+      0,
+      140
+     ]
+    },
+    "material": {
+     "color": "mint",
+     "roughness": 0.45,
+     "specular": 0.5
+    }
+   },
+   {
+    "name": "Lever",
+    "boundsMm": {
+     "min": [
+      -10,
+      -44,
+      76
+     ],
+     "max": [
+      121,
+      -10,
+      105
+     ]
+    },
+    "pivot": [
+     0,
+     -10,
+     95
+    ],
+    "material": {
+     "color": "lavender",
+     "roughness": 0.3,
+     "specular": 0.5
+    }
+   }
+  ]
+ },
+ "motions": [
+  {
+   "id": "pull",
+   "trigger": "press",
+   "part": "Lever",
+   "kind": "rotate",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "from": 0,
+   "to": 40,
+   "durationMs": 220,
+   "easing": "easeOut",
+   "release": {
+    "durationMs": 380,
+    "easing": "easeOut",
+    "overshoot": 3
+   }
+  }
+ ],
+ "interaction": {
+  "interrupt": "ignore"
+ },
+ "palette": {
+  "paper": "#FFFFFF",
+  "ink": "#1F1D2B",
+  "mutedInk": "#5A5670",
+  "rule": "#E3E0EA",
+  "lavender": "#C9B8F2",
+  "mint": "#BFE8D6"
+ },
+ "card": {
+  "title": "Lever (test)",
+  "button": "Hold",
+  "result": "Up",
+  "resultEnd": "Down",
+  "resultBusy": "Pulling...",
+  "resultBusyBack": "Springing back...",
+  "buttonFill": "mint"
+ },
+ "poses": {
+  "hoverLiftMm": 5,
+  "pressScale": 0.97,
+  "framesPerMotion": 8
+ },
+ "timing": {
+  "pressMs": 60
+ },
+ "authoring": {
+  "solid": "authored/solidcraft.json",
+  "look": "authored/look.py",
+  "draw": "authored/designcraft.json",
+  "toneBands": 4
+ }
+}

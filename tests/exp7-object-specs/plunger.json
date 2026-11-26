@@ -1,0 +1,187 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "t-plunger",
+ "title": "Plunger",
+ "views": {
+  "object": {
+   "w": 320,
+   "h": 320
+  },
+  "card": {
+   "w": 400,
+   "h": 320
+  }
+ },
+ "light": {
+  "type": "AREA",
+  "sizeM": 0.5,
+  "azimuthDeg": -40,
+  "elevationDeg": 50,
+  "distanceM": 1.6
+ },
+ "camera": {
+  "focalMm": 105,
+  "elevationDeg": 26,
+  "azimuthDeg": 32,
+  "framing": 1.25
+ },
+ "render": {
+  "samples": 96,
+  "scale": 2
+ },
+ "object": {
+  "kind": "parts",
+  "parts": [
+   {
+    "name": "Base",
+    "primitive": {
+     "type": "cylinder",
+     "sides": 20,
+     "radiusMm": 55,
+     "heightMm": 20
+    },
+    "material": {
+     "color": "lavender",
+     "roughness": 0.5,
+     "specular": 0.5
+    }
+   },
+   {
+    "name": "Stem",
+    "primitive": {
+     "type": "cylinder",
+     "sides": 12,
+     "radiusMm": 10,
+     "heightMm": 40
+    },
+    "at": [
+     0,
+     0,
+     20
+    ],
+    "material": {
+     "color": "mint",
+     "roughness": 0.4,
+     "specular": 0.5
+    }
+   },
+   {
+    "name": "Cap",
+    "primitive": {
+     "type": "cylinder",
+     "sides": 20,
+     "radiusMm": 35,
+     "heightMm": 14
+    },
+    "at": [
+     0,
+     0,
+     60
+    ],
+    "parent": "Stem",
+    "material": {
+     "color": "mint",
+     "roughness": 0.4,
+     "specular": 0.5
+    }
+   },
+   {
+    "name": "Flag",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      6,
+      40,
+      30
+     ]
+    },
+    "at": [
+     0,
+     0,
+     74
+    ],
+    "parent": "Cap",
+    "pivot": [
+     0,
+     0,
+     74
+    ],
+    "material": {
+     "color": "lavender",
+     "roughness": 0.5,
+     "specular": 0.5
+    }
+   }
+  ]
+ },
+ "motions": [
+  {
+   "id": "push",
+   "trigger": "press",
+   "part": "Stem",
+   "kind": "translate",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "from": 0,
+   "to": -16,
+   "durationMs": 180,
+   "easing": "easeOut",
+   "release": {
+    "durationMs": 360,
+    "easing": "easeOut",
+    "overshoot": 2
+   }
+  },
+  {
+   "id": "tip",
+   "trigger": "press",
+   "part": "Flag",
+   "kind": "rotate",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "from": 0,
+   "to": 25,
+   "delayMs": 60,
+   "durationMs": 200,
+   "easing": "easeInOut",
+   "release": {
+    "durationMs": 300,
+    "easing": "smoothstep"
+   }
+  }
+ ],
+ "interaction": {
+  "interrupt": "ignore"
+ },
+ "palette": {
+  "paper": "#FFFFFF",
+  "ink": "#1F1D2B",
+  "mutedInk": "#5A5670",
+  "rule": "#E3E0EA",
+  "lavender": "#C9B8F2",
+  "mint": "#BFE8D6"
+ },
+ "card": {
+  "title": "Plunger",
+  "button": "Hold",
+  "result": "Up",
+  "resultEnd": "Down",
+  "resultBusy": "Pressing...",
+  "resultBusyBack": "Springing back...",
+  "buttonFill": "mint"
+ },
+ "poses": {
+  "hoverLiftMm": 5,
+  "pressScale": 0.97,
+  "framesPerMotion": 8
+ },
+ "timing": {
+  "pressMs": 60
+ }
+}
