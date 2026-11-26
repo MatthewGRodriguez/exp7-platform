@@ -1,6 +1,8 @@
 // Live run of brief bmwxuthbqgz on Matthew's bridge (8978, loopback). Opens each gate and WAITS for Matthew's in-page decision;
 // it never approves anything. Stops at a gate that is not approved within 20 minutes, at "changes requested", or at a failed stage.
-// usage: node live.mjs <fromStage>, with door.json and door.authored/ (tests/exp7-object-specs) beside it; log: live.log
+// usage: [STEP=1] node live.mjs <fromStage>   (log: live.log next to it). An approved gate is used as it is and an open
+// (pending) gate at <fromStage> is waited on, never reopened. STEP=1: stop as soon as the next gate opens, and after stage 3
+// (the Blender renders exist; gate 4 is opened first), so the agent can tell Matthew.
 import { readFileSync, appendFileSync, writeFileSync } from "node:fs"; import { homedir } from "node:os";
 const PORT = 8978, BRIEF = "bmwxuthbqgz", HERE = new URL(".", import.meta.url).pathname;
 const FROM = +(process.argv[2] || 0);
@@ -30,9 +32,17 @@ async function run(n) {
   log("stage", n, r.status, Math.round((Date.now() - t0) / 1000) + "s", (r.detail || "").slice(0, 700)); return r;
 }
 async function gate(n) {
+  const cur = await call("gate.status", { stage: n }); if (cur.ok && cur.result.gate && cur.result.gate.state === "approved") { log("gate", n, "already approved by Matthew, seq", cur.result.gate.seq, cur.result.gate.decidedAt || ""); return "approved"; }
+  const pendingNow = cur.ok && cur.result.gate && cur.result.gate.state === "pending";
+  if (pendingNow && process.env.STEP && n !== FROM) { log("gate", n, "pending (already open), seq", cur.result.gate.seq); return "opened"; }
+  if (pendingNow && n === FROM) { log("gate", n, "already open (seq", cur.result.gate.seq + "), waiting for Matthew without reopening it"); return await waitGate(n); }
   const g = D[n], args = { stage: n, decision: g.d, refs: g.r }; if (g.q) args.questions = g.q; if (g.s) args.scripts = [DIR + "/" + spec.authoring.look];
   const o = await call("gate.open", args); if (!o.ok) { log("gate.open", n, "FAILED", JSON.stringify(o).slice(0, 400)); return "error"; }
   const sc = o.result.gate.scripts; log("gate", n, "open, seq", o.result.gate.seq, sc ? "script " + sc.map((x) => x.path + " sha256 " + x.sha256 + " " + x.bytes + " B").join(", ") : "");
+  if (process.env.STEP) return "opened";
+  return await waitGate(n);
+}
+async function waitGate(n) {
   const t0 = Date.now();
   while (Date.now() - t0 < 20 * 60000) {
     const w = await call("gate.wait", { stage: n, timeoutMs: 25000 });
@@ -54,10 +64,12 @@ if (FROM === 0) {
 }
 for (let n = Math.max(1, FROM); n <= 10; n++) {
   const g = await gate(n);
+  if (g === "opened") { await status("working", "The stage " + n + " gate is open below for your Approve or Request changes."); log("PAUSE gate", n, "opened, waiting for Matthew"); process.exit(0); }
   if (g !== "approved") { await status("working", "Stopped at the stage " + n + " gate (" + g + "). " + (g === "timeout" ? "It is still open; approve it and I continue." : "I will read your note and change the plan.")); log("STOP at gate", n, g); process.exit(0); }
   const r = await run(n);
   writeFileSync(HERE + "live-last.json", JSON.stringify({ stage: n, status: r.status }));
   if (r.status !== "PASS" && r.status !== "SKIPPED") { await status("working", "Stage " + n + " " + r.status + ": " + (r.detail || "").slice(0, 380)); log("STOP stage", n, r.status); process.exit(0); }
+  if (n === 3 && process.env.STEP) { await status("working", "Stage 3 " + r.status + ": the Blender renders exist (lighting reference, not shipped). " + (r.detail || "").slice(0, 250)); log("PAUSE after stage 3 render"); /* open gate 4 so Matthew is not idle */ await gate(4); process.exit(0); }
   await status(n === 10 ? "done" : "working", "Stage " + n + " " + r.status + ": " + (r.detail || "").slice(0, 300) + (n < 10 ? " Next: the stage " + (n + 1) + " gate." : " All stages done."));
 }
 log("ALL DONE");

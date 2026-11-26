@@ -441,6 +441,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-26 14:24 CT, Ash
+
+**Door handle live run: gates 1 and 2 were approved by Matthew (14:21 and 14:23 CT), and stages 1 and 2 passed.** Stage 2 SolidCraft: Plate is 21 faces, Lever is 12 faces, both closed and one piece each, inside their bounds. The stage 3 gate opened at 14:24 CT with look.py (SHA-256 5473836c…99fd, 2714 B) and is waiting for him.
+
+- `tests/exp7-live-door.mjs` changes:
+  - It reuses a gate Matthew already approved, and waits on a gate already open at the start stage, instead of reopening either one.
+  - `STEP=1` stops as soon as the next gate opens. After stage 3, once the Blender renders exist, it opens gate 4 and then stops.
+- **"My render is blank" (14:22):** expected. The pipeline canvas only draws after stage 8, and the old workflow canvases belong to the old, unrun workflow.
+- **OPEN BUG: `report.get` leaks the /call run token.** The report includes `bridge.hello` with `callToken`, so the page's "Copy report" button (and anything reading `report.get`) copies the token. Fix: drop `callToken` from the hello copy kept in the report. This needs a rebuild and a reload.
+
 ### 2026-11-26 14:20 CT, Ash
 
 **Door handle (brief bmwxuthbqgz) is set up on the live page and waiting at the stage 1 gate.** Bridge 0.9.0, PID 52600, sandbox 20261126T134255-0cf49b. Stage 0 PASS (4 Commons refs stored again). The stage 1 gate opened at 13:59 CT and nobody decided within 20 minutes, so the run stopped at 14:19 CT. The gate is still open (pending), and nothing was approved by me. Once Matthew approves it, the run continues with `node tests/exp7-live-door.mjs 1` (with door.json and door.authored/ beside it).
