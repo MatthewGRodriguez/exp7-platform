@@ -104,7 +104,7 @@ export async function xform(load) {
     C.ok('setGroupTransform flags only the group table (no VERTS, REALLOC or RANGES)', (fl & F.GROUPS) && !(fl & (F.VERTS | F.REALLOC | F.RANGES)), fl);
     C.ok('setGroupTransform leaves no dirty vertex range (nothing retessellated or uploaded)', s.x.jrd_len(s.h, 4) === 0);
     C.ok('setGroupTransform leaves the vertices and draw ranges byte-identical', Buffer.from(s.buf(0)).toString('hex') === v0 && Buffer.from(s.buf(3)).toString('hex') === r0);
-    const g = new Float32Array(s.buf(1).slice().buffer); C.ok('the group record is 48 bytes with the matrix in its last 16', g.length % 12 === 0 && [...g].join(',').includes('1.5,0,0,1.5'), [...g].join(','));
+    const g = new Float32Array(s.buf(1).slice().buffer); C.ok('the group record is 128 bytes: the matrix in words 8..11, projective row (0, 0, 1) and no exact clip by default', g.length % 32 === 0 && [...g].join(',').includes('1.5,0,0,1.5,0,0,1,0'), [...g].join(','));
     // rrect content 10..110 x 10..50 scaled 1.5 about (10, 10): scene 10..160 x 10..70
     C.ok('hit test uses the transform: inside the scaled rect', s.hit(150, 60) === 101); C.ok('hit test uses the transform: outside it', s.hit(165, 60) === null);
     const evs = []; s.onevent = e => evs.push(e); s.pointer(1, 85, 40, 1); s.pointer(2, 85, 40, 0);
@@ -113,15 +113,37 @@ export async function xform(load) {
     const g0 = Buffer.from(s.buf(1)).toString('hex');
     C.ok('unknown group throws', /unknown group/.test(t(() => s.setGroupTransform(999, [1, 0, 0, 1]))) );
     C.ok('a value that is not finite throws', /not finite/.test(t(() => s.setGroupTransform(20, [NaN, 0, 0, 1]))));
-    C.ok('rotation on a group with child groups throws', /child groups/.test(t(() => s.setGroupTransform(30, [0, 1, -1, 0], [0, 0]))));
     C.ok('a malformed matrix argument throws', /must be/.test(t(() => s.setGroupTransform(20, [1, 0, 0]))));
     C.ok('a refused transform changes nothing', Buffer.from(s.buf(1)).toString('hex') === g0);
+    // since projective groups: rotation on a group with child groups is applied (it threw before), and the identity puts the table back
+    C.ok('rotation on a group with child groups is applied', t(() => s.setGroupTransform(30, [0, 1, -1, 0], [0, 0])) === null && Buffer.from(s.buf(1)).toString('hex') !== g0);
+    s.setGroupTransform(30, [1, 0, 0, 1], [0, 0]); C.ok('setting the identity back restores the group table', Buffer.from(s.buf(1)).toString('hex') === g0);
     s.setGroupTransform(31, [0, 1, -1, 0], [10, 10]);
     { const v1 = Buffer.from(s.buf(0)).toString('hex'), g1 = Buffer.from(s.buf(1)).toString('hex');
-      C.ok('a patch putting a group into a rotated group throws (-4) and changes nothing', /-4/.test(t(() => s.patch(new JR.Patch().append(31, q => q.node(41).rect(0, 0, 2, 2, 0).group(40, 0, 0, 0, 5, 5).end())))) &&
-        Buffer.from(s.buf(0)).toString('hex') === v1 && Buffer.from(s.buf(1)).toString('hex') === g1 && s.hit(1, 321) === 103); }
+      C.ok('a patch putting a group into a rotated group is applied (it was -4)', t(() => s.patch(new JR.Patch().append(31, q => q.node(41).rect(0, 0, 2, 2, 0).group(40, 0, 0, 0, 5, 5).end()))) === null &&
+        Buffer.from(s.buf(1)).toString('hex') !== g1 && s.hit(1, 321) === 103, v1.length); }
     // rotated 90 degrees about (10, 10): node 103 content 0..20 -> scene x 0..20, y 320 + 0..20 (the square turns onto itself about its centre)
     C.ok('a rotated leaf group hits through the inverse rotation', s.hit(5, 335) === 103 && s.hit(25, 335) === null);
+    // exact clips: rotate group 30 (which holds 31) 45 degrees about the centre of 31; 31's clip turns with it. (95, 325) is inside
+    // the bounds of the turned 100 x 100 rect but outside the rect itself, (50, 345) inside both.
+    { const S = Math.SQRT1_2; s.setGroupTransform(31, [1, 0, 0, 1], [0, 0]); s.setGroupTransform(30, [S, S, -S, S], [50, 50]);
+      const big = cn.createScene(400, 700, 2); big.load((() => { const d = new JR.DL(); d.group(30, 0, 0, 320, 400, 300); d.group(31, 0, 0, 0, 100, 100);
+        d.node(103, JR.NF.HIT).rect(-50, -50, 200, 200, JR.rgba(0, 0, 255)).hit(-50, -50, 200, 200); d.end(); d.end(); return d; })());
+      big.setGroupTransform(30, [S, S, -S, S], [50, 50]);
+      C.ok('under a rotated parent the child clip is exact: a point in its bounds but outside the turned rect is not hit', big.hit(95, 325) === null && big.hit(50, 345) === 103 && big.hit(50, 370) === 103);
+      const gb = new Float32Array(big.buf(1).slice().buffer); const r31 = [...gb.slice(2 * 32, 3 * 32)];
+      C.ok('the child record carries its exact clip (first = itself, rect in parent content px)', r31[15] === 3 && r31.slice(28, 32).join(',') === '0,0,100,100', r31.join(','));
+      // perspective: setGroupMatrix with a quad; the drawn corner hits node 103 at the matching content point, nothing behind the camera
+      big.setGroupTransform(30, [1, 0, 0, 1], [0, 0]);
+      const H = JR.quadMatrix([0, 0, 100, 100], [[10, 0], [90, 10], [100, 100], [0, 90]]); big.setGroupMatrix(30, H);
+      const pr = (x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, 320 + (H[3] * x + H[4] * y + H[5]) / w]; };
+      const evs2 = []; big.onevent = e => evs2.push(e); const [px, py] = pr(50, 50); big.pointer(1, px, py, 1); big.pointer(2, px, py, 0);
+      const d2 = evs2.find(e => e.type === 'down');
+      C.ok('a projective group hits through the inverse homography (event x/y in content px)', d2 && d2.id === 103 && Math.abs(d2.x - 50) < 1e-2 && Math.abs(d2.y - 50) < 1e-2, JSON.stringify(d2));
+      C.ok('the quad corners land where quadMatrix puts them', big.hit(...pr(2, 2)) === 103 && big.hit(5, 320 + 1) === null);
+      big.x.jrd_clean(big.h); big.setGroupMatrix(30, [1, 0, 0, 0, 1, 0, -0.02, 0, 1]); C.ok('nothing behind the camera plane is hit', big.hit(-150, 320 + 50) === null && big.hit(...[25 / 0.5, 320 + 25 / 0.5]) === 103);
+      const fl2 = big.flags(); C.ok('setGroupMatrix is a group-table write (no VERTS, REALLOC or RANGES)', (fl2 & F.GROUPS) && !(fl2 & (F.VERTS | F.REALLOC | F.RANGES)), fl2);
+      C.ok('setGroupMatrix throws for a bad argument', /must be/.test(t(() => big.setGroupMatrix(30, [1, 0, 0]))) && /not finite/.test(t(() => big.setGroupMatrix(30, [NaN, 0, 0, 0, 1, 0, 0, 0, 1]))) && /unknown group/.test(t(() => big.setGroupMatrix(999, [1, 0, 0, 0, 1, 0, 0, 0, 1])))); }
     C.ok('scale up then retessGroup refines (more vertices) and reports the scale', (() => { s.setGroupTransform(20, [6, 0, 0, 6], [0, 0]); const before = s.x.jrd_len(s.h, 0); const n = s.retessGroup(20); return n === 2 && s.groupScale(20) === 6 && s.x.jrd_len(s.h, 0) >= before; })());
     s.setGroupTransform(20, [0, 0, 0, 0], [0, 0]); C.ok('a singular transform hits nothing in the group', s.hit(20, 20) === null);
     s.free(); }

@@ -55,10 +55,10 @@ export async function paints() {
     d.group(50, 0, 0, 0, 300, 200); d.node(51, JR.NF.HIT).rect(100, 80, 40, 20, rgba(30, 60, 90, 200)).hit(100, 80, 40, 20); d.end();
     d.group(60, 0, 0, 0, 300, 200); d.group(61, 0, 0, 0, 300, 200); d.node(62).rect(10, 10, 20, 20, rgba(200, 0, 0)); d.end(); d.end(); return d; };
   { const s = core.createScene(300, 200, 2); s.load(partDL()); s.x.jrd_clean(s.h); const v0 = sha(Buffer.from(s.buf(0))), g0 = U32(s, 1);
-    C.ok('a loaded scene\'s fade words are all 0', [...Array(g0.length / 12).keys()].every(i => g0[i * 12 + 2] === 0));
+    C.ok('a loaded scene\'s fade words are all 0', [...Array(g0.length / 32).keys()].every(i => g0[i * 32 + 2] === 0));
     s.setGroupPose(50, [1.5, 0, 0, 1.5], [120, 90], [0, 0], 0.4);
     const fl = s.flags(); C.ok('setGroupPose writes only the group table (no VERTS, REALLOC or RANGES; same vertex bytes)', (fl & (JR.F.VERTS | JR.F.REALLOC | JR.F.RANGES)) === 0 && (fl & JR.F.GROUPS) && sha(Buffer.from(s.buf(0))) === v0, fl);
-    const g = F32(s, 1); const recs = []; for (let i = 0; i < g.length / 12; i++) recs.push(Array.from(g.slice(i * 12, i * 12 + 12)));
+    const g = F32(s, 1); const recs = []; for (let i = 0; i < g.length / 32; i++) recs.push(Array.from(g.slice(i * 32, i * 32 + 12)));
     const posed = recs.find(r => r[8] === 1.5); C.ok('the posed group record has fade 1 - 0.4 and the matrix', posed && Math.abs(posed[2] - 0.6) < 1e-6 && posed[11] === 1.5, JSON.stringify(posed));
     C.ok('groupOpacity reads it back', Math.abs(s.groupOpacity(50) - 0.4) < 1e-6 && s.groupOpacity(0) === 1);
     C.ok('the posed part still hits where it is drawn (scaled about 120, 90)', s.hit(120, 90) === 51 && s.hit(95, 90) === 51 && s.hit(150, 90) === null, [s.hit(120, 90), s.hit(95, 90), s.hit(150, 90)]);
@@ -66,10 +66,11 @@ export async function paints() {
     C.ok('a child group\'s fade multiplies with its parent\'s (0.5 x 0.5 opacity is fade 0.75)', fades.includes(0.75) && fades.includes(0.5), fades.join(','));
     const t0 = sha(Buffer.from(s.buf(1)));
     C.ok('bad poses throw and change nothing', throws(() => s.setGroupPose(50, [1, 0, 0, 1], [0, 0], [0, 0], 1.2), /opacity outside/) && throws(() => s.setGroupOpacity(50, NaN), /not finite/)
-      && throws(() => s.setGroupPose(999, [1, 0, 0, 1]), /unknown group/) && throws(() => s.setGroupPose(60, [0, 1, -1, 0]), /child groups/) && throws(() => s.setGroupPose(50, [1, 0, 0])) && throws(() => s.setGroupPose(50, [1, 0, 0, 1], [0, 0], [NaN, 0]), /not finite/) && throws(() => s.setGroupPose(50, [1, 0, 0, 1], [0, 0], 0.5), /t \[tx, ty\]/) && sha(Buffer.from(s.buf(1))) === t0);
+      && throws(() => s.setGroupPose(999, [1, 0, 0, 1]), /unknown group/) && throws(() => s.setGroupPose(50, [1, 0, 0])) && throws(() => s.setGroupPose(50, [1, 0, 0, 1], [0, 0], [NaN, 0]), /not finite/) && throws(() => s.setGroupPose(50, [1, 0, 0, 1], [0, 0], 0.5), /t \[tx, ty\]/) && sha(Buffer.from(s.buf(1))) === t0);
     C.ok('Patch.pose is the same write as setGroupPose', (() => { const a = core.createScene(300, 200, 2), b = core.createScene(300, 200, 2); a.load(partDL()); b.load(partDL());
       a.setGroupPose(50, [0.5, 0, 0, 2], [10, 20], [3, -4], 0.25); b.patch(new Patch().pose(50, [0.5, 0, 0, 2], [10, 20], [3, -4], 0.25)); const ok = sha(Buffer.from(a.buf(1))) === sha(Buffer.from(b.buf(1))); a.free(); b.free(); return ok; })());
     C.ok('a patch with GPOSE and a remove is refused whole (-7)', throws(() => s.patch(new Patch().pose(50, [1, 0, 0, 1]).remove(62)), /-7/) && s.hit(15, 15) === null && sha(Buffer.from(s.buf(1))) === t0);
+    C.ok('a rotation pose on a group with child groups is applied (it threw before projective groups) and the identity restores the table', !throws(() => s.setGroupPose(60, [0, 1, -1, 0])) && sha(Buffer.from(s.buf(1))) !== t0 && !throws(() => s.setGroupPose(60, [1, 0, 0, 1], [0, 0], [0, 0], 0.5)) && sha(Buffer.from(s.buf(1))) === t0);
     C.ok('GPOSE with an opacity out of range is malformed (-2)', throws(() => s.patch(new Patch().pose(50, [1, 0, 0, 1], [0, 0], [0, 0], -1)), /-2/));
     s.free(); }
 
@@ -101,7 +102,7 @@ export async function paints() {
       { const pq = new Patch(); parts.forEach((p, i) => { const k = key(f, i); pq.pose(100 + i, [k.s, 0, 0, k.s], pivot(i), [k.dx, k.dy], k.o); }); S.patch(pq); }
       const va = F32(E, 0), ua = U32(E, 0), vb = F32(S, 0), ub = U32(S, 0), g = F32(S, 1), ptsA = [], ptsB = []; E.free(); S.free();
       for (let i = 0; i < va.length; i += 4) if (ua[i + 2] && (ua[i + 2] & 0xffffff) !== 0xffffff) ptsA.push([va[i], va[i + 1], ua[i + 2] >>> 24, ua[i + 2] & 0xffffff]);
-      for (let i = 0; i < vb.length; i += 4) { const c = ub[i + 2]; if (!c || (c & 0xffffff) === 0xffffff) continue; const r = g.subarray(ub[i + 3] * 12, ub[i + 3] * 12 + 12); ptsB.push([r[8] * vb[i] + r[10] * vb[i + 1] + r[0], r[9] * vb[i] + r[11] * vb[i + 1] + r[1], (c >>> 24) * (1 - r[2]), c & 0xffffff]); }
+      for (let i = 0; i < vb.length; i += 4) { const c = ub[i + 2]; if (!c || (c & 0xffffff) === 0xffffff) continue; const r = g.subarray(ub[i + 3] * 32, ub[i + 3] * 32 + 12); ptsB.push([r[8] * vb[i] + r[10] * vb[i + 1] + r[0], r[9] * vb[i] + r[11] * vb[i + 1] + r[1], (c >>> 24) * (1 - r[2]), c & 0xffffff]); }
       if (ptsA.length !== ptsB.length) { worstPos = Infinity; C.info('frame ' + f + ' vertex counts', ptsA.length + ' vs ' + ptsB.length); break; }
       const ord = a => a.sort((x, y) => x[3] - y[3] || x[0] - y[0] || x[1] - y[1]); ord(ptsA); ord(ptsB);
       for (let j = 0; j < ptsA.length; j++) { worstPos = Math.max(worstPos, Math.hypot(ptsA[j][0] - ptsB[j][0], ptsA[j][1] - ptsB[j][1])); worstA = Math.max(worstA, Math.abs(ptsA[j][2] - ptsB[j][2])); }

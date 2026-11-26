@@ -98,3 +98,13 @@
   art. New: "No errors.", Budget's art pack assigned, `Exp7Lang` ready, no failure records; Home, Day schedule,
   Alternatives and Requirements drawn with none. Nothing was stored.
 
+
+## 2026-11-26 — projective group matrices, rotation on groups with child groups, exact clips (branch `ash/projective-groups`, not shipped)
+
+- For the Exp7 composer gizmo (brief bmwy1jyjnxx; Matthew: "Groups that rotate too, make the JRender change for me to merge").
+- `scene.setGroupMatrix(gid, h)` / `jrd_group_matrix`: a row-major 3x3 per group (skew, distort, perspective), GPU-applied, no retessellation; `JRender.quadMatrix(rect, corners)`.
+- Rotation and shear on groups with child groups (the -3 and -4 rules are removed); child clips under rotated, sheared or projective parents are exact (GPU fragment test through the parent's inverse map, mirrored in `hit()`).
+- Group record grows from 48 to 128 bytes (words 0..11 unchanged); the shader outputs w for projective groups and is otherwise the same arithmetic.
+- `groupScale` / `retessGroup` account for perspective stretch.
+- Byte-identity with the features unused: `xform` parity against 1.8.73 (corpus and 115 Budget views, dpr 1 and 2) passes.
+- Build: rustc 1.99.1 (`58cf8f9c3`), wasm32-unknown-unknown, wasm-opt 133 via `rust/tools/build_dl_index.sh`: 302,784 bytes, sha256 `7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0` (main still rebuilds to `815aff38...` byte for byte with the same toolchain).
