@@ -441,6 +441,32 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-26 14:56 CT, Ash
+
+**Matthew updated the Craft apps at about 14:38 CT. The bridge is restarted with two fixes, as PID 58359 on 8978 in sandbox 20261126T145540-27c8fd. Reload the page and Connect to re-run the door handle live.**
+- **Versions, per the ArtCraft Launcher log and `--version`:**
+  - DesignCraft 0.20.1 -> **0.21.1** (installed 14:38 CT).
+  - SolidCraft 0.46.2 -> **0.50.0** (installed 14:39 CT; its MCP now has 27 tools, up from 23).
+  - Unchanged: AniCraft 0.2.1, PhotoCraft 0.23.1, Blender 5.3.0, Moho 14.5 and Inkscape 1.4.4.
+- **"Last issue" = anicraft #155** (optionally match the stage to an imported SVG). It is our most recent issue, closed 2026-11-25. **It is not resolved on this Mac.**
+  - The fix (`file.import {match_stage: true}`, PR #587) is under "Unreleased" in AniCraft's changelog. No AniCraft release exists after v0.2.1, and the Launcher did not update AniCraft.
+  - The original ticket-04 runner gave `RESULT=PASS_CURRENT` again (stage and export stay at 1280x720; the source is 682.67 x 682.67).
+  - A direct `file.import {match_stage: true}` exited 0 but ignored the flag: the stage stayed 1280x720, and the exported SVG was `width="1280" height="720" viewBox="0 0 1280 720"`.
+  - Output on the Mac: `~/Downloads/exp7-workflow/t04-retest/`. Nothing was posted to GitHub.
+- **AniCraft confinement:** the `--automation-read-root/--automation-write-root` flags are also only in "Unreleased". 0.2.1 has none, so nothing was wired, and AniCraft stays under sandbox-exec only.
+- **Also rechecked on SolidCraft 0.50.0** (`solidcraft-cli eval`):
+  - A sphere unioned exactly tangent to a pipe end (r = pipe radius) still fails.
+  - The too-large hub fillet is still refused, with the largest radius that fits (1.462 mm). That is a real limit of the geometry, not a bug.
+- **Fixed in the page:** `report.get` / "Copy report" no longer carries the /call token. The hello is copied without `callToken`, and the token is kept only in memory for the header.
+- **Fixed in blender_job.py:** the key-light check now compares power and size with a relative tolerance of 1e-5, and position within 1e-6 m. A 0.6 m light no longer fails as "changed".
+- **Tests:** 32 pipeline checks and 26 spec tests pass.
+- **Matrix on test bridge 18979** (stopped by its PID afterwards), with DesignCraft 0.21.1 and SolidCraft 0.50.0:
+  - door06 (the door handle with a 0.6 m light) PASS 0-6, 8-10.
+  - lever PASS 1-6, 8-10; negative tests pass (401s, script hash, pending gate, sandbox escapes blocked, second light and world light refused).
+  - box PASS 0-6, 8-10.
+  - d20 PASS 0-6, 8-10.
+  - Stage 7 was skipped on every run (Moho is render-only).
+
 ### 2026-11-26 14:34 CT, Ash
 
 **Door handle (brief bmwxuthbqgz) finished live: stages 0-6 and 8-10 PASS, stage 7 SKIPPED (Moho is render-only). The brief is marked done.**
