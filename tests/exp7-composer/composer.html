@@ -23,7 +23,8 @@ canvas{display:block;width:1560px;height:940px;touch-action:none;outline:none}
  * skews and projects with it (exact clips). The gizmo and the layers panel are JRender scenes too. Taps on a layer go to the
  * view's own action handlers (as tests/fixtures/views.mjs does), then the view is laid out again and reloaded under the same pose.
  * Nothing is stored except an exp7-composition/1 record in memory (window.__composer.save()).
- * Query: ?src=<renderer dir>  ?lean=<lean HTML url>  ?dpr=<n> */
+ * Plan is the atlas's plan component (meta.planId 'reqs', the one with fixture items); budget_plan is an empty demo component.
+ * Query: ?src=<renderer dir>  ?lean=<lean HTML url>  ?dpr=<n>  ?themes=demo */
 import { fixtureAtlas } from './fixtures-budget.mjs';
 const Q = new URLSearchParams(location.search), SRC = (Q.get('src') || '/exp7-jrender/src/').replace(/\/?$/, '/'), LEAN = Q.get('lean') || '/gizmo-probe/lean-1.8.125.html';
 const statusEl = document.getElementById('status'), errors = [];
@@ -31,7 +32,7 @@ const status = (t, bad) => { statusEl.textContent = t + (errors.length ? '\nErro
 addEventListener('error', e => errors.push('error: ' + (e.message || e.error))); addEventListener('unhandledrejection', e => errors.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)));
 const P = { artW: 1280, artH: 900, panelW: 280, stripH: 40, handle: 8, hit: 12, rotIn: 6, rotOut: 24, layoutW: 390 };
 const T = { ink: [0x24, 0x23, 0x2B], muted: [0x4D, 0x4C, 0x57], line: [0xDC, 0xDC, 0xE3], page: [255, 255, 255], desk: [0xF3, 0xF3, 0xF5], wash: [0xEC, 0xEA, 0xF3], accent: [0x7D, 0x74, 0xA8] };
-const LAYERS = [['budget', 'Calendar'], ['budget_board', 'Board'], ['budget_plan', 'Plan'], ['resources', 'Resources'], ['board_expense', 'Expense board'], ['board_income', 'Income board'], ['board_debt', 'Debt board'], ['board_asset', 'Asset board']];
+const LAYERS = [['budget', 'Calendar'], ['budget_board', 'Board'], ['reqs', 'Plan'], ['resources', 'Resources'], ['board_expense', 'Expense board'], ['board_income', 'Income board'], ['board_debt', 'Debt board'], ['board_asset', 'Asset board']];
 
 async function get(u, kind) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ': HTTP ' + r.status); return kind === 'text' ? r.text() : new Uint8Array(await r.arrayBuffer()); }
 const b64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
@@ -54,7 +55,10 @@ r.resize(CW, CH, dpr, Math.round(CW * dpr), Math.round(CH * dpr));
 const col = (c, a = 255) => JR.rgba(c[0], c[1], c[2], a);
 
 /* ---- live views on the fixture atlas ---- */
-function freshView(comp) { const A = fixtureAtlas(W, 'ordinary'); A.meta = Object.assign({}, A.meta); delete A.meta.budget; W.__budgetUi = { tab: 'cal', boardTab: 'expense', pick: '' };
+function freshView(comp) { const A = fixtureAtlas(W, 'ordinary'); A.meta = Object.assign({}, A.meta); delete A.meta.budget;
+  /* The lean's normalizeDemoViews gives its demo components (budget, budget_board, budget_plan) a dark demo theme (bg #121212); in the stock
+   * look only their inner sections take it, so a Board drew a black Resources section on a light card. ?themes=demo keeps those themes. */
+  if (Q.get('themes') !== 'demo') Object.values(A.components).forEach(c => { if (c.view && c.view.theme) delete c.view.theme; }); W.__budgetUi = { tab: 'cal', boardTab: 'expense', pick: '' };
   const S = { s: A }, V = { id: 'v-' + comp, root: ['comp:' + comp], atlasW: A, open: {}, n: 0, sess: S, queue: () => Promise.resolve(), view: {}, clicks: 0, cb: null }; V.plan = comp === 'reqs'; return { A, S, V }; }
 function layoutOf(L) { const m = W.buildModel(L.V, L.S), lay = W.Exp7VM.layout(m, P.layoutW); if (lay === 'FAIL' || !lay || !lay.nodes) throw new Error(L.name + ': layout failed'); return lay; }
 async function tap(L, n) { const V = L.V, vm = n.vm; if (vm.t === 'day') { W.hostDayClick(V, vm.day, {}); return true; } const a = vm.act || ''; if (!a) return false;
@@ -183,6 +187,13 @@ window.__composer = { gizmo: on => { showGizmo = !!on; redraw(); }, r, layers, s
 drawPanel(); redraw();
 status('Composer skeleton: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr);
 document.body.dataset.ready = '1';
+/* ?proof=1: run the composer proofs (proof-run.mjs) in this browser, show them, and POST them to /proof-result (serve.mjs). */
+if (Q.get('proof') === '1') { const t0 = performance.now(); status('Running the proofs...');
+  const res = await (await import(new URL('proof-run.mjs', location.href).href)).runProof(), failed = res.filter(x => !x.pass);
+  const rep = { format: 'exp7-composer-proof/1', ua: navigator.userAgent, dpr: devicePixelRatio, at: new Date().toISOString(), ms: Math.round(performance.now() - t0), passed: res.length - failed.length, failed: failed.length, results: res };
+  status((failed.length ? 'PROOF FAILED: ' : 'PROOF PASSED: ') + rep.passed + ' passed, ' + rep.failed + ' failed (' + rep.ms + ' ms)\n' + res.map(x => (x.pass ? 'PASS ' : 'FAIL ') + x.name + (x.pass ? '' : ' ' + JSON.stringify(x.d).slice(0, 300))).join('\n'), failed.length > 0);
+  const post = await fetch('/proof-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rep) }).then(r => r.ok ? 'saved' : 'HTTP ' + r.status, e => e.message);
+  statusEl.textContent += '\nresult file: ' + post; document.body.dataset.proof = failed.length ? 'fail' : 'pass'; }
 </script>
 </body>
 </html>

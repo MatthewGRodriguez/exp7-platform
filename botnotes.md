@@ -441,6 +441,12 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-26 16:09 CT, Ash
+- Safari WebKit (27.3, Apple GPU) on Matthew's Mac: composer proofs 27/27 PASS, exp7-jrender tests/gpu xform 25/25 and paints 16/16 PASS; results in tests/exp7-composer/*-safari-2026-11-26.json, also posted as a comment on PR #53.
+- Composer bundle on the Mac: ~/Downloads/exp7-composer (node serve.mjs, loopback 127.0.0.1:8796). In-page proof runner proof-run.mjs (composer.html?proof=1) and gpu-run.html.
+- Composer fixes: Plan layer is now comp reqs (the plan with fixture items; budget_plan is an empty demo component). The lean's demo components carry a dark demo theme (#121212) that the stock look applied only to inner sections (black Resources section on a light Board card); the composer drops those demo themes unless ?themes=demo. Data/lean, not JRender.
+- Stage 2: spec tests/exp7-gizmo/gizmo.spec.json set on the page, stages 0-1 PASS, authored SolidCraft tests/exp7-gizmo/authored/solidcraft.json (dry run: 5 closed one-piece bodies) and look.py written to the sandbox. Gate 2 opened 16:07 CT, reopened 16:08 CT (seq 3) after a HandleFace fillet fix; pending, Matthew decides.
+
 ### 2026-11-26 15:57 CT, Ash
 - JRender PR #53 (MatthewGRodriguez/exp7-jrender, branch ash/projective-groups, 2 commits e452ba5 + a47f807): per-group 3x3 projective matrices, rotation/shear on groups with child groups, exact rotated/projective clips, inverse-homography hits. For Matthew to merge; not merged.
 - Composer skeleton in tests/exp7-composer/ (composer.html, fixtures-budget.mjs made-up data, proof.mjs, preview-composed.png). 8 live view layers, Free Transform gizmo (move, rotate, scale, skew, distort, perspective), layers panel, save/load exp7-composition/1. proof.mjs all PASS in headless Chrome; Safari WebKit run still pending.
