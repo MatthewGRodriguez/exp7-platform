@@ -441,6 +441,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-26 21:19 CT, Ash
+- Mask tracer draws holes (Matthew's choice at 21:11 CT after gizmo stage 4 failed on the Pivot's ring+cross quadrants). Commit 7d339ab, tests/exp7-workflow.html pipeline block only; bridge code unchanged, so no bridge restart:
+  - objMaskTrace no longer throws when the background shows through a hole. Every silhouette and tone-band layer carries `holes` (per outer loop): outers wound negative, holes positive (y down), so nonzero and even-odd agree. Holes in a tone band cut through to the band beneath (replaces the old "darker islands" layer).
+  - Per pose `holes: [{part, px, bbox}]`, and a note naming the part that owns each hole's rim (the old message blamed the first part in paint order, HandleEdge, for the Pivot's quadrants). "Paint order does not settle" now lists the parts.
+  - objMaskShapes puts `holes` on body shapes; dcSteps emits a `$compound` step; plDcDoc creates the outer and hole paths, then runs `object.makeCompoundPath {ids}` and styles it in the same batch (DesignCraft keeps one item with N subpaths, holes wound opposite; checked headless).
+  - dcToArtSvg refuses a compound whose subpath winds like the subpath around it (nonzero would fill the hole). exp7-jrender compile.mjs needs no change (multi-M paths, nonzero).
+  - Real gizmo renders, offline: 4 holes per pose, all Pivot (465 to 489 px); idle 715 shapes, 70 compound.
+- Tests (tests/exp7-pipeline.test.mjs 34 pass; exp7-spec 26 pass): plate through-hole is a cut-out named Plate; 2x2 px gap ignored; pivot ring+cross gives 4 Plate holes, one compound silhouette, $compound with 5 paths, a 5-subpath SVG; same-winding hole refused; stray hole refused; nested island keeps its own hole; a ring around another part still reorders, either way round.
+- Deployed to ~/Downloads/exp7-workflow/exp7-workflow.html (previous copy kept as exp7-workflow.pre-holes.html). Matthew needs to reload and Connect; stage 4 has not been re-run yet.
+
 ### 2026-11-26 16:09 CT, Ash
 - Safari WebKit (27.3, Apple GPU) on Matthew's Mac: composer proofs 27/27 PASS, exp7-jrender tests/gpu xform 25/25 and paints 16/16 PASS; results in tests/exp7-composer/*-safari-2026-11-26.json, also posted as a comment on PR #53.
 - Composer bundle on the Mac: ~/Downloads/exp7-composer (node serve.mjs, loopback 127.0.0.1:8796). In-page proof runner proof-run.mjs (composer.html?proof=1) and gpu-run.html.
