@@ -239,7 +239,7 @@ t("mask trace pieces: crack loops (outer, holes, pinches), Douglas-Peucker, encl
   const d = new Uint8Array(w * h); d[0] = 1; d[w + 1] = 1; // diagonal pinch: one figure-eight loop covering both pixels (same orientation, so it fills both)
   assert.equal(JSON.parse(JSON.stringify(P.object.crackLoops(d, w, h))).reduce((a, l) => a + l.area, 0), -2);
 });
-t("mask trace: synthetic renders give per-part silhouettes, tone bands with gradients, a lift fit; a hole fails", () => {
+t("mask trace: synthetic renders give per-part silhouettes, tone bands with gradients, a lift fit; a through-hole is a cut-out", () => {
   const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8")), S = P.object.setup(L), sc = L.render.scale;
   const W = S.cam.renderW, H = S.cam.renderH, codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)];
   const mk = (fill) => { const d = new Uint8Array(W * H * 4); for (let q = 0; q < W * H; q++) { const c = fill(q % W, Math.floor(q / W)); d[q * 4] = c[0]; d[q * 4 + 1] = c[1]; d[q * 4 + 2] = c[2]; d[q * 4 + 3] = 255; } return { w: W, h: H, data: d }; };
@@ -257,8 +257,77 @@ t("mask trace: synthetic renders give per-part silhouettes, tone bands with grad
   const plan = P.object.drawPlan(L, f); assert.ok(plan.object.drawings.find((d) => d.id === "idle").shapes.filter((s) => s.role === "body").length >= 3);
   // the plate drawn first, under the lever: its silhouette extends under the lever (no seam)
   if (idle.order[0] === "Plate") { const sil = pl.layers[0].loops[0]; assert.ok(Math.max(...sil.map((q) => q[0])) >= 280 / sc - 0.5); }
-  // a through-hole in a part fails
-  const hole = JSON.parse(JSON.stringify({})); const idsH = Object.assign({}, ids); idsH.idle = mk((x, y) => (x >= 225 && x < 235 && y >= 400 && y < 420) ? [0, 0, 0] : lever(x, y, 0) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]);
-  assert.throws(() => P.object.maskTrace(L, hole, images, idsH), /hole/);
+  assert.deepEqual(idle.holes, []);
+  // a through-hole in the plate is drawn as a cut-out of the plate's silhouette, named for the plate whichever part is painted first
+  const idsH = Object.assign({}, ids); idsH.idle = mk((x, y) => (x >= 225 && x < 235 && y >= 400 && y < 420) ? [0, 0, 0] : lever(x, y, 0) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]);
+  const fH = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, idsH))), iH = fH.poses.idle;
+  assert.deepEqual(iH.holes.map((x) => [x.part, x.px]), [["Plate", 200]]);
+  assert.ok(fH.notes.some((x) => /idle: the background shows through 1 hole\(s\), drawn as cut-outs: Plate 200 px/.test(x)), fH.notes.join("; "));
+  const first = iH.parts[0], sil = first.layers[0];
+  assert.equal(sil.loops.length, 1); assert.equal(sil.holes[0].length, 1);
+  const area = (Lp) => Lp.reduce((a, u, i) => { const v = Lp[(i + 1) % Lp.length]; return a + u[0] * v[1] - v[0] * u[1]; }, 0) / 2;
+  assert.ok(area(sil.loops[0]) < 0 && area(sil.holes[0][0]) > 0, "outer and hole wind opposite ways");
+  assert.ok(Math.abs(Math.abs(area(sil.holes[0][0])) - 200 / sc / sc) < 1e-9, "the hole is the 10 x 20 px gap");
+  const bodyH = P.object.drawPlan(L, fH).object.drawings.find((d) => d.id === "idle").shapes.filter((x) => x.role === "body" && x.holes);
+  assert.ok(bodyH.length >= 1 && bodyH.every((x) => x.holes.every((hh) => hh.every((a) => Array.isArray(a.p)))));
+  // negative: a 2 x 2 px gap (under 6 px) is noise, not a hole
+  const idsS = Object.assign({}, ids); idsS.idle = mk((x, y) => (x >= 225 && x < 227 && y >= 400 && y < 402) ? [0, 0, 0] : lever(x, y, 0) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]);
+  const iS = P.object.maskTrace(L, {}, images, idsS).poses.idle; assert.equal(iS.holes.length, 0); assert.ok(iS.parts.every((pp) => pp.layers.every((l) => (l.holes || []).every((hs) => hs.length === 0))));
+});
+t("holes: a pivot ring with a cross (4 background quadrants) traces to one compound silhouette and one DesignCraft compound path", () => {
+  const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8")), S = P.object.setup(L), sc = L.render.scale;
+  const W = S.cam.renderW, H = S.cam.renderH, codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)];
+  const mk = (fill) => { const d = new Uint8Array(W * H * 4); for (let q = 0; q < W * H; q++) { const c = fill(q % W, Math.floor(q / W)); d[q * 4] = c[0]; d[q * 4 + 1] = c[1]; d[q * 4 + 2] = c[2]; d[q * 4 + 3] = 255; } return { w: W, h: H, data: d }; };
+  // the pivot glyph: ring r 40..52 around (240, 340) plus a 10 px cross; the quadrants between are background (pi 40^2 / 4 - 2 * 5 * 40 + 25, about 882 px each)
+  const cx = 240, cy = 340, ring = (x, y) => { const r = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); return r >= 40 && r < 52; }, cross = (x, y) => (Math.abs(x + 0.5 - cx) < 5 && Math.abs(y + 0.5 - cy) < 52) || (Math.abs(y + 0.5 - cy) < 5 && Math.abs(x + 0.5 - cx) < 52);
+  const pivot = (x, y) => ring(x, y) || cross(x, y), lever = (x, y) => x >= 320 && x < 470 && y >= 250 && y < 280;
+  const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
+  S.P.forEach((p) => { if (p.hidden) return; images[p.name] = mk((x, y) => lever(x, y) ? [150, 120, 200] : pivot(x, y) ? [60, 60, 70] : [230, 230, 230]); ids[p.name] = mk((x, y) => lever(x, y) ? codes[2] : pivot(x, y) ? codes[1] : [0, 0, 0]); });
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, ids))), idle = f.poses.idle;
+  assert.equal(idle.holes.length, 4); assert.ok(idle.holes.every((x) => x.part === "Plate" && x.px > 850 && x.px < 910), JSON.stringify(idle.holes));
+  const pv = idle.parts.find((x) => x.part === "Plate"), sil = pv.layers[0];
+  assert.equal(sil.loops.length, 1); assert.equal(sil.holes[0].length, 4);
+  const area = (Lp) => Lp.reduce((a, u, i) => { const v = Lp[(i + 1) % Lp.length]; return a + u[0] * v[1] - v[0] * u[1]; }, 0) / 2;
+  assert.ok(area(sil.loops[0]) < 0 && sil.holes[0].every((hh) => area(hh) > 0));
+  // drawn: one body shape with 4 holes per pivot layer; dcSteps makes one $compound (5 paths), counted as one shape
+  const doc = P.object.drawPlan(L, f).object, d = doc.drawings.find((x) => x.id === "idle"), comp = d.shapes.filter((x) => x.holes);
+  // the pivot's silhouette holds the 4 quadrants; a part painted before it extends under it, so its silhouette is cut there too
+  assert.equal(comp.find((x) => x.part === "Plate" && x.band === 0).holes.length, 4);
+  if (idle.order[0] === "Lever") assert.equal(comp.find((x) => x.part === "Lever" && x.band === 0).holes.length, 4);
+  const one = { w: doc.w, h: doc.h, drawings: [d] }, st = P.dcSteps(one), cs = st.batches.body.filter((x) => x.command === P.DC_COMPOUND);
+  assert.equal(cs.length, comp.length); assert.equal(st.compounds, comp.length); assert.equal(cs[0].params.paths.length, 1 + comp[0].holes.length);
+  assert.equal(st.perDrawing[0].counts.body, d.shapes.filter((x) => x.role === "body").length);
+  const ch = JSON.parse(JSON.stringify(P.dcChunks(st.batches.body, 400)));
+  const ip = ch.findIndex((c) => c.kind === "paths"); assert.ok(ip >= 0); assert.equal(ch[ip + 1].kind, "compound");
+  assert.deepEqual(ch[ip].commands.map((c) => c.command), Array(1 + cs[0].params.paths.length - 1).fill("path.create"));
+  assert.match(ch[ip + 1].commands[0].command, /object\.(fill|gradient)/, "the compound's style follows makeCompoundPath in the same batch");
+  // the saved compound (as DesignCraft writes it) becomes one SVG path with 5 subpaths, nonzero = even-odd
+  const toSub = (A) => ({ closed: true, anchors: A.map((a) => ({ p: a.p })) }), shp = comp.find((x) => x.part === "Plate" && x.band === 0);
+  const dcDoc = (subs) => ({ swatches: [{ name: "c1", value: { kind: "color", color: { model: "rgb", r: 0.2, g: 0.2, b: 0.25 } } }], layers: [1, 2, 3, 4].map((i) => ({ id: i, name: P.ROLES[i - 1] })),
+    spreads: [{ pages: [{ width: doc.w, height: doc.h, x: 0, y: 0 }], items: [{ id: 9, layer: 2, shape: "path", path: { subpaths: subs }, fill: { swatch: "c1", tint: 1 }, stroke: { swatch: "[None]" } }] }] });
+  const svg = P.dcToArtSvg(dcDoc([shp.anchors].concat(shp.holes).map(toSub)), ["idle"]);
+  assert.equal((svg.svg.match(/M/g) || []).length, 5); assert.equal(svg.counts.idle.body, 1);
+  // negative: a hole wound like its outer would be filled under nonzero: refused
+  assert.throws(() => P.dcToArtSvg(dcDoc([toSub(shp.anchors), toSub(shp.holes[0].slice().reverse())]), ["idle"]), /winds the same way as subpath 0/);
+});
+t("holes: negative cases (a hole outside every outer, a part ringing an earlier one still reorders, compound needs a hole)", () => {
+  const sq = (x0, y0, x1, y1) => [[x0, y0], [x0, y1], [x1, y1], [x1, y0]]; // negative area in y-down coords = outer winding
+  assert.throws(() => P.object.compound([sq(0, 0, 10, 10)], [sq(20, 20, 22, 22).reverse()]), /lies in no outer loop/);
+  // an island inside a hole keeps its own hole (the smallest outer holding it wins); windings are normalised
+  const c = JSON.parse(JSON.stringify(P.object.compound([sq(0, 0, 100, 100), sq(30, 30, 70, 70).reverse()], [sq(10, 10, 90, 90), sq(45, 45, 55, 55)])));
+  assert.deepEqual(c.holes.map((h) => h.length), [1, 1]);
+  const area = (Lp) => Lp.reduce((a, u, i) => { const v = Lp[(i + 1) % Lp.length]; return a + u[0] * v[1] - v[0] * u[1]; }, 0) / 2;
+  assert.ok(c.loops.every((l) => area(l) < 0) && c.holes.every((hs) => hs.every((h) => area(h) > 0)));
+  assert.throws(() => P.dcChunks([{ command: P.DC_COMPOUND, params: { spread: 0, paths: [[{ p: [0, 0] }]] } }], 400), /at least one hole/);
+  // a ring part around another part: no background hole, the ringed part is painted after the ring
+  const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8")), S = P.object.setup(L), W = S.cam.renderW, H = S.cam.renderH, codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)];
+  const mk = (fill) => { const d = new Uint8Array(W * H * 4); for (let q = 0; q < W * H; q++) { const cc = fill(q % W, Math.floor(q / W)); d[q * 4] = cc[0]; d[q * 4 + 1] = cc[1]; d[q * 4 + 2] = cc[2]; d[q * 4 + 3] = 255; } return { w: W, h: H, data: d }; };
+  const outer = (x, y) => x >= 200 && x < 300 && y >= 300 && y < 400, inner = (x, y) => x >= 230 && x < 270 && y >= 330 && y < 370;
+  for (const [ringId, islandId] of [[1, 2], [2, 1]]) {
+    const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
+    S.P.forEach((p) => { if (p.hidden) return; images[p.name] = mk((x, y) => inner(x, y) ? [150, 120, 200] : outer(x, y) ? [60, 60, 70] : [230, 230, 230]); ids[p.name] = mk((x, y) => inner(x, y) ? codes[islandId] : outer(x, y) ? codes[ringId] : [0, 0, 0]); });
+    const idle = P.object.maskTrace(L, {}, images, ids).poses.idle, names = ["Plate", "Lever"];
+    assert.equal(idle.holes.length, 0); assert.deepEqual([...idle.order], [names[ringId - 1], names[islandId - 1]]);
+  }
 });
 console.log(n + " checks passed");

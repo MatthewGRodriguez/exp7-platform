@@ -8204,6 +8204,22 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     return { die: { w: spec.views.die.w, h: spec.views.die.h, drawings: die }, card: { w: spec.views.card.w, h: spec.views.card.h, drawings: card, layout: Lc } };
   }
   var ROLES = ["shadow", "body", "sheen", "rim"];
+  var DC_COMPOUND = "$compound";
+  // a role's steps as the batches that run them: plain command runs (at most max each), and compound shapes, which need the
+  // ids of the paths they are made of before object.makeCompoundPath; the steps after a compound continue its batch so they style it
+  function dcChunks(steps, max) {
+    var out = [], cur = null;
+    steps.forEach(function (st) {
+      if (st.command === DC_COMPOUND) {
+        var P = st.params.paths; if (!P || P.length < 2) throw new Error("compound shape needs an outer path and at least one hole");
+        out.push({ kind: "paths", spread: st.params.spread, commands: P.map(function (A) { return { command: "path.create", params: { spread: st.params.spread, anchors: A, closed: true } }; }) });
+        cur = { kind: "compound", commands: [] }; out.push(cur); return;
+      }
+      if (!cur || cur.commands.length >= max) { cur = { kind: "commands", commands: [] }; out.push(cur); }
+      cur.commands.push(st);
+    });
+    return out;
+  }
   // DesignCraft batch steps for one document of the plan (one page per drawing, one layer per role)
   function dcSteps(doc) {
     // one batch per role, run after layer.activate with the id that layer.new returned
@@ -8213,7 +8229,11 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
       var steps = [];
       doc.drawings.forEach(function (d, i) {
         d.shapes.filter(function (s) { return s.role === role; }).forEach(function (s) {
-          steps.push({ command: "path.create", params: { spread: i, anchors: s.anchors, closed: true } }); n++;
+          // a shape with holes: one compound path (DesignCraft makes the inner paths holes); the run makes the paths, then
+          // object.makeCompoundPath with the ids they returned, and the style steps after it act on the compound
+          if (s.holes && s.holes.length) steps.push({ command: DC_COMPOUND, params: { spread: i, paths: [s.anchors].concat(s.holes) } });
+          else steps.push({ command: "path.create", params: { spread: i, anchors: s.anchors, closed: true } });
+          n++;
           if (s.gradient) { steps.push({ command: "object.gradient", params: { kind: "linear", stops: s.gradient.stops.map(function (t) { return { location: t.location, color: t.color, opacity: t.opacity, midpoint: 50 }; }), from: s.gradient.from, to: s.gradient.to } }); steps.push({ command: "object.stroke", params: { swatch: "[None]" } }); }
           else if (s.stroke) { steps.push({ command: "object.fill", params: { swatch: "[None]" } }); steps.push({ command: "object.stroke", params: { swatch: swatch(s.stroke), weight: s.weight, align: "center" } }); }
           else { steps.push({ command: "object.fill", params: { swatch: swatch(s.fill) } }); steps.push({ command: "object.stroke", params: { swatch: "[None]" } }); if (s.alpha < 1) steps.push({ command: "object.opacity", params: { opacity: Math.round(s.alpha * 1000) / 1000 } }); }
@@ -8221,7 +8241,7 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
       });
       batches[role] = steps;
     });
-    return { fileNew: { width: doc.w, height: doc.h, pages: doc.drawings.length, facingPages: false, intent: "web", units: "points", margins: 0 }, swatches: swatches, roles: ROLES.slice(), batches: batches, shapes: n,
+    return { fileNew: { width: doc.w, height: doc.h, pages: doc.drawings.length, facingPages: false, intent: "web", units: "points", margins: 0 }, swatches: swatches, roles: ROLES.slice(), batches: batches, shapes: n, compounds: (function () { var c = 0; ROLES.forEach(function (r) { batches[r].forEach(function (st) { if (st.command === DC_COMPOUND) c++; }); }); return c; })(),
       perDrawing: doc.drawings.map(function (d) { var c = {}; ROLES.forEach(function (r) { c[r] = d.shapes.filter(function (s) { return s.role === r; }).length; }); return { id: d.id, counts: c }; }) };
   }
   // live numerals: per drawing, the visible faces with their number and a text affine (text-local px -> view px)
@@ -8251,6 +8271,17 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     if (c.model === "gray") return [1, 1, 1].map(function () { return (1 - c.gray) * 255; });
     throw new Error(what + ": colour model " + c.model + " is not drawn (use rgb swatches)");
   }
+  // a compound path is drawn with the nonzero rule (the art compiler's only one): each subpath must wind opposite to the
+  // subpath holding it, so holes are cut out exactly as even-odd would; anything else is refused, not guessed
+  function dcCheckWinding(it) {
+    var S = it.path.subpaths.map(function (sp) { var P = sp.anchors.map(function (a) { return a.p; }), a = 0; for (var i = 0; i < P.length; i++) { var u = P[i], v = P[(i + 1) % P.length]; a += u[0] * v[1] - v[0] * u[1]; } return { P: P, a: a / 2, closed: sp.closed }; });
+    function inside(P, x, y) { var c = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { var a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+    S.forEach(function (s, k) {
+      if (!s.closed) throw new Error("item " + it.id + " subpath " + k + " is open in a compound path");
+      var par = -1; S.forEach(function (o, j) { if (j === k || Math.abs(o.a) <= Math.abs(s.a)) return; var n = 0; s.P.forEach(function (v) { if (inside(o.P, v[0], v[1])) n++; }); if (n * 2 > s.P.length && (par < 0 || Math.abs(o.a) < Math.abs(S[par].a))) par = j; });
+      if (par >= 0 && (s.a > 0) === (S[par].a > 0)) throw new Error("item " + it.id + " subpath " + k + " winds the same way as subpath " + par + " around it: nonzero would fill the hole");
+    });
+  }
   function dcToArtSvg(doc, ids, opt) {
     opt = opt || {};
     var sw = {}; (doc.swatches || []).forEach(function (s) { sw[s.name] = s.value; });
@@ -8274,6 +8305,7 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
           if (s.closed) { o += seg(A[A.length - 1], A[0]); o += " Z"; }
           return o;
         }).join(" ");
+        if (it.path.subpaths.length > 1) dcCheckWinding(it);
         var op = typeof it.opacity === "number" ? it.opacity : 1, fill = "none", stroke = "", f = it.fill || {}, s = it.stroke || {};
         var fv = sw[f.swatch];
         if (!fv) throw new Error("item " + it.id + ": fill swatch " + f.swatch + " not found");
@@ -9187,6 +9219,40 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
   // the parts painted after it, so shared edges have no seam) plus nested tone bands of the Cycles render (equal luminance
   // steps of at least 6%, up to authoring.toneBands), each band region a two-stop gradient when its shade ramps 3% or more.
   // Background showing through a hole in a part fails (holes are not drawn yet).
+  function loopArea(L) { var a = 0; for (var i = 0; i < L.length; i++) { var u = L[i], v = L[(i + 1) % L.length]; a += u[0] * v[1] - v[0] * u[1]; } return a / 2; }
+  function inLoop(L, x, y) { var c = false; for (var i = 0, j = L.length - 1; i < L.length; j = i++) { var a = L[i], b = L[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+  // outer loops and hole loops -> {loops, holes}: holes[i] lists the holes inside loops[i] (the smallest outer holding most of the
+  // hole's vertices), outers wound negative and holes positive (pixel coords, y down) so either fill rule cuts them out
+  function objCompound(outers, holes) {
+    var loops = outers.map(function (L) { return loopArea(L) > 0 ? L.slice().reverse() : L; }), out = loops.map(function () { return []; }), area = loops.map(function (L) { return Math.abs(loopArea(L)); });
+    holes.forEach(function (H) {
+      var Hw = loopArea(H) < 0 ? H.slice().reverse() : H, best = -1;
+      loops.forEach(function (L, i) { var k = 0; Hw.forEach(function (v) { if (inLoop(L, v[0], v[1])) k++; }); if (k * 2 > Hw.length && Math.abs(loopArea(Hw)) < area[i] && (best < 0 || area[i] < area[best])) best = i; });
+      if (best < 0) throw new Error("a hole of " + Math.abs(loopArea(H)).toFixed(1) + " px^2 lies in no outer loop (the selection's loops do not nest)");
+      out[best].push(Hw);
+    });
+    return { loops: loops, holes: out };
+  }
+  // background pixel groups (4-connected) cut off from the image border by the object, each with the part owning most of its rim
+  function objBackgroundHoles(fid, w, h, minPx) {
+    var N = w * h, sel = new Uint8Array(N); for (var q = 0; q < N; q++) if (fid[q] && fid[q] !== 255) sel[q] = 1;
+    var enc = enclosedBy(sel, w, h), isE = new Uint8Array(N), seen = new Uint8Array(N), out = [];
+    enc.forEach(function (q) { if (!fid[q]) isE[q] = 1; });
+    enc.forEach(function (q0) {
+      if (!isE[q0] || seen[q0]) return;
+      var st = [q0], px = 0, rim = {}, x0 = w, y0 = h, x1 = 0, y1 = 0; seen[q0] = 1;
+      while (st.length) {
+        var q = st.pop(), x = q % w, y = (q - x) / w; px++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1);
+        [x > 0 ? q - 1 : -1, x < w - 1 ? q + 1 : -1, y > 0 ? q - w : -1, y < h - 1 ? q + w : -1].forEach(function (r) {
+          if (r < 0) return; if (isE[r]) { if (!seen[r]) { seen[r] = 1; st.push(r); } } else if (sel[r]) rim[fid[r]] = (rim[fid[r]] || 0) + 1;
+        });
+      }
+      if (px < minPx) return;
+      var owner = 0; Object.keys(rim).forEach(function (k) { if (!owner || rim[k] > rim[owner]) owner = +k; });
+      out.push({ owner: owner, px: px, rim: rim, bbox: [x0, y0, x1, y1] });
+    });
+    return out;
+  }
   function objMaskTrace(spec, proj, images, idImages) {
     var S = objSetup(spec), M = S.M, G = S.G, cam = S.cam, P = S.P, sc = spec.render.scale, T = 0.03, notes = [], NB = (spec.authoring && spec.authoring.toneBands) || 4, MINA = 6, EPS = 0.7;
     var codes = [[0, 0, 0]].concat(G.parts.map(function (pt, i) { return idColor(i + 1); }));
@@ -9198,6 +9264,9 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     var out = { format: "exp7-pipeline-fits/1", kind: "object", model: M.kind, mode: "masks", briefId: spec.briefId, calibration: { groundLinear: groundLin, paperLinear: paperLin, exposureK: k }, toneBands: NB, poses: {}, notes: notes };
     function cal(rgb) { return rgb.map(function (c) { return unlin(lin(c) * k); }); }
     function loopsPx(sel, w, h, outer) { return crackLoops(sel, w, h).filter(function (L) { return (outer ? L.area < 0 : L.area > 0) && Math.abs(L.area) >= MINA; }).map(function (L) { return dpClosed(L.pts, EPS).map(function (q) { return [q[0] / sc, q[1] / sc]; }); }).filter(function (L) { return L.length >= 3; }); }
+    // a selection as compound paths: outer loops (negative area in pixel coords) with the holes they hold wound the other way,
+    // so nonzero and even-odd fill agree (the art compiler and DesignCraft both draw them as cut-outs)
+    function compoundPx(sel, w, h) { var c = objCompound(loopsPx(sel, w, h, true), loopsPx(sel, w, h, false)); return c; }
     P.forEach(function (p) {
       if (p.hidden) return;
       var img = images[p.name], idi = idImages[p.name];
@@ -9215,14 +9284,14 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
       // order: far to near, then any part whose extended silhouette would enclose an earlier part's pixels moves that part after it
       var order = vis.slice().sort(function (a, b) { return depth[b] - depth[a]; }), moved = 0, sels = {};
       for (var pass = 0; ; pass++) {
-        if (pass > vis.length * vis.length + 2) throw new Error(p.name + ": part paint order does not settle (parts enclose each other)");
+        if (pass > vis.length * vis.length + 2) throw new Error(p.name + ": part paint order does not settle (" + order.map(function (j) { return G.parts[j - 1].id; }).join(", ") + " enclose each other)");
         var changed = false;
         for (var oi = 0; oi < order.length && !changed; oi++) {
           var id = order[oi], later = {}; order.slice(oi).forEach(function (j) { later[j] = 1; });
           var sel = new Uint8Array(N); for (q = 0; q < N; q++) if (later[fid[q]]) sel[q] = 1;
           var enc = enclosedBy(sel, w, h), bg = 0, earlier = {};
           enc.forEach(function (q) { if (fid[q] === 0 || fid[q] === 255) bg++; else earlier[fid[q]] = (earlier[fid[q]] || 0) + 1; });
-          if (bg >= MINA) throw new Error(p.name + ": " + G.parts[id - 1].id + " shows the background through a hole (" + bg + " px); holes in a part are not drawn yet");
+          // background enclosed by this part and the ones above it is drawn as a cut-out (objCompound), not refused
           var ek = Object.keys(earlier).filter(function (j) { return earlier[j] >= 2; }).map(Number);
           if (ek.length) { ek.forEach(function (j) { order.splice(order.indexOf(j), 1); order.splice(order.indexOf(id) + 1, 0, j); }); moved++; changed = true; }
           else sels[id] = sel;
@@ -9259,24 +9328,25 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
           return { from: [start[0] / sc, start[1] / sc], to: [(start[0] + dir[0] * reach) / sc, (start[1] + dir[1] * reach) / sc], c0: rgbHex(base.map(function (c) { return c * l0 / Math.max(1e-3, Lm); })), c1: rgbHex(base.map(function (c) { return c * l1 / Math.max(1e-3, Lm); })), range: l1 - l0 };
         }
         var layers = [], b0 = own.filter(function (q) { return band[q] === 0; }), baseFill = fill(b0.length ? b0 : own);
-        var silo = loopsPx(sels[id], w, h, true);
-        layers.push({ band: 0, what: "silhouette (extended under later parts)", fill: rgbHex(baseFill), gradient: gradient(b0.length >= 12 ? b0 : own, silo, baseFill), loops: silo, px: own.length });
+        var silc = compoundPx(sels[id], w, h), silo = silc.loops;
+        layers.push({ band: 0, what: "silhouette (extended under later parts)", fill: rgbHex(baseFill), gradient: gradient(b0.length >= 12 ? b0 : own, silo, baseFill), loops: silo, holes: silc.holes, px: own.length });
         for (var bi = 1; bi < nb; bi++) {
           var sel = new Uint8Array(N), qs = [], holeQs = []; own.forEach(function (q) { if (band[q] >= bi) sel[q] = 1; if (band[q] === bi) qs.push(q); });
           if (qs.length < MINA) continue;
-          var fb = fill(qs), lo2 = loopsPx(sel, w, h, true);
+          var fb = fill(qs), c2 = compoundPx(sel, w, h), lo2 = c2.loops;
           if (!lo2.length) continue;
-          layers.push({ band: bi, what: "tone band " + bi + " of " + nb, fill: rgbHex(fb), gradient: gradient(qs, lo2, fb), loops: lo2, px: qs.length });
-          var holes = loopsPx(sel, w, h, false), dark = own.filter(function (q) { return band[q] === bi - 1; });
-          if (holes.length && dark.length) layers.push({ band: bi - 1, what: "darker islands inside band " + bi, fill: rgbHex(fill(dark)), gradient: null, loops: holes, px: 0 });
+          // holes in a band (darker pixels of the part, the background, parts drawn later) are cut out, so the band beneath shows there
+          layers.push({ band: bi, what: "tone band " + bi + " of " + nb, fill: rgbHex(fb), gradient: gradient(qs, lo2, fb), loops: lo2, holes: c2.holes, px: qs.length });
         }
         parts.push({ part: pt.id, px: own.length, bands: nb, lumRange: [lo, hi], depth: depth[id], layers: layers });
       });
       if (moved) notes.push(p.name + ": paint order moved " + moved + " time(s) so no part covers an earlier one");
+      var bgHoles = objBackgroundHoles(fid, w, h, MINA).map(function (hh) { return { part: hh.owner ? G.parts[hh.owner - 1].id : null, px: hh.px, bbox: hh.bbox.map(function (v) { return v / sc; }) }; });
+      if (bgHoles.length) notes.push(p.name + ": the background shows through " + bgHoles.length + " hole(s), drawn as cut-outs: " + bgHoles.map(function (hh) { return hh.part + " " + hh.px + " px"; }).join(", "));
       var mask = new Uint8Array(N); for (q = 0; q < N; q++) if (fid[q]) { var x = q % w, y = (q - x) / w; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h) mask[yy * w + xx] = 1; } }
       var outline = objShadowHull(spec, S, p).map(function (v) { return [v[0] * sc, v[1] * sc]; });
       var sh = measureShadow(img, Gimg, mask, contact, 0, outline);
-      out.poses[p.name] = { kind: p.kind, u: p.u, liftMm: p.liftMm, scale: p.scale, parts: parts, order: order.map(function (id) { return G.parts[id - 1].id; }), unknownIdPx: D.unknown,
+      out.poses[p.name] = { kind: p.kind, u: p.u, liftMm: p.liftMm, scale: p.scale, parts: parts, order: order.map(function (id) { return G.parts[id - 1].id; }), holes: bgHoles, unknownIdPx: D.unknown,
         shadow: sh.found ? { offset: [sh.offset[0] / sc, sh.offset[1] / sc], spread: sh.spread / sc, peak: sh.peak, pixels: sh.pixels, sigma: sh.sigma == null ? null : sh.sigma / sc, outlineVisible: sh.outlineVisible } : { found: false } };
     });
     objLiftFits(spec, S, out, notes);
@@ -9286,8 +9356,9 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     var shapes = [];
     f.parts.forEach(function (pp) {
       pp.layers.forEach(function (ly) {
-        ly.loops.forEach(function (L) {
+        ly.loops.forEach(function (L, li) {
           var s = { role: "body", part: pp.part, band: ly.band, anchors: L.map(function (q) { return { p: q }; }), fill: ly.fill, alpha: 1 };
+          var hs = ly.holes && ly.holes[li]; if (hs && hs.length) s.holes = hs.map(function (H) { return H.map(function (q) { return { p: q }; }); });
           if (ly.gradient) s.gradient = { from: ly.gradient.from, to: ly.gradient.to, stops: [{ location: 0, color: ly.gradient.c0, opacity: 100 }, { location: 100, color: ly.gradient.c1, opacity: 100 }] };
           shapes.push(s);
         });
@@ -9325,12 +9396,12 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
   }
   var OBJ = { compile: compile, validate: validateParts, convexPart: convexPart, primMesh: primMesh, motionValue: motionValue, releaseValue: releaseValue, easeFn: easeFn, setup: objSetup, poses: objPoses,
     world: objWorld, poseVerts: objPoseVerts, poseXf: poseXf, rotAxis: rotAxis, idColor: idColor, params: objParams, perspectiveCheck: objPerspectiveCheck, trace: objTrace,
-    drawPlan: objDrawPlan, maskTrace: objMaskTrace, freeCheck: objFreeCheck, crackLoops: crackLoops, dpClosed: dpClosed, enclosedBy: enclosedBy, stateTable: objStateTable, shadowHull: objShadowHull, decodeIds: decodeIds, solidPlan: objSolidPlan, boxGeo: boxGeo, motionWords: motionWords };
+    drawPlan: objDrawPlan, maskTrace: objMaskTrace, maskShapes: objMaskShapes, compound: objCompound, backgroundHoles: objBackgroundHoles, freeCheck: objFreeCheck, crackLoops: crackLoops, dpClosed: dpClosed, enclosedBy: enclosedBy, stateTable: objStateTable, shadowHull: objShadowHull, decodeIds: decodeIds, solidPlan: objSolidPlan, boxGeo: boxGeo, motionWords: motionWords };
 
   root.Exp7Pipeline = { TOKENS: TOKENS, validate: validate, icosa: icosa, numbering: numbering, checkNumbering: checkNumbering, faceFrame: faceFrame, camera: camera, project: project,
     lightPos: lightPos, poses: poses, settledRotation: settledRotation, symmetry: symmetry, worldVerts: worldVerts, poseFaces: poseFaces, numeralAffine: numeralAffine, shadowHull: shadowHull,
     frustumStudy: frustumStudy, params: params, perspectiveCheck: perspectiveCheck, trace: trace, measureFace: measureFace, measureShadow: measureShadow, drawPlan: drawPlan, dcSteps: dcSteps, numeralLayout: numeralLayout,
-    dcToArtSvg: dcToArtSvg, stateTable: stateTable, checkStateTable: checkStateTable, asciiOnly: asciiOnly, rollNumber: rollNumber, cardLayout: cardLayout, isRotation: isRotation,
+    dcToArtSvg: dcToArtSvg, dcChunks: dcChunks, DC_COMPOUND: DC_COMPOUND, stateTable: stateTable, checkStateTable: checkStateTable, asciiOnly: asciiOnly, rollNumber: rollNumber, cardLayout: cardLayout, isRotation: isRotation,
     contrast: contrast, hexRgb: hexRgb, rgbHex: rgbHex, mv3: mv3, mm3: mm3, ROLES: ROLES, object: OBJ, box: OBJ, cardDrawings: cardDrawings };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
@@ -11601,12 +11672,15 @@ async function readDesignCraftBuf(buf, label) {
       if (ids[s.roles[i]] == null) throw new Error(name + ": layer.new " + s.roles[i] + " returned no id");
     }
     for (var j = 0; j < s.roles.length; j++) {
-      var role = s.roles[j], steps = s.batches[role];
-      for (var k = 0; k < steps.length || k === 0; k += 400) {
-        var chunk = [{ command: "layer.activate", params: { id: ids[role] } }].concat(steps.slice(k, k + 400));
+      var role = s.roles[j], parts = Exp7Pipeline.dcChunks(s.batches[role], 400), made = null;
+      if (!parts.length) parts = [{ kind: "commands", commands: [] }];
+      for (var k = 0; k < parts.length; k++) {
+        var pc = parts[k], chunk = [{ command: "layer.activate", params: { id: ids[role] } }];
+        if (pc.kind === "compound") { if (!made) throw new Error(name + " " + role + ": compound shape without its paths"); chunk.push({ command: "object.makeCompoundPath", params: { ids: made } }); made = null; }
+        chunk = chunk.concat(pc.commands);
         var r = mcpJson(await httpCall("designcraft.batch", { commands: chunk }));
-        if (r.completed !== chunk.length) throw new Error(name + " " + role + ": batch completed " + r.completed + " of " + chunk.length);
-        if (!steps.length) break;
+        if (r.completed !== chunk.length) throw new Error(name + " " + role + ": batch completed " + r.completed + " of " + chunk.length + (r.error ? ": " + r.error : ""));
+        if (pc.kind === "paths") { made = r.results.slice(1).map(function (x) { return x && x.id; }); if (made.length !== pc.commands.length || made.some(function (x) { return x == null; })) throw new Error(name + " " + role + ": path.create returned no id for a compound shape's path"); }
       }
     }
     var extra = null;
