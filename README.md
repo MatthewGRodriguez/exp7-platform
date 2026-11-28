@@ -250,6 +250,26 @@ A gradient may carry `transform: [a, b, c, d, e, f]` (SVG `gradientTransform`: g
 - `node tests/gpu/run.mjs` (headless Chrome, SwiftShader WebGPU): `tests/gpu/xform.html` and `tests/gpu/paints.html` (opacity, pose, ellipse and tile pixels; 0 rAF idle; 1 present for 10 draw() calls; 30 rAF and 30 presents for a 30-frame pose loop).
 - Not checked on Matthew's Mac (Chrome or Safari, real GPU).
 
+## Projective group matrices, rotation on groups with child groups, exact clips (2026-11-26, not shipped yet)
+
+Branch `ash/projective-groups`, for the Exp7 composer gizmo (Free Transform: scale, rotate, skew, distort, perspective on live views). Like the earlier renderer work it changes `src/` and the wasm, so `src/` does not match the exp7-platform lean until it ships there through an exp7-platform PR. With the new features unused, draw lists, vertices and hits are byte-identical (`node tests/run.mjs xform`: synthetic corpus and all 115 Budget views at dpr 1 and 2 against 1.8.73).
+
+- **`scene.setGroupMatrix(gid, h)`** (wasm `jrd_group_matrix`): a row-major 3x3 on the group's content px, x' = (h0 x + h1 y + h2) / (h6 x + h7 y + h8), applied before the group's scroll and placement in place of setGroupTransform's matrix / origin / translation until setGroupTransform or setGroupPose is called again (the opacity is kept). Skew, distort and perspective. `JRender.quadMatrix([x, y, w, h], [tl, tr, br, bl])` gives the matrix that takes a rect to four corners. Throws for an unknown group or a value that is not finite.
+- **Rotation and shear on any group.** The -3 rule (rotation or shear only on groups with no child groups) and the -4 patch rule are gone: setGroupTransform, setGroupPose and patch GPOSE accept them on any group, and patches may put groups into rotated groups.
+- **Exact clips.** A group's clip is still its rect in its parent's space (its own transform does not move it, as before; to turn a clip with its content, transform the parent, for a whole view gid 0). Under a parent whose map is axis-preserving the clip is the snapped scene rect as before. Under a rotated, sheared or projective parent the scene rect is only the clip's bounds (snapped outward), and the exact test maps the pixel through the inverse of the parent's map and checks it against the rect in parent content px. Every exact clip up the chain is tested, on the GPU (fragment shader) and in `hit()` / scroll targets (`clip_ok`).
+- **Group record, 128 bytes (32 words):** `o`, `c`, `m` as before (words 0..11), then `p` (projective row g, h, i of the group's map, and the first exact clip on its chain as index + 1; (0, 0, 1, 0) by default), `k0 k1 k2` (rows of the exact clip's inverse map; `k0.w` = the next exact clip up, index + 1), `r` (exact clip rect). Groups with no projective map and no exact clip have zeros after word 15.
+- **Perspective.** The vertex shader outputs w, so interpolation and clipping are projective; the clip-space position is `q * s.xy + s.zw * w` with `q` the homogeneous point (exactly the old output when w = 1). Where the map's w is 0 or negative nothing is drawn or hit.
+- **Hits** invert the full 3x3 (`hit()`, hover, clicks, event x/y in content px), with the same exact clip chain.
+- **Tessellation scale.** `groupScale` / `retessGroup` use the largest stretch of the map's local linear part at the visible clip's corners for a projective group (capped at 64), so a perspective stretch retessellates the near side finely on commit.
+- **Not covered:** host images (`jrender-images.js`) still do not follow group transforms; scroll dragging in a transformed group still moves by scene px.
+
+### How it was checked
+
+- `cargo test --release` in `rust/runtime`: 39 unit tests (5 new in `proj_tests`: rotation on a group with children and its exact child clip, the identity matrix giving the default table, perspective hits and nothing behind the camera, the tessellation scale under perspective, nested rotations and patches into rotated groups; the old -3 / -4 checks now check acceptance) and the integration tests (`dl_index` reads the 32-word record).
+- `node tests/run.mjs xform`: 98 checks, including the new ones (exact child clip under a rotated parent, the child record, projective hits with event x/y through the inverse homography, quad corners, nothing behind the camera, setGroupMatrix as a group-table write, its errors).
+- `tests/gpu/xform.html` (WebGPU; `node tests/gpu/run.mjs` in headless Chrome with SwiftShader, and open it in Safari): rotated parent with an exact child clip, skew, perspective by corners, and at each a sweep of 2809 pixel centres where `hit()` must agree with the drawn pixels.
+- Build: rustc 1.99.1 (`58cf8f9c3`), wasm32-unknown-unknown, wasm-opt 133 via `rust/tools/build_dl_index.sh`. Main (`815aff38...`) still rebuilds byte for byte with it; this branch gives the wasm committed here (size and sha256 in CHANGES.md). `src/shaders/jrender.wgsl` is `node tools/extract-wgsl.mjs src/jrender.wasm src/shaders/jrender.wgsl`.
+
 ## How to extract again
 
 From a checkout of this repo and a checkout of `exp7-platform`:
