@@ -52,8 +52,11 @@ let url = URL(fileURLWithPath: CommandLine.arguments[1])
 var data: Data?
 for _ in 0..<90 {
   data = try? Data(contentsOf: url)
-  if let data, let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-     ((obj["cssW"] as? NSNumber)?.doubleValue ?? 0) > 100 { break }
+  if let data, let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+    let w = (obj["cssW"] as? NSNumber)?.doubleValue ?? 0
+    let y = (obj["cssY"] as? NSNumber)?.doubleValue ?? -9999
+    if w > 100 && y >= 0 { break }
+  }
   sleepMs(1000)
 }
 guard let data, let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {

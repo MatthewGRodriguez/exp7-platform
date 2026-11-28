@@ -71,17 +71,66 @@ export function frameOf(L) {
     toA: (l) => add(q[0], add(mul(ex, l[0]), mul(ey, l[1])))
   };
 }
+/* Source rect in the view's layout space that the pose homography maps to L.q.
+ * This is the painted content box (layoutContentBounds), not necessarily [0,0,layoutW,layoutH]. */
+export function sourceRect(L) {
+  const x = L.originX != null ? L.originX : 0;
+  const y = L.originY != null ? L.originY : 0;
+  return { x, y, w: L.w, h: L.h };
+}
+export function applySourceRect(L, lay) {
+  const b = layoutContentBounds(lay || L.lay);
+  if (b && !b.empty && b.w > 0 && b.h > 0) {
+    L.originX = b.x; L.originY = b.y; L.w = b.w; L.h = b.h;
+  } else {
+    L.originX = 0; L.originY = 0;
+    if (!(L.w > 0)) L.w = 1;
+    if (!(L.h > 0)) L.h = 1;
+  }
+  return sourceRect(L);
+}
+export function localHandlePoints(L) {
+  const r = sourceRect(L);
+  return [
+    [r.x, r.y], [r.x + r.w / 2, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h / 2],
+    [r.x + r.w, r.y + r.h], [r.x + r.w / 2, r.y + r.h], [r.x, r.y + r.h], [r.x, r.y + r.h / 2]
+  ];
+}
+/* Drag math is in content-relative 0..w, 0..h (the source size). */
 const LOCAL = (L) => [[0, 0], [L.w / 2, 0], [L.w, 0], [L.w, L.h / 2], [L.w, L.h], [L.w / 2, L.h], [0, L.h], [0, L.h / 2]];
 /* Screen-space gizmo anchors: local corners and edge midpoints pushed through
  * the full 3x3 (including perspective). mid(q0,q1) is not the same point under
  * a homography, so handles must not use screen-edge midpoints. */
 export function gizmoHandlePoints(L) {
   const H = H_of(L);
-  return LOCAL(L).map((p) => apply(H, p[0], p[1]));
+  return localHandlePoints(L).map((p) => apply(H, p[0], p[1]));
 }
 const CORNER_OF = { 0: 0, 2: 1, 4: 2, 6: 3 };
 
-export function H_of(L) { return quadMatrix([0, 0, L.w, L.h], L.q); }
+export function layoutContentBounds(lay) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const bump = (x, y, w, h) => {
+    if (!(w > 0 && h > 0) || !Number.isFinite(x + y + w + h)) return;
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h);
+  };
+  const itemsOf = (n) => n && (n.items || n.draws || []) || [];
+  (lay && lay.nodes || []).forEach((n) => {
+    if (n.hit && n.hit.length >= 4) bump(n.hit[0], n.hit[1], n.hit[2], n.hit[3]);
+    itemsOf(n).forEach((it) => {
+      const k = it[0];
+      if (k === "rect" || k === "rrect" || k === "border") bump(it[1], it[2], it[3], it[4]);
+      else if (k === "text") {
+        const x = it[1], base = it[2], sz = it[3], s = String(it[5] || ""), maxw = it[6] || 0;
+        const w = maxw > 0 ? maxw : Math.max(8, s.length * sz * 0.55);
+        bump(x, base - sz, w, sz * 1.3);
+      }
+    });
+  });
+  if (!Number.isFinite(x0)) return { x: 0, y: 0, w: 0, h: 0, empty: true };
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, empty: false };
+}
+
+export function H_of(L) { const r = sourceRect(L); return quadMatrix([r.x, r.y, r.w, r.h], L.q); }
 
 export function beginDrag(L, p, g, mods) {
   let mode = g.kind === "handle" ? "scale" : g.kind;
@@ -178,10 +227,11 @@ export function nearRotate(p, hs, rotIn, rotOut) {
   return null;
 }
 export function nearBorder(p, L, slop) {
-  const Hi = inv3(H_of(L)), l = apply(Hi, p[0], p[1]);
-  const w = (H_of(L)[6] * p[0] + H_of(L)[7] * p[1] + H_of(L)[8]);
+  const H = H_of(L), Hi = inv3(H), l = apply(Hi, p[0], p[1]);
+  const w = (H[6] * p[0] + H[7] * p[1] + H[8]);
   if (!(w > 0)) return null;
-  const d = Math.min(l[0], l[1], L.w - l[0], L.h - l[1]);
+  const r = sourceRect(L);
+  const d = Math.min(l[0] - r.x, l[1] - r.y, r.x + r.w - l[0], r.y + r.h - l[1]);
   const s = slop == null ? 8 : slop;
   if (d >= 0 && d <= s) return { kind: "move" };
   /* also a band just outside the box */

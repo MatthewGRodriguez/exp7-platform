@@ -133,7 +133,7 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
           var ls = null;
           try { localStorage.setItem('exp7.harness','1'); ls = localStorage.getItem('exp7.harness'); } catch (e) { ls = 'error:' + (e.message || e); }
           var mount = document.getElementById('plComposerMount');
-          if (mount && mount.scrollIntoView) try { mount.scrollIntoView({block:'center'}); } catch (e) {}
+          if (c && c.scrollIntoView) { try { c.style.scrollMarginTop = '0px'; c.style.scrollMarginLeft = '0px'; c.scrollIntoView({block:'start', inline:'start'}); } catch (e) {} } else if (mount && mount.scrollIntoView) try { mount.scrollIntoView({block:'start', inline:'start'}); } catch (e) {}
           var c = document.getElementById('c');
           if (!c) {
             var m = document.getElementById('plComposerMount');

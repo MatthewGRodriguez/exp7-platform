@@ -1,0 +1,44 @@
+{
+  "title": "gizmo painted-outline / content-bounds fix",
+  "whenCT": "2026-11-28 12:59 CT",
+  "rootCause": "H_of and gizmoHandlePoints mapped the full layout rectangle [0,0,layoutW,layoutH] (Calendar 390x832, displayed at 197x420) through setGroupMatrix(0,H). The painted card is the layout content box (nodes/items start at ~13,14 and do not fill the layout margin), so the selection box and handles sat ~7 CSS px outside the ink at the mild pose and, on the leftover extreme post-proof pose from 6574424, the tall empty layout space warped over Income-Board. 6574424 already put handle centers on the layout-rect corners (axis-aligned error ~2px) but that rect was the wrong source. It was not a CSS-vs-device, transposed homography, or double-pivot bug.",
+  "fix": "layoutContentBounds unions node hits and drawn items. applySourceRect stores originX/originY plus content w/h. H_of is quadMatrix([originX,originY,w,h], L.q). gizmoHandlePoints and nearBorder use that source rect. Drag math stays in content-relative 0..w,0..h. Proofs reset to the mild start pose, turn the gizmo back on, and un-hide every layer so the user does not land on an extreme pose or a lone Calendar.",
+  "harness": {
+    "mode": "file",
+    "origin": "file://",
+    "connect": false,
+    "tokens": {
+      "inkFailThenHandleOffset": "hostproof-1795891712577",
+      "allPass": "hostproof-1795891773561",
+      "demoConfirm": [
+        "hostproof-1795891991067",
+        "hostproof-1795892167974",
+        "hostproof-1795892242186"
+      ]
+    },
+    "proofs": "54 passed, 0 failed (the original 31 plus ink AABB plus handle-count plus 7 poses x 3 painted-outline checks). Reconfirmed 54/0 on later file:// runs (766 ms, 760 ms).",
+    "paintedOutlineMaxErrCssPx": {
+      "mild": 0.84,
+      "move": 0.84,
+      "scale": 0.98,
+      "rotate": 0.85,
+      "skew": 0.71,
+      "distort": 0.98,
+      "perspective": 1.0
+    },
+    "rotateNote": "rotate skipped 1 off-artboard expected corner; the 7 on-canvas marks were within 0.85 px.",
+    "inkAABB": "PASS: Calendar GPU ink AABB at the mild pose matches L.q within 2 CSS px after the source-rect change (it failed by ~7 px when H_of used the full layout rect).",
+    "unitTests": "composer-lib.test.mjs 22 passed, including H_of maps the content origin (and the old 0,0 source does not)."
+  },
+  "leftover": "budget_board (Board) content bounds are still wider than the tightly painted Resources card, so after selecting Board the box can extend over neighboring Plan. Calendar, the layer in the 12:00 / 6574424 stills, tracks its painted outline.",
+  "stillsAndVideo": {
+    "afterProofMild": "/workspace/scratch/gizmo-art/stage11/live/content-bounds-after-proof.png",
+    "afterDemo": "/workspace/scratch/gizmo-art/stage11/live/content-bounds-after-demo.png",
+    "demoMovMac": "~/Downloads/exp7-workflow/live-capture/content-bounds-demo-v2.mov",
+    "demo720": "/workspace/scratch/gizmo-art/stage11/live/content-bounds-demo-720.m4v",
+    "label": "bot-driven (not Matthew); canvas fully in view (cssY=1.11, cssX=102.5, 1560x940 in the 1680x1040 window).",
+    "sequence": "select Calendar, scale SE corner, rotate, select Board, move it."
+  },
+  "officialHtml": "1,275,315 bytes on clipboard and ~/Downloads/exp7-workflow/exp7-workflow.html, --rule #494d5c. Byte-identical to the 6574424 official page; the fix is in the pack. Backup exp7-workflow.pre-content-bounds.html. Not pasted into Budget 2.",
+  "budget2": "not pasted, not reopened. Bridge PID 94206, no connected page."
+}

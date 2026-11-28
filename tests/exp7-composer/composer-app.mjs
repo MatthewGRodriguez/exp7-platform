@@ -229,11 +229,14 @@ export async function mountComposer(opts) {
   const layers = [];
   for (let i = 0; i < LAYERS.length; i++) { const [comp, name] = LAYERS[i], f = freshView(comp), L = { comp, name, ...f, visible: true, locked: false, scene: null, lay: null };
     L.lay = layoutOf(L); L.w = P.layoutW; L.h = Math.max(40, Math.ceil(L.lay.H));
+    CL.applySourceRect(L, L.lay);
     const k = Math.min(1, 420 / L.h), col4 = i % 4, row = Math.floor(i / 4), x = 24 + col4 * 314, y = 24 + row * 440;
     L.q = [[x, y], [x + L.w * k, y], [x + L.w * k, y + L.h * k], [x, y + L.h * k]]; L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
     L.scene = r.createScene(P.artW, P.artH); L.scene.load(W.JRViews.fullDL(L.lay, P.layoutW, L.lay.H)); layers.push(L); }
   const H_of = L => CL.H_of(L);
-  function pose(L) { L.scene.setGroupMatrix(0, H_of(L)); }
+  let testMarks = null, testMarksFor = null;
+  function pose(L) { L.scene.setGroupMatrix(0, H_of(L));
+    if (testMarks && testMarksFor === L && testMarks.setGroupMatrix) testMarks.setGroupMatrix(0, H_of(L)); }
   layers.forEach(pose);
 
   /* ---- gizmo scene (screen-size handles, drawn live) and layers panel scene ---- */
@@ -277,8 +280,42 @@ export async function mountComposer(opts) {
       d.node(103 + i * 4).text(76, y + 21, 13, col(L.visible ? T.ink : T.muted), FONT, L.name); });
     panel.load(d); }
   function drawStrip(t) { const d = new JR.DL(); d.node(1).rect(0, 0, P.artW, P.stripH, col(T.page)).rect(0, P.stripH - 1, P.artW, 1, col(T.line)).text(12, 25, 13, col(T.muted), FONT, t || ''); strip.load(d); }
+  function showTestMarks(L, rgb) {
+    const color = (rgb && rgb.length) ? rgb : [255, 0, 170];
+    const GID = (W.JRViews && W.JRViews.GID != null) ? W.JRViews.GID : 7;
+    if (!testMarks) testMarks = r.createScene(P.artW, P.artH);
+    const d = new JR.DL();
+    const fill = JR.rgba(color[0], color[1], color[2], 255);
+    /* Same root-group pattern as JRViews.fullDL: content lives in GID, pose() applies setGroupMatrix(0, H). */
+    const clipW = P.layoutW, clipH = Math.max(L.lay && L.lay.H || 0, (L.originY || 0) + L.h + 8);
+    d.group(GID, 0, 0, 0, clipW, clipH, clipW, clipH);
+    const hs = CL.localHandlePoints(L);
+    const t0 = 2;
+    hs.forEach((p, i) => { d.node(99000 + i).rect(p[0] - t0, p[1] - t0, t0 * 2, t0 * 2, fill); });
+    d.end();
+    testMarks.load(d);
+    if (testMarks.setGroupMatrix) testMarks.setGroupMatrix(0, H_of(L));
+    testMarksFor = L;
+    relayout();
+    return { gid: GID, color: color, locals: hs };
+  }
+  function hideTestMarks() { testMarksFor = null; testMarks = null; relayout(); }
+  function resetPoses() {
+    layers.forEach(L => {
+      const c = L.start;
+      if (!c) return;
+      L.q = c.q.map(x => x.slice());
+      L.pivot = c.pivot.slice();
+      L.committed = { q: L.q.map(x => x.slice()), pivot: L.pivot.slice() };
+      pose(L);
+    });
+    hideTestMarks();
+    drawPanel();
+    redraw();
+  }
   function relayout() { r.layout([{ scene: strip, x: 0, y: 0, w: P.artW, h: P.stripH }]
     .concat(layers.filter(L => L.visible).map(L => ({ scene: L.scene, x: 0, y: P.stripH, w: P.artW, h: P.artH })))
+    .concat(testMarks ? [{ scene: testMarks, x: 0, y: P.stripH, w: P.artW, h: P.artH }] : [])
     .concat([{ scene: giz, x: 0, y: P.stripH, w: P.artW, h: P.artH }, { scene: panel, x: P.artW, y: 0, w: P.panelW, h: CH }])); }
   function info() { const L = layers[sel]; if (!L) return ''; const q = L.q, w = Math.hypot(...sub(q[1], q[0])), h = Math.hypot(...sub(q[3], q[0])), a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) * 180 / Math.PI;
     return L.name + '   X ' + q[0][0].toFixed(0) + '  Y ' + q[0][1].toFixed(0) + '   W ' + w.toFixed(0) + '  H ' + h.toFixed(0) + '   angle ' + a.toFixed(1) + ' deg   ' + (drag ? drag.mode : 'Enter commits, Esc cancels'); }
@@ -317,7 +354,7 @@ export async function mountComposer(opts) {
   /* ---- pointer routing: panel, gizmo, then the layers from the top (hit fallthrough), taps to the view's own handlers ---- */
   const pt = e => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) * CW / b.width, (e.clientY - b.top) * CH / b.height]; };
   async function tapAt(a) { for (let i = layers.length - 1; i >= 0; i--) { const L = layers[i]; if (!L.visible || L.locked) continue; const id = L.scene.hit(a[0], a[1]); if (id == null) continue;
-      const n = L.lay.nodes.find(x => x.id === id); if (n && n.vm && (n.flags & 1) && await tap(L, n)) { L.lay = layoutOf(L); L.h = Math.max(40, Math.ceil(L.lay.H)); L.scene.load(W.JRViews.fullDL(L.lay, P.layoutW, L.lay.H)); pose(L); L.taps = (L.taps || 0) + 1; }
+      const n = L.lay.nodes.find(x => x.id === id); if (n && n.vm && (n.flags & 1) && await tap(L, n)) { L.lay = layoutOf(L); CL.applySourceRect(L, L.lay); L.scene.load(W.JRViews.fullDL(L.lay, P.layoutW, L.lay.H)); pose(L); L.taps = (L.taps || 0) + 1; }
       return { layer: i, id, key: n && n.key }; } return null; }
   canvas.addEventListener('pointerdown', async e => { canvas.focus(); const p = pt(e);
     if (p[0] >= P.artW) { const id = panel.hit(p[0] - P.artW, p[1]); if (id == null) return;
@@ -346,7 +383,12 @@ export async function mountComposer(opts) {
   function save() { return CL.saveComposition(layers, { w: P.artW, h: P.artH }, { interactions: interactions.slice() }); }
   function load(c) { CL.loadComposition(c, layers); layers.forEach(pose); drawPanel(); redraw(); }
   function setCursor(name) { if (name) canvas.setAttribute('data-jr-cursor', name); else canvas.removeAttribute('data-jr-cursor'); }
-  window.__composer = { gizmo: on => { showGizmo = !!on; redraw(); }, r, layers, save, load, commit, cancel, select: i => { sel = i; drawPanel(); redraw(); }, H_of, begin: (p, e, rec) => begin(p, e, rec || { source: "proof" }), move, end: (rec) => endDrag(rec || { source: "proof" }), tapAt, hitGizmo, P, errors, interactions, paintOrder: () => CL.paintOrder(layers), reorder: (from, to, rec) => { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); const source = gestureSource(rec); CL.recordInteraction(interactions, { type: "reorder", from: from, to: to, order: layers.map(L => L.comp), source: source }); if (source === "pointer") scheduleLiveInbox(); drawPanel(); redraw(); }, capability: cap };
+  window.__composer = { gizmo: on => { showGizmo = !!on; redraw(); }, r, layers, save, load, commit, cancel, select: i => { sel = i; drawPanel(); redraw(); }, H_of, begin: (p, e, rec) => begin(p, e, rec || { source: "proof" }), move, end: (rec) => endDrag(rec || { source: "proof" }), tapAt, hitGizmo, P, errors, interactions, paintOrder: () => CL.paintOrder(layers), reorder: (from, to, rec) => { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); const source = gestureSource(rec); CL.recordInteraction(interactions, { type: "reorder", from: from, to: to, order: layers.map(L => L.comp), source: source }); if (source === "pointer") scheduleLiveInbox(); drawPanel(); redraw(); }, capability: cap,
+    gizmoHandlePoints: L => CL.gizmoHandlePoints(L || layers[sel]),
+    layoutContentBounds: lay => CL.layoutContentBounds(lay),
+    sourceRect: L => CL.sourceRect(L || layers[sel]),
+    gizmoPlacements: L => CL.gizmoPlacements(L || layers[sel], GIZMO_PARTS.parts),
+    showTestMarks, hideTestMarks, resetPoses, dpr, stripH: P.stripH, artSize: { w: CW, h: CH } };
   drawPanel(); redraw();
   status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);
   readyEl.dataset.ready = '1';
@@ -372,6 +414,10 @@ export async function mountComposer(opts) {
     reportToParent(comp);
     await postInbox(payload);
     await postInbox(comp);
+    try { hideTestMarks(); } catch (e) {}
+    try { resetPoses(); } catch (e) { errors.push('resetPoses: ' + (e && e.message || e)); }
+    layers.forEach(L => { L.visible = true; });
+    showGizmo = true; sel = 0; drawPanel(); redraw();
     status((failed.length ? 'PROOF FAILED: ' : 'PROOF PASSED: ') + payload.passed + ' passed, ' + payload.failed + ' failed (' + payload.ms + ' ms)\n' + res.map(x => (x.pass ? 'PASS ' : 'FAIL ') + x.name + (x.pass ? '' : ' ' + JSON.stringify(x.d).slice(0, 300))).join('\n'), failed.length > 0);
     readyEl.dataset.proof = failed.length ? 'fail' : 'pass';
     return payload;

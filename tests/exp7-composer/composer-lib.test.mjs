@@ -10,7 +10,7 @@ import {
   paintOrder, reorderLayer, moveLayer,
   saveComposition, checkComposition, loadComposition,
   recordInteraction, livePointerPairs, matrixChanged, mapChanged, hitThroughInverse,
-  projectiveCapability
+  projectiveCapability, layoutContentBounds
 } from "./composer-lib.mjs";
 
 let n = 0; const t = (name, f) => { f(); n++; console.log("ok", name); };
@@ -323,4 +323,35 @@ t("loadComposition applies a layer pose when artboard/data are omitted; a bad la
   assert.throws(() => loadComposition({ format: "exp7-composition/1", layers: [{ visible: true, locked: false, quad: [[0,0],[1,0],[1,1],[0,1]], pivot: [0,0] }] }, layers));
 });
 
+
+t("layoutContentBounds unions node hits and rects; empty layout is empty", () => {
+  const b = layoutContentBounds({
+    H: 800,
+    nodes: [
+      { hit: [10, 20, 100, 50], items: [["rect", 10, 20, 100, 50, [255, 255, 255, 255]]] },
+      { hit: [10, 200, 80, 40], items: [["rrect", 10, 200, 80, 40, 4, [255, 255, 255, 255]]] }
+    ]
+  });
+  assert.equal(b.empty, false);
+  assert.equal(b.x, 10);
+  assert.equal(b.y, 20);
+  assert.equal(b.w, 100);
+  assert.equal(b.h, 220);
+  const e = layoutContentBounds({ H: 800, nodes: [] });
+  assert.equal(e.empty, true);
+});
+
+
+t("H_of maps the content origin, not 0,0, when originX/originY are set", () => {
+  const L = { originX: 13, originY: 14, w: 364, h: 807, q: [[24, 24], [213, 24], [213, 444], [24, 444]] };
+  const H = H_of(L);
+  const a = apply(H, 13, 14), b = apply(H, 13 + 364, 14 + 807);
+  assert.ok(Math.hypot(a[0] - 24, a[1] - 24) < 1e-6, "origin maps to q[0]");
+  assert.ok(Math.hypot(b[0] - 213, b[1] - 444) < 1e-6, "far content corner maps to q[2]");
+  const H0 = H_of({ w: 364, h: 807, q: L.q });
+  const c = apply(H0, 13, 14);
+  assert.ok(Math.hypot(c[0] - 24, c[1] - 24) > 2, "the old 0,0 source does not put the painted origin on q[0]");
+});
+
 console.log(n + " passed");
+

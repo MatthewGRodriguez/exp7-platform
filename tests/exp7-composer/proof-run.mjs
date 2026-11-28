@@ -18,6 +18,7 @@ export async function runProof() {
   const apply = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
   const inv = m => { const c0 = m[4] * m[8] - m[5] * m[7], c1 = m[5] * m[6] - m[3] * m[8], c2 = m[3] * m[7] - m[4] * m[6], d = m[0] * c0 + m[1] * c1 + m[2] * c2; return [c0 / d, (m[2] * m[7] - m[1] * m[8]) / d, (m[1] * m[5] - m[2] * m[4]) / d, c1 / d, (m[0] * m[8] - m[2] * m[6]) / d, (m[2] * m[3] - m[0] * m[5]) / d, c2 / d, (m[1] * m[6] - m[0] * m[7]) / d, (m[0] * m[4] - m[1] * m[3]) / d]; };
   const L0 = layers[0]; C.select(0);
+  const srcRect = L => (C.sourceRect ? C.sourceRect(L) : { x: L.originX || 0, y: L.originY || 0, w: L.w, h: L.h });
   // reference: the same view untransformed in its own scene (not drawn)
   const ref = r.core.createScene(2000, 2000, 1); ref.load(window.JRViews.fullDL(L0.lay, P.layoutW, L0.lay.H));
   const poses = {
@@ -35,13 +36,15 @@ export async function runProof() {
     // hits: every 7 px over the artboard, scene hit == untransformed hit at the inverse point (null outside the view rect)
     let n = 0, inside = 0, bad = [];
     for (let y = 2; y < P.artH; y += 7) for (let x = 2; x < P.artW; x += 7) { const l = apply(Hi, x, y), w = H[6] * l[0] + H[7] * l[1] + H[8];
-      const inRect = w > 0 && l[0] >= 0 && l[1] >= 0 && l[0] < L0.w && l[1] < L0.h; const near = Math.min(l[0], l[1], L0.w - l[0], L0.h - l[1]) < 0.05;
+      const r = srcRect(L0);
+      const inRect = w > 0 && l[0] >= r.x && l[1] >= r.y && l[0] < r.x + r.w && l[1] < r.y + r.h; const near = Math.min(l[0] - r.x, l[1] - r.y, r.x + r.w - l[0], r.y + r.h - l[1]) < 0.05;
       if (near) continue; const want = inRect ? ref.hit(l[0], l[1]) : null, got = L0.scene.hit(x, y); n++; if (inRect && want != null) inside++; if (want !== got) bad.push([x, y, want, got]); }
     ok(name + ': hit() on the live Calendar matches the untransformed view through the inverse map at ' + n + ' points (' + inside + ' on hit nodes)', bad.length === 0 && inside > 50, JSON.stringify(bad.slice(0, 5)));
     // clip on the GPU: every sampled pixel whose inverse point is outside the view rect (by > 1.5 px) is the desk colour
     const buf = await frame(); let m = 0, bad2 = [], insideDiff = 0, ins = 0;
     for (let y = 3; y < P.artH - 3; y += 5) for (let x = 3; x < P.artW - 3; x += 5) { const l = apply(Hi, x, y), w = H[6] * l[0] + H[7] * l[1] + H[8];
-      const dIn = Math.min(l[0], l[1], L0.w - l[0], L0.h - l[1]); const c = px(buf, x, y + P.stripH);
+      const r = srcRect(L0);
+      const dIn = Math.min(l[0] - r.x, l[1] - r.y, r.x + r.w - l[0], r.y + r.h - l[1]); const c = px(buf, x, y + P.stripH);
       const sc = Math.hypot(H[0], H[3]); if (w > 0 && dIn > -1.5 / Math.max(sc, 0.2) && dIn < 1.5 / Math.max(sc, 0.2)) continue;
       if (!(w > 0 && dIn >= 0)) { m++; if (c[0] !== DESK[0] || c[1] !== DESK[1] || c[2] !== DESK[2]) bad2.push([x, y, c]); } else { ins++; if (c[0] !== DESK[0] || c[1] !== DESK[1] || c[2] !== DESK[2]) insideDiff++; } }
     ok(name + ': GPU clip: ' + m + ' sampled pixels outside the turned / projected view are untouched desk', bad2.length === 0 && m > 1000, JSON.stringify(bad2.slice(0, 5)));
@@ -82,10 +85,11 @@ export async function runProof() {
     ok('a tap on the live Expense board (' + (n.vm.act) + ') reaches its handler and relayouts (H ' + h0 + ' -> ' + L.lay.H + ', taps ' + (L.taps || 0) + ')', t && t.key === n.key && (L.taps || 0) === 1, [t, n.key]); }
   // empty gizmo space is see-through: a point well inside the selected view, away from chrome, is not a gizmo hit
   { const L = layers[0]; C.select(0); C.gizmo(true);
-    const mid = apply(C.H_of(L), L.w * 0.3, L.h * 0.3);
+    const r0 = srcRect(L);
+    const mid = apply(C.H_of(L), r0.x + L.w * 0.3, r0.y + L.h * 0.3);
     const g = C.hitGizmo(mid);
     ok('empty gizmo space (view interior, away from handles/pivot/border) is see-through', g == null, g);
-    const on = apply(C.H_of(L), 3, L.h * 0.3);
+    const on = apply(C.H_of(L), r0.x + 3, r0.y + L.h * 0.3);
     const b = C.hitGizmo(on);
     ok('the box border still moves the layer', b && b.kind === 'move', b); }
   // layer reorder changes paint order (later in the array is drawn later / on top)
@@ -94,6 +98,121 @@ export async function runProof() {
     ok('layer reorder moves the bottom view to the top of the paint list', after[after.length - 1] === before[0] && after[0] !== before[0], [before, after]);
     C.reorder(C.layers.length - 1, 0); }
   ok('authored gizmo placements are in use (handles instanced from stage 5 art)', !!(C.layers && window.__composer), C.capability);
+
+  /* ---- painted-outline acceptance: handle centers must sit on the same
+   * corners JRender paints. A solid-colored test fixture is drawn in the
+   * layer's local [0,0,w,h] through the same fullDL group + setGroupMatrix(0, H)
+   * path as the live view. Existing 31/0 proofs never compared handle
+   * positions to GPU pixels, so they could pass while gizmos floated. */
+  {
+    const MARK = [255, 0, 170];
+    const CSS_W = P.artW + P.panelW, CSS_H = P.artH + P.stripH;
+    const findCentroids = (buf, rgb) => {
+      const dpr = Math.max(1, Math.round(Math.sqrt(buf.length / (4 * CSS_W * CSS_H)) || 1));
+      const bw = CSS_W * dpr, clusters = [];
+      const near = (a, b) => Math.abs(a - b) <= 12;
+      for (let y = 0; y < CSS_H; y++) for (let x = 0; x < CSS_W; x++) {
+        const i = (Math.round(y * dpr) * bw + Math.round(x * dpr)) * 4;
+        if (!near(buf[i], rgb[0]) || !near(buf[i + 1], rgb[1]) || !near(buf[i + 2], rgb[2])) continue;
+        let c = null, best = 24;
+        for (let k = 0; k < clusters.length; k++) {
+          const d = Math.hypot(clusters[k].x - x, clusters[k].y - y);
+          if (d < best) { best = d; c = clusters[k]; }
+        }
+        if (!c) clusters.push({ x, y, n: 1, sx: x, sy: y });
+        else { c.n++; c.sx += x; c.sy += y; c.x = c.sx / c.n; c.y = c.sy / c.n; }
+      }
+      return clusters.map(c => [c.x, c.y]);
+    };
+    const matchPts = (expected, found) => {
+      const used = new Set(), rows = [];
+      let max = 0;
+      expected.forEach((e, i) => {
+        let best = 1e9, bi = -1;
+        found.forEach((f, j) => { if (used.has(j)) return; const d = Math.hypot(f[0] - e[0], f[1] - e[1]); if (d < best) { best = d; bi = j; } });
+        if (bi >= 0) used.add(bi);
+        rows.push({ i, expected: e, found: bi >= 0 ? found[bi] : null, err: bi >= 0 ? best : null });
+        if (bi < 0 || best > max) max = bi < 0 ? 1e9 : best;
+      });
+      return { rows, max, found: found.length };
+    };
+    const L0 = layers.find(L => L.comp === 'budget') || layers[0];
+    const start = L0.start.q.map(c => c.slice());
+    const cx = (start[0][0] + start[2][0]) / 2, cy = (start[0][1] + start[2][1]) / 2;
+    const rot = (q, a, c) => q.map(([x, y]) => { const v = [x - c[0], y - c[1]]; return [c[0] + Math.cos(a) * v[0] - Math.sin(a) * v[1], c[1] + Math.sin(a) * v[0] + Math.cos(a) * v[1]]; });
+    const poses = {
+      mild: () => start,
+      move: () => start.map(c => [c[0] + 70, c[1] + 40]),
+      scale: () => { const q = start, s = 1.25; return [q[0], [q[0][0] + (q[1][0] - q[0][0]) * s, q[0][1] + (q[1][1] - q[0][1]) * s], [q[0][0] + (q[2][0] - q[0][0]) * s, q[0][1] + (q[2][1] - q[0][1]) * s], [q[0][0] + (q[3][0] - q[0][0]) * s, q[0][1] + (q[3][1] - q[0][1]) * s]]; },
+      rotate: () => rot(start, Math.PI / 18, [cx, cy]),
+      skew: () => { const q = start.map(c => c.slice()); const k = 0.18 * (q[3][1] - q[0][1]); q[1][0] += k; q[2][0] += k; return q; },
+      distort: () => { const q = start.map(c => c.slice()); q[2] = [q[2][0] + 36, q[2][1] + 24]; return q; },
+      perspective: () => { const q = start.map(c => c.slice()); q[1] = [q[1][0] + 20, q[1][1] + 8]; q[2] = [q[2][0] + 20, q[2][1] + 28]; return q; }
+    };
+    /* Ink vs layout-rect: with only Calendar visible and no gizmo, the
+     * non-desk pixel AABB of the painted view should match L.q (plus strip).
+     * A large gap here is the "handles float off the visible card" bug. */
+    {
+      loadPose([{ view: L0.comp, visible: true, locked: false, quad: start, pivot: [(start[0][0] + start[2][0]) / 2, (start[0][1] + start[2][1]) / 2] }]);
+      layers.forEach((L) => L.visible = L === L0);
+      C.select(layers.indexOf(L0));
+      C.gizmo(false);
+      try { C.hideTestMarks(); } catch (e) {}
+      const buf = await frame();
+      const DESK = [0xF3, 0xF3, 0xF5];
+      let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, ink = 0;
+      for (let y = 0; y < P.artH; y++) for (let x = 0; x < P.artW; x++) {
+        const c = px(buf, x, y + P.stripH);
+        if (Math.abs(c[0] - DESK[0]) <= 2 && Math.abs(c[1] - DESK[1]) <= 2 && Math.abs(c[2] - DESK[2]) <= 2) continue;
+        ink++; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+      }
+      const inkBox = ink ? { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, ink } : { ink: 0 };
+      const qBox = { x: Math.min(start[0][0], start[1][0], start[2][0], start[3][0]), y: Math.min(start[0][1], start[1][1], start[2][1], start[3][1]), w: 0, h: 0 };
+      qBox.w = Math.max(start[0][0], start[1][0], start[2][0], start[3][0]) - qBox.x;
+      qBox.h = Math.max(start[0][1], start[1][1], start[2][1], start[3][1]) - qBox.y;
+      const cb = C.layoutContentBounds ? C.layoutContentBounds(L0.lay) : null;
+      const dx = ink ? Math.max(Math.abs(inkBox.x - qBox.x), Math.abs(inkBox.x + inkBox.w - (qBox.x + qBox.w))) : 1e9;
+      const dy = ink ? Math.max(Math.abs(inkBox.y - qBox.y), Math.abs(inkBox.y + inkBox.h - (qBox.y + qBox.h))) : 1e9;
+      ok('Calendar ink AABB at the mild pose matches L.q within 2 CSS px', ink > 100 && dx <= 2 && dy <= 2, { inkBox, qBox, contentBounds: cb, source: C.sourceRect ? C.sourceRect(L0) : null, layoutH: L0.h, layoutW: L0.w, origin: [L0.originX, L0.originY], dx, dy, k: qBox.h / L0.h });
+    }
+
+    const visSaved = layers.map(L => L.visible);
+    layers.forEach((L, i) => L.visible = L === L0);
+    C.select(layers.indexOf(L0));
+    C.gizmo(false);
+    const placements = C.gizmoPlacements(L0);
+    const nH = placements.filter(p => p.kind === 'handle').length;
+    const nP = placements.filter(p => p.kind === 'pivot').length;
+    const nR = placements.filter(p => p.kind === 'rotate').length;
+    ok('gizmo handle count is exactly 8 handles + 1 pivot + 4 rotate zones, only for the selected layer', nH === 8 && nP === 1 && nR === 4, { nH, nP, nR, n: placements.length });
+
+    for (const [name, make] of Object.entries(poses)) {
+      const q = make();
+      loadPose([{ view: L0.comp, visible: true, locked: false, quad: q, pivot: [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2] }]);
+      layers.forEach((L, i) => L.visible = L === L0);
+      C.select(layers.indexOf(L0));
+      C.gizmo(false);
+      const marks = C.showTestMarks(L0, MARK);
+      const buf = await frame();
+      const found = findCentroids(buf, MARK);
+      /* expected handle centers in canvas CSS (artboard + strip) */
+      const want = C.gizmoHandlePoints(L0).map(p => [p[0], p[1] + P.stripH]);
+      const onCanvas = p => p[0] >= -1 && p[0] <= P.artW + 1 && p[1] >= P.stripH - 1 && p[1] <= P.stripH + P.artH + 1;
+      const corners = [0, 2, 4, 6].map(i => want[i]).filter(onCanvas);
+      const edges = [1, 3, 5, 7].map(i => want[i]).filter(onCanvas);
+      const wantOn = want.filter(onCanvas);
+      const all = matchPts(wantOn, found);
+      const corner = matchPts(corners, found);
+      const edge = matchPts(edges, found);
+      const skipped = want.length - wantOn.length;
+      ok('painted outline ' + name + ': 8 handle centers within 2 CSS px of painted corners/edge midpoints (max ' + (all.max === 1e9 ? 'missing' : all.max.toFixed(2)) + ' px, found ' + all.found + ' marks, skipped off-artboard ' + skipped + ')', all.max <= 2 && all.found >= wantOn.length && wantOn.length >= 6, { max: all.max, found: all.found, skipped, rows: all.rows, locals: marks && marks.locals, gid: marks && marks.gid, dpr: C.dpr, q: L0.q });
+      ok('painted outline ' + name + ': corner handles at painted corners (≤2 CSS px)', corner.max <= 2 && corners.length >= 3, { max: corner.max, n: corners.length, rows: corner.rows });
+      ok('painted outline ' + name + ': edge handles on painted edges (≤2 CSS px of painted edge midpoints)', edge.max <= 2 && edges.length >= 3, { max: edge.max, n: edges.length, rows: edge.rows });
+    }
+    try { C.hideTestMarks(); } catch (e) {}
+    layers.forEach((L, i) => L.visible = visSaved[i]);
+  }
+
   ok('no page errors', C.errors.length === 0, C.errors);
   return out;
 }
