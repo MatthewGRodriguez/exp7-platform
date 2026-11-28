@@ -206,6 +206,10 @@ export async function mountComposer(opts) {
   const canvas = $("c"), CW = P.artW + P.panelW, CH = P.artH + P.stripH, wantProof = qget('proof') === '1' || !!qget('resultToken'), dpr = CL.resolveDisplayDpr({ explicit: qget('dpr'), devicePixelRatio: (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) }); if (!canvas) throw new Error('composer mount is missing canvas #c');
   const r = await JR.Renderer.init({ canvas, core, clear: [0xF3 / 255, 0xF3 / 255, 0xF5 / 255, 1], readback: true });
   r.resize(CW, CH, dpr, Math.round(CW * dpr), Math.round(CH * dpr));
+  /* Forward canvas pointer/key events into JRender so TextField.ev can focus
+     the hidden textarea in the same user-gesture turn. Without this, only the
+     composer's listeners run and a field click never calls tf.focus(). */
+  if (typeof r.attach === 'function') { try { r.attach(); } catch (e) {} }
   installTextFieldPlace();
   const col = (c, a = 255) => JR.rgba(c[0], c[1], c[2], a);
 
@@ -323,15 +327,19 @@ export async function mountComposer(opts) {
       if (!L || !this.focused) { if (orig) return orig.call(this); return; }
       const t = TF.ta && TF.ta(); if (!t) { if (orig) return orig.call(this); return; }
       const rc = canvas.getBoundingClientRect(), kx = CW > 0 ? rc.width / CW : 1, ky = CH > 0 ? rc.height / CH : 1;
-      const o = this.o, caret = this.caret || [0, 0];
-      const [ax, ay] = CL.apply(H_of(L), o.x + (o.pad || 0) + caret[0], o.y + (o.pad || 0) + caret[1]);
-      const x = rc.left + ax * kx, y = rc.top + (ay + P.stripH) * ky;
-      if (y < rc.top - 2 || x < rc.left - 2 || y > rc.bottom + 2 || x > rc.right + 2) { t.style.left = '-200px'; t.style.top = '-200px'; return; }
-      t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(y) + 'px';
-      if (orig && orig !== TF.prototype.place) {
-        /* Keep height/font from the original place, then overwrite left/top with the transformed caret. */
-        try { orig.call(this); t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(y) + 'px'; } catch (e) {}
-      }
+      const o = this.o || {};
+      const x0 = +o.x || 0, y0 = +o.y || 0, w0 = Math.max(8, +o.w || 2), h0 = Math.max(16, +o.h || 20);
+      const corners = [[x0, y0], [x0 + w0, y0], [x0 + w0, y0 + h0], [x0, y0 + h0]].map(p => CL.apply(H_of(L), p[0], p[1]));
+      const xs = corners.map(p => rc.left + p[0] * kx), ys = corners.map(p => rc.top + (p[1] + P.stripH) * ky);
+      const left = Math.min.apply(null, xs), top = Math.min.apply(null, ys);
+      const width = Math.max(8, Math.max.apply(null, xs) - left), height = Math.max(16, Math.max.apply(null, ys) - top);
+      if (top < rc.top - 2 || left < rc.left - 2 || top > rc.bottom + 2 || left > rc.right + 2) { t.style.left = '-200px'; t.style.top = '-200px'; return; }
+      t.style.position = 'fixed';
+      t.style.left = Math.round(left) + 'px';
+      t.style.top = Math.round(top) + 'px';
+      t.style.width = Math.round(width) + 'px';
+      t.style.height = Math.round(height) + 'px';
+      if (o.size > 0) t.style.fontSize = (o.size * ky) + 'px';
     };
   }
   function placeComposerFields() { layers.forEach(L => (L.fields || []).forEach(tf => { try { if (tf.place) tf.place(); } catch (e) {} })); }
@@ -500,9 +508,9 @@ export async function mountComposer(opts) {
     redraw();
   }
   function relayout() { r.layout([{ scene: strip, x: 0, y: 0, w: P.artW, h: P.stripH }]
-    .concat(layers.filter(L => L.visible).map(L => ({ scene: L.scene, x: 0, y: P.stripH, w: P.artW, h: P.artH })))
-    .concat(testMarks ? [{ scene: testMarks, x: 0, y: P.stripH, w: P.artW, h: P.artH }] : [])
-    .concat([{ scene: giz, x: 0, y: P.stripH, w: P.artW, h: P.artH }, { scene: panel, x: P.artW, y: 0, w: P.panelW, h: CH }])); }
+    .concat(layers.filter(L => L.visible).map(L => ({ scene: L.scene, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' })))
+    .concat(testMarks ? [{ scene: testMarks, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }] : [])
+    .concat([{ scene: giz, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }, { scene: panel, x: P.artW, y: 0, w: P.panelW, h: CH }])); }
   function info() { const L = layers[sel]; if (!L) return ''; const q = L.q, w = Math.hypot(...sub(q[1], q[0])), h = Math.hypot(...sub(q[3], q[0])), a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) * 180 / Math.PI;
     return L.name + '   X ' + q[0][0].toFixed(0) + '  Y ' + q[0][1].toFixed(0) + '   W ' + w.toFixed(0) + '  H ' + h.toFixed(0) + '   angle ' + a.toFixed(1) + ' deg   ' + (drag ? drag.mode : 'Enter commits, Esc cancels'); }
   function redraw() { drawGizmo(); drawStrip(info()); relayout(); placeComposerFields(); }
@@ -634,17 +642,58 @@ export async function mountComposer(opts) {
   async function tapAt(a) { for (let i = layers.length - 1; i >= 0; i--) { const L = layers[i]; if (!L.visible || L.locked) continue; const id = L.scene.hit(a[0], a[1]); if (id == null) continue;
       const n = nodeForTap(L, id, a); if (n && n.vm && (n.flags & 1) && await tap(L, n)) { relayoutToBounds(L); L.taps = (L.taps || 0) + 1; }
       return { layer: i, id, key: n && n.key, act: n && n.vm && n.vm.act }; } return null; }
-  canvas.addEventListener('pointerdown', async e => { if (!(r && r.keepFocus)) canvas.focus(); const p = pt(e);
-    if (p[0] >= P.artW) { const id = panel.hit(p[0] - P.artW, p[1]); if (id == null) return;
+  function fieldAt(canvasPt) {
+    const art = [canvasPt[0], canvasPt[1] - P.stripH];
+    if (art[1] < 0) return null;
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const L = layers[i]; if (!L.visible || L.locked) continue;
+      const loc = apply(inv3(H_of(L)), art[0], art[1]);
+      const fields = L.fields || [];
+      for (let j = 0; j < fields.length; j++) {
+        const tf = fields[j], o = (tf && tf.o) || {};
+        const x = +o.x || 0, y = +o.y || 0, w = +o.w || 0, h = +o.h || 0;
+        if (w > 0 && h > 0 && loc[0] >= x && loc[1] >= y && loc[0] < x + w && loc[1] < y + h) return { tf, L, i, loc };
+      }
+    }
+    return null;
+  }
+  function taIsActive() {
+    const ta = JR.TextField && JR.TextField.ta && JR.TextField.ta();
+    if (!ta) return false;
+    if (document.activeElement === ta) return true;
+    const root = ta.getRootNode && ta.getRootNode();
+    if (root && root.activeElement === ta) return true;
+    const host = document.activeElement;
+    return !!(host && host.shadowRoot && host.shadowRoot.activeElement === ta);
+  }
+  function focusComposerField(hit, rec) {
+    if (!hit || !hit.tf) return false;
+    try { if (typeof hit.tf.focus === 'function') hit.tf.focus(); } catch (err) {}
+    if (r) r.keepFocus = true;
+    placeComposerFields();
+    const source = gestureSource(rec);
+    CL.recordInteraction(interactions, { type: 'field-focus', view: hit.L && hit.L.comp, tf: hit.tf.o && (hit.tf.o.label || hit.tf.o.placeholder), source: source });
+    if (source === 'pointer') scheduleLiveInbox();
+    return !!hit.tf.focused;
+  }
+  canvas.addEventListener('pointerdown', async e => { const p = pt(e);
+    if (p[0] >= P.artW) { if (!(r && r.keepFocus)) canvas.focus(); const id = panel.hit(p[0] - P.artW, p[1]); if (id == null) return;
       if (id >= 200) { const i = Math.floor((id - 200) / 2), up = (id - 200) % 2 === 0, from = i, to = i + (up ? 1 : -1);
         if (to >= 0 && to < layers.length) { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); if (sel === from) sel = to; else if (sel === to) sel = from;
           CL.recordInteraction(interactions, { type: "reorder", from: from, to: to, order: layers.map(L => L.comp), source: "pointer" }); scheduleLiveInbox(); }
         drawPanel(); redraw(); return; }
       const i = Math.floor((id - 100) / 4), k = (id - 100) % 4, L = layers[i];
       if (k === 1) L.visible = !L.visible; else if (k === 2) L.locked = !L.locked; else sel = i; drawPanel(); redraw(); return; }
-    const a = [p[0], p[1] - P.stripH]; if (a[1] < 0) return;
-    if (begin(a, e, { source: "pointer" })) { canvas.setPointerCapture(e.pointerId); redraw(); return; }
+    const a = [p[0], p[1] - P.stripH]; if (a[1] < 0) { if (!(r && r.keepFocus)) canvas.focus(); return; }
+    if (begin(a, e, { source: "pointer" })) { if (!(r && r.keepFocus)) canvas.focus(); canvas.setPointerCapture(e.pointerId); redraw(); return; }
+    /* Focus the TextField in this user-gesture turn. JRender.pick used to return
+       the gizmo scene (default hit policy 'capture' over the whole artboard) and
+       r.attach() was never called, so TextField.ev/focus never ran on a real click. */
+    const hit = fieldAt(p);
+    if (hit) { focusComposerField(hit, { source: "pointer" }); redraw(); return; }
+    if (!(r && r.keepFocus)) canvas.focus();
     const t = await tapAt(a); window.__composer.lastTap = t; redraw(); });
+  canvas.addEventListener('mousedown', e => { if (r && r.keepFocus) e.preventDefault(); });
   canvas.addEventListener('pointermove', e => { const p = pt(e), a = [p[0], p[1] - P.stripH]; if (drag) { move(a, e); return; }
     const g = p[0] < P.artW ? hitGizmo(a) : null, h = g && g.kind === 'handle' ? HID.h(g.i) : null;
     const cur = CL.cursorForHit(g, modsOf(e));
@@ -653,7 +702,7 @@ export async function mountComposer(opts) {
     if (h !== hover) { hover = h; redraw(); } });
   canvas.addEventListener("pointerup", () => { endDrag({ source: "pointer" }); });
   canvas.addEventListener('dblclick', () => commit());
-  canvas.addEventListener('keydown', e => { const ta = JR.TextField && JR.TextField.ta && JR.TextField.ta(); if (ta && document.activeElement === ta) return; const L = layers[sel]; if (!L) return;
+  canvas.addEventListener('keydown', e => { if (taIsActive()) return; const L = layers[sel]; if (!L) return;
     if (e.key === 'Enter') commit(); else if (e.key === 'Escape') cancel();
     else if (/^Arrow/.test(e.key)) { const k = e.shiftKey ? 10 : 1, v = { ArrowLeft: [-k, 0], ArrowRight: [k, 0], ArrowUp: [0, -k], ArrowDown: [0, k] }[e.key]; L.q = L.q.map(c => add(c, v)); L.pivot = add(L.pivot, v); pose(L); redraw(); e.preventDefault(); } });
 
@@ -672,6 +721,7 @@ export async function mountComposer(opts) {
     eventToCanvas: pt, canvasToClient: (x, y) => CL.canvasToClient(x, y, canvas.getBoundingClientRect(), CW, CH),
     relayoutToBounds, layoutWidthOf, resolveDisplayDpr: () => dpr, canvasEl: canvas,
     attachFields, detachFields, placeComposerFields, snapshotPose, applySnapshot, nodeForTap,
+    fieldAt, focusComposerField, taIsActive,
     fieldRecords: L => CL.fieldRecords(L), fieldValueOf: (L, n) => CL.fieldValueOf(L, n) };
   drawPanel(); redraw();
   status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);

@@ -1,0 +1,271 @@
+{
+  "at" : "2026-11-28T21:46:15Z",
+  "js" : "{\"canvas\":{\"x\":0,\"y\":0.109375,\"w\":1560,\"h\":940,\"dpr\":2},\"layers\":[{\"i\":0,\"comp\":\"budget\",\"name\":\"Calendar\",\"q\":[[24,24],[214,24],[214,444],[24,444]],\"pivot\":[119,234],\"w\":365.25238077981135,\"h\":807.3999996185305},{\"i\":1,\"comp\":\"budget_board\",\"name\":\"Board\",\"q\":[[338,24],[702,24],[702,385.20000076293945],[338,385.20000076293945]],\"pivot\":[520,204.60000038146973],\"w\":338,\"h\":361.20000076293945},{\"i\":2,\"comp\":\"reqs\",\"name\":\"Plan\",\"q\":[[652,24],[1016,24],[1016,390],[652,390]],\"pivot\":[834,207],\"w\":364,\"h\":366},{\"i\":3,\"comp\":\"resources\",\"name\":\"Resources\",\"q\":[[966,24],[1280,24],[1280,208],[966,208]],\"pivot\":[1123,116],\"w\":314,\"h\":184},{\"i\":4,\"comp\":\"board_expense\",\"name\":\"Expense board\",\"q\":[[24,464],[151,464],[151,884],[24,884]],\"pivot\":[87.5,674],\"w\":364.0666666666666,\"h\":1203.9999999999995},{\"i\":5,\"comp\":\"board_income\",\"name\":\"Income board\",\"q\":[[338,464],[630,464],[630,884],[338,884]],\"pivot\":[484,674],\"w\":364.30476190476185,\"h\":523.9999999999998},{\"i\":6,\"comp\":\"board_debt\",\"name\":\"Debt board\",\"q\":[[652,464],[1016,464],[1016,648],[652,648]],\"pivot\":[834,556],\"w\":364,\"h\":184},{\"i\":7,\"comp\":\"board_asset\",\"name\":\"Asset board\",\"q\":[[966,464],[1280,464],[1280,648],[966,648]],\"pivot\":[1123,556],\"w\":314,\"h\":184}],\"title\":\"hostproof-fail hostproof 86 pass, 2 fail (3746 ms); embedMode=in-document; token=hostproof-1795902367850\",\"href\":\"file:\/\/\/Users\/user-rodri\/Downloads\/exp7-workflow\/exp7-workflow.html?proof=1\",\"origin\":\"file:\/\/\",\"protocol\":\"file:\",\"search\":\"?proof=1\",\"hostproof\":\"fail\",\"localStorage\":\"1\",\"rec\":{\"token\":\"hostproof-1795902367850\",\"status\":\"fail\",\"passed\":86,\"failed\":2,\"ms\":3746,\"embedMode\":\"in-document\",\"loadNote\":\"\"},\"connected\":false,\"embedMode\":\"in-document\",\"ready\":false}",
+  "loadHref" : "file:\/\/\/Users\/user-rodri\/Downloads\/exp7-workflow\/exp7-workflow.html?proof=1",
+  "loadMode" : "file",
+  "navError" : null,
+  "parsed" : {
+    "canvas" : {
+      "dpr" : 2,
+      "h" : 940,
+      "w" : 1560,
+      "x" : 0,
+      "y" : 0.109375
+    },
+    "connected" : false,
+    "embedMode" : "in-document",
+    "hostproof" : "fail",
+    "href" : "file:\/\/\/Users\/user-rodri\/Downloads\/exp7-workflow\/exp7-workflow.html?proof=1",
+    "layers" : [
+      {
+        "comp" : "budget",
+        "h" : 807.3999996185305,
+        "i" : 0,
+        "name" : "Calendar",
+        "pivot" : [
+          119,
+          234
+        ],
+        "q" : [
+          [
+            24,
+            24
+          ],
+          [
+            214,
+            24
+          ],
+          [
+            214,
+            444
+          ],
+          [
+            24,
+            444
+          ]
+        ],
+        "w" : 365.25238077981135
+      },
+      {
+        "comp" : "budget_board",
+        "h" : 361.20000076293945,
+        "i" : 1,
+        "name" : "Board",
+        "pivot" : [
+          520,
+          204.60000038146973
+        ],
+        "q" : [
+          [
+            338,
+            24
+          ],
+          [
+            702,
+            24
+          ],
+          [
+            702,
+            385.20000076293945
+          ],
+          [
+            338,
+            385.20000076293945
+          ]
+        ],
+        "w" : 338
+      },
+      {
+        "comp" : "reqs",
+        "h" : 366,
+        "i" : 2,
+        "name" : "Plan",
+        "pivot" : [
+          834,
+          207
+        ],
+        "q" : [
+          [
+            652,
+            24
+          ],
+          [
+            1016,
+            24
+          ],
+          [
+            1016,
+            390
+          ],
+          [
+            652,
+            390
+          ]
+        ],
+        "w" : 364
+      },
+      {
+        "comp" : "resources",
+        "h" : 184,
+        "i" : 3,
+        "name" : "Resources",
+        "pivot" : [
+          1123,
+          116
+        ],
+        "q" : [
+          [
+            966,
+            24
+          ],
+          [
+            1280,
+            24
+          ],
+          [
+            1280,
+            208
+          ],
+          [
+            966,
+            208
+          ]
+        ],
+        "w" : 314
+      },
+      {
+        "comp" : "board_expense",
+        "h" : 1203.9999999999995,
+        "i" : 4,
+        "name" : "Expense board",
+        "pivot" : [
+          87.5,
+          674
+        ],
+        "q" : [
+          [
+            24,
+            464
+          ],
+          [
+            151,
+            464
+          ],
+          [
+            151,
+            884
+          ],
+          [
+            24,
+            884
+          ]
+        ],
+        "w" : 364.06666666666661
+      },
+      {
+        "comp" : "board_income",
+        "h" : 523.99999999999977,
+        "i" : 5,
+        "name" : "Income board",
+        "pivot" : [
+          484,
+          674
+        ],
+        "q" : [
+          [
+            338,
+            464
+          ],
+          [
+            630,
+            464
+          ],
+          [
+            630,
+            884
+          ],
+          [
+            338,
+            884
+          ]
+        ],
+        "w" : 364.30476190476185
+      },
+      {
+        "comp" : "board_debt",
+        "h" : 184,
+        "i" : 6,
+        "name" : "Debt board",
+        "pivot" : [
+          834,
+          556
+        ],
+        "q" : [
+          [
+            652,
+            464
+          ],
+          [
+            1016,
+            464
+          ],
+          [
+            1016,
+            648
+          ],
+          [
+            652,
+            648
+          ]
+        ],
+        "w" : 364
+      },
+      {
+        "comp" : "board_asset",
+        "h" : 184,
+        "i" : 7,
+        "name" : "Asset board",
+        "pivot" : [
+          1123,
+          556
+        ],
+        "q" : [
+          [
+            966,
+            464
+          ],
+          [
+            1280,
+            464
+          ],
+          [
+            1280,
+            648
+          ],
+          [
+            966,
+            648
+          ]
+        ],
+        "w" : 314
+      }
+    ],
+    "localStorage" : "1",
+    "origin" : "file:\/\/",
+    "protocol" : "file:",
+    "ready" : false,
+    "rec" : {
+      "embedMode" : "in-document",
+      "failed" : 2,
+      "loadNote" : "",
+      "ms" : 3746,
+      "passed" : 86,
+      "status" : "fail",
+      "token" : "hostproof-1795902367850"
+    },
+    "search" : "?proof=1",
+    "title" : "hostproof-fail hostproof 86 pass, 2 fail (3746 ms); embedMode=in-document; token=hostproof-1795902367850"
+  },
+  "polls" : 8,
+  "reason" : "js-state"
+}

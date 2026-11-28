@@ -380,8 +380,11 @@ export async function runProof() {
       } else if (n.x != null) {
         pt = apply(C.H_of(L), n.x, n.y);
       }
-      layers.forEach((x, i) => { x.visible = i === found.i; });
-      C.select(found.i); C.gizmo(false);
+      /* Keep other layers visible and the gizmo ON — that is the live Shortcuts
+         default. The old test hid siblings, called C.gizmo(false), then
+         programmatic tf.focus() + ta.value setter, which passed while a real
+         click in Shortcuts never focused a field or showed typed text. */
+      C.select(found.i); C.gizmo(true);
       const tHit = pt ? await C.tapAt(pt) : null;
       await frame();
       const opened = !!(L.V && L.V.form) || ((L.fields || []).length > 0);
@@ -393,16 +396,35 @@ export async function runProof() {
       const tf = (L.fields || []).find(f => f.focused) || (L.fields || [])[0];
       const JR = window.JRender;
       if (tf && JR && JR.TextField && JR.TextField.ta) {
-        if (typeof tf.focus === 'function') tf.focus();
-        const ta = JR.TextField.ta();
-        const before = String(tf.value || '');
-        if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) { try { ta.focus(); } catch (e2) {} } }
-        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value') || Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-        if (ta) { if (setter && setter.set) setter.set.call(ta, before + 'A'); else ta.value = before + 'A'; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (tf.focused && typeof tf.blur === 'function') { try { tf.blur(); } catch (e) {} }
         await frame();
-        const after = String(tf.value || '');
-        const taActive = !!(ta && document.activeElement === ta);
-        ok('typing reaches the TextField (caret placed through the inverse transform)', after.indexOf('A') >= 0 && after !== before, { before, after, focused: !!tf.focused, taActive, keepFocus: !!(C.r && C.r.keepFocus) });
+        const before = String(tf.value || '');
+        const focusedBefore = !!tf.focused;
+        const o = tf.o || box || {};
+        const mid = apply(C.H_of(L), (+o.x || 0) + ((+o.w || 0) / 2), (+o.y || 0) + ((+o.h || 0) / 2));
+        const client = C.canvasToClient(mid[0], mid[1] + C.stripH);
+        const canvasEl = C.canvasEl || (C.r && C.r.c);
+        const evInit = { bubbles: true, cancelable: true, clientX: client.clientX, clientY: client.clientY, pointerId: 1, isPrimary: true, pointerType: 'mouse', button: 0, buttons: 1, view: window };
+        if (canvasEl) {
+          canvasEl.dispatchEvent(new PointerEvent('pointerdown', evInit));
+          canvasEl.dispatchEvent(new MouseEvent('mousedown', evInit));
+          canvasEl.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, evInit, { buttons: 0 })));
+          canvasEl.dispatchEvent(new MouseEvent('mouseup', Object.assign({}, evInit, { buttons: 0 })));
+        }
+        await frame();
+        const ta = JR.TextField.ta();
+        const taActive = !!(ta && ((document.activeElement === ta) || (C.taIsActive && C.taIsActive())));
+        ok('a pointerdown on a field focuses the TextField with the gizmo left on (no programmatic focus)', !!tf.focused, { focusedBefore, focused: !!tf.focused, taActive, keepFocus: !!(C.r && C.r.keepFocus), mid, client, nFields: (L.fields || []).length });
+        if (tf.focused && ta) {
+          const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value') || Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+          if (setter && setter.set) setter.set.call(ta, before + 'A'); else ta.value = before + 'A';
+          ta.dispatchEvent(new Event('input', { bubbles: true }));
+          await frame();
+          const after = String(tf.value || '');
+          ok('typing reaches the TextField after a real field pointerdown', after.indexOf('A') >= 0 && after !== before, { before, after, focused: !!tf.focused, taActive, keepFocus: !!(C.r && C.r.keepFocus) });
+        } else {
+          ok('typing reaches the TextField after a real field pointerdown', false, { reason: 'pointerdown did not focus the field', focused: !!tf.focused, taActive, keepFocus: !!(C.r && C.r.keepFocus) });
+        }
       } else if (L.V && L.V.form) {
         ok('form opened but no JRender TextField was attached (n.tf missing on this layout after act:new)', false, { form: L.V.form, nodes: ((L.lay && L.lay.nodes) || []).filter(x => x && (x.tf || (x.vm && x.vm.act))).slice(0, 8).map(x => ({ tf: x.tf, act: x.vm && x.vm.act, hit: x.hit })) });
       }
