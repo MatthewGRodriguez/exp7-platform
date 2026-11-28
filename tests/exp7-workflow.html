@@ -9471,6 +9471,28 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     if (!p || !p.own || !p.own.loops || !p.own.loops.length) throw new Error("no silhouette for part " + name + " (run stage 4 with a mask trace first)");
     return p.own;
   }
+  function objOwnsOf(pose, names) { return names.map(function (n) { return objOwnOf(pose, n); }); }
+  // a point is in the union if it is in any part's own shape (that part's loops minus that part's holes).
+  // Flattening every hole together would cut HandleFace out of the handle, because it sits in HandleEdge's opening.
+  function objInOwns(owns, x, y) {
+    var i; for (i = 0; i < owns.length; i++) if (objInShape(owns[i].loops, owns[i].holes, x, y)) return true;
+    return false;
+  }
+  function objHitSpansOwns(owns) {
+    var loops = []; owns.forEach(function (o) { o.loops.forEach(function (L) { loops.push(L); }); });
+    if (!loops.length) return [];
+    var b = objLoopsBBox(loops), ix0 = Math.floor(b[0]), iy0 = Math.floor(b[1]), ix1 = Math.ceil(b[0] + b[2]), iy1 = Math.ceil(b[1] + b[3]);
+    var spans = [], y, x, run, rx;
+    for (y = iy0; y < iy1; y++) {
+      run = 0; rx = 0;
+      for (x = ix0; x <= ix1; x++) {
+        var on = x < ix1 && objInOwns(owns, x + 0.5, y + 0.5);
+        if (on) { if (!run) { run = 1; rx = x; } }
+        else if (run) { spans.push([rx, y, x - rx, 1]); run = 0; }
+      }
+    }
+    return spans;
+  }
   function objUnionOwn(pose, names) {
     var loops = [], holes = [];
     names.forEach(function (n) {
@@ -9497,28 +9519,30 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
   // rotate arc=rotate-ne, rest of the object box including pivot quadrants=move.
   function objCursorHits(pose) {
     if (!pose || !pose.parts || !pose.parts.length) throw new Error("no traced parts for cursor hit regions");
-    var handle = objUnionOwn(pose, ["HandleEdge", "HandleFace"]);
-    var pivot = objUnionOwn(pose, ["Pivot"]);
-    var rotate = objUnionOwn(pose, ["RotateArc"]);
-    var all = objUnionOwn(pose, pose.parts.map(function (p) { return p.part; }));
-    var moveBox = objLoopsBBox(all.loops);
-    var hSpans = objHitSpans(handle.loops, handle.holes);
-    var pSpans = objHitSpans(pivot.loops, pivot.holes);
-    var rSpans = objHitSpans(rotate.loops, rotate.holes);
+    var handle = objOwnsOf(pose, ["HandleEdge", "HandleFace"]);
+    var pivot = objOwnsOf(pose, ["Pivot"]);
+    var rotate = objOwnsOf(pose, ["RotateArc"]);
+    var all = objOwnsOf(pose, pose.parts.map(function (p) { return p.part; }));
+    var moveBox = objLoopsBBox(all.reduce(function (L, o) { return L.concat(o.loops); }, []));
+    var hSpans = objHitSpansOwns(handle);
+    var pSpans = objHitSpansOwns(pivot);
+    var rSpans = objHitSpansOwns(rotate);
     if (!hSpans.length) throw new Error("handle silhouette has no hit pixels");
     if (!pSpans.length) throw new Error("pivot silhouette has no hit pixels");
     if (!rSpans.length) throw new Error("rotate arc silhouette has no hit pixels");
-    var holeProbe = null;
-    if (pivot.holes && pivot.holes.length) {
-      var H = pivot.holes[0], bx = objLoopsBBox([H]), c = [bx[0] + bx[2] / 2, bx[1] + bx[3] / 2];
-      if (objInShape(pivot.loops, [], c[0], c[1]) && !objInShape(pivot.loops, pivot.holes, c[0], c[1])) holeProbe = c;
+    var holeProbe = null, pv = pivot[0];
+    if (pv.holes && pv.holes.length) {
+      var H = pv.holes[0];
+      if (H && H.length && typeof H[0][0] !== "number") H = H[0];
+      var bx = objLoopsBBox([H]), c = [bx[0] + bx[2] / 2, bx[1] + bx[3] / 2];
+      if (objInShape(pv.loops, [], c[0], c[1]) && !objInShape(pv.loops, pv.holes, c[0], c[1])) holeProbe = c;
     }
     return {
       format: "exp7-gizmo-cursor-hits/1",
       regions: {
-        handle: { id: "handle", node: "boxHandle", cursor: "scale-nwse", priority: 3, parts: ["HandleEdge", "HandleFace"], loops: handle.loops, holes: handle.holes, bbox: objLoopsBBox(handle.loops), spans: hSpans, probe: objSpanProbe(hSpans) },
-        pivot: { id: "pivot", node: "boxPivot", cursor: "pivot", priority: 3, parts: ["Pivot"], loops: pivot.loops, holes: pivot.holes, bbox: objLoopsBBox(pivot.loops), spans: pSpans, probe: objSpanProbe(pSpans), holeProbe: holeProbe },
-        rotate: { id: "rotate", node: "boxRotate", cursor: "rotate-ne", priority: 3, parts: ["RotateArc"], loops: rotate.loops, holes: rotate.holes, bbox: objLoopsBBox(rotate.loops), spans: rSpans, probe: objSpanProbe(rSpans) },
+        handle: { id: "handle", node: "boxHandle", cursor: "scale-nwse", priority: 3, parts: ["HandleEdge", "HandleFace"], owns: handle, spans: hSpans, probe: objSpanProbe(hSpans), bbox: objLoopsBBox(handle.reduce(function (L, o) { return L.concat(o.loops); }, [])) },
+        pivot: { id: "pivot", node: "boxPivot", cursor: "pivot", priority: 3, parts: ["Pivot"], owns: pivot, spans: pSpans, probe: objSpanProbe(pSpans), holeProbe: holeProbe, bbox: objLoopsBBox(pv.loops) },
+        rotate: { id: "rotate", node: "boxRotate", cursor: "rotate-ne", priority: 3, parts: ["RotateArc"], owns: rotate, spans: rSpans, probe: objSpanProbe(rSpans), bbox: objLoopsBBox(rotate[0].loops) },
         move: { id: "move", node: "boxMove", cursor: "move", priority: 1, parts: pose.parts.map(function (p) { return p.part; }), bbox: moveBox, rect: [moveBox[0], moveBox[1], moveBox[2], moveBox[3]] }
       }
     };
@@ -9528,11 +9552,42 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     var R = hits.regions, order = ["handle", "pivot", "rotate"];
     for (var i = 0; i < order.length; i++) {
       var r = R[order[i]];
-      if (r && objInShape(r.loops, r.holes, x, y)) return r;
+      if (!r) continue;
+      if (r.owns ? objInOwns(r.owns, x, y) : objInShape(r.loops, r.holes, x, y)) return r;
     }
     var m = R.move, b = m && (m.rect || m.bbox);
     if (b && x >= b[0] && y >= b[1] && x < b[0] + b[2] && y < b[1] + b[3]) return m;
     return null;
+  }
+  // JRender keeps one hit rect per node (parse_item op 7 overwrites n.hit). Paint-later nodes win
+  // (rank increases with paint order; hit() sorts rank descending). So each span is its own node,
+  // and the move rect is emitted first (lowest) so handle / pivot / rotate sit on top.
+  var OBJ_HIT_MOVE = 90, OBJ_HIT_HANDLE0 = 91000, OBJ_HIT_PIVOT0 = 92000, OBJ_HIT_ROTATE0 = 93000;
+  function objCursorHitNodes(hits) {
+    if (!hits || !hits.regions) throw new Error("no cursor hit regions");
+    var R = hits.regions, nodes = [], cursors = {};
+    function add(id, cursor, rect) {
+      if (!rect || !(rect[2] > 0) || !(rect[3] > 0)) throw new Error("empty hit rect for " + cursor);
+      nodes.push({ id: id, cursor: cursor, rect: rect });
+      cursors[id] = cursor;
+    }
+    add(OBJ_HIT_MOVE, "move", R.move.rect || R.move.bbox);
+    R.handle.spans.forEach(function (s, i) { add(OBJ_HIT_HANDLE0 + i, "scale-nwse", s); });
+    R.pivot.spans.forEach(function (s, i) { add(OBJ_HIT_PIVOT0 + i, "pivot", s); });
+    R.rotate.spans.forEach(function (s, i) { add(OBJ_HIT_ROTATE0 + i, "rotate-ne", s); });
+    return {
+      nodes: nodes, cursors: cursors,
+      hitNodes: {
+        move: OBJ_HIT_MOVE,
+        handleBase: OBJ_HIT_HANDLE0, handleCount: R.handle.spans.length,
+        pivotBase: OBJ_HIT_PIVOT0, pivotCount: R.pivot.spans.length,
+        rotateBase: OBJ_HIT_ROTATE0, rotateCount: R.rotate.spans.length
+      }
+    };
+  }
+  function objCursorOf(map, id) {
+    if (id == null || !map) return null;
+    return map[id] || map[String(id)] || null;
   }
   function objCursorCss() {
     var ids = Object.keys(OBJ_CURSORS), css = "", i;
@@ -9555,7 +9610,7 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
 
   var OBJ = { compile: compile, validate: validateParts, convexPart: convexPart, primMesh: primMesh, motionValue: motionValue, releaseValue: releaseValue, easeFn: easeFn, setup: objSetup, poses: objPoses,
     world: objWorld, poseVerts: objPoseVerts, poseXf: poseXf, rotAxis: rotAxis, idColor: idColor, params: objParams, perspectiveCheck: objPerspectiveCheck, trace: objTrace,
-    drawPlan: objDrawPlan, maskTrace: objMaskTrace, maskShapes: objMaskShapes, partShadows: objPartShadows, partHeightMm: objPartHeightMm, shadowModel: objShadowModel, compound: objCompound, backgroundHoles: objBackgroundHoles, freeCheck: objFreeCheck, crackLoops: crackLoops, dpClosed: dpClosed, enclosedBy: enclosedBy, stateTable: objStateTable, shadowHull: objShadowHull, decodeIds: decodeIds, solidPlan: objSolidPlan, boxGeo: boxGeo, motionWords: motionWords, cursorImages: OBJ_CURSORS, cursorHits: objCursorHits, hitAt: objHitAt, hitSpans: objHitSpans, inShape: objInShape, cursorCss: objCursorCss, installCursors: objInstallCursors };
+    drawPlan: objDrawPlan, maskTrace: objMaskTrace, maskShapes: objMaskShapes, partShadows: objPartShadows, partHeightMm: objPartHeightMm, shadowModel: objShadowModel, compound: objCompound, backgroundHoles: objBackgroundHoles, freeCheck: objFreeCheck, crackLoops: crackLoops, dpClosed: dpClosed, enclosedBy: enclosedBy, stateTable: objStateTable, shadowHull: objShadowHull, decodeIds: decodeIds, solidPlan: objSolidPlan, boxGeo: boxGeo, motionWords: motionWords, cursorImages: OBJ_CURSORS, cursorHits: objCursorHits, hitAt: objHitAt, hitSpans: objHitSpans, inShape: objInShape, inOwns: objInOwns, hitSpansOwns: objHitSpansOwns, cursorHitNodes: objCursorHitNodes, cursorOf: objCursorOf, cursorCss: objCursorCss, installCursors: objInstallCursors, HIT_MOVE: OBJ_HIT_MOVE, HIT_HANDLE0: OBJ_HIT_HANDLE0, HIT_PIVOT0: OBJ_HIT_PIVOT0, HIT_ROTATE0: OBJ_HIT_ROTATE0 };
 
   root.Exp7Pipeline = { TOKENS: TOKENS, validate: validate, icosa: icosa, numbering: numbering, checkNumbering: checkNumbering, faceFrame: faceFrame, camera: camera, project: project,
     lightPos: lightPos, poses: poses, settledRotation: settledRotation, symmetry: symmetry, worldVerts: worldVerts, poseFaces: poseFaces, numeralAffine: numeralAffine, shadowHull: shadowHull,
@@ -12310,25 +12365,16 @@ async function readDesignCraftBuf(buf, label) {
       var shapes = plSplit(items, counts[name]), b = pbBounds(shapes.body); hits[name] = b;
       dd.node(id, name === "idle" ? 0 : JRender.NF.HIDDEN); plItems(dd, items);
     });
-    // per-region hit nodes (stable while drawings swap): move = object bounds (incl. pivot quadrants);
-    // handle / pivot / rotate are silhouette spans (pivot holes are not a pivot hit, so the move rect shows through).
+    // per-region hit nodes (stable while drawings swap). JRender keeps only the last hit() on a node
+    // and later-painted nodes win, so each silhouette span is its own node; move (the object box,
+    // including pivot quadrants) is emitted first so handle / pivot / rotate sit on top.
     var fitsPose = PL.out.fits && PL.out.fits.poses && PL.out.fits.poses.idle;
     var cursorHits = Exp7Pipeline.object.cursorHits(fitsPose);
-    function emitHits(node, spans) {
-      if (!spans || !spans.length) throw new Error("hit node " + node + " has no spans");
-      dd.node(node, JRender.NF.HIT);
-      spans.forEach(function (s) { dd.hit(s[0], s[1], s[2], s[3]); });
-    }
-    var mb = cursorHits.regions.move.bbox;
-    emitHits(PB_NODE.boxMove, [[mb[0], mb[1], mb[2], mb[3]]]);
-    emitHits(PB_NODE.boxHandle, cursorHits.regions.handle.spans);
-    emitHits(PB_NODE.boxPivot, cursorHits.regions.pivot.spans);
-    emitHits(PB_NODE.boxRotate, cursorHits.regions.rotate.spans);
-    var cursorMap = {};
-    cursorMap[PB_NODE.boxMove] = "move";
-    cursorMap[PB_NODE.boxHandle] = "scale-nwse";
-    cursorMap[PB_NODE.boxPivot] = "pivot";
-    cursorMap[PB_NODE.boxRotate] = "rotate-ne";
+    var hitPlan = Exp7Pipeline.object.cursorHitNodes(cursorHits);
+    hitPlan.nodes.forEach(function (n) {
+      dd.node(n.id, JRender.NF.HIT); dd.hit(n.rect[0], n.rect[1], n.rect[2], n.rect[3]);
+    });
+    var cursorMap = hitPlan.cursors;
     dd.end();
     var cd = new JRender.DL(), cv = cardP.variants, sI = plSplit(cv["button-idle"].idle, counts["button-idle"]), sH = plSplit(cv["button-hover"].idle, counts["button-hover"]), B = L.button;
     var btnItems = sI.body.concat(sI.sheen, sI.rim);
@@ -12355,7 +12401,7 @@ async function readDesignCraftBuf(buf, label) {
           button: { x: B.x, y: B.y, w: B.w, h: B.h, cx: B.x + B.w / 2, cy: B.y + B.h / 2, items: btnItems, label: { start: C.button, end: C.buttonEnd, size: 17, font: "semibold", color: pal.ink } },
           text: { result: { x: L.result.x, y: L.result.y, size: 17, font: "regular", color: pal.mutedInk, rest: C.result, end: C.resultEnd, busy: C.resultBusy, busyBack: C.resultBusyBack } } },
         { id: "object.art", size: { w: W, h: H }, role: "slot, or overlay over the card", hit: "fallthrough (only the per-region hit nodes take the pointer)", dl: u8ToB64(dd.bytes()), group: PB_NODE.boxGroup,
-          drawings: nodes, hitNode: PB_NODE.boxMove, hitNodes: { move: PB_NODE.boxMove, handle: PB_NODE.boxHandle, pivot: PB_NODE.boxPivot, rotate: PB_NODE.boxRotate },
+          drawings: nodes, hitNode: hitPlan.hitNodes.move, hitNodes: hitPlan.hitNodes,
           cursors: cursorMap, cursorHits: { format: cursorHits.format, regions: { handle: { id: "handle", node: "boxHandle", cursor: "scale-nwse", bbox: cursorHits.regions.handle.bbox, probe: cursorHits.regions.handle.probe }, pivot: { id: "pivot", node: "boxPivot", cursor: "pivot", bbox: cursorHits.regions.pivot.bbox, probe: cursorHits.regions.pivot.probe, holeProbe: cursorHits.regions.pivot.holeProbe }, rotate: { id: "rotate", node: "boxRotate", cursor: "rotate-ne", bbox: cursorHits.regions.rotate.bbox, probe: cursorHits.regions.rotate.probe }, move: { id: "move", node: "boxMove", cursor: "move", bbox: cursorHits.regions.move.bbox, rect: cursorHits.regions.move.rect } } },
           hits: hits, frames: frames, frameMs: M.timelineMs / (N + 1), mode: M.mode, backFrames: back, backFrameMs: M.releaseMs / (N + 1), frameValues: fv, ranges: ranges, sweepHit: sweep, toggle: M.toggle, loop: M.loop, interrupt: M.interrupt, states: st.states }
       ]
@@ -12462,7 +12508,7 @@ async function readDesignCraftBuf(buf, label) {
   function pbPress(v, t) { pbShow(v, v.atEnd ? "end-pressed" : "pressed"); JRender.frame(function () { PL.metrics.clickPath.push(Math.round(performance.now() - t)); }); }
   function pbWire(v) {
     function boxEv(e) {
-      if (e.id !== PB_NODE.boxMove && e.id !== PB_NODE.boxHandle && e.id !== PB_NODE.boxPivot && e.id !== PB_NODE.boxRotate && e.id !== PB_NODE.boxHit) return;
+      if (!Exp7Pipeline.object.cursorOf(v.boxV.cursors, e.id)) return;
       var t = performance.now();
       if (v.boxV.mode === "press") {
         if (e.kind === JRender.EV.ENTER) { v.over = true; if (!v.anim && !v.down) pbShow(v, pbRest(v)); }
@@ -12524,19 +12570,24 @@ async function readDesignCraftBuf(buf, label) {
     if (r.lost) throw new Error("WebGPU device lost while drawing the views: " + r.lost.message);
     var art = back.views[1], chits = art.cursorHits, HN = art.hitNodes;
     if (!chits || !HN) throw new Error("views.json is missing per-region cursor hits");
-    function expectHit(label, pt, node) {
-      var got = v.boxSlot.hit(pt[0], pt[1]);
-      if (got !== node) throw new Error("hit test " + label + " at " + pt[0].toFixed(1) + "," + pt[1].toFixed(1) + " returned " + got + ", expected " + node);
+    function expectCursor(label, scene, pt, cursor) {
+      var got = scene.hit(pt[0], pt[1]), cur = Exp7Pipeline.object.cursorOf(scene.cursors, got);
+      if (cursor == null) {
+        if (got !== null) throw new Error("hit test " + label + " at " + pt[0].toFixed(1) + "," + pt[1].toFixed(1) + " returned " + got + " (" + cur + "), expected no hit");
+        return;
+      }
+      if (cur !== cursor) throw new Error("hit test " + label + " at " + pt[0].toFixed(1) + "," + pt[1].toFixed(1) + " returned " + got + " (" + cur + "), expected " + cursor);
     }
-    expectHit("handle", chits.regions.handle.probe, HN.handle);
-    expectHit("pivot", chits.regions.pivot.probe, HN.pivot);
+    expectCursor("handle", v.boxSlot, chits.regions.handle.probe, "scale-nwse");
+    expectCursor("pivot", v.boxSlot, chits.regions.pivot.probe, "pivot");
     if (!chits.regions.pivot.holeProbe) throw new Error("no pivot-hole probe: the pivot has no see-through quadrant to test");
-    expectHit("pivot hole (move)", chits.regions.pivot.holeProbe, HN.move);
-    expectHit("rotate", chits.regions.rotate.probe, HN.rotate);
+    expectCursor("pivot hole (move)", v.boxSlot, chits.regions.pivot.holeProbe, "move");
+    expectCursor("rotate", v.boxSlot, chits.regions.rotate.probe, "rotate-ne");
     var mb = chits.regions.move.bbox, outside = [mb[0] - 4, mb[1] - 4];
-    if (v.boxSlot.hit(outside[0], outside[1]) !== null) throw new Error("hit test outside the object box returned " + v.boxSlot.hit(outside[0], outside[1]));
-    var bh = v.card.hit(v.cardV.button.cx, v.cardV.button.cy); if (bh !== PB_NODE.btn) throw new Error("card button hit test returned " + bh);
-    if (v.card.cursors[PB_NODE.btn] !== "pointer" || art.cursors[HN.handle] !== "scale-nwse" || art.cursors[HN.pivot] !== "pivot" || art.cursors[HN.rotate] !== "rotate-ne" || art.cursors[HN.move] !== "move")
+    expectCursor("outside", v.boxSlot, outside, null);
+    expectCursor("button", v.card, [v.cardV.button.cx, v.cardV.button.cy], "pointer");
+    var cf = Exp7Pipeline.object.cursorOf;
+    if (cf(v.card.cursors, PB_NODE.btn) !== "pointer" || cf(art.cursors, HN.move) !== "move" || cf(art.cursors, HN.handleBase) !== "scale-nwse" || cf(art.cursors, HN.pivotBase) !== "pivot" || cf(art.cursors, HN.rotateBase) !== "rotate-ne")
       throw new Error("cursor map is not the approved assignments");
     return "views.json in the store: object.card (" + Math.round(back.views[0].dl.length * 0.75) + " B draw list, hit capture, pointer cursor on the button) and object.art (" + Math.round(back.views[1].dl.length * 0.75) + " B, " + Object.keys(back.views[1].drawings).length + " traced drawings, hit regions handle=scale-nwse, pivot=pivot (holes are move), rotate=rotate-ne, object box=move, image-set cursors), loaded back into JRender on WebGPU in slot layout; click the object (or the button): " + (back.views[1].mode === "press" ? "press and hold plays " + back.views[1].frames.length + " frames at " + back.views[1].frameMs.toFixed(1) + " ms and holds; release plays " + back.views[1].backFrames.length + " at " + back.views[1].backFrameMs.toFixed(1) + " ms from the current pose (" : back.views[1].frames.length + " frames at " + back.views[1].frameMs.toFixed(1) + " ms (") + (back.views[1].mode === "press" ? "press" : back.views[1].toggle ? "toggle" : back.views[1].loop ? "loop" : "one-shot, interrupt " + back.views[1].interrupt) + "); presents " + ((JRender.frameStats().presents || 0) - f0);
   }

@@ -441,6 +441,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 08:50 CT, Ash
+- Stage 8 hit-test fix (handle probe at 70.5,115.5 returned boxMove 90, expected boxHandle 91). Confirmed through the page's real JRender wasm/JS and the idle mask trace, not a double. JRender keeps one hit rect per node (`n.hit: Option<[f32; 4]>`; parse_item op 7 overwrites), so many `hit()` spans on one node left only the last row live; the mid-row handle probe fell through to the move rect. Paint-later nodes win (rank increases with order; hit() sorts rank descending), so move-first was already the right order and was not the cause. This is a page change only (pipeline block); the bridge is unchanged, so no bridge restart. JRender itself was not changed.
+  - Each silhouette span is now its own hit node (move 90 first, then handle 91000+, pivot 92000+, rotate 93000+), one `hit()` each.
+  - Handle union is "in any part's own shape": HandleFace sits in HandleEdge's opening and now counts as handle (flattening every hole together had cut the face out).
+- Tests (exp7-pipeline.test.mjs 39 pass; exp7-spec 26 pass): face-in-opening is handle; all six stage-8 probes (handle, pivot, pivot hole=move, rotate, outside, button) plus the historic 70.5,115.5 point run through the page's JRender wasm/JS on the real idle silhouettes (`tests/gizmo-cursors/idle-own.json`).
+- Deployed to ~/Downloads/exp7-workflow/exp7-workflow.html (previous cursor-hits page kept as exp7-workflow.pre-hitfix.html). Matthew needs to reload and Connect; stage 8 has not been re-run on this build.
+
 ### 2026-11-28 08:28 CT, Ash
 - Per-region hit nodes and image-set cursors (Matthew approved gate 8 seq 10 at 08:20:45 CT, empty note; defaults stand). Stage 7 was SKIPPED at 08:16:05 CT (Moho is render-only). This change is in the page (pipeline block + JRender cursorSync in tests/exp7-workflow.html); the bridge code is unchanged, so no bridge restart.
   - object.cursorHits builds handle (HandleEdge+HandleFace) → scale-nwse, Pivot → pivot, RotateArc → rotate-ne, and the object's bounds (including the chip, the gaps, and the pivot's quadrants) → move. Pivot holes are silhouette cut-outs: they are not a pivot hit, so the move rect shows through. Handle / pivot / rotate hits are 1-px row spans of the silhouette, because JRender only has rect hits.

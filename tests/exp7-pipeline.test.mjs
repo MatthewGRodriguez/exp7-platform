@@ -419,6 +419,22 @@ t("cursor hits: handle=scale-nwse, pivot (holes are move), rotate-ne, object box
   assert.ok(!covers(R.pivot.spans, 60.5, 20.5), "a quadrant pixel is not a pivot hit span");
   const missing = { parts: pose.parts.filter((p) => p.part !== "RotateArc") };
   assert.throws(() => P.object.cursorHits(missing), /no silhouette for part RotateArc/);
+  // HandleFace sits in HandleEdge's opening: it must still count as handle (not cut out by the edge hole)
+  const framed = { parts: [
+    part("HandleEdge", [sq(10, 10, 30, 30)], [[sq(16, 16, 18, 18)]]),
+    part("HandleFace", [sq(16, 16, 18, 18)]),
+    part("Pivot", [sq(50, 10, 40, 40)], [[sq(54, 14, 12, 12), sq(74, 14, 12, 12), sq(54, 34, 12, 12), sq(74, 34, 12, 12)]]),
+    part("RotateArc", [sq(100, 10, 20, 40)]),
+    part("Chip", [sq(20, 60, 90, 20)])
+  ] };
+  const fHits = P.object.cursorHits(framed);
+  assert.equal(P.object.hitAt(fHits, 25, 25).id, "handle", "the face inside the edge opening is handle");
+  assert.ok(fHits.regions.handle.spans.some((s) => 25 >= s[0] && 25 < s[0] + s[2] && 25 >= s[1] && 25 < s[1] + s[3]), "the face is in handle spans");
+  const plan = P.object.cursorHitNodes(fHits);
+  assert.equal(plan.nodes[0].cursor, "move");
+  assert.ok(plan.nodes.slice(1).every((n) => n.cursor !== "move"));
+  assert.ok(plan.nodes.every((n) => n.rect && n.rect.length === 4));
+  assert.equal(new Set(plan.nodes.map((n) => n.id)).size, plan.nodes.length);
 });
 
 t("cursor CSS: 14 image-set cursors, WebKit-prefixed, hotspots as drawn", () => {
@@ -439,5 +455,49 @@ t("cursor CSS: 14 image-set cursors, WebKit-prefixed, hotspots as drawn", () => 
   assert.ok(/cursor:image-set\(url\("data:image\/png;base64,/.test(css), "standard image-set after the prefixed rule");
   // each rule stacks url fallback, -webkit-image-set, image-set, all with the same hotspot
   assert.match(css, /\[data-jr-cursor="rotate-ne"\]\{cursor:url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\) 25 7, auto;cursor:-webkit-image-set\(url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\) 1x, url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\) 2x\) 25 7, auto;cursor:image-set\(url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\) 1x, url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\) 2x\) 25 7, auto;\}/);
+});
+
+// Real JRender wasm + JS from this page (not a reimplementation): Core.create has no GPU.
+const jrStart = html.indexOf("<script>\n/* JRender:");
+const jrEnd = html.indexOf("\n</script>", jrStart);
+if (jrStart < 0 || jrEnd < 0) throw new Error("no JRender script in the page");
+vm.runInThisContext(html.slice(jrStart + "<script>".length, jrEnd));
+const JRender = globalThis.JRender;
+const wasmB64 = html.match(/id="jr-wasm"[^>]*>([\s\S]*?)<\/script>/)[1].trim();
+const wasm = Buffer.from(wasmB64, "base64");
+const idleOwn = JSON.parse(readFileSync(new URL("./gizmo-cursors/idle-own.json", import.meta.url), "utf8"));
+const jrCore = await JRender.Core.create(new Uint8Array(wasm));
+
+t("JRender hit: all six probes on the real idle trace (one node per span; 70.5,115.5 is handle)", () => {
+  const hits = P.object.cursorHits(idleOwn), plan = P.object.cursorHitNodes(hits), R = hits.regions;
+  const dd = new JRender.DL();
+  dd.group(900, 0, 0, 0, 2048, 2048);
+  plan.nodes.forEach((n) => { dd.node(n.id, JRender.NF.HIT); dd.hit(n.rect[0], n.rect[1], n.rect[2], n.rect[3]); });
+  dd.end();
+  const box = jrCore.createScene(320, 320, 1);
+  box.load(dd.bytes());
+  box.cursors = plan.cursors;
+  const cd = new JRender.DL();
+  cd.node(10, JRender.NF.HIT).hit(28, 248, 120, 44);
+  const card = jrCore.createScene(400, 320, 1);
+  card.load(cd.bytes());
+  card.cursors = { 10: "pointer" };
+  const cur = (scene, pt) => P.object.cursorOf(scene.cursors, scene.hit(pt[0], pt[1]));
+  // the six stage-8 probes: handle, pivot, pivot hole (move), rotate, outside, button
+  assert.equal(cur(box, R.handle.probe), "scale-nwse", "handle probe");
+  assert.equal(cur(box, R.pivot.probe), "pivot", "pivot probe");
+  assert.ok(R.pivot.holeProbe, "pivot hole probe");
+  assert.equal(cur(box, R.pivot.holeProbe), "move", "pivot hole is move");
+  assert.equal(cur(box, R.rotate.probe), "rotate-ne", "rotate probe");
+  assert.equal(cur(box, [R.move.bbox[0] - 4, R.move.bbox[1] - 4]), null, "outside");
+  assert.equal(cur(card, [28 + 60, 248 + 22]), "pointer", "card button");
+  // the point that failed on the live page (only the last of many hit() on one node was live)
+  assert.equal(cur(box, [70.5, 115.5]), "scale-nwse", "historic handle probe 70.5,115.5");
+  // HandleFace sits in HandleEdge's opening
+  const face = idleOwn.parts.find((p) => p.part === "HandleFace").own.loops[0];
+  const fx = face.reduce((s, p) => s + p[0], 0) / face.length, fy = face.reduce((s, p) => s + p[1], 0) / face.length;
+  assert.equal(cur(box, [fx, fy]), "scale-nwse", "face centre is handle");
+  assert.equal(plan.nodes[0].id, P.object.HIT_MOVE);
+  assert.equal(plan.nodes[0].cursor, "move");
 });
 console.log(n + " checks passed");
