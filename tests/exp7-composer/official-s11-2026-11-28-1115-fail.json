@@ -1,0 +1,36 @@
+{
+  "format": "exp7-pipeline-composer-qa/1",
+  "at": "2026-11-28T11:20:56-06:00",
+  "briefId": "bmwy1jyjnxx",
+  "official": true,
+  "pass": false,
+  "note": "Official stage 11 after Matthew reloaded c999677 and reconnected at 11:15:08 CT (origin=null, pageConnected true, gate 11 seq 13 his 09:28:03 CT approval, empty note). Stages 0-6 and 8-10 PASS, 7 Moho SKIPPED; stage 10: 12 pass, 0 fail, 6 blocked. Stage 11 FAILED at 120011 ms, token g11-1795886336416-zfrnwk: iframe load event fired; parent preloaded 41 pack files (GET /composer/* origin=null at 11:18:56 CT); no POST /composer-result (inbox rec null, not even composer-html-executed). Same silent-srcdoc failure as on the earlier 244c66b connected session. The same shared-embed host already reported 31/0 in a visible Safari 27.3 file:// tab at 11:12 CT (hostproof-1795885954304, no WS). The connected document is not among the 10 AppleScript-visible Safari tabs (visible workflow tab is http://127.0.0.1:8978/exp7-workflow.html, 0 pass, unconnected). WS client is WebKit.Networking. Live interactions blocked (stage 11 did not complete). Not a faked pass. No reload was requested.",
+  "token": "g11-1795886336416-zfrnwk",
+  "inbox": null,
+  "preload": {
+    "files": 41,
+    "origin": "null",
+    "at": "2026-11-28T11:18:56-06:00"
+  },
+  "pageConnected": true,
+  "connect": {
+    "at": "2026-11-28T11:15:08-06:00",
+    "origin": "null",
+    "priorDisconnect": {
+      "at": "2026-11-28T11:14:50-06:00",
+      "code": 1001
+    }
+  },
+  "gate11": {
+    "state": "approved",
+    "seq": 13,
+    "note": ""
+  },
+  "bridge": {
+    "version": "0.9.2",
+    "pid": 94206,
+    "port": 8978
+  },
+  "liveInteractions": "blocked",
+  "visibleSafariWorkflowTab": "http://127.0.0.1:8978/exp7-workflow.html (unconnected, 0 pass)"
+}
