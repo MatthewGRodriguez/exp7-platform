@@ -392,4 +392,52 @@ t("draw plan: a pivot ring+cross casts a see-through shadow (4 holes), not a sol
   const rx = (cx + 46) / sc + pr[0] * h, ry = cy / sc + pr[1] * h;
   assert.ok(sh.some((s) => inShape(s, rx, ry)), "the ring itself still casts a shadow");
 });
+
+t("cursor hits: handle=scale-nwse, pivot (holes are move), rotate-ne, object box=move; missing part fails", () => {
+  const sq = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  const part = (name, loops, holes) => ({ part: name, own: { loops, holes: holes || loops.map(() => []) } });
+  const pose = { parts: [
+    part("HandleEdge", [sq(10, 10, 8, 20)]),
+    part("HandleFace", [sq(12, 12, 16, 16)]),
+    part("Pivot", [sq(50, 10, 40, 40)], [[sq(54, 14, 12, 12), sq(74, 14, 12, 12), sq(54, 34, 12, 12), sq(74, 34, 12, 12)]]),
+    part("RotateArc", [sq(100, 10, 20, 40)]),
+    part("Chip", [sq(20, 60, 90, 20)])
+  ] };
+  const hits = P.object.cursorHits(pose), R = hits.regions;
+  assert.equal(R.handle.cursor, "scale-nwse");
+  assert.equal(R.pivot.cursor, "pivot");
+  assert.equal(R.rotate.cursor, "rotate-ne");
+  assert.equal(R.move.cursor, "move");
+  assert.equal(P.object.hitAt(hits, 14, 14).id, "handle");
+  assert.equal(P.object.hitAt(hits, 51.5, 11.5).id, "pivot");
+  assert.equal(P.object.hitAt(hits, 60, 20).id, "move", "a pivot quadrant is move, not pivot");
+  assert.equal(P.object.hitAt(hits, 110, 30).id, "rotate");
+  assert.equal(P.object.hitAt(hits, 65, 70).id, "move", "the chip sits in the object box");
+  assert.equal(P.object.hitAt(hits, 0, 0), null);
+  const covers = (spans, x, y) => spans.some((s) => x >= s[0] && y >= s[1] && x < s[0] + s[2] && y < s[1] + s[3]);
+  assert.ok(covers(R.pivot.spans, 51.5, 11.5), "a ring pixel is a pivot hit span");
+  assert.ok(!covers(R.pivot.spans, 60.5, 20.5), "a quadrant pixel is not a pivot hit span");
+  const missing = { parts: pose.parts.filter((p) => p.part !== "RotateArc") };
+  assert.throws(() => P.object.cursorHits(missing), /no silhouette for part RotateArc/);
+});
+
+t("cursor CSS: 14 image-set cursors, WebKit-prefixed, hotspots as drawn", () => {
+  const imgs = P.object.cursorImages;
+  assert.equal(Object.keys(imgs).length, 14);
+  const hs = (id) => JSON.parse(JSON.stringify(imgs[id].hotspot));
+  assert.deepEqual(hs("scale-nwse"), [16, 16]);
+  assert.deepEqual(hs("rotate-ne"), [25, 7]);
+  assert.deepEqual(hs("distort"), [27, 6]);
+  assert.deepEqual(hs("pivot"), [16, 16]);
+  const css = P.object.cursorCss();
+  for (const id of Object.keys(imgs)) {
+    assert.ok(css.includes('[data-jr-cursor="' + id + '"]'), id + " selector");
+    const hs = imgs[id].hotspot[0] + " " + imgs[id].hotspot[1];
+    assert.ok(css.includes('url("data:image/png;base64,') && css.includes(") " + hs + ", auto"), id + " 1x hotspot " + hs);
+  }
+  assert.ok(css.includes("-webkit-image-set("), "WebKit image-set");
+  assert.ok(/cursor:image-set\(url\("data:image\/png;base64,/.test(css), "standard image-set after the prefixed rule");
+  // each rule stacks url fallback, -webkit-image-set, image-set, all with the same hotspot
+  assert.match(css, /\[data-jr-cursor="rotate-ne"\]\{cursor:url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\) 25 7, auto;cursor:-webkit-image-set\(url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\) 1x, url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\) 2x\) 25 7, auto;cursor:image-set\(url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\) 1x, url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\) 2x\) 25 7, auto;\}/);
+});
 console.log(n + " checks passed");

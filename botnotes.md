@@ -441,6 +441,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 08:28 CT, Ash
+- Per-region hit nodes and image-set cursors (Matthew approved gate 8 seq 10 at 08:20:45 CT, empty note; defaults stand). Stage 7 was SKIPPED at 08:16:05 CT (Moho is render-only). This change is in the page (pipeline block + JRender cursorSync in tests/exp7-workflow.html); the bridge code is unchanged, so no bridge restart.
+  - object.cursorHits builds handle (HandleEdge+HandleFace) → scale-nwse, Pivot → pivot, RotateArc → rotate-ne, and the object's bounds (including the chip, the gaps, and the pivot's quadrants) → move. Pivot holes are silhouette cut-outs: they are not a pivot hit, so the move rect shows through. Handle / pivot / rotate hits are 1-px row spans of the silhouette, because JRender only has rect hits.
+  - The object view store records hitNodes and a cursor map; pb8 probes handle, pivot, a pivot hole (expects move), rotate, outside (no hit), and the card button (pointer). Drawings can still swap under those stable hit nodes.
+  - JRender.cursorSync reads scene.cursors[nodeId]. Custom ids are set as data-jr-cursor on the canvas so a stylesheet can stack `url(...)` (1x fallback), `-webkit-image-set` and `image-set` with the authored hotspots (inline style.cursor cannot stack those). The 14 cursor PNGs are embedded as data URLs and also stored under tests/gizmo-cursors/.
+- Tests (exp7-pipeline.test.mjs 38 pass; exp7-spec 26 pass): approved assignments, a pivot quadrant is move not pivot, a missing part fails, 14 cursors with WebKit-prefixed image-set and the drawn hotspots (rotate-ne 25,7). Checked offline on the real idle trace: handle / pivot / hole / rotate probes land on the right region.
+- Deployed to ~/Downloads/exp7-workflow/exp7-workflow.html (previous tight-shadows page kept as exp7-workflow.pre-cursor-hits.html). Matthew needs to reload and Connect; stage 8 has not been run on this build.
+
 ### 2026-11-28 07:58 CT, Ash
 - Tight per-handle shadows (Matthew's gate 5 answers at 07:49 CT: keep a shadow but tight to each handle; keep the pivot see-through). He approved the old gate 5 seq 6 (opened 2026-11-26 21:26 CT, approved 2026-11-28 07:50:48 CT, empty note). That gate still described the hull slab, so stage 5 was not run on the slab. This change is in the pipeline block only; the bridge code is unchanged, so no bridge restart.
   - objMaskTrace stores each part's own silhouette (and holes), not the silhouette extended under later parts.
