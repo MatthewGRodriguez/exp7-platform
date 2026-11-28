@@ -1,0 +1,351 @@
+/* Pure composer helpers: Free Transform maths, exp7-composition/1, authored gizmo placement,
+ * see-through hit policy, layer reorder, interaction log. No renderer, no network, fixtures only. */
+export const FORMAT = "exp7-composition/1";
+export const VIEW_LAYERS = [
+  ["budget", "Calendar"],
+  ["budget_board", "Board"],
+  ["reqs", "Plan"],
+  ["resources", "Resources"],
+  ["board_expense", "Expense board"],
+  ["board_income", "Income board"],
+  ["board_debt", "Debt board"],
+  ["board_asset", "Asset board"]
+];
+export const CURSOR_IDS = [
+  "move", "scale-ns", "scale-ew", "scale-nesw", "scale-nwse",
+  "rotate-ne", "rotate-se", "rotate-sw", "rotate-nw",
+  "skew-x", "skew-y", "distort", "perspective", "pivot"
+];
+/* handle index 0=NW, 1=N, 2=NE, 3=E, 4=SE, 5=S, 6=SW, 7=W */
+export const HANDLE_SCALE_CURSOR = [
+  "scale-nwse", "scale-ns", "scale-nesw", "scale-ew",
+  "scale-nwse", "scale-ns", "scale-nesw", "scale-ew"
+];
+export const HANDLE_ROTATE_CURSOR = [
+  "rotate-nw", "rotate-ne", "rotate-ne", "rotate-se",
+  "rotate-se", "rotate-sw", "rotate-sw", "rotate-nw"
+];
+
+export function quadMatrix(r, q) {
+  /* Same Heckbert construction as exp7-jrender (ash/projective-groups) JRender.quadMatrix. */
+  if (!r || r.length !== 4 || !(r[2] > 0 && r[3] > 0) || !q || q.length !== 4)
+    throw new Error("quadMatrix: r = [x, y, w, h] (w, h > 0) and q = four [x, y] corners");
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2;
+  const sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1; if (!(Math.abs(den) > 1e-12)) throw new Error("quadMatrix: degenerate quad");
+  const g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+  const S = [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1];
+  const N = [1 / r[2], 0, -r[0] / r[2], 0, 1 / r[3], -r[1] / r[3], 0, 0, 1], M = [];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) M.push(S[i * 3] * N[j] + S[i * 3 + 1] * N[3 + j] + S[i * 3 + 2] * N[6 + j]);
+  if (!M.every(Number.isFinite)) throw new Error("quadMatrix: degenerate quad");
+  return M;
+}
+
+export function apply(H, x, y) {
+  const w = H[6] * x + H[7] * y + H[8];
+  return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w];
+}
+export function inv3(m) {
+  const c0 = m[4] * m[8] - m[5] * m[7], c1 = m[5] * m[6] - m[3] * m[8], c2 = m[3] * m[7] - m[4] * m[6];
+  const d = m[0] * c0 + m[1] * c1 + m[2] * c2;
+  return [c0 / d, (m[2] * m[7] - m[1] * m[8]) / d, (m[1] * m[5] - m[2] * m[4]) / d,
+    c1 / d, (m[0] * m[8] - m[2] * m[6]) / d, (m[2] * m[3] - m[0] * m[5]) / d,
+    c2 / d, (m[1] * m[6] - m[0] * m[7]) / d, (m[0] * m[4] - m[1] * m[3]) / d];
+}
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+export const vec = { sub, add, mul, dot, hypot: (a) => Math.hypot(a[0], a[1]) };
+
+export function handlesOf(q) {
+  const mid = (a, b) => mul(add(a, b), 0.5);
+  return [q[0], mid(q[0], q[1]), q[1], mid(q[1], q[2]), q[2], mid(q[2], q[3]), q[3], mid(q[3], q[0])];
+}
+export function frameOf(L) {
+  const q = L.q, ex = mul(sub(q[1], q[0]), 1 / L.w), ey = mul(sub(q[3], q[0]), 1 / L.h);
+  const det = ex[0] * ey[1] - ex[1] * ey[0];
+  return {
+    o: q[0], ex, ey,
+    toL: (p) => { const v = sub(p, q[0]); return [(v[0] * ey[1] - v[1] * ey[0]) / det, (ex[0] * v[1] - ex[1] * v[0]) / det]; },
+    toA: (l) => add(q[0], add(mul(ex, l[0]), mul(ey, l[1])))
+  };
+}
+const LOCAL = (L) => [[0, 0], [L.w / 2, 0], [L.w, 0], [L.w, L.h / 2], [L.w, L.h], [L.w / 2, L.h], [0, L.h], [0, L.h / 2]];
+const CORNER_OF = { 0: 0, 2: 1, 4: 2, 6: 3 };
+
+export function H_of(L) { return quadMatrix([0, 0, L.w, L.h], L.q); }
+
+export function beginDrag(L, p, g, mods) {
+  let mode = g.kind === "handle" ? "scale" : g.kind;
+  if (g.kind === "handle") {
+    const corner = g.i % 2 === 0;
+    if (mods.cmd && mods.alt && mods.shift && corner) mode = "perspective";
+    else if (mods.cmd && mods.shift && !corner) mode = "skew";
+    else if (mods.cmd && corner) mode = "distort";
+  }
+  return { mode, h: g.i, p0: p.slice(), q0: L.q.map((c) => c.slice()), pivot0: L.pivot.slice(), at: p.slice(), readout: "" };
+}
+
+export function applyDrag(L, drag, p, mods) {
+  const d = drag, F0 = { w: L.w, h: L.h, q: d.q0 }, fr = frameOf(F0);
+  L.q = d.q0.map((c) => c.slice());
+  d.at = p.slice();
+  if (d.mode === "move") {
+    const v = sub(p, d.p0); L.q = d.q0.map((c) => add(c, v)); L.pivot = add(d.pivot0, v);
+    d.readout = "dx " + v[0].toFixed(0) + ", dy " + v[1].toFixed(0);
+  } else if (d.mode === "pivot") {
+    L.pivot = p.slice(); d.readout = "pivot";
+  } else if (d.mode === "rotate") {
+    const c = d.pivot0, a0 = Math.atan2(d.p0[1] - c[1], d.p0[0] - c[0]), a1 = Math.atan2(p[1] - c[1], p[0] - c[0]);
+    const base = Math.atan2(d.q0[1][1] - d.q0[0][1], d.q0[1][0] - d.q0[0][0]);
+    let t = base + a1 - a0; if (mods.shift) t = Math.round(t / (Math.PI / 12)) * (Math.PI / 12);
+    const da = t - base, cs = Math.cos(da), sn = Math.sin(da);
+    L.q = d.q0.map((q) => { const v = sub(q, c); return [c[0] + cs * v[0] - sn * v[1], c[1] + sn * v[0] + cs * v[1]]; });
+    L.pivot = d.pivot0.slice();
+    d.readout = (t * 180 / Math.PI).toFixed(1) + " deg";
+  } else if (d.mode === "scale") {
+    const loc = LOCAL(F0), h = loc[d.h], opp = loc[(d.h + 4) % 8], a = mods.alt ? fr.toL(d.pivot0) : opp, l = fr.toL(p);
+    const corner = d.h % 2 === 0;
+    let sx = (h[0] - a[0]) ? (l[0] - a[0]) / (h[0] - a[0]) : 1, sy = (h[1] - a[1]) ? (l[1] - a[1]) / (h[1] - a[1]) : 1;
+    if (!corner) { if (d.h === 1 || d.h === 5) sx = 1; else sy = 1; }
+    else if (!mods.shift) { const v = sub(h, a), s = dot(sub(l, a), v) / dot(v, v); sx = sy = s; }
+    L.q = d.q0.map((c) => { const lc = fr.toL(c); return fr.toA([a[0] + (lc[0] - a[0]) * sx, a[1] + (lc[1] - a[1]) * sy]); });
+    d.readout = Math.hypot(...sub(L.q[1], L.q[0])).toFixed(0) + " x " + Math.hypot(...sub(L.q[3], L.q[0])).toFixed(0);
+    L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
+  } else if (d.mode === "skew") {
+    const loc = LOCAL(F0), h = loc[d.h], a = loc[(d.h + 4) % 8], l = fr.toL(p);
+    if (d.h === 1 || d.h === 5) {
+      const k = (l[0] - h[0]) / ((h[1] - a[1]) || 1);
+      L.q = d.q0.map((c) => { const lc = fr.toL(c); return fr.toA([lc[0] + k * (lc[1] - a[1]), lc[1]]); });
+      d.readout = "skew " + (Math.atan(k) * 180 / Math.PI).toFixed(1) + " deg";
+    } else {
+      const k = (l[1] - h[1]) / ((h[0] - a[0]) || 1);
+      L.q = d.q0.map((c) => { const lc = fr.toL(c); return fr.toA([lc[0], lc[1] + k * (lc[0] - a[0])]); });
+      d.readout = "skew " + (Math.atan(k) * 180 / Math.PI).toFixed(1) + " deg";
+    }
+    L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
+  } else if (d.mode === "distort") {
+    const ci = CORNER_OF[d.h]; L.q[ci] = add(d.q0[ci], sub(p, d.p0)); d.readout = "distort";
+    L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
+  } else if (d.mode === "perspective") {
+    const ci = CORNER_OF[d.h], v = sub(p, d.p0), top = ci === 0 || ci === 1, mate = top ? 1 - ci : 5 - ci;
+    const ex = sub(d.q0[1], d.q0[0]), ey = sub(d.q0[3], d.q0[0]);
+    const lx = dot(v, ex) / dot(ex, ex), ly = dot(v, ey) / dot(ey, ey);
+    const horiz = Math.abs(lx) * Math.hypot(...ex) >= Math.abs(ly) * Math.hypot(...ey);
+    if (horiz) { const m = mul(ex, lx); L.q[ci] = add(d.q0[ci], m); L.q[mate] = sub(d.q0[mate], m); }
+    else { const sideMate = { 0: 3, 3: 0, 1: 2, 2: 1 }[ci], m = mul(ey, ly); L.q[ci] = add(d.q0[ci], m); L.q[sideMate] = sub(d.q0[sideMate], m); }
+    d.readout = "perspective";
+    L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
+  }
+  return d;
+}
+
+export function isProjective(H, eps) {
+  const e = eps == null ? 1e-6 : eps;
+  return Math.abs(H[6]) + Math.abs(H[7]) > e;
+}
+export function isProportional(L, eps) {
+  const e = eps == null ? 1e-6 : eps;
+  const w = Math.hypot(...sub(L.q[1], L.q[0])), h = Math.hypot(...sub(L.q[3], L.q[0]));
+  return Math.abs(w / h - L.w / L.h) < e;
+}
+
+/* Hit policy: empty gizmo space is see-through. Move is only the box border, not the interior.
+ * Handle / pivot / rotate silhouettes (or geometric proxies) win over the border. */
+export function nearHandle(p, hs, hit) {
+  for (let i = 0; i < 8; i++) {
+    if (Math.abs(p[0] - hs[i][0]) <= hit / 2 + 1 && Math.abs(p[1] - hs[i][1]) <= hit / 2 + 1) return { kind: "handle", i };
+  }
+  return null;
+}
+export function nearPivot(p, pivot, hit) {
+  if (Math.hypot(p[0] - pivot[0], p[1] - pivot[1]) <= hit / 2 + 1) return { kind: "pivot" };
+  return null;
+}
+export function nearRotate(p, hs, rotIn, rotOut) {
+  for (const i of [0, 2, 4, 6]) {
+    const d = Math.hypot(p[0] - hs[i][0], p[1] - hs[i][1]);
+    if (d >= rotIn && d <= rotOut) return { kind: "rotate", i };
+  }
+  return null;
+}
+export function nearBorder(p, L, slop) {
+  const Hi = inv3(H_of(L)), l = apply(Hi, p[0], p[1]);
+  const w = (H_of(L)[6] * p[0] + H_of(L)[7] * p[1] + H_of(L)[8]);
+  if (!(w > 0)) return null;
+  const d = Math.min(l[0], l[1], L.w - l[0], L.h - l[1]);
+  const s = slop == null ? 8 : slop;
+  if (d >= 0 && d <= s) return { kind: "move" };
+  /* also a band just outside the box */
+  if (d < 0 && d >= -s) return { kind: "move" };
+  return null;
+}
+
+export function hitGizmo(p, L, P) {
+  if (!L || !L.visible || L.locked) return null;
+  const hs = handlesOf(L.q);
+  return nearHandle(p, hs, P.hit) || nearPivot(p, L.pivot, P.hit) || nearRotate(p, hs, P.rotIn, P.rotOut) || nearBorder(p, L, P.border || 8) || null;
+}
+
+export function cursorForHit(g, mods) {
+  if (!g) return "";
+  if (g.kind === "move") return "move";
+  if (g.kind === "pivot") return "pivot";
+  if (g.kind === "rotate") return HANDLE_ROTATE_CURSOR[g.i] || "rotate-ne";
+  if (g.kind === "handle") {
+    const corner = g.i % 2 === 0;
+    if (mods && mods.cmd && mods.alt && mods.shift && corner) return "perspective";
+    if (mods && mods.cmd && mods.shift && !corner) return (g.i === 1 || g.i === 5) ? "skew-x" : "skew-y";
+    if (mods && mods.cmd && corner) return "distort";
+    return HANDLE_SCALE_CURSOR[g.i];
+  }
+  return "";
+}
+
+/* Place authored part art (in 320x320 object space) so its center sits on a target point, rotated. */
+export function placePart(part, target, rotationRad, scale) {
+  const s = scale == null ? 1 : scale;
+  const c = part.center;
+  return { part: part.name || part.id, at: target.slice(), rotation: rotationRad, scale: s, center: c.slice() };
+}
+export function handleRotation(i) { return handleArtRotation(i); }
+export function handleOutbound(i) {
+  return [-3 * Math.PI / 4, -Math.PI / 2, -Math.PI / 4, 0, Math.PI / 4, Math.PI / 2, 3 * Math.PI / 4, -Math.PI][i];
+}
+export function handleArtRotation(i) { return handleOutbound(i) + Math.PI; }
+export function rotateArtRotation(i) { return handleOutbound(i); }
+
+export function gizmoPlacements(L, parts) {
+  const hs = handlesOf(L.q);
+  const handle = parts.Handle || parts.HandleFace || parts.HandleEdge;
+  const pivot = parts.Pivot, arc = parts.RotateArc;
+  const out = [];
+  if (handle) for (let i = 0; i < 8; i++) out.push({ kind: "handle", i, ...placePart(handle, hs[i], handleArtRotation(i), 1), cursor: HANDLE_SCALE_CURSOR[i] });
+  if (pivot) out.push({ kind: "pivot", i: null, ...placePart(pivot, L.pivot, 0, 1), cursor: "pivot" });
+  if (arc) for (const i of [0, 2, 4, 6]) {
+    const o = handleOutbound(i), rad = 18;
+    const at = [hs[i][0] + Math.cos(o) * rad, hs[i][1] + Math.sin(o) * rad];
+    out.push({ kind: "rotate", i, ...placePart(arc, at, rotateArtRotation(i), 1), cursor: HANDLE_ROTATE_CURSOR[i] });
+  }
+  return out;
+}
+
+export function transformPoint(placement, x, y) {
+  const c = placement.center, t = placement.at, s = placement.scale, a = placement.rotation;
+  const cs = Math.cos(a), sn = Math.sin(a);
+  const vx = (x - c[0]) * s, vy = (y - c[1]) * s;
+  return [t[0] + cs * vx - sn * vy, t[1] + sn * vx + cs * vy];
+}
+
+export function pointInPolygon(x, y, ring) {
+  let n = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi)) n++;
+  }
+  return n % 2 === 1;
+}
+
+/* Layers: later in the array paints on top. The panel lists them top-first (reversed). */
+export function paintOrder(layers) { return layers.filter((L) => L.visible); }
+export function reorderLayer(layers, from, to) {
+  if (from === to || from < 0 || to < 0 || from >= layers.length || to >= layers.length)
+    throw new Error("reorder: indices out of range");
+  const next = layers.slice();
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+export function moveLayer(layers, i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= layers.length) return layers.slice();
+  return reorderLayer(layers, i, j);
+}
+
+export function saveComposition(layers, artboard, extra) {
+  if (!artboard || !(artboard.w > 0) && artboard.w !== 0) { /* still require w,h */ }
+  const rec = {
+    format: FORMAT,
+    artboard: { w: artboard.w, h: artboard.h },
+    data: "made-up fixtures",
+    layers: layers.map((L) => ({
+      view: L.comp || L.view,
+      name: L.name,
+      visible: !!L.visible,
+      locked: !!L.locked,
+      rect: [0, 0, L.w, L.h],
+      quad: L.q.map((c) => c.slice()),
+      pivot: L.pivot.slice(),
+      matrix: L.q ? H_of(L) : (L.matrix || null),
+      taps: L.taps || 0
+    }))
+  };
+  if (extra) Object.keys(extra).forEach((k) => { rec[k] = extra[k]; });
+  return rec;
+}
+export function checkComposition(c) {
+  const e = [];
+  if (!c || c.format !== FORMAT) e.push("format: must be " + FORMAT);
+  if (!c || !c.artboard || !(c.artboard.w > 0) || !(c.artboard.h > 0)) e.push("artboard: w and h > 0");
+  if (!c || c.data !== "made-up fixtures") e.push("data: must be made-up fixtures (never real financial data)");
+  if (!c || !Array.isArray(c.layers) || !c.layers.length) e.push("layers: a non-empty array");
+  else c.layers.forEach((L, i) => {
+    const w = "layers[" + i + "]";
+    if (!L.view) e.push(w + ".view: missing");
+    if (!L.quad || L.quad.length !== 4) e.push(w + ".quad: four corners");
+    if (!L.pivot || L.pivot.length !== 2) e.push(w + ".pivot: [x,y]");
+    if (typeof L.visible !== "boolean") e.push(w + ".visible: boolean");
+    if (typeof L.locked !== "boolean") e.push(w + ".locked: boolean");
+  });
+  return e;
+}
+export function loadComposition(c, layers) {
+  const err = checkComposition(c);
+  if (err.length) throw new Error(err.join("; "));
+  c.layers.forEach((x) => {
+    const L = layers.find((y) => (y.comp || y.view) === x.view);
+    if (!L) throw new Error("no view " + x.view);
+    L.visible = x.visible; L.locked = x.locked;
+    L.q = x.quad.map((c2) => c2.slice()); L.pivot = x.pivot.slice();
+    if (L.committed) L.committed = { q: L.q.map((c2) => c2.slice()), pivot: L.pivot.slice() };
+  });
+  return layers;
+}
+
+export function recordInteraction(log, ev) {
+  const row = Object.assign({ at: ev.at || new Date().toISOString() }, ev);
+  log.push(row);
+  return row;
+}
+
+/* QA helpers used by stage 11: a transform must change the matrix and a reference pixel mapping. */
+export function matrixChanged(A, B, eps) {
+  const e = eps == null ? 1e-9 : eps;
+  if (!A || !B || A.length !== B.length) return true;
+  for (let i = 0; i < A.length; i++) if (Math.abs(A[i] - B[i]) > e) return true;
+  return false;
+}
+export function mapChanged(H0, H1, pt) {
+  const a = apply(H0, pt[0], pt[1]), b = apply(H1, pt[0], pt[1]);
+  return Math.hypot(a[0] - b[0], a[1] - b[1]);
+}
+export function hitThroughInverse(H, x, y, w, h) {
+  const Hi = inv3(H), l = apply(Hi, x, y);
+  const den = H[6] * x + H[7] * y + H[8];
+  const inRect = den > 0 && l[0] >= 0 && l[1] >= 0 && l[0] < w && l[1] < h;
+  return { local: l, inRect };
+}
+
+export function projectiveCapability(JR) {
+  const has = !!(JR && typeof JR.quadMatrix === "function");
+  return {
+    hasQuadMatrix: has,
+    hasSetGroupMatrix: !!(JR && JR.DLScene && (JR.DLScene.prototype && typeof JR.DLScene.prototype.setGroupMatrix === "function") || (JR && JR.Scene && JR.Scene.prototype && typeof JR.Scene.prototype.setGroupMatrix === "function")),
+    pageMainSha: "8be91609cee0fcb8f06cb70eb5dec3dba8f08f76",
+    pr53Branch: "ash/projective-groups",
+    detail: has
+      ? "JRender.quadMatrix is present (PR #53 projective groups)."
+      : "The page's embedded JRender is exp7-jrender main 8be9160 and has no JRender.quadMatrix / setGroupMatrix (PR #53, branch ash/projective-groups, is not merged). Affine move / proportional scale / rotate / skew still apply through the 3x3 that this library computes; perspective and four-corner distort need the projective renderer used by the composer pack, not a fake."
+  };
+}

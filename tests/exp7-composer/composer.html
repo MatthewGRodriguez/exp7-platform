@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Exp7 composer (skeleton)</title>
+<title>Exp7 composer</title>
 <style>
 /* Page chrome only: the artboard, the layers, the gizmo and every view are drawn by JRender on one canvas. */
 html,body{margin:0;background:#F3F3F5;color:#24232B;font:13px/1.4 system-ui,sans-serif}
@@ -15,17 +15,19 @@ canvas{display:block;width:1560px;height:940px;touch-action:none;outline:none}
 <canvas id="c" width="1560" height="940" tabindex="0"></canvas>
 <div id="status">Loading...</div>
 <script type="module">
-/* Exp7 composer, skeleton (brief bmwy1jyjnxx, gate 1 parameters: tests/exp7-gizmo/gizmo.params.json).
+/* Exp7 composer (brief bmwy1jyjnxx). Authored stage-5 handle / pivot / rotate art and the 14 cursors replace the
+ * placeholder squares. Empty gizmo space is see-through (move is the box border only), so taps reach the live views.
  * Layers are the real universal Exp7 views (Calendar, Board, Plan, Resources and the four type boards) from an exp7-platform lean
- * HTML, laid out live by its own JRViews / Exp7VM on the made-up fixture atlas (fixtures-budget.mjs, from exp7-jrender tests).
- * The renderer comes from ?src= (default: an exp7-jrender checkout's src/ with projective groups, branch ash/projective-groups).
- * Each layer is one JRender scene on one shared Core; its pose is a 3x3 on the scene root (gid 0), so the view's own clip turns,
- * skews and projects with it (exact clips). The gizmo and the layers panel are JRender scenes too. Taps on a layer go to the
- * view's own action handlers (as tests/fixtures/views.mjs does), then the view is laid out again and reloaded under the same pose.
- * Nothing is stored except an exp7-composition/1 record in memory (window.__composer.save()).
- * Plan is the atlas's plan component (meta.planId 'reqs', the one with fixture items); budget_plan is an empty demo component.
+ * HTML, laid out live by its own JRViews / Exp7VM on the made-up fixture atlas (fixtures-budget.mjs). Never real financial data.
+ * The renderer comes from ?src= (default: an exp7-jrender checkout's src/ with projective groups, branch ash/projective-groups, PR #53).
+ * The workflow page's embedded JRender (main 8be9160) does not have quadMatrix; this pack does. Do not fake projective clips.
+ * Each layer is one JRender scene on one shared Core; its pose is a 3x3 on the scene root (gid 0). The gizmo and the layers panel
+ * are JRender scenes too. Taps on a layer go to the view's own action handlers, then the view is laid out again under the same pose.
+ * Save / load is an exp7-composition/1 record (window.__composer.save()).
+ * Plan is the atlas's plan component (meta.planId 'reqs'); budget_plan is an empty demo component.
  * Query: ?src=<renderer dir>  ?lean=<lean HTML url>  ?dpr=<n>  ?themes=demo */
 import { fixtureAtlas } from './fixtures-budget.mjs';
+import * as CL from './composer-lib.mjs';
 const Q = new URLSearchParams(location.search), SRC = (Q.get('src') || '/exp7-jrender/src/').replace(/\/?$/, '/'), LEAN = Q.get('lean') || '/gizmo-probe/lean-1.8.125.html';
 const statusEl = document.getElementById('status'), errors = [];
 const status = (t, bad) => { statusEl.textContent = t + (errors.length ? '\nErrors:\n' + errors.join('\n') : ''); statusEl.className = bad || errors.length ? 'bad' : ''; };
@@ -48,6 +50,57 @@ for (const s of lean.querySelectorAll('script[data-exp7-shared]')) { const key =
   if (type && !/^(?:(?:text|application)\/(?:java|ecma)script)?$/i.test(type.trim())) { const t = document.createElement('script'); for (const a of s.attributes) t.setAttribute(a.name, a.value); t.textContent = s.textContent; document.head.appendChild(t); continue; }
   run(key === 'jrender' || key === 'jrender-images' ? dec.decode(mine[key]) : s.textContent, key + '.js'); }
 const W = window, JR = W.JRender; if (!JR || !JR.quadMatrix) throw new Error('the renderer at ' + SRC + ' has no projective groups (JRender.quadMatrix)');
+const cap = CL.projectiveCapability(JR); if (!cap.hasQuadMatrix) throw new Error(cap.detail);
+const GIZMO_PARTS = await (await fetch(new URL('gizmo-art/gizmo-parts.json', import.meta.url))).json();
+const CURSOR_MANIFEST = await (await fetch(new URL('gizmo-art/cursors.json', import.meta.url))).json();
+function cursorUrl(val, kind, id) {
+  if (val && val.length > 80 && val.indexOf('/') < 0 && val.indexOf('.') < 0) return 'url("data:image/png;base64,' + val + '")';
+  const file = (val && /\.png$/i.test(val)) ? val.replace(/^.*\//, '') : (id + '.png');
+  const dir = kind === 'png64' ? 'gizmo-art/png64/' : 'gizmo-art/png32/';
+  return 'url("' + new URL(dir + file, import.meta.url).href + '")';
+}
+function installComposerCursors(manifest) {
+  const list = Array.isArray(manifest.cursors) ? manifest.cursors : Object.entries(manifest.cursors || {}).map(([id, c]) => Object.assign({ id }, c));
+  let css = '';
+  for (const c of list) {
+    const id = c.id || c.name, hs = (c.hotspot[0] + ' ' + c.hotspot[1]);
+    const u1 = cursorUrl(c.png32, 'png32', id), u2 = cursorUrl(c.png64, 'png64', id);
+    css += '[data-jr-cursor="' + id + '"]{cursor:' + u1 + ' ' + hs + ', auto;cursor:-webkit-image-set(' + u1 + ' 1x, ' + u2 + ' 2x) ' + hs + ', auto;cursor:image-set(' + u1 + ' 1x, ' + u2 + ' 2x) ' + hs + ', auto;}';
+  }
+  let el = document.getElementById('exp7-gizmo-cursors'); if (!el) { el = document.createElement('style'); el.id = 'exp7-gizmo-cursors'; document.head.appendChild(el); }
+  el.textContent = css; return css;
+}
+installComposerCursors(CURSOR_MANIFEST);
+function parsePath(d) {
+  const out = []; const re = /([MLZmlz])|(-?\d*\.?\d+(?:e[-+]?\d+)?)/g; let typ = null, nums = [];
+  const flush = () => {
+    if (!typ) return;
+    const T = typ.toUpperCase();
+    if (T === 'Z') { out.push(['Z']); typ = null; nums = []; return; }
+    for (let i = 0; i + 1 < nums.length; i += 2) {
+      const op = (T === 'M' && i === 0) ? 'M' : 'L';
+      out.push([op, nums[i], nums[i + 1]]);
+    }
+    typ = null; nums = [];
+  };
+  let m; while ((m = re.exec(d))) { if (m[1]) { flush(); typ = m[1]; if (typ === 'Z' || typ === 'z') flush(); } else nums.push(+m[2]); }
+  flush(); return out;
+}
+function hexColor(fill, a = 255) {
+  if (!fill || fill[0] !== '#') return null;
+  let h = fill.slice(1), aa = a;
+  if (h.length === 3 || h.length === 4) h = h.split('').map(c => c + c).join('');
+  if (h.length === 8) { aa = parseInt(h.slice(6, 8), 16); h = h.slice(0, 6); }
+  if (h.length !== 6) return null;
+  return JR.rgba(parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), aa);
+}
+function xformCmds(cmds, pl) {
+  return cmds.map(k => {
+    if (k[0] === 'Z') return ['Z'];
+    const p = CL.transformPoint(pl, k[1], k[2]);
+    return k.length === 3 ? [k[0], p[0], p[1]] : k;
+  });
+}
 const core = await W.JRViews.core(), FONT = W.JRViews.fontId('jr-font-ss3'), FONTB = W.JRViews.fontId('jr-font-ss3-semibold');
 const canvas = document.getElementById('c'), CW = P.artW + P.panelW, CH = P.artH + P.stripH, dpr = +Q.get('dpr') || devicePixelRatio || 1;
 const r = await JR.Renderer.init({ canvas, core, clear: [0xF3 / 255, 0xF3 / 255, 0xF5 / 255, 1], readback: true });
@@ -67,11 +120,9 @@ async function tap(L, n) { const V = L.V, vm = n.vm; if (vm.t === 'day') { W.hos
   else if (a === 'reqrow') V.sel = vm.item; else if (a.startsWith('cal:')) W.hostCalAct(V, a); else if (/^(use|res|alt|brd):/.test(a)) W.hostBoardAct(V, a);
   else if (/^(form|pick):/.test(a)) W.hostFormAct(V, a); else await W.planAct(V, a); return true; }
 
-/* ---- 3x3 helpers (row-major) ---- */
-const apply = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
-const inv3 = m => { const c0 = m[4] * m[8] - m[5] * m[7], c1 = m[5] * m[6] - m[3] * m[8], c2 = m[3] * m[7] - m[4] * m[6], d = m[0] * c0 + m[1] * c1 + m[2] * c2;
-  return [c0 / d, (m[2] * m[7] - m[1] * m[8]) / d, (m[1] * m[5] - m[2] * m[4]) / d, c1 / d, (m[0] * m[8] - m[2] * m[6]) / d, (m[2] * m[3] - m[0] * m[5]) / d, c2 / d, (m[1] * m[6] - m[0] * m[7]) / d, (m[0] * m[4] - m[1] * m[3]) / d]; };
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b) => [a[0] + b[0], a[1] + b[1]], mul = (a, k) => [a[0] * k, a[1] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+/* ---- 3x3 helpers (row-major) — same Heckbert matrix as JRender.quadMatrix ---- */
+const apply = CL.apply, inv3 = CL.inv3;
+const sub = CL.vec.sub, add = CL.vec.add, mul = CL.vec.mul, dot = CL.vec.dot;
 
 /* ---- layers ---- */
 const layers = [];
@@ -80,7 +131,7 @@ for (let i = 0; i < LAYERS.length; i++) { const [comp, name] = LAYERS[i], f = fr
   const k = Math.min(1, 420 / L.h), col4 = i % 4, row = Math.floor(i / 4), x = 24 + col4 * 314, y = 24 + row * 440;
   L.q = [[x, y], [x + L.w * k, y], [x + L.w * k, y + L.h * k], [x, y + L.h * k]]; L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
   L.scene = r.createScene(P.artW, P.artH); L.scene.load(W.JRViews.fullDL(L.lay, P.layoutW, L.lay.H)); layers.push(L); }
-const H_of = L => JR.quadMatrix([0, 0, L.w, L.h], L.q);
+const H_of = L => CL.H_of(L);
 function pose(L) { L.scene.setGroupMatrix(0, H_of(L)); }
 layers.forEach(pose);
 
@@ -89,15 +140,27 @@ const giz = r.createScene(P.artW, P.artH), panel = r.createScene(P.panelW, CH), 
 let sel = 0, drag = null, hover = null;
 const HID = { box: 9000, pivot: 9100, h: i => 9010 + i, rot: i => 9020 + i };
 function quadPath(q) { return [['M', ...q[0]], ['L', ...q[1]], ['L', ...q[2]], ['L', ...q[3]], ['Z']]; }
-function handles(L) { const q = L.q, mid = (a, b) => mul(add(a, b), 0.5); return [q[0], mid(q[0], q[1]), q[1], mid(q[1], q[2]), q[2], mid(q[2], q[3]), q[3], mid(q[3], q[0])]; }
+function handles(L) { return CL.handlesOf(L.q); }
 let showGizmo = true;
+const interactions = [];
 function drawGizmo() { const d = new JR.DL(), L = layers[sel];
+  /* no backdrop: empty gizmo space is see-through */
   d.node(1).rect(0, 0, 0, 0, 0);
-  if (L && L.visible && showGizmo) { const hs = handles(L), s = P.handle;
+  if (L && L.visible && showGizmo) {
     d.node(HID.box).stroke(quadPath(L.q), col(T.page), { width: 3, join: 'miter' }).stroke(quadPath(L.q), col(T.accent), { width: 1, join: 'miter' });
-    hs.forEach((p, i) => { const on = hover === HID.h(i) || (drag && drag.h === i); d.node(HID.h(i)).rect(p[0] - s / 2, p[1] - s / 2, s, s, on ? col(T.accent) : col(T.page)).border(p[0] - s / 2, p[1] - s / 2, s, s, 0, 1, col(T.accent)); });
-    const c = L.pivot; d.node(HID.pivot).stroke([['M', c[0] - 7, c[1]], ['L', c[0] + 7, c[1]], ['M', c[0], c[1] - 7], ['L', c[0], c[1] + 7]], col(T.page), { width: 3 }).stroke([['M', c[0] - 7, c[1]], ['L', c[0] + 7, c[1]], ['M', c[0], c[1] - 7], ['L', c[0], c[1] + 7]], col(T.ink), { width: 1 })
-      .rrect(c[0] - 4, c[1] - 4, 8, 8, 4, col(T.page, 0)).border(c[0] - 4, c[1] - 4, 8, 8, 4, 1, col(T.ink));
+    const places = CL.gizmoPlacements(L, GIZMO_PARTS.parts);
+    places.forEach((pl, n) => {
+      const part = GIZMO_PARTS.parts[pl.part] || GIZMO_PARTS.parts.Handle;
+      if (!part) return;
+      const id = pl.kind === 'handle' ? HID.h(pl.i) : pl.kind === 'pivot' ? HID.pivot : HID.rot(pl.i);
+      const node = d.node(id);
+      (part.paths || []).forEach(rec => {
+        const fill = hexColor(rec.fill);
+        if (!fill) return; /* gradient fills drop to the solid paths already in the pack */
+        const cmds = xformCmds(parsePath(rec.d), pl);
+        node.path(cmds, fill, rec.fillRule === 'evenodd');
+      });
+    });
     if (drag && drag.readout) { const t = drag.readout, x = drag.at[0] + 16, y = drag.at[1] + 16, w = 12 + 7 * t.length;
       d.node(9200).rrect(x, y, w, 22, 4, col(T.page)).border(x, y, w, 22, 4, 1, col(T.line)).text(x + 6, y + 15, 12, col(T.ink), FONT, t); } }
   giz.load(d); }
@@ -106,7 +169,9 @@ function drawPanel() { const d = new JR.DL(); d.node(1).rect(0, 0, P.panelW, CH,
     d.node(100 + i * 4, JR.NF.HIT).rect(1, y, P.panelW - 1, 32, i === sel ? col(T.wash) : col(T.page)).rect(1, y + 31, P.panelW - 1, 1, col(T.line)).hit(1, y, P.panelW - 1, 32);
     d.node(101 + i * 4, JR.NF.HIT).border(10, y + 10, 14, 10, 5, 1, col(T.muted)).rrect(14, y + 12, 6, 6, 3, L.visible ? col(T.ink) : col(T.page)).hit(6, y + 4, 22, 24);
     d.node(102 + i * 4, JR.NF.HIT).border(32, y + 14, 12, 9, 2, 1, L.locked ? col(T.ink) : col(T.line)).stroke([['M', 35, y + 14], ['L', 35, y + 10], ['Q', 38, y + 6, 41, y + 10], ['L', 41, y + 14]], L.locked ? col(T.ink) : col(T.line), { width: 1 }).hit(28, y + 4, 20, 24);
-    d.node(103 + i * 4).text(56, y + 21, 13, col(L.visible ? T.ink : T.muted), FONT, L.name); });
+    d.node(200 + i * 2, JR.NF.HIT).stroke([['M', 54, y + 16], ['L', 60, y + 10], ['L', 66, y + 16]], col(T.muted), { width: 1.5, cap: 'round', join: 'round' }).hit(50, y + 4, 20, 14);
+    d.node(201 + i * 2, JR.NF.HIT).stroke([['M', 54, y + 20], ['L', 60, y + 26], ['L', 66, y + 20]], col(T.muted), { width: 1.5, cap: 'round', join: 'round' }).hit(50, y + 16, 20, 14);
+    d.node(103 + i * 4).text(76, y + 21, 13, col(L.visible ? T.ink : T.muted), FONT, L.name); });
   panel.load(d); }
 function drawStrip(t) { const d = new JR.DL(); d.node(1).rect(0, 0, P.artW, P.stripH, col(T.page)).rect(0, P.stripH - 1, P.artW, 1, col(T.line)).text(12, 25, 13, col(T.muted), FONT, t || ''); strip.load(d); }
 function relayout() { r.layout([{ scene: strip, x: 0, y: 0, w: P.artW, h: P.stripH }]
@@ -122,38 +187,14 @@ function frame(L) { const q = L.q, ex = mul(sub(q[1], q[0]), 1 / L.w), ey = mul(
   return { o: q[0], ex, ey, toL: p => { const v = sub(p, q[0]); return [(v[0] * ey[1] - v[1] * ey[0]) / det, (ex[0] * v[1] - ex[1] * v[0]) / det]; }, toA: l => add(q[0], add(mul(ex, l[0]), mul(ey, l[1]))) }; }
 const LOCAL = L => [[0, 0], [L.w / 2, 0], [L.w, 0], [L.w, L.h / 2], [L.w, L.h], [L.w / 2, L.h], [0, L.h], [0, L.h / 2]];
 const CORNER_OF = { 0: 0, 2: 1, 4: 2, 6: 3 };
-function hitGizmo(p) { const L = layers[sel]; if (!L || !L.visible || L.locked) return null; const hs = handles(L);
-  for (let i = 0; i < 8; i++) if (Math.abs(p[0] - hs[i][0]) <= P.hit / 2 + 1 && Math.abs(p[1] - hs[i][1]) <= P.hit / 2 + 1) return { kind: 'handle', i };
-  if (Math.hypot(...sub(p, L.pivot)) <= P.hit / 2 + 1) return { kind: 'pivot' };
-  const Hi = inv3(H_of(L)), l = apply(Hi, p[0], p[1]); if (l[0] >= 0 && l[1] >= 0 && l[0] <= L.w && l[1] <= L.h) return { kind: 'move' };
-  for (const i of [0, 2, 4, 6]) { const d = Math.hypot(...sub(p, hs[i])); if (d >= P.rotIn && d <= P.rotOut) return { kind: 'rotate', i }; }
-  return null; }
+function hitGizmo(p) { return CL.hitGizmo(p, layers[sel], P); }
+function modsOf(e) { return { shift: !!(e && e.shiftKey), alt: !!(e && e.altKey), cmd: !!(e && (e.metaKey || e.ctrlKey)) }; }
 function begin(p, e) { const L = layers[sel], g = hitGizmo(p); if (!g) return false;
-  const mods = { shift: e.shiftKey, alt: e.altKey, cmd: e.metaKey || e.ctrlKey };
-  let mode = g.kind === 'handle' ? 'scale' : g.kind; if (g.kind === 'handle') { const corner = g.i % 2 === 0;
-    if (mods.cmd && mods.alt && mods.shift && corner) mode = 'perspective'; else if (mods.cmd && mods.shift && !corner) mode = 'skew'; else if (mods.cmd && corner) mode = 'distort'; }
-  drag = { mode, h: g.i, p0: p, q0: L.q.map(c => c.slice()), pivot0: L.pivot.slice(), at: p, readout: '' }; return true; }
-function move(p, e) { const L = layers[sel], d = drag, F0 = { ...L, q: d.q0 }, fr = frame(F0); L.q = d.q0.map(c => c.slice()); d.at = p;
-  if (d.mode === 'move') { const v = sub(p, d.p0); L.q = d.q0.map(c => add(c, v)); L.pivot = add(d.pivot0, v); d.readout = 'dx ' + v[0].toFixed(0) + ', dy ' + v[1].toFixed(0); }
-  else if (d.mode === 'pivot') { L.pivot = p.slice(); }
-  else if (d.mode === 'rotate') { const c = d.pivot0, a0 = Math.atan2(d.p0[1] - c[1], d.p0[0] - c[0]), a1 = Math.atan2(p[1] - c[1], p[0] - c[0]);
-    const base = Math.atan2(d.q0[1][1] - d.q0[0][1], d.q0[1][0] - d.q0[0][0]); let t = base + a1 - a0; if (e.shiftKey) t = Math.round(t / (Math.PI / 12)) * (Math.PI / 12); const da = t - base, cs = Math.cos(da), sn = Math.sin(da);
-    L.q = d.q0.map(q => { const v = sub(q, c); return [c[0] + cs * v[0] - sn * v[1], c[1] + sn * v[0] + cs * v[1]]; }); d.readout = (t * 180 / Math.PI).toFixed(1) + ' deg'; }
-  else if (d.mode === 'scale') { const loc = LOCAL(F0), h = loc[d.h], opp = loc[(d.h + 4) % 8], a = e.altKey ? fr.toL(d.pivot0) : opp, l = fr.toL(p);
-    const corner = d.h % 2 === 0; let sx = (h[0] - a[0]) ? (l[0] - a[0]) / (h[0] - a[0]) : 1, sy = (h[1] - a[1]) ? (l[1] - a[1]) / (h[1] - a[1]) : 1;
-    if (!corner) { if (d.h === 1 || d.h === 5) sx = 1; else sy = 1; } else if (!e.shiftKey) { const v = sub(h, a), s = dot(sub(l, a), v) / dot(v, v); sx = sy = s; }  // proportional by default, Shift frees
-    const map = c => { const lc = fr.toL(c); return fr.toA([a[0] + (lc[0] - a[0]) * sx, a[1] + (lc[1] - a[1]) * sy]); }; L.q = d.q0.map(map);
-    d.readout = Math.hypot(...sub(L.q[1], L.q[0])).toFixed(0) + ' x ' + Math.hypot(...sub(L.q[3], L.q[0])).toFixed(0); }
-  else if (d.mode === 'skew') { const loc = LOCAL(F0), h = loc[d.h], a = loc[(d.h + 4) % 8], l = fr.toL(p);
-    if (d.h === 1 || d.h === 5) { const k = (l[0] - h[0]) / ((h[1] - a[1]) || 1); L.q = d.q0.map(c => { const lc = fr.toL(c); return fr.toA([lc[0] + k * (lc[1] - a[1]), lc[1]]); }); d.readout = 'skew ' + (Math.atan(k) * 180 / Math.PI).toFixed(1) + ' deg'; }
-    else { const k = (l[1] - h[1]) / ((h[0] - a[0]) || 1); L.q = d.q0.map(c => { const lc = fr.toL(c); return fr.toA([lc[0], lc[1] + k * (lc[0] - a[0])]); }); d.readout = 'skew ' + (Math.atan(k) * 180 / Math.PI).toFixed(1) + ' deg'; } }
-  else if (d.mode === 'distort') { const ci = CORNER_OF[d.h]; L.q[ci] = add(d.q0[ci], sub(p, d.p0)); d.readout = 'distort'; }
-  else if (d.mode === 'perspective') { const ci = CORNER_OF[d.h], v = sub(p, d.p0), top = ci === 0 || ci === 1, mate = top ? 1 - ci : 5 - ci, ex = sub(d.q0[1], d.q0[0]), ey = sub(d.q0[3], d.q0[0]);
-    const lx = dot(v, ex) / dot(ex, ex), ly = dot(v, ey) / dot(ey, ey), horiz = Math.abs(lx) * Math.hypot(...ex) >= Math.abs(ly) * Math.hypot(...ey);
-    if (horiz) { const m = mul(ex, lx); L.q[ci] = add(d.q0[ci], m); L.q[mate] = sub(d.q0[mate], m); } else { const sideMate = { 0: 3, 3: 0, 1: 2, 2: 1 }[ci], m = mul(ey, ly); L.q[ci] = add(d.q0[ci], m); L.q[sideMate] = sub(d.q0[sideMate], m); }
-    d.readout = 'perspective'; }
-  try { pose(L); } catch (err) { L.q = d.q0; pose(L); errors.push(String(err.message || err)); }
-  if (d.mode !== 'pivot' && d.mode !== 'move' && d.mode !== 'rotate') L.pivot = mul(add(L.q[0], L.q[2]), 0.5); else if (d.mode === 'rotate') L.pivot = d.pivot0;
+  drag = CL.beginDrag(L, p, g, modsOf(e));
+  CL.recordInteraction(interactions, { type: 'begin', mode: drag.mode, view: L.comp, h: drag.h });
+  return true; }
+function move(p, e) { const L = layers[sel]; if (!drag || !L) return;
+  try { CL.applyDrag(L, drag, p, modsOf(e)); pose(L); } catch (err) { L.q = drag.q0.map(c => c.slice()); pose(L); errors.push(String(err.message || err)); }
   redraw(); }
 function commit() { const L = layers[sel]; if (!L) return; L.committed = { q: L.q.map(c => c.slice()), pivot: L.pivot.slice() }; const s = L.scene.groupScale(0); L.retess = L.scene.retessGroup(0); L.retessScale = s; redraw(); }
 function cancel() { const L = layers[sel]; if (!L) return; const c = L.committed || L.start; L.q = c.q.map(x => x.slice()); L.pivot = c.pivot.slice(); pose(L); redraw(); }
@@ -165,29 +206,51 @@ async function tapAt(a) { for (let i = layers.length - 1; i >= 0; i--) { const L
     const n = L.lay.nodes.find(x => x.id === id); if (n && n.vm && (n.flags & 1) && await tap(L, n)) { L.lay = layoutOf(L); L.h = Math.max(40, Math.ceil(L.lay.H)); L.scene.load(W.JRViews.fullDL(L.lay, P.layoutW, L.lay.H)); pose(L); L.taps = (L.taps || 0) + 1; }
     return { layer: i, id, key: n && n.key }; } return null; }
 canvas.addEventListener('pointerdown', async e => { canvas.focus(); const p = pt(e);
-  if (p[0] >= P.artW) { const id = panel.hit(p[0] - P.artW, p[1]); if (id == null) return; const i = Math.floor((id - 100) / 4), k = (id - 100) % 4, L = layers[i];
+  if (p[0] >= P.artW) { const id = panel.hit(p[0] - P.artW, p[1]); if (id == null) return;
+    if (id >= 200) { const i = Math.floor((id - 200) / 2), up = (id - 200) % 2 === 0, from = i, to = i + (up ? 1 : -1);
+      if (to >= 0 && to < layers.length) { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); if (sel === from) sel = to; else if (sel === to) sel = from;
+        CL.recordInteraction(interactions, { type: 'reorder', from, to, order: layers.map(L => L.comp) }); }
+      drawPanel(); redraw(); return; }
+    const i = Math.floor((id - 100) / 4), k = (id - 100) % 4, L = layers[i];
     if (k === 1) L.visible = !L.visible; else if (k === 2) L.locked = !L.locked; else sel = i; drawPanel(); redraw(); return; }
   const a = [p[0], p[1] - P.stripH]; if (a[1] < 0) return;
   if (begin(a, e)) { canvas.setPointerCapture(e.pointerId); redraw(); return; }
   const t = await tapAt(a); window.__composer.lastTap = t; redraw(); });
 canvas.addEventListener('pointermove', e => { const p = pt(e), a = [p[0], p[1] - P.stripH]; if (drag) { move(a, e); return; }
-  const g = p[0] < P.artW ? hitGizmo(a) : null, h = g && g.kind === 'handle' ? HID.h(g.i) : null; canvas.style.cursor = !g ? '' : g.kind === 'move' ? 'move' : g.kind === 'rotate' ? 'alias' : g.kind === 'pivot' ? 'crosshair' : (g.i % 4 === 0 ? 'nwse-resize' : g.i % 4 === 2 ? 'nesw-resize' : g.i % 4 === 1 ? 'ns-resize' : 'ew-resize');
+  const g = p[0] < P.artW ? hitGizmo(a) : null, h = g && g.kind === 'handle' ? HID.h(g.i) : null;
+  const cur = CL.cursorForHit(g, modsOf(e));
+  if (cur) canvas.setAttribute('data-jr-cursor', cur); else canvas.removeAttribute('data-jr-cursor');
+  canvas.style.cursor = cur ? '' : '';
   if (h !== hover) { hover = h; redraw(); } });
-canvas.addEventListener('pointerup', () => { if (drag) { drag = null; redraw(); } });
+canvas.addEventListener('pointerup', () => { if (drag) { CL.recordInteraction(interactions, { type: 'end', mode: drag.mode, view: layers[sel] && layers[sel].comp, readout: drag.readout }); drag = null; redraw(); } });
 canvas.addEventListener('dblclick', () => commit());
 canvas.addEventListener('keydown', e => { const L = layers[sel]; if (!L) return;
   if (e.key === 'Enter') commit(); else if (e.key === 'Escape') cancel();
   else if (/^Arrow/.test(e.key)) { const k = e.shiftKey ? 10 : 1, v = { ArrowLeft: [-k, 0], ArrowRight: [k, 0], ArrowUp: [0, -k], ArrowDown: [0, k] }[e.key]; L.q = L.q.map(c => add(c, v)); L.pivot = add(L.pivot, v); pose(L); redraw(); e.preventDefault(); } });
 
 /* ---- save / load (exp7-composition/1) ---- */
-function save() { return { format: 'exp7-composition/1', artboard: { w: P.artW, h: P.artH }, data: 'made-up fixtures', layers: layers.map(L => ({ view: L.comp, name: L.name, visible: L.visible, locked: L.locked, rect: [0, 0, L.w, L.h], quad: L.q, pivot: L.pivot, matrix: H_of(L), taps: L.taps || 0 })) }; }
-function load(c) { if (!c || c.format !== 'exp7-composition/1') throw new Error('not an exp7-composition/1 record'); c.layers.forEach((x, i) => { const L = layers.find(y => y.comp === x.view); if (!L) throw new Error('no view ' + x.view);
-    L.visible = x.visible; L.locked = x.locked; L.q = x.quad.map(c => c.slice()); L.pivot = x.pivot.slice(); pose(L); L.committed = { q: L.q.map(c => c.slice()), pivot: L.pivot.slice() }; }); drawPanel(); redraw(); }
-window.__composer = { gizmo: on => { showGizmo = !!on; redraw(); }, r, layers, save, load, commit, cancel, select: i => { sel = i; drawPanel(); redraw(); }, H_of, begin, move, end: () => { drag = null; redraw(); }, tapAt, hitGizmo, P, errors };
+function save() { return CL.saveComposition(layers, { w: P.artW, h: P.artH }, { interactions: interactions.slice() }); }
+function load(c) { CL.loadComposition(c, layers); layers.forEach(pose); drawPanel(); redraw(); }
+function setCursor(name) { if (name) canvas.setAttribute('data-jr-cursor', name); else canvas.removeAttribute('data-jr-cursor'); }
+window.__composer = { gizmo: on => { showGizmo = !!on; redraw(); }, r, layers, save, load, commit, cancel, select: i => { sel = i; drawPanel(); redraw(); }, H_of, begin, move, end: () => { drag = null; redraw(); }, tapAt, hitGizmo, P, errors, interactions, paintOrder: () => CL.paintOrder(layers), reorder: (from, to) => { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); drawPanel(); redraw(); }, capability: cap };
 drawPanel(); redraw();
-status('Composer skeleton: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr);
+status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);
 document.body.dataset.ready = '1';
 /* ?proof=1: run the composer proofs (proof-run.mjs) in this browser, show them, and POST them to /proof-result (serve.mjs). */
+window.addEventListener('message', async ev => {
+  const okOrig = ev.origin === 'null' || ev.origin === '' || ev.origin === 'file://' || /^https?:\/\/(127\.0\.0\.1|localhost)(?::\d+)?$/.test(ev.origin);
+  if (!okOrig) return;
+  const m = ev.data || {}, reply = ev.origin === 'null' || ev.origin === '' ? '*' : ev.origin;
+  if (m.type === 'composer-proof') {
+    const t0 = performance.now();
+    const res = await (await import(new URL('proof-run.mjs', import.meta.url).href)).runProof();
+    const failed = res.filter(x => !x.pass);
+    ev.source.postMessage({ type: 'composer-proof-result', format: 'exp7-composer-proof/1', passed: res.length - failed.length, failed: failed.length, ms: Math.round(performance.now() - t0), results: res, capability: cap, interactions: interactions.slice() }, reply);
+  } else if (m.type === 'composer-save') {
+    ev.source.postMessage({ type: 'composer-composition', rec: save(), capability: cap, interactions: interactions.slice() }, reply);
+  } else if (m.type === 'composer-load' && m.rec) { load(m.rec); ev.source.postMessage({ type: 'composer-loaded', rec: save() }, reply); }
+});
+if (window.parent && window.parent !== window) try { window.parent.postMessage({ type: 'composer-ready', capability: cap, layers: layers.map(L => L.comp) }, '*'); } catch (e) {}
 if (Q.get('proof') === '1') { const t0 = performance.now(); status('Running the proofs...');
   const res = await (await import(new URL('proof-run.mjs', location.href).href)).runProof(), failed = res.filter(x => !x.pass);
   const rep = { format: 'exp7-composer-proof/1', ua: navigator.userAgent, dpr: devicePixelRatio, at: new Date().toISOString(), ms: Math.round(performance.now() - t0), passed: res.length - failed.length, failed: failed.length, results: res };

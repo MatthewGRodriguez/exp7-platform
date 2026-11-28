@@ -1,0 +1,221 @@
+// node tests/exp7-composer/composer-lib.test.mjs
+import assert from "node:assert/strict";
+import {
+  FORMAT, VIEW_LAYERS, CURSOR_IDS, HANDLE_SCALE_CURSOR,
+  quadMatrix, apply, inv3, H_of, handlesOf, frameOf,
+  beginDrag, applyDrag, isProjective, isProportional,
+  hitGizmo, cursorForHit, nearBorder,
+  gizmoPlacements, transformPoint, handleArtRotation,
+  paintOrder, reorderLayer, moveLayer,
+  saveComposition, checkComposition, loadComposition,
+  recordInteraction, matrixChanged, mapChanged, hitThroughInverse,
+  projectiveCapability
+} from "./composer-lib.mjs";
+
+let n = 0; const t = (name, f) => { f(); n++; console.log("ok", name); };
+
+const layer = (o = {}) => Object.assign({
+  comp: "budget", name: "Calendar", visible: true, locked: false,
+  w: 390, h: 200, q: [[10, 20], [10 + 195, 20], [10 + 195, 20 + 100], [10, 20 + 100]],
+  pivot: [10 + 97.5, 20 + 50], taps: 0
+}, o);
+
+t("eight fixture views and 14 cursors", () => {
+  assert.equal(VIEW_LAYERS.length, 8);
+  assert.deepEqual(VIEW_LAYERS.map((x) => x[0]), ["budget", "budget_board", "reqs", "resources", "board_expense", "board_income", "board_debt", "board_asset"]);
+  assert.equal(CURSOR_IDS.length, 14);
+  assert.ok(CURSOR_IDS.includes("perspective") && CURSOR_IDS.includes("pivot") && CURSOR_IDS.includes("distort"));
+});
+
+t("quadMatrix maps the four rect corners to the quad, and the inverse maps back", () => {
+  const r = [0, 0, 390, 200], q = [[100, 40], [500, 10], [560, 260], [80, 280]];
+  const H = quadMatrix(r, q), Hi = inv3(H);
+  const corners = [[0, 0], [390, 0], [390, 200], [0, 200]];
+  corners.forEach((c, i) => {
+    const p = apply(H, c[0], c[1]);
+    assert.ok(Math.hypot(p[0] - q[i][0], p[1] - q[i][1]) < 1e-6, "corner " + i + " " + p);
+    const back = apply(Hi, p[0], p[1]);
+    assert.ok(Math.hypot(back[0] - c[0], back[1] - c[1]) < 1e-6);
+  });
+  assert.ok(isProjective(H));
+});
+
+t("axis-aligned scale+translate is affine (h6=h7=0)", () => {
+  const L = layer();
+  const H = H_of(L);
+  assert.ok(!isProjective(H, 1e-9));
+  const p = apply(H, L.w / 2, L.h / 2);
+  assert.ok(Math.hypot(p[0] - L.pivot[0], p[1] - L.pivot[1]) < 1e-6);
+});
+
+t("corner scale is proportional by default; Shift frees; the matrix and a mapped pixel change", () => {
+  const L = layer(), H0 = H_of(L), pt = [L.w, L.h];
+  const g = { kind: "handle", i: 4 }; // SE
+  const d = beginDrag(L, L.q[2], g, {});
+  assert.equal(d.mode, "scale");
+  applyDrag(L, d, [L.q[2][0] + 80, L.q[2][1] + 80], { shift: false });
+  assert.ok(isProportional(L), L.q);
+  const H1 = H_of(L);
+  assert.ok(matrixChanged(H0, H1));
+  assert.ok(mapChanged(H0, H1, pt) > 10, mapChanged(H0, H1, pt));
+  const L2 = layer();
+  const d2 = beginDrag(L2, L2.q[2], g, {});
+  applyDrag(L2, d2, [L2.q[2][0] + 80, L2.q[2][1] + 8], { shift: true });
+  assert.equal(isProportional(L2, 0.05), false);
+});
+
+t("rotate around a movable pivot; Shift snaps to 15 deg", () => {
+  const L = layer(); L.pivot = [100, 100];
+  const start = [200, 100], g = { kind: "rotate", i: 2 };
+  const d = beginDrag(L, start, g, {});
+  assert.equal(d.mode, "rotate");
+  const tgt = [100, 200]; // +90 deg, not on a 15-grid from 0 if we snap? 90 is on the grid
+  applyDrag(L, d, tgt, { shift: true });
+  const ang = Math.atan2(L.q[1][1] - L.q[0][1], L.q[1][0] - L.q[0][0]) * 180 / Math.PI;
+  assert.ok(Math.abs(ang / 15 - Math.round(ang / 15)) < 1e-6, ang);
+  assert.deepEqual(L.pivot, [100, 100]);
+});
+
+t("move translates the quad and the pivot together", () => {
+  const L = layer(), p0 = L.pivot.slice(), q0 = L.q[0].slice();
+  const d = beginDrag(L, [50, 50], { kind: "move" }, {});
+  applyDrag(L, d, [80, 70], {});
+  assert.deepEqual(L.q[0], [q0[0] + 30, q0[1] + 20]);
+  assert.deepEqual(L.pivot, [p0[0] + 30, p0[1] + 20]);
+});
+
+t("Cmd+corner distorts only that corner; Cmd+Shift+edge skews; Cmd+Opt+Shift is projective", () => {
+  const L = layer(), q0 = L.q.map((c) => c.slice());
+  let d = beginDrag(L, q0[2], { kind: "handle", i: 4 }, { cmd: true });
+  assert.equal(d.mode, "distort");
+  applyDrag(L, d, [q0[2][0] + 40, q0[2][1] + 25], {});
+  assert.ok(Math.abs(L.q[2][0] - q0[2][0] - 40) < 1e-6);
+  assert.equal(L.q[0][0], q0[0][0]);
+  const L2 = layer();
+  const mid = [(q0[0][0] + q0[1][0]) / 2, q0[0][1]];
+  d = beginDrag(L2, mid, { kind: "handle", i: 1 }, { cmd: true, shift: true });
+  assert.equal(d.mode, "skew");
+  applyDrag(L2, d, [mid[0] + 60, mid[1]], {});
+  assert.ok(Math.abs(L2.q[0][0] - q0[0][0] - 60) < 1e-6);
+  assert.ok(Math.abs(L2.q[3][0] - q0[3][0]) < 1e-6);
+  const L3 = layer();
+  d = beginDrag(L3, q0[1], { kind: "handle", i: 2 }, { cmd: true, alt: true, shift: true });
+  assert.equal(d.mode, "perspective");
+  applyDrag(L3, d, [q0[1][0], q0[1][1] - 50], {});
+  assert.ok(isProjective(H_of(L3)));
+});
+
+t("empty gizmo space is see-through: interior of the view is not a move hit; the border is", () => {
+  const L = layer(), P = { hit: 12, rotIn: 6, rotOut: 24, border: 8 };
+  /* centre is the pivot; pick an interior point away from chrome */
+  const inside = apply(H_of(L), L.w * 0.3, L.h * 0.3);
+  assert.equal(hitGizmo(inside, L, P), null);
+  const onBorder = apply(H_of(L), 2, L.h * 0.3);
+  const hb = hitGizmo(onBorder, L, P);
+  assert.ok(hb && hb.kind === "move", hb);
+  const outside = [1000, 800];
+  assert.equal(hitGizmo(outside, L, P), null);
+  assert.ok(nearBorder(onBorder, L, 8));
+});
+
+t("handle / pivot / rotate win over the border; locked or hidden layers are not hittable", () => {
+  const L = layer(), P = { hit: 12, rotIn: 6, rotOut: 24, border: 8 };
+  const hs = handlesOf(L.q);
+  assert.equal(hitGizmo(hs[0], L, P).kind, "handle");
+  assert.equal(hitGizmo(L.pivot, L, P).kind, "pivot");
+  const rot = [hs[2][0] + 12, hs[2][1] - 12];
+  assert.equal(hitGizmo(rot, L, P).kind, "rotate");
+  L.locked = true; assert.equal(hitGizmo(hs[0], L, P), null);
+  L.locked = false; L.visible = false; assert.equal(hitGizmo(hs[0], L, P), null);
+});
+
+t("cursors: 8 handle directions, modifier cursors, 14 names", () => {
+  assert.equal(cursorForHit({ kind: "handle", i: 0 }, {}), "scale-nwse");
+  assert.equal(cursorForHit({ kind: "handle", i: 1 }, {}), "scale-ns");
+  assert.equal(cursorForHit({ kind: "handle", i: 2 }, {}), "scale-nesw");
+  assert.equal(cursorForHit({ kind: "handle", i: 4 }, { cmd: true }), "distort");
+  assert.equal(cursorForHit({ kind: "handle", i: 1 }, { cmd: true, shift: true }), "skew-x");
+  assert.equal(cursorForHit({ kind: "handle", i: 2 }, { cmd: true, alt: true, shift: true }), "perspective");
+  assert.equal(cursorForHit({ kind: "pivot" }, {}), "pivot");
+  assert.equal(HANDLE_SCALE_CURSOR.length, 8);
+});
+
+t("authored handle placements sit on the 8 box points; pivot on the pivot", () => {
+  const L = layer();
+  const parts = {
+    Handle: { name: "Handle", center: [86.5, 115.75], bbox: [68.5, 99, 104.5, 132.5], paths: [] },
+    Pivot: { name: "Pivot", center: [156.75, 116], bbox: [126, 87, 187.5, 145], paths: [] },
+    RotateArc: { name: "RotateArc", center: [232.25, 122], bbox: [203, 94.5, 261.5, 149.5], paths: [] }
+  };
+  const pl = gizmoPlacements(L, parts);
+  assert.equal(pl.filter((x) => x.kind === "handle").length, 8);
+  assert.equal(pl.filter((x) => x.kind === "rotate").length, 4);
+  assert.equal(pl.filter((x) => x.kind === "pivot").length, 1);
+  const hs = handlesOf(L.q);
+  pl.filter((x) => x.kind === "handle").forEach((p, i) => {
+    assert.ok(Math.hypot(p.at[0] - hs[i][0], p.at[1] - hs[i][1]) < 1e-9);
+    const mapped = transformPoint(p, parts.Handle.center[0], parts.Handle.center[1]);
+    assert.ok(Math.hypot(mapped[0] - hs[i][0], mapped[1] - hs[i][1]) < 1e-9);
+    assert.ok(Number.isFinite(handleArtRotation(i)));
+  });
+  const pv = pl.find((x) => x.kind === "pivot");
+  assert.deepEqual(pv.at, L.pivot);
+});
+
+t("layer reorder changes paint order (later paints on top); hidden layers drop out", () => {
+  const layers = [layer({ comp: "a", name: "A" }), layer({ comp: "b", name: "B" }), layer({ comp: "c", name: "C", visible: false })];
+  assert.deepEqual(paintOrder(layers).map((L) => L.comp), ["a", "b"]);
+  const up = reorderLayer(layers, 0, 2); // A was bottom, now top
+  assert.deepEqual(up.map((L) => L.comp), ["b", "c", "a"]);
+  assert.deepEqual(paintOrder(up).map((L) => L.comp), ["b", "a"]);
+  const mv = moveLayer(layers, 0, 1);
+  assert.deepEqual(mv.map((L) => L.comp), ["b", "a", "c"]);
+  assert.throws(() => reorderLayer(layers, 0, 9), /out of range/);
+});
+
+t("save / load exp7-composition/1; real financial data is refused", () => {
+  const layers = [layer(), layer({ comp: "reqs", name: "Plan", q: [[400, 20], [600, 20], [600, 220], [400, 220]], pivot: [500, 120] })];
+  const rec = saveComposition(layers, { w: 1280, h: 900 });
+  assert.equal(rec.format, FORMAT);
+  assert.equal(rec.data, "made-up fixtures");
+  assert.equal(checkComposition(rec).join(), "");
+  const bad = JSON.parse(JSON.stringify(rec)); bad.format = "nope";
+  assert.ok(checkComposition(bad).length);
+  const real = JSON.parse(JSON.stringify(rec)); real.data = "Matthew's real budget";
+  assert.match(checkComposition(real).join(), /made-up fixtures/);
+  layers[0].q = layers[0].q.map((c) => [c[0] + 99, c[1] + 7]);
+  loadComposition(rec, layers);
+  assert.equal(layers[0].q[0][0], 10);
+  assert.equal(layers[1].pivot[0], 500);
+});
+
+t("taps land through the inverse map: a point on the quad is inside the view rect, a desk point is not", () => {
+  const L = layer();
+  L.q = [[380, 80], [380 + L.w * 1.2, 30], [380 + L.w * 1.2, 30 + L.h * 1.3], [380, 80 + L.h * 1.05]];
+  const H = H_of(L);
+  const mid = apply(H, L.w / 2, L.h / 2);
+  const a = hitThroughInverse(H, mid[0], mid[1], L.w, L.h);
+  assert.ok(a.inRect);
+  assert.ok(Math.hypot(a.local[0] - L.w / 2, a.local[1] - L.h / 2) < 1e-6);
+  const b = hitThroughInverse(H, 0, 0, L.w, L.h);
+  assert.equal(b.inRect, false);
+});
+
+t("interaction log records live transforms", () => {
+  const log = [];
+  recordInteraction(log, { type: "begin", mode: "scale", view: "budget", at: "2026-11-28T15:00:00Z" });
+  recordInteraction(log, { type: "end", mode: "scale", view: "budget" });
+  assert.equal(log.length, 2);
+  assert.equal(log[0].mode, "scale");
+});
+
+t("projectiveCapability states clearly when the page JRender lacks PR #53", () => {
+  const no = projectiveCapability({});
+  assert.equal(no.hasQuadMatrix, false);
+  assert.match(no.detail, /8be9160/);
+  assert.match(no.detail, /ash\/projective-groups/);
+  const yes = projectiveCapability({ quadMatrix: quadMatrix, DLScene: { prototype: { setGroupMatrix: function () {} } } });
+  assert.equal(yes.hasQuadMatrix, true);
+});
+
+console.log(n + " passed");

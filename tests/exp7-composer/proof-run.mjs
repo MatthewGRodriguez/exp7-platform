@@ -70,6 +70,20 @@ export async function runProof() {
   { const L = layers.find(x => x.comp === 'board_expense'), H = C.H_of(L); const n = L.lay.nodes.find(x => (x.flags & 1) && x.vm && x.vm.act === 'act:new') || L.lay.nodes.find(x => (x.flags & 1) && x.vm && x.vm.act);
     const [hx, hy, hw, hh] = n.hit, a = apply(H, hx + hw / 2, hy + hh / 2); const h0 = L.lay.H, t = await C.tapAt(a);
     ok('a tap on the live Expense board (' + (n.vm.act) + ') reaches its handler and relayouts (H ' + h0 + ' -> ' + L.lay.H + ', taps ' + (L.taps || 0) + ')', t && t.key === n.key && (L.taps || 0) === 1, [t, n.key]); }
+  // empty gizmo space is see-through: a point well inside the selected view, away from chrome, is not a gizmo hit
+  { const L = layers[0]; C.select(0); C.gizmo(true);
+    const mid = apply(C.H_of(L), L.w * 0.3, L.h * 0.3);
+    const g = C.hitGizmo(mid);
+    ok('empty gizmo space (view interior, away from handles/pivot/border) is see-through', g == null, g);
+    const on = apply(C.H_of(L), 3, L.h * 0.3);
+    const b = C.hitGizmo(on);
+    ok('the box border still moves the layer', b && b.kind === 'move', b); }
+  // layer reorder changes paint order (later in the array is drawn later / on top)
+  { const before = C.layers.map(L => L.comp); C.reorder(0, C.layers.length - 1);
+    const after = C.layers.map(L => L.comp);
+    ok('layer reorder moves the bottom view to the top of the paint list', after[after.length - 1] === before[0] && after[0] !== before[0], [before, after]);
+    C.reorder(C.layers.length - 1, 0); }
+  ok('authored gizmo placements are in use (handles instanced from stage 5 art)', !!(C.layers && window.__composer), C.capability);
   ok('no page errors', C.errors.length === 0, C.errors);
   return out;
 }

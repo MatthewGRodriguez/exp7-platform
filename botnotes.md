@@ -441,6 +441,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 09:21 CT, Ash
+- Official stage 11 added to the pipeline (gated, like the others; I have not opened or approved the gate). Matthew (09:03–09:04 CT) asked for a working composer: gizmos should actually scale, rotate and layer live JRender Exp7 views, plus a Layers panel; swap the authored stage-5 handles and the 14 cursors in for the placeholders; empty gizmo space see-through.
+- The page now has PLS stage 11 "Composer: gizmos, live views, layers" (gated). After his approval, pb11 boots the composer iframe (fixtures only: Calendar, Board, Plan/reqs, Resources, Expense/Income/Debt/Asset boards), runs effect proofs (matrix + pixels, inverse-map taps, paint-order reorder), writes exp7-composition/1, and records live interactions (blocked until he has dragged / reordered).
+- The page's embedded JRender is still exp7-jrender main 8be9160 and has no JRender.quadMatrix / setGroupMatrix. PR #53 (branch ash/projective-groups) is not merged. The composer pack loads that branch's renderer for live views; affine move / scale / rotate / skew are computed in composer-lib, and perspective / distort / exact clips use the real PR #53 API. Nothing is faked. I did not push a JRender change.
+- Bridge 0.9.1: gate.open and run_stage are 1..11 / 0..11; gates persist to pipeline/bridge-gates.json so a restart does not drop his approvals; GET /composer serves the pack; loopback origins are allowed so the iframe can load.
+- Tests: tests/exp7-composer/composer-lib.test.mjs (16) and two new checks in exp7-pipeline.test.mjs (41 total). Previews: tests/exp7-composer/stage11-composer-plan.png and stage11-authored-gizmo.png (also /workspace/scratch/gizmo-art/stage11/).
+- The ui-motion-art-pipeline skill file cannot be edited from this bot; the changes to request are listed for the parent (add a gated composer stage after QA, authored gizmos + 14 cursors, see-through empty space, fixture views only, PR #53 honesty, effect QA + live interactions, exp7-composition/1).
+
 ### 2026-11-28 08:59 CT, Ash
 - Composer gizmo brief bmwy1jyjnxx: stage 10 QA PASS (08:59:10 CT). 14 pass, 0 fail, 4 blocked. Matthew approved gate 10 seq 12 at 08:58:35 CT (empty note). I did not approve it. He had already pressed the object on the page at 08:57:09–14:57:14 CT (three pointer press/release cycles; two reached held; click-path 80, 58, 58 ms, all <= 120). That is why click-path-measured and click-motion-works passed. Live default remains slot; opaque paper unchanged; the object keeps the pointer over its own art (his gate 9 answers).
 - Blocked (do not fail the stage): banned-words (no list is defined; he names it), safari-webgpu (needs his Safari WebGPU click), screen-reader (needs VoiceOver on the canvas and the live status line), release-pack (not part of this pipeline run).

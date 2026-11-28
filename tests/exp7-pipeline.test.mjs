@@ -500,4 +500,28 @@ t("JRender hit: all six probes on the real idle trace (one node per span; 70.5,1
   assert.equal(plan.nodes[0].id, P.object.HIT_MOVE);
   assert.equal(plan.nodes[0].cursor, "move");
 });
+
+t("stage 11 is a gated composer on the official pipeline (0..11)", () => {
+  assert.match(html, /n: 11, id: "composer"/);
+  assert.match(html, /name: "Composer: gizmos, live views, layers"/);
+  assert.match(html, /id="plComposer"/);
+  assert.match(html, /async function pl11/);
+  assert.match(html, /async function pb11/);
+  assert.match(html, /PL_FNS = \[pl0, pl1, pl2, pl3, pl4, pl5, pl6, pl7, pl8, pl9, pl10, pl11\]/);
+  assert.match(html, /stage must be 0\.\.11/);
+  assert.match(bridge, /st < 1 \|\| st > 11/);
+  assert.match(bridge, /pipeline stage 1\.\.11/);
+  assert.match(html, /whole number 0\.\.11/);
+  assert.match(bridge, /function serveComposer/);
+  assert.match(bridge, /function loadGates/);
+  assert.match(bridge, /exp7-bridge-gates\/1/);
+  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.1"/);
+});
+t("stage 11 composition and gizmo policy live in composer-lib", () => {
+  assert.match(html, /exp7-composition\/1/);
+  assert.match(html, /Empty gizmo space is see-through/);
+  assert.match(html, /ash\/projective-groups/);
+  assert.match(html, /made-up fixtures/);
+});
 console.log(n + " checks passed");
+

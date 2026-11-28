@@ -138,6 +138,10 @@
   <h3>Exp7 view (JRender, WebGPU)</h3>
   <canvas id="plCanvas" width="600" height="240" tabindex="0" aria-label="d20 roller: Roll button and die. Press Enter to roll."></canvas>
   <div class="row"><button type="button" id="plMode">Show overlay composition</button> <span id="plResult" class="sec" aria-live="polite"></span></div>
+  <div id="plComposerWrap" hidden>
+    <p class="sec" id="plComposerNote"></p>
+    <iframe id="plComposer" title="Composer: live Exp7 fixture views, authored gizmos and layers" width="1560" height="980" style="border:1px solid var(--rule);background:var(--paper);max-width:100%;height:980px"></iframe>
+  </div>
   <div id="plQa" class="sec"></div>
 
   <h2>Stages</h2>
@@ -157,7 +161,7 @@
   <div id="dcSvg"></div>
 
   <h2>JRender (WebGPU)</h2>
-  <p class="sec">Current <code>MatthewGRodriguez/exp7-jrender</code> main, wasm and JS inlined. Safari WebGPU is the bar.</p>
+  <p class="sec">Current <code>MatthewGRodriguez/exp7-jrender</code> main, wasm and JS inlined (stages 8&ndash;10). Stage 11's composer loads PR #53 projective groups (<code>ash/projective-groups</code>) from the composer pack; that API is not in main 8be9160. Safari WebGPU is the bar.</p>
   <canvas id="jrCanvas" width="390" height="240" aria-label="JRender composed art"></canvas>
 
   <h2>Report JSON</h2>
@@ -207,6 +211,7 @@ description: Pipeline gates this test represents as rows: reference and discussi
 - Blender trace / render as a supporting measurement, not shipped art.
 - Moho is optional finishing. Official CLI is `-r` render only; no invented project file.
 - JRender Exp7 views, then slot and overlay composition of two views (base + overlay).
+- Stage 11 (gated): a working composer in this page. Authored gizmo handles and the 14 cursors drive real transforms on live fixture Exp7 views (Calendar, Board, Plan, Resources, type boards; never real financial data), with a Layers panel and exp7-composition/1 save/load. Empty gizmo space is see-through. Projective groups come from PR #53 when the pack's JRender has them; the page's embedded main JRender does not.
 - QA gates and acceptance on real hardware (Safari on Matthew's Mac).
 </script>
 
@@ -250,7 +255,7 @@ import zlib from "node:zlib";
 
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const PROTOCOL = "2025-06-18";
-const BRIDGE_VERSION = "0.9.0";
+const BRIDGE_VERSION = "0.9.1";
 const CALL_TIMEOUT_MS = 120000;
 const DEFAULT_PORT = 8978;
 
@@ -300,6 +305,10 @@ function isAllowedWsOrigin(origin) {
 function isAllowedHttpOrigin(origin) {
   if (origin == null || origin === "" || origin === "null") return true;
   if (/^file:/i.test(origin)) return true;
+  try {
+    const u = new URL(origin);
+    if ((u.hostname === "127.0.0.1" || u.hostname === "localhost") && (!u.port || Number(u.port) === currentPort)) return true;
+  } catch { /* ignore */ }
   return false;
 }
 
@@ -1143,9 +1152,25 @@ const gates = {}; // stage -> { stage, seq, decision, refs, questions, state, no
 let gateSeq = 0;
 const gateWaiters = new Set();
 function gateView(g) { return g ? Object.assign({}, g) : null; }
+const GATES_FILE = "pipeline/bridge-gates.json";
+async function saveGates() {
+  try {
+    const rec = { format: "exp7-bridge-gates/1", seq: gateSeq, at: new Date().toISOString(), gates: Object.values(gates) };
+    await fsp.writeFile(resolveSandboxPath(GATES_FILE), JSON.stringify(rec, null, 1));
+  } catch (e) { log("save gates failed:", e.message); }
+}
+async function loadGates() {
+  try {
+    const rec = JSON.parse(await fsp.readFile(resolveSandboxPath(GATES_FILE), "utf8"));
+    if (!rec || rec.format !== "exp7-bridge-gates/1" || !Array.isArray(rec.gates)) return;
+    gateSeq = Number(rec.seq) || rec.gates.reduce((n, g) => Math.max(n, g && g.seq || 0), 0);
+    for (const g of rec.gates) if (g && g.stage != null) gates[g.stage] = g;
+    log("loaded " + rec.gates.length + " persisted gates, seq=" + gateSeq);
+  } catch { /* first run or missing file */ }
+}
 async function toolGateOpen(a) {
   const st = a && a.stage;
-  if (!Number.isInteger(st) || st < 1 || st > 10) return { ok: false, error: "stage: a whole number 1..10 (stage 0 is the reference gathering itself)" };
+  if (!Number.isInteger(st) || st < 1 || st > 11) return { ok: false, error: "stage: a whole number 1..11 (stage 0 is the reference gathering itself)" };
   if (typeof a.decision !== "string" || a.decision.trim().length < 10) return { ok: false, error: "decision: the design decision for this stage, in words (10+ characters)" };
   const R = await readRefs(), names = Array.isArray(a.refs) ? a.refs : [];
   if (!names.length) return { ok: false, error: "refs: name the reference images for this stage (refs.put them first)" };
@@ -1167,6 +1192,7 @@ async function toolGateOpen(a) {
   log("gate opened stage=" + st + " seq=" + gates[st].seq + (scripts.length ? " scripts=" + scripts.map((x) => x.path + "@" + x.sha256.slice(0, 16)).join(",") : ""));
   pushPage({ type: "gate.open", gate: gates[st] });
   wakeGateWaiters();
+  await saveGates();
   return { ok: true, gate: gateView(gates[st]), pageConnected: !!(pageConn && pageConn.socket && !pageConn.socket.destroyed) };
 }
 function toolGateStatus(a) {
@@ -1197,6 +1223,7 @@ function pageGateDecision(msg) {
   log("gate stage=" + g.stage + " seq=" + g.seq + " " + g.state + (g.note ? " note=" + JSON.stringify(g.note.slice(0, 120)) : ""));
   wakeGateWaiters();
   pushPage({ type: "gate.update", gate: gateView(g) });
+  saveGates();
 }
 function pushPage(obj) {
   if (!pageConn || !pageConn.socket || pageConn.socket.destroyed) return false;
@@ -1310,7 +1337,7 @@ const BRIDGE_TOOL_DEFS = [
   { name: "moho.sample", description: "Copy a template bundled inside Moho.app (Support/Pro/Templates, Night Sky first) into the sandbox as moho-sample.moho. Fails alone if Moho or its templates are missing.", inputSchema: { type: "object", properties: {} } },
   { name: "refs.put", description: "Store one reference image the agent downloaded from the internet (stage 0) in <sandbox>/pipeline/refs with its source: name (a-z0-9._- .png/.jpg/.webp), url (the image), source (the page it is from), license, author, note (what it shows), stage (which pipeline stage it serves), borrow, avoid, base64 (the bytes). The bridge does not fetch anything. The page shows it in the reference gallery.", inputSchema: { type: "object", properties: { name: { type: "string" }, url: { type: "string" }, source: { type: "string" }, license: { type: "string" }, author: { type: "string" }, note: { type: "string" }, stage: { type: "string" }, borrow: { type: "string" }, avoid: { type: "string" }, base64: { type: "string" } }, required: ["name", "url", "source", "license", "note", "stage", "base64"] } },
   { name: "refs.list", description: "The stored reference images and their sources (pipeline/refs/refs.json).", inputSchema: { type: "object", properties: {} } },
-  { name: "gate.open", description: "Open the discussion gate for pipeline stage 1..10: decision (the design decision in words), refs (stored reference names), questions. The page shows it with Approve / Request changes; only Matthew's click there decides. Opening again replaces the gate (new seq, pending). scripts: sandbox paths of authored scripts this approval lets run (stage 3: pipeline/<brief>/authored/look.py); the gate shows each one's text and SHA-256 and only those exact bytes run.", inputSchema: { type: "object", properties: { stage: { type: "integer" }, decision: { type: "string" }, refs: { type: "array", items: { type: "string" } }, questions: { type: "array", items: { type: "string" } }, scripts: { type: "array", items: { type: "string" } } }, required: ["stage", "decision", "refs"] } },
+  { name: "gate.open", description: "Open the discussion gate for pipeline stage 1..11: decision (the design decision in words), refs (stored reference names), questions. The page shows it with Approve / Request changes; only Matthew's click there decides. Opening again replaces the gate (new seq, pending). scripts: sandbox paths of authored scripts this approval lets run (stage 3: pipeline/<brief>/authored/look.py); the gate shows each one's text and SHA-256 and only those exact bytes run.", inputSchema: { type: "object", properties: { stage: { type: "integer" }, decision: { type: "string" }, refs: { type: "array", items: { type: "string" } }, questions: { type: "array", items: { type: "string" } }, scripts: { type: "array", items: { type: "string" } } }, required: ["stage", "decision", "refs"] } },
   { name: "gate.status", description: "Every gate (or one: stage) with state pending | approved | changes, Matthew's note and times.", inputSchema: { type: "object", properties: { stage: { type: "integer" } } } },
   { name: "gate.wait", description: "Wait up to timeoutMs (max 25000) for Matthew's decision on a stage's gate; returns decided false while it is still pending (silence is not approval). Poll it.", inputSchema: { type: "object", properties: { stage: { type: "integer" }, timeoutMs: { type: "integer" } }, required: ["stage"] } },
   { name: "png.decode", description: "Decode an 8-bit PNG in the sandbox to RGBA (base64) for the page's trace.", inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] } },
@@ -1854,6 +1881,36 @@ function healthBody() {
   };
 }
 
+function workflowHtmlPath() {
+  return process.argv.find((a) => typeof a === "string" && a.endsWith(".html")) || null;
+}
+function composerRoot() {
+  if (process.env.EXP7_COMPOSER_DIR) return path.resolve(process.env.EXP7_COMPOSER_DIR);
+  const html = workflowHtmlPath();
+  const base = html ? path.dirname(path.resolve(html)) : process.cwd();
+  return path.join(base, "composer");
+}
+const COMPOSER_MIME = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".wasm": "application/wasm",
+  ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".jrf": "application/octet-stream",
+  ".txt": "text/plain; charset=utf-8"
+};
+async function serveComposer(req, res, pathName) {
+  const root = path.resolve(composerRoot());
+  let rel = pathName.replace(/^\/composer\/?/, "");
+  if (!rel || rel.endsWith("/")) rel += "composer.html";
+  if (rel.split("/").some((p) => p === ".." || p === "")) return false;
+  const abs = path.resolve(root, rel);
+  if (abs !== root && !abs.startsWith(root + path.sep)) return false;
+  let st; try { st = await fsp.stat(abs); } catch { return false; }
+  if (!st.isFile() || st.size > 32 * 1024 * 1024) return false;
+  const buf = await fsp.readFile(abs);
+  const ext = path.extname(abs).toLowerCase();
+  res.writeHead(200, { "Content-Type": COMPOSER_MIME[ext] || "application/octet-stream", "Content-Length": buf.length, "Cache-Control": "no-store" });
+  res.end(buf);
+  return true;
+}
 async function handleHttp(req, res) {
   const addr = req.socket.remoteAddress;
   if (!isLoopbackAddress(addr)) {
@@ -1886,6 +1943,10 @@ async function handleHttp(req, res) {
   }
   if (req.method === "GET" && pathName === "/tools") {
     sendJson(res, 200, { ok: true, tools: publicTools(), pageConnected: !!(pageConn && pageConn.socket && !pageConn.socket.destroyed) }, origin);
+    return;
+  }
+  if (req.method === "GET" && pathName.startsWith("/composer")) {
+    if (!(await serveComposer(req, res, pathName))) reject(res, 404, "composer file not found", origin);
     return;
   }
   if (req.method === "POST" && pathName === "/call") {
@@ -1941,6 +2002,7 @@ Logs go to stderr. Binds 127.0.0.1 only. WS Origin must be null or file:.
 
 async function boot() {
   await createSandbox();
+  await loadGates();
   discoverAll();
   for (const id of Object.keys(APP_SPECS)) {
     if (discovered[id] && discovered[id].found) {
@@ -11610,7 +11672,7 @@ async function readDesignCraftBuf(buf, label) {
   });
 
   /* ================= Pipeline: brief -> Exp7 view (official ui-motion-art-pipeline) =================
-   * Stages 0..10 with data flowing from each to the next through pipeline/<brief id>/ in the sandbox. Stages 1..9 run only after
+   * Stages 0..11 with data flowing from each to the next through pipeline/<brief id>/ in the sandbox. Gated stages run only after
    * Matthew approves their gate in this page (gate.open by the agent, a trusted click here; silence is not approval). */
   var PLS = [
     { n: 0, id: "references", name: "References (internet, agent-side)", gated: false },
@@ -11623,7 +11685,8 @@ async function readDesignCraftBuf(buf, label) {
     { n: 7, id: "moho", name: "Moho finishing (optional)", gated: true },
     { n: 8, id: "view", name: "JRender Exp7 views + interaction", gated: true },
     { n: 9, id: "compose", name: "Compose: slot + overlay", gated: true },
-    { n: 10, id: "qa", name: "QA gates", gated: false }
+    { n: 10, id: "qa", name: "QA gates", gated: false },
+    { n: 11, id: "composer", name: "Composer: gizmos, live views, layers", gated: true }
   ];
   var PL = { spec: null, dir: null, refs: [], refImgs: {}, gates: {}, st: {}, running: null, out: {}, view: null, metrics: { clickPath: [], rolls: [] } };
   PLS.forEach(function (s) { PL.st[s.n] = { status: "NOT RUN", detail: "", ms: null, startedAt: null, gateSeq: null }; });
@@ -11715,7 +11778,7 @@ async function readDesignCraftBuf(buf, label) {
 
   /* ---------- stage runner ---------- */
   async function plRunStage(n) {
-    var S = PLS[n]; if (!S) throw new Error("stage must be 0..10");
+    var S = PLS[n]; if (!S) throw new Error("stage must be 0..11");
     if (PL.running != null) throw new Error("stage " + PL.running + " is still running");
     if (!PL.spec) throw new Error("no pipeline spec: pipeline.set_spec first");
     if (n > 0) { var prev = PL.st[n - 1]; if (prev.status !== "PASS" && prev.status !== "SKIPPED") throw new Error("stage " + (n - 1) + " (" + PLS[n - 1].name + ") is " + prev.status + "; run it first"); }
@@ -12645,7 +12708,57 @@ async function readDesignCraftBuf(buf, label) {
     if (fails.length) throw new Error(line + "; failing: " + fails.map(function (x) { return x.id + ": " + x.detail; }).join("; "));
     return line;
   }
-  var PL_FNS = [pl0, pl1, pl2, pl3, pl4, pl5, pl6, pl7, pl8, pl9, pl10];
+  async function pl11() { return pb11(); }
+  async function pb11() {
+    var capPage = !!(window.JRender && typeof JRender.quadMatrix === "function");
+    var note = capPage
+      ? "the page JRender has JRender.quadMatrix"
+      : "The page's embedded JRender is exp7-jrender main 8be9160 and has no JRender.quadMatrix / setGroupMatrix (PR #53, branch ash/projective-groups, is not merged). The composer iframe loads that branch's renderer from the composer pack and uses it for the live views; this is not a fake and does not replace the page's main JRender used by stages 8-10.";
+    var wrap = $("plComposerWrap"), frame = $("plComposer"), noteEl = $("plComposerNote");
+    if (noteEl) noteEl.textContent = note;
+    if (wrap) wrap.hidden = false;
+    if (!frame) throw new Error("no composer iframe in the page");
+    var port = (bridge && bridge.port) || DEFAULT_PORT;
+    var src = "http://127.0.0.1:" + port + "/composer/composer.html?src=/composer/exp7-jrender/src/&lean=/composer/gizmo-probe/lean-1.8.125.html";
+    var proof = await new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { window.removeEventListener("message", onMsg); reject(new Error("composer iframe did not finish proofs in 120 s (is the bridge serving /composer, and is WebGPU available in this page?)")); }, 120000);
+      function onMsg(ev) {
+        var m = ev.data || {};
+        if (m.type === "composer-ready") {
+          try { ev.source.postMessage({ type: "composer-proof" }, ev.origin === "null" || !ev.origin ? "*" : ev.origin); } catch (e) { frame.contentWindow.postMessage({ type: "composer-proof" }, "*"); }
+        }
+        if (m.type === "composer-proof-result") { clearTimeout(t); window.removeEventListener("message", onMsg); resolve(m); }
+      }
+      window.addEventListener("message", onMsg);
+      frame.src = src;
+    });
+    await plJson("compose/composition-qa.json", proof);
+    var recWrap = await new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { window.removeEventListener("message", onMsg); reject(new Error("composer did not return an exp7-composition/1 record")); }, 20000);
+      function onMsg(ev) {
+        var m = ev.data || {};
+        if (m.type === "composer-composition") { clearTimeout(t); window.removeEventListener("message", onMsg); resolve(m); }
+      }
+      window.addEventListener("message", onMsg);
+      try { frame.contentWindow.postMessage({ type: "composer-save" }, "*"); } catch (e) { clearTimeout(t); window.removeEventListener("message", onMsg); reject(e); }
+    });
+    if (!recWrap.rec || recWrap.rec.format !== "exp7-composition/1") throw new Error("composer save was not an exp7-composition/1 record");
+    if (recWrap.rec.data !== "made-up fixtures") throw new Error("composition data must be made-up fixtures, never real financial data");
+    await plJson("compose/composition.json", recWrap.rec);
+    var q = [];
+    function add(id, ok, detail) { q.push({ id: id, status: ok === null ? "BLOCKED" : ok ? "PASS" : "FAIL", detail: detail }); }
+    add("projective-groups", !!(proof.capability && proof.capability.hasQuadMatrix), (proof.capability && proof.capability.detail) || note);
+    (proof.results || []).forEach(function (x) { add("proof:" + x.name, !!x.pass, x.pass ? "ok" : JSON.stringify(x.d).slice(0, 300)); });
+    var live = ((proof.interactions || recWrap.interactions || [])).length;
+    add("live-interactions", live ? true : null, live ? live + " recorded interaction(s)" : "no live pointer interactions yet: drag a handle, rotate around the pivot, reorder a layer, then run stage 11 again, or leave this blocked");
+    await plJson("compose/composer-qa.json", { format: "exp7-pipeline-composer-qa/1", briefId: PL.spec.briefId, at: new Date().toISOString(), capability: proof.capability || recWrap.capability, checks: q });
+    var fails = q.filter(function (x) { return x.status === "FAIL"; }), blocked = q.filter(function (x) { return x.status === "BLOCKED"; });
+    var box = $("plQa"); if (box) box.innerHTML += "<h3>Stage 11</h3><ul>" + q.map(function (x) { return "<li><b>" + x.status + "</b> " + escHtml(x.id) + ": " + escHtml(x.detail) + "</li>"; }).join("") + "</ul>";
+    var line = (q.length - fails.length - blocked.length) + " pass, " + fails.length + " fail, " + blocked.length + " blocked" + (blocked.length ? " (" + blocked.map(function (x) { return x.id; }).join(", ") + ")" : "");
+    if (fails.length) throw new Error(line + "; failing: " + fails.map(function (x) { return x.id + ": " + x.detail; }).join("; "));
+    return line + ". " + note;
+  }
+  var PL_FNS = [pl0, pl1, pl2, pl3, pl4, pl5, pl6, pl7, pl8, pl9, pl10, pl11];
   exp7.pipelineState = function () { return PL; };   // read by the box integration test
 
   /* ---------- tools ---------- */
@@ -12668,7 +12781,7 @@ async function readDesignCraftBuf(buf, label) {
   });
   exp7.modelContext.registerTool({
     name: "pipeline.status",
-    description: "Pipeline stages 0..10 with status, detail and gate state; the spec dir; references; roll metrics.",
+    description: "Pipeline stages 0..11 with status, detail and gate state; the spec dir; references; roll metrics.",
     inputSchema: { type: "object", properties: {} },
     execute: async function () {
       return { spec: PL.spec ? { briefId: PL.spec.briefId, title: PL.spec.title } : null, dir: PL.dir, running: PL.running,
@@ -12678,11 +12791,11 @@ async function readDesignCraftBuf(buf, label) {
   });
   exp7.modelContext.registerTool({
     name: "pipeline.run_stage",
-    description: "Run pipeline stage n (0..10). Stage n needs stage n-1 passed; stages 1..9 need their gate approved by Matthew in the page. Returns the result, or {status: RUNNING} after waitMs (default 90000, max 100000): then poll pipeline.status.",
+    description: "Run pipeline stage n (0..11). Stage n needs stage n-1 passed; gated stages need their gate approved by Matthew in the page. Returns the result, or {status: RUNNING} after waitMs (default 90000, max 100000): then poll pipeline.status.",
     inputSchema: { type: "object", properties: { stage: { type: "integer" }, waitMs: { type: "integer" } }, required: ["stage"] },
     execute: async function (args) {
       var n = args && args.stage, w = Math.min(Math.max(args && args.waitMs != null ? args.waitMs : 90000, 0), 100000);
-      if (!Number.isInteger(n)) throw new Error("stage must be a whole number 0..10");
+      if (!Number.isInteger(n)) throw new Error("stage must be a whole number 0..11");
       var p = plRunStage(n); // not awaited here: the race below returns RUNNING after waitMs
       var timer, race = new Promise(function (res) { timer = setTimeout(function () { res({ stage: n, status: "RUNNING", detail: "still running; poll pipeline.status" }); }, w); });
       var out = await Promise.race([p, race]); clearTimeout(timer); return out;

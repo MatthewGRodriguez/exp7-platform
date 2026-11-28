@@ -1,0 +1,175 @@
+{
+  "format": "exp7-gizmo-cursors/1",
+  "briefId": "bmwy1jyjnxx",
+  "note": "Made-up Composer gizmo cursors, not copies of any product cursor set. Designed to match the ink/accent gizmo. 32 px art, 64 px for 2x. Hotspots are in 32 px coordinates.",
+  "cursors": [
+    {
+      "id": "move",
+      "label": "Move",
+      "hotspot": [
+        16,
+        16
+      ],
+      "svg": "svg/move.svg",
+      "png32": "png32/move.png",
+      "png64": "png64/move@2x.png",
+      "css": "cursor: url(move@2x.png) 16 16, auto"
+    },
+    {
+      "id": "scale-ns",
+      "label": "Scale north-south",
+      "hotspot": [
+        16,
+        16
+      ],
+      "svg": "svg/scale-ns.svg",
+      "png32": "png32/scale-ns.png",
+      "png64": "png64/scale-ns@2x.png",
+      "css": "cursor: url(scale-ns@2x.png) 16 16, auto"
+    },
+    {
+      "id": "scale-ew",
+      "label": "Scale east-west",
+      "hotspot": [
+        16,
+        16
+      ],
+      "svg": "svg/scale-ew.svg",
+      "png32": "png32/scale-ew.png",
+      "png64": "png64/scale-ew@2x.png",
+      "css": "cursor: url(scale-ew@2x.png) 16 16, auto"
+    },
+    {
+      "id": "scale-nesw",
+      "label": "Scale northeast-southwest",
+      "hotspot": [
+        16,
+        16
+      ],
+      "svg": "svg/scale-nesw.svg",
+      "png32": "png32/scale-nesw.png",
+      "png64": "png64/scale-nesw@2x.png",
+      "css": "cursor: url(scale-nesw@2x.png) 16 16, auto"
+    },
+    {
+      "id": "scale-nwse",
+      "label": "Scale northwest-southeast",
+      "hotspot": [
+        16,
+        16
+      ],
+      "svg": "svg/scale-nwse.svg",
+      "png32": "png32/scale-nwse.png",
+      "png64": "png64/scale-nwse@2x.png",
+      "css": "cursor: url(scale-nwse@2x.png) 16 16, auto"
+    },
+    {
+      "id": "rotate-ne",
+      "label": "Rotate, north-east corner",
+      "hotspot": [
+        25,
+        7
+      ],
+      "svg": "svg/rotate-ne.svg",
+      "png32": "png32/rotate-ne.png",
+      "png64": "png64/rotate-ne@2x.png",
+      "css": "cursor: url(rotate-ne@2x.png) 25 7, auto"
+    },
+    {
+      "id": "rotate-se",
+      "label": "Rotate, south-east corner",
+      "hotspot": [
+        25,
+        25
+      ],
+      "svg": "svg/rotate-se.svg",
+      "png32": "png32/rotate-se.png",
+      "png64": "png64/rotate-se@2x.png",
+      "css": "cursor: url(rotate-se@2x.png) 25 25, auto"
+    },
+    {
+      "id": "rotate-sw",
+      "label": "Rotate, south-west corner",
+      "hotspot": [
+        7,
+        25
+      ],
+      "svg": "svg/rotate-sw.svg",
+      "png32": "png32/rotate-sw.png",
+      "png64": "png64/rotate-sw@2x.png",
+      "css": "cursor: url(rotate-sw@2x.png) 7 25, auto"
+    },
+    {
+      "id": "rotate-nw",
+      "label": "Rotate, north-west corner",
+      "hotspot": [
+        7,
+        7
+      ],
+      "svg": "svg/rotate-nw.svg",
+      "png32": "png32/rotate-nw.png",
+      "png64": "png64/rotate-nw@2x.png",
+      "css": "cursor: url(rotate-nw@2x.png) 7 7, auto"
+    },
+    {
+      "id": "skew-x",
+      "label": "Skew horizontal",
+      "hotspot": [
+        16,
+        16
+      ],
+      "svg": "svg/skew-x.svg",
+      "png32": "png32/skew-x.png",
+      "png64": "png64/skew-x@2x.png",
+      "css": "cursor: url(skew-x@2x.png) 16 16, auto"
+    },
+    {
+      "id": "skew-y",
+      "label": "Skew vertical",
+      "hotspot": [
+        16,
+        16
+      ],
+      "svg": "svg/skew-y.svg",
+      "png32": "png32/skew-y.png",
+      "png64": "png64/skew-y@2x.png",
+      "css": "cursor: url(skew-y@2x.png) 16 16, auto"
+    },
+    {
+      "id": "distort",
+      "label": "Distort",
+      "hotspot": [
+        27,
+        6
+      ],
+      "svg": "svg/distort.svg",
+      "png32": "png32/distort.png",
+      "png64": "png64/distort@2x.png",
+      "css": "cursor: url(distort@2x.png) 27 6, auto"
+    },
+    {
+      "id": "perspective",
+      "label": "Perspective",
+      "hotspot": [
+        16,
+        16
+      ],
+      "svg": "svg/perspective.svg",
+      "png32": "png32/perspective.png",
+      "png64": "png64/perspective@2x.png",
+      "css": "cursor: url(perspective@2x.png) 16 16, auto"
+    },
+    {
+      "id": "pivot",
+      "label": "Pivot / reference point",
+      "hotspot": [
+        16,
+        16
+      ],
+      "svg": "svg/pivot.svg",
+      "png32": "png32/pivot.png",
+      "png64": "png64/pivot@2x.png",
+      "css": "cursor: url(pivot@2x.png) 16 16, auto"
+    }
+  ]
+}
