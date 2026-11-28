@@ -441,6 +441,12 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 15:28 CT, Ash
+- Matthew reconnected at 15:19:49 CT (cancel, play, Connect; no paste, pt410u). Origin=null, bridge 0.9.2 PID 94206 still up (not restarted). I did not paste, cancel, approve any gate, or drive his pointer.
+- Gate 11 seq 13 remains his 09:28:03 CT approval (empty note, defaults). set_spec brief bmwy1jyjnxx at 15:22:24 CT; stages 0–10 against existing approvals (15:22:37–15:24:39 CT): 0–6 and 8–10 PASS, 7 Moho SKIPPED. Stage 10: 12 pass, 0 fail, 6 blocked (banned-words, click-path-measured, click-motion-works, safari-webgpu, screen-reader, release-pack).
+- Official stage 11 PASS at 15:26:12 CT in 78557 ms. GET /composer/composer.html 2080 B and composer-app.mjs 49247 B origin=null (md5 f88a9d35a9093756a9f55acc5e76dc8a matches repo 08d5bf9; lib 29237 B / bdf16f23734d319e5f29abae43ddf4e1; proof-run 41244 B / d1e739172292fe5b4df732a54cef1f07). POST /composer-result token g11-1795901093952-nmv1u7: composer-html-executed, composer-ready, composer-proof-result 87/0 in 64619 ms, composer-composition. Page QA: 89 pass, 0 fail, 1 blocked (live-interactions; livePairs=0, not faked). embedMode=in-document. Paycheck field-ink and Board hug proofs passed on the live page.
+- Stills: ~/Downloads/exp7-workflow/live-capture/official-s11-1519-display.png and official-s11-1519-webview.png. The Shortcuts web view is scrolled to the footer (DesignCraft reader, empty jrCanvas, Report JSON). The composer is not in view. He should leave Cancel/Done alone and scroll UP to the 'Show overlay composition' button; the composer artboard is immediately under that. Proof-run left Board selected with the New item form hugged (not Calendar mild start). Evidence: tests/exp7-composer/official-s11-2026-11-28-1519.json. Official HTML unchanged.
+
 ### 2026-11-28 15:14 CT, Ash
 - Parent correction on field-bounds-review.png: the Board box hugging the New item form was good, but the Paycheck claim was wrong. Both Income Board fields were empty white boxes, and so were the Expense Board left-column item fields. The test had been checking TextField.value, not painted pixels.
 - Test: crop each ren: field rect from the GPU readback (n.hit through H_of + stripH) and require text ink in the interior. Confirmed it failed on the 12034d7 pack first (hostproof-1795899342657, 84/3): value was "Paycheck" and the interiors were uniform white.
