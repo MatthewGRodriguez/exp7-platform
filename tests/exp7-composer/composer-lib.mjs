@@ -566,3 +566,75 @@ export function canvasToClient(x, y, rect, cssW, cssH) {
   const h = rect && rect.height > 0 ? rect.height : cssH;
   return { clientX: rect.left + x * w / cssW, clientY: rect.top + y * h / cssH };
 }
+
+/* Height hugs the laid-out view: shrink only to fit WIDTH (never stretch); height follows content.
+ * Used when the view's own content changes size (a form opens). User scale still uses fittedContentQuad. */
+export function hugContentQuad(boxQ, contentW, contentH) {
+  const boxW = Math.hypot(boxQ[1][0] - boxQ[0][0], boxQ[1][1] - boxQ[0][1]);
+  const boxH = Math.hypot(boxQ[3][0] - boxQ[0][0], boxQ[3][1] - boxQ[0][1]) || 1;
+  const k = (contentW > 0 && boxW > 0) ? Math.min(1, boxW / contentW) : 1;
+  const fw = k < 1 ? contentW * k : Math.max(boxW, contentW), fh = contentH * k;
+  const F = frameOf({ q: boxQ, w: boxW, h: boxH });
+  return { k, fitW: fw, fitH: fh, boxW, boxH, mode: "hug", quad: [F.toA([0, 0]), F.toA([fw, 0]), F.toA([fw, fh]), F.toA([0, fh])] };
+}
+
+export function nodePaintedText(n) {
+  const items = (n && (n.items || n.draws)) || [];
+  const parts = [];
+  const take = (v) => {
+    if (typeof v === "string" && v.trim() && v.length < 240 && v[0] !== "#" && !/^rgba?\(/i.test(v)) parts.push(v.trim());
+  };
+  for (const it of items) {
+    if (!it) continue;
+    if (it[0] === "text" || it.t === "text") {
+      if (Array.isArray(it)) it.forEach((v, i) => { if (i > 0) take(v); });
+      else { take(it.text); take(it.s); take(it.str); }
+    }
+  }
+  if (n && typeof n.text === "string") take(n.text);
+  return parts.join(" ").trim();
+}
+
+export function atlasItemName(L, id) {
+  if (!L || id == null || id === "") return "";
+  const A = L.A || (L.V && (L.V.atlasW || L.V.A)) || {};
+  const items = A.items || {};
+  let it = items[id];
+  if (it && typeof it === "object" && it.name != null) return String(it.name);
+  if (typeof it === "string") return it;
+  return "";
+}
+
+/* Lean rule: ren:<id> is a category/item name on a Board row (value from V.ren or the atlas).
+ * Other fields attach only while a form is open, with the form's value. */
+export function shouldAttachField(L, n) {
+  if (!n || !n.tf || !n.hit || n.hit.length < 4) return false;
+  if (String(n.tf).indexOf("ren:") === 0) return true;
+  return !!(L && L.V && L.V.form);
+}
+
+export function fieldValueOf(L, n) {
+  if (!n || !n.tf) return "";
+  const f = String(n.tf);
+  if (f.indexOf("ren:") === 0) {
+    const id = f.slice(4);
+    if (L && L.V && L.V.ren && L.V.ren[id] != null) return String(L.V.ren[id]);
+    const fromAtlas = atlasItemName(L, id);
+    if (fromAtlas) return fromAtlas;
+    return nodePaintedText(n);
+  }
+  if (L && L.V && L.V.form && L.V.form[f] != null) return String(L.V.form[f]);
+  return nodePaintedText(n);
+}
+
+export function fieldRecords(L) {
+  const nodes = (L && L.lay && L.lay.nodes) || [];
+  return nodes.filter((n) => n && n.tf).map((n) => ({
+    tf: n.tf,
+    ph: n.ph,
+    text: nodePaintedText(n),
+    value: fieldValueOf(L, n),
+    attach: shouldAttachField(L, n),
+    hit: n.hit && n.hit.length >= 4 ? n.hit.slice() : null
+  }));
+}

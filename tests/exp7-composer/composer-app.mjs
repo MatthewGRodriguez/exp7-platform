@@ -223,15 +223,21 @@ export async function mountComposer(opts) {
     detachFields(L);
     if (!r || typeof r.textField !== 'function') return;
     const nodes = (L.lay && L.lay.nodes) || [];
+    const gid = (W.JRViews && W.JRViews.GID != null) ? W.JRViews.GID : 0;
     for (const n of nodes) {
-      if (!n || !n.tf || !n.hit || n.hit.length < 4) continue;
-      const x = +n.hit[0], y = +n.hit[1], w = +n.hit[2], h = +n.hit[3], f = n.tf;
-      const cur = (L.V && L.V.form && L.V.form[f] != null) ? String(L.V.form[f]) : '';
+      if (!CL.shouldAttachField(L, n)) continue;
+      const x = +n.hit[0], y = +n.hit[1], w = +n.hit[2], h = +n.hit[3], f = String(n.tf);
+      const cur = CL.fieldValueOf(L, n);
+      const ren = f.indexOf('ren:') === 0 ? f.slice(4) : null;
       const tf = r.textField(L.scene, {
         x: x, y: y, w: Math.max(28, w), h: Math.max(22, h),
+        parent: gid,
         value: cur, placeholder: n.ph || (f === 'name' ? 'New item' : f),
-        oninput: (v) => { if (L.V && L.V.form) L.V.form[f] = v; },
-        onsubmit: () => { if (W.hostFormAct) W.hostFormAct(L.V, 'form:ok'); relayoutToBounds(L); redraw(); },
+        oninput: (v) => {
+          if (ren) { if (!L.V.ren) L.V.ren = {}; L.V.ren[ren] = v; }
+          else if (L.V && L.V.form) L.V.form[f] = v;
+        },
+        onsubmit: () => { if (W.hostFormAct && !ren) W.hostFormAct(L.V, 'form:ok'); relayoutToBounds(L, { mode: 'hug' }); redraw(); },
         onfocus: () => { if (L.V) L.V.formFocus = f; },
         onblur: () => {}
       });
@@ -261,13 +267,14 @@ export async function mountComposer(opts) {
     };
   }
   function placeComposerFields() { layers.forEach(L => (L.fields || []).forEach(tf => { try { if (tf.place) tf.place(); } catch (e) {} })); }
-  function relayoutToBounds(L) {
+  function relayoutToBounds(L, opts) {
     if (!L || !L.q) return L;
+    const mode = (opts && opts.mode) || 'hug';
     const boxW = Math.hypot(L.q[1][0] - L.q[0][0], L.q[1][1] - L.q[0][1]);
     const boxQ = L.q.map(c => c.slice());
     L.lay = layoutOf(L, boxW);
     CL.applySourceRect(L, L.lay);
-    const fit = CL.fittedContentQuad(boxQ, L.w, L.h);
+    const fit = mode === 'fit' ? CL.fittedContentQuad(boxQ, L.w, L.h) : CL.hugContentQuad(boxQ, L.w, L.h);
     L.q = fit.quad; L.fitK = fit.k;
     L.pivot = CL.vec.mul(CL.vec.add(L.q[0], L.q[2]), 0.5);
     loadLayerDL(L); pose(L); attachFields(L); return L;
@@ -376,15 +383,20 @@ export async function mountComposer(opts) {
     if (!L || !c) return;
     L.q = c.q.map(x => x.slice());
     L.pivot = c.pivot.slice();
-    const needLay = c.boundsW != null && L.boundsW != null && Math.abs(L.boundsW - c.boundsW) > 0.5;
-    if (needLay) {
-      L.lay = layoutOf(L, c.boundsW);
+    if (L.V) {
+      if (c.form) L.V.form = c.form; else { L.V.form = null; L.V.formFocus = null; }
+      if (c.ren) L.V.ren = c.ren;
+    }
+    const wantW = c.boundsW != null ? c.boundsW : c.w;
+    if (wantW != null && wantW > 0) {
+      L.lay = layoutOf(L, wantW);
       loadLayerDL(L);
     }
     if (c.w != null) { L.w = c.w; L.h = c.h; L.originX = c.originX; L.originY = c.originY; }
+    else CL.applySourceRect(L, L.lay);
     if (c.boundsW != null) L.boundsW = c.boundsW;
     if (c.fitK != null) L.fitK = c.fitK;
-    if (L.V && L.V.form) attachFields(L);
+    attachFields(L);
     pose(L);
   }
   function nodeForTap(L, id, artPt) {
@@ -541,7 +553,7 @@ export async function mountComposer(opts) {
   function move(p, e) { const L = layers[sel]; if (!drag || !L) return;
     try {
       CL.applyDrag(L, drag, p, modsOf(e));
-      if (drag.mode === 'scale') relayoutToBounds(L);
+      if (drag.mode === 'scale') relayoutToBounds(L, { mode: 'fit' });
       else pose(L);
     } catch (err) { L.q = drag.q0.map(c => c.slice()); pose(L); errors.push(String(err.message || err)); }
     redraw(); placeComposerFields(); }
@@ -591,7 +603,8 @@ export async function mountComposer(opts) {
     measureArtboardInk, measureLocalInk, fitAllInksAndPlace,
     eventToCanvas: pt, canvasToClient: (x, y) => CL.canvasToClient(x, y, canvas.getBoundingClientRect(), CW, CH),
     relayoutToBounds, layoutWidthOf, resolveDisplayDpr: () => dpr, canvasEl: canvas,
-    attachFields, placeComposerFields, snapshotPose, applySnapshot, nodeForTap };
+    attachFields, detachFields, placeComposerFields, snapshotPose, applySnapshot, nodeForTap,
+    fieldRecords: L => CL.fieldRecords(L), fieldValueOf: (L, n) => CL.fieldValueOf(L, n) };
   drawPanel(); redraw();
   status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);
   readyEl.dataset.ready = '1';
@@ -621,7 +634,19 @@ export async function mountComposer(opts) {
     try { hideTestMarks(); } catch (e) {}
     try { resetPoses(); } catch (e) { errors.push('resetPoses: ' + (e && e.message || e)); }
     layers.forEach(L => { L.visible = true; });
-    showGizmo = true; sel = 0; drawPanel(); redraw();
+    showGizmo = true; sel = 0;
+    if (qget('proof') === '1') {
+      try {
+        const board = layers.find(L => L.comp === 'budget_board') || layers.find(L => L.name === 'Board');
+        if (board && board.V) {
+          board.V.form = { kind: 'newitem', name: '', jreq: '', reqOpen: false, usesIds: {} };
+          board.V.formFocus = 'name';
+          relayoutToBounds(board, { mode: 'hug' });
+          sel = layers.indexOf(board);
+        }
+      } catch (e) { errors.push('reviewPose: ' + (e && e.message || e)); }
+    }
+    drawPanel(); redraw();
     status((failed.length ? 'PROOF FAILED: ' : 'PROOF PASSED: ') + payload.passed + ' passed, ' + payload.failed + ' failed (' + payload.ms + ' ms)\n' + res.map(x => (x.pass ? 'PASS ' : 'FAIL ') + x.name + (x.pass ? '' : ' ' + JSON.stringify(x.d).slice(0, 300))).join('\n'), failed.length > 0);
     readyEl.dataset.proof = failed.length ? 'fail' : 'pass';
     return payload;

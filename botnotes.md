@@ -441,6 +441,12 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 14:53 CT, Ash
+- Parent review of dpr-shrink-text-demo-frame.jpg: two regressions to fix before asking Matthew to reload. (1) Income Board "Paycheck" fields were empty. (2) Board's New item form spilled past a 364×150 gizmo (content to about y=300).
+- Paycheck: attachFields initialized every n.tf from V.form[f] or '', so JRender TextFields over-painted existing item names with a blank box. The lean only does that for open form fields; ren:<id> category names take their value from V.ren or the atlas item. attachFields now follows that rule. Test: layout has Paycheck before attach; after attach, both Income TextFields keep "Paycheck"; Income ink does not collapse; Board/Expense/Debt/Asset keep values and chrome.
+- Form bounds: when the view's content changes size, the layer hugs the new layout (height follows, width stays unless the content is wider). User scale still shrinks into the dragged box. resetPoses clears a leftover form and reloads the start layout. Test: after + New item, Board gizmo grows (H 150→~361) and GPU ink stays inside the box within 2 CSS px.
+- --file harness, ?proof=1, no Connect, DPR 2: 86/0 in 3357 ms (token hostproof-1795899172017). Review still: ~/Downloads/exp7-workflow/live-capture/field-bounds-review.png (Board form inside the hugged gizmo, both Income Paychecks visible, other boards intact). Official HTML unchanged. Did not paste into Budget 2.
+
 ### 2026-11-28 14:45 CT, Ash
 - Matthew used the live connected composer at 14:16 CT. Verbatim: low render DPI vs his screen; stretching breaks things (and maybe other transforms); text input isn't there; shrink content to the adjusted bounds instead of stretch-to-fit (bounds already specify shrink); slight cursor-to-gizmo offset.
 - First collected his real source=pointer pairs from the official stage 11 inbox (token g11-1795895975687-5bl9oj). Nothing faked. 11 begin+end pairs, 14:04:10–14:13:14 CT, all source=pointer: scale Calendar / Resources, rotate Calendar, move Calendar / Plan / Resources. No skew, distort, perspective, or text-input events. File: tests/exp7-composer/official-s11-2026-11-28-1400/matthew-live-pointer-pairs.json.

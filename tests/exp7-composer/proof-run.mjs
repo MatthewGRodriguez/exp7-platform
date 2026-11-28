@@ -408,9 +408,86 @@ export async function runProof() {
       }
     }
 
+    /* ---- Paycheck values must survive TextField attach; New item form must stay in the gizmo box ---- */
     if (C.resetPoses) C.resetPoses();
     layers.forEach(L => { L.visible = true; });
-    C.select(0); C.gizmo(true); await frame();
+    const boardLayers = layers.filter(L => L && (L.comp === 'budget_board' || String(L.comp || '').indexOf('board_') === 0));
+    const layoutTexts = (L) => ((L.lay && L.lay.nodes) || []).map(n => {
+      const items = (n && (n.items || n.draws)) || [];
+      const bits = [];
+      items.forEach(it => { if (it && it[0] === 'text') for (let i = 1; i < it.length; i++) if (typeof it[i] === 'string' && it[i].trim() && it[i][0] !== '#') bits.push(it[i]); });
+      if (n && n.tf) bits.push('tf:' + n.tf);
+      return bits.join(' ');
+    }).filter(Boolean);
+    if (C.detachFields) boardLayers.forEach(L => C.detachFields(L));
+    await frame();
+    const before = {};
+    for (const L of boardLayers) {
+      const texts = layoutTexts(L);
+      const recs = C.fieldRecords ? C.fieldRecords(L) : [];
+      before[L.comp] = { name: L.name, texts, recs, joined: texts.join(' | ') };
+    }
+    const incomeBefore = before.board_income || { joined: '', recs: [] };
+    ok('Income board layout includes Paycheck text before TextFields are attached', /Paycheck/.test(incomeBefore.joined), incomeBefore);
+    const incomeL = layers.find(L => L.comp === 'board_income');
+    const visSaved2 = layers.map(L => L.visible);
+    layers.forEach(L => { L.visible = L === incomeL; });
+    C.gizmo(false);
+    const inkBefore = C.measureArtboardInk ? await C.measureArtboardInk() : { ink: 0 };
+    boardLayers.forEach(L => { if (C.attachFields) C.attachFields(L); });
+    await frame();
+    const inkAfter = C.measureArtboardInk ? await C.measureArtboardInk() : { ink: 0 };
+    layers.forEach((L, i) => { L.visible = visSaved2[i]; });
+    const incomeFields = (incomeL && incomeL.fields) || [];
+    const incomeVals = incomeFields.map(f => String(f.value || ''));
+    ok('after attaching TextFields, Income Paycheck fields keep their existing value', incomeVals.filter(v => /Paycheck/.test(v)).length >= 2 && incomeVals.every(v => v.length > 0), { incomeVals, nFields: incomeFields.length, recs: C.fieldRecords ? C.fieldRecords(incomeL) : [] });
+    ok('Income board ink does not collapse after TextFields attach (painted names stay visible)', inkAfter && inkBefore && inkAfter.ink >= (inkBefore.ink || 0) * 0.85, { before: inkBefore, after: inkAfter });
+    const otherNames = {};
+    for (const L of boardLayers) {
+      if (L.comp === 'board_income') continue;
+      const recs = C.fieldRecords ? C.fieldRecords(L) : [];
+      const attached = recs.filter(r => r.attach);
+      const missing = attached.filter(r => !r.value);
+      const texts = layoutTexts(L).join(' | ');
+      otherNames[L.comp] = { name: L.name, texts: texts.slice(0, 240), attached: attached.map(r => ({ tf: r.tf, value: r.value })), missing: missing.length, inkGuess: texts.length };
+      ok(L.name + ' keeps field values and chrome after TextFields attach', missing.length === 0 && texts.length > 20, otherNames[L.comp]);
+    }
+
+    const board = layers.find(L => L.comp === 'budget_board') || layers.find(L => L.name === 'Board');
+    ok('a Board layer is present for the New item bounds test', !!board);
+    if (board) {
+      if (C.resetPoses) C.resetPoses();
+      layers.forEach(L => { L.visible = L === board; });
+      C.select(layers.indexOf(board)); C.gizmo(false);
+      const q0 = board.q.map(c => c.slice());
+      const boxH0 = Math.hypot(q0[3][0] - q0[0][0], q0[3][1] - q0[0][1]);
+      const nodes = (board.lay && board.lay.nodes) || [];
+      const neu = nodes.find(n => n && n.vm && (n.flags & 1) && n.vm.act === 'act:new' && n.hit && n.hit.length >= 4);
+      if (neu) {
+        const pt2 = apply(C.H_of(board), +neu.hit[0] + neu.hit[2] / 2, +neu.hit[1] + neu.hit[3] / 2);
+        await C.tapAt(pt2);
+        await frame();
+      } else if (board.V) {
+        board.V.form = { kind: 'newitem', name: '', jreq: '', reqOpen: false, usesIds: {} };
+        if (C.relayoutToBounds) C.relayoutToBounds(board, { mode: 'hug' });
+        await frame();
+      }
+      C.gizmo(false);
+      const q = board.q;
+      const qBox = { x: Math.min(q[0][0], q[1][0], q[2][0], q[3][0]), y: Math.min(q[0][1], q[1][1], q[2][1], q[3][1]), w: 0, h: 0 };
+      qBox.w = Math.max(q[0][0], q[1][0], q[2][0], q[3][0]) - qBox.x;
+      qBox.h = Math.max(q[0][1], q[1][1], q[2][1], q[3][1]) - qBox.y;
+      const ink = C.measureArtboardInk ? await C.measureArtboardInk() : { empty: true };
+      const dx = ink && ink.ink ? Math.max(Math.abs(ink.x - qBox.x), Math.abs(ink.x + ink.w - (qBox.x + qBox.w))) : 1e9;
+      const dy = ink && ink.ink ? Math.max(Math.abs(ink.y - qBox.y), Math.abs(ink.y + ink.h - (qBox.y + qBox.h))) : 1e9;
+      const spills = ink && ink.ink ? (ink.y + ink.h > qBox.y + qBox.h + 2 || ink.x + ink.w > qBox.x + qBox.w + 2) : true;
+      ok('New item form stays inside the Board gizmo box (bounds follow the view layout, no spill)', !!(board.V && board.V.form) && qBox.h > boxH0 + 20 && ink && ink.ink > 20 && dx <= 2 && dy <= 2 && !spills, { qBox, boxH0, ink, dx, dy, spills, form: board.V && board.V.form });
+    }
+
+    /* Review still: every board visible, Income values intact, Board New item form hugged by its gizmo. */
+    layers.forEach(L => { L.visible = true; });
+    if (board) { C.select(layers.indexOf(board)); C.gizmo(true); }
+    await frame();
   }
 
 

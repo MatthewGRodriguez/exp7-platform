@@ -11,7 +11,8 @@ import {
   saveComposition, checkComposition, loadComposition,
   recordInteraction, livePointerPairs, matrixChanged, mapChanged, hitThroughInverse,
   projectiveCapability, layoutContentBounds, tightInkBounds,
-  fitUniformScale, linearStretchRatio, isUniformScale, fittedContentQuad,
+  fitUniformScale, linearStretchRatio, isUniformScale, fittedContentQuad, hugContentQuad,
+  nodePaintedText, fieldValueOf, shouldAttachField, atlasItemName, fieldRecords,
   resolveDisplayDpr, eventToCanvas, canvasToClient
 } from "./composer-lib.mjs";
 
@@ -446,6 +447,41 @@ t("eventToCanvas maps client coords through getBoundingClientRect without multip
   const mid = canvasToClient(100, 50, rect, 1560, 940);
   const hit = eventToCanvas(mid, rect, 1560, 940);
   assert.ok(Math.hypot(hit[0] - 100, hit[1] - 50) < 1, "round-trip is within 1 CSS px");
+});
+
+
+t("hugContentQuad follows content height and does not keep a short box when the view grows", () => {
+  const box = [[0, 0], [364, 0], [364, 150], [0, 150]];
+  const fit = hugContentQuad(box, 364, 300);
+  assert.ok(Math.abs(fit.fitH - 300) < 1e-6 && Math.abs(fit.fitW - 364) < 1e-6);
+  const qh = Math.hypot(fit.quad[3][0] - fit.quad[0][0], fit.quad[3][1] - fit.quad[0][1]);
+  assert.ok(Math.abs(qh - 300) < 1e-6, "gizmo height follows the laid-out view, got " + qh);
+  assert.ok(isUniformScale(H_of({ originX: 0, originY: 0, w: 364, h: 300, q: fit.quad })));
+});
+
+t("hugContentQuad keeps the existing box width when the laid-out content is narrower", () => {
+  const box = [[0, 0], [364, 0], [364, 150], [0, 150]];
+  const fit = hugContentQuad(box, 338, 300);
+  const qw = Math.hypot(fit.quad[1][0] - fit.quad[0][0], fit.quad[1][1] - fit.quad[0][1]);
+  const qh = Math.hypot(fit.quad[3][0] - fit.quad[0][0], fit.quad[3][1] - fit.quad[0][1]);
+  assert.ok(Math.abs(qw - 364) < 1e-6, "width stays 364, got " + qw);
+  assert.ok(Math.abs(qh - 300) < 1e-6, "height follows content, got " + qh);
+});
+
+
+
+t("fieldValueOf reads ren: names from the atlas (or V.ren) and does not default a named field to empty", () => {
+  const L = { A: { items: { pay11: { id: "pay11", name: "Paycheck" } } }, V: { form: null, ren: {} }, lay: { nodes: [] } };
+  const n = { tf: "ren:pay11", hit: [10, 10, 120, 28], items: [["text", 12, 28, 16, [0, 0, 0, 255], "Paycheck"]] };
+  assert.equal(fieldValueOf(L, n), "Paycheck");
+  assert.equal(shouldAttachField(L, n), true);
+  assert.equal(shouldAttachField(L, { tf: "name", hit: [0, 0, 10, 10] }), false, "form fields stay unattached without a form");
+  L.V.form = { name: "New" };
+  assert.equal(fieldValueOf(L, { tf: "name", hit: [0, 0, 10, 10] }), "New");
+  assert.equal(shouldAttachField(L, { tf: "name", hit: [0, 0, 10, 10] }), true);
+  L.V.ren = { pay11: "Payday" };
+  assert.equal(fieldValueOf(L, n), "Payday");
+  assert.equal(nodePaintedText(n).indexOf("Paycheck") >= 0, true);
 });
 
 console.log(n + " passed");
