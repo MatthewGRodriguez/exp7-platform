@@ -140,7 +140,7 @@
   <div class="row"><button type="button" id="plMode">Show overlay composition</button> <span id="plResult" class="sec" aria-live="polite"></span></div>
   <div id="plComposerWrap" hidden>
     <p class="sec" id="plComposerNote"></p>
-    <iframe id="plComposer" title="Composer: live Exp7 fixture views, authored gizmos and layers" width="1560" height="980" style="border:1px solid var(--rule);background:var(--paper);max-width:100%;height:980px"></iframe>
+    <iframe id="plComposer" title="Composer: live Exp7 fixture views, authored gizmos and layers" width="1560" height="980" allow="gpu; webgpu" style="border:1px solid var(--rule);background:var(--paper);max-width:100%;height:980px"></iframe>
   </div>
   <div id="plQa" class="sec"></div>
 
@@ -255,7 +255,7 @@ import zlib from "node:zlib";
 
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const PROTOCOL = "2025-06-18";
-const BRIDGE_VERSION = "0.9.1";
+const BRIDGE_VERSION = "0.9.2";
 const CALL_TIMEOUT_MS = 120000;
 const DEFAULT_PORT = 8978;
 
@@ -1924,10 +1924,13 @@ async function serveComposer(req, res, pathName) {
   if (!st.isFile() || st.size > 32 * 1024 * 1024) return false;
   const buf = await fsp.readFile(abs);
   const ext = path.extname(abs).toLowerCase();
-  res.writeHead(200, { "Content-Type": COMPOSER_MIME[ext] || "application/octet-stream", "Content-Length": buf.length, "Cache-Control": "no-store" });
+  const origin = req.headers.origin;
+  log("http GET " + pathName + " " + st.size + " B origin=" + (origin === undefined ? "(absent)" : origin));
+  res.writeHead(200, Object.assign({ "Content-Type": COMPOSER_MIME[ext] || "application/octet-stream", "Content-Length": buf.length, "Cache-Control": "no-store", "Cross-Origin-Resource-Policy": "cross-origin" }, corsHeaders(origin)));
   res.end(buf);
   return true;
 }
+const composerInbox = new Map();
 async function handleHttp(req, res) {
   const addr = req.socket.remoteAddress;
   if (!isLoopbackAddress(addr)) {
@@ -1962,8 +1965,46 @@ async function handleHttp(req, res) {
     sendJson(res, 200, { ok: true, tools: publicTools(), pageConnected: !!(pageConn && pageConn.socket && !pageConn.socket.destroyed) }, origin);
     return;
   }
+  if (req.method === "GET" && (pathName === "/exp7-workflow.html" || pathName === "/workflow.html")) {
+    const htmlPath = workflowHtmlPath();
+    if (!htmlPath) { reject(res, 404, "workflow html path unknown", origin); return; }
+    const buf = await fsp.readFile(htmlPath);
+    log("http GET " + pathName + " " + buf.length + " B origin=" + (origin === undefined ? "(absent)" : origin));
+    res.writeHead(200, Object.assign({ "Content-Type": "text/html; charset=utf-8", "Content-Length": buf.length, "Cache-Control": "no-store" }, corsHeaders(origin)));
+    res.end(buf);
+    return;
+  }
   if (req.method === "GET" && pathName.startsWith("/composer")) {
     if (!(await serveComposer(req, res, pathName))) reject(res, 404, "composer file not found", origin);
+    return;
+  }
+  if ((req.method === "POST" || req.method === "GET") && pathName === "/composer-result") {
+    const url = new URL(req.url || "/", "http://127.0.0.1");
+    if (req.method === "GET") {
+      const token = url.searchParams.get("token") || "";
+      const rec = composerInbox.get(token) || null;
+      sendJson(res, 200, { ok: true, rec }, origin);
+      return;
+    }
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const raw = Buffer.concat(chunks);
+    if (raw.length > 8 * 1024 * 1024) { reject(res, 413, "composer-result too large", origin); return; }
+    let body;
+    try { body = JSON.parse(raw.toString("utf8")); } catch { reject(res, 400, "composer-result must be JSON", origin); return; }
+    const token = String((body && body.token) || url.searchParams.get("token") || "");
+    if (!token || token.length > 200) { reject(res, 400, "composer-result token missing", origin); return; }
+    const prev = composerInbox.get(token) || { token, at: Date.now(), payloads: [] };
+    prev.payloads.push(body.payload || body);
+    prev.at = Date.now();
+    if (prev.payloads.length > 40) prev.payloads = prev.payloads.slice(-40);
+    composerInbox.set(token, prev);
+    if (composerInbox.size > 50) {
+      const keys = [...composerInbox.keys()];
+      for (const k of keys.slice(0, keys.length - 50)) composerInbox.delete(k);
+    }
+    log("http POST /composer-result token=" + token + " type=" + ((body.payload && body.payload.type) || body.type || "?"));
+    sendJson(res, 200, { ok: true }, origin);
     return;
   }
   if (req.method === "POST" && pathName === "/call") {
@@ -12736,28 +12777,65 @@ async function readDesignCraftBuf(buf, label) {
     if (wrap) wrap.hidden = false;
     if (!frame) throw new Error("no composer iframe in the page");
     var port = (bridge && bridge.port) || DEFAULT_PORT;
-    var src = "http://127.0.0.1:" + port + "/composer/composer.html?src=/composer/exp7-jrender/src/&lean=/composer/gizmo-probe/lean-1.8.125.html";
+    var token = "g11-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    var src = "http://127.0.0.1:" + port + "/composer/composer.html?src=/composer/exp7-jrender/src/&lean=/composer/gizmo-probe/lean-1.8.125.html&resultToken=" + encodeURIComponent(token) + "&t=" + Date.now();
+    try { frame.allow = "gpu; webgpu"; frame.setAttribute("allow", "gpu; webgpu"); } catch (e) {}
+    var loadNote = "";
+    function onFrameLoad() { loadNote = loadNote || "iframe load event fired"; }
+    function onFrameErr() { loadNote = "iframe error event fired"; }
+    frame.addEventListener("load", onFrameLoad);
+    frame.addEventListener("error", onFrameErr);
+    function inboxOf(list, typ) {
+      if (!list) return null;
+      for (var i = list.length - 1; i >= 0; i--) { if (list[i] && list[i].type === typ) return list[i]; }
+      return null;
+    }
+    async function pollInbox(typ, ms) {
+      var t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        try {
+          var r = await fetch("http://127.0.0.1:" + port + "/composer-result?token=" + encodeURIComponent(token), { cache: "no-store" });
+          if (r.ok) {
+            var j = await r.json();
+            var hit = inboxOf(j && j.rec && j.rec.payloads, typ);
+            if (hit) return hit;
+          }
+        } catch (e) {}
+        await new Promise(function (x) { setTimeout(x, 400); });
+      }
+      return null;
+    }
     var proof = await new Promise(function (resolve, reject) {
-      var t = setTimeout(function () { window.removeEventListener("message", onMsg); reject(new Error("composer iframe did not finish proofs in 120 s (is the bridge serving /composer, and is WebGPU available in this page?)")); }, 120000);
+      var done = false;
+      var t = setTimeout(function () {
+        if (done) return;
+        done = true;
+        window.removeEventListener("message", onMsg);
+        reject(new Error("composer iframe did not finish proofs in 120 s" + (loadNote ? " (" + loadNote + ")" : " (no iframe load event)") + "; src=" + src + ". If the composer frame is blank, open http://127.0.0.1:" + port + "/exp7-workflow.html (same bridge) instead of the file:// page, press Connect, and re-run stage 11."));
+      }, 120000);
+      function accept(m) { if (done) return; done = true; clearTimeout(t); window.removeEventListener("message", onMsg); resolve(m); }
       function onMsg(ev) {
         var m = ev.data || {};
         if (m.type === "composer-ready") {
-          try { ev.source.postMessage({ type: "composer-proof" }, ev.origin === "null" || !ev.origin ? "*" : ev.origin); } catch (e) { frame.contentWindow.postMessage({ type: "composer-proof" }, "*"); }
+          try { ev.source.postMessage({ type: "composer-proof" }, ev.origin === "null" || !ev.origin ? "*" : ev.origin); } catch (e) { try { frame.contentWindow.postMessage({ type: "composer-proof" }, "*"); } catch (e2) {} }
         }
-        if (m.type === "composer-proof-result") { clearTimeout(t); window.removeEventListener("message", onMsg); resolve(m); }
+        if (m.type === "composer-proof-result") accept(m);
       }
       window.addEventListener("message", onMsg);
+      pollInbox("composer-proof-result", 120000).then(function (m) { if (m) accept(m); });
       frame.src = src;
     });
+    frame.removeEventListener("load", onFrameLoad);
+    frame.removeEventListener("error", onFrameErr);
     await plJson("compose/composition-qa.json", proof);
-    var recWrap = await new Promise(function (resolve, reject) {
-      var t = setTimeout(function () { window.removeEventListener("message", onMsg); reject(new Error("composer did not return an exp7-composition/1 record")); }, 20000);
-      function onMsg(ev) {
-        var m = ev.data || {};
-        if (m.type === "composer-composition") { clearTimeout(t); window.removeEventListener("message", onMsg); resolve(m); }
-      }
+    var recWrap = proof && proof.type === "composer-composition" ? proof : await new Promise(function (resolve, reject) {
+      var done = false;
+      var t = setTimeout(function () { if (done) return; done = true; window.removeEventListener("message", onMsg); reject(new Error("composer did not return an exp7-composition/1 record")); }, 20000);
+      function accept(m) { if (done) return; done = true; clearTimeout(t); window.removeEventListener("message", onMsg); resolve(m); }
+      function onMsg(ev) { var m = ev.data || {}; if (m.type === "composer-composition") accept(m); }
       window.addEventListener("message", onMsg);
-      try { frame.contentWindow.postMessage({ type: "composer-save" }, "*"); } catch (e) { clearTimeout(t); window.removeEventListener("message", onMsg); reject(e); }
+      pollInbox("composer-composition", 20000).then(function (m) { if (m) accept(m); });
+      try { frame.contentWindow.postMessage({ type: "composer-save" }, "*"); } catch (e) {}
     });
     if (!recWrap.rec || recWrap.rec.format !== "exp7-composition/1") throw new Error("composer save was not an exp7-composition/1 record");
     if (recWrap.rec.data !== "made-up fixtures") throw new Error("composition data must be made-up fixtures, never real financial data");

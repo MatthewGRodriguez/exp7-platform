@@ -515,13 +515,26 @@ t("stage 11 is a gated composer on the official pipeline (0..11)", () => {
   assert.match(bridge, /function serveComposer/);
   assert.match(bridge, /function loadGates/);
   assert.match(bridge, /exp7-bridge-gates\/1/);
-  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.1"/);
+  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.2"/);
+  assert.match(html, /allow="gpu; webgpu"/);
+  assert.match(bridge, /\/composer-result/);
+  assert.match(bridge, /\/exp7-workflow\.html/);
+  assert.match(html, /resultToken/);
+  assert.match(html, /pollInbox/);
 });
 t("stage 11 composition and gizmo policy live in composer-lib", () => {
   assert.match(html, /exp7-composition\/1/);
   assert.match(html, /Empty gizmo space is see-through/);
   assert.match(html, /ash\/projective-groups/);
   assert.match(html, /made-up fixtures/);
+});
+t("stage 11 composer reports proofs over postMessage and the bridge inbox", () => {
+  const comp = readFileSync(new URL("./exp7-composer/composer.html", import.meta.url), "utf8");
+  assert.match(comp, /runProofsAndReport/);
+  assert.match(comp, /postInbox/);
+  assert.match(comp, /\/composer-result/);
+  assert.match(comp, /resultToken/);
+  assert.match(comp, /reportBootFailure/);
 });
 console.log(n + " checks passed");
 

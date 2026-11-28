@@ -441,6 +441,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 09:46 CT, Ash
+- Gate 11 seq 13 is Matthew's real approval click at 09:28:03 CT (opened 09:27:23 CT); note empty, so defaults stand. I did not approve it. The page was connected (bridge 0.9.1, PID 91806).
+- Stages 0–10 were re-run against his existing approvals in the new sandbox (set_spec brief bmwy1jyjnxx): 0–6 and 8–10 PASS, 7 Moho SKIPPED as before. Stage 10: 12 pass, 0 fail, 6 blocked (banned-words, click-path-measured, click-motion-works, safari-webgpu, screen-reader, release-pack).
+- Stage 11 then FAILED twice at 09:34:17 CT and 09:41:51 CT: `composer iframe did not finish proofs in 120 s`. The composer pack itself is served (composer.html 200, PR #53 jrender, fonts, lean all 200). The iframe never delivered a postMessage result. A 20 s boot-failure reporter added to composer.html also never reached the parent, so either the file:// page did not load the http://127.0.0.1:8978 iframe, or cross-origin postMessage from that iframe was dropped. No matrix/pixel/tap/reorder proofs ran; no live interactions were recorded. Fail-and-carry-on: nothing was faked as a pass.
+- Fix (bridge 0.9.2, not yet run on the live page until Matthew reloads and presses Connect): the composer auto-runs proofs when `resultToken` is set and POSTs `composer-proof-result` plus an `exp7-composition/1` record to `POST /composer-result`; pb11 polls that inbox as well as postMessage. The iframe has `allow="gpu; webgpu"`. GET /composer is logged and sends CORS / CORP headers. The bridge also serves the workflow page at `http://127.0.0.1:8978/exp7-workflow.html` (same origin as the composer iframe) if the file:// embed stays blank. Tests: pipeline 42 checks, composer-lib 16.
+- Stage 11 QA (matrix+pixel change per transform, inverse-map taps, paint-order reorder, live use recorded or blocked) is still pending that reload+Connect. Fixtures only.
+
 ### 2026-11-28 09:21 CT, Ash
 - Official stage 11 added to the pipeline (gated, like the others; I have not opened or approved the gate). Matthew (09:03–09:04 CT) asked for a working composer: gizmos should actually scale, rotate and layer live JRender Exp7 views, plus a Layers panel; swap the authored stage-5 handles and the 14 cursors in for the placeholders; empty gizmo space see-through.
 - The page now has PLS stage 11 "Composer: gizmos, live views, layers" (gated). After his approval, pb11 boots the composer iframe (fixtures only: Calendar, Board, Plan/reqs, Resources, Expense/Income/Debt/Asset boards), runs effect proofs (matrix + pixels, inverse-map taps, paint-order reorder), writes exp7-composition/1, and records live interactions (blocked until he has dragged / reordered).

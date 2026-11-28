@@ -31,7 +31,30 @@ import * as CL from './composer-lib.mjs';
 const Q = new URLSearchParams(location.search), SRC = (Q.get('src') || '/exp7-jrender/src/').replace(/\/?$/, '/'), LEAN = Q.get('lean') || '/gizmo-probe/lean-1.8.125.html';
 const statusEl = document.getElementById('status'), errors = [];
 const status = (t, bad) => { statusEl.textContent = t + (errors.length ? '\nErrors:\n' + errors.join('\n') : ''); statusEl.className = bad || errors.length ? 'bad' : ''; };
-addEventListener('error', e => errors.push('error: ' + (e.message || e.error))); addEventListener('unhandledrejection', e => errors.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)));
+let bootReported = false, proofsRan = false;
+function reportToParent(payload) { if (window.parent && window.parent !== window) try { window.parent.postMessage(payload, '*'); } catch (e) {} }
+async function postInbox(payload) {
+  const token = Q.get('resultToken');
+  if (!token) return;
+  try {
+    await fetch('/composer-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ token, payload }) });
+  } catch (e) { errors.push('inbox: ' + (e.message || e)); }
+}
+function reportBootFailure(err) {
+  if (bootReported || document.body.dataset.ready === '1') return;
+  bootReported = true;
+  const msg = (err && (err.message || String(err))) || 'unknown boot failure';
+  const cap = (window.JRender && typeof CL !== 'undefined' && CL.projectiveCapability) ? CL.projectiveCapability(window.JRender) : { hasQuadMatrix: false, detail: msg };
+  const results = [{ name: 'boot', pass: false, d: { error: msg, errors: errors.slice() } }];
+  const payload = { type: 'composer-proof-result', format: 'exp7-composer-proof/1', passed: 0, failed: 1, ms: 0, results, capability: cap, interactions: [], error: msg };
+  try { status('Composer failed to boot: ' + msg, true); } catch (e) {}
+  reportToParent(payload);
+  reportToParent({ type: 'composer-ready', error: msg, capability: cap, layers: [] });
+  postInbox(payload);
+}
+addEventListener('error', e => { errors.push('error: ' + (e.message || e.error)); });
+addEventListener('unhandledrejection', e => { errors.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); reportBootFailure(e.reason || e); });
+setTimeout(() => { if (document.body.dataset.ready !== '1') reportBootFailure(new Error('composer boot timed out after 20 s' + (errors.length ? ' (' + errors.join('; ') + ')' : ''))); }, 20000);
 const P = { artW: 1280, artH: 900, panelW: 280, stripH: 40, handle: 8, hit: 12, rotIn: 6, rotOut: 24, layoutW: 390 };
 const T = { ink: [0x24, 0x23, 0x2B], muted: [0x4D, 0x4C, 0x57], line: [0xDC, 0xDC, 0xE3], page: [255, 255, 255], desk: [0xF3, 0xF3, 0xF5], wash: [0xEC, 0xEA, 0xF3], accent: [0x7D, 0x74, 0xA8] };
 const LAYERS = [['budget', 'Calendar'], ['budget_board', 'Board'], ['reqs', 'Plan'], ['resources', 'Resources'], ['board_expense', 'Expense board'], ['board_income', 'Income board'], ['board_debt', 'Debt board'], ['board_asset', 'Asset board']];
@@ -237,26 +260,45 @@ drawPanel(); redraw();
 status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);
 document.body.dataset.ready = '1';
 /* ?proof=1: run the composer proofs (proof-run.mjs) in this browser, show them, and POST them to /proof-result (serve.mjs). */
+async function runProofsAndReport(source, reply) {
+  if (proofsRan) return null;
+  proofsRan = true;
+  const t0 = performance.now();
+  status('Running the proofs...');
+  const res = await (await import(new URL('proof-run.mjs', import.meta.url).href)).runProof();
+  const failed = res.filter(x => !x.pass);
+  const payload = { type: 'composer-proof-result', format: 'exp7-composer-proof/1', passed: res.length - failed.length, failed: failed.length, ms: Math.round(performance.now() - t0), results: res, capability: cap, interactions: interactions.slice() };
+  const comp = { type: 'composer-composition', rec: save(), capability: cap, interactions: interactions.slice() };
+  if (source) { try { source.postMessage(payload, reply || '*'); source.postMessage(comp, reply || '*'); } catch (e) {} }
+  reportToParent(payload);
+  reportToParent(comp);
+  await postInbox(payload);
+  await postInbox(comp);
+  status((failed.length ? 'PROOF FAILED: ' : 'PROOF PASSED: ') + payload.passed + ' passed, ' + payload.failed + ' failed (' + payload.ms + ' ms)\n' + res.map(x => (x.pass ? 'PASS ' : 'FAIL ') + x.name + (x.pass ? '' : ' ' + JSON.stringify(x.d).slice(0, 300))).join('\n'), failed.length > 0);
+  document.body.dataset.proof = failed.length ? 'fail' : 'pass';
+  return payload;
+}
 window.addEventListener('message', async ev => {
   const okOrig = ev.origin === 'null' || ev.origin === '' || ev.origin === 'file://' || /^https?:\/\/(127\.0\.0\.1|localhost)(?::\d+)?$/.test(ev.origin);
   if (!okOrig) return;
   const m = ev.data || {}, reply = ev.origin === 'null' || ev.origin === '' ? '*' : ev.origin;
   if (m.type === 'composer-proof') {
-    const t0 = performance.now();
-    const res = await (await import(new URL('proof-run.mjs', import.meta.url).href)).runProof();
-    const failed = res.filter(x => !x.pass);
-    ev.source.postMessage({ type: 'composer-proof-result', format: 'exp7-composer-proof/1', passed: res.length - failed.length, failed: failed.length, ms: Math.round(performance.now() - t0), results: res, capability: cap, interactions: interactions.slice() }, reply);
+    await runProofsAndReport(ev.source, reply);
   } else if (m.type === 'composer-save') {
-    ev.source.postMessage({ type: 'composer-composition', rec: save(), capability: cap, interactions: interactions.slice() }, reply);
+    const comp = { type: 'composer-composition', rec: save(), capability: cap, interactions: interactions.slice() };
+    ev.source.postMessage(comp, reply);
+    await postInbox(comp);
   } else if (m.type === 'composer-load' && m.rec) { load(m.rec); ev.source.postMessage({ type: 'composer-loaded', rec: save() }, reply); }
 });
 if (window.parent && window.parent !== window) try { window.parent.postMessage({ type: 'composer-ready', capability: cap, layers: layers.map(L => L.comp) }, '*'); } catch (e) {}
-if (Q.get('proof') === '1') { const t0 = performance.now(); status('Running the proofs...');
-  const res = await (await import(new URL('proof-run.mjs', location.href).href)).runProof(), failed = res.filter(x => !x.pass);
-  const rep = { format: 'exp7-composer-proof/1', ua: navigator.userAgent, dpr: devicePixelRatio, at: new Date().toISOString(), ms: Math.round(performance.now() - t0), passed: res.length - failed.length, failed: failed.length, results: res };
-  status((failed.length ? 'PROOF FAILED: ' : 'PROOF PASSED: ') + rep.passed + ' passed, ' + rep.failed + ' failed (' + rep.ms + ' ms)\n' + res.map(x => (x.pass ? 'PASS ' : 'FAIL ') + x.name + (x.pass ? '' : ' ' + JSON.stringify(x.d).slice(0, 300))).join('\n'), failed.length > 0);
-  const post = await fetch('/proof-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rep) }).then(r => r.ok ? 'saved' : 'HTTP ' + r.status, e => e.message);
-  statusEl.textContent += '\nresult file: ' + post; document.body.dataset.proof = failed.length ? 'fail' : 'pass'; }
+await postInbox({ type: 'composer-ready', capability: cap, layers: layers.map(L => L.comp) });
+if (Q.get('proof') === '1' || Q.get('resultToken')) {
+  await runProofsAndReport(window.parent !== window ? window.parent : null, '*');
+  if (Q.get('proof') === '1') {
+    const post = await fetch('/proof-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: 'exp7-composer-proof/1', ua: navigator.userAgent, dpr: devicePixelRatio, at: new Date().toISOString() }) }).then(r => r.ok ? 'saved' : 'HTTP ' + r.status, e => e.message);
+    statusEl.textContent += '\nresult file: ' + post;
+  }
+}
 </script>
 </body>
 </html>
