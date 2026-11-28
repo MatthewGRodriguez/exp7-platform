@@ -1,7 +1,9 @@
 /* The composer proofs as page code: run in any browser (Playwright Chrome via proof.mjs, Safari via composer.html?proof=1).
  * Live views under rotate / scale / skew / perspective, hits through the inverse map against an untransformed copy, clip
  * exactness on the GPU, retess on commit, save/reload pixel parity, taps. Returns [{name, pass, d}]. */
-export async function runProof() {
+/* opts.afterCore(results): called once the core proofs are done (with a 'no page errors' check), before the layer-prompt and layer-art proofs.
+ * The official stage 11 uses it to report the core result inside the page's 120 s limit; the rest are posted as composer-proof-extra. */
+export async function runProof(opts) {
   const C = window.__composer, out = [], ok = (name, c, d) => out.push({ name, pass: !!c, d: c ? undefined : d });
   const META = () => ({ format: 'exp7-composition/1', artboard: { w: C.P.artW, h: C.P.artH }, data: 'made-up fixtures' });
   const loadPose = (layersSpec) => C.load(Object.assign(META(), { layers: layersSpec }));
@@ -927,8 +929,10 @@ export async function runProof() {
       ok('layer prompts: review still built (3 Board prompts: done, failed at stage 3, waiting at gate 4)', true, {});
     }
   }
+  let coreN = null;
+  if (opts && typeof opts.afterCore === 'function') { ok('no page errors', C.errors.length === 0, C.errors); coreN = out.length; await opts.afterCore(out.slice()); }
   await promptProofs();
 
-    ok('no page errors', C.errors.length === 0, C.errors);
+    ok(coreN != null ? 'no page errors (after layer prompts and layer art)' : 'no page errors', C.errors.length === 0, C.errors);
   return out;
 }

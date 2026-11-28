@@ -1116,9 +1116,19 @@ export async function mountComposer(opts) {
     const t0 = performance.now();
     status('Running the proofs...');
     if (!inksFitted) { try { await fitAllInksAndPlace(); } catch (e) { errors.push('fitAllInksAndPlace: ' + (e && e.message || e)); } }
-    let res;
+    let res, coreSent = null;
+    /* The core proofs are posted as soon as they finish (the page's stage 11 waits 120 s for composer-proof-result); the layer-prompt and
+       layer-art proofs run after and are posted as composer-proof-extra, with their own counts. */
+    const sendCore = async (coreRes) => {
+      const cf = coreRes.filter(x => !x.pass);
+      const pl = { type: 'composer-proof-result', format: 'exp7-composer-proof/1', passed: coreRes.length - cf.length, failed: cf.length, ms: Math.round(performance.now() - t0), results: coreRes, capability: cap, interactions: interactions.slice(), livePairs: CL.livePointerPairs(interactions).length };
+      const cp = { type: 'composer-composition', rec: save(), capability: cap, interactions: interactions.slice() };
+      coreSent = { n: coreRes.length, payload: pl };
+      if (source) { try { source.postMessage(pl, reply || '*'); source.postMessage(cp, reply || '*'); } catch (e) {} }
+      reportToParent(pl); reportToParent(cp); await postInbox(pl); await postInbox(cp);
+    };
     try {
-      res = await (await import(packURL('proof-run.mjs').href)).runProof();
+      res = await (await import(packURL('proof-run.mjs').href)).runProof({ afterCore: sendCore });
     } catch (err) {
       const msg = (err && (err.message || String(err))) || 'runProof threw';
       errors.push('proof: ' + msg);
@@ -1126,12 +1136,19 @@ export async function mountComposer(opts) {
     }
     const failed = res.filter(x => !x.pass);
     const payload = { type: 'composer-proof-result', format: 'exp7-composer-proof/1', passed: res.length - failed.length, failed: failed.length, ms: Math.round(performance.now() - t0), results: res, capability: cap, interactions: interactions.slice(), livePairs: CL.livePointerPairs(interactions).length };
-    const comp = { type: 'composer-composition', rec: save(), capability: cap, interactions: interactions.slice() };
-    if (source) { try { source.postMessage(payload, reply || '*'); source.postMessage(comp, reply || '*'); } catch (e) {} }
-    reportToParent(payload);
-    reportToParent(comp);
-    await postInbox(payload);
-    await postInbox(comp);
+    if (coreSent) {
+      const ex = res.slice(coreSent.n), ef = ex.filter(x => !x.pass);
+      const xp = { type: 'composer-proof-extra', format: 'exp7-composer-proof-extra/1', of: 'composer-proof-result', passed: ex.length - ef.length, failed: ef.length, ms: Math.round(performance.now() - t0), results: ex };
+      if (source) { try { source.postMessage(xp, reply || '*'); } catch (e) {} }
+      reportToParent(xp); await postInbox(xp);
+    } else {
+      const comp = { type: 'composer-composition', rec: save(), capability: cap, interactions: interactions.slice() };
+      if (source) { try { source.postMessage(payload, reply || '*'); source.postMessage(comp, reply || '*'); } catch (e) {} }
+      reportToParent(payload);
+      reportToParent(comp);
+      await postInbox(payload);
+      await postInbox(comp);
+    }
     try { hideTestMarks(); } catch (e) {}
     try { resetPoses(); } catch (e) { errors.push('resetPoses: ' + (e && e.message || e)); }
     layers.forEach(L => { L.visible = true; });
