@@ -394,6 +394,12 @@ async function createSandbox() {
       "",
     ].join("\n");
     await fsp.writeFile(path.join(root, "README.txt"), readme, "utf8");
+    // Re-seat last run's refs and gates so a restart does not drop Matthew's approvals or stored references.
+    const persist = persistRoot();
+    if (fs.existsSync(persist)) {
+      await fsp.cp(persist, root, { recursive: true });
+      log("copied persist into the new sandbox");
+    }
     sandbox.created = true;
     log("sandbox", root);
   } catch (e) {
@@ -1153,20 +1159,31 @@ let gateSeq = 0;
 const gateWaiters = new Set();
 function gateView(g) { return g ? Object.assign({}, g) : null; }
 const GATES_FILE = "pipeline/bridge-gates.json";
+function persistRoot() { return path.join(os.homedir(), "Downloads", "exp7-workflow-sandbox", "persist"); }
 async function saveGates() {
   try {
     const rec = { format: "exp7-bridge-gates/1", seq: gateSeq, at: new Date().toISOString(), gates: Object.values(gates) };
-    await fsp.writeFile(resolveSandboxPath(GATES_FILE), JSON.stringify(rec, null, 1));
+    const text = JSON.stringify(rec, null, 1);
+    await fsp.writeFile(resolveSandboxPath(GATES_FILE), text);
+    const stable = path.join(persistRoot(), GATES_FILE);
+    await fsp.mkdir(path.dirname(stable), { recursive: true });
+    await fsp.writeFile(stable, text);
   } catch (e) { log("save gates failed:", e.message); }
 }
 async function loadGates() {
-  try {
-    const rec = JSON.parse(await fsp.readFile(resolveSandboxPath(GATES_FILE), "utf8"));
-    if (!rec || rec.format !== "exp7-bridge-gates/1" || !Array.isArray(rec.gates)) return;
-    gateSeq = Number(rec.seq) || rec.gates.reduce((n, g) => Math.max(n, g && g.seq || 0), 0);
-    for (const g of rec.gates) if (g && g.stage != null) gates[g.stage] = g;
-    log("loaded " + rec.gates.length + " persisted gates, seq=" + gateSeq);
-  } catch { /* first run or missing file */ }
+  const paths = [];
+  try { paths.push(resolveSandboxPath(GATES_FILE)); } catch { /* sandbox not ready */ }
+  paths.push(path.join(persistRoot(), GATES_FILE));
+  for (const p of paths) {
+    try {
+      const rec = JSON.parse(await fsp.readFile(p, "utf8"));
+      if (!rec || rec.format !== "exp7-bridge-gates/1" || !Array.isArray(rec.gates)) continue;
+      gateSeq = Number(rec.seq) || rec.gates.reduce((n, g) => Math.max(n, g && g.seq || 0), 0);
+      for (const g of rec.gates) if (g && g.stage != null) gates[g.stage] = g;
+      log("loaded " + rec.gates.length + " persisted gates, seq=" + gateSeq + " from " + p);
+      return;
+    } catch { /* try the next path */ }
+  }
 }
 async function toolGateOpen(a) {
   const st = a && a.stage;
