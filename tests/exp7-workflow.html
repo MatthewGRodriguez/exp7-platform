@@ -1974,10 +1974,6 @@ async function handleHttp(req, res) {
     res.end(buf);
     return;
   }
-  if (req.method === "GET" && pathName.startsWith("/composer")) {
-    if (!(await serveComposer(req, res, pathName))) reject(res, 404, "composer file not found", origin);
-    return;
-  }
   if ((req.method === "POST" || req.method === "GET") && pathName === "/composer-result") {
     const url = new URL(req.url || "/", "http://127.0.0.1");
     if (req.method === "GET") {
@@ -2005,6 +2001,10 @@ async function handleHttp(req, res) {
     }
     log("http POST /composer-result token=" + token + " type=" + ((body.payload && body.payload.type) || body.type || "?"));
     sendJson(res, 200, { ok: true }, origin);
+    return;
+  }
+if (req.method === "GET" && pathName.startsWith("/composer")) {
+    if (!(await serveComposer(req, res, pathName))) reject(res, 404, "composer file not found", origin);
     return;
   }
   if (req.method === "POST" && pathName === "/call") {

@@ -518,6 +518,11 @@ t("stage 11 is a gated composer on the official pipeline (0..11)", () => {
   assert.match(bridge, /BRIDGE_VERSION = "0\.9\.2"/);
   assert.match(html, /allow="gpu; webgpu"/);
   assert.match(bridge, /\/composer-result/);
+  {
+    const iResult = bridge.indexOf('pathName === "/composer-result"');
+    const iPrefix = bridge.indexOf('pathName.startsWith("/composer")');
+    assert.ok(iResult >= 0 && iPrefix >= 0 && iResult < iPrefix, "/composer-result must be routed before the /composer file prefix");
+  }
   assert.match(bridge, /\/exp7-workflow\.html/);
   assert.match(html, /resultToken/);
   assert.match(html, /pollInbox/);
