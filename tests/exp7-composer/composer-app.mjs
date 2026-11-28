@@ -264,6 +264,8 @@ export async function mountComposer(opts) {
       });
       if (drag && drag.readout) { const t = drag.readout, x = drag.at[0] + 16, y = drag.at[1] + 16, w = 12 + 7 * t.length;
         d.node(9200).rrect(x, y, w, 22, 4, col(T.page)).border(x, y, w, 22, 4, 1, col(T.line)).text(x + 6, y + 15, 12, col(T.ink), FONT, t); } }
+    /* Identity group matrix so leftover or inherited layer poses cannot shift or scale the gizmo. load() replaces the draw list (no stale nodes from a prior layer or selection). */
+    if (giz.setGroupMatrix) { try { giz.setGroupMatrix(0, [1, 0, 0, 0, 1, 0, 0, 0, 1]); } catch (e) {} }
     giz.load(d); }
   function drawPanel() { const d = new JR.DL(); d.node(1).rect(0, 0, P.panelW, CH, col(T.page)).rect(0, 0, 1, CH, col(T.line)).text(14, 26, 14, col(T.ink), FONTB, 'Layers');
     const rows = layers.slice().map((L, i) => i).reverse(); rows.forEach((i, k) => { const L = layers[i], y = 40 + k * 32;

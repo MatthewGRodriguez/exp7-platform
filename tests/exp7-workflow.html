@@ -13256,7 +13256,7 @@ async function readDesignCraftBuf(buf, label) {
 
   function autorun() {
     var q = new URLSearchParams(location.search);
-    if (q.get("composer-proof") === "1" || q.get("proof") === "1") {
+    if (q.get("composer-proof") === "1" || q.get("proof") === "1" || window.__EXP7_COMPOSER_PROOF__ === 1) {
       runHostComposerProof().catch(function (e) { logLine("composer-proof failed: " + (e.message || e)); });
       return;
     }

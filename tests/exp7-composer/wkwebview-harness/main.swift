@@ -1,42 +1,61 @@
-// Minimal WKWebView harness to prove the official in-document composer path
-// on a real WKWebView (Shortcuts is the acceptance host). Loads a file://
-// workflow page with ?composer-proof=1 only — it must not Connect or take
-// over an existing bridge WebSocket.
+// WKWebView harness for the official in-document composer.
+// Acceptance host is Shortcuts: HTML is shown as a document string (data: URL
+// or loadHTMLString), origin typically "null", not file://. This harness
+// mimics that. It must not Connect or take over an existing bridge WebSocket.
 import AppKit
 import WebKit
 import Foundation
 
+func logLine(_ s: String, outURL: URL) {
+  let line = s + "\n"
+  FileHandle.standardError.write(Data(line.utf8))
+  let logURL = outURL.deletingLastPathComponent().appendingPathComponent("harness.log")
+  if !FileManager.default.fileExists(atPath: logURL.path) {
+    FileManager.default.createFile(atPath: logURL.path, contents: nil)
+  }
+  if let h = try? FileHandle(forWritingTo: logURL) {
+    defer { try? h.close() }
+    _ = try? h.seekToEnd()
+    try? h.write(contentsOf: Data(line.utf8))
+  }
+}
+
 final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
-  let pageURL: URL
-  let accessDir: URL
+  let loadMode: String
+  let html: String?
+  let pageURL: URL?
+  let accessDir: URL?
   let outURL: URL
   let timeout: TimeInterval
+  let holdAfter: TimeInterval
   var window: NSWindow!
   var webView: WKWebView!
   var done = false
+  var proofDone = false
   var polls = 0
   var lastJS = ""
   var navError: String?
+  var loadHref = ""
 
-  init(pageURL: URL, accessDir: URL, outURL: URL, timeout: TimeInterval) {
+  init(loadMode: String, html: String?, pageURL: URL?, accessDir: URL?, outURL: URL, timeout: TimeInterval, holdAfter: TimeInterval) {
+    self.loadMode = loadMode
+    self.html = html
     self.pageURL = pageURL
     self.accessDir = accessDir
     self.outURL = outURL
     self.timeout = timeout
+    self.holdAfter = holdAfter
   }
 
-  func applicationDidFinishLaunching(_ notification: Notification) {
-    start()
-  }
+  func log(_ s: String) { logLine(s, outURL: outURL) }
+
+  func applicationDidFinishLaunching(_ notification: Notification) { start() }
 
   func start() {
     if webView != nil { return }
-
     let config = WKWebViewConfiguration()
     let prefs = config.preferences
     prefs.javaScriptCanOpenWindowsAutomatically = false
-    // Only set documented / widely-used file-access keys. Undefined KVC keys throw
-    // NSUnknownKeyException and abort the harness (WebGPU is not toggled this way).
     prefs.setValue(true, forKey: "allowFileAccessFromFileURLs")
     config.setValue(true, forKey: "allowUniversalAccessFromFileURLs")
     if #available(macOS 13.0, *) {
@@ -44,7 +63,6 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
       page.allowsContentJavaScript = true
       config.defaultWebpagePreferences = page
     }
-
     let view = WKWebView(frame: NSRect(x: 0, y: 0, width: 1600, height: 1100), configuration: config)
     view.navigationDelegate = self
     view.uiDelegate = self
@@ -56,20 +74,52 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
       backing: .buffered,
       defer: false
     )
-    window.title = "exp7 WKWebView harness (no Connect)"
+    window.title = "exp7 WKWebView harness (Shortcuts-like, no Connect)"
     window.contentView = view
     window.isReleasedWhenClosed = false
-    window.level = .normal
-    window.orderFront(nil)
+    window.level = .floating
+    window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+    window.setFrame(NSRect(x: 40, y: 80, width: 1500, height: 980), display: true)
+    window.makeKeyAndOrderFront(nil)
+    NSApp.activate(ignoringOtherApps: true)
     self.window = window
 
-    logLine("harness loading \(pageURL.absoluteString)")
-    // Grant directory read access, then load the file URL *with* the query
-    // (loadFileURL strips query, which would skip ?composer-proof=1).
-    view.loadFileURL(pageURL, allowingReadAccessTo: accessDir)
-    if let query = URLComponents(url: pageURL, resolvingAgainstBaseURL: false)?.query, !query.isEmpty {
-      DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-        view.load(URLRequest(url: self.pageURL))
+    if loadMode == "data" || loadMode == "html-string", let html = html {
+      // Inject a proof flag so autorun can run without a query string
+      // (data: and loadHTMLString have no ?composer-proof=1).
+      var injected = html
+      let flag = "<script>window.__EXP7_COMPOSER_PROOF__=1;</script>"
+      if let range = injected.range(of: "<head>") {
+        injected.replaceSubrange(range, with: "<head>" + flag)
+      } else {
+        injected = flag + injected
+      }
+      // Also patch older HTML that only looks at location.search.
+      injected = injected.replacingOccurrences(
+        of: "if (q.get(\"composer-proof\") === \"1\" || q.get(\"proof\") === \"1\") {",
+        with: "if (q.get(\"composer-proof\") === \"1\" || q.get(\"proof\") === \"1\" || window.__EXP7_COMPOSER_PROOF__ === 1) {"
+      )
+      if loadMode == "data" {
+        let b64 = Data(injected.utf8).base64EncodedString()
+        let url = URL(string: "data:text/html;charset=utf-8;base64," + b64)!
+        loadHref = "data:text/html;charset=utf-8;base64,(\(b64.count) chars)"
+        log("harness loading data: HTML (\(injected.utf8.count) B, base64 \(b64.count) chars)")
+        view.load(URLRequest(url: url))
+      } else {
+        loadHref = "loadHTMLString baseURL=nil"
+        log("harness loading loadHTMLString (\(injected.utf8.count) B), baseURL=nil")
+        view.loadHTMLString(injected, baseURL: nil)
+      }
+    } else if let pageURL = pageURL {
+      loadHref = pageURL.absoluteString
+      log("harness loading file \(pageURL.absoluteString)")
+      if let accessDir = accessDir {
+        view.loadFileURL(pageURL, allowingReadAccessTo: accessDir)
+        if let query = URLComponents(url: pageURL, resolvingAgainstBaseURL: false)?.query, !query.isEmpty {
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            view.load(URLRequest(url: pageURL))
+          }
+        }
       }
     }
 
@@ -80,14 +130,29 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
         """
         (function(){
           var r = window.__hostComposerProof || null;
+          var ls = null;
+          try { localStorage.setItem('exp7.harness','1'); ls = localStorage.getItem('exp7.harness'); } catch (e) { ls = 'error:' + (e.message || e); }
+          var mount = document.getElementById('plComposerMount');
+          if (mount && mount.scrollIntoView) try { mount.scrollIntoView({block:'center'}); } catch (e) {}
+          var c = document.getElementById('c');
+          if (!c) {
+            var m = document.getElementById('plComposerMount');
+            c = m && m.shadowRoot && (m.shadowRoot.getElementById('c') || m.shadowRoot.querySelector('canvas'));
+          }
+          var cr = c && c.getBoundingClientRect();
           return JSON.stringify({
+            canvas: cr && { x: cr.x, y: cr.y, w: cr.width, h: cr.height, dpr: devicePixelRatio },
             title: document.title,
-            href: String(location.href),
+            href: String(location.href).slice(0, 180),
+            origin: String(location.origin),
+            protocol: String(location.protocol),
             search: String(location.search),
             hostproof: document.body && document.body.dataset.hostproof,
+            localStorage: ls,
             rec: r && { token: r.token, status: r.status, passed: r.proof && r.proof.passed, failed: r.proof && r.proof.failed, ms: r.proof && r.proof.ms, embedMode: r.embedMode || (r.proof && r.proof.embedMode), error: r.error, loadNote: r.loadNote },
             connected: !!(window.bridge && window.bridge.connected),
-            embedMode: (document.getElementById('plComposerMount') && document.getElementById('plComposerMount').dataset.embedMode) || null
+            embedMode: (mount && mount.dataset.embedMode) || null,
+            ready: !!(document.body && document.body.dataset && document.body.dataset.ready)
           });
         })()
         """
@@ -95,8 +160,44 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
         if let err = err { self.lastJS = "js-error: \(err.localizedDescription)"; return }
         let s = result as? String ?? ""
         self.lastJS = s
-        if s.contains("\"status\":\"pass\"") || s.contains("\"status\":\"fail\"") || s.contains("hostproof-done") || s.contains("hostproof-fail") {
-          self.finish(js: s, reason: "js-state")
+        if let data = s.data(using: .utf8),
+           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let c = obj["canvas"] as? [String: Any],
+           let win = self.window {
+          let x = (c["x"] as? NSNumber)?.doubleValue ?? 0
+          let y = (c["y"] as? NSNumber)?.doubleValue ?? 0
+          let w = (c["w"] as? NSNumber)?.doubleValue ?? 0
+          let h = (c["h"] as? NSNumber)?.doubleValue ?? 0
+          let dpr = (c["dpr"] as? NSNumber)?.doubleValue ?? 1
+          let flipped = self.webView.isFlipped
+          let vh = self.webView.bounds.height
+          let cocoaY = flipped ? y : (vh - y - h)
+          let rect = NSRect(x: x, y: cocoaY, width: w, height: h)
+          let inWin = self.webView.convert(rect, to: nil)
+          let screen = win.convertToScreen(inWin)
+          let rec: [String: Any] = [
+            "cssX": x, "cssY": y, "cssW": w, "cssH": h, "dpr": dpr,
+            "viewFlipped": flipped, "viewH": vh,
+            "screenX": screen.origin.x, "screenY": screen.origin.y,
+            "screenW": screen.size.width, "screenH": screen.size.height,
+            "screenTopLeftX": screen.origin.x,
+            "screenTopLeftY": win.screen.map { $0.frame.maxY - screen.origin.y - screen.size.height } ?? screen.origin.y
+          ]
+          if let data = try? JSONSerialization.data(withJSONObject: rec, options: [.prettyPrinted]) {
+            try? data.write(to: self.outURL.deletingLastPathComponent().appendingPathComponent("canvas.json"))
+          }
+        }
+        if !self.proofDone && (s.contains("\"status\":\"pass\"") || s.contains("\"status\":\"fail\"") || s.contains("hostproof-done") || s.contains("hostproof-fail")) {
+          self.proofDone = true
+          self.log("proof reached: \(s)")
+          if self.holdAfter <= 0 {
+            self.finish(js: s, reason: "js-state")
+          } else {
+            self.log("holding window \(self.holdAfter)s for cursor / recording")
+            DispatchQueue.main.asyncAfter(deadline: .now() + self.holdAfter) {
+              self.finish(js: self.lastJS, reason: "js-state-held")
+            }
+          }
         }
       }
       if Date().timeIntervalSinceReferenceDate - startRef > self.timeout {
@@ -107,16 +208,14 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
 
   func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
     navError = error.localizedDescription
-    logLine("nav fail \(error)")
+    log("nav fail \(error)")
   }
-
   func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
     navError = error.localizedDescription
-    logLine("nav provisional fail \(error)")
+    log("nav provisional fail \(error)")
   }
-
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-    logLine("nav finish \(webView.url?.absoluteString ?? "")")
+    log("nav finish \(webView.url?.absoluteString.prefix(120) ?? "")")
   }
 
   func finish(js: String, reason: String) {
@@ -124,7 +223,8 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
     done = true
     var rec: [String: Any] = [
       "reason": reason,
-      "href": pageURL.absoluteString,
+      "loadMode": loadMode,
+      "loadHref": loadHref,
       "polls": polls,
       "js": js,
       "navError": navError as Any,
@@ -137,7 +237,7 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
     if let data = try? JSONSerialization.data(withJSONObject: rec, options: [.prettyPrinted, .sortedKeys]) {
       try? data.write(to: outURL)
     }
-    logLine("harness done reason=\(reason) js=\(js)")
+    log("harness done reason=\(reason) js=\(js)")
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
       NSApp.terminate(nil)
     }
@@ -146,47 +246,49 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
 
 let startRef = Date().timeIntervalSinceReferenceDate
 let args = CommandLine.arguments
-guard args.count >= 3 else {
-  fputs("usage: exp7-wkwebview-harness <file-url-or-path> <out.json> [timeout-seconds]\n", stderr)
+// usage: exp7-wkwebview-harness [--data|--html-string] <html-or-url> <out.json> [timeout] [hold-after]
+var loadMode = "file"
+var i = 1
+if i < args.count && (args[i] == "--data" || args[i] == "--html-string" || args[i] == "--file") {
+  loadMode = String(args[i].dropFirst(2)) // "data" / "html-string" / "file"
+  if args[i] == "--html-string" { loadMode = "html-string" }
+  i += 1
+}
+guard i + 1 < args.count else {
+  fputs("usage: exp7-wkwebview-harness [--data|--html-string|--file] <html-path-or-url> <out.json> [timeout-seconds] [hold-after-seconds]\n", stderr)
   exit(2)
 }
-let raw = args[1]
-let pageURL: URL
-if raw.hasPrefix("file:") || raw.hasPrefix("http") {
-  pageURL = URL(string: raw)!
+let raw = args[i]
+let outURL = URL(fileURLWithPath: args[i + 1])
+let timeout = TimeInterval((i + 2 < args.count) ? (Double(args[i + 2]) ?? 180) : 180)
+let holdAfter = TimeInterval((i + 3 < args.count) ? (Double(args[i + 3]) ?? 0) : 0)
+
+var html: String? = nil
+var pageURL: URL? = nil
+var accessDir: URL? = nil
+if loadMode == "data" || loadMode == "html-string" {
+  let url = raw.hasPrefix("file:") ? URL(string: raw)! : URL(fileURLWithPath: raw)
+  html = try? String(contentsOf: url, encoding: .utf8)
+  if html == nil {
+    fputs("could not read HTML at \(raw)\n", stderr)
+    exit(2)
+  }
 } else {
-  pageURL = URL(fileURLWithPath: raw)
-}
-let outURL = URL(fileURLWithPath: args[2])
-let timeout = TimeInterval(args.count > 3 ? (Double(args[3]) ?? 180) : 180)
-let accessDir = pageURL.deletingLastPathComponent()
-
-func logLine(_ s: String) {
-  let line = s + "\n"
-  FileHandle.standardError.write(Data(line.utf8))
-  let logURL = outURL.deletingLastPathComponent().appendingPathComponent("harness.log")
-  if !FileManager.default.fileExists(atPath: logURL.path) {
-    FileManager.default.createFile(atPath: logURL.path, contents: nil)
+  if raw.hasPrefix("file:") || raw.hasPrefix("http") {
+    pageURL = URL(string: raw)!
+  } else {
+    pageURL = URL(fileURLWithPath: raw)
   }
-  if let h = try? FileHandle(forWritingTo: logURL) {
-    defer { try? h.close() }
-    try? h.seekToEnd()
-    try? h.write(contentsOf: Data(line.utf8))
-  }
+  accessDir = pageURL?.deletingLastPathComponent()
 }
 
-logLine("harness start page=\(pageURL.absoluteString)")
+logLine("harness start mode=\(loadMode) hold=\(holdAfter)", outURL: outURL)
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
-let harness = Harness(pageURL: pageURL, accessDir: accessDir, outURL: outURL, timeout: timeout)
+let harness = Harness(loadMode: loadMode, html: html, pageURL: pageURL, accessDir: accessDir, outURL: outURL, timeout: timeout, holdAfter: holdAfter)
 app.delegate = harness
 harness.start()
-if #available(macOS 14.0, *) {
-  app.activate()
-} else {
-  app.activate(ignoringOtherApps: true)
-}
-// Independent timeout in case the run loop is idle.
+if #available(macOS 14.0, *) { app.activate() } else { app.activate(ignoringOtherApps: true) }
 DispatchQueue.main.asyncAfter(deadline: .now() + timeout + 2) {
   if !harness.done { harness.finish(js: harness.lastJS, reason: "dispatch-timeout") }
 }

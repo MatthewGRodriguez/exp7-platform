@@ -5,7 +5,8 @@ import {
   quadMatrix, apply, inv3, H_of, handlesOf, frameOf,
   beginDrag, applyDrag, isProjective, isProportional,
   hitGizmo, cursorForHit, nearBorder,
-  gizmoPlacements, transformPoint, handleArtRotation,
+  gizmoPlacements, gizmoHandlePoints, gizmoArtScale, gizmoScreenSize, GIZMO_SCREEN_PX,
+  transformPoint, handleArtRotation,
   paintOrder, reorderLayer, moveLayer,
   saveComposition, checkComposition, loadComposition,
   recordInteraction, livePointerPairs, matrixChanged, mapChanged, hitThroughInverse,
@@ -160,6 +161,66 @@ t("authored handle placements sit on the 8 box points; pivot on the pivot", () =
   });
   const pv = pl.find((x) => x.kind === "pivot");
   assert.deepEqual(pv.at, L.pivot);
+});
+
+t("gizmo handle count is exactly 8 + pivot + 4 rotate zones, at fixed CSS size (not dpr-scaled)", () => {
+  const L = layer();
+  const parts = {
+    Handle: { name: "Handle", center: [86.5, 115.75], bbox: [68.5, 99, 104.5, 132.5], paths: [] },
+    Pivot: { name: "Pivot", center: [156.75, 116], bbox: [126, 87, 187.5, 145], paths: [] },
+    RotateArc: { name: "RotateArc", center: [232.25, 122], bbox: [203, 94.5, 261.5, 149.5], paths: [] }
+  };
+  const pl = gizmoPlacements(L, parts);
+  assert.equal(pl.filter((x) => x.kind === "handle").length, 8);
+  assert.equal(pl.filter((x) => x.kind === "pivot").length, 1);
+  assert.equal(pl.filter((x) => x.kind === "rotate").length, 4);
+  assert.equal(pl.length, 13, "only the selected layer's gizmo: 8 handles + pivot + 4 rotate");
+  const h = pl.find((x) => x.kind === "handle");
+  const sz = gizmoScreenSize(parts.Handle, h.scale);
+  assert.ok(Math.abs(sz.max - GIZMO_SCREEN_PX.handle) <= 1, "handle CSS size " + sz.max + " != " + GIZMO_SCREEN_PX.handle);
+  // DPR must not change the CSS scale (the old Retina bug: multiplying scale by dpr).
+  const s1 = gizmoArtScale(parts.Handle, GIZMO_SCREEN_PX.handle);
+  const sWrong = s1 * 2;
+  assert.equal(s1, gizmoArtScale(parts.Handle, GIZMO_SCREEN_PX.handle));
+  assert.ok(Math.abs(gizmoScreenSize(parts.Handle, sWrong).max - GIZMO_SCREEN_PX.handle) > 1);
+  assert.ok(Math.abs(h.scale - s1) <= 1e-9);
+});
+
+t("handle positions follow the full matrix including perspective, within 1px; old mid-of-corners fails", () => {
+  /* Strong perspective: the image of the top-edge midpoint is not the midpoint of the screen edge. */
+  const L = layer({
+    w: 200, h: 120,
+    q: [[40, 40], [360, 30], [300, 280], [20, 200]],
+    pivot: [180, 140]
+  });
+  const H = H_of(L);
+  const pts = gizmoHandlePoints(L);
+  assert.equal(pts.length, 8);
+  const local = [[0, 0], [L.w / 2, 0], [L.w, 0], [L.w, L.h / 2], [L.w, L.h], [L.w / 2, L.h], [0, L.h], [0, L.h / 2]];
+  pts.forEach((p, i) => {
+    const mapped = apply(H, local[i][0], local[i][1]);
+    const d = Math.hypot(p[0] - mapped[0], p[1] - mapped[1]);
+    assert.ok(d <= 1, "handle " + i + " is " + d + "px from H*local");
+  });
+  /* Corners must sit on the transformed quad corners. */
+  [[0, 0], [2, 1], [4, 2], [6, 3]].forEach(([hi, qi]) => {
+    const d = Math.hypot(pts[hi][0] - L.q[qi][0], pts[hi][1] - L.q[qi][1]);
+    assert.ok(d <= 1, "corner handle " + hi + " is " + d + "px from q[" + qi + "]");
+  });
+  const oldMid = handlesOf(L.q)[1];
+  const newMid = pts[1];
+  const drift = Math.hypot(oldMid[0] - newMid[0], oldMid[1] - newMid[1]);
+  assert.ok(drift > 1, "expected old mid(q0,q1) to drift from H*mid under perspective, got " + drift);
+  const parts = {
+    Handle: { name: "Handle", center: [86.5, 115.75], bbox: [68.5, 99, 104.5, 132.5], paths: [] },
+    Pivot: { name: "Pivot", center: [156.75, 116], bbox: [126, 87, 187.5, 145], paths: [] },
+    RotateArc: { name: "RotateArc", center: [232.25, 122], bbox: [203, 94.5, 261.5, 149.5], paths: [] }
+  };
+  const pl = gizmoPlacements(L, parts);
+  pl.filter((x) => x.kind === "handle").forEach((p, i) => {
+    const d = Math.hypot(p.at[0] - pts[i][0], p.at[1] - pts[i][1]);
+    assert.ok(d <= 1, "placement handle " + i + " is " + d + "px from H-mapped anchor");
+  });
 });
 
 t("layer reorder changes paint order (later paints on top); hidden layers drop out", () => {

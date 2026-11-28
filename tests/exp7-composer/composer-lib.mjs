@@ -72,6 +72,13 @@ export function frameOf(L) {
   };
 }
 const LOCAL = (L) => [[0, 0], [L.w / 2, 0], [L.w, 0], [L.w, L.h / 2], [L.w, L.h], [L.w / 2, L.h], [0, L.h], [0, L.h / 2]];
+/* Screen-space gizmo anchors: local corners and edge midpoints pushed through
+ * the full 3x3 (including perspective). mid(q0,q1) is not the same point under
+ * a homography, so handles must not use screen-edge midpoints. */
+export function gizmoHandlePoints(L) {
+  const H = H_of(L);
+  return LOCAL(L).map((p) => apply(H, p[0], p[1]));
+}
 const CORNER_OF = { 0: 0, 2: 1, 4: 2, 6: 3 };
 
 export function H_of(L) { return quadMatrix([0, 0, L.w, L.h], L.q); }
@@ -184,7 +191,7 @@ export function nearBorder(p, L, slop) {
 
 export function hitGizmo(p, L, P) {
   if (!L || !L.visible || L.locked) return null;
-  const hs = handlesOf(L.q);
+  const hs = gizmoHandlePoints(L);
   return nearHandle(p, hs, P.hit) || nearPivot(p, L.pivot, P.hit) || nearRotate(p, hs, P.rotIn, P.rotOut) || nearBorder(p, L, P.border || 8) || null;
 }
 
@@ -216,17 +223,53 @@ export function handleOutbound(i) {
 export function handleArtRotation(i) { return handleOutbound(i) + Math.PI; }
 export function rotateArtRotation(i) { return handleOutbound(i); }
 
-export function gizmoPlacements(L, parts) {
-  const hs = handlesOf(L.q);
+/* CSS pixels at 1×, matching stage-5 320×320 object art bboxes. The renderer
+ * applies devicePixelRatio; these sizes must not be multiplied by dpr again. */
+export const GIZMO_SCREEN_PX = { handle: 36, pivot: 61.5, rotate: 58.5 };
+export const GIZMO_ROTATE_OFFSET_PX = 18;
+
+export function partBBoxSize(part) {
+  const bb = part && part.bbox;
+  if (!bb || bb.length < 4) return { w: 0, h: 0, max: 0 };
+  const w = bb[2] - bb[0], h = bb[3] - bb[1];
+  return { w, h, max: Math.max(w, h) };
+}
+
+/* Map authored 320-space art onto a fixed CSS-pixel screen size. Independent of dpr. */
+export function gizmoArtScale(part, screenPx) {
+  const m = partBBoxSize(part).max;
+  return m > 0 ? screenPx / m : 1;
+}
+
+export function gizmoScreenSize(part, scale) {
+  const s = partBBoxSize(part);
+  const k = scale == null ? 1 : scale;
+  return { w: s.w * k, h: s.h * k, max: s.max * k };
+}
+
+export function gizmoPlacements(L, parts, opts) {
+  const screen = (opts && opts.screen) || GIZMO_SCREEN_PX;
+  const hs = gizmoHandlePoints(L);
   const handle = parts.Handle || parts.HandleFace || parts.HandleEdge;
   const pivot = parts.Pivot, arc = parts.RotateArc;
   const out = [];
-  if (handle) for (let i = 0; i < 8; i++) out.push({ kind: "handle", i, ...placePart(handle, hs[i], handleArtRotation(i), 1), cursor: HANDLE_SCALE_CURSOR[i] });
-  if (pivot) out.push({ kind: "pivot", i: null, ...placePart(pivot, L.pivot, 0, 1), cursor: "pivot" });
-  if (arc) for (const i of [0, 2, 4, 6]) {
-    const o = handleOutbound(i), rad = 18;
-    const at = [hs[i][0] + Math.cos(o) * rad, hs[i][1] + Math.sin(o) * rad];
-    out.push({ kind: "rotate", i, ...placePart(arc, at, rotateArtRotation(i), 1), cursor: HANDLE_ROTATE_CURSOR[i] });
+  const hScale = handle ? gizmoArtScale(handle, screen.handle) : 1;
+  if (handle) for (let i = 0; i < 8; i++) out.push({ kind: "handle", i, ...placePart(handle, hs[i], handleArtRotation(i), hScale), cursor: HANDLE_SCALE_CURSOR[i] });
+  if (pivot) out.push({ kind: "pivot", i: null, ...placePart(pivot, L.pivot, 0, gizmoArtScale(pivot, screen.pivot)), cursor: "pivot" });
+  if (arc) {
+    const rScale = gizmoArtScale(arc, screen.rotate);
+    const rad = (opts && opts.rotateOffset != null) ? opts.rotateOffset : GIZMO_ROTATE_OFFSET_PX;
+    /* Outward in screen space from the transformed corner (not a pre-transform angle). */
+    const mid = [
+      (hs[0][0] + hs[2][0] + hs[4][0] + hs[6][0]) / 4,
+      (hs[0][1] + hs[2][1] + hs[4][1] + hs[6][1]) / 4
+    ];
+    for (const i of [0, 2, 4, 6]) {
+      const vx = hs[i][0] - mid[0], vy = hs[i][1] - mid[1];
+      const n = Math.hypot(vx, vy) || 1;
+      const at = [hs[i][0] + vx / n * rad, hs[i][1] + vy / n * rad];
+      out.push({ kind: "rotate", i, ...placePart(arc, at, rotateArtRotation(i), rScale), cursor: HANDLE_ROTATE_CURSOR[i] });
+    }
   }
   return out;
 }
