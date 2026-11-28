@@ -555,6 +555,12 @@ t("stage 11 official composer path is in-document for Shortcuts WKWebView", () =
   assert.match(html, /id="plComposerMount"/);
   assert.match(html, /method: "in-document"/);
   assert.match(html, /embed-mode/);
+  assert.match(html, /livePointerPairs/);
+  assert.match(html, /source=pointer/);
+  assert.match(embed, /livePointerPairs/);
+  assert.match(app, /composer-live-interactions/);
+  assert.match(app, /source: "pointer"/);
+  assert.match(app, /source: "proof"/);
   assert.match(html, /__COMPOSER_PARAMS__/);
   assert.match(html, /__COMPOSER_BLOBS__/);
   assert.match(html, /URL\.createObjectURL/);
@@ -642,6 +648,10 @@ t("Safari-supporting only: shared embed still builds srcdoc HTML with pack param
   assert.equal(E.OFFICIAL_METHOD, "in-document");
   assert.equal(E.ACCEPTANCE_HOST, "shortcuts-wkwebview");
   assert.equal(typeof E.mountInDocument, "function");
+  assert.equal(typeof E.livePointerPairs, "function");
+  assert.equal(E.livePointerPairs([{ type: "begin", mode: "scale", view: "budget", source: "proof" }, { type: "end", mode: "scale", view: "budget", source: "proof" }]).length, 0);
+  assert.equal(E.livePointerPairs([{ type: "begin", mode: "scale", view: "budget" }, { type: "end", mode: "scale", view: "budget" }]).length, 0);
+  assert.equal(E.livePointerPairs([{ type: "begin", mode: "scale", view: "budget", source: "pointer" }, { type: "end", mode: "scale", view: "budget", source: "pointer" }]).length, 1);
   assert.ok(E.PACK_FILES.includes("composer-app.mjs"));
   assert.ok(E.PACK_FILES.includes("composer-lib.mjs"));
   assert.ok(E.PACK_FILES.includes("gizmo-probe/lean-1.8.125.html"));

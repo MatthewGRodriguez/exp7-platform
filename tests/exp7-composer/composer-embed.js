@@ -137,6 +137,23 @@
     return { html: html, blobs: pre.blobs, files: pre.files, method: method };
   }
 
+  /* Same rule as composer-lib.livePointerPairs: only source=pointer begin+end pairs count. */
+  function livePointerPairs(log) {
+    var rows = Array.isArray(log) ? log : [];
+    var pairs = [];
+    var open = null;
+    for (var i = 0; i < rows.length; i++) {
+      var ev = rows[i];
+      if (!ev || ev.source !== "pointer") continue;
+      if (ev.type === "begin") open = ev;
+      else if (ev.type === "end" && open) {
+        pairs.push({ begin: open, end: ev });
+        open = null;
+      }
+    }
+    return pairs;
+  }
+
   global.Exp7ComposerEmbed = {
     PACK_FILES: PACK_FILES,
     mimeOf: mimeOf,
@@ -147,6 +164,7 @@
     applyDocWrite: applyDocWrite,
     mountInDocument: mountInDocument,
     embed: embed,
+    livePointerPairs: livePointerPairs,
     OFFICIAL_METHOD: "in-document",
     ACCEPTANCE_HOST: "shortcuts-wkwebview"
   };

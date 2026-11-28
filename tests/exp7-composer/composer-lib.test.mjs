@@ -8,7 +8,7 @@ import {
   gizmoPlacements, transformPoint, handleArtRotation,
   paintOrder, reorderLayer, moveLayer,
   saveComposition, checkComposition, loadComposition,
-  recordInteraction, matrixChanged, mapChanged, hitThroughInverse,
+  recordInteraction, livePointerPairs, matrixChanged, mapChanged, hitThroughInverse,
   projectiveCapability
 } from "./composer-lib.mjs";
 
@@ -203,10 +203,42 @@ t("taps land through the inverse map: a point on the quad is inside the view rec
 
 t("interaction log records live transforms", () => {
   const log = [];
-  recordInteraction(log, { type: "begin", mode: "scale", view: "budget", at: "2026-11-28T15:00:00Z" });
-  recordInteraction(log, { type: "end", mode: "scale", view: "budget" });
+  recordInteraction(log, { type: "begin", mode: "scale", view: "budget", at: "2026-11-28T15:00:00Z", source: "pointer" });
+  recordInteraction(log, { type: "end", mode: "scale", view: "budget", source: "pointer" });
   assert.equal(log.length, 2);
   assert.equal(log[0].mode, "scale");
+  assert.equal(log[0].source, "pointer");
+});
+
+t("live-interactions counts only source=pointer begin+end pairs; proof and untagged begins do not pass", () => {
+  const officialFalsePass = [
+    { at: "2026-11-28T17:50:38.085Z", type: "begin", mode: "scale", view: "budget", h: 4 },
+    { at: "2026-11-28T17:50:38.167Z", type: "begin", mode: "scale", view: "budget", h: 4 },
+    { at: "2026-11-28T17:50:38.170Z", type: "begin", mode: "rotate", view: "budget", h: 2 },
+    { at: "2026-11-28T17:50:38.190Z", type: "begin", mode: "skew", view: "budget", h: 1 },
+    { at: "2026-11-28T17:50:38.207Z", type: "begin", mode: "distort", view: "budget", h: 4 },
+    { at: "2026-11-28T17:50:38.225Z", type: "begin", mode: "perspective", view: "budget", h: 2 }
+  ];
+  assert.equal(livePointerPairs(officialFalsePass).length, 0, "the official 11:50 CT untagged proof begins must stay blocked");
+
+  const proof = [];
+  recordInteraction(proof, { type: "begin", mode: "scale", view: "budget", source: "proof" });
+  recordInteraction(proof, { type: "end", mode: "scale", view: "budget", source: "proof" });
+  assert.equal(livePointerPairs(proof).length, 0);
+
+  const beginOnly = [];
+  recordInteraction(beginOnly, { type: "begin", mode: "rotate", view: "budget", source: "pointer" });
+  assert.equal(livePointerPairs(beginOnly).length, 0, "a pointer begin without end is not a pair");
+
+  const live = [];
+  recordInteraction(live, { type: "begin", mode: "rotate", view: "budget", source: "pointer" });
+  recordInteraction(live, { type: "end", mode: "rotate", view: "budget", source: "pointer" });
+  recordInteraction(live, { type: "begin", mode: "scale", view: "budget", source: "proof" });
+  recordInteraction(live, { type: "end", mode: "scale", view: "budget", source: "proof" });
+  recordInteraction(live, { type: "reorder", from: 0, to: 1, source: "pointer" });
+  assert.equal(livePointerPairs(live).length, 1);
+  assert.equal(livePointerPairs(live)[0].begin.mode, "rotate");
+  assert.equal(livePointerPairs(live)[0].end.type, "end");
 });
 
 t("projectiveCapability states clearly when the page JRender lacks PR #53", () => {

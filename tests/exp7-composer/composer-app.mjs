@@ -96,6 +96,16 @@ export async function mountComposer(opts) {
       await fetch(inbox, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ token, payload }) });
     } catch (e) { errors.push('inbox: ' + (e.message || e)); }
   }
+  let livePostTimer = null;
+  function scheduleLiveInbox() {
+    if (livePostTimer) clearTimeout(livePostTimer);
+    livePostTimer = setTimeout(function () { livePostTimer = null; postLiveInbox(); }, 250);
+  }
+  function postLiveInbox() {
+    const live = interactions.filter(function (x) { return x && x.source === "pointer"; });
+    if (!live.length) return;
+    postInbox({ type: "composer-live-interactions", interactions: live.slice(), livePairs: CL.livePointerPairs(live).length });
+  }
   function reportBootFailure(err) {
     if (bootReported || readyEl.dataset.ready === '1') return;
     bootReported = true;
@@ -280,10 +290,21 @@ export async function mountComposer(opts) {
   const CORNER_OF = { 0: 0, 2: 1, 4: 2, 6: 3 };
   function hitGizmo(p) { return CL.hitGizmo(p, layers[sel], P); }
   function modsOf(e) { return { shift: !!(e && e.shiftKey), alt: !!(e && e.altKey), cmd: !!(e && (e.metaKey || e.ctrlKey)) }; }
-  function begin(p, e) { const L = layers[sel], g = hitGizmo(p); if (!g) return false;
+  function gestureSource(rec) { return (rec && rec.source) || "proof"; }
+  function begin(p, e, rec) { const L = layers[sel], g = hitGizmo(p); if (!g) return false;
     drag = CL.beginDrag(L, p, g, modsOf(e));
-    CL.recordInteraction(interactions, { type: 'begin', mode: drag.mode, view: L.comp, h: drag.h });
+    const source = gestureSource(rec);
+    CL.recordInteraction(interactions, { type: 'begin', mode: drag.mode, view: L.comp, h: drag.h, source: source });
+    if (source === "pointer") scheduleLiveInbox();
     return true; }
+  function endDrag(rec) {
+    if (!drag) return;
+    const source = gestureSource(rec);
+    const L = layers[sel];
+    CL.recordInteraction(interactions, { type: 'end', mode: drag.mode, view: L && L.comp, readout: drag.readout, source: source });
+    drag = null; redraw();
+    if (source === "pointer") scheduleLiveInbox();
+  }
   function move(p, e) { const L = layers[sel]; if (!drag || !L) return;
     try { CL.applyDrag(L, drag, p, modsOf(e)); pose(L); } catch (err) { L.q = drag.q0.map(c => c.slice()); pose(L); errors.push(String(err.message || err)); }
     redraw(); }
@@ -300,12 +321,12 @@ export async function mountComposer(opts) {
     if (p[0] >= P.artW) { const id = panel.hit(p[0] - P.artW, p[1]); if (id == null) return;
       if (id >= 200) { const i = Math.floor((id - 200) / 2), up = (id - 200) % 2 === 0, from = i, to = i + (up ? 1 : -1);
         if (to >= 0 && to < layers.length) { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); if (sel === from) sel = to; else if (sel === to) sel = from;
-          CL.recordInteraction(interactions, { type: 'reorder', from, to, order: layers.map(L => L.comp) }); }
+          CL.recordInteraction(interactions, { type: "reorder", from: from, to: to, order: layers.map(L => L.comp), source: "pointer" }); scheduleLiveInbox(); }
         drawPanel(); redraw(); return; }
       const i = Math.floor((id - 100) / 4), k = (id - 100) % 4, L = layers[i];
       if (k === 1) L.visible = !L.visible; else if (k === 2) L.locked = !L.locked; else sel = i; drawPanel(); redraw(); return; }
     const a = [p[0], p[1] - P.stripH]; if (a[1] < 0) return;
-    if (begin(a, e)) { canvas.setPointerCapture(e.pointerId); redraw(); return; }
+    if (begin(a, e, { source: "pointer" })) { canvas.setPointerCapture(e.pointerId); redraw(); return; }
     const t = await tapAt(a); window.__composer.lastTap = t; redraw(); });
   canvas.addEventListener('pointermove', e => { const p = pt(e), a = [p[0], p[1] - P.stripH]; if (drag) { move(a, e); return; }
     const g = p[0] < P.artW ? hitGizmo(a) : null, h = g && g.kind === 'handle' ? HID.h(g.i) : null;
@@ -313,7 +334,7 @@ export async function mountComposer(opts) {
     if (cur) canvas.setAttribute('data-jr-cursor', cur); else canvas.removeAttribute('data-jr-cursor');
     canvas.style.cursor = cur ? '' : '';
     if (h !== hover) { hover = h; redraw(); } });
-  canvas.addEventListener('pointerup', () => { if (drag) { CL.recordInteraction(interactions, { type: 'end', mode: drag.mode, view: layers[sel] && layers[sel].comp, readout: drag.readout }); drag = null; redraw(); } });
+  canvas.addEventListener("pointerup", () => { endDrag({ source: "pointer" }); });
   canvas.addEventListener('dblclick', () => commit());
   canvas.addEventListener('keydown', e => { const L = layers[sel]; if (!L) return;
     if (e.key === 'Enter') commit(); else if (e.key === 'Escape') cancel();
@@ -323,7 +344,7 @@ export async function mountComposer(opts) {
   function save() { return CL.saveComposition(layers, { w: P.artW, h: P.artH }, { interactions: interactions.slice() }); }
   function load(c) { CL.loadComposition(c, layers); layers.forEach(pose); drawPanel(); redraw(); }
   function setCursor(name) { if (name) canvas.setAttribute('data-jr-cursor', name); else canvas.removeAttribute('data-jr-cursor'); }
-  window.__composer = { gizmo: on => { showGizmo = !!on; redraw(); }, r, layers, save, load, commit, cancel, select: i => { sel = i; drawPanel(); redraw(); }, H_of, begin, move, end: () => { drag = null; redraw(); }, tapAt, hitGizmo, P, errors, interactions, paintOrder: () => CL.paintOrder(layers), reorder: (from, to) => { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); drawPanel(); redraw(); }, capability: cap };
+  window.__composer = { gizmo: on => { showGizmo = !!on; redraw(); }, r, layers, save, load, commit, cancel, select: i => { sel = i; drawPanel(); redraw(); }, H_of, begin: (p, e, rec) => begin(p, e, rec || { source: "proof" }), move, end: (rec) => endDrag(rec || { source: "proof" }), tapAt, hitGizmo, P, errors, interactions, paintOrder: () => CL.paintOrder(layers), reorder: (from, to, rec) => { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); const source = gestureSource(rec); CL.recordInteraction(interactions, { type: "reorder", from: from, to: to, order: layers.map(L => L.comp), source: source }); if (source === "pointer") scheduleLiveInbox(); drawPanel(); redraw(); }, capability: cap };
   drawPanel(); redraw();
   status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);
   readyEl.dataset.ready = '1';
@@ -342,7 +363,7 @@ export async function mountComposer(opts) {
       res = [{ name: 'runProof', pass: false, d: { error: msg, errors: errors.slice() } }];
     }
     const failed = res.filter(x => !x.pass);
-    const payload = { type: 'composer-proof-result', format: 'exp7-composer-proof/1', passed: res.length - failed.length, failed: failed.length, ms: Math.round(performance.now() - t0), results: res, capability: cap, interactions: interactions.slice() };
+    const payload = { type: 'composer-proof-result', format: 'exp7-composer-proof/1', passed: res.length - failed.length, failed: failed.length, ms: Math.round(performance.now() - t0), results: res, capability: cap, interactions: interactions.slice(), livePairs: CL.livePointerPairs(interactions).length };
     const comp = { type: 'composer-composition', rec: save(), capability: cap, interactions: interactions.slice() };
     if (source) { try { source.postMessage(payload, reply || '*'); source.postMessage(comp, reply || '*'); } catch (e) {} }
     reportToParent(payload);

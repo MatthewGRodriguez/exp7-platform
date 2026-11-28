@@ -320,6 +320,24 @@ export function recordInteraction(log, ev) {
   return row;
 }
 
+/* Live QA counts only real user pointer gestures: source=pointer begin+end pairs.
+ * Proofs are tagged source=proof and must not pass this check. Untagged records
+ * also do not count (that was the official 11:50 CT false pass). */
+export function livePointerPairs(log) {
+  const rows = Array.isArray(log) ? log : [];
+  const pairs = [];
+  let open = null;
+  for (const ev of rows) {
+    if (!ev || ev.source !== "pointer") continue;
+    if (ev.type === "begin") open = ev;
+    else if (ev.type === "end" && open) {
+      pairs.push({ begin: open, end: ev });
+      open = null;
+    }
+  }
+  return pairs;
+}
+
 /* QA helpers used by stage 11: a transform must change the matrix and a reference pixel mapping. */
 export function matrixChanged(A, B, eps) {
   const e = eps == null ? 1e-9 : eps;

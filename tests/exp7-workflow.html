@@ -10061,6 +10061,23 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     return { html: html, blobs: pre.blobs, files: pre.files, method: method };
   }
 
+  /* Same rule as composer-lib.livePointerPairs: only source=pointer begin+end pairs count. */
+  function livePointerPairs(log) {
+    var rows = Array.isArray(log) ? log : [];
+    var pairs = [];
+    var open = null;
+    for (var i = 0; i < rows.length; i++) {
+      var ev = rows[i];
+      if (!ev || ev.source !== "pointer") continue;
+      if (ev.type === "begin") open = ev;
+      else if (ev.type === "end" && open) {
+        pairs.push({ begin: open, end: ev });
+        open = null;
+      }
+    }
+    return pairs;
+  }
+
   global.Exp7ComposerEmbed = {
     PACK_FILES: PACK_FILES,
     mimeOf: mimeOf,
@@ -10071,6 +10088,7 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     applyDocWrite: applyDocWrite,
     mountInDocument: mountInDocument,
     embed: embed,
+    livePointerPairs: livePointerPairs,
     OFFICIAL_METHOD: "in-document",
     ACCEPTANCE_HOST: "shortcuts-wkwebview"
   };
@@ -13013,8 +13031,12 @@ async function readDesignCraftBuf(buf, label) {
     add("embed-mode", proof.embedMode === "in-document", "embedMode=" + proof.embedMode + " (official path is in-document for Shortcuts WKWebView; srcdoc is Safari-supporting only)");
     add("projective-groups", !!(proof.capability && proof.capability.hasQuadMatrix), (proof.capability && proof.capability.detail) || note);
     (proof.results || []).forEach(function (x) { add("proof:" + x.name, !!x.pass, x.pass ? "ok" : JSON.stringify(x.d).slice(0, 300)); });
-    var live = ((proof.interactions || recWrap.interactions || [])).length;
-    add("live-interactions", live ? true : null, live ? live + " recorded interaction(s)" : "no live pointer interactions yet: drag a handle, rotate around the pivot, reorder a layer, then run stage 11 again, or leave this blocked");
+    var liveLog = (proof.interactions || recWrap.interactions || []);
+    var pairs = (window.Exp7ComposerEmbed && typeof window.Exp7ComposerEmbed.livePointerPairs === "function")
+      ? window.Exp7ComposerEmbed.livePointerPairs(liveLog)
+      : [];
+    var live = pairs.length;
+    add("live-interactions", live ? true : null, live ? live + " live pointer begin+end pair(s) (source=pointer; proof gestures excluded)" : "no live pointer begin+end pairs (source=pointer) yet: drag a handle or rotate around the pivot; live records POST to /composer-result as they happen. Proof gestures are tagged source=proof and do not count. Leave this blocked if there is no user pointer pair.");
     await plJson("compose/composer-qa.json", { format: "exp7-pipeline-composer-qa/1", briefId: PL.spec.briefId, at: new Date().toISOString(), capability: proof.capability || recWrap.capability, checks: q });
     var fails = q.filter(function (x) { return x.status === "FAIL"; }), blocked = q.filter(function (x) { return x.status === "BLOCKED"; });
     var box = $("plQa"); if (box) box.innerHTML += "<h3>Stage 11</h3><ul>" + q.map(function (x) { return "<li><b>" + x.status + "</b> " + escHtml(x.id) + ": " + escHtml(x.detail) + "</li>"; }).join("") + "</ul>";
