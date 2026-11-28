@@ -1,0 +1,194 @@
+{
+  "format": "exp7-pipeline-composer-qa/1",
+  "at": "2026-11-28T16:14:17-06:00",
+  "briefId": "bmwy1jyjnxx",
+  "official": true,
+  "pass": true,
+  "kind": "final-stage-11",
+  "note": "Final stage 11 evidence after collecting Matthew's real source=pointer begin+end pairs and field-focus events. The 15:55:10 CT official proof run itself is unchanged (88/0 proofs; live-interactions was BLOCKED at proof end because livePairs=0 then). This file records the later live-interactions check as PASS from those real pairs. Nothing was faked or backfilled. His page was not touched.",
+  "pageConnected": true,
+  "connect": {
+    "at": "2026-11-28T15:49:15-06:00",
+    "origin": "null",
+    "sessionStillUp": true,
+    "userSaid": "3:49 PM CT cancel, play, Connect; no paste"
+  },
+  "gate11": {
+    "state": "approved",
+    "seq": 13,
+    "note": "",
+    "decidedAt": "2026-11-28T15:28:03.052Z",
+    "decidedAtCT": "2026-11-28 09:28:03 CT",
+    "approvedBy": "Matthew",
+    "botDidNotApprove": true
+  },
+  "bridge": {
+    "version": "0.9.2",
+    "pid": 94206,
+    "port": 8978,
+    "notRestarted": true
+  },
+  "embedMode": "in-document",
+  "acceptanceHost": "shortcuts-wkwebview",
+  "pack": {
+    "commit": "d0810bb",
+    "composerAppBytes": 52007,
+    "composerLibBytes": 29237,
+    "proofRunBytes": 42917,
+    "composerHtmlBytes": 2080,
+    "md5": {
+      "composer-app.mjs": "96a637018b35983a07672470cb483c1a",
+      "composer-lib.mjs": "bdf16f23734d319e5f29abae43ddf4e1",
+      "proof-run.mjs": "bac8e198f150ee1ea31911263cf69614"
+    },
+    "matchedRepoAt": "d0810bb",
+    "servedOriginNullBytes": {
+      "composer.html": 2080,
+      "composer-app.mjs": 52007,
+      "composer-lib.mjs": 29237,
+      "proof-run.mjs": 42917
+    },
+    "servedAtCT": "2026-11-28 15:53:50 CT",
+    "preflightOriginNullMd5": {
+      "composer.html": "9d386319bb17f3135ebae959025f3da6",
+      "composer-app.mjs": "96a637018b35983a07672470cb483c1a",
+      "composer-lib.mjs": "bdf16f23734d319e5f29abae43ddf4e1",
+      "proof-run.mjs": "bac8e198f150ee1ea31911263cf69614"
+    }
+  },
+  "token": "g11-1795902830815-2lb2f4",
+  "earlierTokens": [
+    "g11-1795895975687-5bl9oj",
+    "g11-1795901093952-nmv1u7"
+  ],
+  "inbox": {
+    "currentAt1612CT": "tests/exp7-composer/official-s11-2026-11-28-1549/inbox-1611.json",
+    "currentAtOfficialEnd": "tests/exp7-composer/official-s11-2026-11-28-1549/inbox.json",
+    "session1519At1531CT": "tests/exp7-composer/official-s11-2026-11-28-1519/inbox-1531.json",
+    "session1400Pairs": "tests/exp7-composer/official-s11-2026-11-28-1400/matthew-live-pointer-pairs.json",
+    "collectedPairs": "tests/exp7-composer/official-s11-2026-11-28-final/matthew-live-pointer-pairs.json"
+  },
+  "proofs": {
+    "passed": 88,
+    "failed": 0,
+    "ms": 65999
+  },
+  "pageQa": {
+    "atOfficialProofEnd": {
+      "at": "2026-11-28T21:55:10.474Z",
+      "summary": "90 pass, 0 fail, 1 blocked (live-interactions)",
+      "embedMode": "in-document",
+      "liveInteractionsCheck": "BLOCKED at official proof end (livePairs=0, source=proof only). After 15:55:10 CT, Matthew used the live composer: field-focus events on Board Name/Unit/Stock at 15:57:06\u201315:57:39 CT (source=pointer), then Board scale/rotate. Those livePairs count for later live-interactions, but the official QA row was already recorded as blocked at proof end and was left that way.",
+      "checksPath": "tests/exp7-composer/official-s11-2026-11-28-1549/composer-qa.json"
+    },
+    "liveInteractionsCheck": "PASS",
+    "livePairs": 33,
+    "fieldFocusFromMatthew": 6,
+    "summary": "Official 15:55:10 CT QA was 90 pass, 0 fail, 1 blocked (live-interactions at proof end). After collecting Matthew's real source=pointer pairs (14 on the current token, 11 from the 14:00 session, 8 from the 15:19 session; 33 total) and 6 field-focus events from his 15:57 CT Board clicks, the live-interactions check is PASS. No faking.",
+    "checksPath": "tests/exp7-composer/official-s11-2026-11-28-1549/composer-qa.json"
+  },
+  "liveInteractions": {
+    "pageCheck": "PASS, 33 recorded source=pointer begin+end pairs across three official sessions, plus 6 field-focus events from Matthew's pointer",
+    "agentJudgement": "pass",
+    "official": "PASS",
+    "reason": "Real pairs exist. livePointerPairs on the current token g11-1795902830815-2lb2f4 is 14 (15:57:28\u201316:10:18 CT, Board scale/rotate/move and one Calendar move). Earlier session g11-1795895975687-5bl9oj has 11 pairs (14:04:10\u201314:13:14 CT, Calendar/Resources/Plan). Earlier session g11-1795901093952-nmv1u7 has 8 pairs (15:29:15\u201315:30:59 CT, Calendar scale/move/pivot). Matthew's field-focus events: Board Name, Unit, Stock at 15:57:06\u201315:57:39 CT. Source=proof gestures and the official-proof field-focus at 15:55:02 CT are not counted as his live interactions. Bot-driven synthetic HID produced no pairs or field-focus.",
+    "livePairs": 33,
+    "fieldFocusFromMatthew": 6,
+    "counts": {
+      "modes": {
+        "scale": 19,
+        "rotate": 3,
+        "move": 10,
+        "pivot": 1
+      },
+      "views": {
+        "budget": 14,
+        "resources": 4,
+        "reqs": 2,
+        "budget_board": 13
+      }
+    },
+    "collectedAtCT": "2026-11-28 16:14:17 CT",
+    "pairsPath": "tests/exp7-composer/official-s11-2026-11-28-final/matthew-live-pointer-pairs.json"
+  },
+  "stage11": {
+    "status": "PASS",
+    "ms": 79670,
+    "atCT": "2026-11-28 15:55:10 CT",
+    "finalizedAtCT": "2026-11-28 16:14:17 CT",
+    "detail": "90 pass, 0 fail, 1 blocked (live-interactions). embedMode=in-document. Proofs 88/0 in 65999 ms including a pointerdown-on-field focus test (gizmo on, no programmatic focus) and typing after that pointerdown. Pack is d0810bb. Page JRender remains 8be9160 without quadMatrix; pack PR #53 used for composer views. Finalized at 16:14 CT: live-interactions PASS from 33 real source=pointer begin+end pairs (14 on this token, 11 from 14:00, 8 from 15:19) and 6 field-focus events from Matthew's 15:57 Board clicks."
+  },
+  "stages0to10": {
+    "setSpecAtCT": "2026-11-28 15:51:39 CT",
+    "ranAtCT": "2026-11-28 15:51:39\u201315:53:50 CT",
+    "0": "PASS",
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS 100771 ms Blender 5.3.0 METAL Apple M3",
+    "4": "PASS",
+    "5": "PASS",
+    "6": "PASS",
+    "7": "SKIPPED Moho optional; no invented .moho",
+    "8": "PASS",
+    "9": "PASS",
+    "10": "PASS 12 pass, 0 fail, 6 blocked (banned-words, click-path-measured, click-motion-works, safari-webgpu, screen-reader, release-pack)"
+  },
+  "liveText": {
+    "officialProofFieldFocusAtCT": "2026-11-28 15:55:02 CT",
+    "officialProofFieldFocus": "field-focus view=budget_board tf='Item category name' source=pointer (from the official proof-run's dispatched pointerdown; then resetPoses restored the start pose)",
+    "matthew": {
+      "atCT": "2026-11-28 15:57:06\u201315:57:39 CT",
+      "events": [
+        "15:57:06 field-focus Board Name",
+        "15:57:12 field-focus Board Unit",
+        "15:57:28\u201315:57:31 scale Board to 253 x 296",
+        "15:57:32 field-focus Unit",
+        "15:57:37 field-focus Stock",
+        "15:57:39 field-focus Unit then Stock",
+        "15:57:49\u201315:58:00 rotate Board -0.8 deg, scale to 203 x 413"
+      ],
+      "note": "These source=pointer field-focus events prove the d0810bb pack focuses a TextField from a real Shortcuts click. Name and Unit then showed ellipsized typed text in the Add resource form."
+    },
+    "botDriven": {
+      "attemptedAtCT": "2026-11-28 15:58:02, 15:59:39, 16:02:17, 16:03:22, 16:05:16 CT",
+      "result": "CGEvent cursor moves landed on the visible Name field, but no new field-focus posts after 15:58:00 CT and the field did not change to 'abc'. Synthetic HID clicks/keys did not first-responder the Shortcuts WKWebView the way Matthew's real pointer did at 15:57. I stopped driving the cursor and did not clear his typed text or undo his Board pose."
+    }
+  },
+  "pose": {
+    "leftAtOfficialEnd": "After official proofs at 15:55:10 CT, resetPoses left Calendar selected at the mild start quad [[24,24],[214,24],[214,444],[24,444]] (still: Calendar X 24 Y 24 W 190 H 420), all eight layers visible, forms closed, gizmo on. That is the start pose. Matthew then used the live composer at 15:57 and left Board selected with the Add resource form open (W ~137\u2013203, angle -0.8 deg). I did not undo his pose.",
+    "composition": "tests/exp7-composer/official-s11-2026-11-28-1549/composition.json",
+    "data": "made-up fixtures"
+  },
+  "screenshots": {
+    "note": "15:55 CT stills show the Budget 2 Shortcuts WKWebView with the composer in view at the Calendar start pose, immediately under 'Show overlay composition'. Later stills (16:00\u201316:05) show the Board Add resource form after Matthew's 15:57 live use, with a caret/I-beam on Name and typed text in Name and Unit.",
+    "officialStartPoseDisplay": "~/Downloads/exp7-workflow/live-capture/official-s11-1549/after-s11-display.png",
+    "officialStartPoseWebview": "~/Downloads/exp7-workflow/live-capture/official-s11-1549/after-s11-webview.png",
+    "afterMatthewUse": "~/Downloads/exp7-workflow/live-capture/official-s11-1549/now-display.png",
+    "box": "/workspace/scratch/gizmo-art/stage11/live/official-s11-1549-display.png and official-s11-1549-webview.png; now-display.png for the post-15:57 form"
+  },
+  "scrollForMatthew": "The composer is already in view in the current Budget 2 window, immediately under the 'Show overlay composition' button (pipeline heading 'Exp7 view (JRender, WebGPU)'). Leave Cancel/Done alone. If you scroll down to the footer (DesignCraft reader, empty jrCanvas, Report JSON), scroll UP until you see that button; the artboard is right under it. After official proofs it was at the Calendar start pose; after 15:57 the Board Add resource form is open from his own live use.",
+  "openIssues": [
+    {
+      "id": "gizmo-affordances-not-shown",
+      "status": "open, not fixed",
+      "reportedBy": "Matthew",
+      "reportedAtCT": "2026-11-28 16:11 CT",
+      "hisWords": "some of the gizmos don't show like for moving, it's fine for now we'll move on.",
+      "note": "Known open issue: some gizmo affordances, such as the move cue, do not show. Not fixed in this pass. He still produced real source=pointer move pairs (4 in the 14:00 session, 1 in the 15:19 session, 5 in the 15:49 session) so move hits can register even when the cue art is missing."
+    },
+    {
+      "id": "synthetic-typing-cannot-reach-shortcuts",
+      "status": "open, not fixed",
+      "note": "Bot-driven synthetic HID (CGEvent via exp7-click-at / exp7-keys) can move the cursor onto a visible field but does not first-responder the Shortcuts WKWebView the way Matthew's real pointer does. Attempts at 15:58:02, 15:59:39, 16:02:17, 16:03:22, and 16:05:16 CT produced no new field-focus and did not type 'abc'. Live text-input proof in Shortcuts therefore depends on his real pointer, not bot-driven keys."
+    }
+  ],
+  "notDone": [
+    "Did not paste into Budget 2",
+    "Did not cancel the web view",
+    "Did not restart the bridge",
+    "Did not approve any gate",
+    "Did not touch his page while finalizing",
+    "Did not fix the missing gizmo affordances (move cue and others)",
+    "Did not treat synthetic HID typing as a live proof"
+  ]
+}

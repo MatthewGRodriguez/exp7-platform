@@ -441,6 +441,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 16:14 CT, Ash
+- Matthew at 16:11 CT: "some of the gizmos don't show like for moving, it's fine for now we'll move on." I did not touch his page, paste, cancel, or approve any gate.
+- Finalized stage 11. Collected his real source=pointer begin+end pairs (livePointerPairs rule, no faking) from token g11-1795902830815-2lb2f4 and earlier official sessions: 14 pairs on the current token (15:57:28–16:10:18 CT, Board scale/rotate/move and one Calendar move), 11 from g11-1795895975687-5bl9oj (14:04:10–14:13:14 CT, Calendar/Resources/Plan), 8 from g11-1795901093952-nmv1u7 (15:29:15–15:30:59 CT, Calendar scale/move/pivot). Total 33 pairs, all source=pointer, no dangling begins. Plus 6 field-focus events from his 15:57:06–15:57:39 CT Board Name/Unit/Stock clicks. The 15:55:02 CT field-focus on 'Item category name' is from the official proof-run's dispatched pointerdown and is not counted as his.
+- live-interactions check is now PASS on those real pairs. Official proofs at 15:55:10 CT stay 88/0; the QA row at proof end was blocked because livePairs=0 then, and that snapshot was left as-is. Pack is still d0810bb.
+- Known open issues, not fixed: (1) some gizmo affordances, such as the move cue, do not show — he still produced real move pairs, so the hit can register when the cue art is missing; (2) synthetic HID typing cannot reach Shortcuts WKWebView (bot-driven CGEvent clicks/keys after 15:58 produced no field-focus and did not type "abc").
+- Evidence: tests/exp7-composer/official-s11-2026-11-28-final.json and tests/exp7-composer/official-s11-2026-11-28-final/matthew-live-pointer-pairs.json. Inboxes: official-s11-2026-11-28-1549/inbox-1611.json and official-s11-2026-11-28-1519/inbox-1531.json.
+
 ### 2026-11-28 16:06 CT, Ash
 - Matthew reconnected at 15:49:15 CT (cancel, play, Connect; no paste). Origin=null, bridge 0.9.2 PID 94206 still up (not restarted). I did not paste, cancel, or approve any gate.
 - GET /composer/ from Origin: null matches pack d0810bb: composer-app.mjs 52007 B md5 96a637018b35983a07672470cb483c1a, lib 29237 B / bdf16f23734d319e5f29abae43ddf4e1, proof-run.mjs 42917 B / bac8e198f150ee1ea31911263cf69614, composer.html 2080 B. The official stage 11 load at 15:53:50 CT served the same byte sizes from origin=null.

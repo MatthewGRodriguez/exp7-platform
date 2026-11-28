@@ -1,0 +1,625 @@
+{
+  "format": "exp7-pipeline-composer-live-interactions/1",
+  "collectedAtCT": "2026-11-28 16:14:17 CT",
+  "rule": "livePointerPairs in tests/exp7-composer/composer-lib.mjs: consecutive source=pointer begin then end. Proof gestures (source=proof) and unpaired begins do not count. No backfill, no synthetic HID pairs.",
+  "startingToken": "g11-1795902830815-2lb2f4",
+  "includesEarlierSessions": true,
+  "summary": {
+    "livePairs": 33,
+    "fieldFocusFromMatthew": 6,
+    "modes": {
+      "scale": 19,
+      "rotate": 3,
+      "move": 10,
+      "pivot": 1
+    },
+    "views": {
+      "budget": 14,
+      "resources": 4,
+      "reqs": 2,
+      "budget_board": 13
+    },
+    "allSourcePointer": true,
+    "noDanglingBegin": true,
+    "liveInteractionsCheck": "PASS"
+  },
+  "sessions": [
+    {
+      "label": "official-s11-1400",
+      "token": "g11-1795895975687-5bl9oj",
+      "officialStage11AtCT": "2026-11-28 14:00:03 CT",
+      "matthewUseWindowCT": "2026-11-28 14:04:10\u201314:13:14 CT",
+      "inbox": "tests/exp7-composer/official-s11-2026-11-28-1400/matthew-live-pointer-pairs.json",
+      "note": "Collected read-only at 14:17:40 CT from GET /composer-result on this token after Matthew used the live composer. 11 begin+end source=pointer pairs. No field-focus (text input was not yet working in Shortcuts).",
+      "livePairs": 11,
+      "counts": {
+        "n": 11,
+        "modes": {
+          "scale": 6,
+          "rotate": 1,
+          "move": 4
+        },
+        "views": {
+          "budget": 5,
+          "resources": 4,
+          "reqs": 2
+        },
+        "allSourcePointer": true
+      },
+      "danglingBegin": false,
+      "fieldFocusFromMatthew": [],
+      "pairs": [
+        {
+          "i": 1,
+          "beginCT": "2026-11-28 14:04:10.630 CT",
+          "endCT": "2026-11-28 14:04:10.773 CT",
+          "mode": "scale",
+          "view": "budget",
+          "h": 1,
+          "durMs": 143,
+          "readout": "189 x 414",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 2,
+          "beginCT": "2026-11-28 14:04:11.399 CT",
+          "endCT": "2026-11-28 14:04:12.633 CT",
+          "mode": "scale",
+          "view": "budget",
+          "h": 1,
+          "durMs": 1234,
+          "readout": "189 x 393",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 3,
+          "beginCT": "2026-11-28 14:04:14.419 CT",
+          "endCT": "2026-11-28 14:04:16.698 CT",
+          "mode": "rotate",
+          "view": "budget",
+          "h": 0,
+          "durMs": 2279,
+          "readout": "-8.9 deg",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 4,
+          "beginCT": "2026-11-28 14:05:59.137 CT",
+          "endCT": "2026-11-28 14:06:00.620 CT",
+          "mode": "move",
+          "view": "budget",
+          "h": null,
+          "durMs": 1483,
+          "readout": "dx 75, dy -4",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 5,
+          "beginCT": "2026-11-28 14:06:02.117 CT",
+          "endCT": "2026-11-28 14:06:07.165 CT",
+          "mode": "scale",
+          "view": "budget",
+          "h": 2,
+          "durMs": 5048,
+          "readout": "171 x 356",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 6,
+          "beginCT": "2026-11-28 14:11:35.786 CT",
+          "endCT": "2026-11-28 14:11:38.815 CT",
+          "mode": "scale",
+          "view": "resources",
+          "h": 6,
+          "durMs": 3029,
+          "readout": "470 x 275",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 7,
+          "beginCT": "2026-11-28 14:11:40.551 CT",
+          "endCT": "2026-11-28 14:11:46.852 CT",
+          "mode": "scale",
+          "view": "resources",
+          "h": 7,
+          "durMs": 6301,
+          "readout": "346 x 275",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 8,
+          "beginCT": "2026-11-28 14:12:03.668 CT",
+          "endCT": "2026-11-28 14:12:03.815 CT",
+          "mode": "move",
+          "view": "reqs",
+          "h": null,
+          "durMs": 147,
+          "readout": "dx -0, dy 0",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 9,
+          "beginCT": "2026-11-28 14:12:25.701 CT",
+          "endCT": "2026-11-28 14:12:26.686 CT",
+          "mode": "move",
+          "view": "reqs",
+          "h": null,
+          "durMs": 985,
+          "readout": "dx -221, dy 47",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 10,
+          "beginCT": "2026-11-28 14:13:03.118 CT",
+          "endCT": "2026-11-28 14:13:05.587 CT",
+          "mode": "move",
+          "view": "resources",
+          "h": null,
+          "durMs": 2469,
+          "readout": "dx -102, dy 58",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 11,
+          "beginCT": "2026-11-28 14:13:13.100 CT",
+          "endCT": "2026-11-28 14:13:14.168 CT",
+          "mode": "scale",
+          "view": "resources",
+          "h": 3,
+          "durMs": 1068,
+          "readout": "104 x 275",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        }
+      ]
+    },
+    {
+      "label": "official-s11-1519",
+      "token": "g11-1795901093952-nmv1u7",
+      "officialStage11AtCT": "2026-11-28 15:26:12 CT",
+      "matthewUseWindowCT": "2026-11-28 15:29:15\u201315:30:59 CT",
+      "inbox": "tests/exp7-composer/official-s11-2026-11-28-1519/inbox-1531.json",
+      "note": "Official 15:26:12 CT QA left live-interactions BLOCKED (livePairs=0 at proof end). Matthew then used Calendar at 15:29:15\u201315:30:59 CT. Inbox dump at 15:31 CT has 8 begin+end source=pointer pairs. No field-focus.",
+      "livePairs": 8,
+      "counts": {
+        "n": 8,
+        "modes": {
+          "scale": 6,
+          "move": 1,
+          "pivot": 1
+        },
+        "views": {
+          "budget": 8
+        },
+        "allSourcePointer": true
+      },
+      "danglingBegin": false,
+      "fieldFocusFromMatthew": [],
+      "pairs": [
+        {
+          "i": 1,
+          "beginAt": "2026-11-28T21:29:15.620Z",
+          "endAt": "2026-11-28T21:29:21.528Z",
+          "beginCT": "2026-11-28 15:29:15.620 CT",
+          "endCT": "2026-11-28 15:29:21.528 CT",
+          "durMs": 5908,
+          "mode": "scale",
+          "view": "budget",
+          "h": 3,
+          "readout": "566 x 420",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 2,
+          "beginAt": "2026-11-28T21:29:31.912Z",
+          "endAt": "2026-11-28T21:29:36.012Z",
+          "beginCT": "2026-11-28 15:29:31.912 CT",
+          "endCT": "2026-11-28 15:29:36.012 CT",
+          "durMs": 4100,
+          "mode": "scale",
+          "view": "budget",
+          "h": 4,
+          "readout": "301 x 400",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 3,
+          "beginAt": "2026-11-28T21:29:39.929Z",
+          "endAt": "2026-11-28T21:29:42.527Z",
+          "beginCT": "2026-11-28 15:29:39.929 CT",
+          "endCT": "2026-11-28 15:29:42.527 CT",
+          "durMs": 2598,
+          "mode": "scale",
+          "view": "budget",
+          "h": 1,
+          "readout": "122 x 390",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 4,
+          "beginAt": "2026-11-28T21:29:43.761Z",
+          "endAt": "2026-11-28T21:29:46.394Z",
+          "beginCT": "2026-11-28 15:29:43.761 CT",
+          "endCT": "2026-11-28 15:29:46.394 CT",
+          "durMs": 2633,
+          "mode": "scale",
+          "view": "budget",
+          "h": 3,
+          "readout": "524 x 390",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 5,
+          "beginAt": "2026-11-28T21:29:56.129Z",
+          "endAt": "2026-11-28T21:29:57.746Z",
+          "beginCT": "2026-11-28 15:29:56.129 CT",
+          "endCT": "2026-11-28 15:29:57.746 CT",
+          "durMs": 1617,
+          "mode": "move",
+          "view": "budget",
+          "h": null,
+          "readout": "dx 110, dy -36",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 6,
+          "beginAt": "2026-11-28T21:29:59.645Z",
+          "endAt": "2026-11-28T21:30:01.362Z",
+          "beginCT": "2026-11-28 15:29:59.645 CT",
+          "endCT": "2026-11-28 15:30:01.362 CT",
+          "durMs": 1717,
+          "mode": "pivot",
+          "view": "budget",
+          "h": null,
+          "readout": "pivot",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 7,
+          "beginAt": "2026-11-28T21:30:02.629Z",
+          "endAt": "2026-11-28T21:30:05.546Z",
+          "beginCT": "2026-11-28 15:30:02.629 CT",
+          "endCT": "2026-11-28 15:30:05.546 CT",
+          "durMs": 2917,
+          "mode": "scale",
+          "view": "budget",
+          "h": 3,
+          "readout": "522 x 935",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 8,
+          "beginAt": "2026-11-28T21:30:58.679Z",
+          "endAt": "2026-11-28T21:30:59.760Z",
+          "beginCT": "2026-11-28 15:30:58.679 CT",
+          "endCT": "2026-11-28 15:30:59.760 CT",
+          "durMs": 1081,
+          "mode": "scale",
+          "view": "budget",
+          "h": 7,
+          "readout": "538 x 754",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        }
+      ]
+    },
+    {
+      "label": "official-s11-1549-current",
+      "token": "g11-1795902830815-2lb2f4",
+      "officialStage11AtCT": "2026-11-28 15:55:10 CT",
+      "matthewUseWindowCT": "2026-11-28 15:57:06\u201316:10:18 CT",
+      "inbox": "tests/exp7-composer/official-s11-2026-11-28-1549/inbox-1611.json",
+      "note": "Official 15:55:10 CT QA left live-interactions BLOCKED (livePairs=0 at proof end). Matthew then focused Board fields and dragged Board/Calendar. Inbox dump at 16:12 CT has 14 begin+end source=pointer pairs and 6 field-focus events from his pointer. A seventh field-focus at 15:55:02 CT is from the official proof-run's dispatched pointerdown and is listed separately, not counted as his.",
+      "livePairs": 14,
+      "counts": {
+        "n": 14,
+        "modes": {
+          "scale": 7,
+          "rotate": 2,
+          "move": 5
+        },
+        "views": {
+          "budget_board": 13,
+          "budget": 1
+        },
+        "allSourcePointer": true
+      },
+      "danglingBegin": false,
+      "fieldFocusFromMatthew": [
+        {
+          "at": "2026-11-28T21:57:06.977Z",
+          "atCT": "2026-11-28 15:57:06.977 CT",
+          "type": "field-focus",
+          "source": "pointer",
+          "view": "budget_board",
+          "tf": "Name",
+          "fromMatthew": true,
+          "note": "Matthew's real Shortcuts pointer"
+        },
+        {
+          "at": "2026-11-28T21:57:12.005Z",
+          "atCT": "2026-11-28 15:57:12.005 CT",
+          "type": "field-focus",
+          "source": "pointer",
+          "view": "budget_board",
+          "tf": "Unit",
+          "fromMatthew": true,
+          "note": "Matthew's real Shortcuts pointer"
+        },
+        {
+          "at": "2026-11-28T21:57:32.767Z",
+          "atCT": "2026-11-28 15:57:32.767 CT",
+          "type": "field-focus",
+          "source": "pointer",
+          "view": "budget_board",
+          "tf": "Unit",
+          "fromMatthew": true,
+          "note": "Matthew's real Shortcuts pointer"
+        },
+        {
+          "at": "2026-11-28T21:57:37.204Z",
+          "atCT": "2026-11-28 15:57:37.204 CT",
+          "type": "field-focus",
+          "source": "pointer",
+          "view": "budget_board",
+          "tf": "Stock",
+          "fromMatthew": true,
+          "note": "Matthew's real Shortcuts pointer"
+        },
+        {
+          "at": "2026-11-28T21:57:39.035Z",
+          "atCT": "2026-11-28 15:57:39.035 CT",
+          "type": "field-focus",
+          "source": "pointer",
+          "view": "budget_board",
+          "tf": "Unit",
+          "fromMatthew": true,
+          "note": "Matthew's real Shortcuts pointer"
+        },
+        {
+          "at": "2026-11-28T21:57:39.986Z",
+          "atCT": "2026-11-28 15:57:39.986 CT",
+          "type": "field-focus",
+          "source": "pointer",
+          "view": "budget_board",
+          "tf": "Stock",
+          "fromMatthew": true,
+          "note": "Matthew's real Shortcuts pointer"
+        }
+      ],
+      "fieldFocusFromOfficialProof": [
+        {
+          "at": "2026-11-28T21:55:02.630Z",
+          "atCT": "2026-11-28 15:55:02.630 CT",
+          "type": "field-focus",
+          "source": "pointer",
+          "view": "budget_board",
+          "tf": "Item category name",
+          "fromMatthew": false,
+          "note": "Official proof-run dispatched a PointerEvent through the canvas path; tagged source=pointer but not Matthew's hand. Not counted as his live field-focus."
+        }
+      ],
+      "pairs": [
+        {
+          "i": 1,
+          "beginAt": "2026-11-28T21:57:28.535Z",
+          "endAt": "2026-11-28T21:57:31.838Z",
+          "beginCT": "2026-11-28 15:57:28.535 CT",
+          "endCT": "2026-11-28 15:57:31.838 CT",
+          "durMs": 3303,
+          "mode": "scale",
+          "view": "budget_board",
+          "h": 4,
+          "readout": "253 x 296",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 2,
+          "beginAt": "2026-11-28T21:57:49.168Z",
+          "endAt": "2026-11-28T21:57:55.833Z",
+          "beginCT": "2026-11-28 15:57:49.168 CT",
+          "endCT": "2026-11-28 15:57:55.833 CT",
+          "durMs": 6665,
+          "mode": "rotate",
+          "view": "budget_board",
+          "h": 6,
+          "readout": "-0.8 deg",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 3,
+          "beginAt": "2026-11-28T21:57:57.582Z",
+          "endAt": "2026-11-28T21:58:00.333Z",
+          "beginCT": "2026-11-28 15:57:57.582 CT",
+          "endCT": "2026-11-28 15:58:00.333 CT",
+          "durMs": 2751,
+          "mode": "scale",
+          "view": "budget_board",
+          "h": 6,
+          "readout": "203 x 413",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 4,
+          "beginAt": "2026-11-28T22:09:14.322Z",
+          "endAt": "2026-11-28T22:09:15.874Z",
+          "beginCT": "2026-11-28 16:09:14.322 CT",
+          "endCT": "2026-11-28 16:09:15.874 CT",
+          "durMs": 1552,
+          "mode": "rotate",
+          "view": "budget_board",
+          "h": 0,
+          "readout": "-1.2 deg",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 5,
+          "beginAt": "2026-11-28T22:09:22.288Z",
+          "endAt": "2026-11-28T22:09:24.622Z",
+          "beginCT": "2026-11-28 16:09:22.288 CT",
+          "endCT": "2026-11-28 16:09:24.622 CT",
+          "durMs": 2334,
+          "mode": "scale",
+          "view": "budget_board",
+          "h": 5,
+          "readout": "137 x 357",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 6,
+          "beginAt": "2026-11-28T22:09:26.170Z",
+          "endAt": "2026-11-28T22:09:28.603Z",
+          "beginCT": "2026-11-28 16:09:26.170 CT",
+          "endCT": "2026-11-28 16:09:28.603 CT",
+          "durMs": 2433,
+          "mode": "scale",
+          "view": "budget_board",
+          "h": 4,
+          "readout": "87 x 463",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 7,
+          "beginAt": "2026-11-28T22:09:29.786Z",
+          "endAt": "2026-11-28T22:09:34.870Z",
+          "beginCT": "2026-11-28 16:09:29.786 CT",
+          "endCT": "2026-11-28 16:09:34.870 CT",
+          "durMs": 5084,
+          "mode": "scale",
+          "view": "budget_board",
+          "h": 3,
+          "readout": "277 x 463",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 8,
+          "beginAt": "2026-11-28T22:09:42.973Z",
+          "endAt": "2026-11-28T22:09:46.608Z",
+          "beginCT": "2026-11-28 16:09:42.973 CT",
+          "endCT": "2026-11-28 16:09:46.608 CT",
+          "durMs": 3635,
+          "mode": "move",
+          "view": "budget_board",
+          "h": null,
+          "readout": "dx -51, dy 48",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 9,
+          "beginAt": "2026-11-28T22:09:51.237Z",
+          "endAt": "2026-11-28T22:09:51.418Z",
+          "beginCT": "2026-11-28 16:09:51.237 CT",
+          "endCT": "2026-11-28 16:09:51.418 CT",
+          "durMs": 181,
+          "mode": "move",
+          "view": "budget_board",
+          "h": null,
+          "readout": "",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 10,
+          "beginAt": "2026-11-28T22:09:51.841Z",
+          "endAt": "2026-11-28T22:09:52.035Z",
+          "beginCT": "2026-11-28 16:09:51.841 CT",
+          "endCT": "2026-11-28 16:09:52.035 CT",
+          "durMs": 194,
+          "mode": "move",
+          "view": "budget_board",
+          "h": null,
+          "readout": "",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 11,
+          "beginAt": "2026-11-28T22:09:52.770Z",
+          "endAt": "2026-11-28T22:09:54.652Z",
+          "beginCT": "2026-11-28 16:09:52.770 CT",
+          "endCT": "2026-11-28 16:09:54.652 CT",
+          "durMs": 1882,
+          "mode": "move",
+          "view": "budget_board",
+          "h": null,
+          "readout": "dx 76, dy -70",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 12,
+          "beginAt": "2026-11-28T22:09:55.936Z",
+          "endAt": "2026-11-28T22:09:57.071Z",
+          "beginCT": "2026-11-28 16:09:55.936 CT",
+          "endCT": "2026-11-28 16:09:57.071 CT",
+          "durMs": 1135,
+          "mode": "scale",
+          "view": "budget_board",
+          "h": 7,
+          "readout": "300 x 462",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 13,
+          "beginAt": "2026-11-28T22:09:58.270Z",
+          "endAt": "2026-11-28T22:09:59.725Z",
+          "beginCT": "2026-11-28 16:09:58.270 CT",
+          "endCT": "2026-11-28 16:09:59.725 CT",
+          "durMs": 1455,
+          "mode": "scale",
+          "view": "budget_board",
+          "h": 6,
+          "readout": "221 x 373",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        },
+        {
+          "i": 14,
+          "beginAt": "2026-11-28T22:10:14.354Z",
+          "endAt": "2026-11-28T22:10:18.271Z",
+          "beginCT": "2026-11-28 16:10:14.354 CT",
+          "endCT": "2026-11-28 16:10:18.271 CT",
+          "durMs": 3917,
+          "mode": "move",
+          "view": "budget",
+          "h": null,
+          "readout": "dx 190, dy 3",
+          "sourceBegin": "pointer",
+          "sourceEnd": "pointer"
+        }
+      ]
+    }
+  ],
+  "excluded": {
+    "official-s11-1146": "Token g11-1795888226175-dldtmi had 6 untagged proof begins (no ends) in a 140 ms burst at 11:50:38 CT. Corrected to BLOCKED. Not counted.",
+    "official-s11-1115": "Failed official run. Not counted.",
+    "botDrivenSyntheticTyping": "CGEvent/HID clicks and keys after 15:58 CT produced no new field-focus and did not type 'abc'. Nothing from those attempts is in this collection as a live pair or field-focus.",
+    "officialProofFieldFocus": "15:55:02.630 CT field-focus on Board 'Item category name' is tagged source=pointer because the official proof dispatched a PointerEvent through the canvas path. It is listed under official-s11-1549-current.fieldFocusFromOfficialProof and is not counted as Matthew's live field-focus."
+  }
+}
