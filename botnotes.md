@@ -441,6 +441,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 10:29 CT, Ash
+- Matthew reconnected at 10:18:45 CT from the file:// page (origin="null"). Bridge 0.9.2 PID 94206 stayed up; pageConnected true. I did not approve any gate (gate 11 seq 13 is still his 09:28:03 CT approval, empty note). I did not change the WS origin rule and did not restart the bridge.
+- f1adcc6 had a literal `</script>` in the pb11 srcdoc inject string, which ended the page's main inline script and broke Connect. Matthew already escaped it as `<\/script>` on the Mac (backup exp7-workflow.pre-script-escape.html). I applied the same escape in exp7-budget-studies main and added a test that every inline JS script, extracted as a browser would, parses under `node --check` (43 pipeline checks). I did not overwrite his live page for that escape alone: the only other byte-diff was his `--rule: #494d5c` vs the repo `#d9dbe2`, which I left alone at the time.
+- set_spec brief bmwy1jyjnxx; stages 0–10 re-run against existing approvals: 0–6 and 8–10 PASS, 7 Moho SKIPPED. Stage 10: 12 pass, 0 fail, 6 blocked (banned-words, click-path-measured, click-motion-works, safari-webgpu, screen-reader, release-pack).
+- Stage 11 FAILED again at 10:26:06 CT. New evidence: the srcdoc iframe load event fired, and the parent fetched GET /composer/composer.html 27283 B origin=null, then nothing — no composer-lib.mjs, lean, wasm, or POST /composer-result (not even the html-executed heartbeat). Scripts still did not run (or could not import http modules) from the null-origin srcdoc document. No matrix/pixel/tap/reorder proofs; no live interactions recorded. Nothing was faked as a pass.
+- Follow-up fix in the same drop: pb11 now preloads the composer pack (modules, JRender, fonts, lean, gizmo art, cursors) in the parent and injects `__COMPOSER_BLOBS__` object URLs; composer get()/packURL use those blobs so the srcdoc iframe does not have to import or fetch http://127.0.0.1 from a file:// origin. The inject closer stays escaped. This page change needs a file:// reload + Connect before stage 11 can be re-run. Fixtures only.
+
 ### 2026-11-28 10:10 CT, Ash
 - Matthew reconnected at 10:02:40 CT from the file:// page (origin="null"). Bridge 0.9.2 PID 94206, pageConnected true. I did not change the WS origin rule (still null/file only); the http://127.0.0.1:8978/exp7-workflow.html route still cannot Connect, as required.
 - Gate 11 seq 13 remains his 09:28:03 CT approval (empty note, defaults). I did not approve it. set_spec brief bmwy1jyjnxx; stages 0–10 re-run against existing approvals: 0–6 and 8–10 PASS, 7 Moho SKIPPED. Stage 10: 12 pass, 0 fail, 6 blocked (same list as before).

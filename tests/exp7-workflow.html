@@ -12806,17 +12806,52 @@ async function readDesignCraftBuf(buf, label) {
       }
       return null;
     }
-    var html;
+    var html, blobs = {};
+    function mimeOf(path) {
+      if (/\.mjs$|\.js$/.test(path)) return "text/javascript";
+      if (/\.json$/.test(path)) return "application/json";
+      if (/\.wasm$/.test(path)) return "application/wasm";
+      if (/\.png$/.test(path)) return "image/png";
+      if (/\.html$/.test(path)) return "text/html";
+      return "application/octet-stream";
+    }
+    var packFiles = [
+      "composer-lib.mjs", "fixtures-budget.mjs", "proof-run.mjs",
+      "gizmo-art/gizmo-parts.json", "gizmo-art/cursors.json",
+      "exp7-jrender/src/jrender.js", "exp7-jrender/src/jrender-images.js", "exp7-jrender/src/jrender.wasm",
+      "exp7-jrender/src/fonts/jr-font.jrf", "exp7-jrender/src/fonts/jr-font-bold.jrf",
+      "exp7-jrender/src/fonts/jr-font-ss3.jrf", "exp7-jrender/src/fonts/jr-font-ss3-semibold.jrf",
+      "gizmo-probe/lean-1.8.125.html"
+    ];
+    ["distort", "move", "perspective", "pivot", "rotate-ne", "rotate-nw", "rotate-se", "rotate-sw", "scale-ew", "scale-nesw", "scale-ns", "scale-nwse", "skew-x", "skew-y"].forEach(function (id) {
+      packFiles.push("gizmo-art/png32/" + id + ".png");
+      packFiles.push("gizmo-art/png64/" + id + "@2x.png");
+    });
     try {
       var hr = await fetch(pack + "composer.html?t=" + Date.now(), { cache: "no-store" });
       if (!hr.ok) throw new Error("GET composer.html HTTP " + hr.status);
       html = await hr.text();
+      await Promise.all(packFiles.map(async function (rel) {
+        var url = pack + rel;
+        var r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) throw new Error("GET " + rel + " HTTP " + r.status);
+        var buf = await r.arrayBuffer();
+        blobs[url] = URL.createObjectURL(new Blob([buf], { type: mimeOf(rel) }));
+      }));
     } catch (e) {
       throw new Error("could not fetch the composer pack from the bridge: " + ((e && e.message) || e));
     }
-    html = html.replace("from './fixtures-budget.mjs'", "from '" + pack + "fixtures-budget.mjs'").replace("from './composer-lib.mjs'", "from '" + pack + "composer-lib.mjs'");
-    var inject = "<script>window.__COMPOSER_PACK__=" + JSON.stringify(pack) + ";window.__COMPOSER_PARAMS__=" + JSON.stringify(params) + ";</script>\n";
-    if (html.indexOf("<script type=\"module\">") >= 0) html = html.replace("<script type=\"module\">", inject + "<script type=\"module\">");
+    function rewriteImport(htmlSrc, spec, abs) {
+      if (!abs) return htmlSrc;
+      return htmlSrc.split("from '" + spec + "'").join("from '" + abs + "'").split('from "' + spec + '"').join('from "' + abs + '"');
+    }
+    html = rewriteImport(html, "./fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
+    html = rewriteImport(html, pack + "fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
+    html = rewriteImport(html, "./composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
+    html = rewriteImport(html, pack + "composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
+    var inject = "<script>window.__COMPOSER_PACK__=" + JSON.stringify(pack) + ";window.__COMPOSER_PARAMS__=" + JSON.stringify(params) + ";window.__COMPOSER_BLOBS__=" + JSON.stringify(blobs) + ";<\/script>\n";
+    if (html.indexOf("<head>") >= 0) html = html.replace("<head>", "<head>\n" + inject);
+    else if (html.indexOf("<script type=\"module\">") >= 0) html = html.replace("<script type=\"module\">", inject + "<script type=\"module\">");
     else html = inject + html;
     var proof = await new Promise(function (resolve, reject) {
       var done = false;

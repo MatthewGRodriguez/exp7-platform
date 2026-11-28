@@ -1,6 +1,9 @@
 // Unit checks for the pipeline block (d20, box and generic parts kinds) in exp7-workflow.html (node tests/exp7-pipeline.test.mjs). No apps, no network.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import zlib from "node:zlib";
 import vm from "node:vm";
 const html = readFileSync(process.argv[2] || new URL("./exp7-workflow.html", import.meta.url), "utf8");
@@ -544,7 +547,55 @@ t("stage 11 composer reports proofs over postMessage and the bridge inbox", () =
   assert.match(comp, /packURL/);
   assert.match(html, /frame\.srcdoc = html/);
   assert.match(html, /__COMPOSER_PARAMS__/);
+  assert.match(html, /__COMPOSER_BLOBS__/);
+  assert.match(comp, /blobOr/);
+  assert.match(html, /URL\.createObjectURL/);
   assert.doesNotMatch(html, /If the composer frame is blank, open http:\/\/127\.0\.0\.1/);
 });
+
+t("every inline script in the page parses (no raw </script> inside script strings)", () => {
+  const lower = html.toLowerCase();
+  const isJsType = (type) => {
+    if (!type) return true;
+    const typ = type.toLowerCase();
+    if (typ === "module") return true;
+    return typ.startsWith("text/javascript") || typ.startsWith("application/javascript") || typ.startsWith("application/ecmascript") || typ.startsWith("text/ecmascript");
+  };
+  const scripts = [];
+  let i = 0;
+  while (true) {
+    const open = lower.indexOf("<script", i);
+    if (open < 0) break;
+    const next = html[open + 7] || "";
+    if (/[a-z0-9-]/i.test(next)) { i = open + 7; continue; }
+    const gt = html.indexOf(">", open);
+    if (gt < 0) break;
+    const attrs = html.slice(open + 7, gt);
+    const close = lower.indexOf("</script>", gt + 1);
+    if (close < 0) throw new Error("unterminated <script> at " + open);
+    i = close + 9;
+    if (/\bsrc\s*=/.test(attrs)) continue;
+    const typeM = attrs.match(/\btype\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const type = (typeM && (typeM[2] || typeM[3] || typeM[4])) || "";
+    if (!isJsType(type)) continue;
+    scripts.push({ type, body: html.slice(gt + 1, close), open, close });
+  }
+  assert.ok(scripts.length >= 4, "expected several inline JS scripts, got " + scripts.length);
+  const dir = mkdtempSync(join(tmpdir(), "exp7-page-scripts-"));
+  try {
+    scripts.forEach((s, n) => {
+      const module = s.type.toLowerCase() === "module";
+      const file = join(dir, "script-" + n + (module ? ".mjs" : ".js"));
+      writeFileSync(file, s.body);
+      const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+      assert.equal(r.status, 0, "inline script #" + n + " starting at " + s.open + " (" + s.body.length + " B) failed to parse — a raw </script> inside a JS string closes the HTML script early. stderr: " + (r.stderr || r.stdout || "").slice(0, 500));
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  // The srcdoc inject string must escape the closer so the parser keeps the rest of pb11.
+  assert.match(html, /__COMPOSER_BLOBS__=" \+ JSON\.stringify\(blobs\) \+ ";<\\\/script>/);
+});
+
 console.log(n + " checks passed");
 

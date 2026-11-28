@@ -48,7 +48,11 @@ const qget = (k, d) => { const v = PARAMS[k]; return (v != null && v !== '') ? v
 const SRC = (qget('src') || new URL('exp7-jrender/src/', PACK).href).replace(/\/?$/, '/');
 const LEAN = qget('lean') || new URL('gizmo-probe/lean-1.8.125.html', PACK).href;
 const packBase = PACK.endsWith('/') ? PACK : PACK + '/';
-const packURL = (rel) => new URL(rel, packBase);
+function blobOr(href) {
+  const blobs = (typeof window !== 'undefined' && window.__COMPOSER_BLOBS__) || {};
+  return blobs[href] || href;
+}
+const packURL = (rel) => new URL(blobOr(new URL(rel, packBase).href));
 const statusEl = document.getElementById('status'), errors = [];
 const status = (t, bad) => { statusEl.textContent = t + (errors.length ? '\nErrors:\n' + errors.join('\n') : ''); statusEl.className = bad || errors.length ? 'bad' : ''; };
 let bootReported = false, proofsRan = false;
@@ -80,7 +84,7 @@ const P = { artW: 1280, artH: 900, panelW: 280, stripH: 40, handle: 8, hit: 12, 
 const T = { ink: [0x24, 0x23, 0x2B], muted: [0x4D, 0x4C, 0x57], line: [0xDC, 0xDC, 0xE3], page: [255, 255, 255], desk: [0xF3, 0xF3, 0xF5], wash: [0xEC, 0xEA, 0xF3], accent: [0x7D, 0x74, 0xA8] };
 const LAYERS = [['budget', 'Calendar'], ['budget_board', 'Board'], ['reqs', 'Plan'], ['resources', 'Resources'], ['board_expense', 'Expense board'], ['board_income', 'Income board'], ['board_debt', 'Debt board'], ['board_asset', 'Asset board']];
 
-async function get(u, kind) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ': HTTP ' + r.status); return kind === 'text' ? r.text() : new Uint8Array(await r.arrayBuffer()); }
+async function get(u, kind) { const href = blobOr(new URL(u, packBase).href); const r = await fetch(href, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ': HTTP ' + r.status); return kind === 'text' ? r.text() : new Uint8Array(await r.arrayBuffer()); }
 const b64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 const run = (code, name) => { const s = document.createElement('script'); s.textContent = code + '\n//# sourceURL=' + name; document.body.appendChild(s); };
 
