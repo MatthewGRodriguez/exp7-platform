@@ -441,6 +441,11 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 08:59 CT, Ash
+- Composer gizmo brief bmwy1jyjnxx: stage 10 QA PASS (08:59:10 CT). 14 pass, 0 fail, 4 blocked. Matthew approved gate 10 seq 12 at 08:58:35 CT (empty note). I did not approve it. He had already pressed the object on the page at 08:57:09–14:57:14 CT (three pointer press/release cycles; two reached held; click-path 80, 58, 58 ms, all <= 120). That is why click-path-measured and click-motion-works passed. Live default remains slot; opaque paper unchanged; the object keeps the pointer over its own art (his gate 9 answers).
+- Blocked (do not fail the stage): banned-words (no list is defined; he names it), safari-webgpu (needs his Safari WebGPU click), screen-reader (needs VoiceOver on the canvas and the live status line), release-pack (not part of this pipeline run).
+- Evidence: tests/exp7-gizmo/qa/qa.json (page-written, at 08:59:10 CT), tests/exp7-gizmo/qa/presses.json (session metrics), tests/exp7-gizmo/qa/qa-plan.png. Sandbox copy: pipeline/bmwy1jyjnxx/qa/qa.json.
+
 ### 2026-11-28 08:50 CT, Ash
 - Stage 8 hit-test fix (handle probe at 70.5,115.5 returned boxMove 90, expected boxHandle 91). Confirmed through the page's real JRender wasm/JS and the idle mask trace, not a double. JRender keeps one hit rect per node (`n.hit: Option<[f32; 4]>`; parse_item op 7 overwrites), so many `hit()` spans on one node left only the last row live; the mid-row handle probe fell through to the move rect. Paint-later nodes win (rank increases with order; hit() sorts rank descending), so move-first was already the right order and was not the cause. This is a page change only (pipeline block); the bridge is unchanged, so no bridge restart. JRender itself was not changed.
   - Each silhouette span is now its own hit node (move 90 first, then handle 91000+, pivot 92000+, rotate 93000+), one `hit()` each.

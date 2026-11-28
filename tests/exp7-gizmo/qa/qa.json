@@ -1,0 +1,97 @@
+{
+ "format": "exp7-pipeline-qa/1",
+ "briefId": "bmwy1jyjnxx",
+ "at": "2026-11-28T14:59:09.993Z",
+ "checks": [
+  {
+   "id": "gates-before-art",
+   "status": "PASS",
+   "detail": "every stage 1..9 ran after its gate was approved: 1 ok, 2 ok, 3 ok, 4 ok, 5 ok, 6 ok, 7 ok, 8 ok, 9 ok"
+  },
+  {
+   "id": "references",
+   "status": "PASS",
+   "detail": "5 stored with source pages and licences"
+  },
+  {
+   "id": "ascii-only",
+   "status": "PASS",
+   "detail": "art SVGs, state table and store records"
+  },
+  {
+   "id": "banned-words",
+   "status": "BLOCKED",
+   "detail": "no banned-word list is defined for this pipeline; Matthew names it"
+  },
+  {
+   "id": "state-table",
+   "status": "PASS",
+   "detail": "valid; click-path edges <= 120 ms"
+  },
+  {
+   "id": "click-path-measured",
+   "status": "PASS",
+   "detail": "pointerdown to next frame: 80, 58, 58 ms"
+  },
+  {
+   "id": "perspective",
+   "status": "PASS",
+   "detail": "max 0.000 px; 24 mm negative 20.9 px fails"
+  },
+  {
+   "id": "contrast",
+   "status": "PASS",
+   "detail": "button label 13.06:1, title 15.55:1, status 8.44:1 (flat fills; no text sits on the object art)"
+  },
+  {
+   "id": "clipcheck",
+   "status": "PASS",
+   "detail": "no art point outside its view box"
+  },
+  {
+   "id": "no-idle-raf",
+   "status": "PASS",
+   "detail": "frames requested 331->331, run 331->331, pending false over 1 s idle"
+  },
+  {
+   "id": "matchMedia-missing",
+   "status": "PASS",
+   "detail": "reduced-motion check runs without matchMedia"
+  },
+  {
+   "id": "reduced-motion",
+   "status": "PASS",
+   "detail": "prefers-reduced-motion: no frames, the end pose at once (now false)"
+  },
+  {
+   "id": "hidden-pause",
+   "status": "PASS",
+   "detail": "visibilitychange hidden while opening/closing finishes it and stops the timers"
+  },
+  {
+   "id": "slot-overlay",
+   "status": "PASS",
+   "detail": "slot: card 400x320 + object 320x320 side by side; overlay: object over the card in one layout pass, the object takes the pointer over its art, empty space falls"
+  },
+  {
+   "id": "click-motion-works",
+   "status": "PASS",
+   "detail": "11 click(s): press (pointer), release (leave), rest (leave), press (pointer), held (pointer), release (leave), rest (leave), press (pointer), held (pointer), release (leave), rest (leave)"
+  },
+  {
+   "id": "safari-webgpu",
+   "status": "BLOCKED",
+   "detail": "needs Matthew: click the object in Safari on the Mac (WebGPU), look at the frames"
+  },
+  {
+   "id": "screen-reader",
+   "status": "BLOCKED",
+   "detail": "needs Matthew: VoiceOver on the canvas (aria-label) and the live status line"
+  },
+  {
+   "id": "release-pack",
+   "status": "BLOCKED",
+   "detail": "sandbox-only release test pack is the workflow table's release row; not part of this pipeline run"
+  }
+ ]
+}
