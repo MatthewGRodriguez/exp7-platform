@@ -290,12 +290,12 @@ t("holes: a pivot ring with a cross (4 background quadrants) traces to one compo
   const area = (Lp) => Lp.reduce((a, u, i) => { const v = Lp[(i + 1) % Lp.length]; return a + u[0] * v[1] - v[0] * u[1]; }, 0) / 2;
   assert.ok(area(sil.loops[0]) < 0 && sil.holes[0].every((hh) => area(hh) > 0));
   // drawn: one body shape with 4 holes per pivot layer; dcSteps makes one $compound (5 paths), counted as one shape
-  const doc = P.object.drawPlan(L, f).object, d = doc.drawings.find((x) => x.id === "idle"), comp = d.shapes.filter((x) => x.holes);
+  const doc = P.object.drawPlan(L, f).object, d = doc.drawings.find((x) => x.id === "idle"), comp = d.shapes.filter((x) => x.role === "body" && x.holes);
   // the pivot's silhouette holds the 4 quadrants; a part painted before it extends under it, so its silhouette is cut there too
   assert.equal(comp.find((x) => x.part === "Plate" && x.band === 0).holes.length, 4);
   if (idle.order[0] === "Lever") assert.equal(comp.find((x) => x.part === "Lever" && x.band === 0).holes.length, 4);
   const one = { w: doc.w, h: doc.h, drawings: [d] }, st = P.dcSteps(one), cs = st.batches.body.filter((x) => x.command === P.DC_COMPOUND);
-  assert.equal(cs.length, comp.length); assert.equal(st.compounds, comp.length); assert.equal(cs[0].params.paths.length, 1 + comp[0].holes.length);
+  assert.equal(cs.length, comp.length); assert.equal(st.compounds, d.shapes.filter((x) => x.holes).length); assert.equal(cs[0].params.paths.length, 1 + comp[0].holes.length);
   assert.equal(st.perDrawing[0].counts.body, d.shapes.filter((x) => x.role === "body").length);
   const ch = JSON.parse(JSON.stringify(P.dcChunks(st.batches.body, 400)));
   const ip = ch.findIndex((c) => c.kind === "paths"); assert.ok(ip >= 0); assert.equal(ch[ip + 1].kind, "compound");
@@ -329,5 +329,67 @@ t("holes: negative cases (a hole outside every outer, a part ringing an earlier 
     const idle = P.object.maskTrace(L, {}, images, ids).poses.idle, names = ["Plate", "Lever"];
     assert.equal(idle.holes.length, 0); assert.deepEqual([...idle.order], [names[ringId - 1], names[islandId - 1]]);
   }
+});
+
+t("draw plan: one tight shadow per part, light-model offset, no hull slab, no hover tint", () => {
+  const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8")), S = P.object.setup(L), sc = L.render.scale;
+  const W = S.cam.renderW, H = S.cam.renderH, codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)];
+  const mk = (fill) => { const d = new Uint8Array(W * H * 4); for (let q = 0; q < W * H; q++) { const c = fill(q % W, Math.floor(q / W)); d[q * 4] = c[0]; d[q * 4 + 1] = c[1]; d[q * 4 + 2] = c[2]; d[q * 4 + 3] = 255; } return { w: W, h: H, data: d }; };
+  const plate = (x, y) => x >= 200 && x < 280 && y >= 200 && y < 480, lever = (x, y, lift) => x >= 240 && x < 470 && y >= 250 - lift && y < 280 - lift;
+  const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
+  S.P.forEach((p) => { if (p.hidden) return; const lift = Math.round((p.liftMm || 0) * 2); images[p.name] = mk((x, y) => lever(x, y, lift) ? [120, 100, 200] : plate(x, y) ? [150, 200, 170] : [230, 230, 230]); ids[p.name] = mk((x, y) => lever(x, y, lift) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]); });
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, ids)));
+  const inLoop = (Lp, x, y) => { let c = false; for (let i = 0, j = Lp.length - 1; i < Lp.length; j = i++) { const a = Lp[i], b = Lp[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const inShape = (s, x, y) => inLoop(s.anchors.map((a) => a.p), x, y) && !(s.holes || []).some((H) => inLoop(H.map((a) => a.p), x, y));
+  const mid = (s) => { const P = s.anchors.map((a) => a.p); return [P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length]; };
+  const plan = P.object.drawPlan(L, f), idle = plan.object.drawings.find((d) => d.id === "idle"), hover = plan.object.drawings.find((d) => d.id === "hover");
+  const shI = idle.shapes.filter((s) => s.role === "shadow"), shH = hover.shapes.filter((s) => s.role === "shadow");
+  const parts = [...new Set(f.poses.idle.parts.map((p) => p.part))];
+  assert.deepEqual([...new Set(shI.map((s) => s.part))].sort(), parts.slice().sort());
+  assert.ok(shI.length >= parts.length, "at least one shadow per part");
+  // ink, same alpha on idle and hover (the old hull used the hover pose's darker measured peak)
+  assert.ok(shI.every((s) => s.fill === L.palette.ink && shH.some((h) => h.part === s.part && h.fill === s.fill && h.alpha === s.alpha)));
+  const pr = P.object.shadowModel(L, S).offsetPerMm, idleP = S.P.find((p) => p.name === "idle"), hoverP = S.P.find((p) => p.name === "hover");
+  parts.forEach((name) => {
+    const a = shI.find((s) => s.part === name), b = shH.find((s) => s.part === name);
+    const hi = P.object.partHeightMm(S, idleP, name), hh = P.object.partHeightMm(S, hoverP, name);
+    const ownOf = (pose, part) => f.poses[pose].parts.find((p) => p.part === part).own.loops[0];
+    const cen = (Lp) => [Lp.reduce((s, q) => s + q[0], 0) / Lp.length, Lp.reduce((s, q) => s + q[1], 0) / Lp.length];
+    const ci = mid(a), ch = mid(b), coI = cen(ownOf("idle", name)), coH = cen(ownOf("hover", name));
+    assert.ok(Math.hypot(ci[0] - (coI[0] + pr[0] * hi), ci[1] - (coI[1] + pr[1] * hi)) < 1e-6, name + " idle offset follows the light model");
+    assert.ok(Math.hypot(ch[0] - (coH[0] + pr[0] * hh), ch[1] - (coH[1] + pr[1] * hh)) < 1e-6, name + " hover offset follows the light model at the lifted height");
+    assert.ok(hh - hi > 0.4, name + " hover is lifted");
+  });
+  // a point in the gap below the lever and to the right of the plate: the all-parts hull covers it; per-part shadows do not
+  const gap = [400 / sc, 400 / sc];
+  const hull = { anchors: P.object.shadowHull(L, S, idleP).map((q) => ({ p: q })) };
+  assert.ok(inShape(hull, gap[0], gap[1]), "the old hull slab filled the gap");
+  assert.ok(shI.every((s) => !inShape(s, gap[0], gap[1])), "tight shadows leave the gap");
+  // a through-hole in the plate is a hole in that part's own shadow, not only in the extended body silhouette
+  const idsH = Object.assign({}, ids); idsH.idle = mk((x, y) => (x >= 225 && x < 235 && y >= 400 && y < 420) ? [0, 0, 0] : lever(x, y, 0) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]);
+  const fH = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, idsH)));
+  const plSh = P.object.drawPlan(L, fH).object.drawings.find((d) => d.id === "idle").shapes.filter((s) => s.role === "shadow" && s.part === "Plate");
+  assert.ok(plSh.some((s) => (s.holes || []).length >= 1));
+  assert.ok(plSh.every((s) => !inShape(s, 230 / sc, 410 / sc)), "the plate's shadow is see-through at the hole");
+});
+t("draw plan: a pivot ring+cross casts a see-through shadow (4 holes), not a solid disc", () => {
+  const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8")), S = P.object.setup(L), sc = L.render.scale;
+  const W = S.cam.renderW, H = S.cam.renderH, codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)];
+  const mk = (fill) => { const d = new Uint8Array(W * H * 4); for (let q = 0; q < W * H; q++) { const c = fill(q % W, Math.floor(q / W)); d[q * 4] = c[0]; d[q * 4 + 1] = c[1]; d[q * 4 + 2] = c[2]; d[q * 4 + 3] = 255; } return { w: W, h: H, data: d }; };
+  const cx = 240, cy = 340, ring = (x, y) => { const r = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); return r >= 40 && r < 52; }, cross = (x, y) => (Math.abs(x + 0.5 - cx) < 5 && Math.abs(y + 0.5 - cy) < 52) || (Math.abs(y + 0.5 - cy) < 5 && Math.abs(x + 0.5 - cx) < 52);
+  const pivot = (x, y) => ring(x, y) || cross(x, y), lever = (x, y) => x >= 320 && x < 470 && y >= 250 && y < 280;
+  const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
+  S.P.forEach((p) => { if (p.hidden) return; images[p.name] = mk((x, y) => lever(x, y) ? [150, 120, 200] : pivot(x, y) ? [60, 60, 70] : [230, 230, 230]); ids[p.name] = mk((x, y) => lever(x, y) ? codes[2] : pivot(x, y) ? codes[1] : [0, 0, 0]); });
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, ids)));
+  const sh = P.object.drawPlan(L, f).object.drawings.find((d) => d.id === "idle").shapes.filter((s) => s.role === "shadow" && s.part === "Plate");
+  assert.ok(sh.some((s) => (s.holes || []).length === 4), JSON.stringify(sh.map((s) => (s.holes || []).length)));
+  const inLoop = (Lp, x, y) => { let c = false; for (let i = 0, j = Lp.length - 1; i < Lp.length; j = i++) { const a = Lp[i], b = Lp[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const inShape = (s, x, y) => inLoop(s.anchors.map((a) => a.p), x, y) && !(s.holes || []).some((H) => inLoop(H.map((a) => a.p), x, y));
+  const pr = P.object.shadowModel(L, S).offsetPerMm, h = P.object.partHeightMm(S, S.P.find((p) => p.name === "idle"), "Plate");
+  // a quadrant centre (near 240-25, 340-25) plus the model offset is outside the shadow
+  const qx = (cx - 25) / sc + pr[0] * h, qy = (cy - 25) / sc + pr[1] * h;
+  assert.ok(sh.every((s) => !inShape(s, qx, qy)), "pivot shadow is see-through in a quadrant");
+  const rx = (cx + 46) / sc + pr[0] * h, ry = cy / sc + pr[1] * h;
+  assert.ok(sh.some((s) => inShape(s, rx, ry)), "the ring itself still casts a shadow");
 });
 console.log(n + " checks passed");

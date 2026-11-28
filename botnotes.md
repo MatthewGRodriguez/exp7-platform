@@ -441,6 +441,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 07:58 CT, Ash
+- Tight per-handle shadows (Matthew's gate 5 answers at 07:49 CT: keep a shadow but tight to each handle; keep the pivot see-through). He approved the old gate 5 seq 6 (opened 2026-11-26 21:26 CT, approved 2026-11-28 07:50:48 CT, empty note). That gate still described the hull slab, so stage 5 was not run on the slab. This change is in the pipeline block only; the bridge code is unchanged, so no bridge restart.
+  - objMaskTrace stores each part's own silhouette (and holes), not the silhouette extended under later parts.
+  - objDrawPlan (masks path) draws one ink drop shadow per part: that outline translated by the light model's offset (about 2 px per mm of the part's mean height; hover only adds the lift). Alpha comes from the rest peak (peak0), the same in every pose, so hover no longer tints the shadow. The old all-parts convex hull, which filled the gaps, is no longer used on this path.
+  - Pivot (and any other holed part, including the handle frame) keeps its holes in the shadow.
+  - Offline on the real gizmo renders: idle has 5 shadows (HandleEdge, Pivot with 4 holes, HandleFace, RotateArc, Chip), all alpha 0.5; model offset [1.96, -1.53] px/mm. Preview: /workspace/scratch/gizmo-art/stage4/tight-shadow-sheet.png
+- Tests (exp7-pipeline.test.mjs 36 pass; exp7-spec 26 pass): one shadow per part; offset follows the model at idle and hover; same fill and alpha on hover; a gap the old hull filled is left open; a plate through-hole and the pivot's 4 quadrants are see-through in the shadow; the ring itself still casts a shadow.
+- Deployed to ~/Downloads/exp7-workflow/exp7-workflow.html (previous holes page kept as exp7-workflow.pre-tight-shadows.html). Matthew needs to reload and Connect; stage 5 has not been run, and a fresh gate 5 has not been opened yet.
+
 ### 2026-11-26 21:19 CT, Ash
 - Mask tracer draws holes (Matthew's choice at 21:11 CT after gizmo stage 4 failed on the Pivot's ring+cross quadrants). Commit 7d339ab, tests/exp7-workflow.html pipeline block only; bridge code unchanged, so no bridge restart:
   - objMaskTrace no longer throws when the background shows through a hole. Every silhouette and tone-band layer carries `holes` (per outer loop): outers wound negative, holes positive (y down), so nonzero and even-odd agree. Holes in a tone band cut through to the band beneath (replaces the old "darker islands" layer).
