@@ -1,0 +1,130 @@
+{
+  "format": "exp7-pipeline-composer-qa/1",
+  "at": "2026-11-28T11:50:39-06:00",
+  "briefId": "bmwy1jyjnxx",
+  "official": true,
+  "pass": true,
+  "pageConnected": true,
+  "connect": {
+    "at": "2026-11-28T11:45:57-06:00",
+    "origin": "null",
+    "priorDisconnect": {
+      "at": "2026-11-28T11:45:32-06:00",
+      "code": 1001
+    },
+    "userSaid": "11:46 CT (t402u)"
+  },
+  "gate11": {
+    "state": "approved",
+    "seq": 13,
+    "note": "",
+    "decidedAt": "2026-11-28T15:28:03.052Z",
+    "decidedAtCT": "2026-11-28 09:28:03 CT",
+    "approvedBy": "Matthew",
+    "botDidNotApprove": true
+  },
+  "bridge": {
+    "version": "0.9.2",
+    "pid": 94206,
+    "port": 8978,
+    "wsClient": "com.apple.WebKit.Networking PID 85800"
+  },
+  "embedMode": "in-document",
+  "acceptanceHost": "shortcuts-wkwebview",
+  "token": "g11-1795888226175-dldtmi",
+  "inbox": {
+    "types": [
+      "composer-html-executed",
+      "composer-ready",
+      "composer-proof-result",
+      "composer-composition"
+    ]
+  },
+  "proofs": {
+    "passed": 31,
+    "failed": 0,
+    "ms": 12639
+  },
+  "pageQa": {
+    "at": "2026-11-28T17:50:39.708Z",
+    "summary": "34 pass, 0 fail, 0 blocked",
+    "embedMode": "in-document",
+    "liveInteractionsCheck": "PASS (page counted 6 records)",
+    "checksPath": "tests/exp7-composer/official-s11-2026-11-28-1146/composer-qa.json"
+  },
+  "stage11": {
+    "status": "PASS",
+    "ms": 13536,
+    "atCT": "2026-11-28 11:50:39 CT",
+    "detail": "34 pass, 0 fail, 0 blocked. embedMode=in-document. Proofs 31/0 in 12639 ms. Page JRender remains 8be9160 without quadMatrix; pack PR #53 used for composer views."
+  },
+  "stages0to10": {
+    "0": "PASS",
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS",
+    "4": "PASS",
+    "5": "PASS",
+    "6": "PASS",
+    "7": "SKIPPED",
+    "8": "PASS",
+    "9": "PASS",
+    "10": "PASS 12 pass, 0 fail, 6 blocked (banned-words, click-path-measured, click-motion-works, safari-webgpu, screen-reader, release-pack)"
+  },
+  "liveInteractions": {
+    "pageCheck": "PASS, 6 recorded interaction(s)",
+    "agentJudgement": "blocked",
+    "reason": "The 6 records are proof-begin events, not Matthew's live pointer drags or layer reorders. All are type=begin with no matching end, all on view=budget, in a 140 ms burst at 11:50:38.085\u201311:50:38.225 CT, modes scale, scale, rotate, skew, distort, perspective \u2014 the same sequence as the programmatic proofs. Official live-interactions must not be counted from proof gestures. A 60 s window after the official result (11:50:39\u201311:51:39 CT) produced no further /composer-result posts.",
+    "records": [
+      {
+        "at": "2026-11-28T17:50:38.085Z",
+        "type": "begin",
+        "mode": "scale",
+        "view": "budget",
+        "h": 4
+      },
+      {
+        "at": "2026-11-28T17:50:38.167Z",
+        "type": "begin",
+        "mode": "scale",
+        "view": "budget",
+        "h": 4
+      },
+      {
+        "at": "2026-11-28T17:50:38.170Z",
+        "type": "begin",
+        "mode": "rotate",
+        "view": "budget",
+        "h": 2
+      },
+      {
+        "at": "2026-11-28T17:50:38.190Z",
+        "type": "begin",
+        "mode": "skew",
+        "view": "budget",
+        "h": 1
+      },
+      {
+        "at": "2026-11-28T17:50:38.207Z",
+        "type": "begin",
+        "mode": "distort",
+        "view": "budget",
+        "h": 4
+      },
+      {
+        "at": "2026-11-28T17:50:38.225Z",
+        "type": "begin",
+        "mode": "perspective",
+        "view": "budget",
+        "h": 2
+      }
+    ],
+    "liveWindow": {
+      "startCT": "2026-11-28 11:50:39 CT",
+      "endCT": "2026-11-28 11:51:39 CT"
+    }
+  },
+  "screenshots": "none \u2014 official pb11 does not write PNG captures; no new official stage 11 screenshots were produced. Blender lighting-ref PNGs from stage 3 were not copied as composer QA.",
+  "wsUntouched": "bridge 0.9.2 PID 94206 not restarted; only WS client remained com.apple.WebKit.Networking PID 85800 on 127.0.0.1:63224",
+  "note": "Official stage 11 after Matthew reloaded 7499c4b in Shortcuts and reconnected at 11:45:57 CT (he said 11:46, t402u), origin=null, pageConnected true. I did not approve any gate (gate 11 seq 13 remains his 09:28:03 CT approval, empty note). set_spec at 11:48:30 CT; stages 0\u20136 and 8\u201310 PASS, 7 Moho SKIPPED; stage 10: 12 pass, 0 fail, 6 blocked. Stage 11 PASS at 11:50:39 CT in in-document mode (token g11-1795888226175-dldtmi): html-executed, ready, proof-result 31/0 in 12639 ms, composition of made-up fixtures. The page QA marked live-interactions PASS on 6 records; those records are proof begins, so Matthew's live drags/reorders are marked blocked. Not a faked pass. No official QA screenshots. WS origin rule unchanged; bridge not restarted."
+}
