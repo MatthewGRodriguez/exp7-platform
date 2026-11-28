@@ -218,4 +218,16 @@ t("projectiveCapability states clearly when the page JRender lacks PR #53", () =
   assert.equal(yes.hasQuadMatrix, true);
 });
 
+
+t("loadComposition applies a layer pose when artboard/data are omitted; a bad layer still fails", () => {
+  const layers = [
+    { comp: "budget", name: "Calendar", visible: true, locked: false, w: 100, h: 80, q: [[0,0],[100,0],[100,80],[0,80]], pivot: [50,40] },
+  ];
+  loadComposition({ format: "exp7-composition/1", layers: [{ view: "budget", visible: false, locked: true, quad: [[1,1],[2,1],[2,2],[1,2]], pivot: [1.5, 1.5] }] }, layers);
+  assert.equal(layers[0].visible, false);
+  assert.equal(layers[0].locked, true);
+  assert.deepEqual(layers[0].q[0], [1, 1]);
+  assert.throws(() => loadComposition({ format: "exp7-composition/1", layers: [{ visible: true, locked: false, quad: [[0,0],[1,0],[1,1],[0,1]], pivot: [0,0] }] }, layers));
+});
+
 console.log(n + " passed");

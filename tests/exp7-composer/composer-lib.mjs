@@ -302,7 +302,8 @@ export function checkComposition(c) {
 }
 export function loadComposition(c, layers) {
   const err = checkComposition(c);
-  if (err.length) throw new Error(err.join("; "));
+  const blocking = err.filter((e) => !e.startsWith("artboard:") && !e.startsWith("data:"));
+  if (blocking.length) throw new Error(blocking.join("; "));
   c.layers.forEach((x) => {
     const L = layers.find((y) => (y.comp || y.view) === x.view);
     if (!L) throw new Error("no view " + x.view);

@@ -150,7 +150,7 @@ function xformCmds(cmds, pl) {
   });
 }
 const core = await W.JRViews.core(), FONT = W.JRViews.fontId('jr-font-ss3'), FONTB = W.JRViews.fontId('jr-font-ss3-semibold');
-const canvas = document.getElementById('c'), CW = P.artW + P.panelW, CH = P.artH + P.stripH, dpr = +qget('dpr') || devicePixelRatio || 1;
+const canvas = document.getElementById('c'), CW = P.artW + P.panelW, CH = P.artH + P.stripH, wantProof = qget('proof') === '1' || !!qget('resultToken'), dpr = +qget('dpr') || (wantProof ? 1 : (devicePixelRatio || 1));
 const r = await JR.Renderer.init({ canvas, core, clear: [0xF3 / 255, 0xF3 / 255, 0xF5 / 255, 1], readback: true });
 r.resize(CW, CH, dpr, Math.round(CW * dpr), Math.round(CH * dpr));
 const col = (c, a = 255) => JR.rgba(c[0], c[1], c[2], a);
@@ -290,7 +290,14 @@ async function runProofsAndReport(source, reply) {
   proofsRan = true;
   const t0 = performance.now();
   status('Running the proofs...');
-  const res = await (await import(packURL('proof-run.mjs').href)).runProof();
+  let res;
+  try {
+    res = await (await import(packURL('proof-run.mjs').href)).runProof();
+  } catch (err) {
+    const msg = (err && (err.message || String(err))) || 'runProof threw';
+    errors.push('proof: ' + msg);
+    res = [{ name: 'runProof', pass: false, d: { error: msg, errors: errors.slice() } }];
+  }
   const failed = res.filter(x => !x.pass);
   const payload = { type: 'composer-proof-result', format: 'exp7-composer-proof/1', passed: res.length - failed.length, failed: failed.length, ms: Math.round(performance.now() - t0), results: res, capability: cap, interactions: interactions.slice() };
   const comp = { type: 'composer-composition', rec: save(), capability: cap, interactions: interactions.slice() };

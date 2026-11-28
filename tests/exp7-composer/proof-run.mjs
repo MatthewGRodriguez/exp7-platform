@@ -3,8 +3,18 @@
  * exactness on the GPU, retess on commit, save/reload pixel parity, taps. Returns [{name, pass, d}]. */
 export async function runProof() {
   const C = window.__composer, out = [], ok = (name, c, d) => out.push({ name, pass: !!c, d: c ? undefined : d });
-  const { r, layers, P } = C, frame = async () => { await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); return r.read(); };
-  const CW = P.artW + P.panelW, px = (buf, x, y) => { const i = (Math.round(y) * CW + Math.round(x)) * 4; return [buf[i], buf[i + 1], buf[i + 2]]; };
+  const META = () => ({ format: 'exp7-composition/1', artboard: { w: C.P.artW, h: C.P.artH }, data: 'made-up fixtures' });
+  const loadPose = (layersSpec) => C.load(Object.assign(META(), { layers: layersSpec }));
+  const { r, layers, P } = C;
+  /* r.read() calls present() itself. Double-rAF waits for a visible frame, but Safari pauses rAF in a
+   * background tab or hidden iframe, which hung proofs for minutes. Fall back to a short timeout. */
+  const frame = async () => {
+    await new Promise(f => { let done = false; const go = () => { if (!done) { done = true; f(); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 50); });
+    return r.read();
+  };
+  const CSS_W = P.artW + P.panelW, CSS_H = P.artH + P.stripH;
+  /* Official proofs use dpr=1; Retina read() is (css*dpr)^2 times larger. Index in CSS pixels. */
+  const px = (buf, x, y) => { const dpr = Math.max(1, Math.round(Math.sqrt(buf.length / (4 * CSS_W * CSS_H)) || 1)); const bw = CSS_W * dpr, i = (Math.round(y * dpr) * bw + Math.round(x * dpr)) * 4; return [buf[i], buf[i + 1], buf[i + 2]]; };
   const apply = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
   const inv = m => { const c0 = m[4] * m[8] - m[5] * m[7], c1 = m[5] * m[6] - m[3] * m[8], c2 = m[3] * m[7] - m[4] * m[6], d = m[0] * c0 + m[1] * c1 + m[2] * c2; return [c0 / d, (m[2] * m[7] - m[1] * m[8]) / d, (m[1] * m[5] - m[2] * m[4]) / d, c1 / d, (m[0] * m[8] - m[2] * m[6]) / d, (m[2] * m[3] - m[0] * m[5]) / d, c2 / d, (m[1] * m[6] - m[0] * m[7]) / d, (m[0] * m[4] - m[1] * m[3]) / d]; };
   const L0 = layers[0]; C.select(0);
@@ -20,7 +30,7 @@ export async function runProof() {
   C.gizmo(false); const vis0 = layers.map(L => L.visible); layers.forEach((L, i) => L.visible = i === 0);
   const DESK = [0xF3, 0xF3, 0xF5];
   for (const [name, f] of Object.entries(poses)) {
-    L0.q = f(L0); C.load({ format: 'exp7-composition/1', layers: [{ view: L0.comp, visible: true, locked: false, quad: L0.q, pivot: [0, 0] }] });
+    L0.q = f(L0); loadPose([{ view: L0.comp, visible: true, locked: false, quad: L0.q, pivot: [0, 0] }]);
     layers.forEach((L, i) => L.visible = i === 0); C.select(0); const H = C.H_of(L0), Hi = inv(H);
     // hits: every 7 px over the artboard, scene hit == untransformed hit at the inverse point (null outside the view rect)
     let n = 0, inside = 0, bad = [];
@@ -38,7 +48,7 @@ export async function runProof() {
     ok(name + ': the view paints inside its quad (' + insideDiff + ' of ' + ins + ' samples not desk)', insideDiff > ins * 0.5, [insideDiff, ins]);
   }
   // retess on commit after a 2.5x scale (corner drag, proportional)
-  { const L = L0; L.q = [[20, 20], [20 + L.w * 0.5, 20], [20 + L.w * 0.5, 20 + L.h * 0.5], [20, 20 + L.h * 0.5]]; C.load({ format: 'exp7-composition/1', layers: [{ view: L.comp, visible: true, locked: false, quad: L.q, pivot: [0, 0] }] }); C.commit();
+  { const L = L0; L.q = [[20, 20], [20 + L.w * 0.5, 20], [20 + L.w * 0.5, 20 + L.h * 0.5], [20, 20 + L.h * 0.5]]; loadPose([{ view: L.comp, visible: true, locked: false, quad: L.q, pivot: [0, 0] }]); C.commit();
     const v0 = L.scene.x.jrd_len(L.scene.h, 0); const h = [L.q[2][0], L.q[2][1]];
     C.begin(h, { shiftKey: false, altKey: false, metaKey: false, ctrlKey: false }); C.move([20 + (h[0] - 20) * 5, 20 + (h[1] - 20) * 5], { shiftKey: false, altKey: false }); C.end();
     const s = L.scene.groupScale(0), q = L.q; const prop = Math.abs((q[1][0] - q[0][0]) / (q[3][1] - q[0][1]) - L.w / L.h) < 1e-6;
@@ -47,14 +57,14 @@ export async function runProof() {
     C.begin(h.map(v => v), {}); }
   C.end();
   // Shift frees the aspect; Shift on rotate snaps to 15 degrees; Esc cancels
-  { const L = L0; L.q = [[200, 200], [200 + L.w * 0.5, 200], [200 + L.w * 0.5, 200 + L.h * 0.5], [200, 200 + L.h * 0.5]]; C.load({ format: 'exp7-composition/1', layers: [{ view: L.comp, visible: true, locked: false, quad: L.q, pivot: [200 + L.w * 0.25, 200 + L.h * 0.25] }] });
+  { const L = L0; L.q = [[200, 200], [200 + L.w * 0.5, 200], [200 + L.w * 0.5, 200 + L.h * 0.5], [200, 200 + L.h * 0.5]]; loadPose([{ view: L.comp, visible: true, locked: false, quad: L.q, pivot: [200 + L.w * 0.25, 200 + L.h * 0.25] }]);
     const h = L.q[2].slice(); C.begin(h, {}); C.move([h[0] + 100, h[1] + 7], { shiftKey: true }); C.end(); const q = L.q; ok('Shift + corner scales freely', Math.abs((q[1][0] - q[0][0]) / (q[3][1] - q[0][1]) - L.w / L.h) > 0.05);
     const c = L.pivot.slice(), corner = L.q[1], start = [corner[0] + 12, corner[1] - 12]; const g = C.hitGizmo(start); C.begin(start, {}); const a0 = Math.atan2(start[1] - c[1], start[0] - c[0]);
     const tgt = a0 + 0.37; C.move([c[0] + Math.cos(tgt) * 300, c[1] + Math.sin(tgt) * 300], { shiftKey: true }); C.end();
     const ang = Math.atan2(L.q[1][1] - L.q[0][1], L.q[1][0] - L.q[0][0]) * 180 / Math.PI; ok('rotate zone just outside a corner; Shift snaps to 15 deg (got ' + ang.toFixed(3) + ')', g && g.kind === 'rotate' && Math.abs(ang / 15 - Math.round(ang / 15)) < 1e-6 && Math.abs(ang) > 1, [g, ang]);
     const before = JSON.stringify(L.committed.q); C.cancel(); ok('Esc puts back the last committed pose', JSON.stringify(L.q) === before); }
   // modifiers: Cmd+Shift edge = skew, Cmd corner = distort, Cmd+Opt+Shift corner = perspective
-  { const L = L0, q0 = [[300, 100], [300 + L.w * 0.6, 100], [300 + L.w * 0.6, 100 + L.h * 0.6], [300, 100 + L.h * 0.6]]; const reset = () => C.load({ format: 'exp7-composition/1', layers: [{ view: L.comp, visible: true, locked: false, quad: q0, pivot: [0, 0] }] });
+  { const L = L0, q0 = [[300, 100], [300 + L.w * 0.6, 100], [300 + L.w * 0.6, 100 + L.h * 0.6], [300, 100 + L.h * 0.6]]; const reset = () => loadPose([{ view: L.comp, visible: true, locked: false, quad: q0, pivot: [0, 0] }]);
     reset(); let h = [(q0[0][0] + q0[1][0]) / 2, q0[0][1]]; C.begin(h, { metaKey: true, shiftKey: true }); C.move([h[0] + 60, h[1]], {}); C.end(); ok('Cmd+Shift + top edge skews (top moves, bottom stays)', Math.abs(L.q[0][0] - q0[0][0] - 60) < 1e-6 && Math.abs(L.q[3][0] - q0[3][0]) < 1e-6, L.q);
     reset(); h = q0[2].slice(); C.begin(h, { metaKey: true }); C.move([h[0] + 40, h[1] + 25], {}); C.end(); ok('Cmd + corner distorts (only that corner moves)', Math.abs(L.q[2][0] - q0[2][0] - 40) < 1e-6 && L.q[0][0] === q0[0][0] && L.q[1][1] === q0[1][1], L.q);
     reset(); h = q0[1].slice(); C.begin(h, { metaKey: true, altKey: true, shiftKey: true }); C.move([h[0], h[1] - 50], {}); C.end(); ok('Cmd+Opt+Shift + corner: perspective (its side mate moves the other way)', Math.abs(L.q[1][1] - (q0[1][1] - 50)) < 1e-6 && Math.abs(L.q[2][1] - (q0[2][1] + 50)) < 1e-6, L.q);
