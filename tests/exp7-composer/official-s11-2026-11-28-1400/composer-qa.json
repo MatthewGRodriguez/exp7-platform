@@ -1,0 +1,354 @@
+{
+ "format": "exp7-pipeline-composer-qa/1",
+ "briefId": "bmwy1jyjnxx",
+ "at": "2026-11-28T20:00:03.815Z",
+ "capability": {
+  "hasQuadMatrix": true,
+  "hasSetGroupMatrix": true,
+  "pageMainSha": "8be91609cee0fcb8f06cb70eb5dec3dba8f08f76",
+  "pr53Branch": "ash/projective-groups",
+  "detail": "JRender.quadMatrix is present (PR #53 projective groups)."
+ },
+ "checks": [
+  {
+   "id": "embed-mode",
+   "status": "PASS",
+   "detail": "embedMode=in-document (official path is in-document for Shortcuts WKWebView; srcdoc is Safari-supporting only)"
+  },
+  {
+   "id": "projective-groups",
+   "status": "PASS",
+   "detail": "JRender.quadMatrix is present (PR #53 projective groups)."
+  },
+  {
+   "id": "proof:rotate30: hit() on the live Calendar matches the untransformed view through the inverse map at 7062 points (3405 on hit nodes)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate30: GPU clip: 31715 sampled pixels outside the turned / projected view are untouched desk",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate30: the view paints inside its quad (13657 of 13657 samples not desk)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:scale2: hit() on the live Calendar matches the untransformed view through the inverse map at 12978 points (4982 on hit nodes)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:scale2: GPU clip: 20095 sampled pixels outside the turned / projected view are untouched desk",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:scale2: the view paints inside its quad (25363 of 25375 samples not desk)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:skew: hit() on the live Calendar matches the untransformed view through the inverse map at 5957 points (2740 on hit nodes)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:skew: GPU clip: 33754 sampled pixels outside the turned / projected view are untouched desk",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:skew: the view paints inside its quad (11621 of 11625 samples not desk)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:perspective: hit() on the live Calendar matches the untransformed view through the inverse map at 7499 points (3742 on hit nodes)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:perspective: GPU clip: 30807 sampled pixels outside the turned / projected view are untouched desk",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:perspective: the view paints inside its quad (14582 of 14585 samples not desk)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate135: hit() on the live Calendar matches the untransformed view through the inverse map at 5725 points (2713 on hit nodes)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate135: GPU clip: 34314 sampled pixels outside the turned / projected view are untouched desk",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate135: the view paints inside its quad (11135 of 11136 samples not desk)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:corner drag is proportional by default (aspect kept)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:commit retessellates at the new scale (groupScale 2.50, 127 nodes, vertex bytes 1935888 -> 3580464)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Shift + corner scales freely",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:rotate zone just outside a corner; Shift snaps to 15 deg (got 15.000)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Esc puts back the last committed pose",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Cmd+Shift + top edge skews (top moves, bottom stays)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Cmd + corner distorts (only that corner moves)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Cmd+Opt+Shift + corner: perspective (its side mate moves the other way)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:the perspective pose is projective (h6 or h7 not 0)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:save -> move everything -> reload gives the same pixels byte for byte (5865600 bytes; 1365861 differed while moved)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:a tap on the live Expense board (act:new) reaches its handler and relayouts (H 1228 -> 1440, taps 1)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:empty gizmo space (view interior, away from handles/pivot/border) is see-through",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:the box border still moves the layer",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:layer reorder moves the bottom view to the top of the paint list",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:authored gizmo placements are in use (handles instanced from stage 5 art)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Calendar ink AABB at the mild pose matches L.q within 2 CSS px",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:gizmo placements are 8 handles + 1 pivot, with 4 rotate zones hit-only (not drawn)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline mild: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.71 px, found 8 marks, skipped off-artboard 0)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline mild: corner handles at painted corners (≤2 CSS px)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline mild: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline move: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.71 px, found 8 marks, skipped off-artboard 0)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline move: corner handles at painted corners (≤2 CSS px)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline move: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline scale: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.90 px, found 8 marks, skipped off-artboard 0)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline scale: corner handles at painted corners (≤2 CSS px)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline scale: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline rotate: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.88 px, found 7 marks, skipped off-artboard 1)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline rotate: corner handles at painted corners (≤2 CSS px)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline rotate: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline skew: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.94 px, found 8 marks, skipped off-artboard 0)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline skew: corner handles at painted corners (≤2 CSS px)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline skew: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline distort: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.82 px, found 8 marks, skipped off-artboard 0)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline distort: corner handles at painted corners (≤2 CSS px)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline distort: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline perspective: 8 handle centers within 2 CSS px of painted corners/edge midpoints (max 0.88 px, found 8 marks, skipped off-artboard 0)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline perspective: corner handles at painted corners (≤2 CSS px)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:painted outline perspective: edge handles on painted edges (≤2 CSS px of painted edge midpoints)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:after selecting A then B, exactly 8+1 handle draws exist and all belong to B",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:after selecting B, GPU accent handle marks sit only on B (no leftover A draws)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Calendar handle box matches GPU ink AABB within 2 CSS px",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Board handle box matches GPU ink AABB within 2 CSS px",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Plan handle box matches GPU ink AABB within 2 CSS px",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Resources handle box matches GPU ink AABB within 2 CSS px",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Expense board handle box matches GPU ink AABB within 2 CSS px",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Income board handle box matches GPU ink AABB within 2 CSS px",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Debt board handle box matches GPU ink AABB within 2 CSS px",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:Asset board handle box matches GPU ink AABB within 2 CSS px",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:handle art is no more than 12 CSS px (authored art scaled to a fixed screen size)",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "proof:no page errors",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "id": "live-interactions",
+   "status": "BLOCKED",
+   "detail": "no live pointer begin+end pairs (source=pointer) yet: drag a handle or rotate around the pivot; live records POST to /composer-result as they happen. Proof gestures are tagged source=proof and do not count. Leave this blocked if there is no user pointer pair."
+  }
+ ]
+}

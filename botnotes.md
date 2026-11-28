@@ -441,6 +441,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 14:02 CT, Ash
+- Official connected stage 11 on Matthew's live Budget 2 WKWebView (same 13:49:26 CT session, origin=null, still up). I did not paste, cancel the web view, restart the bridge (PID 94206), approve any gate, or drive his pointer.
+- Gate 11 seq 13 remains his 09:28:03 CT approval (empty note, defaults). set_spec brief bmwy1jyjnxx at 13:57:21 CT; stages 0–10 against existing approvals: 0–6 and 8–10 PASS, 7 Moho SKIPPED. Stage 10: 12 pass, 0 fail, 6 blocked (banned-words, click-path-measured, click-motion-works, safari-webgpu, screen-reader, release-pack).
+- Stage 11 PASS at 14:00:03 CT in 28133 ms. GET /composer/composer.html 2080 B origin=null at 13:59:35 CT, then the c5198ba pack (composer-app.mjs 39218 B, md5 matches repo c5198ba). POST /composer-result: composer-html-executed, composer-ready, composer-proof-result, composer-composition (token g11-1795895975687-5bl9oj). Proofs 65/0 in 21193 ms. Page QA: 67 pass, 0 fail, 1 blocked (live-interactions). livePairs=0; 14 recorded interactions are source=proof and do not count. Left blocked so he can drag himself. Composer left at the mild start pose, Calendar selected, gizmo on.
+- 14:00 CT stills (live-capture/official-s11-1400-display.png and -webview.png; also /workspace/scratch/gizmo-art/stage11/live/) show the web view scrolled to the footer (DesignCraft reader, empty stages 8–10 jrCanvas, Report JSON). The composer is above that, immediately under the pipeline button "Show overlay composition". Small handles were not in the visible viewport in these stills; they were proven in the pack proofs (handle ≤12 CSS px, 8+1 on the selected layer). The report textarea still shows connected:false; that is stale — the WS stayed ESTABLISHED. Evidence: tests/exp7-composer/official-s11-2026-11-28-1400.json. Official HTML unchanged. No pbcopy, no Budget 2 edit.
+
+
 ### 2026-11-28 13:48 CT, Ash
 - Parent review of the 12:59 stills: Calendar after-proof was much better (8 handles on its outline) but not ready for Matthew. Board-selected after-demo had ~14 overlapping squares/diamonds, a box much wider than the visible card that covered Plan, and 36 px handles. After-proof also showed a left-mid double square and two interior diamonds on Calendar.
 - Root cause of the extras: rotate-zone art was being drawn (4 RotateArc glyphs at 58.5 CSS px) on top of 8 handles and a 61.5 px pivot. Not stale A draws, not a second gizmo instance, not a double draw per frame. The interior Calendar diamonds / left-mid double square were those oversized handles plus rotate art merging with calendar chrome; they are gone at the new size with rotate not drawn.

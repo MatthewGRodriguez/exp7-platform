@@ -1,0 +1,131 @@
+{
+  "format": "exp7-pipeline-composer-qa/1",
+  "at": "2026-11-28T14:00:03-06:00",
+  "briefId": "bmwy1jyjnxx",
+  "official": true,
+  "pass": true,
+  "pageConnected": true,
+  "connect": {
+    "at": "2026-11-28T13:49:26-06:00",
+    "origin": "null",
+    "sessionStillUp": true,
+    "userSaid": "13:50 CT pasted and saw nothing (pt407u); 13:55 CT confirmed usual connected and no render yet (pt408u)"
+  },
+  "gate11": {
+    "state": "approved",
+    "seq": 13,
+    "note": "",
+    "decidedAt": "2026-11-28T15:28:03.052Z",
+    "decidedAtCT": "2026-11-28 09:28:03 CT",
+    "approvedBy": "Matthew",
+    "botDidNotApprove": true
+  },
+  "bridge": {
+    "version": "0.9.2",
+    "pid": 94206,
+    "port": 8978,
+    "wsClient": "com.apple.WebKit.Networking PID 11418",
+    "notRestarted": true
+  },
+  "embedMode": "in-document",
+  "acceptanceHost": "shortcuts-wkwebview",
+  "pack": {
+    "commit": "c5198ba",
+    "composerAppBytes": 39218,
+    "composerLibBytes": 23971,
+    "proofRunBytes": 24889,
+    "md5": {
+      "composer-app.mjs": "b78c9cffab38025d2bed1f5ca54b24aa",
+      "composer-lib.mjs": "8deb90e527cd59d672560167b285482d",
+      "proof-run.mjs": "e3b3e4e01a8cc45f7bb6023e1e1f411a"
+    },
+    "matchedRepoAt": "c5198ba"
+  },
+  "token": "g11-1795895975687-5bl9oj",
+  "inbox": {
+    "types": [
+      "composer-html-executed",
+      "composer-ready",
+      "composer-proof-result",
+      "composer-composition"
+    ],
+    "getComposerHtml": {
+      "atCT": "2026-11-28 13:59:35.733 CT",
+      "bytes": 2080,
+      "origin": "null"
+    },
+    "posts": [
+      {
+        "atCT": "2026-11-28 13:59:35.886 CT",
+        "type": "composer-html-executed"
+      },
+      {
+        "atCT": "2026-11-28 13:59:42.448 CT",
+        "type": "composer-ready"
+      },
+      {
+        "atCT": "2026-11-28 14:00:03.639 CT",
+        "type": "composer-proof-result"
+      },
+      {
+        "atCT": "2026-11-28 14:00:03.643 CT",
+        "type": "composer-composition"
+      }
+    ]
+  },
+  "proofs": {
+    "passed": 65,
+    "failed": 0,
+    "ms": 21193
+  },
+  "pageQa": {
+    "at": "2026-11-28T20:00:03.815Z",
+    "summary": "67 pass, 0 fail, 1 blocked (live-interactions)",
+    "embedMode": "in-document",
+    "liveInteractionsCheck": "BLOCKED: no source=pointer begin+end pairs yet (14 recorded interactions are source=proof; livePairs=0). Left blocked on purpose: Matthew will do the drags himself.",
+    "checksPath": "tests/exp7-composer/official-s11-2026-11-28-1400/composer-qa.json"
+  },
+  "stage11": {
+    "status": "PASS",
+    "ms": 28133,
+    "atCT": "2026-11-28 14:00:03 CT",
+    "detail": "67 pass, 0 fail, 1 blocked (live-interactions). embedMode=in-document. Proofs 65/0 in 21193 ms. Page JRender remains 8be9160 without quadMatrix; pack PR #53 used for composer views. Pack is c5198ba."
+  },
+  "stages0to10": {
+    "ranAtCT": "2026-11-28 13:57:21\u201313:59:23 CT",
+    "0": "PASS",
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS 96.2 s Blender 5.3.0 METAL Apple M3",
+    "4": "PASS",
+    "5": "PASS",
+    "6": "PASS",
+    "7": "SKIPPED Moho optional; no invented .moho",
+    "8": "PASS",
+    "9": "PASS",
+    "10": "PASS 12 pass, 0 fail, 6 blocked (banned-words, click-path-measured, click-motion-works, safari-webgpu, screen-reader, release-pack)"
+  },
+  "liveInteractions": {
+    "pageCheck": "BLOCKED, no source=pointer begin+end pairs",
+    "agentJudgement": "blocked",
+    "reason": "Official stage 11 was run without driving Matthew's pointer. He will do the drags himself. 14 source=proof records do not count. livePairs=0.",
+    "official": "BLOCKED"
+  },
+  "pose": {
+    "leftAt": "mild start pose, Calendar (layers[0]) selected, gizmo on (proof-run ends with C.select(0); C.gizmo(true)). composition.json format exp7-composition/1, data=made-up fixtures. Board ink box 364x150 at the 314-pitch grid; all eight layers visible. No bot-driven drags after proofs."
+  },
+  "screenshots": {
+    "note": "14:00 CT stills show the Budget 2 web view scrolled to the page footer (DesignCraft reader, empty stages 8\u201310 jrCanvas, Report JSON). The composer mount (below 'Show overlay composition', min-height 980px, then Stage 11 QA in #plQa) is above the visible viewport, so small handles were not visually confirmed in these stills. Handles were proven in the 65/0 pack proofs (test c: handle \u226412 CSS px; test a: 8+1 on the selected layer). Do not treat the empty jrCanvas at the bottom as the composer. The report textarea still shows bridge.connected false; that textarea is stale \u2014 the 13:49 CT WS session remained ESTABLISHED through this run (no disconnect after 13:49:26).",
+    "display": "/workspace/scratch/gizmo-art/stage11/live/official-s11-1400-display.png",
+    "webview": "/workspace/scratch/gizmo-art/stage11/live/official-s11-1400-webview.png",
+    "mac": "~/Downloads/exp7-workflow/live-capture/official-s11-1400-display.png and official-s11-1400-webview.png"
+  },
+  "scrollForMatthew": "Leave Cancel/Done alone. Scroll UP from the Report JSON / bottom 'JRender (WebGPU)' empty box until you see the pipeline button 'Show overlay composition' (under the pipeline heading 'Exp7 view (JRender, WebGPU)', above the Stages table). The composer is the large artboard with Calendar, Board, Plan and the Layers panel immediately under that button. That button only toggles slot vs overlay on the small roller canvas; it does not hide the composer. Calendar should be selected at the mild start pose with small handles. Then drag, scale, rotate and reorder himself.",
+  "notDone": [
+    "Did not paste into Budget 2",
+    "Did not cancel the web view",
+    "Did not restart the bridge",
+    "Did not approve any gate",
+    "Did not drive his pointer"
+  ]
+}
