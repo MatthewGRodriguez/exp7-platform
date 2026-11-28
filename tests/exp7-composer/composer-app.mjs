@@ -218,21 +218,89 @@ export async function mountComposer(opts) {
   function layoutWidthOf(L) { const w = L.boundsW || Math.hypot((L.q && L.q[1][0] - L.q[0][0]) || 0, (L.q && L.q[1][1] - L.q[0][1]) || 0); return (w > 0) ? w : P.layoutW; }
   function layoutOf(L, width) { const hostW = (width != null && width > 0) ? width : layoutWidthOf(L); const m = W.buildModel(L.V, L.S), lay = W.Exp7VM.layout(m, hostW); if (lay === 'FAIL' || !lay || !lay.nodes) throw new Error(L.name + ': layout failed'); L.boundsW = hostW; return lay; }
   function loadLayerDL(L) { const hostW = L.boundsW || P.layoutW; L.scene.load(W.JRViews.fullDL(L.lay, hostW, L.lay.H)); }
-  function detachFields(L) { (L.fields || []).forEach(tf => { try { if (tf && tf.remove) tf.remove(); } catch (e) {} }); L.fields = []; }
+  let fieldLabelSeq = 0;
+  function paintFieldLabel(tf) {
+    if (!tf || !JR || !JR.Patch || !tf.s) return;
+    const id = tf.__labelId || (tf.__labelId = (0x51000000 + (fieldLabelSeq++)) >>> 0);
+    try { const rm = new JR.Patch(); rm.remove(id); tf.s.patch(rm); } catch (e) {}
+    if (tf.focused) return;
+    const o = tf.o || {}, v = String(tf.value || '');
+    if (!v) return;
+    const font = (o.font && o.font !== 0) ? o.font : FONT;
+    const size = (o.size > 0) ? o.size : 13;
+    const pad = (o.pad != null) ? o.pad : 6;
+    const color = (typeof o.color === 'number') ? o.color : (JR.rgba ? JR.rgba(36, 35, 43, 255) : 0xFF24232B);
+    const asc = (isFinite(tf.asc) && tf.asc > 0) ? tf.asc : size * 0.8;
+    const lh = size * 1.25, ih = Math.max(0, (o.h || 0) - pad * 2);
+    const fc = Math.max(0, (ih - lh) / 2) + (lh - size) / 4;
+    const x = o.x + pad, y = o.y + pad + asc + fc, maxw = Math.max(1, (o.w || 0) - pad * 2);
+    const parent = (o.parent != null) ? o.parent : 0;
+    try {
+      const p = new JR.Patch();
+      p.append(parent, (q) => { q.node(id).text(x, y, size, color, font, v, { maxw: maxw, ellipsis: true }); });
+      tf.s.patch(p);
+      if (tf.r && tf.r.request) tf.r.request();
+    } catch (e) {}
+  }
+  function hookFieldPaint(tf) {
+    if (!tf || tf.__composerLabelHook) return;
+    tf.__composerLabelHook = true;
+    const orig = tf.render;
+    if (typeof orig === 'function') {
+      tf.render = function () { const out = orig.apply(this, arguments); paintFieldLabel(this); return out; };
+    }
+    const ofo = tf.focus, obl = tf.blur;
+    if (typeof ofo === 'function') tf.focus = function () { const out = ofo.apply(this, arguments); paintFieldLabel(this); return out; };
+    if (typeof obl === 'function') tf.blur = function () { const out = obl.apply(this, arguments); paintFieldLabel(this); return out; };
+  }
+  function detachFields(L) {
+    (L.fields || []).forEach(tf => {
+      try {
+        if (tf && tf.__labelId && JR && JR.Patch && tf.s) { const p = new JR.Patch(); p.remove(tf.__labelId); tf.s.patch(p); }
+      } catch (e) {}
+      try { if (tf && tf.remove) tf.remove(); } catch (e) {}
+    });
+    L.fields = [];
+  }
+  function composerFieldStyle(L) {
+    const T = L && L.lay && L.lay.tokens;
+    let s = {};
+    try {
+      if (W.Exp7VM && typeof W.Exp7VM.fieldStyle === 'function' && T)
+        s = Object.assign({}, W.Exp7VM.fieldStyle(T));
+    } catch (e) {}
+    const rgba = (JR && JR.rgba) ? JR.rgba.bind(JR) : ((r, g, b, a) => (a == null ? 255 : a) * 0x1000000 + ((r & 255) << 16) + ((g & 255) << 8) + (b & 255));
+    /* Font ids are per JRender core. fieldStyle uses Exp7VM's JRViews, which may
+       not be the core bound to this composer's renderer; a foreign id paints the
+       opaque field background but no glyphs (empty white boxes). Always use the
+       font id from this mount's core, the same FONT the strip already draws with. */
+    s.font = FONT;
+    if (!(s.size > 0)) s.size = (T && T.fieldSize) || 16;
+    if (typeof s.color !== 'number') s.color = rgba(36, 35, 43, 255);
+    if (typeof s.bg !== 'number') s.bg = rgba(255, 255, 255, 255);
+    if (typeof s.border !== 'number') s.border = rgba(138, 150, 170, 255);
+    if (typeof s.focusBorder !== 'number') s.focusBorder = rgba(36, 88, 166, 255);
+    if (typeof s.caretColor !== 'number') s.caretColor = s.color;
+    if (typeof s.placeholderColor !== 'number') s.placeholderColor = rgba(73, 85, 106, 255);
+    if (s.radius == null && T && T.fieldRadius != null) s.radius = T.fieldRadius;
+    if (s.pad == null && T && T.fieldPad != null) s.pad = T.fieldPad;
+    return s;
+  }
   function attachFields(L) {
     detachFields(L);
     if (!r || typeof r.textField !== 'function') return;
     const nodes = (L.lay && L.lay.nodes) || [];
     const gid = (W.JRViews && W.JRViews.GID != null) ? W.JRViews.GID : 0;
+    const style = composerFieldStyle(L);
     for (const n of nodes) {
       if (!CL.shouldAttachField(L, n)) continue;
       const x = +n.hit[0], y = +n.hit[1], w = +n.hit[2], h = +n.hit[3], f = String(n.tf);
       const cur = CL.fieldValueOf(L, n);
       const ren = f.indexOf('ren:') === 0 ? f.slice(4) : null;
-      const tf = r.textField(L.scene, {
-        x: x, y: y, w: Math.max(28, w), h: Math.max(22, h),
+      const tf = r.textField(L.scene, Object.assign({
+        x: x, y: y, w: Math.max(28, w), h: Math.max(28, h),
         parent: gid,
-        value: cur, placeholder: n.ph || (f === 'name' ? 'New item' : f),
+        value: String(cur == null ? '' : cur), placeholder: n.ph || (f === 'name' ? 'New item' : f),
         oninput: (v) => {
           if (ren) { if (!L.V.ren) L.V.ren = {}; L.V.ren[ren] = v; }
           else if (L.V && L.V.form) L.V.form[f] = v;
@@ -240,8 +308,8 @@ export async function mountComposer(opts) {
         onsubmit: () => { if (W.hostFormAct && !ren) W.hostFormAct(L.V, 'form:ok'); relayoutToBounds(L, { mode: 'hug' }); redraw(); },
         onfocus: () => { if (L.V) L.V.formFocus = f; },
         onblur: () => {}
-      });
-      if (tf) { tf.__composerLayer = L; L.fields.push(tf); }
+      }, style));
+      if (tf) { tf.__composerLayer = L; hookFieldPaint(tf); paintFieldLabel(tf); L.fields.push(tf); }
     }
     placeComposerFields();
   }

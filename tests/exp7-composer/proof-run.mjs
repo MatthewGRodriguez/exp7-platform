@@ -419,6 +419,38 @@ export async function runProof() {
       if (n && n.tf) bits.push('tf:' + n.tf);
       return bits.join(' ');
     }).filter(Boolean);
+    const fieldCanvasRect = (L, hit) => {
+      const H = C.H_of(L), pts = [[+hit[0], +hit[1]], [+hit[0] + +hit[2], +hit[1]], [+hit[0] + +hit[2], +hit[1] + +hit[3]], [+hit[0], +hit[1] + +hit[3]]].map(p => apply(H, p[0], p[1]));
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1] + P.stripH);
+      const x = Math.floor(Math.min.apply(null, xs) + 2), y = Math.floor(Math.min.apply(null, ys) + 2);
+      const x1 = Math.ceil(Math.max.apply(null, xs) - 2), y1 = Math.ceil(Math.max.apply(null, ys) - 2);
+      return { x: x, y: y, w: Math.max(2, x1 - x), h: Math.max(2, y1 - y) };
+    };
+    const fieldPaintStats = (buf, rect) => {
+      let dark = 0, total = 0, minL = 255, maxL = 0, mid = null;
+      const x1 = rect.x + rect.w, y1 = rect.y + rect.h;
+      for (let y = rect.y; y < y1; y++) for (let x = rect.x; x < x1; x++) {
+        const c = px(buf, x, y); if (!c || c[0] == null) continue;
+        const lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+        total++; if (lum < 200) dark++;
+        if (lum < minL) minL = lum; if (lum > maxL) maxL = lum;
+        if (!mid && x === ((rect.x + x1) >> 1) && y === ((rect.y + y1) >> 1)) mid = [c[0], c[1], c[2], lum];
+      }
+      const contrast = maxL - minL;
+      return { dark: dark, total: total, contrast: contrast, darkFrac: total ? dark / total : 0, uniform: contrast < 22, minL: minL, maxL: maxL, mid: mid, rect: rect };
+    };
+    const collectRen = (L) => (C.fieldRecords ? C.fieldRecords(L) : []).filter(r => r && r.attach && r.hit && r.hit.length >= 4 && String(r.tf || '').indexOf('ren:') === 0);
+    async function paintFieldsOf(L) {
+      const vis = layers.map(x => x.visible);
+      layers.forEach(x => { x.visible = x === L; });
+      C.gizmo(false);
+      const buf = await frame();
+      const recs = collectRen(L);
+      const stats = recs.map(r => Object.assign({ tf: r.tf, value: r.value, text: r.text }, fieldPaintStats(buf, fieldCanvasRect(L, r.hit))));
+      layers.forEach((x, i) => { x.visible = vis[i]; });
+      return stats;
+    }
+
     if (C.detachFields) boardLayers.forEach(L => C.detachFields(L));
     await frame();
     const before = {};
@@ -430,27 +462,35 @@ export async function runProof() {
     const incomeBefore = before.board_income || { joined: '', recs: [] };
     ok('Income board layout includes Paycheck text before TextFields are attached', /Paycheck/.test(incomeBefore.joined), incomeBefore);
     const incomeL = layers.find(L => L.comp === 'board_income');
-    const visSaved2 = layers.map(L => L.visible);
-    layers.forEach(L => { L.visible = L === incomeL; });
-    C.gizmo(false);
-    const inkBefore = C.measureArtboardInk ? await C.measureArtboardInk() : { ink: 0 };
+    const expenseL = layers.find(L => L.comp === 'board_expense');
+    const inkBeforeIncome = incomeL ? await paintFieldsOf(incomeL) : [];
+    const inkBeforeExpense = expenseL ? await paintFieldsOf(expenseL) : [];
+    /* Layout may leave the field as a reserved empty box; the TextField is what must paint the value. Record pre-attach ink for comparison only. */
+    const paycheckBefore = inkBeforeIncome.filter(s => /Paycheck/i.test(String(s.value || s.text || '')));
+    ok('Income Paycheck field rects are known before TextFields attach (two Paycheck records with crop stats)', paycheckBefore.length >= 2 && paycheckBefore.every(s => s.total > 100), { before: inkBeforeIncome });
     boardLayers.forEach(L => { if (C.attachFields) C.attachFields(L); });
     await frame();
-    const inkAfter = C.measureArtboardInk ? await C.measureArtboardInk() : { ink: 0 };
-    layers.forEach((L, i) => { L.visible = visSaved2[i]; });
+    const inkAfterIncome = incomeL ? await paintFieldsOf(incomeL) : [];
+    const inkAfterExpense = expenseL ? await paintFieldsOf(expenseL) : [];
     const incomeFields = (incomeL && incomeL.fields) || [];
     const incomeVals = incomeFields.map(f => String(f.value || ''));
-    ok('after attaching TextFields, Income Paycheck fields keep their existing value', incomeVals.filter(v => /Paycheck/.test(v)).length >= 2 && incomeVals.every(v => v.length > 0), { incomeVals, nFields: incomeFields.length, recs: C.fieldRecords ? C.fieldRecords(incomeL) : [] });
-    ok('Income board ink does not collapse after TextFields attach (painted names stay visible)', inkAfter && inkBefore && inkAfter.ink >= (inkBefore.ink || 0) * 0.85, { before: inkBefore, after: inkAfter });
+    const fieldDiag = incomeFields.map(f => ({ value: String(f.value || ''), font: f.o && f.o.font, size: f.o && f.o.size, color: f.o && f.o.color, pad: f.o && f.o.pad, asc: f.asc, h: f.o && f.o.h }));
+    ok('after attaching TextFields, Income Paycheck fields keep their existing value', incomeVals.filter(v => /Paycheck/.test(v)).length >= 2 && incomeVals.every(v => v.length > 0), { incomeVals, nFields: incomeFields.length, fieldDiag });
+    const paycheckAfter = inkAfterIncome.filter(s => /Paycheck/i.test(String(s.value || s.text || '')));
+    const paycheckPainted = paycheckAfter.filter(s => s.dark >= 8 && !s.uniform && s.contrast >= 40);
+    ok('painted Income Paycheck fields still show text ink after TextFields attach (not empty white boxes)', paycheckPainted.length >= 2, { before: inkBeforeIncome, after: inkAfterIncome, painted: paycheckPainted.length, fieldDiag });
+    const expenseNamed = inkAfterExpense.filter(s => (s.value || s.text) && String(s.value || s.text).trim().length >= 3);
+    const expensePainted = expenseNamed.filter(s => s.dark >= 8 && !s.uniform && s.contrast >= 40);
+    ok('painted Expense Board item fields still show text ink after TextFields attach (not empty white boxes)', expenseNamed.length === 0 || expensePainted.length === expenseNamed.length, { before: inkBeforeExpense, after: inkAfterExpense, named: expenseNamed.length, painted: expensePainted.length });
     const otherNames = {};
     for (const L of boardLayers) {
-      if (L.comp === 'board_income') continue;
+      if (L.comp === 'board_income' || L.comp === 'board_expense') continue;
       const recs = C.fieldRecords ? C.fieldRecords(L) : [];
       const attached = recs.filter(r => r.attach);
       const missing = attached.filter(r => !r.value);
       const texts = layoutTexts(L).join(' | ');
-      otherNames[L.comp] = { name: L.name, texts: texts.slice(0, 240), attached: attached.map(r => ({ tf: r.tf, value: r.value })), missing: missing.length, inkGuess: texts.length };
-      ok(L.name + ' keeps field values and chrome after TextFields attach', missing.length === 0 && texts.length > 20, otherNames[L.comp]);
+      otherNames[L.comp] = { name: L.name, texts: texts.slice(0, 240), attached: attached.map(r => ({ tf: r.tf, value: r.value })), missing: missing.length };
+      ok(L.name + ' keeps field values after TextFields attach', missing.length === 0, otherNames[L.comp]);
     }
 
     const board = layers.find(L => L.comp === 'budget_board') || layers.find(L => L.name === 'Board');

@@ -441,6 +441,12 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 15:14 CT, Ash
+- Parent correction on field-bounds-review.png: the Board box hugging the New item form was good, but the Paycheck claim was wrong. Both Income Board fields were empty white boxes, and so were the Expense Board left-column item fields. The test had been checking TextField.value, not painted pixels.
+- Test: crop each ren: field rect from the GPU readback (n.hit through H_of + stripH) and require text ink in the interior. Confirmed it failed on the 12034d7 pack first (hostproof-1795899342657, 84/3): value was "Paycheck" and the interiors were uniform white.
+- Paint path: unfocused TextFields were drawing an opaque background, and q.text inside TextField.render()'s Patch.replace produced no visible glyphs. attachFields now passes the composer's own FONT (jr-font-ss3, same core as the strip) plus fieldStyle size/pad/color, and patches a sibling label node in front of each unfocused field with the value. The label is removed while the field is focused.
+- --file harness, ?proof=1, no Connect, DPR 2: 87/0 in 3250 ms (token hostproof-1795900413335). Review still: ~/Downloads/exp7-workflow/live-capture/paycheck-paint-review.png ("Paycheck" readable in both Income fields; Expense item names have ink; Board hug unchanged). Official HTML unchanged. Did not paste into Budget 2.
+
 ### 2026-11-28 14:53 CT, Ash
 - Parent review of dpr-shrink-text-demo-frame.jpg: two regressions to fix before asking Matthew to reload. (1) Income Board "Paycheck" fields were empty. (2) Board's New item form spilled past a 364×150 gizmo (content to about y=300).
 - Paycheck: attachFields initialized every n.tf from V.form[f] or '', so JRender TextFields over-painted existing item names with a blank box. The lean only does that for open form fields; ren:<id> category names take their value from V.ren or the atlas item. attachFields now follows that rule. Test: layout has Paycheck before attach; after attach, both Income TextFields keep "Paycheck"; Income ink does not collapse; Board/Expense/Debt/Asset keep values and chrome.
