@@ -12778,7 +12778,8 @@ async function readDesignCraftBuf(buf, label) {
     if (!frame) throw new Error("no composer iframe in the page");
     var port = (bridge && bridge.port) || DEFAULT_PORT;
     var token = "g11-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
-    var src = "http://127.0.0.1:" + port + "/composer/composer.html?src=/composer/exp7-jrender/src/&lean=/composer/gizmo-probe/lean-1.8.125.html&resultToken=" + encodeURIComponent(token) + "&t=" + Date.now();
+    var pack = "http://127.0.0.1:" + port + "/composer/";
+    var params = { src: pack + "exp7-jrender/src/", lean: pack + "gizmo-probe/lean-1.8.125.html", resultToken: token };
     try { frame.allow = "gpu; webgpu"; frame.setAttribute("allow", "gpu; webgpu"); } catch (e) {}
     var loadNote = "";
     function onFrameLoad() { loadNote = loadNote || "iframe load event fired"; }
@@ -12805,13 +12806,25 @@ async function readDesignCraftBuf(buf, label) {
       }
       return null;
     }
+    var html;
+    try {
+      var hr = await fetch(pack + "composer.html?t=" + Date.now(), { cache: "no-store" });
+      if (!hr.ok) throw new Error("GET composer.html HTTP " + hr.status);
+      html = await hr.text();
+    } catch (e) {
+      throw new Error("could not fetch the composer pack from the bridge: " + ((e && e.message) || e));
+    }
+    html = html.replace("from './fixtures-budget.mjs'", "from '" + pack + "fixtures-budget.mjs'").replace("from './composer-lib.mjs'", "from '" + pack + "composer-lib.mjs'");
+    var inject = "<script>window.__COMPOSER_PACK__=" + JSON.stringify(pack) + ";window.__COMPOSER_PARAMS__=" + JSON.stringify(params) + ";</script>\n";
+    if (html.indexOf("<script type=\"module\">") >= 0) html = html.replace("<script type=\"module\">", inject + "<script type=\"module\">");
+    else html = inject + html;
     var proof = await new Promise(function (resolve, reject) {
       var done = false;
       var t = setTimeout(function () {
         if (done) return;
         done = true;
         window.removeEventListener("message", onMsg);
-        reject(new Error("composer iframe did not finish proofs in 120 s" + (loadNote ? " (" + loadNote + ")" : " (no iframe load event)") + "; src=" + src + ". If the composer frame is blank, open http://127.0.0.1:" + port + "/exp7-workflow.html (same bridge) instead of the file:// page, press Connect, and re-run stage 11."));
+        reject(new Error("composer iframe did not finish proofs in 120 s" + (loadNote ? " (" + loadNote + ")" : " (no iframe load event)") + "; token=" + token + ". The composer is embedded same-origin via srcdoc so the file:// page can run its scripts; the WS origin rule is unchanged."));
       }, 120000);
       function accept(m) { if (done) return; done = true; clearTimeout(t); window.removeEventListener("message", onMsg); resolve(m); }
       function onMsg(ev) {
@@ -12823,7 +12836,9 @@ async function readDesignCraftBuf(buf, label) {
       }
       window.addEventListener("message", onMsg);
       pollInbox("composer-proof-result", 120000).then(function (m) { if (m) accept(m); });
-      frame.src = src;
+      try { frame.removeAttribute("src"); } catch (e) {}
+      frame.srcdoc = html;
+
     });
     frame.removeEventListener("load", onFrameLoad);
     frame.removeEventListener("error", onFrameErr);

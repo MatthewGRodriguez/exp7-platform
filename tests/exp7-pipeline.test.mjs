@@ -540,6 +540,11 @@ t("stage 11 composer reports proofs over postMessage and the bridge inbox", () =
   assert.match(comp, /\/composer-result/);
   assert.match(comp, /resultToken/);
   assert.match(comp, /reportBootFailure/);
+  assert.match(comp, /__COMPOSER_PACK__/);
+  assert.match(comp, /packURL/);
+  assert.match(html, /frame\.srcdoc = html/);
+  assert.match(html, /__COMPOSER_PARAMS__/);
+  assert.doesNotMatch(html, /If the composer frame is blank, open http:\/\/127\.0\.0\.1/);
 });
 console.log(n + " checks passed");
 

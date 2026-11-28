@@ -441,6 +441,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 10:10 CT, Ash
+- Matthew reconnected at 10:02:40 CT from the file:// page (origin="null"). Bridge 0.9.2 PID 94206, pageConnected true. I did not change the WS origin rule (still null/file only); the http://127.0.0.1:8978/exp7-workflow.html route still cannot Connect, as required.
+- Gate 11 seq 13 remains his 09:28:03 CT approval (empty note, defaults). I did not approve it. set_spec brief bmwy1jyjnxx; stages 0–10 re-run against existing approvals: 0–6 and 8–10 PASS, 7 Moho SKIPPED. Stage 10: 12 pass, 0 fail, 6 blocked (same list as before).
+- Stage 11 FAILED again at 10:07:42 CT. New evidence: the iframe load event fired, and the bridge logged one GET /composer/composer.html 26176 B, then nothing — no composer-lib.mjs, lean, wasm, fonts, or POST /composer-result. Scripts did not run in the cross-origin file:// → 127.0.0.1:8978 iframe. No matrix/pixel/tap/reorder proofs; no live interactions recorded. Nothing was faked as a pass.
+- Fix (page + composer pack; bridge process not restarted): pb11 now fetches the composer HTML and embeds it same-origin via iframe srcdoc, injecting __COMPOSER_PACK__ and __COMPOSER_PARAMS__ (absolute pack / src / lean / resultToken). Composer uses packURL for assets and POSTs the inbox to http://127.0.0.1:<port>/composer-result. The timeout message no longer tells him to Connect from the HTTP page. Tests: pipeline 42, composer-lib 16.
+- Stage 11 QA is still pending a reload + Connect on the file:// page. After that I will re-run 0–10 and stage 11. Fixtures only.
+
 ### 2026-11-28 09:46 CT, Ash
 - Gate 11 seq 13 is Matthew's real approval click at 09:28:03 CT (opened 09:27:23 CT); note empty, so defaults stand. I did not approve it. The page was connected (bridge 0.9.1, PID 91806).
 - Stages 0–10 were re-run against his existing approvals in the new sandbox (set_spec brief bmwy1jyjnxx): 0–6 and 8–10 PASS, 7 Moho SKIPPED as before. Stage 10: 12 pass, 0 fail, 6 blocked (banned-words, click-path-measured, click-motion-works, safari-webgpu, screen-reader, release-pack).

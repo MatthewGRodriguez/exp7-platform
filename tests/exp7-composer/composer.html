@@ -14,6 +14,19 @@ canvas{display:block;width:1560px;height:940px;touch-action:none;outline:none}
 <body>
 <canvas id="c" width="1560" height="940" tabindex="0"></canvas>
 <div id="status">Loading...</div>
+<script>
+(function () {
+  try {
+    var p = window.__COMPOSER_PARAMS__ || {};
+    var pack = window.__COMPOSER_PACK__ || (location.protocol === 'http:' && /127\.0\.0\.1|localhost/.test(location.hostname) ? (location.origin + '/composer/') : '');
+    var token = p.resultToken || (new URLSearchParams(location.search).get('resultToken'));
+    if (token && pack) {
+      var u = new URL('/composer-result', pack.endsWith('/') ? pack : pack + '/').href;
+      fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ token: token, payload: { type: 'composer-html-executed' } }) });
+    }
+  } catch (e) {}
+})();
+</script>
 <script type="module">
 /* Exp7 composer (brief bmwy1jyjnxx). Authored stage-5 handle / pivot / rotate art and the 14 cursors replace the
  * placeholder squares. Empty gizmo space is see-through (move is the box border only), so taps reach the live views.
@@ -28,16 +41,24 @@ canvas{display:block;width:1560px;height:940px;touch-action:none;outline:none}
  * Query: ?src=<renderer dir>  ?lean=<lean HTML url>  ?dpr=<n>  ?themes=demo */
 import { fixtureAtlas } from './fixtures-budget.mjs';
 import * as CL from './composer-lib.mjs';
-const Q = new URLSearchParams(location.search), SRC = (Q.get('src') || '/exp7-jrender/src/').replace(/\/?$/, '/'), LEAN = Q.get('lean') || '/gizmo-probe/lean-1.8.125.html';
+const PACK = (typeof window !== 'undefined' && window.__COMPOSER_PACK__) || new URL('.', import.meta.url).href;
+const PARAMS = (typeof window !== 'undefined' && window.__COMPOSER_PARAMS__) || {};
+const Q = new URLSearchParams(location.search);
+const qget = (k, d) => { const v = PARAMS[k]; return (v != null && v !== '') ? v : (Q.get(k) || d); };
+const SRC = (qget('src') || new URL('exp7-jrender/src/', PACK).href).replace(/\/?$/, '/');
+const LEAN = qget('lean') || new URL('gizmo-probe/lean-1.8.125.html', PACK).href;
+const packBase = PACK.endsWith('/') ? PACK : PACK + '/';
+const packURL = (rel) => new URL(rel, packBase);
 const statusEl = document.getElementById('status'), errors = [];
 const status = (t, bad) => { statusEl.textContent = t + (errors.length ? '\nErrors:\n' + errors.join('\n') : ''); statusEl.className = bad || errors.length ? 'bad' : ''; };
 let bootReported = false, proofsRan = false;
 function reportToParent(payload) { if (window.parent && window.parent !== window) try { window.parent.postMessage(payload, '*'); } catch (e) {} }
 async function postInbox(payload) {
-  const token = Q.get('resultToken');
+  const token = qget('resultToken');
   if (!token) return;
   try {
-    await fetch('/composer-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ token, payload }) });
+    const inbox = new URL('/composer-result', packBase).href;
+    await fetch(inbox, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ token, payload }) });
   } catch (e) { errors.push('inbox: ' + (e.message || e)); }
 }
 function reportBootFailure(err) {
@@ -74,13 +95,13 @@ for (const s of lean.querySelectorAll('script[data-exp7-shared]')) { const key =
   run(key === 'jrender' || key === 'jrender-images' ? dec.decode(mine[key]) : s.textContent, key + '.js'); }
 const W = window, JR = W.JRender; if (!JR || !JR.quadMatrix) throw new Error('the renderer at ' + SRC + ' has no projective groups (JRender.quadMatrix)');
 const cap = CL.projectiveCapability(JR); if (!cap.hasQuadMatrix) throw new Error(cap.detail);
-const GIZMO_PARTS = await (await fetch(new URL('gizmo-art/gizmo-parts.json', import.meta.url))).json();
-const CURSOR_MANIFEST = await (await fetch(new URL('gizmo-art/cursors.json', import.meta.url))).json();
+const GIZMO_PARTS = await (await fetch(packURL('gizmo-art/gizmo-parts.json'))).json();
+const CURSOR_MANIFEST = await (await fetch(packURL('gizmo-art/cursors.json'))).json();
 function cursorUrl(val, kind, id) {
   if (val && val.length > 80 && val.indexOf('/') < 0 && val.indexOf('.') < 0) return 'url("data:image/png;base64,' + val + '")';
   const file = (val && /\.png$/i.test(val)) ? val.replace(/^.*\//, '') : (id + '.png');
   const dir = kind === 'png64' ? 'gizmo-art/png64/' : 'gizmo-art/png32/';
-  return 'url("' + new URL(dir + file, import.meta.url).href + '")';
+  return 'url("' + packURL(dir + file).href + '")';
 }
 function installComposerCursors(manifest) {
   const list = Array.isArray(manifest.cursors) ? manifest.cursors : Object.entries(manifest.cursors || {}).map(([id, c]) => Object.assign({ id }, c));
@@ -125,7 +146,7 @@ function xformCmds(cmds, pl) {
   });
 }
 const core = await W.JRViews.core(), FONT = W.JRViews.fontId('jr-font-ss3'), FONTB = W.JRViews.fontId('jr-font-ss3-semibold');
-const canvas = document.getElementById('c'), CW = P.artW + P.panelW, CH = P.artH + P.stripH, dpr = +Q.get('dpr') || devicePixelRatio || 1;
+const canvas = document.getElementById('c'), CW = P.artW + P.panelW, CH = P.artH + P.stripH, dpr = +qget('dpr') || devicePixelRatio || 1;
 const r = await JR.Renderer.init({ canvas, core, clear: [0xF3 / 255, 0xF3 / 255, 0xF5 / 255, 1], readback: true });
 r.resize(CW, CH, dpr, Math.round(CW * dpr), Math.round(CH * dpr));
 const col = (c, a = 255) => JR.rgba(c[0], c[1], c[2], a);
@@ -134,7 +155,7 @@ const col = (c, a = 255) => JR.rgba(c[0], c[1], c[2], a);
 function freshView(comp) { const A = fixtureAtlas(W, 'ordinary'); A.meta = Object.assign({}, A.meta); delete A.meta.budget;
   /* The lean's normalizeDemoViews gives its demo components (budget, budget_board, budget_plan) a dark demo theme (bg #121212); in the stock
    * look only their inner sections take it, so a Board drew a black Resources section on a light card. ?themes=demo keeps those themes. */
-  if (Q.get('themes') !== 'demo') Object.values(A.components).forEach(c => { if (c.view && c.view.theme) delete c.view.theme; }); W.__budgetUi = { tab: 'cal', boardTab: 'expense', pick: '' };
+  if (qget('themes') !== 'demo') Object.values(A.components).forEach(c => { if (c.view && c.view.theme) delete c.view.theme; }); W.__budgetUi = { tab: 'cal', boardTab: 'expense', pick: '' };
   const S = { s: A }, V = { id: 'v-' + comp, root: ['comp:' + comp], atlasW: A, open: {}, n: 0, sess: S, queue: () => Promise.resolve(), view: {}, clicks: 0, cb: null }; V.plan = comp === 'reqs'; return { A, S, V }; }
 function layoutOf(L) { const m = W.buildModel(L.V, L.S), lay = W.Exp7VM.layout(m, P.layoutW); if (lay === 'FAIL' || !lay || !lay.nodes) throw new Error(L.name + ': layout failed'); return lay; }
 async function tap(L, n) { const V = L.V, vm = n.vm; if (vm.t === 'day') { W.hostDayClick(V, vm.day, {}); return true; } const a = vm.act || ''; if (!a) return false;
@@ -265,7 +286,7 @@ async function runProofsAndReport(source, reply) {
   proofsRan = true;
   const t0 = performance.now();
   status('Running the proofs...');
-  const res = await (await import(new URL('proof-run.mjs', import.meta.url).href)).runProof();
+  const res = await (await import(packURL('proof-run.mjs').href)).runProof();
   const failed = res.filter(x => !x.pass);
   const payload = { type: 'composer-proof-result', format: 'exp7-composer-proof/1', passed: res.length - failed.length, failed: failed.length, ms: Math.round(performance.now() - t0), results: res, capability: cap, interactions: interactions.slice() };
   const comp = { type: 'composer-composition', rec: save(), capability: cap, interactions: interactions.slice() };
@@ -292,9 +313,9 @@ window.addEventListener('message', async ev => {
 });
 if (window.parent && window.parent !== window) try { window.parent.postMessage({ type: 'composer-ready', capability: cap, layers: layers.map(L => L.comp) }, '*'); } catch (e) {}
 await postInbox({ type: 'composer-ready', capability: cap, layers: layers.map(L => L.comp) });
-if (Q.get('proof') === '1' || Q.get('resultToken')) {
+if (qget('proof') === '1' || qget('resultToken')) {
   await runProofsAndReport(window.parent !== window ? window.parent : null, '*');
-  if (Q.get('proof') === '1') {
+  if (qget('proof') === '1') {
     const post = await fetch('/proof-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: 'exp7-composer-proof/1', ua: navigator.userAgent, dpr: devicePixelRatio, at: new Date().toISOString() }) }).then(r => r.ok ? 'saved' : 'HTTP ' + r.status, e => e.message);
     statusEl.textContent += '\nresult file: ' + post;
   }
