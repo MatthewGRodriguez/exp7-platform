@@ -9920,6 +9920,115 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
   root.Exp7Spec = { TOKEN_NAMES: TOKEN_NAMES, validate: validate, toSvg: toSvg, artKinds: artKinds, bounds: bounds, contrast: contrast, hexToLinear: hexToLinear, FONT: FONT };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
+<script data-exp7-composer-embed>
+/* Shared composer embed used by exp7-workflow.html pb11 and composer-webkit-probe.html.
+ * Preload the pack as blob: URLs in the parent, inject __COMPOSER_* into composer.html,
+ * apply via srcdoc (the file:// path that reported 31 pass / 0 fail in Safari 27.3).
+ * applyBlobUrl and applyDocWrite are the same helper's other proven methods.
+ * This file must not contain a raw script-closer sequence (it is also inlined in the workflow page).
+ */
+(function (global) {
+  var PACK_FILES = [
+    "composer-lib.mjs", "fixtures-budget.mjs", "proof-run.mjs",
+    "gizmo-art/gizmo-parts.json", "gizmo-art/cursors.json",
+    "exp7-jrender/src/jrender.js", "exp7-jrender/src/jrender-images.js", "exp7-jrender/src/jrender.wasm",
+    "exp7-jrender/src/fonts/jr-font.jrf", "exp7-jrender/src/fonts/jr-font-bold.jrf",
+    "exp7-jrender/src/fonts/jr-font-ss3.jrf", "exp7-jrender/src/fonts/jr-font-ss3-semibold.jrf",
+    "gizmo-probe/lean-1.8.125.html"
+  ];
+  ["distort", "move", "perspective", "pivot", "rotate-ne", "rotate-nw", "rotate-se", "rotate-sw", "scale-ew", "scale-nesw", "scale-ns", "scale-nwse", "skew-x", "skew-y"].forEach(function (id) {
+    PACK_FILES.push("gizmo-art/png32/" + id + ".png");
+    PACK_FILES.push("gizmo-art/png64/" + id + "@2x.png");
+  });
+
+  function mimeOf(path) {
+    if (/\.mjs$|\.js$/.test(path)) return "text/javascript";
+    if (/\.json$/.test(path)) return "application/json";
+    if (/\.wasm$/.test(path)) return "application/wasm";
+    if (/\.png$/.test(path)) return "image/png";
+    if (/\.html$/.test(path)) return "text/html";
+    return "application/octet-stream";
+  }
+
+  function rewriteImport(htmlSrc, spec, abs) {
+    if (!abs) return htmlSrc;
+    return htmlSrc.split("from '" + spec + "'").join("from '" + abs + "'").split('from "' + spec + '"').join('from "' + abs + '"');
+  }
+
+  async function preloadPack(pack) {
+    var html, blobs = {};
+    var hr = await fetch(pack + "composer.html?t=" + Date.now(), { cache: "no-store" });
+    if (!hr.ok) throw new Error("GET composer.html HTTP " + hr.status);
+    html = await hr.text();
+    await Promise.all(PACK_FILES.map(async function (rel) {
+      var url = pack + rel;
+      var r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) throw new Error("GET " + rel + " HTTP " + r.status);
+      var buf = await r.arrayBuffer();
+      blobs[url] = URL.createObjectURL(new Blob([buf], { type: mimeOf(rel) }));
+    }));
+    return { html: html, blobs: blobs, files: Object.keys(blobs).length };
+  }
+
+  function buildSrcdoc(html, pack, params, blobs) {
+    html = rewriteImport(html, "./fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
+    html = rewriteImport(html, pack + "fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
+    html = rewriteImport(html, "./composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
+    html = rewriteImport(html, pack + "composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
+    var closer = "</" + "script>";
+    var inject = "<script>window.__COMPOSER_PACK__=" + JSON.stringify(pack) + ";window.__COMPOSER_PARAMS__=" + JSON.stringify(params) + ";window.__COMPOSER_BLOBS__=" + JSON.stringify(blobs) + ";" + closer + "\n";
+    if (html.indexOf("<head>") >= 0) html = html.replace("<head>", "<head>\n" + inject);
+    else if (html.indexOf("<script type=\"module\">") >= 0) html = html.replace("<script type=\"module\">", inject + "<script type=\"module\">");
+    else html = inject + html;
+    return html;
+  }
+
+  function applySrcdoc(frame, html) {
+    try { frame.removeAttribute("src"); } catch (e) {}
+    frame.srcdoc = html;
+  }
+
+  function applyBlobUrl(frame, html) {
+    frame.src = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  }
+
+  function applyDocWrite(frame, html) {
+    frame.src = "about:blank";
+    frame.addEventListener("load", function once() {
+      frame.removeEventListener("load", once);
+      var doc = frame.contentDocument;
+      doc.open();
+      doc.write(html);
+      doc.close();
+    }, { once: true });
+  }
+
+  async function embed(frame, opts) {
+    opts = opts || {};
+    var pack = opts.pack;
+    var params = opts.params || {};
+    var method = opts.method || "srcdoc";
+    try { frame.allow = "gpu; webgpu"; frame.setAttribute("allow", "gpu; webgpu"); } catch (e) {}
+    var pre = await preloadPack(pack);
+    var html = buildSrcdoc(pre.html, pack, params, pre.blobs);
+    if (method === "blobUrl") applyBlobUrl(frame, html);
+    else if (method === "docWrite") applyDocWrite(frame, html);
+    else applySrcdoc(frame, html);
+    return { html: html, blobs: pre.blobs, files: pre.files, method: method };
+  }
+
+  global.Exp7ComposerEmbed = {
+    PACK_FILES: PACK_FILES,
+    mimeOf: mimeOf,
+    preloadPack: preloadPack,
+    buildSrcdoc: buildSrcdoc,
+    applySrcdoc: applySrcdoc,
+    applyBlobUrl: applyBlobUrl,
+    applyDocWrite: applyDocWrite,
+    embed: embed
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
 <script>
 function u16(d, o) { return d[o] | (d[o + 1] << 8); }
 function u32(d, o) { return (d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0; }
@@ -12806,53 +12915,9 @@ async function readDesignCraftBuf(buf, label) {
       }
       return null;
     }
-    var html, blobs = {};
-    function mimeOf(path) {
-      if (/\.mjs$|\.js$/.test(path)) return "text/javascript";
-      if (/\.json$/.test(path)) return "application/json";
-      if (/\.wasm$/.test(path)) return "application/wasm";
-      if (/\.png$/.test(path)) return "image/png";
-      if (/\.html$/.test(path)) return "text/html";
-      return "application/octet-stream";
+    if (!window.Exp7ComposerEmbed || typeof window.Exp7ComposerEmbed.embed !== "function") {
+      throw new Error("Exp7ComposerEmbed missing: the shared composer embed helper did not load");
     }
-    var packFiles = [
-      "composer-lib.mjs", "fixtures-budget.mjs", "proof-run.mjs",
-      "gizmo-art/gizmo-parts.json", "gizmo-art/cursors.json",
-      "exp7-jrender/src/jrender.js", "exp7-jrender/src/jrender-images.js", "exp7-jrender/src/jrender.wasm",
-      "exp7-jrender/src/fonts/jr-font.jrf", "exp7-jrender/src/fonts/jr-font-bold.jrf",
-      "exp7-jrender/src/fonts/jr-font-ss3.jrf", "exp7-jrender/src/fonts/jr-font-ss3-semibold.jrf",
-      "gizmo-probe/lean-1.8.125.html"
-    ];
-    ["distort", "move", "perspective", "pivot", "rotate-ne", "rotate-nw", "rotate-se", "rotate-sw", "scale-ew", "scale-nesw", "scale-ns", "scale-nwse", "skew-x", "skew-y"].forEach(function (id) {
-      packFiles.push("gizmo-art/png32/" + id + ".png");
-      packFiles.push("gizmo-art/png64/" + id + "@2x.png");
-    });
-    try {
-      var hr = await fetch(pack + "composer.html?t=" + Date.now(), { cache: "no-store" });
-      if (!hr.ok) throw new Error("GET composer.html HTTP " + hr.status);
-      html = await hr.text();
-      await Promise.all(packFiles.map(async function (rel) {
-        var url = pack + rel;
-        var r = await fetch(url, { cache: "no-store" });
-        if (!r.ok) throw new Error("GET " + rel + " HTTP " + r.status);
-        var buf = await r.arrayBuffer();
-        blobs[url] = URL.createObjectURL(new Blob([buf], { type: mimeOf(rel) }));
-      }));
-    } catch (e) {
-      throw new Error("could not fetch the composer pack from the bridge: " + ((e && e.message) || e));
-    }
-    function rewriteImport(htmlSrc, spec, abs) {
-      if (!abs) return htmlSrc;
-      return htmlSrc.split("from '" + spec + "'").join("from '" + abs + "'").split('from "' + spec + '"').join('from "' + abs + '"');
-    }
-    html = rewriteImport(html, "./fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
-    html = rewriteImport(html, pack + "fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
-    html = rewriteImport(html, "./composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
-    html = rewriteImport(html, pack + "composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
-    var inject = "<script>window.__COMPOSER_PACK__=" + JSON.stringify(pack) + ";window.__COMPOSER_PARAMS__=" + JSON.stringify(params) + ";window.__COMPOSER_BLOBS__=" + JSON.stringify(blobs) + ";<\/script>\n";
-    if (html.indexOf("<head>") >= 0) html = html.replace("<head>", "<head>\n" + inject);
-    else if (html.indexOf("<script type=\"module\">") >= 0) html = html.replace("<script type=\"module\">", inject + "<script type=\"module\">");
-    else html = inject + html;
     var proof = await new Promise(function (resolve, reject) {
       var done = false;
       var t = setTimeout(function () {
@@ -12871,9 +12936,13 @@ async function readDesignCraftBuf(buf, label) {
       }
       window.addEventListener("message", onMsg);
       pollInbox("composer-proof-result", 120000).then(function (m) { if (m) accept(m); });
-      try { frame.removeAttribute("src"); } catch (e) {}
-      frame.srcdoc = html;
-
+      window.Exp7ComposerEmbed.embed(frame, { pack: pack, params: params, method: "srcdoc" }).catch(function (e) {
+        if (done) return;
+        done = true;
+        clearTimeout(t);
+        window.removeEventListener("message", onMsg);
+        reject(e);
+      });
     });
     frame.removeEventListener("load", onFrameLoad);
     frame.removeEventListener("error", onFrameErr);
@@ -12903,7 +12972,102 @@ async function readDesignCraftBuf(buf, label) {
     if (fails.length) throw new Error(line + "; failing: " + fails.map(function (x) { return x.id + ": " + x.detail; }).join("; "));
     return line + ". " + note;
   }
-  var PL_FNS = [pl0, pl1, pl2, pl3, pl4, pl5, pl6, pl7, pl8, pl9, pl10, pl11];
+  async function runHostComposerProof() {
+    /* Local-only entry (?composer-proof=1 or ?proof=1): same shared srcdoc embed as official pb11.
+     * Does not call Connect and does not take over the bridge WebSocket. */
+    var wrap = $("plComposerWrap"), frame = $("plComposer"), noteEl = $("plComposerNote");
+    if (wrap) wrap.hidden = false;
+    if (!frame) throw new Error("no composer iframe in the page");
+    if (!window.Exp7ComposerEmbed || typeof window.Exp7ComposerEmbed.embed !== "function") {
+      throw new Error("Exp7ComposerEmbed missing: the shared composer embed helper did not load");
+    }
+    var port = DEFAULT_PORT;
+    var q = new URLSearchParams(location.search);
+    if (q.get("port")) port = parseInt(q.get("port"), 10) || DEFAULT_PORT;
+    var token = "hostproof-" + Date.now();
+    var pack = "http://127.0.0.1:" + port + "/composer/";
+    var params = { src: pack + "exp7-jrender/src/", lean: pack + "gizmo-probe/lean-1.8.125.html", resultToken: token };
+    function status(t) {
+      if (noteEl) noteEl.textContent = t;
+      try { logLine(t); } catch (e) {}
+    }
+    status("host composer-proof: embedding via shared srcdoc path, token=" + token + " (no WS)");
+    window.__hostComposerProof = { token: token, status: "running" };
+    var loadNote = "";
+    function onFrameLoad() { loadNote = loadNote || "iframe load event fired"; }
+    function onFrameErr() { loadNote = "iframe error event fired"; }
+    frame.addEventListener("load", onFrameLoad);
+    frame.addEventListener("error", onFrameErr);
+    function inboxOf(list, typ) {
+      if (!list) return null;
+      for (var i = list.length - 1; i >= 0; i--) { if (list[i] && list[i].type === typ) return list[i]; }
+      return null;
+    }
+    async function pollInbox(typ, ms) {
+      var t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        try {
+          var r = await fetch("http://127.0.0.1:" + port + "/composer-result?token=" + encodeURIComponent(token), { cache: "no-store" });
+          if (r.ok) {
+            var j = await r.json();
+            var hit = inboxOf(j && j.rec && j.rec.payloads, typ);
+            if (hit) return hit;
+          }
+        } catch (e) {}
+        await new Promise(function (x) { setTimeout(x, 400); });
+      }
+      return null;
+    }
+    try {
+      var proof = await new Promise(function (resolve, reject) {
+        var done = false;
+        var t = setTimeout(function () {
+          if (done) return;
+          done = true;
+          window.removeEventListener("message", onMsg);
+          reject(new Error("host composer-proof: iframe did not finish proofs in 120 s" + (loadNote ? " (" + loadNote + ")" : " (no iframe load event)") + "; token=" + token));
+        }, 120000);
+        function accept(m) { if (done) return; done = true; clearTimeout(t); window.removeEventListener("message", onMsg); resolve(m); }
+        function onMsg(ev) {
+          var m = ev.data || {};
+          if (m.type === "composer-proof-result") accept(m);
+        }
+        window.addEventListener("message", onMsg);
+        pollInbox("composer-proof-result", 120000).then(function (m) { if (m) accept(m); });
+        window.Exp7ComposerEmbed.embed(frame, { pack: pack, params: params, method: "srcdoc" }).catch(function (e) {
+          if (done) return;
+          done = true;
+          clearTimeout(t);
+          window.removeEventListener("message", onMsg);
+          reject(e);
+        });
+      });
+      frame.removeEventListener("load", onFrameLoad);
+      frame.removeEventListener("error", onFrameErr);
+      var line = "hostproof " + (proof.passed || 0) + " pass, " + (proof.failed || 0) + " fail (" + (proof.ms || 0) + " ms); token=" + token;
+      var ok = (proof.failed === 0 && (proof.passed || 0) > 0);
+      status(line);
+      document.title = ok ? ("hostproof-done " + proof.passed + "/" + proof.failed) : ("hostproof-fail " + line);
+      document.body.dataset.hostproof = ok ? "pass" : "fail";
+      window.__hostComposerProof = { token: token, status: ok ? "pass" : "fail", proof: proof, loadNote: loadNote };
+      var box = $("plQa");
+      if (box) {
+        box.innerHTML += "<h3>Host composer-proof (no WS)</h3><p>" + line + "</p><ul>" +
+          (proof.results || []).map(function (x) { return "<li><b>" + (x.pass ? "PASS" : "FAIL") + "</b> " + String(x.name || "") + "</li>"; }).join("") + "</ul>";
+      }
+      return proof;
+    } catch (e) {
+      frame.removeEventListener("load", onFrameLoad);
+      frame.removeEventListener("error", onFrameErr);
+      var msg = (e && (e.message || String(e))) || "host composer-proof failed";
+      status(msg);
+      document.title = "hostproof-fail " + msg.slice(0, 80);
+      document.body.dataset.hostproof = "fail";
+      window.__hostComposerProof = { token: token, status: "fail", error: msg, loadNote: loadNote };
+      throw e;
+    }
+  }
+    var PL_FNS = [pl0, pl1, pl2, pl3, pl4, pl5, pl6, pl7, pl8, pl9, pl10, pl11];
   exp7.pipelineState = function () { return PL; };   // read by the box integration test
 
   /* ---------- tools ---------- */
@@ -13018,6 +13182,10 @@ async function readDesignCraftBuf(buf, label) {
 
   function autorun() {
     var q = new URLSearchParams(location.search);
+    if (q.get("composer-proof") === "1" || q.get("proof") === "1") {
+      runHostComposerProof().catch(function (e) { logLine("composer-proof failed: " + (e.message || e)); });
+      return;
+    }
     if (q.get("autorun") === "page") {
       $("btnPageOnly") && $("btnPageOnly").click();
       return;

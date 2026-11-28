@@ -545,7 +545,8 @@ t("stage 11 composer reports proofs over postMessage and the bridge inbox", () =
   assert.match(comp, /reportBootFailure/);
   assert.match(comp, /__COMPOSER_PACK__/);
   assert.match(comp, /packURL/);
-  assert.match(html, /frame\.srcdoc = html/);
+  assert.match(html, /Exp7ComposerEmbed\.embed/);
+  assert.match(html, /method: "srcdoc"/);
   assert.match(html, /__COMPOSER_PARAMS__/);
   assert.match(html, /__COMPOSER_BLOBS__/);
   assert.match(comp, /blobOr/);
@@ -593,9 +594,55 @@ t("every inline script in the page parses (no raw </script> inside script string
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  // The srcdoc inject string must escape the closer so the parser keeps the rest of pb11.
-  assert.match(html, /__COMPOSER_BLOBS__=" \+ JSON\.stringify\(blobs\) \+ ";<\\\/script>/);
+  // The shared embed helper (inlined in the page and used by the probe) builds the
+  // inject closer as "</" + "script>" so a raw closer never appears in page source.
+  const embedOpen = html.indexOf("<script data-exp7-composer-embed>");
+  const embedGt = html.indexOf(">", embedOpen);
+  const embedClose = html.toLowerCase().indexOf("</script>", embedGt);
+  assert.ok(embedOpen >= 0 && embedClose > embedGt, "workflow page must inline the shared embed helper in a data-exp7-composer-embed script");
+  const embedInline = html.slice(embedGt + 1, embedClose).trim();
+  const embedFile = readFileSync(new URL("./exp7-composer/composer-embed.js", import.meta.url), "utf8").trim();
+  assert.equal(embedInline, embedFile, "inlined Exp7ComposerEmbed must be byte-identical to tests/exp7-composer/composer-embed.js");
+  assert.ok(!/<\/script>/i.test(embedFile), "composer-embed.js must not contain a raw script closer");
+  assert.ok(embedFile.includes('"</" + "script>"'), "inject closer must be built from split string parts");
+  assert.match(embedFile, /frame\.srcdoc = html/);
+  assert.match(html, /async function runHostComposerProof/);
+  assert.match(html, /q\.get\("composer-proof"\) === "1"/);
+  const auto = html.indexOf("function autorun()");
+  const proofBranch = html.indexOf('q.get("composer-proof") === "1"', auto);
+  const proofReturn = html.indexOf("return;", proofBranch);
+  const autoConnect = html.indexOf("connectBridge()", auto);
+  assert.ok(auto >= 0 && proofBranch > auto && proofReturn > proofBranch && autoConnect > proofReturn,
+    "composer-proof=1 must return from autorun before any connectBridge() so it does not take over the WS");
+  const probe = readFileSync(new URL("./exp7-composer/composer-webkit-probe.html", import.meta.url), "utf8");
+  assert.match(probe, /composer\/composer-embed\.js/);
+  assert.match(probe, /Exp7ComposerEmbed\.preloadPack/);
+  assert.match(probe, /Exp7ComposerEmbed\.buildSrcdoc/);
+  assert.match(probe, /Exp7ComposerEmbed\.applySrcdoc/);
+  assert.match(probe, /composer-live-interactions/);
+});
+
+t("shared composer embed builds srcdoc HTML with pack params and blob imports", () => {
+  const src = readFileSync(new URL("./exp7-composer/composer-embed.js", import.meta.url), "utf8");
+  const g = {};
+  vm.runInNewContext(src, g);
+  const E = g.Exp7ComposerEmbed;
+  assert.equal(typeof E.buildSrcdoc, "function");
+  assert.ok(E.PACK_FILES.includes("composer-lib.mjs"));
+  assert.ok(E.PACK_FILES.includes("gizmo-probe/lean-1.8.125.html"));
+  const pack = "http://127.0.0.1:8978/composer/";
+  const blobs = {};
+  blobs[pack + "composer-lib.mjs"] = "blob:null/lib";
+  blobs[pack + "fixtures-budget.mjs"] = "blob:null/fx";
+  const page = "<!doctype html><html><head></head><body><script type=\"module\">import * as CL from \"./composer-lib.mjs\";\nimport { fixtureAtlas } from \"./fixtures-budget.mjs\";</script></body></html>";
+  const out = E.buildSrcdoc(page, pack, { resultToken: "t1", src: pack + "exp7-jrender/src/" }, blobs);
+  assert.match(out, /window\.__COMPOSER_PACK__="http:\/\/127\.0\.0\.1:8978\/composer\/"/);
+  assert.match(out, /window\.__COMPOSER_PARAMS__/);
+  assert.match(out, /"resultToken":"t1"/);
+  assert.match(out, /window\.__COMPOSER_BLOBS__/);
+  assert.match(out, /from ["']blob:null\/lib["']/);
+  assert.match(out, /from ["']blob:null\/fx["']/);
+  assert.ok(out.indexOf("<head>") >= 0 && out.indexOf("window.__COMPOSER_PACK__") > out.indexOf("<head>"));
 });
 
 console.log(n + " checks passed");
-
