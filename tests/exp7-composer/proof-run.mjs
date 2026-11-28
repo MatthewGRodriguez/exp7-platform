@@ -3,7 +3,8 @@
  * exactness on the GPU, retess on commit, save/reload pixel parity, taps. Returns [{name, pass, d}]. */
 /* opts.afterCore(results): called once the core proofs are done (with a 'no page errors' check), before the layer-prompt and layer-art proofs.
  * The official stage 11 uses it to report the core result inside the page's 120 s limit; the rest are posted as composer-proof-extra. */
-export async function runProof(opts) {
+export async function runProof(opts) {  // opts.coreOnly: stop after the core proofs (the re-mount proofs run them once per mount)
+
   const C = window.__composer, out = [], ok = (name, c, d) => out.push({ name, pass: !!c, d: c ? undefined : d });
   const META = () => ({ format: 'exp7-composition/1', artboard: { w: C.P.artW, h: C.P.artH }, data: 'made-up fixtures' });
   const loadPose = (layersSpec) => C.load(Object.assign(META(), { layers: layersSpec }));
@@ -566,7 +567,7 @@ export async function runProof(opts) {
     const PR = C.prompts;
     if (!PR) { ok('layer prompts: the composer exposes the prompts API (C.prompts)', false, { reason: 'C.prompts is missing: this composer has no layer prompts' }); return; }
     const sleep = (ms) => new Promise(f => setTimeout(f, ms));
-    const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 3000)) { if (fn()) return true; await sleep(25); } return !!fn(); };
+    const until = async (fn, ms, step) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 3000)) { if (fn()) return true; if (step) await step(); await sleep(25); } return !!fn(); };
     const canvasEl = C.canvasEl || (C.r && C.r.c);
     const press = async (cx, cy) => {
       const client = C.canvasToClient(cx, cy), ev = { bubbles: true, cancelable: true, clientX: client.clientX, clientY: client.clientY, pointerId: 1, isPrimary: true, pointerType: 'mouse', button: 0, buttons: 1, view: window };
@@ -585,6 +586,7 @@ export async function runProof(opts) {
           s.calls.push({ name, args: JSON.parse(JSON.stringify(args || {})) });
           if (name === 'pipeline.status') return { spec: s.spec, dir: 'pipeline/' + (s.spec && s.spec.briefId), stages: s.st.map(x => Object.assign({}, x)) };
           if (name === 'pipeline.set_spec') { s.spec = { briefId: args.spec.briefId, title: args.spec.title }; s.st.forEach(x => { x.status = 'NOT RUN'; x.detail = ''; x.ms = null; }); return { ok: true }; }
+          if (name === 'pipeline.run_stage' && args.stage === 11 && s.onStage11) { await s.onStage11(); }
           if (name === 'pipeline.run_stage') { const x = s.st[args.stage]; if (s.failAt === args.stage) { x.status = 'FAIL'; x.detail = 'Blender render stalled (fixture failure)'; x.ms = 900; return { stage: args.stage, status: 'FAIL' }; } x.status = args.stage === 7 ? 'SKIPPED' : 'PASS'; x.detail = args.stage === 7 ? 'Moho render-only, skipped' : 'ran ' + x.name; x.ms = 120 + args.stage; return { stage: args.stage, status: x.status }; }
           throw new Error('unexpected tool call: ' + name);
         },
@@ -899,6 +901,86 @@ export async function runProof(opts) {
     }
 
     await artProofs();
+
+    /* ---- re-mounting the composer in one page load. The official stage 11 mounts the composer, and a layer prompt run re-runs stage 11, so the
+     *      page mounts it again in the same document. Only with ?remount=N on the page URL (harness): the mounts replace the composer on screen. ---- */
+    async function remountProofs() {
+      const NAME = 'layer remount:', n = Math.max(2, parseInt(PR.qget('remount'), 10) || 3), stamp = Date.now().toString(36);
+      const cur = () => window.__composer;
+      const errsSeen = [], onErr = (e) => errsSeen.push('error: ' + (e.message || e.error)), onRej = (e) => errsSeen.push('rejection: ' + ((e.reason && e.reason.message) || e.reason));
+      window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onRej);
+      const fr = async () => { await new Promise(f => { let d = false; const go = () => { if (!d) { d = true; f(); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 50); }); return cur().r.read(); };
+      const first = cur();
+      if (!first.mountArgs || !first.dispose) { ok(NAME + ' the composer can be mounted again (mountArgs, dispose)', false, { reason: 'window.__composer has no mountArgs or dispose: this composer cannot be re-mounted in one page load' }); window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej); return; }
+      const base = first.mounts();
+      /* what stage 11 does: replace the chrome in the same shadow root, mount again with the same pack, params and blobs */
+      const mountNew = async (over) => {
+        const a = cur().mountArgs || first.mountArgs, mod = await import((cur() || first).appURL);
+        a.root.innerHTML = mod.composerChromeHTML();
+        await mod.mountComposer({ root: a.root, pack: a.pack, params: Object.assign({}, a.params, { proof: '0', resultToken: '' }, over || {}), blobs: a.blobs, report: () => {} });
+        return window.__composer;
+      };
+      const dprOf = (buf) => Math.max(1, Math.round(Math.sqrt(buf.length / (4 * CSS_W * CSS_H)) || 1));
+      const diffPx = (a, b, tol) => { const dpr = dprOf(a); let k = 0; const w = P.artW * dpr, y0 = P.stripH * dpr, y1 = (P.stripH + P.artH) * dpr; for (let y = y0; y < y1; y++) for (let x = 0; x < w; x++) { const i = (y * CSS_W * dpr + x) * 4; if (Math.abs(a[i] - b[i]) > tol || Math.abs(a[i + 1] - b[i + 1]) > tol || Math.abs(a[i + 2] - b[i + 2]) > tol) k++; } return k; };
+      const iso = async (comp) => { const C2 = cur(), vis = C2.layers.map(x => x.visible); C2.layers.forEach(x => { x.visible = x.comp === comp; }); C2.prompts.close(); C2.gizmo(false); await fr(); const b = await fr(); C2.layers.forEach((x, i) => { x.visible = vis[i]; }); C2.gizmo(true); return b; };
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const PRc = () => cur().prompts;
+      const storeNameB = 'proof-remount-art-' + stamp;
+      try {
+        /* 1. n mounts in one load, the core proofs on each */
+        const insts = [first];
+        for (let i = 1; i <= n; i++) {
+          const e0 = errsSeen.length, inst = await mountNew({ pstore: 'proof-remount-core-' + stamp });
+          insts.push(inst);
+          const res = await runProof({ coreOnly: true }), bad = res.filter(x => !x.pass);
+          ok(NAME + ' mount ' + (i + 1) + ' in this page load (' + (inst.mounts()) + ' so far): core proofs ' + (res.length - bad.length) + ' pass, ' + bad.length + ' fail, no page errors (' + (errsSeen.length - e0) + ' window errors, ' + inst.errors.length + ' in the composer)',
+            bad.length === 0 && res.length >= 80 && errsSeen.length === e0 && inst.errors.length === 0 && inst.mounts() === base + i, { bad: bad.slice(0, 4), n: res.length, window: errsSeen.slice(e0), own: inst.errors.slice(), mounts: inst.mounts(), base });
+        }
+        const last = insts[insts.length - 1];
+        ok(NAME + ' every earlier mount is disposed (no listener, timer or renderer of it is left), only the last is live', insts.slice(0, -1).every(x => x.isDisposed()) && !last.isDisposed() && cur() === last && insts.slice(0, -1).every(x => !x.prompts.state.timer), { disposed: insts.map(x => x.isDisposed()), live: cur() === last });
+        { const rendererDead = insts.slice(0, -1).every(x => x.r.destroyed === true), liveAlive = last.r.destroyed !== true; const b = await fr(); let ink = 0; for (let y = P.stripH + 20; y < P.stripH + 400; y += 6) for (let x = 20; x < 900; x += 6) { const q = px(b, x, y); if (Math.abs(q[0] - 0xF3) > 6 || Math.abs(q[1] - 0xF3) > 6) ink++; }
+          ok(NAME + ' the last mount draws on the GPU (' + ink + ' ink samples) and the earlier renderers are destroyed', rendererDead && liveAlive && ink > 200, { rendererDead, liveAlive, ink }); }
+        const msgCount = []; { const L = (ev) => { msgCount.push(ev.data && ev.data.type); }; window.addEventListener('message', L); window.postMessage({ type: 'composer-save' }, '*'); await sleep(250); window.removeEventListener('message', L);
+          const saves = msgCount.filter(t => t === 'composer-loaded' || t === 'composer-composition').length;
+          ok(NAME + ' a page message reaches the one live composer only (' + saves + ' reply, not ' + insts.length + ')', saves <= 1 && errsSeen.length === 0, { msgCount, errs: errsSeen.slice() }); }
+
+        /* 2. a prompt run re-runs stage 11, which mounts the composer again: the art and the history must survive */
+        const S = sim(); S.artFixture = await (await fetch(C.packURL('fixtures-art/d20-views.json'), { cache: 'no-store' })).json();
+        let A = await mountNew({ pstore: storeNameB }); PRc().setHost(S.host);
+        const drive = async (e, upTo) => { e.specDraft = { format: 'exp7-pipeline/1', title: 'Income board prompt build' }; e.updatedAt = new Date().toISOString(); await PRc().tick(); await PRc().tick(); for (let k = 1; k <= upTo; k++) { S.openGate(k); await PRc().tick(); await PRc().tick(); S.click(k, 'approved'); await PRc().tick(); await PRc().tick(); } await PRc().tick(); await PRc().tick(); };
+        const V = () => PRc().store().views.board_income, EN = (id) => V().entries.find(x => x.id === id);
+        const e1 = await PRc().submit('Make the Income board a d20 card with a Roll button.', 'board_income'); await drive(e1, 11);
+        await until(() => { const x = EN(e1.id); return x && x.status === 'done' && x.result && !/^Drawing the stage 8/.test(x.result.note || ''); }, 8000); await sleep(30);
+        const h1 = cur().layers.find(x => x.comp === 'board_income').art && cur().layers.find(x => x.comp === 'board_income').art.hash, pix1 = await iso('board_income');
+        ok(NAME + ' before the re-mount: run 1 is done and its art is on the Income board layer', EN(e1.id).result.replaced === true && !!h1 && V().current === EN(e1.id).result.version, { result: EN(e1.id).result, h1 });
+        S.artFixture = await (await fetch(C.packURL('fixtures-art/object-box-views.json'), { cache: 'no-store' })).json();
+        const e2 = await PRc().submit('Now make it quieter: smaller die.', 'board_income'); const hist0 = V().entries.map(x => x.id);
+        let B = null, snap = null;
+        /* the page's stage 11 mounts the composer while the old composer's tick waits for the stage: look at the new one right then */
+        S.onStage11 = async () => { S.st[11].status = 'RUNNING'; B = await mountNew({ pstore: storeNameB }); PRc().setHost(S.host); S.onStage11 = null;
+          const lb = cur().layers.find(x => x.comp === 'board_income'), vv = PRc().store().views.board_income, ee = vv.entries.find(x => x.id === e2.id);
+          snap = { hash: lb.art && lb.art.hash, pix: await iso('board_income'), ids: vv.entries.map(x => x.id), versions: vv.versions.map(v => [v.n, !!v.art, v.replaced]), cur: vv.current, e2: ee && { st: ee.status, art: !!ee.art, passed: (ee.stages || []).filter(s => s.status === 'PASS').length }, bTimer: !!PRc().state.timer, aTimer: !!A.prompts.state.timer }; };
+        const driveTo = async (e, upTo) => { e.specDraft = { format: 'exp7-pipeline/1', title: 'Income board prompt build 2' }; e.updatedAt = new Date().toISOString(); await PRc().tick(); await PRc().tick(); for (let k = 1; k <= upTo; k++) { S.openGate(k); await PRc().tick(); await PRc().tick(); S.click(k, 'approved'); await PRc().tick(); await PRc().tick(); } };
+        await driveTo(e2, 11);
+        ok(NAME + ' a prompt run that reaches stage 11 re-mounts the composer in the same page load (mount ' + (cur().mounts()) + '), and the previous composer is disposed', !!B && B === cur() && A.isDisposed() && B.__instance === A.__instance + 1, { had: !!B, disposedA: A.isDisposed(), a: A.__instance, b: B && B.__instance });
+        ok(NAME + ' right after the re-mount the Income board layer shows the same finished art (' + (snap && diffPx(pix1, snap.pix, 6)) + ' device px differ)', !!snap && snap.hash === h1 && diffPx(pix1, snap.pix, 6) < 40, { snap: snap && Object.assign({}, snap, { pix: null }), h1 });
+        ok(NAME + ' the history is intact: both entries, the version chain and the running entry\'s stage record', !!snap && JSON.stringify(snap.ids) === JSON.stringify(hist0) && snap.ids.length === 2 && snap.versions.filter(v => v[1]).length === 1 && snap.cur === EN(e1.id).result.version && snap.e2 && snap.e2.st === 'running' && snap.e2.art && snap.e2.passed >= 8, { snap: snap && Object.assign({}, snap, { pix: null }), hist0 });
+        ok(NAME + ' the re-mounted composer holds its own live ticker and the old one has none', !!snap && snap.bTimer === true && snap.aTimer === false, { snap: snap && Object.assign({}, snap, { pix: null }) });
+        await until(() => { const x = EN(e2.id); return x && x.status === 'done' && x.result && !/^Drawing the stage 8/.test(x.result.note || ''); }, 9000, async () => { await PRc().tick(); });
+        const layerB2 = cur().layers.find(x => x.comp === 'board_income');
+        ok(NAME + ' the run carries on in the re-mounted composer: it finishes and draws version 2, both versions kept', EN(e2.id).status === 'done' && EN(e2.id).result.replaced === true && V().current === EN(e2.id).result.version && V().versions.filter(v => v.art).length === 2 && !!layerB2.art && layerB2.art.hash === EN(e2.id).result.art.hash && layerB2.art.hash !== h1, { e2: EN(e2.id).status, result: EN(e2.id).result, versions: V().versions.map(v => [v.n, !!v.art, v.replaced]) });
+        const saved = JSON.parse(window.localStorage.getItem('exp7.view-store/1:' + storeNameB) || 'null');
+        ok(NAME + ' page storage holds that chain (the disposed composer wrote nothing over it)', !!saved && saved.views.board_income.entries.length === 2 && saved.views.board_income.current === V().current && saved.views.board_income.versions.filter(v => v.art).length === 2, { entries: saved && saved.views.board_income.entries.length });
+        ok(NAME + ' no page errors across all the mounts (' + errsSeen.length + ' window errors, ' + cur().errors.length + ' in the last composer)', errsSeen.length === 0 && cur().errors.length === 0, { errsSeen, own: cur().errors.slice() });
+      } catch (e) { ok(NAME + ' the re-mount proofs ran to the end', false, { error: String((e && e.stack) || e) }); }
+      finally {
+        window.removeEventListener('error', onErr); window.removeEventListener('unhandledrejection', onRej);
+        try { const C2 = cur(); C2.prompts.setHost(null); C2.prompts.art.reset(); await C2.prompts.art.deleteBridgeArts(storeNameB); await C2.prompts.deleteBridgeStore(storeNameB); await C2.prompts.deleteBridgeStore('proof-remount-core-' + stamp); C2.prompts.art.removeLocal(storeNameB); } catch (e) {}
+        try { window.localStorage.removeItem('exp7.view-store/1:' + storeNameB); window.localStorage.removeItem('exp7.view-store/1:proof-remount-core-' + stamp); } catch (e) {}
+      }
+    }
+
+    if (PR.qget('remount')) await remountProofs();
     /* before still (harness only, ?pphase=showbefore): the same composer and Board before any run, prompt window open on Board with no entry */
     if (PR.qget('pphase') === 'showbefore') {
       PR.sandbox('proof-showbefore-' + Date.now().toString(36), { bridge: false });
@@ -929,6 +1011,7 @@ export async function runProof(opts) {
       ok('layer prompts: review still built (3 Board prompts: done, failed at stage 3, waiting at gate 4)', true, {});
     }
   }
+  if (opts && opts.coreOnly) { ok('no page errors', C.errors.length === 0, C.errors); return out; }
   let coreN = null;
   if (opts && typeof opts.afterCore === 'function') { ok('no page errors', C.errors.length === 0, C.errors); coreN = out.length; await opts.afterCore(out.slice()); }
   await promptProofs();

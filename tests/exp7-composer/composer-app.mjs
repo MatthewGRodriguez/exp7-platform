@@ -48,16 +48,37 @@ export async function mountComposer(opts) {
     if (window.parent && window.parent !== window) try { window.parent.postMessage(payload, "*"); } catch (e) {}
   }
 
-  const pageGlobals = {};
-  PAGE_KEYS.forEach((k) => { pageGlobals[k] = window[k]; });
-  const pageNodes = {};
-  PAGE_IDS.forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) { pageNodes[id] = el; el.remove(); }
-  });
+  /* One page load can mount the composer many times (a prompt run re-runs stage 11). The lean scripts are classic scripts with top-level
+   * const, so they can only be evaluated once per page load: the first mount loads them and keeps the pack globals and the page's own
+   * originals here; every later mount disposes the previous composer, puts the pack globals back and reuses them. */
+  const HOST = window.__exp7ComposerHost || (window.__exp7ComposerHost = { mounts: 0, pack: null, packNodes: null, pageGlobals: null, pageNodes: null, dispose: null });
+  if (typeof HOST.dispose === 'function') { const d = HOST.dispose; HOST.dispose = null; try { d('re-mount'); } catch (e) { try { console.warn('composer dispose: ' + (e && e.message || e)); } catch (e2) {} } }
+  try { delete readyEl.dataset.ready; delete readyEl.dataset.proof; delete readyEl.dataset.disposed; } catch (e) {}
+  HOST.mounts++;
+  const REMOUNT = !!HOST.pack;
+  const pageGlobals = HOST.pageGlobals || {};
+  const pageNodes = HOST.pageNodes || {};
+  if (!REMOUNT) {
+    PAGE_KEYS.forEach((k) => { pageGlobals[k] = window[k]; });
+    PAGE_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { pageNodes[id] = el; el.remove(); }
+    });
+    HOST.pageGlobals = pageGlobals; HOST.pageNodes = pageNodes;
+  }
+  let disposed = false, rendererRef = null, bootTimer = null;
+  const listeners = [];
+  const listen = (target, type, fn, o) => { target.addEventListener(type, fn, o); listeners.push([target, type, fn, o]); };
   function capturePackGlobals() {
+    if (REMOUNT) {
+      /* the lean scripts already ran in this page load: put their globals and font nodes back, then reuse them */
+      PACK_KEYS.forEach((k) => { if (HOST.pack[k] !== undefined) window[k] = HOST.pack[k]; });
+      (HOST.packNodes || []).forEach((el) => { if (el && !el.isConnected) document.head.appendChild(el); });
+      return HOST.pack;
+    }
     const W = {};
     PACK_KEYS.forEach((k) => { W[k] = window[k]; });
+    HOST.pack = W; HOST.packNodes = PAGE_IDS.map((id) => document.getElementById(id)).filter(Boolean);
     return W;
   }
   function restorePageGlobals() {
@@ -119,9 +140,25 @@ export async function mountComposer(opts) {
     postInbox(payload);
     try { restorePageGlobals(); } catch (e) {}
   }
-  addEventListener('error', e => { errors.push('error: ' + (e.message || e.error)); });
-  addEventListener('unhandledrejection', e => { errors.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); reportBootFailure(e.reason || e); });
-  setTimeout(() => { if (readyEl.dataset.ready !== '1') reportBootFailure(new Error('composer boot timed out after 20 s' + (errors.length ? ' (' + errors.join('; ') + ')' : ''))); }, 20000);
+  /* Tear this composer down so the next mount in the same page load starts clean: no listener, timer, prompt run or renderer of this one stays alive. */
+  const disposeThis = (why) => {
+    if (disposed) return; 
+    try { if (putTimer) { clearTimeout(putTimer); putTimer = null; bridgePut(); } } catch (e) {}
+    disposed = true;
+    listeners.splice(0).forEach(([t, ty, fn, o]) => { try { t.removeEventListener(ty, fn, o); } catch (e) {} });
+    try { if (bootTimer) { clearTimeout(bootTimer); bootTimer = null; } } catch (e) {}
+    try { if (livePostTimer) { clearTimeout(livePostTimer); livePostTimer = null; } } catch (e) {}
+    try { stopTicker(); } catch (e) {}
+    try { if (prompts.tf && prompts.tf.focused) prompts.tf.blur(); } catch (e) {}
+    try { if (rendererRef && !rendererRef.destroyed) rendererRef.destroy(); } catch (e) {}
+    try { readyEl.dataset.disposed = String(why || 'disposed'); } catch (e) {}
+    if (window.__composer && window.__composer.__instance === instanceId) window.__composer = null;
+  };
+  const instanceId = HOST.mounts;
+  HOST.dispose = disposeThis;
+  listen(window, 'error', e => { errors.push('error: ' + (e.message || e.error)); });
+  listen(window, 'unhandledrejection', e => { errors.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); reportBootFailure(e.reason || e); });
+  bootTimer = setTimeout(() => { if (disposed) return; if (readyEl.dataset.ready !== '1') reportBootFailure(new Error('composer boot timed out after 20 s' + (errors.length ? ' (' + errors.join('; ') + ')' : ''))); }, 20000);
   const P = { artW: 1280, artH: 900, panelW: 280, stripH: 40, handle: 8, hit: 12, rotIn: 6, rotOut: 24, layoutW: 390 };
   const T = { ink: [0x24, 0x23, 0x2B], muted: [0x4D, 0x4C, 0x57], line: [0xDC, 0xDC, 0xE3], page: [255, 255, 255], desk: [0xF3, 0xF3, 0xF5], wash: [0xEC, 0xEA, 0xF3], accent: [0x7D, 0x74, 0xA8] };
   const LAYERS = [['budget', 'Calendar'], ['budget_board', 'Board'], ['reqs', 'Plan'], ['resources', 'Resources'], ['board_expense', 'Expense board'], ['board_income', 'Income board'], ['board_debt', 'Debt board'], ['board_asset', 'Asset board']];
@@ -132,6 +169,7 @@ export async function mountComposer(opts) {
 
   /* ---- boot: renderer from SRC, everything else from the lean (as exp7-jrender testpage/shared.js) ---- */
   const FILES = { 'jrender.js': 'jrender', 'jrender-images.js': 'jrender-images', 'jrender.wasm': 'jr-wasm', 'fonts/jr-font.jrf': 'jr-font', 'fonts/jr-font-bold.jrf': 'jr-font-bold', 'fonts/jr-font-ss3.jrf': 'jr-font-ss3', 'fonts/jr-font-ss3-semibold.jrf': 'jr-font-ss3-semibold' };
+  if (!REMOUNT) {
   const mine = {}; await Promise.all(Object.keys(FILES).map(async p => { mine[FILES[p]] = await get(SRC + p, 'bin'); }));
   for (const p of Object.keys(FILES)) { if (/\.js$/.test(p)) continue; const t = document.createElement('script'); t.type = 'text/plain'; t.id = FILES[p]; t.textContent = b64(mine[FILES[p]]); document.head.appendChild(t); }
   const lean = new DOMParser().parseFromString(await get(LEAN, 'text'), 'text/html'), dec = new TextDecoder();
@@ -139,6 +177,7 @@ export async function mountComposer(opts) {
     if (/^jr-(?:wasm|font)/.test(key)) continue;
     if (type && !/^(?:(?:text|application)\/(?:java|ecma)script)?$/i.test(type.trim())) { const t = document.createElement('script'); for (const a of s.attributes) t.setAttribute(a.name, a.value); t.textContent = s.textContent; document.head.appendChild(t); continue; }
     run(key === 'jrender' || key === 'jrender-images' ? dec.decode(mine[key]) : s.textContent, key + '.js'); }
+  }
   const W = capturePackGlobals();
     const missing = PACK_KEYS.filter((k) => k !== "__budgetUi" && W[k] == null);
     if (missing.length) throw new Error("pack globals missing after in-document load: " + missing.join(", "));
@@ -204,7 +243,7 @@ export async function mountComposer(opts) {
   }
   const core = await W.JRViews.core(), FONT = W.JRViews.fontId('jr-font-ss3'), FONTB = W.JRViews.fontId('jr-font-ss3-semibold');
   const canvas = $("c"), CW = P.artW + P.panelW, CH = P.artH + P.stripH, wantProof = qget('proof') === '1' || !!qget('resultToken'), dpr = CL.resolveDisplayDpr({ explicit: qget('dpr'), devicePixelRatio: (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) }); if (!canvas) throw new Error('composer mount is missing canvas #c');
-  const r = await JR.Renderer.init({ canvas, core, clear: [0xF3 / 255, 0xF3 / 255, 0xF5 / 255, 1], readback: true });
+  const r = await JR.Renderer.init({ canvas, core, clear: [0xF3 / 255, 0xF3 / 255, 0xF5 / 255, 1], readback: true }); rendererRef = r;
   r.resize(CW, CH, dpr, Math.round(CW * dpr), Math.round(CH * dpr));
   /* Forward canvas pointer/key events into JRender so TextField.ev can focus
      the hidden textarea in the same user-gesture turn. Without this, only the
@@ -676,6 +715,7 @@ export async function mountComposer(opts) {
     } catch (e) { prompts.bridge = { ok: false, at: nowIso(), error: String((e && e.message) || e) }; return null; }
   }
   async function bridgePut() {
+    if (disposed) return false;
     if (!prompts.useBridge) return false;
     try {
       const rsp = await fetch(bridgeURL(prompts.name), { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: CL.viewStoreSerialize(prompts.store) });
@@ -685,6 +725,7 @@ export async function mountComposer(opts) {
   }
   let putTimer = null;
   function persist(now) {
+    if (disposed) return;
     const ls = lsOf(); prompts.local = ls ? CL.viewStoreSave(ls, prompts.key, prompts.store) : { ok: false, error: 'no localStorage' };
     if (prompts.useBridge) { if (putTimer) clearTimeout(putTimer); putTimer = setTimeout(() => { putTimer = null; bridgePut().then(() => { if (prompts.open) drawPromptWindow(); }); }, 400); }
     drawPanel(); if (prompts.open) drawPromptWindow();
@@ -810,7 +851,7 @@ export async function mountComposer(opts) {
   /* One step of the workflow for the run in flight. Never approves a gate: the plan only runs a gated stage when its
      gate was opened for this run and Matthew's click set it to approved (CL.runnerPlan). */
   async function tickPrompts(onlyId) {
-    if (prompts.busy) return false; prompts.busy = true; prompts.ticks++;
+    if (disposed || prompts.busy) return false; prompts.busy = true; prompts.ticks++;
     try {
       if (prompts.useBridge && (prompts.ticks % 3 === 1)) { const was = CL.viewStoreSerialize(prompts.store); if (await syncFromBridge() && CL.viewStoreSerialize(prompts.store) !== was) persist(nowIso()); }
       const act = activeRun(); if (!act) { stopTicker(); return false; }
@@ -1052,7 +1093,7 @@ export async function mountComposer(opts) {
     if (source === 'pointer') scheduleLiveInbox();
     return !!hit.tf.focused;
   }
-  canvas.addEventListener('pointerdown', async e => { const p = pt(e);
+  listen(canvas, 'pointerdown', async e => { const p = pt(e);
     if (promptPointer(p, e)) { if (!(r && r.keepFocus)) canvas.focus(); return; }
     if (p[0] >= P.artW) { if (!(r && r.keepFocus)) canvas.focus(); const id = panel.hit(p[0] - P.artW, p[1]); if (id == null) return;
       if (id >= 300 && id < 400) { const L = layers[id - 300]; if (L) { if (prompts.open && prompts.viewId === L.comp) closePrompt(); else openPrompt(L.comp); CL.recordInteraction(interactions, { type: 'prompt-open', view: L.comp, source: 'pointer' }); scheduleLiveInbox(); } return; }
@@ -1071,8 +1112,8 @@ export async function mountComposer(opts) {
     if (hit) { focusComposerField(hit, { source: "pointer" }); redraw(); return; }
     if (!(r && r.keepFocus)) canvas.focus();
     const t = await tapAt(a); window.__composer.lastTap = t; redraw(); });
-  canvas.addEventListener('mousedown', e => { if (r && r.keepFocus) e.preventDefault(); });
-  canvas.addEventListener('pointermove', e => { const p = pt(e), a = [p[0], p[1] - P.stripH]; if (drag) { move(a, e); return; }
+  listen(canvas, 'mousedown', e => { if (r && r.keepFocus) e.preventDefault(); });
+  listen(canvas, 'pointermove', e => { const p = pt(e), a = [p[0], p[1] - P.stripH]; if (drag) { move(a, e); return; }
     if (prompts.open && p[0] >= PW.x && p[0] < PW.x + PW.w && p[1] >= PW.y && p[1] < PW.y + PW.h) { canvas.removeAttribute('data-jr-cursor'); const lx = p[0] - PW.x, ly = p[1] - PW.y, inF = lx >= PWF.x && ly >= PWF.y && lx < PWF.x + PWF.w && ly < PWF.y + PWF.h, hid = pwBack.hit(lx, ly); canvas.style.cursor = inF ? 'text' : (hid != null && prompts.hits[hid] ? 'pointer' : 'default'); return; }
     if (canvas.style.cursor) canvas.style.cursor = '';
     const g = p[0] < P.artW ? hitGizmo(a) : null, h = g && g.kind === 'handle' ? HID.h(g.i) : null;
@@ -1080,10 +1121,10 @@ export async function mountComposer(opts) {
     if (cur) canvas.setAttribute('data-jr-cursor', cur); else canvas.removeAttribute('data-jr-cursor');
     canvas.style.cursor = cur ? '' : '';
     if (h !== hover) { hover = h; redraw(); } });
-  canvas.addEventListener("pointerup", () => { endDrag({ source: "pointer" }); });
-  canvas.addEventListener('wheel', promptWheel, { passive: false });
-  canvas.addEventListener('dblclick', () => commit());
-  canvas.addEventListener('keydown', e => { if (taIsActive()) return; const L = layers[sel]; if (!L) return;
+  listen(canvas, "pointerup", () => { endDrag({ source: "pointer" }); });
+  listen(canvas, 'wheel', promptWheel, { passive: false });
+  listen(canvas, 'dblclick', () => commit());
+  listen(canvas, 'keydown', e => { if (taIsActive()) return; const L = layers[sel]; if (!L) return;
     if (prompts.open && e.key === 'Escape') { closePrompt(); e.preventDefault(); return; }
     if (e.key === 'Enter') commit(); else if (e.key === 'Escape') cancel();
     else if (/^Arrow/.test(e.key)) { const k = e.shiftKey ? 10 : 1, v = { ArrowLeft: [-k, 0], ArrowRight: [k, 0], ArrowUp: [0, -k], ArrowDown: [0, k] }[e.key]; L.q = L.q.map(c => add(c, v)); L.pivot = add(L.pivot, v); pose(L); redraw(); e.preventDefault(); } });
@@ -1092,7 +1133,7 @@ export async function mountComposer(opts) {
   function save() { return CL.saveComposition(layers, { w: P.artW, h: P.artH }, { interactions: interactions.slice() }); }
   function load(c) { CL.loadComposition(c, layers); layers.forEach(pose); drawPanel(); redraw(); }
   function setCursor(name) { if (name) canvas.setAttribute('data-jr-cursor', name); else canvas.removeAttribute('data-jr-cursor'); }
-  window.__composer = { gizmo: on => { showGizmo = !!on; redraw(); }, r, layers, save, load, commit, cancel, select: i => { sel = i; drawPanel(); redraw(); }, H_of, begin: (p, e, rec) => begin(p, e, rec || { source: "proof" }), move, end: (rec) => endDrag(rec || { source: "proof" }), tapAt, hitGizmo, P, errors, interactions, paintOrder: () => CL.paintOrder(layers), reorder: (from, to, rec) => { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); const source = gestureSource(rec); CL.recordInteraction(interactions, { type: "reorder", from: from, to: to, order: layers.map(L => L.comp), source: source }); if (source === "pointer") scheduleLiveInbox(); drawPanel(); redraw(); }, capability: cap,
+  window.__composer = { appURL: import.meta.url, __instance: instanceId, mountArgs: { root, pack: PACK, params: PARAMS, blobs }, mounts: () => HOST.mounts, isDisposed: () => disposed, dispose: disposeThis, errorsList: () => errors, gizmo: on => { showGizmo = !!on; redraw(); }, r, layers, save, load, commit, cancel, select: i => { sel = i; drawPanel(); redraw(); }, H_of, begin: (p, e, rec) => begin(p, e, rec || { source: "proof" }), move, end: (rec) => endDrag(rec || { source: "proof" }), tapAt, hitGizmo, P, errors, interactions, paintOrder: () => CL.paintOrder(layers), reorder: (from, to, rec) => { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); const source = gestureSource(rec); CL.recordInteraction(interactions, { type: "reorder", from: from, to: to, order: layers.map(L => L.comp), source: source }); if (source === "pointer") scheduleLiveInbox(); drawPanel(); redraw(); }, capability: cap,
     gizmoHandlePoints: L => CL.gizmoHandlePoints(L || layers[sel]),
     layoutContentBounds: lay => CL.layoutContentBounds(lay),
     sourceRect: L => CL.sourceRect(L || layers[sel]),
@@ -1169,7 +1210,7 @@ export async function mountComposer(opts) {
     readyEl.dataset.proof = failed.length ? 'fail' : 'pass';
     return payload;
   }
-  window.addEventListener('message', async ev => {
+  listen(window, 'message', async ev => {
     const okOrig = ev.origin === 'null' || ev.origin === '' || ev.origin === 'file://' || /^https?:\/\/(127\.0\.0\.1|localhost)(?::\d+)?$/.test(ev.origin);
     if (!okOrig) return;
     const m = ev.data || {}, reply = ev.origin === 'null' || ev.origin === '' ? '*' : ev.origin;
