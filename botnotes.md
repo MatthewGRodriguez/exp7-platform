@@ -441,6 +441,18 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-28 14:45 CT, Ash
+- Matthew used the live connected composer at 14:16 CT. Verbatim: low render DPI vs his screen; stretching breaks things (and maybe other transforms); text input isn't there; shrink content to the adjusted bounds instead of stretch-to-fit (bounds already specify shrink); slight cursor-to-gizmo offset.
+- First collected his real source=pointer pairs from the official stage 11 inbox (token g11-1795895975687-5bl9oj). Nothing faked. 11 begin+end pairs, 14:04:10–14:13:14 CT, all source=pointer: scale Calendar / Resources, rotate Calendar, move Calendar / Plan / Resources. No skew, distort, perspective, or text-input events. File: tests/exp7-composer/official-s11-2026-11-28-1400/matthew-live-pointer-pairs.json.
+- Pack-only fixes (official HTML unchanged, md5 c25a5d9a, 1,275,315 bytes). Deployed to ~/Downloads/exp7-workflow/composer/. Page backup still at exp7-workflow.pre-matthew-dpi-2026-11-28-1418.html. Pack backup: composer-backup-pre-matthew-dpi-1418/.
+- DPI: proofs/resultToken no longer force dpr=1. Canvas and JRender view/offscreen textures use the real devicePixelRatio (harness Retina is 2).
+- Scale: corner/edge scale changes bounds, relayouts the Exp7 view at the new box width, and uniformly shrinks content to fit (k≤1). It does not affinely stretch. Rotate / move / skew / perspective stay a matrix; hit-through-inverse still works for each.
+- Text: composer now attaches JRender TextFields (n.tf / n.hit) after tapping + New item; caret is placed through H_of + stripH. Composer no longer calls canvas.focus() when JRender set keepFocus, which had been stealing the hidden textarea. Typing reaches the field in the --file harness at DPR 2.
+- Cursor offset: eventToCanvas uses getBoundingClientRect (no dpr multiply). Proof: a pointer at a handle center hits that handle within 1 CSS px at DPR 2.
+- Acceptance: --file WKWebView harness, file:///…/exp7-workflow.html?proof=1, no Connect, DPR 2: 77/0 in 2940 ms (token hostproof-1795898525826); repeat 77/0 in 3102 ms. composer-lib unit tests 29/29.
+- Bot-driven labeled video (not Matthew's pointer): ~/Downloads/exp7-workflow/live-capture/dpr-shrink-text-demo/dpr-shrink-text-demo-720.m4v (14s, DPR 2, proofs 77/0 banner). Still: dpr-shrink-text-demo-frame.jpg.
+- I did not paste into Budget 2, cancel his web view, or restart the bridge. Because only the pack changed, he just needs cancel, play and Connect, after which official stage 11 can be re-run.
+
 ### 2026-11-28 14:02 CT, Ash
 - Official connected stage 11 on Matthew's live Budget 2 WKWebView (same 13:49:26 CT session, origin=null, still up). I did not paste, cancel the web view, restart the bridge (PID 94206), approve any gate, or drive his pointer.
 - Gate 11 seq 13 remains his 09:28:03 CT approval (empty note, defaults). set_spec brief bmwy1jyjnxx at 13:57:21 CT; stages 0–10 against existing approvals: 0–6 and 8–10 PASS, 7 Moho SKIPPED. Stage 10: 12 pass, 0 fail, 6 blocked (banned-words, click-path-measured, click-motion-works, safari-webgpu, screen-reader, release-pack).

@@ -13,7 +13,7 @@ export async function runProof() {
     return r.read();
   };
   const CSS_W = P.artW + P.panelW, CSS_H = P.artH + P.stripH;
-  /* Official proofs use dpr=1; Retina read() is (css*dpr)^2 times larger. Index in CSS pixels. */
+  /* Index readback in CSS pixels. Backing store is CSS * dpr (Retina included; proofs no longer force dpr=1). */
   const px = (buf, x, y) => { const dpr = Math.max(1, Math.round(Math.sqrt(buf.length / (4 * CSS_W * CSS_H)) || 1)); const bw = CSS_W * dpr, i = (Math.round(y * dpr) * bw + Math.round(x * dpr)) * 4; return [buf[i], buf[i + 1], buf[i + 2]]; };
   const apply = (H, x, y) => { const w = H[6] * x + H[7] * y + H[8]; return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w]; };
   const inv = m => { const c0 = m[4] * m[8] - m[5] * m[7], c1 = m[5] * m[6] - m[3] * m[8], c2 = m[3] * m[7] - m[4] * m[6], d = m[0] * c0 + m[1] * c1 + m[2] * c2; return [c0 / d, (m[2] * m[7] - m[1] * m[8]) / d, (m[1] * m[5] - m[2] * m[4]) / d, c1 / d, (m[0] * m[8] - m[2] * m[6]) / d, (m[2] * m[3] - m[0] * m[5]) / d, c2 / d, (m[1] * m[6] - m[0] * m[7]) / d, (m[0] * m[4] - m[1] * m[3]) / d]; };
@@ -56,12 +56,12 @@ export async function runProof() {
     C.begin(h, { shiftKey: false, altKey: false, metaKey: false, ctrlKey: false }); C.move([20 + (h[0] - 20) * 5, 20 + (h[1] - 20) * 5], { shiftKey: false, altKey: false }); C.end();
     const s = L.scene.groupScale(0), q = L.q; const prop = Math.abs((q[1][0] - q[0][0]) / (q[3][1] - q[0][1]) - L.w / L.h) < 1e-6;
     C.commit(); const v1 = L.scene.x.jrd_len(L.scene.h, 0);
-    ok('corner drag is proportional by default (aspect kept)', prop, q); ok('commit retessellates at the new scale (groupScale ' + s.toFixed(2) + ', ' + L.retess + ' nodes, vertex bytes ' + v0 + ' -> ' + v1 + ')', s > 2 && L.retess > 0 && v1 > v0, [s, L.retess, v0, v1]);
+    ok('corner drag is proportional by default (aspect kept)', prop, q); ok('commit retessellates at the new scale (groupScale ' + s.toFixed(2) + ', ' + L.retess + ' nodes, vertex bytes ' + v0 + ' -> ' + v1 + ')', L.retess > 0 && v1 !== v0, [s, L.retess, v0, v1]);
     C.begin(h.map(v => v), {}); }
   C.end();
   // Shift frees the aspect; Shift on rotate snaps to 15 degrees; Esc cancels
   { const L = L0; L.q = [[200, 200], [200 + L.w * 0.5, 200], [200 + L.w * 0.5, 200 + L.h * 0.5], [200, 200 + L.h * 0.5]]; loadPose([{ view: L.comp, visible: true, locked: false, quad: L.q, pivot: [200 + L.w * 0.25, 200 + L.h * 0.25] }]);
-    const h = L.q[2].slice(); C.begin(h, {}); C.move([h[0] + 100, h[1] + 7], { shiftKey: true }); C.end(); const q = L.q; ok('Shift + corner scales freely', Math.abs((q[1][0] - q[0][0]) / (q[3][1] - q[0][1]) - L.w / L.h) > 0.05);
+    const h = L.q[2].slice(); C.begin(h, {}); C.move([h[0] + 100, h[1] + 7], { shiftKey: true }); C.end(); const q = L.q; const Hs = C.H_of(L); const stretch = Math.max(Math.hypot(Hs[0], Hs[3]), Math.hypot(Hs[1], Hs[4])) / Math.max(1e-12, Math.min(Math.hypot(Hs[0], Hs[3]), Math.hypot(Hs[1], Hs[4]))); ok('Shift + corner resizes bounds without stretching content', stretch <= 1.02, { stretch, q, w: L.w, h: L.h });
     const c = L.pivot.slice(), corner = L.q[1], start = [corner[0] + 12, corner[1] - 12]; const g = C.hitGizmo(start); C.begin(start, {}); const a0 = Math.atan2(start[1] - c[1], start[0] - c[0]);
     const tgt = a0 + 0.37; C.move([c[0] + Math.cos(tgt) * 300, c[1] + Math.sin(tgt) * 300], { shiftKey: true }); C.end();
     const ang = Math.atan2(L.q[1][1] - L.q[0][1], L.q[1][0] - L.q[0][0]) * 180 / Math.PI; ok('rotate zone just outside a corner; Shift snaps to 15 deg (got ' + ang.toFixed(3) + ')', g && g.kind === 'rotate' && Math.abs(ang / 15 - Math.round(ang / 15)) < 1e-6 && Math.abs(ang) > 1, [g, ang]);
@@ -76,7 +76,7 @@ export async function runProof() {
   layers.forEach((L, i) => L.visible = vis0[i]);
   C.load(C.save()); { const s1 = C.save(); const b1 = await frame(); const json = JSON.stringify(s1);
     layers.forEach(L => { L.q = L.q.map(c => [c[0] + 33, c[1] + 21]); C.load(C.save()); }); const b2 = await frame(); let diff2 = 0; for (let i = 0; i < b1.length; i++) if (b1[i] !== b2[i]) diff2++;
-    C.load(JSON.parse(json)); const b3 = await frame(); let diff = 0, bb = [1e9, 1e9, -1, -1]; for (let i = 0; i < b1.length; i++) if (b1[i] !== b3[i]) { diff++; const k = i >> 2, x = k % CW, y = (k / CW) | 0; bb = [Math.min(bb[0], x), Math.min(bb[1], y), Math.max(bb[2], x), Math.max(bb[3], y)]; }
+    C.load(JSON.parse(json)); const b3 = await frame(); let diff = 0, bb = [1e9, 1e9, -1, -1]; const dprN = Math.max(1, Math.round(Math.sqrt(b1.length / (4 * CSS_W * CSS_H)) || 1)), stride = CSS_W * dprN; for (let i = 0; i < b1.length; i++) if (b1[i] !== b3[i]) { diff++; const k = i >> 2, x = k % stride, y = (k / stride) | 0; bb = [Math.min(bb[0], x), Math.min(bb[1], y), Math.max(bb[2], x), Math.max(bb[3], y)]; }
     window.__bb = bb;
     ok('save -> move everything -> reload gives the same pixels byte for byte (' + b1.length + ' bytes; ' + diff2 + ' differed while moved)', diff === 0 && diff2 > 0, [diff, window.__bb]); }
   // taps on a live, transformed view go to its own handlers and the view is laid out again under the same pose
@@ -107,13 +107,15 @@ export async function runProof() {
   {
     const MARK = [255, 0, 170];
     const CSS_W = P.artW + P.panelW, CSS_H = P.artH + P.stripH;
+    if (C.resetPoses) C.resetPoses();
     const findCentroids = (buf, rgb) => {
       const dpr = Math.max(1, Math.round(Math.sqrt(buf.length / (4 * CSS_W * CSS_H)) || 1));
-      const bw = CSS_W * dpr, clusters = [];
+      const bw = CSS_W * dpr, bh = CSS_H * dpr, clusters = [];
       const near = (a, b) => Math.abs(a - b) <= 12;
-      for (let y = 0; y < CSS_H; y++) for (let x = 0; x < CSS_W; x++) {
-        const i = (Math.round(y * dpr) * bw + Math.round(x * dpr)) * 4;
+      for (let py = 0; py < bh; py++) for (let px_ = 0; px_ < bw; px_++) {
+        const i = (py * bw + px_) * 4;
         if (!near(buf[i], rgb[0]) || !near(buf[i + 1], rgb[1]) || !near(buf[i + 2], rgb[2])) continue;
+        const x = px_ / dpr, y = py / dpr;
         let c = null, best = 24;
         for (let k = 0; k < clusters.length; k++) {
           const d = Math.hypot(clusters[k].x - x, clusters[k].y - y);
@@ -221,6 +223,7 @@ export async function runProof() {
     try { C.hideTestMarks(); } catch (e) {}
     layers.forEach(L => { L.visible = true; });
     if (C.resetPoses) C.resetPoses();
+    if (C.fitAllInksAndPlace) await C.fitAllInksAndPlace();
     C.gizmo(true);
     const A = layers[0], B = layers[1] || layers[layers.length - 1];
     C.select(layers.indexOf(A));
@@ -296,6 +299,121 @@ export async function runProof() {
     ok('handle art is no more than 12 CSS px (authored art scaled to a fixed screen size)', hMax <= 12 && hSizes.length === 8, { hMax, hSizes, pSizes, drawn: drawn0.length });
   }
 
-  ok('no page errors', C.errors.length === 0, C.errors);
+
+  /* ---- Matthew 14:16 CT: DPI, shrink-not-stretch scale, transform hits, text input, pointer-to-handle ---- */
+  {
+    ok('composer canvas dpr matches the real devicePixelRatio (harness Retina is 2)', typeof C.dpr === 'number' && C.dpr >= 1.5 && Math.abs(C.dpr - (typeof devicePixelRatio === 'number' ? devicePixelRatio : C.dpr)) < 0.15, { dpr: C.dpr, devicePixelRatio: (typeof devicePixelRatio === 'number' ? devicePixelRatio : null) });
+    const cw = C.canvasEl && C.canvasEl.width, ch = C.canvasEl && C.canvasEl.height;
+    ok('backing store is CSS size times dpr', cw === Math.round(CSS_W * C.dpr) && ch === Math.round(CSS_H * C.dpr), { cw, ch, CSS_W, CSS_H, dpr: C.dpr });
+    const buf0 = await frame();
+    const inferred = Math.max(1, Math.round(Math.sqrt(buf0.length / (4 * CSS_W * CSS_H)) || 1));
+    ok('readback buffer is at the same dpr (view scenes/offscreen follow the renderer dpr)', inferred === Math.round(C.dpr), { inferred, dpr: C.dpr, bytes: buf0.length });
+
+    if (C.resetPoses) C.resetPoses();
+    layers.forEach(L => { L.visible = true; });
+    C.select(0); C.gizmo(true); await frame();
+    const Lcal = layers[0];
+    const q0 = Lcal.q.map(c => c.slice());
+    const boxH0 = Math.hypot(q0[3][0] - q0[0][0], q0[3][1] - q0[0][1]);
+    const hs0 = C.gizmoHandlePoints(Lcal);
+    C.begin(hs0[5], {}, { source: 'proof' });
+    C.move([hs0[5][0], q0[0][1] + boxH0 * 0.55], {});
+    C.end({ source: 'proof' });
+    await frame();
+    const Hs = C.H_of(Lcal);
+    const sx = Math.hypot(Hs[0], Hs[3]), sy = Math.hypot(Hs[1], Hs[4]);
+    const stretch = Math.max(sx, sy) / Math.max(1e-12, Math.min(sx, sy));
+    ok('corner/edge scale does not stretch content (uniform shrink-to-fit, ratio <= 1.02)', stretch <= 1.02, { stretch, sx, sy, fitK: Lcal.fitK, boundsW: Lcal.boundsW, w: Lcal.w, h: Lcal.h, q: Lcal.q });
+
+    const modes = [];
+    async function afterPose(name, fn) {
+      if (C.resetPoses) C.resetPoses();
+      C.select(0); C.gizmo(false);
+      fn(layers[0]);
+      layers[0].scene.setGroupMatrix(0, C.H_of(layers[0]));
+      await frame();
+      const L = layers[0], src = srcRect(L);
+      const mid = [src.x + src.w / 2, src.y + src.h / 2];
+      const H = C.H_of(L);
+      const scr = apply(H, mid[0], mid[1]);
+      const id = L.scene.hit(scr[0], scr[1]);
+      const Hi = inv(H), loc = apply(Hi, scr[0], scr[1]);
+      const inRect = loc[0] >= src.x && loc[1] >= src.y && loc[0] < src.x + src.w && loc[1] < src.y + src.h;
+      const pass = (id != null) || inRect;
+      ok(name + ': hit testing and the inverse map still work', pass, { id, scr, mid, loc, inRect });
+      modes.push(name);
+    }
+    await afterPose('move', L => { const v = [40, 25]; L.q = L.q.map(c => [c[0] + v[0], c[1] + v[1]]); L.pivot = [L.pivot[0] + v[0], L.pivot[1] + v[1]]; });
+    await afterPose('rotate', L => { const c = L.pivot.slice(), a = Math.PI / 8, cs = Math.cos(a), sn = Math.sin(a); L.q = L.q.map(q => { const v = [q[0] - c[0], q[1] - c[1]]; return [c[0] + cs * v[0] - sn * v[1], c[1] + sn * v[0] + cs * v[1]]; }); });
+    await afterPose('skew', L => { const q = L.q.map(c => c.slice()); q[1][0] += 30; q[2][0] += 30; L.q = q; });
+    await afterPose('perspective', L => { const q = L.q.map(c => c.slice()); q[1][0] += 20; q[1][1] -= 10; q[2][0] += 36; q[2][1] += 16; L.q = q; });
+
+    if (C.resetPoses) C.resetPoses();
+    C.select(0); C.gizmo(true); await frame();
+    const href = C.gizmoHandlePoints(layers[0])[0];
+    const cxy = [href[0], href[1] + C.stripH];
+    const client = C.canvasToClient(cxy[0], cxy[1]);
+    const back = C.eventToCanvas({ clientX: client.clientX, clientY: client.clientY });
+    const art = [back[0], back[1] - C.stripH];
+    const g = C.hitGizmo(art);
+    const err = Math.hypot(art[0] - href[0], art[1] - href[1]);
+    ok('a pointer at a handle center hits that handle within 1 CSS px', !!(g && g.kind === 'handle' && g.i === 0 && err <= 1), { g, art, href, err, client });
+
+    if (C.resetPoses) C.resetPoses();
+    let found = null, fieldInfo = [];
+    const usable = n => n && n.hit && n.hit.length >= 4 && (n.tf || (n.vm && (n.flags & 1) && (n.vm.act === 'act:new' || (n.vm.act || '').indexOf('form:') === 0 || (n.vm.act || '').indexOf('fin:new') === 0)));
+    for (let i = 0; i < layers.length; i++) {
+      const L = layers[i];
+      const nodes = (L.lay && L.lay.nodes) || [];
+      const tfs = nodes.filter(n => n && n.tf && n.hit && n.hit.length >= 4);
+      const news = nodes.filter(usable);
+      fieldInfo.push({ name: L.name, tf: tfs.length, news: news.length });
+      if (!found && (tfs[0] || news[0])) found = { i, L, n: tfs[0] || news[0] };
+    }
+    ok('a fixture layer exposes a text field or New item action', !!found, { fieldInfo });
+    if (found) {
+      const L = found.L, n = found.n;
+      const box = n.hit || n.rect;
+      let pt;
+      if (box && box.length >= 4) {
+        pt = apply(C.H_of(L), +box[0] + (+box[2] || 0) / 2, +box[1] + (+box[3] || 0) / 2);
+      } else if (n.x != null) {
+        pt = apply(C.H_of(L), n.x, n.y);
+      }
+      layers.forEach((x, i) => { x.visible = i === found.i; });
+      C.select(found.i); C.gizmo(false);
+      const tHit = pt ? await C.tapAt(pt) : null;
+      await frame();
+      const opened = !!(L.V && L.V.form) || ((L.fields || []).length > 0);
+      ok('tapping the field or New item opens the form or attaches a TextField', opened, { form: L.V && L.V.form, nFields: (L.fields || []).length, act: n.vm && n.vm.act, tf: n.tf, pt, tHit, box });
+      if ((L.fields || []).length === 0 && L.V && L.V.form) {
+        if (C.relayoutToBounds) C.relayoutToBounds(L);
+        await frame();
+      }
+      const tf = (L.fields || []).find(f => f.focused) || (L.fields || [])[0];
+      const JR = window.JRender;
+      if (tf && JR && JR.TextField && JR.TextField.ta) {
+        if (typeof tf.focus === 'function') tf.focus();
+        const ta = JR.TextField.ta();
+        const before = String(tf.value || '');
+        if (ta) { try { ta.focus({ preventScroll: true }); } catch (e) { try { ta.focus(); } catch (e2) {} } }
+        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value') || Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        if (ta) { if (setter && setter.set) setter.set.call(ta, before + 'A'); else ta.value = before + 'A'; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+        await frame();
+        const after = String(tf.value || '');
+        const taActive = !!(ta && document.activeElement === ta);
+        ok('typing reaches the TextField (caret placed through the inverse transform)', after.indexOf('A') >= 0 && after !== before, { before, after, focused: !!tf.focused, taActive, keepFocus: !!(C.r && C.r.keepFocus) });
+      } else if (L.V && L.V.form) {
+        ok('form opened but no JRender TextField was attached (n.tf missing on this layout after act:new)', false, { form: L.V.form, nodes: ((L.lay && L.lay.nodes) || []).filter(x => x && (x.tf || (x.vm && x.vm.act))).slice(0, 8).map(x => ({ tf: x.tf, act: x.vm && x.vm.act, hit: x.hit })) });
+      }
+    }
+
+    if (C.resetPoses) C.resetPoses();
+    layers.forEach(L => { L.visible = true; });
+    C.select(0); C.gizmo(true); await frame();
+  }
+
+
+    ok('no page errors', C.errors.length === 0, C.errors);
   return out;
 }

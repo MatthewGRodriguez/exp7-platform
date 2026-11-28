@@ -203,9 +203,10 @@ export async function mountComposer(opts) {
     });
   }
   const core = await W.JRViews.core(), FONT = W.JRViews.fontId('jr-font-ss3'), FONTB = W.JRViews.fontId('jr-font-ss3-semibold');
-  const canvas = $("c"), CW = P.artW + P.panelW, CH = P.artH + P.stripH, wantProof = qget('proof') === '1' || !!qget('resultToken'), dpr = +qget('dpr') || (wantProof ? 1 : (devicePixelRatio || 1)); if (!canvas) throw new Error('composer mount is missing canvas #c');
+  const canvas = $("c"), CW = P.artW + P.panelW, CH = P.artH + P.stripH, wantProof = qget('proof') === '1' || !!qget('resultToken'), dpr = CL.resolveDisplayDpr({ explicit: qget('dpr'), devicePixelRatio: (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) }); if (!canvas) throw new Error('composer mount is missing canvas #c');
   const r = await JR.Renderer.init({ canvas, core, clear: [0xF3 / 255, 0xF3 / 255, 0xF5 / 255, 1], readback: true });
   r.resize(CW, CH, dpr, Math.round(CW * dpr), Math.round(CH * dpr));
+  installTextFieldPlace();
   const col = (c, a = 255) => JR.rgba(c[0], c[1], c[2], a);
 
   /* ---- live views on the fixture atlas ---- */
@@ -214,7 +215,63 @@ export async function mountComposer(opts) {
      * look only their inner sections take it, so a Board drew a black Resources section on a light card. ?themes=demo keeps those themes. */
     if (qget('themes') !== 'demo') Object.values(A.components).forEach(c => { if (c.view && c.view.theme) delete c.view.theme; }); W.__budgetUi = window.__budgetUi = { tab: 'cal', boardTab: 'expense', pick: '' };
     const S = { s: A }, V = { id: 'v-' + comp, root: ['comp:' + comp], atlasW: A, open: {}, n: 0, sess: S, queue: () => Promise.resolve(), view: {}, clicks: 0, cb: null }; V.plan = comp === 'reqs'; return { A, S, V }; }
-  function layoutOf(L) { const m = W.buildModel(L.V, L.S), lay = W.Exp7VM.layout(m, P.layoutW); if (lay === 'FAIL' || !lay || !lay.nodes) throw new Error(L.name + ': layout failed'); return lay; }
+  function layoutWidthOf(L) { const w = L.boundsW || Math.hypot((L.q && L.q[1][0] - L.q[0][0]) || 0, (L.q && L.q[1][1] - L.q[0][1]) || 0); return (w > 0) ? w : P.layoutW; }
+  function layoutOf(L, width) { const hostW = (width != null && width > 0) ? width : layoutWidthOf(L); const m = W.buildModel(L.V, L.S), lay = W.Exp7VM.layout(m, hostW); if (lay === 'FAIL' || !lay || !lay.nodes) throw new Error(L.name + ': layout failed'); L.boundsW = hostW; return lay; }
+  function loadLayerDL(L) { const hostW = L.boundsW || P.layoutW; L.scene.load(W.JRViews.fullDL(L.lay, hostW, L.lay.H)); }
+  function detachFields(L) { (L.fields || []).forEach(tf => { try { if (tf && tf.remove) tf.remove(); } catch (e) {} }); L.fields = []; }
+  function attachFields(L) {
+    detachFields(L);
+    if (!r || typeof r.textField !== 'function') return;
+    const nodes = (L.lay && L.lay.nodes) || [];
+    for (const n of nodes) {
+      if (!n || !n.tf || !n.hit || n.hit.length < 4) continue;
+      const x = +n.hit[0], y = +n.hit[1], w = +n.hit[2], h = +n.hit[3], f = n.tf;
+      const cur = (L.V && L.V.form && L.V.form[f] != null) ? String(L.V.form[f]) : '';
+      const tf = r.textField(L.scene, {
+        x: x, y: y, w: Math.max(28, w), h: Math.max(22, h),
+        value: cur, placeholder: n.ph || (f === 'name' ? 'New item' : f),
+        oninput: (v) => { if (L.V && L.V.form) L.V.form[f] = v; },
+        onsubmit: () => { if (W.hostFormAct) W.hostFormAct(L.V, 'form:ok'); relayoutToBounds(L); redraw(); },
+        onfocus: () => { if (L.V) L.V.formFocus = f; },
+        onblur: () => {}
+      });
+      if (tf) { tf.__composerLayer = L; L.fields.push(tf); }
+    }
+    placeComposerFields();
+  }
+  function installTextFieldPlace() {
+    const TF = JR && JR.TextField;
+    if (!TF || !TF.prototype || TF.prototype.__exp7ComposerPlace) return;
+    const orig = TF.prototype.place;
+    TF.prototype.__exp7ComposerPlace = orig;
+    TF.prototype.place = function () {
+      const L = this.__composerLayer;
+      if (!L || !this.focused) { if (orig) return orig.call(this); return; }
+      const t = TF.ta && TF.ta(); if (!t) { if (orig) return orig.call(this); return; }
+      const rc = canvas.getBoundingClientRect(), kx = CW > 0 ? rc.width / CW : 1, ky = CH > 0 ? rc.height / CH : 1;
+      const o = this.o, caret = this.caret || [0, 0];
+      const [ax, ay] = CL.apply(H_of(L), o.x + (o.pad || 0) + caret[0], o.y + (o.pad || 0) + caret[1]);
+      const x = rc.left + ax * kx, y = rc.top + (ay + P.stripH) * ky;
+      if (y < rc.top - 2 || x < rc.left - 2 || y > rc.bottom + 2 || x > rc.right + 2) { t.style.left = '-200px'; t.style.top = '-200px'; return; }
+      t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(y) + 'px';
+      if (orig && orig !== TF.prototype.place) {
+        /* Keep height/font from the original place, then overwrite left/top with the transformed caret. */
+        try { orig.call(this); t.style.left = Math.round(x) + 'px'; t.style.top = Math.round(y) + 'px'; } catch (e) {}
+      }
+    };
+  }
+  function placeComposerFields() { layers.forEach(L => (L.fields || []).forEach(tf => { try { if (tf.place) tf.place(); } catch (e) {} })); }
+  function relayoutToBounds(L) {
+    if (!L || !L.q) return L;
+    const boxW = Math.hypot(L.q[1][0] - L.q[0][0], L.q[1][1] - L.q[0][1]);
+    const boxQ = L.q.map(c => c.slice());
+    L.lay = layoutOf(L, boxW);
+    CL.applySourceRect(L, L.lay);
+    const fit = CL.fittedContentQuad(boxQ, L.w, L.h);
+    L.q = fit.quad; L.fitK = fit.k;
+    L.pivot = CL.vec.mul(CL.vec.add(L.q[0], L.q[2]), 0.5);
+    loadLayerDL(L); pose(L); attachFields(L); return L;
+  }
   async function tap(L, n) { const V = L.V, vm = n.vm; if (vm.t === 'day') { W.hostDayClick(V, vm.day, {}); return true; } const a = vm.act || ''; if (!a) return false;
     if (a.startsWith('budget:') || a.startsWith('plat:')) return false;
     if (W.BudgetFlows && W.BudgetFlows.handles(a)) W.BudgetFlows.act(V, a); else if (a === 'act:new') { V.form = { kind: 'newitem', name: '', jreq: '', reqOpen: false, usesIds: {} }; V.formFocus = 'name'; }
@@ -228,11 +285,11 @@ export async function mountComposer(opts) {
   /* ---- layers ---- */
   const layers = [];
   for (let i = 0; i < LAYERS.length; i++) { const [comp, name] = LAYERS[i], f = freshView(comp), L = { comp, name, ...f, visible: true, locked: false, scene: null, lay: null };
-    L.lay = layoutOf(L); L.w = P.layoutW; L.h = Math.max(40, Math.ceil(L.lay.H));
+    L.lay = layoutOf(L, P.layoutW); L.w = P.layoutW; L.h = Math.max(40, Math.ceil(L.lay.H));
     CL.applySourceRect(L, L.lay);
     const k = Math.min(1, 420 / L.h), col4 = i % 4, row = Math.floor(i / 4), x = 24 + col4 * 314, y = 24 + row * 440;
     L.q = [[x, y], [x + L.w * k, y], [x + L.w * k, y + L.h * k], [x, y + L.h * k]]; L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
-    L.scene = r.createScene(P.artW, P.artH); L.scene.load(W.JRViews.fullDL(L.lay, P.layoutW, L.lay.H)); layers.push(L); }
+    L.scene = r.createScene(P.artW, P.artH); loadLayerDL(L); L.fields = []; layers.push(L); }
   const H_of = L => CL.H_of(L);
   let testMarks = null, testMarksFor = null;
   function pose(L) { L.scene.setGroupMatrix(0, H_of(L));
@@ -294,7 +351,8 @@ export async function mountComposer(opts) {
     const d = new JR.DL();
     const fill = JR.rgba(color[0], color[1], color[2], 255);
     /* Same root-group pattern as JRViews.fullDL: content lives in GID, pose() applies setGroupMatrix(0, H). */
-    const clipW = P.layoutW, clipH = Math.max(L.lay && L.lay.H || 0, (L.originY || 0) + L.h + 8);
+    const clipW = Math.max(P.layoutW, L.boundsW || 0, (L.originX || 0) + L.w + 16);
+    const clipH = Math.max(L.lay && L.lay.H || 0, (L.originY || 0) + L.h + 16, L.boundsW || 0);
     d.group(GID, 0, 0, 0, clipW, clipH, clipW, clipH);
     const hs = CL.localHandlePoints(L);
     const t0 = 2;
@@ -307,14 +365,55 @@ export async function mountComposer(opts) {
     return { gid: GID, color: color, locals: hs };
   }
   function hideTestMarks() { testMarksFor = null; testMarks = null; relayout(); }
+  function snapshotPose(L) {
+    return {
+      q: L.q.map(c => c.slice()), pivot: L.pivot.slice(),
+      w: L.w, h: L.h, originX: L.originX || 0, originY: L.originY || 0,
+      boundsW: L.boundsW, fitK: L.fitK
+    };
+  }
+  function applySnapshot(L, c) {
+    if (!L || !c) return;
+    L.q = c.q.map(x => x.slice());
+    L.pivot = c.pivot.slice();
+    const needLay = c.boundsW != null && L.boundsW != null && Math.abs(L.boundsW - c.boundsW) > 0.5;
+    if (needLay) {
+      L.lay = layoutOf(L, c.boundsW);
+      loadLayerDL(L);
+    }
+    if (c.w != null) { L.w = c.w; L.h = c.h; L.originX = c.originX; L.originY = c.originY; }
+    if (c.boundsW != null) L.boundsW = c.boundsW;
+    if (c.fitK != null) L.fitK = c.fitK;
+    if (L.V && L.V.form) attachFields(L);
+    pose(L);
+  }
+  function nodeForTap(L, id, artPt) {
+    const nodes = (L.lay && L.lay.nodes) || [];
+    const cand = x => x && x.vm && (x.flags & 1);
+    let n = nodes.find(x => x.id === id);
+    if (cand(n)) return n;
+    const byId = new Map(nodes.map(x => [x.id, x]));
+    let cur = n;
+    for (let i = 0; i < 8 && cur; i++) {
+      const p = cur.parent != null ? cur.parent : (cur.pid != null ? cur.pid : cur.owner);
+      cur = (p && typeof p === 'object') ? p : byId.get(p);
+      if (cand(cur)) return cur;
+    }
+    if (artPt) {
+      const loc = apply(inv3(H_of(L)), artPt[0], artPt[1]);
+      for (const x of nodes) {
+        if (!cand(x) || !x.hit || x.hit.length < 4) continue;
+        const hx = +x.hit[0], hy = +x.hit[1], hw = +x.hit[2], hh = +x.hit[3];
+        if (loc[0] >= hx && loc[1] >= hy && loc[0] < hx + hw && loc[1] < hy + hh) return x;
+      }
+    }
+    return n;
+  }
   function resetPoses() {
     layers.forEach(L => {
-      const c = L.start;
-      if (!c) return;
-      L.q = c.q.map(x => x.slice());
-      L.pivot = c.pivot.slice();
-      L.committed = { q: L.q.map(x => x.slice()), pivot: L.pivot.slice() };
-      pose(L);
+      if (!L.start) return;
+      applySnapshot(L, L.start);
+      L.committed = snapshotPose(L);
     });
     hideTestMarks();
     drawPanel();
@@ -326,7 +425,7 @@ export async function mountComposer(opts) {
     .concat([{ scene: giz, x: 0, y: P.stripH, w: P.artW, h: P.artH }, { scene: panel, x: P.artW, y: 0, w: P.panelW, h: CH }])); }
   function info() { const L = layers[sel]; if (!L) return ''; const q = L.q, w = Math.hypot(...sub(q[1], q[0])), h = Math.hypot(...sub(q[3], q[0])), a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) * 180 / Math.PI;
     return L.name + '   X ' + q[0][0].toFixed(0) + '  Y ' + q[0][1].toFixed(0) + '   W ' + w.toFixed(0) + '  H ' + h.toFixed(0) + '   angle ' + a.toFixed(1) + ' deg   ' + (drag ? drag.mode : 'Enter commits, Esc cancels'); }
-  function redraw() { drawGizmo(); drawStrip(info()); relayout(); }
+  function redraw() { drawGizmo(); drawStrip(info()); relayout(); placeComposerFields(); }
 
   const DESK = [0xF3, 0xF3, 0xF5];
   const readFrame = async () => {
@@ -405,7 +504,7 @@ export async function mountComposer(opts) {
           L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
         }
       }
-      L.start = { q: L.q.map(c => c.slice()), pivot: L.pivot.slice() };
+      L.start = snapshotPose(L);
       L.committed = L.start;
       pose(L);
     }
@@ -440,18 +539,22 @@ export async function mountComposer(opts) {
     if (source === "pointer") scheduleLiveInbox();
   }
   function move(p, e) { const L = layers[sel]; if (!drag || !L) return;
-    try { CL.applyDrag(L, drag, p, modsOf(e)); pose(L); } catch (err) { L.q = drag.q0.map(c => c.slice()); pose(L); errors.push(String(err.message || err)); }
-    redraw(); }
-  function commit() { const L = layers[sel]; if (!L) return; L.committed = { q: L.q.map(c => c.slice()), pivot: L.pivot.slice() }; const s = L.scene.groupScale(0); L.retess = L.scene.retessGroup(0); L.retessScale = s; redraw(); }
-  function cancel() { const L = layers[sel]; if (!L) return; const c = L.committed || L.start; L.q = c.q.map(x => x.slice()); L.pivot = c.pivot.slice(); pose(L); redraw(); }
-  layers.forEach(L => { L.start = { q: L.q.map(c => c.slice()), pivot: L.pivot.slice() }; L.committed = L.start; });
+    try {
+      CL.applyDrag(L, drag, p, modsOf(e));
+      if (drag.mode === 'scale') relayoutToBounds(L);
+      else pose(L);
+    } catch (err) { L.q = drag.q0.map(c => c.slice()); pose(L); errors.push(String(err.message || err)); }
+    redraw(); placeComposerFields(); }
+  function commit() { const L = layers[sel]; if (!L) return; L.committed = snapshotPose(L); const s = L.scene.groupScale(0); L.retess = L.scene.retessGroup(0); L.retessScale = s; redraw(); }
+  function cancel() { const L = layers[sel]; if (!L) return; applySnapshot(L, L.committed || L.start); redraw(); }
+  layers.forEach(L => { L.start = snapshotPose(L); L.committed = L.start; attachFields(L); });
 
   /* ---- pointer routing: panel, gizmo, then the layers from the top (hit fallthrough), taps to the view's own handlers ---- */
-  const pt = e => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) * CW / b.width, (e.clientY - b.top) * CH / b.height]; };
+  const pt = e => CL.eventToCanvas(e, canvas.getBoundingClientRect(), CW, CH);
   async function tapAt(a) { for (let i = layers.length - 1; i >= 0; i--) { const L = layers[i]; if (!L.visible || L.locked) continue; const id = L.scene.hit(a[0], a[1]); if (id == null) continue;
-      const n = L.lay.nodes.find(x => x.id === id); if (n && n.vm && (n.flags & 1) && await tap(L, n)) { L.lay = layoutOf(L); CL.applySourceRect(L, L.lay); L.scene.load(W.JRViews.fullDL(L.lay, P.layoutW, L.lay.H)); pose(L); L.taps = (L.taps || 0) + 1; }
-      return { layer: i, id, key: n && n.key }; } return null; }
-  canvas.addEventListener('pointerdown', async e => { canvas.focus(); const p = pt(e);
+      const n = nodeForTap(L, id, a); if (n && n.vm && (n.flags & 1) && await tap(L, n)) { relayoutToBounds(L); L.taps = (L.taps || 0) + 1; }
+      return { layer: i, id, key: n && n.key, act: n && n.vm && n.vm.act }; } return null; }
+  canvas.addEventListener('pointerdown', async e => { if (!(r && r.keepFocus)) canvas.focus(); const p = pt(e);
     if (p[0] >= P.artW) { const id = panel.hit(p[0] - P.artW, p[1]); if (id == null) return;
       if (id >= 200) { const i = Math.floor((id - 200) / 2), up = (id - 200) % 2 === 0, from = i, to = i + (up ? 1 : -1);
         if (to >= 0 && to < layers.length) { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); if (sel === from) sel = to; else if (sel === to) sel = from;
@@ -470,7 +573,7 @@ export async function mountComposer(opts) {
     if (h !== hover) { hover = h; redraw(); } });
   canvas.addEventListener("pointerup", () => { endDrag({ source: "pointer" }); });
   canvas.addEventListener('dblclick', () => commit());
-  canvas.addEventListener('keydown', e => { const L = layers[sel]; if (!L) return;
+  canvas.addEventListener('keydown', e => { const ta = JR.TextField && JR.TextField.ta && JR.TextField.ta(); if (ta && document.activeElement === ta) return; const L = layers[sel]; if (!L) return;
     if (e.key === 'Enter') commit(); else if (e.key === 'Escape') cancel();
     else if (/^Arrow/.test(e.key)) { const k = e.shiftKey ? 10 : 1, v = { ArrowLeft: [-k, 0], ArrowRight: [k, 0], ArrowUp: [0, -k], ArrowDown: [0, k] }[e.key]; L.q = L.q.map(c => add(c, v)); L.pivot = add(L.pivot, v); pose(L); redraw(); e.preventDefault(); } });
 
@@ -485,7 +588,10 @@ export async function mountComposer(opts) {
     gizmoPlacements: L => CL.gizmoPlacements(L || layers[sel], GIZMO_PARTS.parts),
     showTestMarks, hideTestMarks, resetPoses, dpr, stripH: P.stripH, artSize: { w: CW, h: CH },
     gizmoDrawn: () => lastGizmoDrawn.slice(),
-    measureArtboardInk, measureLocalInk, fitAllInksAndPlace };
+    measureArtboardInk, measureLocalInk, fitAllInksAndPlace,
+    eventToCanvas: pt, canvasToClient: (x, y) => CL.canvasToClient(x, y, canvas.getBoundingClientRect(), CW, CH),
+    relayoutToBounds, layoutWidthOf, resolveDisplayDpr: () => dpr, canvasEl: canvas,
+    attachFields, placeComposerFields, snapshotPose, applySnapshot, nodeForTap };
   drawPanel(); redraw();
   status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);
   readyEl.dataset.ready = '1';

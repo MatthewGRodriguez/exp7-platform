@@ -519,3 +519,50 @@ export function projectiveCapability(JR) {
       : "The page's embedded JRender is exp7-jrender main 8be9160 and has no JRender.quadMatrix / setGroupMatrix (PR #53, branch ash/projective-groups, is not merged). Affine move / proportional scale / rotate / skew still apply through the 3x3 that this library computes; perspective and four-corner distort need the projective renderer used by the composer pack, not a fake."
   };
 }
+
+/* Uniform shrink-to-fit: content may shrink to the box, never stretch (k <= 1). */
+export function fitUniformScale(contentW, contentH, boxW, boxH) {
+  if (!(contentW > 0 && contentH > 0 && boxW > 0 && boxH > 0)) return 1;
+  return Math.min(1, boxW / contentW, boxH / contentH);
+}
+
+/* How much the linear part of H stretches one axis vs the other (1 = no stretch). */
+export function linearStretchRatio(H) {
+  const s0 = Math.hypot(H[0], H[3]), s1 = Math.hypot(H[1], H[4]);
+  return Math.max(s0, s1) / Math.max(1e-12, Math.min(s0, s1));
+}
+export function isUniformScale(H, eps) {
+  return linearStretchRatio(H) - 1 <= (eps == null ? 1e-3 : eps);
+}
+
+/* Dest quad for content of size contentW x contentH, shrunk uniformly into boxQ (top-left, no stretch). */
+export function fittedContentQuad(boxQ, contentW, contentH) {
+  const boxW = Math.hypot(boxQ[1][0] - boxQ[0][0], boxQ[1][1] - boxQ[0][1]);
+  const boxH = Math.hypot(boxQ[3][0] - boxQ[0][0], boxQ[3][1] - boxQ[0][1]);
+  const k = fitUniformScale(contentW, contentH, boxW, boxH);
+  const fw = contentW * k, fh = contentH * k;
+  const F = frameOf({ q: boxQ, w: boxW, h: boxH });
+  return { k, fitW: fw, fitH: fh, boxW, boxH, quad: [F.toA([0, 0]), F.toA([fw, 0]), F.toA([fw, fh]), F.toA([0, fh])] };
+}
+
+/* Display DPR is the real devicePixelRatio (Retina included). Only an explicit ?dpr= overrides it.
+ * Official proofs and resultToken must not force 1 — that was the low-dpi official canvas. */
+export function resolveDisplayDpr(opts) {
+  const o = opts || {};
+  if (o.explicit != null && o.explicit !== "" && +o.explicit > 0) return +o.explicit;
+  if (typeof o.devicePixelRatio === "number" && o.devicePixelRatio > 0) return o.devicePixelRatio;
+  return 1;
+}
+
+/* Map a pointer event into canvas CSS pixels. getBoundingClientRect is viewport-relative
+ * (scroll is already applied). Do not multiply by dpr: JRender layout space is CSS pixels. */
+export function eventToCanvas(e, rect, cssW, cssH) {
+  const w = rect && rect.width > 0 ? rect.width : cssW;
+  const h = rect && rect.height > 0 ? rect.height : cssH;
+  return [(e.clientX - rect.left) * cssW / w, (e.clientY - rect.top) * cssH / h];
+}
+export function canvasToClient(x, y, rect, cssW, cssH) {
+  const w = rect && rect.width > 0 ? rect.width : cssW;
+  const h = rect && rect.height > 0 ? rect.height : cssH;
+  return { clientX: rect.left + x * w / cssW, clientY: rect.top + y * h / cssH };
+}

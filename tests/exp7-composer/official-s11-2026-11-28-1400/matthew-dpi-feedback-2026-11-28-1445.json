@@ -1,0 +1,68 @@
+{
+  "format": "exp7-composer-dpi-feedback/1",
+  "atCT": "2026-11-28 14:45 CT",
+  "feedbackAtCT": "2026-11-28 14:16 CT",
+  "feedbackVerbatim": "the dpi of the render is low, it should match my actual screen. Stretching breaks things idk if the other transformations break things too, also text input isn't there? idk. Instead of stretch to fit, well just make the content shrink instead of stretch to the adjusted bounds. Bounds are already a view thing, there it specifies to shrink. I think there is a slight offset for the cursor to the gizmo idk",
+  "livePointerPairs": {
+    "file": "tests/exp7-composer/official-s11-2026-11-28-1400/matthew-live-pointer-pairs.json",
+    "n": 11,
+    "windowCT": "14:04:10\u201314:13:14",
+    "faked": false,
+    "modesSeen": [
+      "scale",
+      "rotate",
+      "move"
+    ],
+    "noSkewDistortPerspectiveOrTextEvents": true
+  },
+  "officialHtml": {
+    "path": "~/Downloads/exp7-workflow/exp7-workflow.html",
+    "bytes": 1275315,
+    "md5": "c25a5d9a3fa88e0f2c32316d5a04878d",
+    "changed": false,
+    "backup": "~/Downloads/exp7-workflow/exp7-workflow.pre-matthew-dpi-2026-11-28-1418.html",
+    "packOnlyReload": "cancel, play, Connect; then re-run stage 11. Do not paste into Budget 2."
+  },
+  "pack": {
+    "deployedTo": "~/Downloads/exp7-workflow/composer/",
+    "backup": "~/Downloads/exp7-workflow/composer-backup-pre-matthew-dpi-1418/",
+    "md5": {
+      "composer-app.mjs": "c0341a820c6d78e4798960cd3a5b0d94",
+      "composer-lib.mjs": "83cd19c7fd553ee88377a26034b0c522",
+      "proof-run.mjs": "1e8e59f2c764e09ce1002019b7cd2846",
+      "composer-lib.test.mjs": "5f409a32847586c6317e52004db62013"
+    }
+  },
+  "fixes": {
+    "dpi": "resolveDisplayDpr uses real devicePixelRatio (Retina included). Proofs and resultToken no longer force dpr=1. Canvas backing store and JRender scene/offscreen textures follow renderer dpr.",
+    "scale": "Corner/edge scale changes the layer bounds, relayouts the Exp7 view at the new box width, and uniformly shrinks content to fit (k<=1, never affine stretch). Rotate, move, skew, and perspective stay a matrix.",
+    "text": "Composer now creates JRender TextFields from n.tf/n.hit after act:new. place() maps the caret through H_of + stripH. Composer pointerdown no longer calls canvas.focus() when r.keepFocus is set (that was stealing the hidden textarea). keydown does not steal keys while the textarea is focused. Typing proven in the --file harness at DPR 2.",
+    "cursorOffset": "eventToCanvas uses getBoundingClientRect (scroll already applied) and does not multiply by dpr. A pointer at handle 0's center hits that handle within 1 CSS px at DPR 2."
+  },
+  "harness": {
+    "mode": "--file",
+    "url": "file:///Users/user-rodri/Downloads/exp7-workflow/exp7-workflow.html?proof=1",
+    "connected": false,
+    "dpr": 2,
+    "results": "77/0",
+    "ms": 2940,
+    "token": "hostproof-1795898525826",
+    "repeatToken": "hostproof-1795898615479",
+    "repeatMs": 3102,
+    "unitTests": "composer-lib.test.mjs 29 passed"
+  },
+  "video": {
+    "label": "BOT-DRIVEN (not Matthew) | --file WKWebView | DPR 2 | proofs 77/0 | shrink-to-fit scale | text fields | 2026-11-28 14:44 CT",
+    "rawMov": "~/Downloads/exp7-workflow/live-capture/dpr-shrink-text-demo/raw.mov",
+    "labeled720": "~/Downloads/exp7-workflow/live-capture/dpr-shrink-text-demo/dpr-shrink-text-demo-720.m4v",
+    "still": "~/Downloads/exp7-workflow/live-capture/dpr-shrink-text-demo/dpr-shrink-text-demo-frame.jpg",
+    "durationSec": 14.17,
+    "clicker": "exp7-clicker-demo: Calendar scale, Board rotate, Plan move, Income select"
+  },
+  "notDone": [
+    "Did not paste into Budget 2.",
+    "Official HTML unchanged.",
+    "Did not restart the bridge.",
+    "Did not drive Matthew's Budget 2 pointer."
+  ]
+}

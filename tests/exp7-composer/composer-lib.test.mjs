@@ -10,7 +10,9 @@ import {
   paintOrder, reorderLayer, moveLayer,
   saveComposition, checkComposition, loadComposition,
   recordInteraction, livePointerPairs, matrixChanged, mapChanged, hitThroughInverse,
-  projectiveCapability, layoutContentBounds, tightInkBounds
+  projectiveCapability, layoutContentBounds, tightInkBounds,
+  fitUniformScale, linearStretchRatio, isUniformScale, fittedContentQuad,
+  resolveDisplayDpr, eventToCanvas, canvasToClient
 } from "./composer-lib.mjs";
 
 let n = 0; const t = (name, f) => { f(); n++; console.log("ok", name); };
@@ -393,6 +395,57 @@ t("H_of maps the content origin, not 0,0, when originX/originY are set", () => {
   const H0 = H_of({ w: 364, h: 807, q: L.q });
   const c = apply(H0, 13, 14);
   assert.ok(Math.hypot(c[0] - 24, c[1] - 24) > 2, "the old 0,0 source does not put the painted origin on q[0]");
+});
+
+
+t("resolveDisplayDpr uses the real devicePixelRatio even when proofs or a resultToken are set", () => {
+  assert.equal(resolveDisplayDpr({ devicePixelRatio: 2, proof: true, resultToken: "g11-x" }), 2);
+  assert.equal(resolveDisplayDpr({ devicePixelRatio: 2 }), 2);
+  assert.equal(resolveDisplayDpr({ explicit: 1, devicePixelRatio: 2 }), 1);
+  assert.equal(resolveDisplayDpr({ explicit: "2", devicePixelRatio: 1 }), 2);
+  assert.equal(resolveDisplayDpr({}), 1);
+});
+
+t("fitUniformScale shrinks to the box and never stretches", () => {
+  assert.equal(fitUniformScale(200, 100, 200, 100), 1);
+  assert.equal(fitUniformScale(200, 100, 400, 200), 1, "a larger box does not stretch");
+  assert.ok(Math.abs(fitUniformScale(200, 100, 100, 100) - 0.5) < 1e-12);
+  assert.ok(Math.abs(fitUniformScale(200, 100, 200, 40) - 0.4) < 1e-12);
+});
+
+t("fittedContentQuad is a uniform shrink inside the bounds; it does not stretch to fill", () => {
+  const box = [[0, 0], [200, 0], [200, 50], [0, 50]];
+  const fit = fittedContentQuad(box, 200, 100);
+  assert.ok(Math.abs(fit.k - 0.5) < 1e-12);
+  assert.ok(Math.abs(fit.fitW - 100) < 1e-9 && Math.abs(fit.fitH - 50) < 1e-9);
+  assert.ok(Math.hypot(fit.quad[1][0] - 100, fit.quad[1][1] - 0) < 1e-9);
+  assert.ok(Math.hypot(fit.quad[2][0] - 100, fit.quad[2][1] - 50) < 1e-9);
+  const H = H_of({ originX: 0, originY: 0, w: 200, h: 100, q: fit.quad });
+  assert.ok(isUniformScale(H), "mapping content onto the fitted quad is not a stretch, ratio=" + linearStretchRatio(H));
+});
+
+t("affine stretch of a box is detectable as a non-uniform H (the old scale behaviour)", () => {
+  const L0 = layer();
+  const stretched = { originX: 0, originY: 0, w: L0.w, h: L0.h, q: [L0.q[0], L0.q[1], [L0.q[2][0], L0.q[0][1] + (L0.q[2][1] - L0.q[0][1]) * 0.5], [L0.q[3][0], L0.q[0][1] + (L0.q[3][1] - L0.q[0][1]) * 0.5]] };
+  const H = H_of(stretched);
+  assert.ok(linearStretchRatio(H) > 1.2, "halving only the height is a stretch, ratio=" + linearStretchRatio(H));
+});
+
+t("eventToCanvas maps client coords through getBoundingClientRect without multiplying by dpr, including when the canvas is scrolled or CSS-scaled", () => {
+  const rect = { left: 40, top: 80, width: 1560, height: 940 };
+  const p = eventToCanvas({ clientX: 40 + 100, clientY: 80 + 50 }, rect, 1560, 940);
+  assert.ok(Math.hypot(p[0] - 100, p[1] - 50) < 1e-9);
+  const scrolled = { left: -200, top: -60, width: 1560, height: 940 };
+  const q = eventToCanvas({ clientX: 12, clientY: 20 }, scrolled, 1560, 940);
+  assert.ok(Math.hypot(q[0] - 212, q[1] - 80) < 1e-9);
+  const squashed = { left: 0, top: 0, width: 780, height: 470 };
+  const r = eventToCanvas({ clientX: 390, clientY: 235 }, squashed, 1560, 940);
+  assert.ok(Math.hypot(r[0] - 780, r[1] - 470) < 1e-9);
+  const back = canvasToClient(780, 470, squashed, 1560, 940);
+  assert.ok(Math.hypot(back.clientX - 390, back.clientY - 235) < 1e-9);
+  const mid = canvasToClient(100, 50, rect, 1560, 940);
+  const hit = eventToCanvas(mid, rect, 1560, 940);
+  assert.ok(Math.hypot(hit[0] - 100, hit[1] - 50) < 1, "round-trip is within 1 CSS px");
 });
 
 console.log(n + " passed");
