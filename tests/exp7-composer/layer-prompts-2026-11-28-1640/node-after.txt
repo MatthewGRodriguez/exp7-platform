@@ -1,0 +1,87 @@
+ok store format, round trip, strict parse
+ok newest entry first, in the store and in the rows
+ok brief text: new prompt first, older context newest first, within the page's 4000 character cap
+ok an entry holds the full workflow record: brief, spec, stages 0-11, gates with times, result
+ok the runner starts with the brief, then waits for the agent's spec, then runs stage 0 (no gate)
+ok gates are never auto-approved: pending, stale, missing and changes-requested gates do not run the stage
+ok a failed stage stops there and says so; a running stage waits; later stages are not started
+ok persistence: the store saves to storage and a fresh load gives the same chain; merge keeps the newest record
+8 passed
+ok eight fixture views and 14 cursors
+ok quadMatrix maps the four rect corners to the quad, and the inverse maps back
+ok axis-aligned scale+translate is affine (h6=h7=0)
+ok corner scale is proportional by default; Shift frees; the matrix and a mapped pixel change
+ok rotate around a movable pivot; Shift snaps to 15 deg
+ok move translates the quad and the pivot together
+ok Cmd+corner distorts only that corner; Cmd+Shift+edge skews; Cmd+Opt+Shift is projective
+ok empty gizmo space is see-through: interior of the view is not a move hit; the border is
+ok handle / pivot / rotate win over the border; locked or hidden layers are not hittable
+ok cursors: 8 handle directions, modifier cursors, 14 names
+ok authored handle placements sit on the 8 box points; pivot on the pivot
+ok gizmo handle count is exactly 8 + pivot drawn, 4 rotate zones hit-only, handle ≤12 CSS px
+ok handle positions follow the full matrix including perspective, within 1px; old mid-of-corners fails
+ok layer reorder changes paint order (later paints on top); hidden layers drop out
+ok save / load exp7-composition/1; real financial data is refused
+ok taps land through the inverse map: a point on the quad is inside the view rect, a desk point is not
+ok interaction log records live transforms
+ok live-interactions counts only source=pointer begin+end pairs; proof and untagged begins do not pass
+ok projectiveCapability states clearly when the page JRender lacks PR #53
+ok loadComposition applies a layer pose when artboard/data are omitted; a bad layer still fails
+ok layoutContentBounds unions node hits and rects; empty layout is empty
+ok tightInkBounds hugs a solid card and ignores a far clip-edge hairline
+ok tightInkBounds keeps a 2 px rounded cap fringe next to the solid body
+ok H_of maps the content origin, not 0,0, when originX/originY are set
+ok resolveDisplayDpr uses the real devicePixelRatio even when proofs or a resultToken are set
+ok fitUniformScale shrinks to the box and never stretches
+ok fittedContentQuad is a uniform shrink inside the bounds; it does not stretch to fill
+ok affine stretch of a box is detectable as a non-uniform H (the old scale behaviour)
+ok eventToCanvas maps client coords through getBoundingClientRect without multiplying by dpr, including when the canvas is scrolled or CSS-scaled
+ok hugContentQuad follows content height and does not keep a short box when the view grows
+ok hugContentQuad keeps the existing box width when the laid-out content is narrower
+ok fieldValueOf reads ren: names from the atlas (or V.ren) and does not default a named field to empty
+32 passed
+ok example spec is valid
+ok spec: unknown key fails; press over 120 ms fails
+ok icosahedron: 20 faces, 30 edges, 12 vertices, exact volume
+ok d20 numbering: 1..20 once, opposite faces sum to 21
+ok a wrong numbering is caught
+ok settled pose for every number is a rotation with that face up and one silhouette
+ok parameters file: one light, 85 mm, frustum under 3%, 18 poses
+ok perspective check passes on its own projection and fails at 24 mm
+ok numeral layout: 10 visible slots per result, same places for every result, every number shows on its settled face
+ok state table: valid, click path <= 120 ms; a slow press is caught
+ok roll: 1..20 from getRandomValues without bias; no crypto fails
+ok bridge PNG decoder reads RGB and RGBA with every filter
+ok art SVG reader: rgb paths, alpha fills, per-object gradients; CMYK and effects fail
+ok bridge: gates approve only from a trusted page click; Blender job template is fixed
+ok box example spec is valid; d20 still valid
+ok box spec: short-first order, meeting short flaps, unknown kind fail
+ok box geometry: 7 bodies, body 14 faces, exact body volume, faces cover every part
+ok box compiles to the generic model: 4 hinge rotations on one toggle timeline, tape parented to its flap
+ok box opening: long flaps lead, short follow, overshoot then settle at openDeg
+ok box params: SolidCraft plan expects every body; hinge tests land on the analytic bbox; id colours distinct; matrices per pose
+ok box state table: click path within 120 ms, open and close both reachable
+ok face-id decoding: exact and dithered colours map back; strange colours are counted
+ok object example specs (pyramid spin, tin lid lift + twist, lamp arm + shade chain) are valid
+ok convex parts: exact counts and volumes (pyramid F5/E8/V5, b^2 h/3; 24-gon cylinder F26/E72/V48)
+ok bad meshes fail alone: non-convex, open, non-planar, unknown parent, toggle-less translate
+ok motions: pyramid spin is a whole turn eased in-out; lamp shade rides its arm (parent chain) and peeks on hover
+ok object params, SolidCraft plans and state tables for every example
+ok press trigger: down plays from -> to and holds, release plays back with its own timing (generic, any part)
+ok free path: authored parts need bounds + authoring; the lever spec is valid; params carry a per-part id pass
+ok free path: structural solid checks (names, closed, one piece, inside and filling the bounds, hinge on its part)
+ok mask trace pieces: crack loops (outer, holes, pinches), Douglas-Peucker, enclosure
+ok mask trace: synthetic renders give per-part silhouettes, tone bands with gradients, a lift fit; a through-hole is a cut-out
+ok holes: a pivot ring with a cross (4 background quadrants) traces to one compound silhouette and one DesignCraft compound path
+ok holes: negative cases (a hole outside every outer, a part ringing an earlier one still reorders, compound needs a hole)
+ok draw plan: one tight shadow per part, light-model offset, no hull slab, no hover tint
+ok draw plan: a pivot ring+cross casts a see-through shadow (4 holes), not a solid disc
+ok cursor hits: handle=scale-nwse, pivot (holes are move), rotate-ne, object box=move; missing part fails
+ok cursor CSS: 14 image-set cursors, WebKit-prefixed, hotspots as drawn
+ok JRender hit: all six probes on the real idle trace (one node per span; 70.5,115.5 is handle)
+ok stage 11 is a gated composer on the official pipeline (0..11)
+ok stage 11 composition and gizmo policy live in composer-lib
+ok stage 11 official composer path is in-document for Shortcuts WKWebView
+ok every inline script in the page parses (no raw </script> inside script strings)
+ok Safari-supporting only: shared embed still builds srcdoc HTML with pack params and blob imports
+44 checks passed

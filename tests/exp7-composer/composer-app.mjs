@@ -241,7 +241,7 @@ export async function mountComposer(opts) {
     const parent = (o.parent != null) ? o.parent : 0;
     try {
       const p = new JR.Patch();
-      p.append(parent, (q) => { q.node(id).text(x, y, size, color, font, v, { maxw: maxw, ellipsis: true }); });
+      p.append(parent, (q) => { if (o.multiline) q.node(id).textBox(o.x + pad, o.y + pad + asc, size, color, font, v, maxw, { maxLines: Math.max(1, Math.floor(ih / lh)), ellipsis: true }); else q.node(id).text(x, y, size, color, font, v, { maxw: maxw, ellipsis: true }); });
       tf.s.patch(p);
       if (tf.r && tf.r.request) tf.r.request();
     } catch (e) {}
@@ -424,7 +424,14 @@ export async function mountComposer(opts) {
       d.node(102 + i * 4, JR.NF.HIT).border(32, y + 14, 12, 9, 2, 1, L.locked ? col(T.ink) : col(T.line)).stroke([['M', 35, y + 14], ['L', 35, y + 10], ['Q', 38, y + 6, 41, y + 10], ['L', 41, y + 14]], L.locked ? col(T.ink) : col(T.line), { width: 1 }).hit(28, y + 4, 20, 24);
       d.node(200 + i * 2, JR.NF.HIT).stroke([['M', 54, y + 16], ['L', 60, y + 10], ['L', 66, y + 16]], col(T.muted), { width: 1.5, cap: 'round', join: 'round' }).hit(50, y + 4, 20, 14);
       d.node(201 + i * 2, JR.NF.HIT).stroke([['M', 54, y + 20], ['L', 60, y + 26], ['L', 66, y + 20]], col(T.muted), { width: 1.5, cap: 'round', join: 'round' }).hit(50, y + 16, 20, 14);
-      d.node(103 + i * 4).text(76, y + 21, 13, col(L.visible ? T.ink : T.muted), FONT, L.name); });
+      let nw = 80; try { const m = core.measure(FONT, 13, L.name); if (typeof m === 'number' && m > 0) nw = Math.min(m, 120); } catch (e) {}
+      d.node(103 + i * 4).text(76, y + 21, 13, col(L.visible ? T.ink : T.muted), FONT, L.name, { maxw: 120, ellipsis: true });
+      const ver = (typeof versionOf === 'function') ? versionOf(L.comp) : 0; if (ver > 0) d.node(400 + i).text(76 + nw + 6, y + 21, 11, col(T.muted), FONT, 'v' + ver);
+      /* prompt button: opens the layer's prompt window; shows how many prompts are in its chain */
+      const act = prompts.open && prompts.viewId === L.comp, cnt = entryCount(L.comp), bx = P.panelW - 38, by = y + 7;
+      const nb = d.node(300 + i, JR.NF.HIT).rrect(bx, by, 26, 18, 4, act ? col(T.wash) : col(T.page)).border(bx, by, 26, 18, 4, 1, col(act ? T.accent : T.muted));
+      if (cnt > 0) nb.text(bx + 13 - 3.4 * String(cnt).length, by + 13, 11, col(T.ink), FONTB, String(cnt)); else [7, 12, 17].forEach(dx => nb.rrect(bx + dx - 1, by + 8, 3, 3, 1.5, col(T.muted)));
+      nb.hit(bx - 4, y + 3, 34, 26); });
     panel.load(d); }
   function drawStrip(t) { const d = new JR.DL(); d.node(1).rect(0, 0, P.artW, P.stripH, col(T.page)).rect(0, P.stripH - 1, P.artW, 1, col(T.line)).text(12, 25, 13, col(T.muted), FONT, t || ''); strip.load(d); }
   function showTestMarks(L, rgb) {
@@ -510,7 +517,7 @@ export async function mountComposer(opts) {
   function relayout() { r.layout([{ scene: strip, x: 0, y: 0, w: P.artW, h: P.stripH }]
     .concat(layers.filter(L => L.visible).map(L => ({ scene: L.scene, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' })))
     .concat(testMarks ? [{ scene: testMarks, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }] : [])
-    .concat([{ scene: giz, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }, { scene: panel, x: P.artW, y: 0, w: P.panelW, h: CH }])); }
+    .concat([{ scene: giz, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }]).concat(prompts.open ? [{ scene: pwBack, x: PW.x, y: PW.y, w: PW.w, h: PW.h }, { scene: pwField, x: PW.x + PWF.x, y: PW.y + PWF.y, w: PWF.w, h: PWF.h }] : []).concat([{ scene: panel, x: P.artW, y: 0, w: P.panelW, h: CH }])); }
   function info() { const L = layers[sel]; if (!L) return ''; const q = L.q, w = Math.hypot(...sub(q[1], q[0])), h = Math.hypot(...sub(q[3], q[0])), a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) * 180 / Math.PI;
     return L.name + '   X ' + q[0][0].toFixed(0) + '  Y ' + q[0][1].toFixed(0) + '   W ' + w.toFixed(0) + '  H ' + h.toFixed(0) + '   angle ' + a.toFixed(1) + ' deg   ' + (drag ? drag.mode : 'Enter commits, Esc cancels'); }
   function redraw() { drawGizmo(); drawStrip(info()); relayout(); placeComposerFields(); }
@@ -637,6 +644,228 @@ export async function mountComposer(opts) {
   function cancel() { const L = layers[sel]; if (!L) return; applySnapshot(L, L.committed || L.start); redraw(); }
   layers.forEach(L => { L.start = snapshotPose(L); L.committed = L.start; attachFields(L); });
 
+  /* ---- layer prompts: a prompt button on every Layers row opens a window with a prompt box and that view's
+   *      context chain (newest first). Submitting starts the FULL art workflow for the view with Matthew's real
+   *      gate clicks. The store (exp7-view-store/1) is kept in localStorage and on the loopback bridge. ---- */
+  const PW = { x: 700, y: 52, w: 560, h: 876 }, PWF = { x: 16, y: 94, w: 528, h: 112 }, PWL = { y: 318, h: 876 - 318 - 36 };
+  const pwBack = r.createScene(PW.w, PW.h), pwField = r.createScene(PWF.w, PWF.h);
+  const STORE_NAME = String(qget('pstore') || 'main').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40) || 'main';
+  const storeKeyOf = (name) => 'exp7.view-store/1:' + name;
+  const BRIDGE_HTTP = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(packBase);
+  const nowIso = () => new Date().toISOString();
+  const prompts = {
+    open: false, viewId: null, scroll: 0, msg: '', expanded: {}, drafts: {}, tf: null, hits: {}, contentH: 0, timer: null, busy: false, ticks: 0,
+    name: STORE_NAME, key: storeKeyOf(STORE_NAME), useBridge: BRIDGE_HTTP, bridge: { ok: null, at: null, error: null }, host: null,
+    store: CL.viewStoreLoad((function () { try { return window.localStorage; } catch (e) { return null; } })(), storeKeyOf(STORE_NAME)) || CL.viewStoreEmpty(nowIso())
+  };
+  const lsOf = () => { try { return window.localStorage || null; } catch (e) { return null; } };
+  function bridgeURL(name, extra) { return new URL('/view-store', packBase).href + '?name=' + encodeURIComponent(name) + (extra || ''); }
+  async function bridgeGet() {
+    if (!prompts.useBridge) return null;
+    try {
+      const rsp = await fetch(bridgeURL(prompts.name), { cache: 'no-store' }); if (!rsp.ok) throw new Error('HTTP ' + rsp.status);
+      const j = await rsp.json(); prompts.bridge = { ok: true, at: nowIso(), error: null };
+      return j && j.store ? CL.viewStoreParse(j.store) : null;
+    } catch (e) { prompts.bridge = { ok: false, at: nowIso(), error: String((e && e.message) || e) }; return null; }
+  }
+  async function bridgePut() {
+    if (!prompts.useBridge) return false;
+    try {
+      const rsp = await fetch(bridgeURL(prompts.name), { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: CL.viewStoreSerialize(prompts.store) });
+      if (!rsp.ok) throw new Error('HTTP ' + rsp.status);
+      prompts.bridge = { ok: true, at: nowIso(), error: null }; return true;
+    } catch (e) { prompts.bridge = { ok: false, at: nowIso(), error: String((e && e.message) || e) }; return false; }
+  }
+  let putTimer = null;
+  function persist(now) {
+    const ls = lsOf(); prompts.local = ls ? CL.viewStoreSave(ls, prompts.key, prompts.store) : { ok: false, error: 'no localStorage' };
+    if (prompts.useBridge) { if (putTimer) clearTimeout(putTimer); putTimer = setTimeout(() => { putTimer = null; bridgePut().then(() => { if (prompts.open) drawPromptWindow(); }); }, 400); }
+    drawPanel(); if (prompts.open) drawPromptWindow();
+  }
+  async function syncFromBridge() {
+    const remote = await bridgeGet(); if (!remote) return false;
+    const merged = CL.viewStoreMerge(prompts.store, remote); prompts.store = merged; return true;
+  }
+  const entryCount = (comp) => { const v = prompts.store.views[comp]; return v ? v.entries.length : 0; };
+  const versionOf = (comp) => { const v = prompts.store.views[comp]; return v ? (v.version || 0) : 0; };
+  const viewName = (comp) => { const L = layers.find(x => x.comp === comp); return L ? L.name : comp; };
+  const rowH = (row) => (row.size || 13) + (row.k === 'gap' ? 0 : 4);
+  const TONE = { ink: T.ink, muted: T.muted, ok: [0x2F, 0x6B, 0x4F], warn: [0x8C, 0x36, 0x00] };
+  function wrapWith(size) { return (text, width) => { try { return core.wrap(FONT, size, String(text), width).lines.map(l => l.text); } catch (e) { return String(text).split('\n'); } }; }
+  const isOpen = (id) => { if (prompts.expanded[id] !== undefined) return !!prompts.expanded[id]; const v = prompts.store.views[prompts.viewId]; return !!(v && v.entries[0] && v.entries[0].id === id); };
+  function promptRows() {
+    const v = prompts.store.views[prompts.viewId]; if (!v) return [];
+    return CL.historyRows(v, { width: PW.w - 32, wrap: (t, w, s) => wrapWith(s || 13)(t, w), expanded: isOpen });
+  }
+  function activeRun() { return CL.viewStoreActive(prompts.store); }
+  function drawPromptWindow() {
+    const d = new JR.DL(), v = prompts.store.views[prompts.viewId], name = viewName(prompts.viewId), act = activeRun();
+    prompts.hits = {};
+    d.node(1, JR.NF.HIT).rect(0, 0, PW.w, PW.h, col(T.page)).border(0, 0, PW.w, PW.h, 6, 1, col(T.line)).hit(0, 0, PW.w, PW.h);
+    d.node(2).text(16, 29, 15, col(T.ink), FONTB, 'Prompt: ' + name).text(PW.w - 120, 29, 12, col(T.muted), FONT, 'view v' + versionOf(prompts.viewId), { maxw: 80 });
+    d.node(3, JR.NF.HIT).stroke([['M', PW.w - 32, 15], ['L', PW.w - 18, 29]], col(T.muted), { width: 1.5, cap: 'round' }).stroke([['M', PW.w - 18, 15], ['L', PW.w - 32, 29]], col(T.muted), { width: 1.5, cap: 'round' }).hit(PW.w - 40, 8, 30, 30);
+    prompts.hits[3] = { type: 'close' };
+    d.node(4).rect(0, 43, PW.w, 1, col(T.line));
+    d.node(5).text(16, 63, 12, col(T.muted), FONT, 'The prompt is the text context used to make this view.', { maxw: PW.w - 32 }).text(16, 79, 12, col(T.muted), FONT, 'Running it does the full workflow, stages 0 to 11. Every gate waits for your click.', { maxw: PW.w - 32 });
+    const mine = act && act.viewId === prompts.viewId, busy = !!act;
+    d.node(7, JR.NF.HIT).rrect(16, 218, 176, 34, 6, busy ? col(T.wash) : col(T.accent)).text(16 + 18, 218 + 22, 13, busy ? col(T.muted) : col([255, 255, 255]), FONTB, busy ? 'Run in progress' : 'Run full workflow').hit(16, 218, 176, 34);
+    prompts.hits[7] = { type: 'submit' };
+    if (mine) { d.node(8, JR.NF.HIT).border(204, 218, 104, 34, 6, 1, col(T.muted)).text(204 + 18, 218 + 22, 13, col(T.ink), FONT, 'Cancel run').hit(204, 218, 104, 34); prompts.hits[8] = { type: 'cancel', entry: act.entry.id }; }
+    const status = prompts.msg || (act ? ('#' + act.entry.seq + ' on ' + viewName(act.viewId) + ': ' + CL.runStatusLabel(act.entry.status) + (act.entry.detail ? ' - ' + act.entry.detail : '')) : '');
+    if (status) d.node(9).text(16, 276, 12, col(prompts.msgBad ? TONE.warn : T.muted), FONT, status, { maxw: PW.w - 32, ellipsis: true });
+    d.node(10).text(16, 304, 13, col(T.ink), FONTB, 'Context chain, newest first').text(PW.w - 96, 304, 12, col(T.muted), FONT, (v ? v.entries.length : 0) + ' entries', { maxw: 80 }).rect(0, 310, PW.w, 1, col(T.line));
+    const rows = promptRows(); let y = 0, total = 0; rows.forEach(rw => { total += rowH(rw); }); prompts.contentH = total;
+    const maxScroll = Math.max(0, total - PWL.h); prompts.scroll = Math.max(0, Math.min(maxScroll, prompts.scroll));
+    let drawn = 0, prevEntry = null;
+    rows.forEach((rw, i) => {
+      const h = rowH(rw), top = y - prompts.scroll; y += h;
+      if (top < 0 || top + h > PWL.h || rw.k === 'gap') return;
+      const base = PWL.y + top, id = 100 + i, x0 = 36 + (rw.indent || 0) * 14, c = col(TONE[rw.tone] || T.ink);
+      d.node(5000 + i).rect(23, base, 1, h, col(T.line));
+      if (rw.k === 'head') { d.node(6000 + i).rrect(19, base + 3, 9, 9, 4.5, c);
+        d.node(id, JR.NF.HIT).text(36, base + 13, 13, c, FONTB, rw.text, { maxw: PW.w - 36 - 44, ellipsis: true }).stroke(isOpen(rw.entry) ? [['M', PW.w - 34, base + 11], ['L', PW.w - 28, base + 5], ['L', PW.w - 22, base + 11]] : [['M', PW.w - 34, base + 5], ['L', PW.w - 28, base + 11], ['L', PW.w - 22, base + 5]], col(T.muted), { width: 1.5, cap: 'round', join: 'round' }).hit(24, base, PW.w - 30, h);
+        prompts.hits[id] = rw.hit; }
+      else if (rw.k === 'result') { d.node(id, JR.NF.HIT).text(x0, base + 13, 13, c, FONTB, rw.text, { maxw: PW.w - x0 - 16, ellipsis: true }).rect(x0, base + 15, Math.min(PW.w - x0 - 16, 8 * rw.text.length), 1, c).hit(x0, base, PW.w - x0 - 8, h); prompts.hits[id] = rw.hit; }
+      else d.node(id).text(x0, base + (rw.size || 13) , rw.size || 13, c, rw.bold ? FONTB : FONT, rw.text, { maxw: PW.w - x0 - 12, ellipsis: true });
+      drawn++;
+    });
+    if (!rows.length) d.node(90).text(36, PWL.y + 18, 13, col(T.muted), FONT, 'No prompts yet. The first one you run becomes the start of this view\'s chain.', { maxw: PW.w - 52 });
+    if (total > PWL.h) { const th = Math.max(24, PWL.h * PWL.h / total), ty = PWL.y + (PWL.h - th) * (prompts.scroll / maxScroll); d.node(91).rrect(PW.w - 6, ty, 3, th, 1.5, col(T.line)); }
+    const store = prompts.local && prompts.local.ok ? 'this page' : 'no page storage';
+    const br = prompts.useBridge ? (prompts.bridge.ok === true ? ' and the bridge (' + CL.fmtCT(prompts.bridge.at) + ')' : prompts.bridge.ok === false ? ', bridge failed: ' + prompts.bridge.error : ', bridge not synced yet') : '';
+    d.node(92).rect(0, PW.h - 30, PW.w, 1, col(T.line)).text(16, PW.h - 11, 11, col(prompts.bridge.ok === false || (prompts.local && !prompts.local.ok) ? TONE.warn : T.muted), FONT, 'Saved to ' + store + br + '. Loopback only.', { maxw: PW.w - 32, ellipsis: true });
+    pwBack.load(d);
+    prompts.drawn = drawn;
+  }
+  function ensureField() {
+    if (prompts.tf) return prompts.tf;
+    const style = composerFieldStyle(layers[0]); style.size = 14; style.font = FONT;
+    prompts.tf = r.textField(pwField, Object.assign({ id: 7001, x: 0, y: 0, w: PWF.w, h: PWF.h, multiline: true, maxLength: 1200, label: 'Layer prompt', placeholder: 'What should this view be? For example: calmer add form, one row per unit.',
+      oninput: (val) => { if (prompts.viewId) prompts.drafts[prompts.viewId] = val; prompts.msg = ''; } }, style));
+    return prompts.tf;
+  }
+  function openPrompt(comp) {
+    const L = layers.find(x => x.comp === comp); if (!L) return false;
+    prompts.viewId = comp; prompts.open = true; prompts.scroll = 0; prompts.msg = ''; prompts.msgBad = false;
+    const tf = ensureField(); if (tf) { tf.value = prompts.drafts[comp] || ''; hookFieldPaint(tf); }
+    sel = layers.indexOf(L); drawPanel(); drawPromptWindow(); redraw(); return true;
+  }
+  function closePrompt() { if (prompts.tf) { try { prompts.tf.blur(); } catch (e) {} } prompts.open = false; drawPanel(); redraw(); }
+  function promptButtons() {
+    return layers.map((L, i) => { const k = layers.length - 1 - i; return { i, comp: L.comp, name: L.name, node: 300 + i, count: entryCount(L.comp), rect: [P.artW + 1 + P.panelW - 39, 40 + k * 32 + 7, 26, 18] }; });
+  }
+  /* ---- the host: the page's own tools (pipeline.*, brief.*) and its What to make field. Tests can swap it. ---- */
+  function defaultHost() {
+    const ok = () => !!(window.exp7 && window.exp7.modelContext && typeof window.exp7.modelContext.executeTool === 'function');
+    return {
+      label: 'page', available: ok,
+      exec: (name, args) => { if (!ok()) return Promise.reject(new Error('the workflow page tools are not here (standalone composer)')); return window.exp7.modelContext.executeTool(name, args || {}); },
+      gates: () => { try { return (window.exp7.pipelineState && window.exp7.pipelineState().gates) || {}; } catch (e) { return {}; } },
+      makeBrief: async (text) => {
+        const ta = document.getElementById('briefText'), btn = document.getElementById('btnMake');
+        if (!ta || !btn || !ok()) throw new Error('the workflow page has no What to make field here');
+        const prev = ta.value; ta.value = text; try { btn.click(); } finally { ta.value = prev; }
+        const b = await window.exp7.modelContext.executeTool('brief.get', {});
+        if (!b || !b.brief || b.brief.text !== text.trim()) throw new Error('the page did not record the brief (Make refused it)');
+        return { id: b.brief.id, time: b.brief.time, text: b.brief.text };
+      }
+    };
+  }
+  const hostOf = () => prompts.host || defaultHost();
+  function patchEntry(id, patch, log) {
+    const now = nowIso(), f = CL.viewStoreFind(prompts.store, id); if (!f) return null;
+    if (log) CL.entryLog(f.entry, now, log);
+    CL.viewStoreUpdateEntry(prompts.store, id, patch, now); persist(now); return f.entry;
+  }
+  function startTicker() { if (prompts.timer || prompts.noTimer) return; prompts.timer = setInterval(() => { tickPrompts(); }, 2000); }
+  function stopTicker() { if (prompts.timer) { clearInterval(prompts.timer); prompts.timer = null; } }
+  async function submitPrompt(text, comp) {
+    comp = comp || prompts.viewId; const L = layers.find(x => x.comp === comp); const prompt = String(text == null ? (prompts.tf ? prompts.tf.value : '') : text).trim();
+    const fail = (m) => { prompts.msg = m; prompts.msgBad = true; if (prompts.open) drawPromptWindow(); return null; };
+    if (!L) return fail('No such layer: ' + comp);
+    if (!prompt) return fail('Type the prompt first: what should ' + L.name + ' be?');
+    const act = activeRun(); if (act) return fail('A run is still going on ' + viewName(act.viewId) + ' (#' + act.entry.seq + '). Cancel it or wait for it to finish.');
+    const now = nowIso(), entry = CL.viewStoreAddEntry(prompts.store, comp, L.name, prompt, now);
+    CL.entryLog(entry, now, 'submitted'); prompts.msg = 'Submitted as #' + entry.seq + '.'; prompts.msgBad = false; prompts.drafts[comp] = ''; if (prompts.tf && prompts.viewId === comp) prompts.tf.value = '';
+    CL.recordInteraction(interactions, { type: 'prompt-submit', view: comp, entry: entry.id, source: 'pointer-or-proof' });
+    persist(now);
+    await tickPrompts(entry.id); startTicker();
+    return CL.viewStoreFind(prompts.store, entry.id).entry;
+  }
+  /* One step of the workflow for the run in flight. Never approves a gate: the plan only runs a gated stage when its
+     gate was opened for this run and Matthew's click set it to approved (CL.runnerPlan). */
+  async function tickPrompts(onlyId) {
+    if (prompts.busy) return false; prompts.busy = true; prompts.ticks++;
+    try {
+      if (prompts.useBridge && (prompts.ticks % 3 === 1)) { const was = CL.viewStoreSerialize(prompts.store); if (await syncFromBridge() && CL.viewStoreSerialize(prompts.store) !== was) persist(nowIso()); }
+      const act = activeRun(); if (!act) { stopTicker(); return false; }
+      const e = act.entry, host = hostOf(), id = e.id;
+      if (!e.brief || !e.brief.id) {
+        const view = prompts.store.views[act.viewId], text = CL.briefTextFor(view, e);
+        try { const b = await host.makeBrief(text); patchEntry(id, { brief: { id: b.id, text: b.text, time: b.time || nowIso() }, status: 'briefed', detail: 'brief ' + b.id + ' recorded through the page\'s Make path' }, 'brief ' + b.id + ' recorded'); }
+        catch (err) { patchEntry(id, { status: 'failed', detail: 'brief failed: ' + ((err && err.message) || err) }, 'brief failed: ' + ((err && err.message) || err)); }
+        return true;
+      }
+      let ps; try { ps = await host.exec('pipeline.status', {}); } catch (err) { patchEntry(id, { status: 'failed', detail: 'pipeline.status failed: ' + ((err && err.message) || err) }, 'pipeline.status failed'); return true; }
+      const cur = CL.viewStoreFind(prompts.store, id).entry, plan = CL.runnerPlan({ entry: cur, pipeline: ps, gates: host.gates() });
+      const patch = CL.runnerPatch(cur, plan, nowIso());
+      if (plan.action === 'set-spec') {
+        try { const spec = Object.assign({}, cur.specDraft, { briefId: cur.brief.id }); await host.exec('pipeline.set_spec', { spec }); patchEntry(id, { specSetAt: nowIso(), status: 'briefed', detail: 'spec set through pipeline.set_spec' }, 'spec set through pipeline.set_spec'); }
+        catch (err) { patchEntry(id, { specSetAt: nowIso(), status: 'failed', detail: 'pipeline.set_spec refused the spec: ' + ((err && err.message) || err) }, 'set_spec failed: ' + ((err && err.message) || err)); }
+        return true;
+      }
+      if (plan.action === 'run') {
+        patchEntry(id, Object.assign(patch, { status: 'running', detail: 'running ' + plan.reason }), 'running ' + plan.reason);
+        try { const out = await host.exec('pipeline.run_stage', { stage: plan.stage, waitMs: 90000 }); patchEntry(id, { lastRun: { stage: plan.stage, status: out && out.status, at: nowIso() } }, 'stage ' + plan.stage + ' returned ' + (out && out.status)); }
+        catch (err) { patchEntry(id, { status: 'failed', stage: plan.stage, detail: 'stage ' + plan.stage + ' failed: ' + ((err && err.message) || err) }, 'stage ' + plan.stage + ' threw: ' + ((err && err.message) || err)); }
+        return true;
+      }
+      patchEntry(id, patch, plan.reason && (plan.action === 'wait-gate' || plan.action === 'failed' || plan.action === 'blocked') ? plan.reason : null);
+      if (plan.action === 'done') { const now = nowIso(); CL.viewStoreComplete(prompts.store, id, { dir: ps && ps.dir || null, briefId: cur.brief.id, replaced: false, note: 'Version recorded for this layer. The built art stays in the pipeline sandbox (' + (ps && ps.dir || 'pipeline') + '); it is not copied into this renderer, whose font ids differ.' }, now); CL.entryLog(CL.viewStoreFind(prompts.store, id).entry, now, 'run done: view v' + versionOf(act.viewId)); persist(now); }
+      return true;
+    } finally { prompts.busy = false; if (!activeRun()) stopTicker(); }
+  }
+  function cancelPrompt(entryId) { const f = CL.viewStoreFind(prompts.store, entryId); if (!f || CL.RUN_TERMINAL.indexOf(f.entry.status) >= 0) return false; patchEntry(entryId, { status: 'cancelled', detail: 'cancelled by you' }, 'cancelled by you (no gate was touched)'); return true; }
+  function promptPointer(p, e) {
+    if (!prompts.open) return false;
+    const lx = p[0] - PW.x, ly = p[1] - PW.y; if (lx < 0 || ly < 0 || lx >= PW.w || ly >= PW.h) return false;
+    if (lx >= PWF.x && ly >= PWF.y && lx < PWF.x + PWF.w && ly < PWF.y + PWF.h) {
+      const tf = ensureField(); try { tf.focus(); } catch (err) {} if (r) r.keepFocus = true; placeComposerFields(); try { if (tf.place) tf.place(); } catch (err) {}
+      CL.recordInteraction(interactions, { type: 'field-focus', view: 'prompt:' + prompts.viewId, tf: 'Layer prompt', source: 'pointer' }); scheduleLiveInbox(); return true;
+    }
+    if (prompts.tf && prompts.tf.focused) { try { prompts.tf.blur(); } catch (err) {} }
+    const id = pwBack.hit(lx, ly), h = id != null ? prompts.hits[id] : null; if (!h) return true;
+    if (h.type === 'close') closePrompt();
+    else if (h.type === 'submit') { submitPrompt(null, prompts.viewId); CL.recordInteraction(interactions, { type: 'prompt-submit-click', view: prompts.viewId, source: 'pointer' }); scheduleLiveInbox(); }
+    else if (h.type === 'cancel') cancelPrompt(h.entry);
+    else if (h.type === 'toggle') { prompts.expanded[h.entry] = !isOpen(h.entry); drawPromptWindow(); }
+    else if (h.type === 'result') { const f = CL.viewStoreFind(prompts.store, h.entry); const L = f && layers.find(x => x.comp === f.viewId); if (L) { sel = layers.indexOf(L); drawPanel(); redraw(); } }
+    return true;
+  }
+  function promptWheel(e) {
+    if (!prompts.open) return; const p = pt(e), lx = p[0] - PW.x, ly = p[1] - PW.y;
+    if (lx < 0 || ly < PWL.y || lx >= PW.w || ly >= PWL.y + PWL.h) return;
+    prompts.scroll += e.deltaY * (e.deltaMode === 1 ? 16 : 1); drawPromptWindow(); e.preventDefault();
+  }
+  /* A fresh store from page storage (and the bridge), as a reload would build it. */
+  async function reloadPromptStore() {
+    prompts.store = CL.viewStoreLoad(lsOf(), prompts.key) || CL.viewStoreEmpty(nowIso());
+    await syncFromBridge(); if (prompts.open) drawPromptWindow(); drawPanel(); return prompts.store;
+  }
+
+  const promptsApi = {
+    state: prompts, PW, PWF, PWL, open: openPrompt, close: closePrompt, isOpen: () => prompts.open, viewId: () => prompts.viewId, buttons: promptButtons,
+    submit: submitPrompt, tick: tickPrompts, cancel: cancelPrompt, store: () => prompts.store, rows: promptRows, setHost: (h) => { prompts.host = h; }, hostLabel: () => hostOf().label,
+    setNoTimer: (b) => { prompts.noTimer = !!b; if (b) stopTicker(); else if (activeRun()) startTicker(); },
+    field: ensureField, fieldRect: () => ({ x: PW.x + PWF.x, y: PW.y + PWF.y, w: PWF.w, h: PWF.h }), reload: reloadPromptStore, persist, draw: drawPromptWindow, syncFromBridge, bridgePut,
+    toggle: (id) => { prompts.expanded[id] = !isOpen(id); drawPromptWindow(); },
+    sandbox: (name, o) => { const keep = { store: prompts.store, key: prompts.key, name: prompts.name, useBridge: prompts.useBridge, drafts: prompts.drafts, expanded: prompts.expanded, viewId: prompts.viewId, scroll: prompts.scroll, msg: prompts.msg, host: prompts.host, noTimer: prompts.noTimer, bridge: prompts.bridge, local: prompts.local };
+      stopTicker(); prompts.name = name; prompts.key = storeKeyOf(name); prompts.store = (o && o.keep) ? (CL.viewStoreLoad(lsOf(), prompts.key) || CL.viewStoreEmpty(nowIso())) : CL.viewStoreEmpty(nowIso()); prompts.useBridge = BRIDGE_HTTP && !!(o && o.bridge); prompts.drafts = {}; prompts.expanded = {}; prompts.scroll = 0; prompts.msg = ''; prompts.host = null; prompts.noTimer = true; prompts.bridge = { ok: null, at: null, error: null };
+      const myKey = prompts.key; let done = false; return { name, key: myKey, restore: (opts) => { if (done) return; done = true; if (!(opts && opts.keepData)) { try { lsOf() && lsOf().removeItem(myKey); } catch (e) {} } stopTicker(); Object.assign(prompts, keep); prompts.noTimer = keep.noTimer; if (prompts.open) { drawPromptWindow(); } drawPanel(); if (activeRun()) startTicker(); } }; },
+    deleteBridgeStore: async (name) => { try { const rsp = await fetch(bridgeURL(name, '&delete=1'), { method: 'POST', cache: 'no-store', body: '{}' }); return rsp.ok; } catch (e) { return false; } },
+    bridgeURL, qget
+  };
+
   /* ---- pointer routing: panel, gizmo, then the layers from the top (hit fallthrough), taps to the view's own handlers ---- */
   const pt = e => CL.eventToCanvas(e, canvas.getBoundingClientRect(), CW, CH);
   async function tapAt(a) { for (let i = layers.length - 1; i >= 0; i--) { const L = layers[i]; if (!L.visible || L.locked) continue; const id = L.scene.hit(a[0], a[1]); if (id == null) continue;
@@ -677,7 +906,9 @@ export async function mountComposer(opts) {
     return !!hit.tf.focused;
   }
   canvas.addEventListener('pointerdown', async e => { const p = pt(e);
+    if (promptPointer(p, e)) { if (!(r && r.keepFocus)) canvas.focus(); return; }
     if (p[0] >= P.artW) { if (!(r && r.keepFocus)) canvas.focus(); const id = panel.hit(p[0] - P.artW, p[1]); if (id == null) return;
+      if (id >= 300 && id < 400) { const L = layers[id - 300]; if (L) { if (prompts.open && prompts.viewId === L.comp) closePrompt(); else openPrompt(L.comp); CL.recordInteraction(interactions, { type: 'prompt-open', view: L.comp, source: 'pointer' }); scheduleLiveInbox(); } return; }
       if (id >= 200) { const i = Math.floor((id - 200) / 2), up = (id - 200) % 2 === 0, from = i, to = i + (up ? 1 : -1);
         if (to >= 0 && to < layers.length) { const next = CL.reorderLayer(layers, from, to); layers.splice(0, layers.length, ...next); if (sel === from) sel = to; else if (sel === to) sel = from;
           CL.recordInteraction(interactions, { type: "reorder", from: from, to: to, order: layers.map(L => L.comp), source: "pointer" }); scheduleLiveInbox(); }
@@ -695,14 +926,18 @@ export async function mountComposer(opts) {
     const t = await tapAt(a); window.__composer.lastTap = t; redraw(); });
   canvas.addEventListener('mousedown', e => { if (r && r.keepFocus) e.preventDefault(); });
   canvas.addEventListener('pointermove', e => { const p = pt(e), a = [p[0], p[1] - P.stripH]; if (drag) { move(a, e); return; }
+    if (prompts.open && p[0] >= PW.x && p[0] < PW.x + PW.w && p[1] >= PW.y && p[1] < PW.y + PW.h) { canvas.removeAttribute('data-jr-cursor'); const lx = p[0] - PW.x, ly = p[1] - PW.y, inF = lx >= PWF.x && ly >= PWF.y && lx < PWF.x + PWF.w && ly < PWF.y + PWF.h, hid = pwBack.hit(lx, ly); canvas.style.cursor = inF ? 'text' : (hid != null && prompts.hits[hid] ? 'pointer' : 'default'); return; }
+    if (canvas.style.cursor) canvas.style.cursor = '';
     const g = p[0] < P.artW ? hitGizmo(a) : null, h = g && g.kind === 'handle' ? HID.h(g.i) : null;
     const cur = CL.cursorForHit(g, modsOf(e));
     if (cur) canvas.setAttribute('data-jr-cursor', cur); else canvas.removeAttribute('data-jr-cursor');
     canvas.style.cursor = cur ? '' : '';
     if (h !== hover) { hover = h; redraw(); } });
   canvas.addEventListener("pointerup", () => { endDrag({ source: "pointer" }); });
+  canvas.addEventListener('wheel', promptWheel, { passive: false });
   canvas.addEventListener('dblclick', () => commit());
   canvas.addEventListener('keydown', e => { if (taIsActive()) return; const L = layers[sel]; if (!L) return;
+    if (prompts.open && e.key === 'Escape') { closePrompt(); e.preventDefault(); return; }
     if (e.key === 'Enter') commit(); else if (e.key === 'Escape') cancel();
     else if (/^Arrow/.test(e.key)) { const k = e.shiftKey ? 10 : 1, v = { ArrowLeft: [-k, 0], ArrowRight: [k, 0], ArrowUp: [0, -k], ArrowDown: [0, k] }[e.key]; L.q = L.q.map(c => add(c, v)); L.pivot = add(L.pivot, v); pose(L); redraw(); e.preventDefault(); } });
 
@@ -721,8 +956,9 @@ export async function mountComposer(opts) {
     eventToCanvas: pt, canvasToClient: (x, y) => CL.canvasToClient(x, y, canvas.getBoundingClientRect(), CW, CH),
     relayoutToBounds, layoutWidthOf, resolveDisplayDpr: () => dpr, canvasEl: canvas,
     attachFields, detachFields, placeComposerFields, snapshotPose, applySnapshot, nodeForTap,
-    fieldAt, focusComposerField, taIsActive,
+    fieldAt, focusComposerField, taIsActive, prompts: promptsApi,
     fieldRecords: L => CL.fieldRecords(L), fieldValueOf: (L, n) => CL.fieldValueOf(L, n) };
+  try { await reloadPromptStore(); if (activeRun()) startTicker(); } catch (e) { errors.push('prompt store: ' + (e && e.message || e)); }
   drawPanel(); redraw();
   status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);
   readyEl.dataset.ready = '1';

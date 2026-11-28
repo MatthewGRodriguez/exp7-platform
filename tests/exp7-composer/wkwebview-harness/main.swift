@@ -162,6 +162,7 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
             hostproof: document.body && document.body.dataset.hostproof,
             localStorage: ls,
             rec: r && { token: r.token, status: r.status, passed: r.proof && r.proof.passed, failed: r.proof && r.proof.failed, ms: r.proof && r.proof.ms, embedMode: r.embedMode || (r.proof && r.proof.embedMode), error: r.error, loadNote: r.loadNote },
+            results: (r && r.proof && r.proof.results) ? r.proof.results.map(function(x){ var d = ''; try { d = x.pass ? '' : JSON.stringify(x.d).slice(0, 600); } catch (e) { d = 'unserializable'; } return { name: x.name, pass: !!x.pass, d: d }; }) : null,
             connected: !!(window.bridge && window.bridge.connected),
             embedMode: (mount && mount.dataset.embedMode) || null,
             ready: !!(document.body && document.body.dataset && document.body.dataset.ready)

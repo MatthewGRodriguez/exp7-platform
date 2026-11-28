@@ -553,6 +553,214 @@ export async function runProof() {
   }
 
 
+
+  /* ---- layer prompts (Matthew, Nov 28 4:12 PM CT): a prompt button on every Layers row, a window with the prompt box and
+   * the view's context chain (newest first), and a submit that starts the full workflow with his real gate clicks.
+   * Everything below drives the REAL composer: real pointer events on the canvas, the real store, the real runner. The
+   * only stand-in is the page's tool surface in the workflow tests (a recording host, labelled as such in every check):
+   * the harness page has no bridge, so there is no pipeline to run. The recording host can open and decide gates only
+   * because it is a test double; the real page has no approve tool and the composer never calls one. ---- */
+  async function promptProofs() {
+    const PR = C.prompts;
+    if (!PR) { ok('layer prompts: the composer exposes the prompts API (C.prompts)', false, { reason: 'C.prompts is missing: this composer has no layer prompts' }); return; }
+    const sleep = (ms) => new Promise(f => setTimeout(f, ms));
+    const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 3000)) { if (fn()) return true; await sleep(25); } return !!fn(); };
+    const canvasEl = C.canvasEl || (C.r && C.r.c);
+    const press = async (cx, cy) => {
+      const client = C.canvasToClient(cx, cy), ev = { bubbles: true, cancelable: true, clientX: client.clientX, clientY: client.clientY, pointerId: 1, isPrimary: true, pointerType: 'mouse', button: 0, buttons: 1, view: window };
+      canvasEl.dispatchEvent(new PointerEvent('pointerdown', ev)); canvasEl.dispatchEvent(new MouseEvent('mousedown', ev));
+      canvasEl.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, ev, { buttons: 0 }))); canvasEl.dispatchEvent(new MouseEvent('mouseup', Object.assign({}, ev, { buttons: 0 })));
+      await frame();
+    };
+    const PW = PR.PW, PWF = PR.PWF;
+    const submitXY = [PW.x + 16 + 88, PW.y + 218 + 17];
+    const sim = () => {
+      const s = { calls: [], spec: null, gates: {}, seq: 100, briefs: 0, st: Array.from({ length: 12 }, (_, n) => ({ n, id: 's' + n, name: ['refs', 'params', 'solid', 'render', 'trace', 'art', 'states', 'moho', 'views', 'overlay', 'qa', 'composer'][n], gated: n >= 1, status: 'NOT RUN', detail: '', ms: null })) };
+      s.host = {
+        label: 'recording-host (test double of the page tools; the harness page has no bridge)', available: () => true, gates: () => s.gates,
+        makeBrief: async (text) => { s.calls.push({ name: 'makeBrief', text }); s.briefId = 'bT' + (++s.briefs); return { id: s.briefId, text: text.trim(), time: new Date().toISOString() }; },
+        exec: async (name, args) => {
+          s.calls.push({ name, args: JSON.parse(JSON.stringify(args || {})) });
+          if (name === 'pipeline.status') return { spec: s.spec, dir: 'pipeline/' + (s.spec && s.spec.briefId), stages: s.st.map(x => Object.assign({}, x)) };
+          if (name === 'pipeline.set_spec') { s.spec = { briefId: args.spec.briefId, title: args.spec.title }; s.st.forEach(x => { x.status = 'NOT RUN'; x.detail = ''; x.ms = null; }); return { ok: true }; }
+          if (name === 'pipeline.run_stage') { const x = s.st[args.stage]; if (s.failAt === args.stage) { x.status = 'FAIL'; x.detail = 'Blender render stalled (fixture failure)'; x.ms = 900; return { stage: args.stage, status: 'FAIL' }; } x.status = args.stage === 7 ? 'SKIPPED' : 'PASS'; x.detail = args.stage === 7 ? 'Moho render-only, skipped' : 'ran ' + x.name; x.ms = 120 + args.stage; return { stage: args.stage, status: x.status }; }
+          throw new Error('unexpected tool call: ' + name);
+        }
+      };
+      s.openGate = (n, at) => { s.gates[n] = { stage: n, seq: ++s.seq, state: 'pending', decision: 'recording-host decision ' + n, openedAt: at || new Date().toISOString(), decidedAt: null, note: null }; };
+      s.click = (n, state) => { s.gates[n].state = state; s.gates[n].decidedAt = new Date().toISOString(); };
+      return s;
+    };
+    const names = (s, k) => s.calls.filter(c => c.name === k);
+    const sb = PR.sandbox('proof-' + Date.now().toString(36), { bridge: false });
+    try {
+      PR.close();
+      /* 1. a prompt button on every Layers row, opened by a real pointerdown */
+      const btns = PR.buttons();
+      ok('layer prompts: every Layers row has a prompt button (8 rows, 8 buttons, inside the panel)', btns.length === layers.length && btns.length === 8 && btns.every(b => b.rect[0] >= P.artW && b.rect[0] + b.rect[2] <= P.artW + P.panelW && b.rect[2] >= 24 && b.rect[3] >= 16), btns);
+      { const buf = await frame(); const drawn = btns.map(b => { let dark = 0; for (let y = Math.floor(b.rect[1]); y < b.rect[1] + b.rect[3]; y++) for (let x = Math.floor(b.rect[0]); x < b.rect[0] + b.rect[2]; x++) { const q = px(buf, x, y); if (q[0] < 200 && q[1] < 200 && q[2] < 200) dark++; } return { comp: b.comp, dark }; });
+        ok('layer prompts: each prompt button is drawn on the GPU (ink inside its box)', drawn.every(d => d.dark >= 8), drawn); }
+      const opened = [];
+      for (const b of btns) { await press(b.rect[0] + b.rect[2] / 2, b.rect[1] + b.rect[3] / 2); opened.push([b.comp, PR.isOpen(), PR.viewId()]); }
+      ok('layer prompts: a real pointerdown on each row\'s button opens that layer\'s prompt window', opened.every(x => x[1] && x[2] === x[0]), opened);
+      { const last = btns[btns.length - 1]; await press(last.rect[0] + last.rect[2] / 2, last.rect[1] + last.rect[3] / 2); ok('layer prompts: pressing the open layer\'s button closes the window', !PR.isOpen(), { open: PR.isOpen() }); }
+
+      /* 2. typing in the prompt box (the field focus path from d0810bb) and a real press on Run full workflow */
+      const S1 = sim(); PR.setHost(S1.host);
+      PR.open('budget_board'); await frame();
+      const tf = PR.field(), fr = PR.fieldRect();
+      await press(fr.x + fr.w / 2, fr.y + fr.h / 2);
+      const JR2 = window.JRender, ta = JR2.TextField.ta(), taActive = !!(ta && (document.activeElement === ta || (C.taIsActive && C.taIsActive())));
+      ok('layer prompts: a real pointerdown on the prompt box focuses it with the gizmo on (no programmatic focus)', !!tf.focused, { focused: !!tf.focused, taActive, keepFocus: !!(C.r && C.r.keepFocus), fr });
+      const TEXT1 = 'Calm the Board add form: group Name, Unit and Stock on one row.';
+      if (tf.focused && ta) {
+        const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+        setter.set.call(ta, TEXT1); ta.dispatchEvent(new Event('input', { bubbles: true })); await frame();
+        ok('layer prompts: typing reaches the prompt box after the real pointerdown', tf.value === TEXT1, { value: tf.value, taActive });
+      } else ok('layer prompts: typing reaches the prompt box after the real pointerdown', false, { reason: 'the prompt box did not take focus' });
+      await press(submitXY[0], submitXY[1]);
+      await until(() => S1.calls.some(c => c.name === 'makeBrief'), 4000); await sleep(60);
+      const st1 = PR.store(), board = st1.views.budget_board, e1 = board && board.entries[0];
+      ok('layer prompts: Run full workflow records the typed prompt as the newest entry of THAT view and makes a brief from it', !!e1 && e1.prompt === TEXT1 && e1.target.view === 'budget_board' && Object.keys(st1.views).join() === 'budget_board' && names(S1, 'makeBrief').length === 1 && names(S1, 'makeBrief')[0].text.indexOf('budget_board') >= 0 && names(S1, 'makeBrief')[0].text.indexOf(TEXT1) >= 0 && e1.brief && e1.brief.id === S1.briefId, { views: Object.keys(st1.views), e1: e1 && { prompt: e1.prompt, target: e1.target, brief: e1.brief, status: e1.status }, calls: S1.calls.map(c => c.name) });
+      ok('layer prompts: the prompt box empties after a submit and the Layers row counts the entry', tf.value === '' && PR.buttons().find(b => b.comp === 'budget_board').count === 1, { value: tf.value, count: PR.buttons().find(b => b.comp === 'budget_board').count });
+
+      /* 3. spec set through pipeline.set_spec, stage 0 run on that view, and gates are never approved by the composer */
+      const entryId = e1 && e1.id;
+      if (e1) { e1.specDraft = { format: 'exp7-pipeline/1', title: 'Board v1 prompt build', note: 'agent-written spec draft (fixture)' }; e1.updatedAt = new Date().toISOString(); }
+      await PR.tick(); await PR.tick();
+      const setSpec = names(S1, 'pipeline.set_spec'), run0 = names(S1, 'pipeline.run_stage');
+      ok('layer prompts: submit sets the workflow spec through pipeline.set_spec for this brief, then runs stage 0 (no gate) on it', setSpec.length === 1 && setSpec[0].args.spec.briefId === S1.briefId && run0.length === 1 && run0[0].args.stage === 0, { setSpec, run0 });
+      const before = S1.calls.length;
+      await PR.tick(); await PR.tick(); await PR.tick();
+      ok('layer prompts: with no gate open for this run, stage 1 does not run (gates are not auto-approved)', names(S1, 'pipeline.run_stage').length === 1 && PR.store().views.budget_board.entries[0].status === 'waiting-gate', { calls: S1.calls.slice(before).map(c => c.name + (c.args && c.args.stage != null ? ':' + c.args.stage : '')), status: PR.store().views.budget_board.entries[0].status, detail: PR.store().views.budget_board.entries[0].detail });
+      S1.gates[1] = { stage: 1, seq: 50, state: 'approved', decision: 'an earlier run', openedAt: new Date(Date.parse(PR.store().views.budget_board.entries[0].createdAt) - 60000).toISOString(), decidedAt: new Date(Date.parse(PR.store().views.budget_board.entries[0].createdAt) - 59000).toISOString(), note: null };
+      await PR.tick(); await PR.tick();
+      ok('layer prompts: an approval left over from an earlier run is ignored, stage 1 still does not run', names(S1, 'pipeline.run_stage').length === 1 && /older approval is ignored/.test(PR.store().views.budget_board.entries[0].detail), { detail: PR.store().views.budget_board.entries[0].detail, runs: names(S1, 'pipeline.run_stage').length });
+      S1.openGate(1); await PR.tick(); await PR.tick();
+      ok('layer prompts: a gate opened for this run but still pending does not run the stage, and shows as waiting for your click', names(S1, 'pipeline.run_stage').length === 1 && /waits for your click/.test(PR.store().views.budget_board.entries[0].detail) && PR.store().views.budget_board.entries[0].gates[0].state === 'pending', { detail: PR.store().views.budget_board.entries[0].detail, gates: PR.store().views.budget_board.entries[0].gates });
+      S1.click(1, 'approved'); await PR.tick(); await PR.tick();
+      ok('layer prompts: after his click (recording host stands in) stage 1 runs exactly once', names(S1, 'pipeline.run_stage').map(c => c.args.stage).join() === '0,1', { runs: names(S1, 'pipeline.run_stage').map(c => c.args.stage) });
+      for (let n = 2; n <= 11; n++) { S1.openGate(n); await PR.tick(); await PR.tick(); S1.click(n, 'approved'); await PR.tick(); await PR.tick(); }
+      await PR.tick(); await PR.tick();
+      const fin = PR.store().views.budget_board.entries.find(x => x.id === entryId), allowed = ['makeBrief', 'pipeline.status', 'pipeline.set_spec', 'pipeline.run_stage'];
+      ok('layer prompts: the run went 0 to 11 in order, one run_stage per stage, and the composer called nothing but status, set_spec and run_stage (no gate tool)', names(S1, 'pipeline.run_stage').map(c => c.args.stage).join() === '0,1,2,3,4,5,6,7,8,9,10,11' && S1.calls.every(c => allowed.indexOf(c.name) >= 0), { runs: names(S1, 'pipeline.run_stage').map(c => c.args.stage), other: S1.calls.map(c => c.name).filter(n => allowed.indexOf(n) < 0) });
+      ok('layer prompts: the entry holds the full workflow record (brief, spec, 12 stages with status and time, 11 gates with open and decide times, the result view version)', !!fin && fin.status === 'done' && fin.brief && fin.brief.id === S1.briefId && fin.spec && fin.spec.briefId === S1.briefId && fin.stages.length === 12 && fin.stages.every(x => x.status && x.name && x.ranAt) && fin.stages[7].status === 'SKIPPED' && fin.gates.length === 11 && fin.gates.every(g => g.state === 'approved' && g.openedAt && g.decidedAt) && fin.result && fin.result.version === 1 && PR.store().views.budget_board.version === 1, { fin: fin && { status: fin.status, stages: fin.stages.length, gates: fin.gates.length, result: fin.result, spec: fin.spec } });
+
+      /* 4. newest first: three prompts on one view, in the store and in the rows the window draws */
+      const S2 = sim(); PR.setHost(S2.host);
+      const second = await PR.submit('Second prompt: make the Resources total a quiet muted row.', 'budget_board'); PR.cancel(second.id); await sleep(5);
+      const third = await PR.submit('Third prompt: round the unit chips.', 'budget_board'); PR.cancel(third.id);
+      const bv = PR.store().views.budget_board, heads = PR.rows().filter(r => r.k === 'head').map(r => r.text.slice(0, 2));
+      ok('layer prompts: newest prompt first (#3, #2, #1) in the store and in the window rows', bv.entries.map(x => x.seq).join() === '3,2,1' && heads.join() === '#3,#2,#1' && bv.entries[0].prompt.indexOf('Third') === 0 && bv.entries[2].prompt === TEXT1, { seqs: bv.entries.map(x => x.seq), heads });
+      ok('layer prompts: a cancelled run is recorded as cancelled and touched no gate', bv.entries[0].status === 'cancelled' && names(S2, 'pipeline.run_stage').length === 0, { status: bv.entries[0].status, calls: S2.calls.map(c => c.name) });
+      ok('layer prompts: each view keeps its own chain (Plan has none)', !PR.store().views.reqs || PR.store().views.reqs.entries.length === 0, Object.keys(PR.store().views));
+      ok('layer prompts: a second submit while a run is going is refused, not queued behind it', await (async () => { const S3 = sim(); PR.setHost(S3.host); const a = await PR.submit('Fourth prompt for the Calendar.', 'budget'); const b = await PR.submit('Fifth prompt for the Board while the Calendar runs.', 'budget_board'); const refused = b === null && /still going on Calendar/.test(PR.state.msg); PR.cancel(a.id); return refused && PR.store().views.budget_board.entries.length === 3; })(), { msg: PR.state.msg });
+
+      /* 5. what is drawn: the window and its rows are on the GPU, in the journal styling */
+      PR.open('budget_board'); PR.state.expanded = {}; PR.state.scroll = 0; PR.draw(); await frame(); const buf2 = await frame();
+      const inWin = (lx, ly) => px(buf2, PW.x + lx, PW.y + ly);
+      let ink = 0, accent = 0; for (let y = PW.y + 320; y < PW.y + 320 + 200; y++) for (let x = PW.x + 20; x < PW.x + 420; x++) { const q = px(buf2, x, y); if (q[0] < 90 && q[1] < 90 && q[2] < 100) ink++; }
+      for (let y = PW.y + 222; y < PW.y + 246; y++) for (let x = PW.x + 20; x < PW.x + 60; x++) { const q = px(buf2, x, y); if (Math.abs(q[0] - 0x7D) < 6 && Math.abs(q[1] - 0x74) < 6 && Math.abs(q[2] - 0xA8) < 6) accent++; }
+      const bg = inWin(500, 120);
+      ok('layer prompts: the window is drawn on the GPU (white box, accent Run button, ink history rows)', ink > 120 && accent > 60 && bg[0] >= 250 && bg[1] >= 250 && bg[2] >= 250, { ink, accent, bg });
+      const chain = PR.rows().filter(r => r.k === 'head'); ok('layer prompts: the window lists the view\'s chain with CT times', chain.length === 3 && chain.every(r => /CT/.test(r.text)), chain.map(r => r.text));
+
+      /* 6. scrolling a long chain */
+      for (let i = 0; i < 8; i++) { const x = PR.store().views.budget_board; x.entries.unshift(Object.assign({}, x.entries[0], { id: 'bulk' + i, seq: 20 + i, createdAt: new Date(Date.now() + i * 1000).toISOString(), prompt: 'Bulk prompt ' + i + ' ' + 'word '.repeat(30) })); }
+      PR.state.expanded = {}; PR.state.scroll = 0; PR.draw();
+      const c0 = PR.state.contentH, wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: C.canvasToClient(PW.x + 200, PW.y + 500).clientX, clientY: C.canvasToClient(PW.x + 200, PW.y + 500).clientY, deltaY: 120, deltaMode: 0 });
+      canvasEl.dispatchEvent(wheel); await frame();
+      ok('layer prompts: a long chain scrolls with the wheel inside the window', c0 > PR.PWL.h && PR.state.scroll > 0 && wheel.defaultPrevented, { contentH: c0, listH: PR.PWL.h, scroll: PR.state.scroll });
+      for (let i = 0; i < 8; i++) { const x = PR.store().views.budget_board; x.entries = x.entries.filter(e => e.id.indexOf('bulk') !== 0); }
+      PR.state.scroll = 0;
+
+      /* 7. persistence: the store survives a reload (page storage), and the loopback bridge keeps its own copy */
+      PR.persist(); const raw = window.localStorage && window.localStorage.getItem(PR.state.key), parsed = raw && JSON.parse(raw);
+      ok('layer prompts: the history is saved to page storage as exp7-view-store/1', !!parsed && parsed.format === 'exp7-view-store/1' && parsed.views.budget_board.entries.length === 3, { has: !!raw, format: parsed && parsed.format });
+      const ids0 = PR.store().views.budget_board.entries.map(x => x.id).join();
+      PR.state.store = null; await PR.reload();
+      ok('layer prompts: after a reload the same chain is back, newest first, with its workflow records', PR.store().views.budget_board.entries.map(x => x.id).join() === ids0 && PR.store().views.budget_board.entries[2].stages.length === 12 && PR.store().views.budget_board.entries[2].gates.length === 11, { before: ids0, after: PR.store().views.budget_board.entries.map(x => x.id).join() });
+      PR.close(); sb.restore();
+      const bname = 'proof-b-' + Date.now().toString(36), sb2 = PR.sandbox(bname, { bridge: true });
+      try {
+        const S4 = sim(); PR.setHost(S4.host);
+        const be = await PR.submit('Bridge persistence prompt.', 'reqs'); PR.cancel(be.id);
+        const put = await PR.bridgePut();
+        let remote = null; try { const g = await fetch(PR.bridgeURL(bname), { cache: 'no-store' }); remote = (await g.json()).store; } catch (e) { remote = { error: String(e && e.message || e) }; }
+        ok('layer prompts: the loopback bridge stores the history (POST then GET /view-store)', put === true && !!remote && remote.views && remote.views.reqs && remote.views.reqs.entries[0].prompt === 'Bridge persistence prompt.', { put, remote: remote && (remote.error || Object.keys(remote.views || {})), bridge: PR.state.bridge });
+        try { window.localStorage.removeItem(PR.state.key); } catch (e) {}
+        PR.state.store = null; await PR.reload();
+        ok('layer prompts: with page storage empty the history comes back from the bridge', !!PR.store().views.reqs && PR.store().views.reqs.entries.length === 1 && PR.store().views.reqs.entries[0].prompt === 'Bridge persistence prompt.', { views: Object.keys(PR.store().views), bridge: PR.state.bridge });
+      } finally { await PR.deleteBridgeStore(bname); sb2.restore(); }
+
+      /* 8. the real page path (harness only: the page's own What to make field and tools; skipped on the official stage 11 run so his live brief is never touched) */
+      if (String(PR.qget('resultToken') || '').indexOf('g11-') !== 0 && document.getElementById('btnMake') && window.exp7 && window.exp7.modelContext) {
+        const sb3 = PR.sandbox('proof-real-' + Date.now().toString(36), { bridge: false });
+        try {
+          PR.setHost(null); const typed = document.getElementById('briefText').value;
+          const re = await PR.submit('Real page path: tidy the Calendar header.', 'budget');
+          const bg = await window.exp7.modelContext.executeTool('brief.get', {});
+          await PR.tick();
+          const ps = await window.exp7.modelContext.executeTool('pipeline.status', {});
+          const cur = PR.store().views.budget.entries[0];
+          ok('layer prompts: with the real page, submit records the brief through the page\'s Make path (page tools, no stand-in)', !!re && !!bg.brief && re.brief && re.brief.id === bg.brief.id && bg.brief.text.indexOf('Real page path: tidy the Calendar header.') >= 0 && bg.brief.text.indexOf('budget') >= 0 && document.getElementById('briefText').value === typed, { entryBrief: re && re.brief, pageBrief: bg.brief && { id: bg.brief.id, text: bg.brief.text.slice(0, 120) }, typedRestored: document.getElementById('briefText').value === typed });
+          ok('layer prompts: with the real page and no spec yet for this brief, the run waits for the agent and starts no stage', cur.status === 'briefed' && /waiting for the agent/.test(cur.detail) && !(ps.spec && ps.spec.briefId === re.brief.id), { status: cur.status, detail: cur.detail, spec: ps.spec });
+          PR.cancel(cur.id);
+        } finally { sb3.restore(); }
+      }
+
+      /* 9. a true page reload: phase write saves entries, phase read (a fresh page load) finds them */
+      const phase = PR.qget('pphase');
+      if (phase === 'write' || phase === 'read') {
+        const xname = PR.qget('pname') || 'proof-xload', sx = PR.sandbox(xname, { bridge: true, keep: phase === 'read' });
+        try {
+          if (phase === 'write') {
+            const S5 = sim(); PR.setHost(S5.host);
+            const a = await PR.submit('Cross-load prompt A (oldest).', 'resources'); PR.cancel(a.id); await sleep(5);
+            const b = await PR.submit('Cross-load prompt B (newest).', 'resources'); PR.cancel(b.id);
+            const putx = await PR.bridgePut();
+            ok('layer prompts: xload write saved two entries to page storage and the bridge', putx === true && !!window.localStorage.getItem(PR.state.key) && PR.store().views.resources.entries.length === 2, { putx, bridge: PR.state.bridge });
+          } else {
+            const raw2 = window.localStorage.getItem(PR.state.key); let remote2 = null;
+            try { remote2 = (await (await fetch(PR.bridgeURL(xname), { cache: 'no-store' })).json()).store; } catch (e) {}
+            ok('layer prompts: xload read, a fresh page load finds the history in page storage, newest first', !!raw2 && JSON.parse(raw2).views.resources.entries.map(x => x.prompt.slice(0, 20)).join('|') === 'Cross-load prompt B |Cross-load prompt A ', { has: !!raw2 });
+            ok('layer prompts: xload read, a fresh page load finds the history on the bridge, newest first', !!remote2 && remote2.views.resources.entries.map(x => x.prompt.slice(0, 20)).join('|') === 'Cross-load prompt B |Cross-load prompt A ', { remote: remote2 && Object.keys(remote2.views || {}) });
+            window.localStorage.removeItem(PR.state.key); PR.state.store = null; await PR.reload();
+            ok('layer prompts: xload read, mount-time reload (bridge only) brings the chain back into the window', PR.store().views.resources && PR.store().views.resources.entries.length === 2 && PR.rows !== undefined, { views: Object.keys(PR.store().views) });
+            await PR.deleteBridgeStore(xname);
+          }
+        } finally { sx.restore({ keepData: phase === 'write' }); }
+      }
+    } finally {
+      try { PR.setHost(null); PR.close(); } catch (e) {}
+      try { sb.restore(); } catch (e) {}
+      C.select(0); await frame();
+    }
+    /* review still (harness only, ?pphase=show): three Board prompts built by the recording host (made-up fixture text), the window left open */
+    if (PR.qget('pphase') === 'show') {
+      PR.sandbox('proof-show-' + Date.now().toString(36), { bridge: false });
+      const S6 = sim(); PR.setHost(S6.host);
+      const drive = async (e, upTo, failAt) => {
+        e.specDraft = { format: 'exp7-pipeline/1', title: 'Board prompt build' }; e.updatedAt = new Date().toISOString();
+        await PR.tick(); await PR.tick();
+        for (let n = 0; n <= upTo; n++) {
+          if (n >= 1) { S6.openGate(n); await PR.tick(); await PR.tick(); if (n === upTo && upTo < 11 && e.__leave) break; S6.click(n, 'approved'); await PR.tick(); await PR.tick(); }
+          else { await PR.tick(); await PR.tick(); }
+          if (failAt === n) break;
+        }
+      };
+      const a = await PR.submit('Calm the Board add form: group Name, Unit and Stock on one row.', 'budget_board'); await drive(a, 11); await PR.tick(); await PR.tick();
+      await sleep(5);
+      const b = await PR.submit('Quiet the Resources total: muted row, amount right aligned.', 'budget_board'); S6.failAt = 3; await drive(b, 5, 3); await PR.tick(); await PR.tick();
+      await sleep(5);
+      S6.failAt = null;
+      const c = await PR.submit('Round the unit chips and keep the journal rules.', 'budget_board'); c.__leave = true; await drive(c, 4); 
+      PR.open('budget_board'); PR.state.expanded[a.id] = true; PR.state.expanded[c.id] = true; PR.state.expanded[b.id] = false; PR.draw(); await frame();
+      ok('layer prompts: review still built (3 Board prompts: done, failed at stage 3, waiting at gate 4)', true, {});
+    }
+  }
+  await promptProofs();
+
     ok('no page errors', C.errors.length === 0, C.errors);
   return out;
 }

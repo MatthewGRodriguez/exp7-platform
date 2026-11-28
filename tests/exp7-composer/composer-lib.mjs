@@ -638,3 +638,252 @@ export function fieldRecords(L) {
     hit: n.hit && n.hit.length >= 4 ? n.hit.slice() : null
   }));
 }
+
+/* ======================================================================================================
+ * Layer prompts: the Exp7 view store (exp7-view-store/1) and the run record behind each Layers-panel row.
+ *
+ * Each view (a Layers row) keeps a context chain: the prompts Matthew typed for it, newest first. Every
+ * entry is the prompt text plus the FULL art-workflow run it started (brief, spec, stages 0..11 with
+ * their results, gate approvals with times, and the view version it produced). Plain JSON, flat ids, no
+ * functions: the store round-trips through localStorage and the loopback bridge, and historyRows() turns
+ * it into the text rows JRender draws. Pure: no renderer, no network, no DOM (storage and the clock are
+ * passed in). Fixtures and typed prompts only, never real financial data.
+ * Strict fail and carry on: a record missing a field keeps it missing and only what reads it is left out.
+ * ==================================================================================================== */
+export const VIEW_STORE_FORMAT = "exp7-view-store/1";
+export const WORKFLOW_FIRST_STAGE = 0;
+export const WORKFLOW_LAST_STAGE = 11;
+export const RUN_TERMINAL = ["done", "failed", "blocked", "cancelled"];
+export const BRIEF_MAX = 4000;
+const STATUS_LABEL = {
+  queued: "Queued", briefed: "Brief sent, waiting for the spec", spec: "Spec set", running: "Running",
+  "waiting-gate": "Waiting for your gate click", done: "Done", failed: "Failed", blocked: "Changes requested", cancelled: "Cancelled"
+};
+export function runStatusLabel(status) { return STATUS_LABEL[status] || String(status || ""); }
+
+export function viewStoreEmpty(nowIso) {
+  return { format: VIEW_STORE_FORMAT, updatedAt: nowIso || null, views: {} };
+}
+export function viewStoreSerialize(store) { return JSON.stringify(store); }
+/* Strict: not JSON, or not this format, gives null (the caller starts empty). A view or entry that is not an object is left out alone. */
+export function viewStoreParse(text) {
+  let o; try { o = typeof text === "string" ? JSON.parse(text) : text; } catch (e) { return null; }
+  if (!o || typeof o !== "object" || o.format !== VIEW_STORE_FORMAT || !o.views || typeof o.views !== "object") return null;
+  const views = {};
+  Object.keys(o.views).forEach((id) => {
+    const v = o.views[id];
+    if (!v || typeof v !== "object") return;
+    const entries = Array.isArray(v.entries) ? v.entries.filter((e) => e && typeof e === "object" && typeof e.id === "string") : [];
+    views[id] = Object.assign({}, v, { id, entries: entries });
+  });
+  return { format: VIEW_STORE_FORMAT, updatedAt: o.updatedAt || null, views };
+}
+function entryStamp(e) { return String((e && (e.updatedAt || e.createdAt)) || ""); }
+function sortNewest(entries) {
+  return entries.slice().sort((a, b) => {
+    const ca = String(a.createdAt || ""), cb = String(b.createdAt || "");
+    if (ca !== cb) return ca < cb ? 1 : -1;
+    return (b.seq || 0) - (a.seq || 0);
+  });
+}
+/* Union by view id and entry id; for the same entry the one updated last wins. Newest first. */
+export function viewStoreMerge(a, b) {
+  const out = viewStoreEmpty(null), A = a || viewStoreEmpty(), B = b || viewStoreEmpty();
+  const ids = {}; Object.keys(A.views || {}).forEach((k) => { ids[k] = 1; }); Object.keys(B.views || {}).forEach((k) => { ids[k] = 1; });
+  Object.keys(ids).forEach((id) => {
+    const va = (A.views || {})[id], vb = (B.views || {})[id];
+    const byId = {};
+    [va, vb].forEach((v) => { ((v && v.entries) || []).forEach((e) => { const cur = byId[e.id]; if (!cur || entryStamp(e) > entryStamp(cur)) byId[e.id] = e; }); });
+    const base = Object.assign({}, va || {}, vb || {});
+    base.id = id;
+    base.name = (vb && vb.name) || (va && va.name) || id;
+    base.version = Math.max((va && va.version) || 0, (vb && vb.version) || 0);
+    base.entries = sortNewest(Object.keys(byId).map((k) => byId[k]));
+    out.views[id] = base;
+  });
+  out.updatedAt = [A.updatedAt, B.updatedAt].filter(Boolean).sort().pop() || null;
+  return out;
+}
+export function viewStoreView(store, id, name) {
+  if (!store.views[id]) store.views[id] = { id, name: name || id, version: 0, entries: [] };
+  else if (name && !store.views[id].name) store.views[id].name = name;
+  return store.views[id];
+}
+function entrySeq(store) {
+  let n = 0; Object.keys(store.views).forEach((k) => store.views[k].entries.forEach((e) => { n = Math.max(n, e.seq || 0); }));
+  return n + 1;
+}
+/* Newest first: the new entry goes to the top of that view's list. */
+export function viewStoreAddEntry(store, viewId, viewName, prompt, nowIso, extra) {
+  const v = viewStoreView(store, viewId, viewName), seq = entrySeq(store);
+  const entry = Object.assign({
+    id: "p" + seq + "-" + String(nowIso || "").replace(/\D/g, "").slice(0, 14) + Math.floor(Math.random() * 1296).toString(36),
+    seq, prompt: String(prompt || ""), createdAt: nowIso, updatedAt: nowIso,
+    status: "queued", detail: "", target: { view: viewId, name: v.name, versionBefore: v.version || 0 },
+    brief: null, spec: null, stages: [], gates: [], result: null, log: []
+  }, extra || {});
+  v.entries.unshift(entry); store.updatedAt = nowIso;
+  return entry;
+}
+export function viewStoreFind(store, entryId) {
+  const ids = Object.keys(store.views);
+  for (let i = 0; i < ids.length; i++) { const e = store.views[ids[i]].entries.find((x) => x.id === entryId); if (e) return { viewId: ids[i], view: store.views[ids[i]], entry: e }; }
+  return null;
+}
+export function viewStoreUpdateEntry(store, entryId, patch, nowIso) {
+  const f = viewStoreFind(store, entryId); if (!f) return null;
+  Object.assign(f.entry, patch || {}); f.entry.updatedAt = nowIso; store.updatedAt = nowIso;
+  return f.entry;
+}
+export function entryLog(entry, nowIso, text) {
+  if (!entry.log) entry.log = [];
+  const last = entry.log[entry.log.length - 1];
+  if (last && last.text === text) return;
+  entry.log.push({ at: nowIso, text: String(text) });
+  if (entry.log.length > 40) entry.log = entry.log.slice(-40);
+}
+/* The one run in flight (the page runs one pipeline at a time): the oldest non-terminal entry anywhere. */
+export function viewStoreActive(store) {
+  let best = null;
+  Object.keys(store.views).forEach((id) => store.views[id].entries.forEach((e) => {
+    if (RUN_TERMINAL.indexOf(e.status) >= 0) return;
+    if (!best || String(e.createdAt) < String(best.entry.createdAt)) best = { viewId: id, entry: e };
+  }));
+  return best;
+}
+/* A finished run makes the next view version. The art itself is not moved between renderers: the entry records that. */
+export function viewStoreComplete(store, entryId, info, nowIso) {
+  const f = viewStoreFind(store, entryId); if (!f) return null;
+  f.view.version = (f.view.version || 0) + 1;
+  f.entry.result = Object.assign({ version: f.view.version, at: nowIso, view: f.viewId, name: f.view.name }, info || {});
+  f.entry.status = "done"; f.entry.updatedAt = nowIso; store.updatedAt = nowIso;
+  return f.entry;
+}
+export function viewStoreSave(storage, key, store) {
+  try { storage.setItem(key, viewStoreSerialize(store)); return { ok: true }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+export function viewStoreLoad(storage, key) {
+  try { const t = storage.getItem(key); return t ? viewStoreParse(t) : null; } catch (e) { return null; }
+}
+
+/* The brief text the page's Make path records: the new prompt first, then the older context newest first. */
+export function briefTextFor(view, entry, max) {
+  const cap = max || BRIEF_MAX, name = (view && view.name) || (entry && entry.target && entry.target.name) || "view";
+  const comp = (entry && entry.target && entry.target.view) || (view && view.id) || "";
+  const head = "Exp7 composer, layer \"" + name + "\" (component " + comp + ", view v" + ((view && view.version) || 0) + "). Rebuild this view with the full art workflow. Prompt: " + String(entry.prompt || "").trim();
+  const older = ((view && view.entries) || []).filter((e) => e.id !== entry.id && String(e.createdAt) <= String(entry.createdAt));
+  let text = head;
+  if (older.length) {
+    text += "\nContext chain, newest first:";
+    for (let i = 0; i < older.length; i++) {
+      const line = "\n" + (i + 1) + ". " + String(older[i].prompt || "").trim().replace(/\s+/g, " ") + (older[i].status ? " [" + older[i].status + (older[i].result ? ", view v" + older[i].result.version : "") + "]" : "");
+      if ((text + line).length > cap - 40) { text += "\n(" + (older.length - i) + " older entries left out)"; break; }
+      text += line;
+    }
+  }
+  return text.length > cap ? text.slice(0, cap) : text;
+}
+
+export function fmtCT(iso, withSeconds) {
+  if (!iso) return "";
+  const d = new Date(iso); if (isNaN(d.getTime())) return "";
+  const o = { timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true };
+  if (withSeconds) o.second = "2-digit";
+  return new Intl.DateTimeFormat("en-US", o).format(d) + " CT";
+}
+
+/* ---- the runner: what to do next for an entry, as a pure decision ---------------------------------
+ * ctx { entry, pipeline: pipeline.status result | null, gates: { [stage]: gate } }.
+ * Never approves anything: a gated stage runs only when ITS gate was opened for this run (openedAt not before
+ * the entry) and Matthew's click set it to approved. An approval left over from an earlier run is ignored. */
+export function gateFreshForEntry(g, entry) {
+  return !!(g && g.openedAt && entry && entry.createdAt && String(g.openedAt) >= String(entry.createdAt));
+}
+export function runnerPlan(ctx) {
+  const e = ctx.entry, ps = ctx.pipeline || null, gates = ctx.gates || {};
+  const plan = { action: "none", stage: null, reason: "", stages: null, gateRecs: [], spec: null };
+  if (!e || !e.brief || !e.brief.id) { plan.action = "make-brief"; return plan; }
+  const spec = ps && ps.spec;
+  if (!spec || spec.briefId !== e.brief.id) {
+    plan.action = (e.specDraft && !e.specSetAt) ? "set-spec" : "wait-spec";
+    plan.reason = plan.action === "set-spec" ? "the agent's spec draft is ready" : "waiting for the agent to write the spec for brief " + e.brief.id;
+    return plan;
+  }
+  plan.spec = { briefId: spec.briefId, title: spec.title };
+  const list = Array.isArray(ps.stages) ? ps.stages : [];
+  plan.stages = list.map((s) => ({ n: s.n, id: s.id, name: s.name, gated: !!s.gated, status: s.status, detail: String(s.detail == null ? "" : s.detail).slice(0, 300), ms: s.ms == null ? null : s.ms }));
+  Object.keys(gates).forEach((k) => { const g = gates[k]; if (gateFreshForEntry(g, e)) plan.gateRecs.push({ stage: g.stage, seq: g.seq, state: g.state, decision: String(g.decision || "").slice(0, 200), openedAt: g.openedAt, decidedAt: g.decidedAt || null, note: g.note || null }); });
+  plan.gateRecs.sort((a, b) => a.stage - b.stage);
+  for (let n = WORKFLOW_FIRST_STAGE; n <= WORKFLOW_LAST_STAGE; n++) {
+    const s = plan.stages.find((x) => x.n === n);
+    if (!s) { plan.action = "failed"; plan.stage = n; plan.reason = "the page reports no stage " + n; return plan; }
+    if (s.status === "PASS" || s.status === "SKIPPED") continue;
+    plan.stage = n;
+    if (s.status === "RUNNING") { plan.action = "running"; plan.reason = "stage " + n + " (" + s.name + ") is running"; return plan; }
+    if (s.status === "FAIL") { plan.action = "failed"; plan.reason = "stage " + n + " (" + s.name + ") failed: " + s.detail; return plan; }
+    if (s.gated) {
+      const g = gates[n];
+      if (!gateFreshForEntry(g, e)) { plan.action = "wait-gate"; plan.reason = "stage " + n + " (" + s.name + "): no gate has been opened for this run yet" + (g && g.state === "approved" ? " (an older approval is ignored)" : ""); return plan; }
+      if (g.state === "pending") { plan.action = "wait-gate"; plan.reason = "stage " + n + " (" + s.name + "): gate " + g.seq + " is open and waits for your click"; return plan; }
+      if (g.state === "changes") { plan.action = "blocked"; plan.reason = "stage " + n + " (" + s.name + "): you asked for changes" + (g.note ? ": " + g.note : ""); return plan; }
+      if (g.state !== "approved") { plan.action = "wait-gate"; plan.reason = "stage " + n + ": gate state " + g.state; return plan; }
+    }
+    plan.action = "run"; plan.reason = "stage " + n + " (" + s.name + ")"; return plan;
+  }
+  plan.action = "done"; plan.stage = WORKFLOW_LAST_STAGE; plan.reason = "all stages passed";
+  return plan;
+}
+/* The entry fields a plan changes (status, stage results, gate records, spec). */
+export function runnerPatch(entry, plan, nowIso) {
+  const patch = {};
+  if (plan.spec && !(entry.spec && entry.spec.briefId === plan.spec.briefId)) patch.spec = Object.assign({ at: nowIso }, plan.spec);
+  if (plan.stages) patch.stages = plan.stages.map((s) => {
+    const old = (entry.stages || []).find((o) => o.n === s.n);
+    const ranAt = (old && old.ranAt) || ((s.status === "PASS" || s.status === "FAIL" || s.status === "SKIPPED" || s.status === "RUNNING") ? nowIso : null);
+    return Object.assign({}, s, { ranAt });
+  });
+  if (plan.gateRecs && plan.gateRecs.length) patch.gates = plan.gateRecs;
+  const map = { "make-brief": "queued", "wait-spec": "briefed", "set-spec": "briefed", run: "running", running: "running", "wait-gate": "waiting-gate", failed: "failed", blocked: "blocked", done: "done" };
+  if (map[plan.action]) patch.status = map[plan.action];
+  patch.detail = plan.reason || "";
+  patch.stage = plan.stage;
+  return patch;
+}
+
+/* ---- the history as text rows (what the Layers panel's prompt window draws) ------------------------
+ * o.wrap(text, widthPx, sizePx) -> [lines] (JRender core.wrap in the app), o.width, o.expanded(entryId) -> bool.
+ * Rows: { k, text, tone: ink|muted|warn|ok, entry, indent, size, bold, hit: {type, entry} | null }. */
+export function historyRows(view, o) {
+  o = o || {};
+  const wrap = o.wrap || ((t, w, s) => { const cpl = Math.max(8, Math.floor(w / ((s || 13) * 0.52))); const out = []; String(t).split("\n").forEach((para) => { let line = ""; para.split(/\s+/).filter(Boolean).forEach((word) => { if ((line + " " + word).trim().length > cpl) { if (line) out.push(line); line = word; } else line = (line + " " + word).trim(); }); out.push(line); }); return out; });
+  const width = o.width || 440, expanded = o.expanded || ((id) => false);
+  const rows = [], entries = (view && view.entries) || [];
+  const push = (r) => rows.push(Object.assign({ tone: "ink", indent: 0, size: 13, bold: false, hit: null }, r));
+  entries.forEach((e) => {
+    const open = !!expanded(e.id), total = entries.length;
+    const stamp = fmtCT(e.createdAt);
+    push({ k: "head", entry: e.id, bold: true, text: "#" + (e.seq != null ? e.seq : "?") + (stamp ? "  " + stamp : "") + "  " + runStatusLabel(e.status).toUpperCase() + ((e.status === "failed" || e.status === "blocked" || e.status === "running" || e.status === "waiting-gate") && e.stage != null ? " (stage " + e.stage + ")" : "") + (e.result ? "  view v" + e.result.version : ""), tone: e.status === "failed" || e.status === "blocked" ? "warn" : e.status === "done" ? "ok" : "ink", hit: { type: "toggle", entry: e.id } });
+    const plines = wrap(String(e.prompt || ""), width - 36, 13);
+    const shown = open ? plines : plines.slice(0, 3);
+    shown.forEach((t, i) => push({ k: "prompt", entry: e.id, indent: 1, text: t + (!open && i === shown.length - 1 && plines.length > shown.length ? " ..." : "") }));
+    if (!open) {
+      const done = (e.stages || []).filter((s) => s.status === "PASS" || s.status === "SKIPPED").length;
+      if (e.detail || (e.stages && e.stages.length)) push({ k: "summary", entry: e.id, indent: 1, size: 12, tone: "muted", text: (e.stages && e.stages.length ? done + " of " + (WORKFLOW_LAST_STAGE + 1) + " stages " : "") + (e.detail ? "" + (e.stages && e.stages.length ? "· " : "") + e.detail : "") });
+    } else {
+      if (e.brief && e.brief.id) push({ k: "brief", entry: e.id, indent: 1, size: 12, tone: "muted", text: "Brief " + e.brief.id + (e.brief.time ? " at " + fmtCT(e.brief.time, true) : "") });
+      if (e.spec) push({ k: "spec", entry: e.id, indent: 1, size: 12, tone: "muted", text: "Spec " + (e.spec.title ? "\"" + e.spec.title + "\" " : "") + "set" + (e.spec.at ? " at " + fmtCT(e.spec.at, true) : "") });
+      (e.stages || []).forEach((s) => {
+        const tone = s.status === "PASS" ? "ok" : s.status === "FAIL" ? "warn" : "muted";
+        wrap("Stage " + s.n + " " + (s.name || s.id || "") + ": " + s.status + (s.ms != null ? " (" + (s.ms >= 1000 ? (s.ms / 1000).toFixed(1) + " s" : s.ms + " ms") + ")" : "") + (s.detail ? " - " + s.detail : ""), width - 40, 12).slice(0, 3).forEach((t, i) => push({ k: "stage", entry: e.id, indent: i ? 2 : 1, size: 12, tone, text: t }));
+      });
+      (e.gates || []).forEach((g) => {
+        push({ k: "gate", entry: e.id, indent: 1, size: 12, tone: g.state === "approved" ? "ok" : g.state === "changes" ? "warn" : "muted", text: "Gate " + g.seq + " (stage " + g.stage + "): " + (g.state === "approved" ? "approved by you at " + fmtCT(g.decidedAt, true) : g.state === "changes" ? "changes requested at " + fmtCT(g.decidedAt, true) : "open since " + fmtCT(g.openedAt, true) + ", waiting for your click") + (g.note ? " - " + g.note : "") });
+      });
+      if (e.result) push({ k: "result", entry: e.id, indent: 1, bold: true, tone: "ok", text: "Result: " + (e.result.name || e.target && e.target.name || "view") + " v" + e.result.version + (e.result.at ? " at " + fmtCT(e.result.at, true) : ""), hit: { type: "result", entry: e.id } });
+      if (e.result && e.result.note) wrap(e.result.note, width - 40, 12).slice(0, 3).forEach((t) => push({ k: "result-note", entry: e.id, indent: 1, size: 12, tone: "muted", text: t }));
+      (e.log || []).slice(-4).forEach((l) => wrap(fmtCT(l.at, true).replace(/^[A-Za-z]{3} \d+, /, "") + " " + l.text, width - 40, 12).slice(0, 2).forEach((t, i) => push({ k: "log", entry: e.id, indent: i ? 2 : 1, size: 12, tone: "muted", text: t })));
+    }
+    push({ k: "gap", entry: e.id, text: "", size: 6 });
+  });
+  return rows;
+}
