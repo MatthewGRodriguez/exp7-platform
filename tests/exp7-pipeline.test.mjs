@@ -518,9 +518,11 @@ t("stage 11 is a gated composer on the official pipeline (0..11)", () => {
   assert.match(bridge, /function serveComposer/);
   assert.match(bridge, /function loadGates/);
   assert.match(bridge, /exp7-bridge-gates\/1/);
-  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.3"/);
+  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.4"/);
   assert.match(bridge, /pathName === "\/view-store"/);
   assert.match(bridge, /exp7-view-store\/1/);
+  assert.match(bridge, /pathName === "\/view-art"/);
+  assert.match(bridge, /exp7-view-art\/1/);
   assert.match(html, /allow="gpu; webgpu"/);
   assert.match(bridge, /\/composer-result/);
   {

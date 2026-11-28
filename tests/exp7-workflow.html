@@ -256,7 +256,7 @@ import zlib from "node:zlib";
 
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const PROTOCOL = "2025-06-18";
-const BRIDGE_VERSION = "0.9.3";
+const BRIDGE_VERSION = "0.9.4";
 const CALL_TIMEOUT_MS = 120000;
 const DEFAULT_PORT = 8978;
 
@@ -2033,6 +2033,40 @@ async function handleHttp(req, res) {
     await fsp.rename(tmp, file);
     log("http POST /view-store name=" + name + " " + raw.length + " B origin=" + (origin === undefined ? "(absent)" : origin));
     sendJson(res, 200, { ok: true, name, bytes: raw.length }, origin);
+    return;
+  }
+  /* 0.9.4: the stage 8 art a finished layer prompt run replaced a view with (exp7-view-art/1), one JSON file per content hash under
+     persist/view-art/<store name>/, so an older version can be shown again after a reload. Same loopback and origin rules. */
+  if ((req.method === "GET" || req.method === "POST") && pathName === "/view-art") {
+    const name = url.searchParams.get("name") || "main", id = url.searchParams.get("id");
+    if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(name)) { reject(res, 400, "bad store name", origin); return; }
+    if (id !== null && !/^[a-f0-9]{16}$/.test(id)) { reject(res, 400, "bad art id", origin); return; }
+    const dir = path.join(persistRoot(), "view-art", name);
+    if (req.method === "POST" && url.searchParams.get("delete") === "1") {
+      if (!/^proof-/.test(name)) { reject(res, 403, "only proof- stores can be deleted", origin); return; }
+      try { if (id) await fsp.unlink(path.join(dir, id + ".json")); else await fsp.rm(dir, { recursive: true, force: true }); } catch { /* already gone */ }
+      sendJson(res, 200, { ok: true, name, id, deleted: true }, origin);
+      return;
+    }
+    if (id === null) { reject(res, 400, "view-art needs an id", origin); return; }
+    const file = path.join(dir, id + ".json");
+    if (req.method === "GET") {
+      let art = null;
+      try { art = JSON.parse(await fsp.readFile(file, "utf8")); } catch { art = null; }
+      sendJson(res, 200, { ok: true, name, id, art }, origin);
+      return;
+    }
+    let raw;
+    try { raw = await readBody(req, 6 * 1024 * 1024); } catch (e) { reject(res, 413, "view-art too large", origin); return; }
+    let rec;
+    try { rec = JSON.parse(raw); } catch { reject(res, 400, "view-art must be JSON", origin); return; }
+    if (!rec || rec.format !== "exp7-view-art/1" || rec.hash !== id) { reject(res, 400, "view-art must be format exp7-view-art/1 with hash equal to id", origin); return; }
+    await fsp.mkdir(dir, { recursive: true });
+    const tmp = file + "." + process.pid + ".tmp";
+    await fsp.writeFile(tmp, raw);
+    await fsp.rename(tmp, file);
+    log("http POST /view-art name=" + name + " id=" + id + " " + raw.length + " B origin=" + (origin === undefined ? "(absent)" : origin));
+    sendJson(res, 200, { ok: true, name, id, bytes: raw.length }, origin);
     return;
   }
 if (req.method === "GET" && pathName.startsWith("/composer")) {

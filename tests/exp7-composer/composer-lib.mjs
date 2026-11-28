@@ -429,6 +429,7 @@ export function saveComposition(layers, artboard, extra) {
       quad: L.q.map((c) => c.slice()),
       pivot: L.pivot.slice(),
       matrix: L.q ? H_of(L) : (L.matrix || null),
+      version: L.art ? { n: L.art.n, hash: L.art.hash, kind: L.art.kind } : { n: 0, hash: null, kind: "original" },
       taps: L.taps || 0
     }))
   };
@@ -668,7 +669,7 @@ export function viewStoreSerialize(store) { return JSON.stringify(store); }
 /* Strict: not JSON, or not this format, gives null (the caller starts empty). A view or entry that is not an object is left out alone. */
 export function viewStoreParse(text) {
   let o; try { o = typeof text === "string" ? JSON.parse(text) : text; } catch (e) { return null; }
-  if (!o || typeof o !== "object" || o.format !== VIEW_STORE_FORMAT || !o.views || typeof o.views !== "object") return null;
+  if (!o || typeof o !== "object" || o.format !== VIEW_STORE_FORMAT || !o.views || typeof o.views !== "object" || Array.isArray(o.views)) return null;
   const views = {};
   Object.keys(o.views).forEach((id) => {
     const v = o.views[id];
@@ -699,6 +700,10 @@ export function viewStoreMerge(a, b) {
     base.name = (vb && vb.name) || (va && va.name) || id;
     base.version = Math.max((va && va.version) || 0, (vb && vb.version) || 0);
     base.entries = sortNewest(Object.keys(byId).map((k) => byId[k]));
+    const vers = {}; [va, vb].forEach((v) => { ((v && v.versions) || []).forEach((r) => { if (!r || !Number.isInteger(r.n)) return; const cur = vers[r.n]; if (!cur || String(r.drawnAt || r.at || "") > String(cur.drawnAt || cur.at || "")) vers[r.n] = r; }); });
+    base.versions = Object.keys(vers).map(Number).sort((x, y) => x - y).map((k) => vers[k]);
+    const ca = String((va && va.currentAt) || ""), cb = String((vb && vb.currentAt) || ""), win = cb > ca ? vb : va;
+    if (win && win.current != null) { base.current = win.current; base.currentAt = win.currentAt || null; } else { delete base.current; delete base.currentAt; }
     out.views[id] = base;
   });
   out.updatedAt = [A.updatedAt, B.updatedAt].filter(Boolean).sort().pop() || null;
@@ -758,6 +763,44 @@ export function viewStoreComplete(store, entryId, info, nowIso) {
   f.entry.result = Object.assign({ version: f.view.version, at: nowIso, view: f.viewId, name: f.view.name }, info || {});
   f.entry.status = "done"; f.entry.updatedAt = nowIso; store.updatedAt = nowIso;
   return f.entry;
+}
+/* The version a view is showing: 0 is the original Exp7 view, n > 0 a finished run whose art the composer drew. */
+export function viewCurrentN(view) { return view && Number.isInteger(view.current) && view.current > 0 ? view.current : 0; }
+/* The completed run's version record. replaced stays false until the composer has really drawn the art
+   (viewStoreMarkDrawn); info.art is the art reference {id, hash, kind, card, over, bytes} or null when nothing was captured. */
+export function viewStoreRecordVersion(store, entryId, info, nowIso) {
+  const f = viewStoreFind(store, entryId); if (!f || !f.entry.result) return null;
+  info = info || {}; const n = f.entry.result.version, v = f.view;
+  if (!Array.isArray(v.versions)) v.versions = [];
+  let rec = v.versions.find((x) => x.n === n);
+  if (!rec) { rec = { n, entry: entryId, at: nowIso, kind: info.art ? "art" : "record", art: info.art || null, replaced: false, drawn: null, error: info.error || null, stored: info.stored || null }; v.versions.push(rec); v.versions.sort((a, b) => a.n - b.n); }
+  else { if (info.art) { rec.art = info.art; rec.kind = "art"; } if (info.error !== undefined) rec.error = info.error; if (info.stored) rec.stored = info.stored; }
+  f.entry.result.art = rec.art; f.entry.result.replaced = !!rec.replaced; f.entry.updatedAt = nowIso; store.updatedAt = nowIso;
+  return rec;
+}
+/* Only called after the composer's own GPU readback found the new view's ink on the layer. */
+export function viewStoreMarkDrawn(store, entryId, drawn, nowIso) {
+  const f = viewStoreFind(store, entryId); if (!f || !f.entry.result) return null;
+  const rec = (f.view.versions || []).find((x) => x.n === f.entry.result.version); if (!rec) return null;
+  rec.replaced = true; rec.drawn = drawn || null; rec.drawnAt = nowIso; rec.error = null;
+  f.view.current = rec.n; f.view.currentAt = nowIso;
+  f.entry.result.replaced = true; f.entry.result.drawn = drawn || null;
+  f.entry.result.note = "The " + (f.view.name || "view") + " layer now shows this run's stage 8 art, drawn by this composer with its own fonts (view v" + rec.n + ").";
+  f.entry.updatedAt = nowIso; store.updatedAt = nowIso;
+  return rec;
+}
+export function viewStoreMarkNotDrawn(store, entryId, why, nowIso) {
+  const f = viewStoreFind(store, entryId); if (!f || !f.entry.result) return null;
+  const rec = (f.view.versions || []).find((x) => x.n === f.entry.result.version); if (rec) { rec.replaced = false; rec.error = String(why); }
+  f.entry.result.replaced = false; f.entry.result.note = "Not drawn on the layer: " + why; f.entry.updatedAt = nowIso; store.updatedAt = nowIso;
+  return rec || null;
+}
+/* Pick which version a view shows: 0 (original) or a version that holds art. Returns the record ({n:0,kind:"original"} for 0) or null. */
+export function viewStoreSelectVersion(store, viewId, n, nowIso) {
+  const v = store.views[viewId]; if (!v) return null;
+  if (n === 0) { v.current = 0; v.currentAt = nowIso; store.updatedAt = nowIso; return { n: 0, kind: "original", art: null, replaced: true }; }
+  const rec = (v.versions || []).find((x) => x.n === n && x.art); if (!rec) return null;
+  v.current = n; v.currentAt = nowIso; store.updatedAt = nowIso; return rec;
 }
 export function viewStoreSave(storage, key, store) {
   try { storage.setItem(key, viewStoreSerialize(store)); return { ok: true }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
@@ -862,7 +905,7 @@ export function historyRows(view, o) {
   entries.forEach((e) => {
     const open = !!expanded(e.id), total = entries.length;
     const stamp = fmtCT(e.createdAt);
-    push({ k: "head", entry: e.id, bold: true, text: "#" + (e.seq != null ? e.seq : "?") + (stamp ? "  " + stamp : "") + "  " + runStatusLabel(e.status).toUpperCase() + ((e.status === "failed" || e.status === "blocked" || e.status === "running" || e.status === "waiting-gate") && e.stage != null ? " (stage " + e.stage + ")" : "") + (e.result ? "  view v" + e.result.version : ""), tone: e.status === "failed" || e.status === "blocked" ? "warn" : e.status === "done" ? "ok" : "ink", hit: { type: "toggle", entry: e.id } });
+    push({ k: "head", entry: e.id, bold: true, text: "#" + (e.seq != null ? e.seq : "?") + (stamp ? "  " + stamp : "") + "  " + runStatusLabel(e.status).toUpperCase() + ((e.status === "failed" || e.status === "blocked" || e.status === "running" || e.status === "waiting-gate") && e.stage != null ? " (stage " + e.stage + ")" : "") + (e.result ? (e.result.replaced ? "  view v" + e.result.version : "  v" + e.result.version + " not drawn") : ""), tone: e.status === "failed" || e.status === "blocked" ? "warn" : e.status === "done" ? "ok" : "ink", hit: { type: "toggle", entry: e.id } });
     const plines = wrap(String(e.prompt || ""), width - 36, 13);
     const shown = open ? plines : plines.slice(0, 3);
     shown.forEach((t, i) => push({ k: "prompt", entry: e.id, indent: 1, text: t + (!open && i === shown.length - 1 && plines.length > shown.length ? " ..." : "") }));
@@ -881,9 +924,164 @@ export function historyRows(view, o) {
       });
       if (e.result) push({ k: "result", entry: e.id, indent: 1, bold: true, tone: "ok", text: "Result: " + (e.result.name || e.target && e.target.name || "view") + " v" + e.result.version + (e.result.at ? " at " + fmtCT(e.result.at, true) : ""), hit: { type: "result", entry: e.id } });
       if (e.result && e.result.note) wrap(e.result.note, width - 40, 12).slice(0, 3).forEach((t) => push({ k: "result-note", entry: e.id, indent: 1, size: 12, tone: "muted", text: t }));
+      if (e.result && e.result.art) { const cur = viewCurrentN(view) === e.result.version; push({ k: "version", entry: e.id, indent: 1, bold: true, tone: cur ? "ok" : "ink", text: cur ? "Showing now on the layer (v" + e.result.version + ")" : (e.result.replaced ? "Show v" + e.result.version + " on the layer again" : "Try drawing v" + e.result.version + " on the layer"), hit: cur ? null : { type: "use", entry: e.id, n: e.result.version } }); }
       (e.log || []).slice(-4).forEach((l) => wrap(fmtCT(l.at, true).replace(/^[A-Za-z]{3} \d+, /, "") + " " + l.text, width - 40, 12).slice(0, 2).forEach((t, i) => push({ k: "log", entry: e.id, indent: i ? 2 : 1, size: 12, tone: "muted", text: t })));
     }
     push({ k: "gap", entry: e.id, text: "", size: 6 });
   });
+  if (view && (view.versions || []).some((r) => r && r.art)) { const cur0 = viewCurrentN(view) === 0; push({ k: "version", entry: null, bold: true, tone: cur0 ? "ok" : "ink", text: cur0 ? "Original view (v0): showing now" : "Revert to the original view (v0)", hit: cur0 ? null : { type: "use", entry: null, n: 0 } }); }
   return rows;
+}
+
+
+/* ====================================================================================================
+ * Layer art: a finished run's stage 8 output (the page's views.json store: a card and a die / object art
+ * as JRender draw lists) drawn as the layer's view by the composer's own renderer.
+ *
+ * The two renderers number their fonts differently (the page's stage 8 core loads ss3 as 0 and ss3
+ * semibold as 1; the composer's JRViews core loads four fonts, so ss3 is 2 and semibold 3). The draw
+ * list carries the font id inside every text op, so drawn as is, the card's text would use the wrong
+ * font. Import therefore walks the draw list (the JRender word stream: a header word is code << 24 | n
+ * words) and rewrites the font word of each text op by font NAME through the store's font table.
+ * Strict: bad magic, a cut-off op, an op code this walker does not know, a font the table lacks all throw.
+ * No bitmap anywhere: the card and the art stay vector draw lists.
+ * ==================================================================================================== */
+export const ART_FORMAT = "exp7-view-art/1";
+export const DL_MAGIC = 0x4c44524a;
+const DLOP = { NODE: 1, RECT: 2, RRECT: 3, PATH: 4, TEXT: 5, BORDER: 6, HIT: 7, TEXTBOX: 8, RICH: 9, STROKE: 10, PAINT: 11, TILE: 12, GROUP: 0x10, END: 0x11 };
+const DLKNOWN = Object.keys(DLOP).map((k) => DLOP[k]);
+export function b64ToBytes(t) {
+  const clean = String(t || "").replace(/[^A-Za-z0-9+/=]/g, "");
+  if (typeof atob === "function") { const s = atob(clean), o = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) o[i] = s.charCodeAt(i); return o; }
+  return new Uint8Array(Buffer.from(clean, "base64"));
+}
+export function bytesToB64(u) {
+  if (typeof btoa === "function") { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+  return Buffer.from(u).toString("base64");
+}
+function dlOwnWords(bytes) {
+  if (!(bytes instanceof Uint8Array)) throw new Error("draw list: bytes expected");
+  if (bytes.byteLength < 8 || bytes.byteLength % 4) throw new Error("draw list: " + bytes.byteLength + " bytes is not a whole number of words");
+  const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  const u = new Uint32Array(buf);
+  if (u[0] !== DL_MAGIC) throw new Error("draw list: bad magic 0x" + u[0].toString(16));
+  if (u[1] !== 1) throw new Error("draw list: version " + u[1] + " is not 1");
+  return u;
+}
+/* fn(code, start, len, u32, f32): start = index of the op's first payload word */
+export function dlWalk(bytes, fn) {
+  const u = dlOwnWords(bytes), f = new Float32Array(u.buffer);
+  for (let i = 2; i < u.length;) {
+    const code = u[i] >>> 24, len = u[i] & 0xffffff;
+    if (DLKNOWN.indexOf(code) < 0) throw new Error("draw list: unknown op 0x" + code.toString(16) + " at word " + i);
+    if (i + 1 + len > u.length) throw new Error("draw list: op 0x" + code.toString(16) + " at word " + i + " runs past the end");
+    fn(code, i + 1, len, u, f);
+    i += 1 + len;
+  }
+  return u;
+}
+/* the font words of one op: [index, ...] of the u32 words that hold a font id */
+function dlFontWords(code, start, len, u) {
+  if (code === DLOP.TEXT || code === DLOP.TEXTBOX) { if (len < 9) throw new Error("draw list: text op too short"); return [start + 4]; }
+  if (code === DLOP.RICH) {
+    if (len < 8) throw new Error("draw list: rich text op too short");
+    const out = []; let p = start + 8; const nruns = u[start + 7], end = start + len;
+    for (let k = 0; k < nruns; k++) { if (p + 9 > end) throw new Error("draw list: rich text run runs past its op"); out.push(p); p += 9 + u[p + 8]; }
+    if (p !== end) throw new Error("draw list: rich text op length does not match its runs");
+    return out;
+  }
+  return [];
+}
+export function dlFontsUsed(bytes) {
+  const seen = {};
+  dlWalk(bytes, (code, start, len, u) => { dlFontWords(code, start, len, u).forEach((w) => { seen[u[w]] = 1; }); });
+  return Object.keys(seen).map(Number).sort((a, b) => a - b);
+}
+/* Text ops as data (tests and the GPU reference draw use it): [{ op, x, y, size, color, font, text, maxw }] */
+export function dlTexts(bytes) {
+  const out = [];
+  dlWalk(bytes, (code, start, len, u, f) => {
+    if (code !== DLOP.TEXT && code !== DLOP.TEXTBOX) return;
+    const n = code === DLOP.TEXT ? u[start + 8] : u[start + 10], at = code === DLOP.TEXT ? start + 9 : start + 11, cps = [];
+    for (let k = 0; k < n; k++) cps.push(u[at + k]);
+    out.push({ op: code, x: f[start], y: f[start + 1], size: f[start + 2], color: u[start + 3], font: u[start + 4], maxw: f[start + 5], text: String.fromCodePoint.apply(null, cps) });
+  });
+  return out;
+}
+/* A copy of the draw list with every font id mapped through map ({ oldId: newId }). Throws for a font id the map lacks. */
+export function remapDLFonts(bytes, map) {
+  const u = dlOwnWords(bytes), out = new Uint32Array(u);
+  dlWalk(bytes, (code, start, len, _u) => {
+    dlFontWords(code, start, len, u).forEach((w) => {
+      const id = u[w];
+      if (!Object.prototype.hasOwnProperty.call(map, id) || !Number.isInteger(map[id])) throw new Error("draw list: font id " + id + " has no entry in the font map " + JSON.stringify(map));
+      out[w] = map[id];
+    });
+  });
+  return new Uint8Array(out.buffer);
+}
+/* { storeFontId: composerFontId } by font name. fontIdOf(name) is JRViews.fontId (throws for a font the composer has not loaded). */
+export function artFontMap(art, fontIdOf) {
+  const map = {};
+  (art.fonts || []).forEach((f) => {
+    const to = fontIdOf(f.id);
+    if (!Number.isInteger(to)) throw new Error("the composer has no font " + f.id);
+    if (Object.prototype.hasOwnProperty.call(map, f.fontId) && map[f.fontId] !== to) throw new Error("font table maps id " + f.fontId + " twice");
+    map[f.fontId] = to;
+  });
+  return map;
+}
+export function artDLs(art, map) {
+  return { card: remapDLFonts(b64ToBytes(art.card.dl), map), over: remapDLFonts(b64ToBytes(art.over.dl), map) };
+}
+/* where the art's pieces sit in the overlay composition (stage 9): the art group is shifted right by the card width minus its own */
+export function artOverlayShift(art) { return art.card.size.w - art.over.size.w; }
+function fnv(str, seed, prime) { let h = seed >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, prime) >>> 0; } return h >>> 0; }
+export function artHash(art) {
+  const body = JSON.stringify([art.kind, art.fonts, art.card.size, art.over.size, art.over.group]) + "|" + art.card.dl + "|" + art.over.dl;
+  return (fnv(body, 0x811c9dc5, 0x01000193).toString(16).padStart(8, "0") + fnv(body, 0x9747b28c, 0x85ebca6b).toString(16).padStart(8, "0"));
+}
+const sizeOk = (z) => z && Number.isFinite(z.w) && Number.isFinite(z.h) && z.w > 0 && z.h > 0 && z.w <= 4096 && z.h <= 4096;
+/* The page's views.json store -> the art record the composer keeps (exp7-view-art/1). Strict; throws with the reason. */
+export function artFromPageStore(store, o) {
+  o = o || {};
+  const bad = (m) => { throw new Error("stage 8 view store: " + m); };
+  if (!store || typeof store !== "object") bad("there is none");
+  if (store.format !== VIEW_STORE_FORMAT) bad("format is " + JSON.stringify(store.format) + ", not " + VIEW_STORE_FORMAT);
+  if (o.briefId && store.briefId !== o.briefId) bad("it was built for brief " + store.briefId + ", not " + o.briefId);
+  if (!Array.isArray(store.views) || store.views.length < 2) bad("it needs two views, the card and the art");
+  const fonts = store.resources && store.resources.fonts;
+  if (!Array.isArray(fonts) || !fonts.length) bad("no font table");
+  fonts.forEach((x) => { if (!x || typeof x.id !== "string" || !Number.isInteger(x.fontId)) bad("a font entry has no id or fontId"); });
+  const piece = (v, what, group) => {
+    if (!v || typeof v !== "object" || typeof v.id !== "string") bad(what + " view is missing");
+    if (!sizeOk(v.size)) bad(what + " view has no usable size");
+    if (typeof v.dl !== "string" || !v.dl) bad(what + " view has no draw list");
+    if (group && !Number.isInteger(v.group)) bad(what + " view has no group id");
+    let used; try { used = dlFontsUsed(b64ToBytes(v.dl)); } catch (e) { bad(what + " draw list: " + e.message); }
+    used.forEach((id) => { if (!fonts.some((x) => x.fontId === id)) bad(what + " draw list uses font id " + id + " that the font table does not list"); });
+    const p = { id: v.id, size: { w: v.size.w, h: v.size.h }, dl: v.dl };
+    if (group) { p.group = v.group; if (Number.isInteger(v.hitNode)) p.hitNode = v.hitNode; if (Array.isArray(v.sweepHit) && v.sweepHit.length === 4 && v.sweepHit.every(Number.isFinite)) p.sweepHit = v.sweepHit.slice(); }
+    else { if (v.button && typeof v.button === "object") p.button = JSON.parse(JSON.stringify(v.button)); if (v.nodes && typeof v.nodes === "object") p.nodes = JSON.parse(JSON.stringify(v.nodes)); }
+    return p;
+  };
+  const card = piece(store.views[0], "the card", false), over = piece(store.views[1], "the art", true);
+  const kind = typeof store.kind === "string" && store.kind ? store.kind : (/^d20\./.test(card.id) ? "d20" : "object");
+  const art = { format: ART_FORMAT, briefId: store.briefId || null, kind, createdAt: o.now || null, source: { format: store.format, pack: (store.pack && store.pack.name) || null }, fonts: fonts.map((x) => ({ id: x.id, fontId: x.fontId })), card, over };
+  art.hash = artHash(art); art.id = art.hash;
+  return art;
+}
+export function artParse(o) {
+  let a; try { a = typeof o === "string" ? JSON.parse(o) : o; } catch (e) { return null; }
+  if (!a || a.format !== ART_FORMAT || typeof a.hash !== "string" || !a.card || !a.over || !sizeOk(a.card.size) || !sizeOk(a.over.size) || typeof a.card.dl !== "string" || typeof a.over.dl !== "string" || !Number.isInteger(a.over.group) || !Array.isArray(a.fonts)) return null;
+  if (artHash(a) !== a.hash) return null;
+  return a;
+}
+export function artRef(art, bytes) { return { id: art.id, hash: art.hash, kind: art.kind, card: { w: art.card.size.w, h: art.card.size.h }, over: { w: art.over.size.w, h: art.over.size.h }, bytes: bytes || null }; }
+export const artKeyOf = (name, hash) => "exp7.view-art/1:" + name + ":" + hash;
+export function artSave(storage, key, art) {
+  try { storage.setItem(key, JSON.stringify(art)); return { ok: true }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+}
+export function artLoad(storage, key) {
+  try { const t = storage.getItem(key); return t ? artParse(t) : null; } catch (e) { return null; }
 }

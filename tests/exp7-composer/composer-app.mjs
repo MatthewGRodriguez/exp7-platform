@@ -345,6 +345,7 @@ export async function mountComposer(opts) {
   function placeComposerFields() { layers.forEach(L => (L.fields || []).forEach(tf => { try { if (tf.place) tf.place(); } catch (e) {} })); }
   function relayoutToBounds(L, opts) {
     if (!L || !L.q) return L;
+    if (L.art) { L.pivot = CL.vec.mul(CL.vec.add(L.q[0], L.q[2]), 0.5); pose(L); return L; } /* vector art: the transform is the group matrix, nothing to re-flow */
     const mode = (opts && opts.mode) || 'hug';
     const boxW = Math.hypot(L.q[1][0] - L.q[0][0], L.q[1][1] - L.q[0][1]);
     const boxQ = L.q.map(c => c.slice());
@@ -375,7 +376,7 @@ export async function mountComposer(opts) {
     L.scene = r.createScene(P.artW, P.artH); loadLayerDL(L); L.fields = []; layers.push(L); }
   const H_of = L => CL.H_of(L);
   let testMarks = null, testMarksFor = null;
-  function pose(L) { L.scene.setGroupMatrix(0, H_of(L));
+  function pose(L) { L.scene.setGroupMatrix(0, H_of(L)); if (L.art && L.scene2) L.scene2.setGroupMatrix(0, H_of(L));
     if (testMarks && testMarksFor === L && testMarks.setGroupMatrix) testMarks.setGroupMatrix(0, H_of(L)); }
   layers.forEach(pose);
 
@@ -471,7 +472,7 @@ export async function mountComposer(opts) {
       if (c.ren) L.V.ren = c.ren;
     }
     const wantW = c.boundsW != null ? c.boundsW : c.w;
-    if (wantW != null && wantW > 0) {
+    if (!L.art && wantW != null && wantW > 0) {
       L.lay = layoutOf(L, wantW);
       loadLayerDL(L);
     }
@@ -479,7 +480,7 @@ export async function mountComposer(opts) {
     else CL.applySourceRect(L, L.lay);
     if (c.boundsW != null) L.boundsW = c.boundsW;
     if (c.fitK != null) L.fitK = c.fitK;
-    attachFields(L);
+    if (!L.art) attachFields(L);
     pose(L);
   }
   function nodeForTap(L, id, artPt) {
@@ -514,10 +515,11 @@ export async function mountComposer(opts) {
     drawPanel();
     redraw();
   }
-  function relayout() { r.layout([{ scene: strip, x: 0, y: 0, w: P.artW, h: P.stripH }]
-    .concat(layers.filter(L => L.visible).map(L => ({ scene: L.scene, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' })))
+  let inkMeasuring = false;
+  function relayout() { const winOpen = prompts.open && !inkMeasuring; r.layout([{ scene: strip, x: 0, y: 0, w: P.artW, h: P.stripH }]
+    .concat(layers.filter(L => L.visible).reduce((acc, L) => { acc.push({ scene: L.scene, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }); if (L.art && L.scene2) acc.push({ scene: L.scene2, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }); return acc; }, []))
     .concat(testMarks ? [{ scene: testMarks, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }] : [])
-    .concat([{ scene: giz, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }]).concat(prompts.open ? [{ scene: pwBack, x: PW.x, y: PW.y, w: PW.w, h: PW.h }, { scene: pwField, x: PW.x + PWF.x, y: PW.y + PWF.y, w: PWF.w, h: PWF.h }] : []).concat([{ scene: panel, x: P.artW, y: 0, w: P.panelW, h: CH }])); }
+    .concat([{ scene: giz, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }]).concat(winOpen ? [{ scene: pwBack, x: PW.x, y: PW.y, w: PW.w, h: PW.h }, { scene: pwField, x: PW.x + PWF.x, y: PW.y + PWF.y, w: PWF.w, h: PWF.h }] : []).concat([{ scene: panel, x: P.artW, y: 0, w: P.panelW, h: CH }])); }
   function info() { const L = layers[sel]; if (!L) return ''; const q = L.q, w = Math.hypot(...sub(q[1], q[0])), h = Math.hypot(...sub(q[3], q[0])), a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) * 180 / Math.PI;
     return L.name + '   X ' + q[0][0].toFixed(0) + '  Y ' + q[0][1].toFixed(0) + '   W ' + w.toFixed(0) + '  H ' + h.toFixed(0) + '   angle ' + a.toFixed(1) + ' deg   ' + (drag ? drag.mode : 'Enter commits, Esc cancels'); }
   function redraw() { drawGizmo(); drawStrip(info()); relayout(); placeComposerFields(); }
@@ -563,7 +565,7 @@ export async function mountComposer(opts) {
     const vis = layers.map(x => x.visible);
     const g = showGizmo;
     layers.forEach(x => { x.visible = x === L; });
-    showGizmo = false;
+    showGizmo = false; inkMeasuring = true;
     try { hideTestMarks(); } catch (e) {}
     drawGizmo(); /* reload giz as empty so leftover handles cannot pollute ink */
     pose(L);
@@ -571,7 +573,7 @@ export async function mountComposer(opts) {
     await readFrame();
     const ink = await measureArtboardInk();
     layers.forEach((x, i) => { x.visible = vis[i]; });
-    showGizmo = g;
+    showGizmo = g; inkMeasuring = false;
     if (!ink.ink || ink.w < 2 || ink.h < 2) return { x: 0, y: 0, w: 0, h: 0, ink: 0, empty: true };
     const Hi = inv3(H_of(L));
     const corners = [
@@ -586,22 +588,27 @@ export async function mountComposer(opts) {
     const lh = Math.max(corners[0][1], corners[1][1], corners[2][1], corners[3][1]) - ly;
     return { x: lx, y: ly, w: lw, h: lh, ink: ink.ink, empty: false, art: ink };
   }
+  /* Measure one layer's painted pixels on the GPU and hug its source rect and quad to them. */
+  async function fitLayerInk(L) {
+    const ink = await measureLocalInk(L);
+    if (ink && !ink.empty && ink.w > 2 && ink.h > 2) {
+      L.originX = ink.x; L.originY = ink.y; L.w = ink.w; L.h = ink.h; L.ink = ink;
+      if (ink.art && ink.art.w > 2 && ink.art.h > 2) {
+        const a = ink.art;
+        L.q = [[a.x, a.y], [a.x + a.w, a.y], [a.x + a.w, a.y + a.h], [a.x, a.y + a.h]];
+        L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
+      }
+    }
+    L.start = snapshotPose(L);
+    L.committed = L.start;
+    pose(L);
+    return ink;
+  }
   async function fitAllInksAndPlace() {
     const inks = [];
     for (const L of layers) {
-      const ink = await measureLocalInk(L);
+      const ink = await fitLayerInk(L);
       inks.push({ view: L.comp, name: L.name, ink });
-      if (ink && !ink.empty && ink.w > 2 && ink.h > 2) {
-        L.originX = ink.x; L.originY = ink.y; L.w = ink.w; L.h = ink.h; L.ink = ink;
-        if (ink.art && ink.art.w > 2 && ink.art.h > 2) {
-          const a = ink.art;
-          L.q = [[a.x, a.y], [a.x + a.w, a.y], [a.x + a.w, a.y + a.h], [a.x, a.y + a.h]];
-          L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
-        }
-      }
-      L.start = snapshotPose(L);
-      L.committed = L.start;
-      pose(L);
     }
     inksFitted = true;
     showGizmo = true;
@@ -640,7 +647,7 @@ export async function mountComposer(opts) {
       else pose(L);
     } catch (err) { L.q = drag.q0.map(c => c.slice()); pose(L); errors.push(String(err.message || err)); }
     redraw(); placeComposerFields(); }
-  function commit() { const L = layers[sel]; if (!L) return; L.committed = snapshotPose(L); const s = L.scene.groupScale(0); L.retess = L.scene.retessGroup(0); L.retessScale = s; redraw(); }
+  function commit() { const L = layers[sel]; if (!L) return; L.committed = snapshotPose(L); const s = L.scene.groupScale(0); L.retess = L.scene.retessGroup(0); L.retessScale = s; if (L.art && L.scene2) { try { L.retess2 = L.scene2.retessGroup(0); } catch (e) { errors.push('retess art: ' + (e.message || e)); } } redraw(); }
   function cancel() { const L = layers[sel]; if (!L) return; applySnapshot(L, L.committed || L.start); redraw(); }
   layers.forEach(L => { L.start = snapshotPose(L); L.committed = L.start; attachFields(L); });
 
@@ -687,7 +694,7 @@ export async function mountComposer(opts) {
     const merged = CL.viewStoreMerge(prompts.store, remote); prompts.store = merged; return true;
   }
   const entryCount = (comp) => { const v = prompts.store.views[comp]; return v ? v.entries.length : 0; };
-  const versionOf = (comp) => { const v = prompts.store.views[comp]; return v ? (v.version || 0) : 0; };
+  const versionOf = (comp) => CL.viewCurrentN(prompts.store.views[comp]);
   const viewName = (comp) => { const L = layers.find(x => x.comp === comp); return L ? L.name : comp; };
   const rowH = (row) => (row.size || 13) + (row.k === 'gap' ? 0 : 4);
   const TONE = { ink: T.ink, muted: T.muted, ok: [0x2F, 0x6B, 0x4F], warn: [0x8C, 0x36, 0x00] };
@@ -700,7 +707,7 @@ export async function mountComposer(opts) {
   function activeRun() { return CL.viewStoreActive(prompts.store); }
   function drawPromptWindow() {
     const d = new JR.DL(), v = prompts.store.views[prompts.viewId], name = viewName(prompts.viewId), act = activeRun();
-    prompts.hits = {};
+    prompts.hits = {}; prompts.rects = {};
     d.node(1, JR.NF.HIT).rect(0, 0, PW.w, PW.h, col(T.page)).border(0, 0, PW.w, PW.h, 6, 1, col(T.line)).hit(0, 0, PW.w, PW.h);
     d.node(2).text(16, 29, 15, col(T.ink), FONTB, 'Prompt: ' + name).text(PW.w - 120, 29, 12, col(T.muted), FONT, 'view v' + versionOf(prompts.viewId), { maxw: 80 });
     d.node(3, JR.NF.HIT).stroke([['M', PW.w - 32, 15], ['L', PW.w - 18, 29]], col(T.muted), { width: 1.5, cap: 'round' }).stroke([['M', PW.w - 18, 15], ['L', PW.w - 32, 29]], col(T.muted), { width: 1.5, cap: 'round' }).hit(PW.w - 40, 8, 30, 30);
@@ -720,12 +727,12 @@ export async function mountComposer(opts) {
     rows.forEach((rw, i) => {
       const h = rowH(rw), top = y - prompts.scroll; y += h;
       if (top < 0 || top + h > PWL.h || rw.k === 'gap') return;
-      const base = PWL.y + top, id = 100 + i, x0 = 36 + (rw.indent || 0) * 14, c = col(TONE[rw.tone] || T.ink);
+      const base = PWL.y + top, id = 100 + i; if (rw.hit) prompts.rects[id] = { x: 0, y: base, w: PW.w, h }; const x0 = 36 + (rw.indent || 0) * 14, c = col(TONE[rw.tone] || T.ink);
       d.node(5000 + i).rect(23, base, 1, h, col(T.line));
       if (rw.k === 'head') { d.node(6000 + i).rrect(19, base + 3, 9, 9, 4.5, c);
         d.node(id, JR.NF.HIT).text(36, base + 13, 13, c, FONTB, rw.text, { maxw: PW.w - 36 - 44, ellipsis: true }).stroke(isOpen(rw.entry) ? [['M', PW.w - 34, base + 11], ['L', PW.w - 28, base + 5], ['L', PW.w - 22, base + 11]] : [['M', PW.w - 34, base + 5], ['L', PW.w - 28, base + 11], ['L', PW.w - 22, base + 5]], col(T.muted), { width: 1.5, cap: 'round', join: 'round' }).hit(24, base, PW.w - 30, h);
         prompts.hits[id] = rw.hit; }
-      else if (rw.k === 'result') { d.node(id, JR.NF.HIT).text(x0, base + 13, 13, c, FONTB, rw.text, { maxw: PW.w - x0 - 16, ellipsis: true }).rect(x0, base + 15, Math.min(PW.w - x0 - 16, 8 * rw.text.length), 1, c).hit(x0, base, PW.w - x0 - 8, h); prompts.hits[id] = rw.hit; }
+      else if (rw.k === 'result' || rw.k === 'version') { d.node(id, JR.NF.HIT).text(x0, base + 13, 13, c, FONTB, rw.text, { maxw: PW.w - x0 - 16, ellipsis: true }).rect(x0, base + 15, Math.min(PW.w - x0 - 16, 8 * rw.text.length), 1, c).hit(x0, base, PW.w - x0 - 8, h); prompts.hits[id] = rw.hit; }
       else d.node(id).text(x0, base + (rw.size || 13) , rw.size || 13, c, rw.bold ? FONTB : FONT, rw.text, { maxw: PW.w - x0 - 12, ellipsis: true });
       drawn++;
     });
@@ -761,6 +768,14 @@ export async function mountComposer(opts) {
       label: 'page', available: ok,
       exec: (name, args) => { if (!ok()) return Promise.reject(new Error('the workflow page tools are not here (standalone composer)')); return window.exp7.modelContext.executeTool(name, args || {}); },
       gates: () => { try { return (window.exp7.pipelineState && window.exp7.pipelineState().gates) || {}; } catch (e) { return {}; } },
+      /* the finished stage 8 view store (views.json as the page loaded it), for this brief; the page keeps it in its pipeline state */
+      artStore: async (briefId) => {
+        const PLs = ok() && typeof window.exp7.pipelineState === 'function' ? window.exp7.pipelineState() : null;
+        if (!PLs) throw new Error('the workflow page has no pipeline state here (standalone composer)');
+        const v = PLs.view; if (!v || !v.store) throw new Error('the page has no stage 8 view in this page session (run stage 8 again here)');
+        if (briefId && v.store.briefId !== briefId) throw new Error('the page\'s stage 8 view is for brief ' + v.store.briefId + ', not ' + briefId);
+        return JSON.parse(JSON.stringify(v.store));
+      },
       makeBrief: async (text) => {
         const ta = document.getElementById('briefText'), btn = document.getElementById('btnMake');
         if (!ta || !btn || !ok()) throw new Error('the workflow page has no What to make field here');
@@ -817,11 +832,12 @@ export async function mountComposer(opts) {
       if (plan.action === 'run') {
         patchEntry(id, Object.assign(patch, { status: 'running', detail: 'running ' + plan.reason }), 'running ' + plan.reason);
         try { const out = await host.exec('pipeline.run_stage', { stage: plan.stage, waitMs: 90000 }); patchEntry(id, { lastRun: { stage: plan.stage, status: out && out.status, at: nowIso() } }, 'stage ' + plan.stage + ' returned ' + (out && out.status)); }
-        catch (err) { patchEntry(id, { status: 'failed', stage: plan.stage, detail: 'stage ' + plan.stage + ' failed: ' + ((err && err.message) || err) }, 'stage ' + plan.stage + ' threw: ' + ((err && err.message) || err)); }
+        catch (err) { patchEntry(id, { status: 'failed', stage: plan.stage, detail: 'stage ' + plan.stage + ' failed: ' + ((err && err.message) || err) }, 'stage ' + plan.stage + ' threw: ' + ((err && err.message) || err)); return true; }
+        if (plan.stage === 8 && CL.viewStoreFind(prompts.store, id).entry.lastRun.status === 'PASS') await captureArt(id);
         return true;
       }
       patchEntry(id, patch, plan.reason && (plan.action === 'wait-gate' || plan.action === 'failed' || plan.action === 'blocked') ? plan.reason : null);
-      if (plan.action === 'done') { const now = nowIso(); CL.viewStoreComplete(prompts.store, id, { dir: ps && ps.dir || null, briefId: cur.brief.id, replaced: false, note: 'Version recorded for this layer. The built art stays in the pipeline sandbox (' + (ps && ps.dir || 'pipeline') + '); it is not copied into this renderer, whose font ids differ.' }, now); CL.entryLog(CL.viewStoreFind(prompts.store, id).entry, now, 'run done: view v' + versionOf(act.viewId)); persist(now); }
+      if (plan.action === 'done') { await finishRun(id, cur, ps, act.viewId); }
       return true;
     } finally { prompts.busy = false; if (!activeRun()) stopTicker(); }
   }
@@ -838,6 +854,7 @@ export async function mountComposer(opts) {
     if (h.type === 'close') closePrompt();
     else if (h.type === 'submit') { submitPrompt(null, prompts.viewId); CL.recordInteraction(interactions, { type: 'prompt-submit-click', view: prompts.viewId, source: 'pointer' }); scheduleLiveInbox(); }
     else if (h.type === 'cancel') cancelPrompt(h.entry);
+    else if (h.type === 'use') { useVersion(prompts.viewId, h.n); CL.recordInteraction(interactions, { type: 'prompt-use-version', view: prompts.viewId, n: h.n, source: 'pointer' }); scheduleLiveInbox(); }
     else if (h.type === 'toggle') { prompts.expanded[h.entry] = !isOpen(h.entry); drawPromptWindow(); }
     else if (h.type === 'result') { const f = CL.viewStoreFind(prompts.store, h.entry); const L = f && layers.find(x => x.comp === f.viewId); if (L) { sel = layers.indexOf(L); drawPanel(); redraw(); } }
     return true;
@@ -853,22 +870,152 @@ export async function mountComposer(opts) {
     await syncFromBridge(); if (prompts.open) drawPromptWindow(); drawPanel(); return prompts.store;
   }
 
+
+  /* ---- layer art: a finished run replaces the layer's view with the stage 8 output, drawn by this composer ---- */
+  const artCache = new Map();
+  const artBridgeURL = (name, id, extra) => new URL('/view-art', packBase).href + '?name=' + encodeURIComponent(name) + (id ? '&id=' + encodeURIComponent(id) : '') + (extra || '');
+  async function artBridgePut(art) {
+    try { const rsp = await fetch(artBridgeURL(prompts.name, art.hash), { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify(art) }); if (!rsp.ok) throw new Error('HTTP ' + rsp.status); return { ok: true }; }
+    catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+  }
+  async function artBridgeGet(hash) {
+    if (!prompts.useBridge) return null;
+    try { const rsp = await fetch(artBridgeURL(prompts.name, hash), { cache: 'no-store' }); if (!rsp.ok) throw new Error('HTTP ' + rsp.status); const j = await rsp.json(); return j && j.art ? CL.artParse(j.art) : null; }
+    catch (e) { return null; }
+  }
+  /* page storage first, then the loopback bridge. The art is kept per store name and content hash. */
+  async function persistArt(art) {
+    artCache.set(art.hash, art);
+    const ls = lsOf(), local = ls ? CL.artSave(ls, CL.artKeyOf(prompts.name, art.hash), art) : { ok: false, error: 'no localStorage' };
+    const bridge = prompts.useBridge ? await artBridgePut(art) : { ok: null };
+    return { page: !!local.ok, pageError: local.ok ? null : local.error, bridge: bridge.ok, bridgeError: bridge.ok === false ? bridge.error : null, bytes: JSON.stringify(art).length };
+  }
+  async function getArt(hash) {
+    if (artCache.has(hash)) return artCache.get(hash);
+    const ls = lsOf(); let a = ls ? CL.artLoad(ls, CL.artKeyOf(prompts.name, hash)) : null;
+    if (!a) a = await artBridgeGet(hash);
+    if (a) artCache.set(hash, a);
+    return a;
+  }
+  async function captureArt(entryId) {
+    const f = CL.viewStoreFind(prompts.store, entryId); if (!f || !f.entry.brief) return null;
+    try {
+      const pageStore = await hostOf().artStore(f.entry.brief.id);
+      const art = CL.artFromPageStore(pageStore, { briefId: f.entry.brief.id, now: nowIso() });
+      const stored = await persistArt(art);
+      patchEntry(entryId, { art: CL.artRef(art, stored.bytes), artStored: stored, artError: null }, 'stage 8 art captured (' + art.kind + ' ' + art.hash + ', ' + Math.round(stored.bytes / 1024) + ' KB, page storage ' + (stored.page ? 'ok' : 'failed') + (prompts.useBridge ? ', bridge ' + (stored.bridge ? 'ok' : 'failed') : '') + ')');
+      return art;
+    } catch (err) { const m = (err && err.message) || String(err); patchEntry(entryId, { art: null, artError: m }, 'stage 8 art not captured: ' + m); return null; }
+  }
+  const midOf = (q) => mul(add(q[0], q[2]), 0.5);
+  /* Draw the art as the layer's view: remap fonts, load the card and art scenes, hug the quad to the GPU ink. Throws, leaving the
+     layer as it was, when anything fails or nothing is drawn. Returns the evidence of what was drawn. */
+  async function applyArtToLayer(L, art, o) {
+    o = o || {};
+    const map = CL.artFontMap(art, (n) => W.JRViews.fontId(n)), dls = CL.artDLs(art, map);
+    const prev = L.art ? { art: L.art, snap: snapshotPose(L), start: L.start, committed: L.committed } : null;
+    const c = midOf(L.q);
+    if (!L.art && !L.base) L.base = { snap: snapshotPose(L), start: L.start, committed: L.committed, fields: (L.fields || []).length };
+    try {
+      detachFields(L);
+      L.scene.load(dls.card);
+      if (!L.scene2) L.scene2 = r.createScene(P.artW, P.artH);
+      L.scene2.load(dls.over);
+      L.scene2.setGroupPose(art.over.group, [1, 0, 0, 1], [0, 0], [CL.artOverlayShift(art), 0], 1);
+      L.art = { n: o.n != null ? o.n : 0, id: art.id, hash: art.hash, kind: art.kind, card: art.card.size, over: art.over.size, fontMap: map };
+      L.originX = 0; L.originY = 0; L.w = art.card.size.w; L.h = art.card.size.h; L.fitK = 1; delete L.boundsW;
+      L.q = [[c[0] - L.w / 2, c[1] - L.h / 2], [c[0] + L.w / 2, c[1] - L.h / 2], [c[0] + L.w / 2, c[1] + L.h / 2], [c[0] - L.w / 2, c[1] + L.h / 2]]; L.pivot = c.slice();
+      pose(L); redraw();
+      const ink = await fitLayerInk(L);
+      if (!ink || ink.empty || !(ink.w > 2 && ink.h > 2)) throw new Error('the layer drew nothing (no ink on the GPU after loading the art)');
+      /* the hug moves the quad to the ink's centre; put that centre back where the layer was so showing versions again never drifts */
+      { const nc = midOf(L.q), dx = c[0] - nc[0], dy = c[1] - nc[1];
+        if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) { L.q = L.q.map((p) => [p[0] + dx, p[1] + dy]); L.pivot = [L.pivot[0] + dx, L.pivot[1] + dy]; L.start = snapshotPose(L); L.committed = L.start; pose(L); } }
+      redraw(); drawPanel();
+      return { at: nowIso(), kind: art.kind, hash: art.hash, card: { w: art.card.size.w, h: art.card.size.h }, ink: { w: Math.round(ink.w * 10) / 10, h: Math.round(ink.h * 10) / 10, px: ink.ink }, fonts: map };
+    } catch (err) {
+      if (prev) { L.art = null; try { const pa = artCache.get(prev.art.hash); if (pa) { await applyArtToLayer(L, pa, { n: prev.art.n, noRollback: true }); } else showBase(L); } catch (e2) { showBase(L); } }
+      else showBase(L);
+      throw err;
+    }
+  }
+  /* Back to the original Exp7 view (the live layout the layer had before any art). */
+  function showBase(L) {
+    if (!L.art && !L.base) return false;
+    L.art = null;
+    if (L.scene2) { try { L.scene2.load(new JR.DL()); } catch (e) {} }
+    const b = L.base; L.base = null;
+    if (b) {
+      applySnapshot(L, b.snap); L.start = b.start; L.committed = b.committed;
+    }
+    drawPanel(); redraw(); return true;
+  }
+  const findLayer = (comp) => layers.find((x) => x.comp === comp);
+  async function finishRun(id, cur, ps, viewId) {
+    const now = nowIso(); let art = null;
+    if (cur.art && cur.art.hash) art = await getArt(cur.art.hash);
+    if (!art && !cur.artError) art = await captureArt(id);
+    const why = art ? null : (CL.viewStoreFind(prompts.store, id).entry.artError || 'no stage 8 art was captured for this run');
+    CL.viewStoreComplete(prompts.store, id, { dir: ps && ps.dir || null, briefId: cur.brief.id, replaced: false, note: art ? 'Drawing the stage 8 art on the layer...' : 'Not drawn on the layer: ' + why }, now);
+    const ent = CL.viewStoreFind(prompts.store, id).entry;
+    CL.viewStoreRecordVersion(prompts.store, id, { art: art ? CL.artRef(art, (ent.artStored && ent.artStored.bytes) || null) : null, error: why, stored: ent.artStored || null }, now);
+    CL.entryLog(ent, now, 'run done: view v' + ent.result.version);
+    persist(now);
+    if (!art) return;
+    const L = findLayer(viewId);
+    try {
+      const drawn = await applyArtToLayer(L, art, { n: ent.result.version });
+      const t = nowIso(); CL.viewStoreMarkDrawn(prompts.store, id, drawn, t);
+      CL.entryLog(CL.viewStoreFind(prompts.store, id).entry, t, 'view v' + ent.result.version + ' drawn on the ' + L.name + ' layer (ink ' + drawn.ink.w + ' x ' + drawn.ink.h + ' px on the GPU)');
+    } catch (err) {
+      const m = (err && err.message) || String(err), t = nowIso();
+      CL.viewStoreMarkNotDrawn(prompts.store, id, m, t); CL.entryLog(CL.viewStoreFind(prompts.store, id).entry, t, 'view v' + ent.result.version + ' NOT drawn: ' + m);
+    }
+    persist(nowIso());
+  }
+  /* Show a kept version again: n = 0 is the original view, n > 0 a finished run's art. Strict: says why when it cannot. */
+  async function useVersion(comp, n) {
+    const L = findLayer(comp), view = prompts.store.views[comp], fail = (m) => { prompts.msg = m; prompts.msgBad = true; if (prompts.open) drawPromptWindow(); return { ok: false, error: m }; };
+    if (!L || !view) return fail('No such view: ' + comp);
+    const now = nowIso();
+    if (n === 0) { showBase(L); CL.viewStoreSelectVersion(prompts.store, comp, 0, now); prompts.msg = L.name + ' shows the original view again.'; prompts.msgBad = false; persist(now); return { ok: true, n: 0 }; }
+    const rec = (view.versions || []).find((x) => x.n === n && x.art); if (!rec) return fail('View v' + n + ' has no art kept (it was not captured).');
+    const art = await getArt(rec.art.hash); if (!art) return fail('The art for v' + n + ' is not in page storage or on the bridge any more.');
+    try {
+      const drawn = await applyArtToLayer(L, art, { n });
+      const t = nowIso(); rec.replaced = true; rec.drawn = drawn; rec.drawnAt = t; rec.error = null; CL.viewStoreSelectVersion(prompts.store, comp, n, t);
+      const f = CL.viewStoreFind(prompts.store, rec.entry); if (f) { f.entry.result.replaced = true; f.entry.result.drawn = drawn; CL.entryLog(f.entry, t, 'view v' + n + ' shown on the ' + L.name + ' layer again'); f.entry.updatedAt = t; }
+      prompts.msg = L.name + ' shows view v' + n + '.'; prompts.msgBad = false; persist(t); return { ok: true, n, drawn };
+    } catch (err) { return fail('View v' + n + ' did not draw: ' + ((err && err.message) || err)); }
+  }
+  /* After a reload: draw each view's current version again from page storage or the bridge. */
+  async function restoreArts() {
+    const out = [];
+    for (const comp of Object.keys(prompts.store.views)) { const v = prompts.store.views[comp]; if (CL.viewCurrentN(v) > 0 && findLayer(comp)) { const res = await useVersion(comp, v.current); out.push(Object.assign({ view: comp }, res)); if (!res.ok) errors.push('restore ' + comp + ': ' + res.error); } }
+    return out;
+  }
+  const artApi = { apply: applyArtToLayer, show: showBase, use: useVersion, restore: restoreArts, capture: captureArt, persist: persistArt, get: getArt, cache: artCache, fit: fitLayerInk, current: (comp) => CL.viewCurrentN(prompts.store.views[comp]), reset: () => { layers.forEach((L) => { if (L.art) showBase(L); }); }, bridgeURL: artBridgeURL,
+    deleteBridgeArts: async (name) => { try { const rsp = await fetch(artBridgeURL(name, null, '&delete=1'), { method: 'POST', cache: 'no-store', body: '{}' }); return rsp.ok; } catch (e) { return false; } },
+    removeLocal: (name) => { const ls = lsOf(); if (!ls) return 0; const pre = CL.artKeyOf(name, ''); let n = 0; for (const k of Object.keys(ls)) { if (k.indexOf(pre) === 0) { ls.removeItem(k); n++; } } return n; } };
+
   const promptsApi = {
     state: prompts, PW, PWF, PWL, open: openPrompt, close: closePrompt, isOpen: () => prompts.open, viewId: () => prompts.viewId, buttons: promptButtons,
     submit: submitPrompt, tick: tickPrompts, cancel: cancelPrompt, store: () => prompts.store, rows: promptRows, setHost: (h) => { prompts.host = h; }, hostLabel: () => hostOf().label,
     setNoTimer: (b) => { prompts.noTimer = !!b; if (b) stopTicker(); else if (activeRun()) startTicker(); },
-    field: ensureField, fieldRect: () => ({ x: PW.x + PWF.x, y: PW.y + PWF.y, w: PWF.w, h: PWF.h }), reload: reloadPromptStore, persist, draw: drawPromptWindow, syncFromBridge, bridgePut,
+    field: ensureField, fieldRect: () => ({ x: PW.x + PWF.x, y: PW.y + PWF.y, w: PWF.w, h: PWF.h }), art: artApi, reload: reloadPromptStore, persist, draw: drawPromptWindow, syncFromBridge, bridgePut,
     toggle: (id) => { prompts.expanded[id] = !isOpen(id); drawPromptWindow(); },
     sandbox: (name, o) => { const keep = { store: prompts.store, key: prompts.key, name: prompts.name, useBridge: prompts.useBridge, drafts: prompts.drafts, expanded: prompts.expanded, viewId: prompts.viewId, scroll: prompts.scroll, msg: prompts.msg, host: prompts.host, noTimer: prompts.noTimer, bridge: prompts.bridge, local: prompts.local };
       stopTicker(); prompts.name = name; prompts.key = storeKeyOf(name); prompts.store = (o && o.keep) ? (CL.viewStoreLoad(lsOf(), prompts.key) || CL.viewStoreEmpty(nowIso())) : CL.viewStoreEmpty(nowIso()); prompts.useBridge = BRIDGE_HTTP && !!(o && o.bridge); prompts.drafts = {}; prompts.expanded = {}; prompts.scroll = 0; prompts.msg = ''; prompts.host = null; prompts.noTimer = true; prompts.bridge = { ok: null, at: null, error: null };
-      const myKey = prompts.key; let done = false; return { name, key: myKey, restore: (opts) => { if (done) return; done = true; if (!(opts && opts.keepData)) { try { lsOf() && lsOf().removeItem(myKey); } catch (e) {} } stopTicker(); Object.assign(prompts, keep); prompts.noTimer = keep.noTimer; if (prompts.open) { drawPromptWindow(); } drawPanel(); if (activeRun()) startTicker(); } }; },
+      const myKey = prompts.key; let done = false; return { name, key: myKey, restore: (opts) => { if (done) return; done = true; if (!(opts && opts.keepData)) { try { lsOf() && lsOf().removeItem(myKey); } catch (e) {} try { artApi.removeLocal(name); } catch (e) {} } stopTicker(); Object.assign(prompts, keep); prompts.noTimer = keep.noTimer; if (prompts.open) { drawPromptWindow(); } drawPanel(); if (activeRun()) startTicker(); } }; },
     deleteBridgeStore: async (name) => { try { const rsp = await fetch(bridgeURL(name, '&delete=1'), { method: 'POST', cache: 'no-store', body: '{}' }); return rsp.ok; } catch (e) { return false; } },
     bridgeURL, qget
   };
 
   /* ---- pointer routing: panel, gizmo, then the layers from the top (hit fallthrough), taps to the view's own handlers ---- */
   const pt = e => CL.eventToCanvas(e, canvas.getBoundingClientRect(), CW, CH);
-  async function tapAt(a) { for (let i = layers.length - 1; i >= 0; i--) { const L = layers[i]; if (!L.visible || L.locked) continue; const id = L.scene.hit(a[0], a[1]); if (id == null) continue;
+  async function tapAt(a) { for (let i = layers.length - 1; i >= 0; i--) { const L = layers[i]; if (!L.visible || L.locked) continue;
+      if (L.art) { const id2 = L.scene2 ? L.scene2.hit(a[0], a[1]) : null, id1 = id2 == null ? L.scene.hit(a[0], a[1]) : null; if (id2 == null && id1 == null) continue; return { layer: i, id: id2 != null ? id2 : id1, art: true, part: id2 != null ? 'art' : 'card', n: L.art.n, key: null, act: null }; }
+      const id = L.scene.hit(a[0], a[1]); if (id == null) continue;
       const n = nodeForTap(L, id, a); if (n && n.vm && (n.flags & 1) && await tap(L, n)) { relayoutToBounds(L); L.taps = (L.taps || 0) + 1; }
       return { layer: i, id, key: n && n.key, act: n && n.vm && n.vm.act }; } return null; }
   function fieldAt(canvasPt) {
@@ -957,7 +1104,7 @@ export async function mountComposer(opts) {
     relayoutToBounds, layoutWidthOf, resolveDisplayDpr: () => dpr, canvasEl: canvas,
     attachFields, detachFields, placeComposerFields, snapshotPose, applySnapshot, nodeForTap,
     fieldAt, focusComposerField, taIsActive, prompts: promptsApi,
-    fieldRecords: L => CL.fieldRecords(L), fieldValueOf: (L, n) => CL.fieldValueOf(L, n) };
+    packURL: (rel) => packURL(rel).href, fieldRecords: L => CL.fieldRecords(L), fieldValueOf: (L, n) => CL.fieldValueOf(L, n) };
   try { await reloadPromptStore(); if (activeRun()) startTicker(); } catch (e) { errors.push('prompt store: ' + (e && e.message || e)); }
   drawPanel(); redraw();
   status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);
@@ -1027,6 +1174,8 @@ export async function mountComposer(opts) {
       statusEl.textContent += '\nresult file: ' + post;
     }
   }
+  /* After the proofs (which run on the original views), draw each view's kept stage 8 art again. */
+  try { const restored = await restoreArts(); if (restored.length) status('Composer: ' + restored.length + ' layer(s) show their finished stage 8 art again: ' + restored.map(x => x.view + (x.ok ? ' v' + x.n : ' failed')).join(', ')); } catch (e) { errors.push('restore art: ' + (e && e.message || e)); }
   } finally {
     /* Do not restore on a successful mount: live drags after proofs still need pack JRViews. */
     if (readyEl.dataset.ready !== "1") {

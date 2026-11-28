@@ -1,0 +1,6 @@
+file:///tmp/ff/tests/exp7-composer/layer-art.test.mjs:8
+  VIEW_STORE_FORMAT, ART_FORMAT, DL_MAGIC, b64ToBytes, bytesToB64, dlWalk, dlFontsUsed, dlTexts, remapDLFonts, artFontMap, artDLs, artOverlayShift,
+                     ^^^^^^^^^^
+SyntaxError: The requested module './composer-lib.mjs' does not provide an export named 'ART_FORMAT'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)

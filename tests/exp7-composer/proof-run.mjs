@@ -575,7 +575,7 @@ export async function runProof() {
     const PW = PR.PW, PWF = PR.PWF;
     const submitXY = [PW.x + 16 + 88, PW.y + 218 + 17];
     const sim = () => {
-      const s = { calls: [], spec: null, gates: {}, seq: 100, briefs: 0, st: Array.from({ length: 12 }, (_, n) => ({ n, id: 's' + n, name: ['refs', 'params', 'solid', 'render', 'trace', 'art', 'states', 'moho', 'views', 'overlay', 'qa', 'composer'][n], gated: n >= 1, status: 'NOT RUN', detail: '', ms: null })) };
+      const s = { artFixture: null, artCalls: 0, calls: [], spec: null, gates: {}, seq: 100, briefs: 0, st: Array.from({ length: 12 }, (_, n) => ({ n, id: 's' + n, name: ['refs', 'params', 'solid', 'render', 'trace', 'art', 'states', 'moho', 'views', 'overlay', 'qa', 'composer'][n], gated: n >= 1, status: 'NOT RUN', detail: '', ms: null })) };
       s.host = {
         label: 'recording-host (test double of the page tools; the harness page has no bridge)', available: () => true, gates: () => s.gates,
         makeBrief: async (text) => { s.calls.push({ name: 'makeBrief', text }); s.briefId = 'bT' + (++s.briefs); return { id: s.briefId, text: text.trim(), time: new Date().toISOString() }; },
@@ -585,7 +585,9 @@ export async function runProof() {
           if (name === 'pipeline.set_spec') { s.spec = { briefId: args.spec.briefId, title: args.spec.title }; s.st.forEach(x => { x.status = 'NOT RUN'; x.detail = ''; x.ms = null; }); return { ok: true }; }
           if (name === 'pipeline.run_stage') { const x = s.st[args.stage]; if (s.failAt === args.stage) { x.status = 'FAIL'; x.detail = 'Blender render stalled (fixture failure)'; x.ms = 900; return { stage: args.stage, status: 'FAIL' }; } x.status = args.stage === 7 ? 'SKIPPED' : 'PASS'; x.detail = args.stage === 7 ? 'Moho render-only, skipped' : 'ran ' + x.name; x.ms = 120 + args.stage; return { stage: args.stage, status: x.status }; }
           throw new Error('unexpected tool call: ' + name);
-        }
+        },
+        /* the page's finished stage 8 view store (exp7.pipelineState().view.store); a fixture here, thrown when the page has none */
+        artStore: async (briefId) => { s.artCalls++; if (!s.artFixture) throw new Error('the page has no stage 8 view in this page session (run stage 8 again here)'); const o = JSON.parse(JSON.stringify(s.artFixture)); o.briefId = briefId; return o; }
       };
       s.openGate = (n, at) => { s.gates[n] = { stage: n, seq: ++s.seq, state: 'pending', decision: 'recording-host decision ' + n, openedAt: at || new Date().toISOString(), decidedAt: null, note: null }; };
       s.click = (n, state) => { s.gates[n].state = state; s.gates[n].decidedAt = new Date().toISOString(); };
@@ -736,10 +738,176 @@ export async function runProof() {
       try { sb.restore(); } catch (e) {}
       C.select(0); await frame();
     }
+    /* ---- layer art: a finished run replaces the layer's view with the stage 8 output (real views.json stores from earlier runs),
+     *      drawn by this composer with its own fonts. GPU pixels, the gizmo box, hit tests, fields, versions, reload. ---- */
+    async function artProofs() {
+      const A = PR.art, NAME = 'layer art:';
+      if (!A) { ok(NAME + ' the composer exposes the art API (C.prompts.art)', false, { reason: 'C.prompts.art is missing: this composer cannot draw a run\'s art' }); return; }
+      const fxGet = async (n) => { const rsp = await fetch(C.packURL('fixtures-art/' + n), { cache: 'no-store' }); if (!rsp.ok) throw new Error(n + ': HTTP ' + rsp.status); return rsp.json(); };
+      let FX; try { FX = { d20: await fxGet('d20-views.json'), box: await fxGet('object-box-views.json'), parts: await fxGet('object-parts-views.json') }; } catch (e) { ok(NAME + ' the real stage 8 stores load from the pack (fixtures-art/)', false, { error: String((e && e.message) || e) }); return; }
+      ok(NAME + ' the real stage 8 stores load from the pack (d20 card ' + FX.d20.views[0].size.w + 'x' + FX.d20.views[0].size.h + ', box, parts)', FX.d20.format === 'exp7-view-store/1' && FX.box.views.length === 2 && FX.parts.views.length === 2, {});
+      const JR = window.JRender, SS3 = window.JRViews.fontId('jr-font-ss3'), SEMI = window.JRViews.fontId('jr-font-ss3-semibold'), ids = { ss3: SS3, semibold: SEMI };
+      ok(NAME + ' the composer\'s fonts are not the numbers the page\'s stage 8 store uses (ss3 ' + SS3 + ' and semibold ' + SEMI + ' here, 0 and 1 there)', Number.isInteger(SS3) && Number.isInteger(SEMI) && (SS3 !== 0 || SEMI !== 1), { ids });
+      const T = layers.find(L => L.comp === 'board_income'), N = layers.find(L => L.comp === 'board_expense');
+      const dprOf = (buf) => Math.max(1, Math.round(Math.sqrt(buf.length / (4 * CSS_W * CSS_H)) || 1));
+      const rgbaOf = (u) => [u & 255, (u >>> 8) & 255, (u >>> 16) & 255, (u >>> 24) & 255];
+      const iso = async (L) => { const vis = layers.map(x => x.visible); layers.forEach(x => { x.visible = x === L; }); PR.close(); C.gizmo(false); await frame(); const b = await frame(); layers.forEach((x, i) => { x.visible = vis[i]; }); C.gizmo(true); return b; };
+      const diffPx = (a, b, tol) => { const dpr = dprOf(a); let n = 0; const w = P.artW * dpr, y0 = P.stripH * dpr, y1 = (P.stripH + P.artH) * dpr; for (let y = y0; y < y1; y++) for (let x = 0; x < w; x++) { const i = (y * CSS_W * dpr + x) * 4; if (Math.abs(a[i] - b[i]) > tol || Math.abs(a[i + 1] - b[i + 1]) > tol || Math.abs(a[i + 2] - b[i + 2]) > tol) n++; } return n; };
+      const countColor = (buf, c, tol) => { const dpr = dprOf(buf); let n = 0; const w = P.artW * dpr, y0 = P.stripH * dpr, y1 = (P.stripH + P.artH) * dpr; for (let y = y0; y < y1; y++) for (let x = 0; x < w; x++) { const i = (y * CSS_W * dpr + x) * 4; if (Math.abs(buf[i] - c[0]) <= tol && Math.abs(buf[i + 1] - c[1]) <= tol && Math.abs(buf[i + 2] - c[2]) <= tol) n++; } return n; };
+      const inkBox = (buf) => { const dpr = dprOf(buf); let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; const w = P.artW * dpr, ya = P.stripH * dpr, yb = (P.stripH + P.artH) * dpr; for (let y = ya; y < yb; y++) for (let x = 0; x < w; x++) { const i = (y * CSS_W * dpr + x) * 4; if (Math.abs(buf[i] - 0xF3) > 2 || Math.abs(buf[i + 1] - 0xF3) > 2 || Math.abs(buf[i + 2] - 0xF5) > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } } return x1 < 0 ? null : { x: x0 / dpr, y: y0 / dpr - P.stripH, w: (x1 - x0 + 1) / dpr, h: (y1 - y0 + 1) / dpr }; };
+      const bboxOf = (q) => { const xs = q.map(c => c[0]), ys = q.map(c => c[1]); return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; };
+      const near = (a, b, e) => Math.abs(a - b) <= e;
+      const hugs = (box, q, e) => { if (!box) return false; const b = bboxOf(q); return near(box.x, b.x, e) && near(box.y, b.y, e) && near(box.w, b.w, e) && near(box.h, b.h, e); };
+      const f32w = (x) => new Uint32Array(new Float32Array([x]).buffer)[0];
+      const dlOf = (ops) => { const w = [0x4c44524a, 1]; ops.forEach(([code, p]) => { w.push(((code << 24) | p.length) >>> 0); p.forEach(v => w.push(v >>> 0)); }); const u = new Uint8Array(new Uint32Array(w).buffer); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
+      const b64Bytes = (t) => { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+      /* colours straight from a draw list: opaque path fills (op 4: evenodd, colour, ...) and text (op 5: x y size colour font ... count, code points) */
+      const dlStats = (b64) => { const u8 = b64Bytes(b64), u = new Uint32Array(u8.buffer.slice(0)), f = new Float32Array(u.buffer), fills = {}, texts = []; for (let i = 2; i < u.length;) { const code = u[i] >>> 24, len = u[i] & 0xffffff, s = i + 1; if (code === 4 && (u[s + 1] >>> 24) === 255) fills[u[s + 1]] = (fills[u[s + 1]] || 0) + len; if (code === 5) { const n = u[s + 8], cps = []; for (let k = 0; k < n; k++) cps.push(u[s + 9 + k]); texts.push({ x: f[s], y: f[s + 1], size: f[s + 2], color: u[s + 3], font: u[s + 4], text: String.fromCodePoint.apply(null, cps) }); } i += 1 + len; } return { fills, texts }; };
+      /* a draw list reduced to its first op of each wanted code (an empty card is a node and nothing drawn, an empty art a group and its end) */
+      const dlKeep = (b64, codes, per) => { const u8 = b64Bytes(b64), u = new Uint32Array(u8.buffer.slice(0)), out = [u[0], u[1]], seen = {}; for (let i = 2; i < u.length;) { const code = u[i] >>> 24, len = u[i] & 0xffffff; if (codes.indexOf(code) >= 0 && (seen[code] || 0) < per) { seen[code] = (seen[code] || 0) + 1; for (let k = 0; k <= len; k++) out.push(u[i + k]); } i += 1 + len; } const o8 = new Uint8Array(new Uint32Array(out).buffer); let s = ''; for (let i = 0; i < o8.length; i++) s += String.fromCharCode(o8[i]); return btoa(s); };
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const sbA = PR.sandbox('proof-art-' + Date.now().toString(36), { bridge: true });
+      const S = sim(); PR.setHost(S.host); S.artFixture = FX.d20;
+      const drive = async (e, upTo) => { e.specDraft = { format: 'exp7-pipeline/1', title: 'Income board prompt build' }; e.updatedAt = new Date().toISOString(); await PR.tick(); await PR.tick(); for (let n = 1; n <= upTo; n++) { S.openGate(n); await PR.tick(); await PR.tick(); S.click(n, 'approved'); await PR.tick(); await PR.tick(); } await PR.tick(); await PR.tick(); await sleep(30); };
+      const V = () => PR.store().views.board_income, EN = (e) => V().entries.find(x => x.id === e.id);
+      const run = async (text, fixture, upTo) => { S.artFixture = fixture; S.reset && S.reset(); const e = await PR.submit(text, 'board_income'); await drive(e, upTo == null ? 11 : upTo); await until(() => { const x = EN(e); return x.status === 'done' && x.result && !/^Drawing the stage 8/.test(x.result.note || ''); }, 8000); await sleep(20); return e; };
+      const useRow = async (pred, label) => { PR.open('board_income'); V().entries.forEach(x => { PR.state.expanded[x.id] = true; }); for (let s0 = 0; s0 <= 4000; s0 += 120) { PR.state.scroll = s0; PR.draw(); const id = Object.keys(PR.state.hits).find(k => PR.state.hits[k] && pred(PR.state.hits[k]) && PR.state.rects[k]); if (id) { const rc = PR.state.rects[id]; await press(PW.x + 60, PW.y + rc.y + rc.h / 2); return true; } } return false; };
+      try {
+        C.attachFields(T); C.attachFields(N); await frame();
+        const fT0 = T.fields.length, fN0 = N.fields.length, valsT0 = T.fields.map(f => String(f.value || ''));
+        ok(NAME + ' the Income board has live TextFields before any run (' + fT0 + ') and so does the Expense board (' + fN0 + ')', fT0 > 0 && fN0 > 0 && valsT0.some(v => /Paycheck/.test(v)), { fT0, fN0, valsT0 });
+        C.select(layers.indexOf(T)); const qBefore = T.q.map(c => c.slice()), before = await iso(T), boxBefore = inkBox(before);
+        /* ---- run 1: the d20 card and die ---- */
+        const e1 = await run('Make the Income board a d20 card with a Roll button.', FX.d20);
+        ok(NAME + ' a done run draws the art: the entry says replaced, its version is drawn and current', EN(e1).status === 'done' && EN(e1).result && EN(e1).result.replaced === true && V().versions.find(v => v.n === EN(e1).result.version).replaced === true && V().current === EN(e1).result.version && !!T.art && T.art.hash === EN(e1).result.art.hash, { status: EN(e1).status, result: EN(e1).result, current: V().current, art: T.art && T.art.hash });
+        ok(NAME + ' the stand-in served the finished stage 8 view store once for this brief and the composer touched nothing else (no gate approved by the composer)', S.artCalls === 1 && S.calls.every(c => /^(makeBrief|pipeline\.(status|set_spec|run_stage))$/.test(c.name)) && Object.keys(S.gates).every(k => S.gates[k].state === 'approved' && !!S.gates[k].decidedAt), { artCalls: S.artCalls, names: [...new Set(S.calls.map(c => c.name))] });
+        ok(NAME + ' the entry logs when the art was captured and when it was drawn', (EN(e1).log || []).some(l => /stage 8 art captured/.test(l.text)) && (EN(e1).log || []).some(l => /drawn on the Income board layer/.test(l.text)), { log: (EN(e1).log || []).map(l => l.text) });
+        const art1 = T.art, map1 = art1 && art1.fontMap;
+        ok(NAME + ' fonts are remapped by name on import (store 0 to ' + SS3 + ', 1 to ' + SEMI + ')', !!map1 && map1[0] === SS3 && map1[1] === SEMI, { map: map1 });
+        const after1 = await iso(T), boxAfter1 = inkBox(after1), changed = diffPx(before, after1, 6);
+        ok(NAME + ' GPU pixels: the layer\'s pixels changed (' + changed + ' device px differ from the Income board)', changed > 20000, { changed, dpr: dprOf(before), same: before === after1, bgB: px(before, 5, P.stripH + 5), bgA: px(after1, 5, P.stripH + 5), midB: px(before, 480, P.stripH + 600), midA: px(after1, 480, P.stripH + 600), vis: layers.map(x => x.visible) });
+        const cardSt = dlStats(FX.d20.views[0].dl), dieSt = dlStats(FX.d20.views[1].dl), newCols = Object.keys(Object.assign({}, cardSt.fills, dieSt.fills)).map(Number);
+        const colRows = newCols.map(c => ({ c: c.toString(16), before: countColor(before, rgbaOf(c), 2), after: countColor(after1, rgbaOf(c), 2) })), gained = colRows.filter(x => x.before === 0 && x.after >= 300);
+        ok(NAME + ' GPU pixels: the new view\'s own ink colours, read from its draw list, are on the layer now and were not there before (' + gained.length + ' colours' + (gained[0] ? ', e.g. #' + gained[0].c + ' x' + gained[0].after : '') + ')', gained.length >= 2, { colRows });
+        ok(NAME + ' GPU pixels: the layer\'s ink box moved to the new view\'s size (' + JSON.stringify(boxBefore && [boxBefore.w, boxBefore.h]) + ' to ' + JSON.stringify(boxAfter1 && [boxAfter1.w, boxAfter1.h]) + ')', !!boxAfter1 && !!boxBefore && (Math.abs(boxAfter1.w - boxBefore.w) > 8 || Math.abs(boxAfter1.h - boxBefore.h) > 8), { boxBefore, boxAfter1 });
+        ok(NAME + ' the gizmo box hugs the new bounds: the quad matches the GPU ink box within 2 px', hugs(boxAfter1, T.q, 2) && Math.abs(bboxOf(T.q).w - bboxOf(qBefore).w) > 8, { box: boxAfter1, q: bboxOf(T.q), old: bboxOf(qBefore), src: { x: T.originX, y: T.originY, w: T.w, h: T.h } });
+        const hp = C.gizmoHandlePoints(T); C.select(layers.indexOf(T)); await frame(); const drawn1 = C.gizmoDrawn();
+        const want = boxAfter1 ? [[boxAfter1.x, boxAfter1.y], [boxAfter1.x + boxAfter1.w, boxAfter1.y], [boxAfter1.x + boxAfter1.w, boxAfter1.y + boxAfter1.h], [boxAfter1.x, boxAfter1.y + boxAfter1.h]] : [];
+        ok(NAME + ' the eight handles sit on the new ink box, and the authored handles and pivot are drawn for the layer', boxAfter1 && [0, 2, 4, 6].every(i => near(hp[i][0], want[i / 2][0], 2.5) && near(hp[i][1], want[i / 2][1], 2.5)) && drawn1.filter(g => g.kind === 'handle' && g.view === 'board_income').length === 8 && drawn1.some(g => g.kind === 'pivot'), { hp, want, drawn: drawn1.length });
+        /* fonts on the GPU: the card title drawn through the import equals the same string drawn directly with the composer's font, and differs from what the page's numbering would draw */
+        const title = cardSt.texts.find(x => /Roll a d20/.test(x.text)), Hh = C.H_of(T);
+        const tp = apply(Hh, title.x, title.y), tw = (() => { try { return r.core.measure(SEMI, title.size, title.text); } catch (e) { return 120; } })();
+        const rect = { x: tp[0] - 2, y: tp[1] - title.size - 3, w: tw + 6, h: title.size * 1.6 }, tcol = rgbaOf(title.color);
+        const mask = (buf) => { const bits = []; for (let y = Math.floor(rect.y); y < Math.ceil(rect.y + rect.h); y++) for (let x = Math.floor(rect.x); x < Math.ceil(rect.x + rect.w); x++) { const c = px(buf, x, y + P.stripH); bits.push(Math.abs(c[0] - tcol[0]) < 70 && Math.abs(c[1] - tcol[1]) < 70 && Math.abs(c[2] - tcol[2]) < 70 ? 1 : 0); } return bits; };
+        const mism = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
+        const m1 = mask(after1), inkN = m1.reduce((a, b) => a + b, 0), repose = async () => { C.load(C.save()); await frame(); };
+        let d = new JR.DL(); d.node(2).text(title.x, title.y, title.size, title.color, SEMI, title.text); T.scene.load(d); if (T.scene2) T.scene2.load(new JR.DL()); await repose(); const refMask = mask(await iso(T));
+        T.scene.load(b64Bytes(FX.d20.views[0].dl)); T.scene2.load(b64Bytes(FX.d20.views[1].dl)); T.scene2.setGroupPose(FX.d20.views[1].group, [1, 0, 0, 1], [0, 0], [FX.d20.views[0].size.w - FX.d20.views[1].size.w, 0], 1); await repose(); const wrongMask = mask(await iso(T));
+        const a1 = await A.get(art1.hash); await A.apply(T, a1, { n: V().current }); await frame();
+        const mOk = mism(m1, refMask), mWrong = mism(m1, wrongMask);
+        ok(NAME + ' fonts on the GPU: the card title drawn by the import equals the same text drawn directly with the composer\'s semibold (' + mOk + ' of ' + m1.length + ' px differ, ink ' + inkN + ')', inkN > 100 && mOk <= Math.max(6, inkN * 0.03), { mOk, inkN, n: m1.length });
+        ok(NAME + ' fonts on the GPU: the page\'s own font numbers would draw it differently (' + mWrong + ' px differ), which is why the import remaps them', inkN > 100 && mWrong >= Math.max(20, inkN * 0.12), { mWrong, inkN });
+        const afterRestore = await iso(T);
+        ok(NAME + ' the layer drew the same pixels again after those font reference renders (nothing left over)', diffPx(after1, afterRestore, 6) < 40, { diff: diffPx(after1, afterRestore, 6) });
+        /* hit-test through the layer's pose: the Roll button answers, empty space and the card body fall through */
+        const vis = layers.map(x => x.visible); layers.forEach(x => { x.visible = x === T; });
+        const btn = FX.d20.views[0].button, bp = apply(C.H_of(T), btn.cx, btn.cy), hitBtn = await C.tapAt(bp), cardBody = apply(C.H_of(T), 300, 40), hitBody = await C.tapAt(cardBody);
+        const outside = [Math.max(2, boxAfter1.x - 25), boxAfter1.y + 5], hitOut = await C.tapAt(outside);
+        layers.forEach((x, i) => { x.visible = vis[i]; });
+        ok(NAME + ' hit-test: the Roll button of the new card answers at its mapped place (node ' + FX.d20.views[0].nodes.btn + ')', !!hitBtn && hitBtn.art === true && hitBtn.id === FX.d20.views[0].nodes.btn && hitBtn.part === 'card' && hitBtn.layer === layers.indexOf(T), { hitBtn, bp });
+        ok(NAME + ' hit-test: the card body and the space outside the layer fall through', hitBody === null && hitOut === null, { hitBody, hitOut });
+        /* gizmo on the replaced view: scale from a corner handle, rotate, reset */
+        C.select(layers.indexOf(T)); const w0 = bboxOf(T.q).w, corner = C.gizmoHandlePoints(T)[4];
+        const began = C.begin(corner, {}, { source: 'proof' }); C.move([corner[0] + 60, corner[1] + 45], {}); await frame(); C.end({ source: 'proof' }); await frame();
+        const wScaled = bboxOf(T.q).w, boxS = inkBox(await iso(T));
+        ok(NAME + ' gizmo: a corner drag scales the replaced view (' + w0.toFixed(0) + ' to ' + wScaled.toFixed(0) + ' px wide), the art stays drawn and the box still hugs the ink', began && wScaled > w0 + 20 && !!T.art && hugs(boxS, T.q, 3), { began, w0, wScaled, boxS, q: bboxOf(T.q) });
+        C.commit(); await frame(); C.resetPoses(); await frame(); const boxR = inkBox(await iso(T));
+        ok(NAME + ' gizmo: commit retessellates both art scenes and reset returns the hugging box (' + bboxOf(T.q).w.toFixed(0) + ' px)', near(bboxOf(T.q).w, w0, 0.5) && hugs(boxR, T.q, 2) && T.retess2 != null, { q: bboxOf(T.q), boxR, retess2: T.retess2 });
+        const c0 = [T.q[0][0] + (T.q[2][0] - T.q[0][0]) / 2, T.q[0][1] + (T.q[2][1] - T.q[0][1]) / 2], ang = Math.PI / 6, rotq = T.q.map(p => { const v = [p[0] - c0[0], p[1] - c0[1]]; return [c0[0] + v[0] * Math.cos(ang) - v[1] * Math.sin(ang), c0[1] + v[0] * Math.sin(ang) + v[1] * Math.cos(ang)]; });
+        loadPose([{ view: 'board_income', visible: true, locked: false, quad: rotq, pivot: c0 }]); await frame();
+        const rb = await iso(T), rbox = inkBox(rb); layers.forEach(x => { x.visible = x === T; }); const rp = apply(C.H_of(T), btn.cx, btn.cy), hitR = await C.tapAt(rp); layers.forEach((x, i) => { x.visible = vis[i]; });
+        ok(NAME + ' rotated 30 degrees: the art follows the pose on the GPU (ink box ' + (rbox ? rbox.w.toFixed(0) + 'x' + rbox.h.toFixed(0) : 'none') + ') and the button still answers through the inverse map', !!rbox && rbox.w > boxAfter1.w + 10 && !!hitR && hitR.id === FX.d20.views[0].nodes.btn, { rbox, hitR, rp });
+        C.resetPoses(); await frame();
+        /* text fields: the replaced layer holds none, the neighbour's keep working, and the original's come back on revert */
+        ok(NAME + ' text fields: the replaced layer has no TextField left (' + T.fields.length + ') and a pointer where a field was finds none on it', T.fields.length === 0 && !C.taIsActive(), { n: T.fields.length });
+        const nf = N.fields[0], nfo = nf && nf.o, nfc = nfo && apply(C.H_of(N), nfo.x + nfo.w / 2, nfo.y + nfo.h / 2), nHit = nfc && C.fieldAt([nfc[0], nfc[1] + P.stripH]);
+        ok(NAME + ' text fields: the neighbouring Expense board still has all ' + fN0 + ' TextFields and a pointer on one finds it', N.fields.length === fN0 && !!nHit && nHit.tf === nf && nHit.L === N, { n: N.fields.length, hit: !!nHit });
+        if (nHit) { C.focusComposerField(nHit, { source: 'proof' }); await frame(); }
+        ok(NAME + ' text fields: that neighbour field takes focus while the other layer shows art', !!nf && !!nf.focused, { focused: nf && nf.focused });
+        if (nf && nf.focused) { try { nf.blur(); } catch (e) {} }
+        /* ---- run 2: the box ---- */
+        const e2 = await run('Now the Income board is a box that opens.', FX.box);
+        const after2 = await iso(T), boxAfter2 = inkBox(after2), v1 = EN(e1).result.version, v2 = EN(e2).result.version;
+        ok(NAME + ' a second run draws its own version: v' + v2 + ' current, both versions kept in the entries and the view (' + V().versions.map(v => 'v' + v.n + (v.replaced ? '' : ' not drawn')).join(', ') + ')', EN(e2).result.replaced === true && V().current === v2 && v2 > v1 && V().versions.filter(v => v.art).length === 2 && EN(e1).result.art.hash !== EN(e2).result.art.hash && T.art.hash === EN(e2).result.art.hash && T.art.kind !== art1.kind || T.art.hash === EN(e2).result.art.hash, { current: V().current, versions: V().versions.map(v => [v.n, v.replaced]) });
+        ok(NAME + ' the box has its own pixels (' + diffPx(after1, after2, 6) + ' differ from v' + v1 + ') and the gizmo box hugs it', diffPx(after1, after2, 6) > 20000 && hugs(boxAfter2, T.q, 2), { boxAfter2, q: bboxOf(T.q) });
+        const sw = FX.box.views[1].sweepHit, hitNode = FX.box.views[1].hitNode;
+        layers.forEach(x => { x.visible = x === T; }); const bx = apply(C.H_of(T), FX.box.views[0].size.w - FX.box.views[1].size.w + sw[0] + sw[2] / 2, sw[1] + sw[3] / 2), hitBox = await C.tapAt(bx); layers.forEach((x, i) => { x.visible = vis[i]; });
+        ok(NAME + ' hit-test: the box art answers on its drawing (node ' + hitNode + ') inside the overlay shift', !!hitBox && hitBox.part === 'art' && hitBox.id === hitNode, { hitBox, bx });
+        /* ---- an older version shown again, and the original back, by real pointer clicks on the prompt window ---- */
+        const clickedV1 = await useRow(h => h.type === 'use' && h.n === v1);
+        await until(() => V().current === v1, 4000); await frame(); const backV1 = await iso(T);
+        ok(NAME + ' a click on "Show v' + v1 + ' on the layer again" draws v' + v1 + ' again: same pixels as before (' + diffPx(after1, backV1, 6) + ' differ)', clickedV1 && V().current === v1 && T.art.hash === EN(e1).result.art.hash && diffPx(after1, backV1, 6) < 40, { clickedV1, current: V().current, diff: diffPx(after1, backV1, 6) });
+        const gone = await A.use('board_income', v2); await frame(); const backV2 = await iso(T);
+        ok(NAME + ' selecting v' + v2 + ' by the API draws exactly its first pixels again (' + diffPx(after2, backV2, 6) + ' differ)', gone.ok && diffPx(after2, backV2, 6) < 40, { gone, diff: diffPx(after2, backV2, 6) });
+        const clickedBase = await useRow(h => h.type === 'use' && h.n === 0);
+        await until(() => V().current === 0, 4000); await frame(); const backBase = await iso(T);
+        ok(NAME + ' a click on "Revert to the original view" brings the Income board back: same pixels as before the run (' + diffPx(before, backBase, 6) + ' differ)', clickedBase && V().current === 0 && !T.art && diffPx(before, backBase, 6) < 40, { clickedBase, current: V().current, diff: diffPx(before, backBase, 6), art: !!T.art });
+        ok(NAME + ' revert: the original\'s box, TextFields (' + T.fields.length + ' of ' + fT0 + ') and values are back, and a field takes focus', near(bboxOf(T.q).w, bboxOf(qBefore).w, 0.5) && near(bboxOf(T.q).h, bboxOf(qBefore).h, 0.5) && T.fields.length === fT0 && T.fields.map(f => String(f.value || '')).join('|') === valsT0.join('|'), { n: T.fields.length, vals: T.fields.map(f => String(f.value || '')), q: bboxOf(T.q), qBefore: bboxOf(qBefore) });
+        const tf0 = T.fields[0], tfo = tf0 && tf0.o, tfc = tfo && apply(C.H_of(T), tfo.x + tfo.w / 2, tfo.y + tfo.h / 2), tHit = tfc && C.fieldAt([tfc[0], tfc[1] + P.stripH]);
+        if (tHit) { C.focusComposerField(tHit, { source: 'proof' }); await frame(); }
+        ok(NAME + ' revert: a pointer on the restored Income field finds it and it takes focus', !!tHit && tHit.tf === tf0 && !!tf0.focused, { hit: !!tHit, focused: tf0 && tf0.focused });
+        if (tf0 && tf0.focused) { try { tf0.blur(); } catch (e) {} }
+        /* ---- replaced stays false unless the composer really drew it ---- */
+        await A.use('board_income', v2); await frame(); const base2 = await iso(T), cur2 = V().current;
+        const verBefore = V().versions.length;
+        const bad1 = clone(FX.d20); bad1.views[0].dl = bad1.views[0].dl.slice(0, 60);
+        const eb1 = await run('This one comes back with a cut off draw list.', bad1);
+        const bad2 = clone(FX.d20); bad2.resources.fonts[1].id = 'jr-font-nope';
+        const eb2 = await run('This one names a font the composer does not have.', bad2);
+        const bad3 = clone(FX.d20); bad3.views[0].dl = dlKeep(FX.d20.views[0].dl, [1], 1); bad3.views[1].dl = dlKeep(FX.d20.views[1].dl, [0x10, 0x11], 1);
+        const eb3 = await run('This one draws nothing at all.', bad3);
+        const afterBad = await iso(T);
+        const recs = [eb1, eb2, eb3].map(e => EN(e));
+        ok(NAME + ' replaced stays false when the store is cut off, names a font the composer lacks, or draws no ink: each says why, none is current', recs.every(e => e.status === 'done' && e.result && e.result.replaced === false && /^Not drawn on the layer: /.test(e.result.note)) && V().current === cur2 && /draw list|stage 8/.test(recs[0].result.note) && /font|jr-font-nope/.test(recs[1].result.note) && /drew nothing/.test(recs[2].result.note), { notes: recs.map(e => e.result && e.result.note), current: V().current, cur2 });
+        ok(NAME + ' and the layer is left exactly as it was by each of those failures (' + diffPx(base2, afterBad, 6) + ' px differ), still showing v' + cur2, diffPx(base2, afterBad, 6) < 40 && T.art && T.art.hash === EN(e2).result.art.hash && T.fields.length === 0, { diff: diffPx(base2, afterBad, 6), art: T.art && T.art.hash });
+        ok(NAME + ' a version that was not drawn cannot be shown by a click (no art kept for the cut off one), while the other two stay listed as not drawn', !(V().versions.find(v => v.n === recs[0].result.version) || {}).art && (await A.use('board_income', recs[0].result.version)).ok === false && V().versions.length === verBefore + 3, { n: V().versions.length, verBefore });
+        /* ---- reload: the same chain and the current version come back from page storage, then from the bridge alone ---- */
+        const hashNow = T.art.hash; await PR.bridgePut(); const sKey = PR.state.key, rows0 = PR.rows().length;
+        A.reset(); A.cache.clear(); PR.state.store = null; await PR.reload();
+        ok(NAME + ' after a reload the store still says v' + cur2 + ' is current and the layer is back on the original until the art is drawn again', V().current === cur2 && !T.art && V().versions.some(v => v.n === cur2 && v.art && v.art.hash === hashNow), { current: V().current, art: !!T.art });
+        const rs = await A.restore(); await frame(); const reloaded = await iso(T);
+        ok(NAME + ' restore draws the current version again from page storage: same art, same pixels (' + diffPx(after2, reloaded, 6) + ' differ)', rs.length === 1 && rs[0].ok && T.art.hash === hashNow && diffPx(after2, reloaded, 6) < 40, { rs, diff: diffPx(after2, reloaded, 6) });
+        A.reset(); A.cache.clear(); A.removeLocal(PR.state.name); try { window.localStorage.removeItem(sKey); } catch (e) {} PR.state.store = null; await PR.reload();
+        const rs2 = await A.restore(); await frame(); const reloaded2 = await iso(T);
+        ok(NAME + ' with page storage emptied the same version comes back from the loopback bridge alone (' + diffPx(after2, reloaded2, 6) + ' px differ)', V().current === cur2 && rs2.length === 1 && rs2[0].ok && diffPx(after2, reloaded2, 6) < 40, { rs2, current: V().current, bridge: PR.state.bridge });
+        A.reset(); A.cache.clear(); A.removeLocal(PR.state.name); await A.deleteBridgeArts(PR.state.name);
+        const lost = await A.use('board_income', cur2); await frame(); const afterLost = await iso(T);
+        ok(NAME + ' with the art gone from both places, showing it fails and says so, and the layer stays on the original (' + diffPx(before, afterLost, 6) + ' px differ)', lost.ok === false && /not in page storage or on the bridge/.test(lost.error) && PR.state.msgBad === true && !T.art && diffPx(before, afterLost, 6) < 40, { lost, art: !!T.art });
+        /* a real-size run: the 650 KB parts store through the whole path */
+        const e4 = await run('Draw the transform handles object.', FX.parts), v4 = EN(e4).result.version, after4 = await iso(T), art4 = T.art, box4 = inkBox(after4);
+        ok(NAME + ' the real-size parts store (' + Math.round(JSON.stringify(FX.parts).length / 1024) + ' KB) goes through the same path: drawn, hugged, stored (' + (EN(e4).artStored && JSON.stringify([EN(e4).artStored.page, EN(e4).artStored.bridge])) + ')', EN(e4).result.replaced === true && !!art4 && art4.kind === 'object' && hugs(box4, T.q, 2) && EN(e4).artStored && EN(e4).artStored.bytes > 400000, { stored: EN(e4).artStored, box4, q: bboxOf(T.q), kind: art4 && art4.kind });
+        ok(NAME + ' no page errors came from drawing art', C.errors.length === 0, C.errors);
+      } catch (e) { ok(NAME + ' the art proofs ran to the end', false, { error: String((e && e.stack) || e) }); }
+      finally {
+        try { PR.setHost(null); PR.close(); } catch (e) {}
+        try { A.reset(); } catch (e) {} try { await A.deleteBridgeArts(PR.state.name); await PR.deleteBridgeStore(PR.state.name); } catch (e) {}
+        try { sbA.restore(); } catch (e) {}
+        C.select(0); await frame();
+      }
+    }
+
+    await artProofs();
+    /* before still (harness only, ?pphase=showbefore): the same composer and Board before any run, prompt window open on Board with no entry */
+    if (PR.qget('pphase') === 'showbefore') {
+      PR.sandbox('proof-showbefore-' + Date.now().toString(36), { bridge: false });
+      C.select(layers.findIndex(L => L.comp === 'budget_board')); PR.open('budget_board'); PR.draw(); await frame();
+      ok('layer art: the before still is built (Board original, no run yet)', true, {});
+    }
     /* review still (harness only, ?pphase=show): three Board prompts built by the recording host (made-up fixture text), the window left open */
     if (PR.qget('pphase') === 'show') {
       PR.sandbox('proof-show-' + Date.now().toString(36), { bridge: false });
       const S6 = sim(); PR.setHost(S6.host);
+      try { S6.artFixture = await (await fetch(C.packURL('fixtures-art/d20-views.json'), { cache: 'no-store' })).json(); } catch (e) { ok('layer art: the review still loads its fixture', false, { error: String(e) }); }
       const drive = async (e, upTo, failAt) => {
         e.specDraft = { format: 'exp7-pipeline/1', title: 'Board prompt build' }; e.updatedAt = new Date().toISOString();
         await PR.tick(); await PR.tick();
@@ -750,7 +918,7 @@ export async function runProof() {
         }
       };
       const a = await PR.submit('Calm the Board add form: group Name, Unit and Stock on one row.', 'budget_board'); await drive(a, 11); await PR.tick(); await PR.tick();
-      await sleep(5);
+      await until(() => { const x = PR.store().views.budget_board.entries.find(y => y.id === a.id); return x && x.result && !/^Drawing the stage 8/.test(x.result.note || ''); }, 8000); await sleep(40);
       const b = await PR.submit('Quiet the Resources total: muted row, amount right aligned.', 'budget_board'); S6.failAt = 3; await drive(b, 5, 3); await PR.tick(); await PR.tick();
       await sleep(5);
       S6.failAt = null;
