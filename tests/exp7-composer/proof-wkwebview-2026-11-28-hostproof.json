@@ -1,0 +1,81 @@
+{
+  "format": "exp7-composer-proof/1",
+  "acceptanceHost": "shortcuts-wkwebview",
+  "embedMode": "in-document",
+  "officialMethod": "in-document",
+  "note": "Shortcuts WKWebView is the acceptance host. This proof ran in a real WKWebView harness on Matthew's Mac (not Safari). Safari srcdoc 31/0 results remain supporting evidence only.",
+  "page": "file:///Users/user-rodri/Downloads/exp7-workflow/exp7-workflow-hostproof.html?composer-proof=1",
+  "connected": false,
+  "wsUntouched": "bridge 0.9.2 PID 94206 still only had com.apple.WebKit.Networking PID 85800 on 127.0.0.1:61750 throughout the harness",
+  "atCT": "2026-11-28 11:41:27 CT",
+  "token": "hostproof-1795887685843",
+  "passed": 31,
+  "failed": 0,
+  "ms": 489,
+  "title": "hostproof-done 31/0",
+  "inbox": {
+    "types": [
+      "composer-html-executed",
+      "composer-ready",
+      "composer-proof-result",
+      "composer-composition"
+    ],
+    "layers": [
+      "budget",
+      "budget_board",
+      "reqs",
+      "resources",
+      "board_expense",
+      "board_income",
+      "board_debt",
+      "board_asset"
+    ],
+    "proof": {
+      "passed": 31,
+      "failed": 0,
+      "ms": 489
+    }
+  },
+  "harness": {
+    "at": "2026-11-28T17:41:27Z",
+    "href": "file:///Users/user-rodri/Downloads/exp7-workflow/exp7-workflow-hostproof.html?composer-proof=1",
+    "js": "{\"title\":\"hostproof-done 31/0\",\"href\":\"file:///Users/user-rodri/Downloads/exp7-workflow/exp7-workflow-hostproof.html?composer-proof=1\",\"search\":\"?composer-proof=1\",\"hostproof\":\"pass\",\"rec\":{\"token\":\"hostproof-1795887685843\",\"status\":\"pass\",\"passed\":31,\"failed\":0,\"ms\":489,\"embedMode\":\"in-document\",\"loadNote\":\"\"},\"connected\":false,\"embedMode\":\"in-document\"}",
+    "navError": null,
+    "parsed": {
+      "connected": false,
+      "embedMode": "in-document",
+      "hostproof": "pass",
+      "href": "file:///Users/user-rodri/Downloads/exp7-workflow/exp7-workflow-hostproof.html?composer-proof=1",
+      "rec": {
+        "embedMode": "in-document",
+        "failed": 0,
+        "loadNote": "",
+        "ms": 489,
+        "passed": 31,
+        "status": "pass",
+        "token": "hostproof-1795887685843"
+      },
+      "search": "?composer-proof=1",
+      "title": "hostproof-done 31/0"
+    },
+    "polls": 2,
+    "reason": "js-state"
+  },
+  "priorHonestFailuresInSameHost": [
+    {
+      "token": "hostproof-1795887475122",
+      "error": "undefined is not an object (evaluating 'EV.blankMoneyAtlas')",
+      "fix": "capture Exp7Views/Exp7Journal and other pack globals onto W"
+    },
+    {
+      "token": "hostproof-1795887577203",
+      "error": "Exp7Views missing dependency: JRViews",
+      "fix": "do not restore page globals onto window while the composer is mounted; lean looks up JRViews at call time"
+    },
+    {
+      "token": "hostproof-1795887649499",
+      "error": "undefined is not an object (evaluating 'ui.month')",
+      "fix": "mirror W.__budgetUi onto window.__budgetUi for budgetMonthKey"
+    }
+  ]
+}

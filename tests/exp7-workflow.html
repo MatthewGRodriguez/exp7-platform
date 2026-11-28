@@ -140,7 +140,8 @@
   <div class="row"><button type="button" id="plMode">Show overlay composition</button> <span id="plResult" class="sec" aria-live="polite"></span></div>
   <div id="plComposerWrap" hidden>
     <p class="sec" id="plComposerNote"></p>
-    <iframe id="plComposer" title="Composer: live Exp7 fixture views, authored gizmos and layers" width="1560" height="980" allow="gpu; webgpu" style="border:1px solid var(--rule);background:var(--paper);max-width:100%;height:980px"></iframe>
+    <div id="plComposerMount" title="Composer: live Exp7 fixture views, authored gizmos and layers" style="border:1px solid var(--rule);background:var(--paper);max-width:100%;min-height:980px"></div>
+    <iframe id="plComposer" hidden title="Safari-supporting composer iframe (not the official Shortcuts path)" width="1560" height="980" allow="gpu; webgpu" style="display:none;border:1px solid var(--rule);background:var(--paper);max-width:100%;height:980px"></iframe>
   </div>
   <div id="plQa" class="sec"></div>
 
@@ -9922,14 +9923,13 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
 </script>
 <script data-exp7-composer-embed>
 /* Shared composer embed used by exp7-workflow.html pb11 and composer-webkit-probe.html.
- * Preload the pack as blob: URLs in the parent, inject __COMPOSER_* into composer.html,
- * apply via srcdoc (the file:// path that reported 31 pass / 0 fail in Safari 27.3).
- * applyBlobUrl and applyDocWrite are the same helper's other proven methods.
+ * Official default: iframe-free in-document mount (Shortcuts WKWebView is the acceptance host).
+ * srcdoc / blobUrl / docWrite remain for Safari-supporting checks only and are never a silent fake.
  * This file must not contain a raw script-closer sequence (it is also inlined in the workflow page).
  */
 (function (global) {
   var PACK_FILES = [
-    "composer-lib.mjs", "fixtures-budget.mjs", "proof-run.mjs",
+    "composer-app.mjs", "composer-lib.mjs", "fixtures-budget.mjs", "proof-run.mjs",
     "gizmo-art/gizmo-parts.json", "gizmo-art/cursors.json",
     "exp7-jrender/src/jrender.js", "exp7-jrender/src/jrender-images.js", "exp7-jrender/src/jrender.wasm",
     "exp7-jrender/src/fonts/jr-font.jrf", "exp7-jrender/src/fonts/jr-font-bold.jrf",
@@ -9955,6 +9955,16 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     return htmlSrc.split("from '" + spec + "'").join("from '" + abs + "'").split('from "' + spec + '"').join('from "' + abs + '"');
   }
 
+  function rewriteModuleImports(src, pack, blobs) {
+    src = rewriteImport(src, "./fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
+    src = rewriteImport(src, pack + "fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
+    src = rewriteImport(src, "./composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
+    src = rewriteImport(src, pack + "composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
+    src = rewriteImport(src, "./composer-app.mjs", blobs[pack + "composer-app.mjs"]);
+    src = rewriteImport(src, pack + "composer-app.mjs", blobs[pack + "composer-app.mjs"]);
+    return src;
+  }
+
   async function preloadPack(pack) {
     var html, blobs = {};
     var hr = await fetch(pack + "composer.html?t=" + Date.now(), { cache: "no-store" });
@@ -9970,11 +9980,20 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     return { html: html, blobs: blobs, files: Object.keys(blobs).length };
   }
 
+  async function appModuleURL(pack, blobs) {
+    var href = pack + "composer-app.mjs";
+    var raw = blobs[href];
+    if (!raw) throw new Error("composer-app.mjs was not in the preloaded pack");
+    var txt = await fetch(raw, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("read composer-app.mjs blob HTTP " + r.status);
+      return r.text();
+    });
+    txt = rewriteModuleImports(txt, pack, blobs);
+    return URL.createObjectURL(new Blob([txt], { type: "text/javascript" }));
+  }
+
   function buildSrcdoc(html, pack, params, blobs) {
-    html = rewriteImport(html, "./fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
-    html = rewriteImport(html, pack + "fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
-    html = rewriteImport(html, "./composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
-    html = rewriteImport(html, pack + "composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
+    html = rewriteModuleImports(html, pack, blobs);
     var closer = "</" + "script>";
     var inject = "<script>window.__COMPOSER_PACK__=" + JSON.stringify(pack) + ";window.__COMPOSER_PARAMS__=" + JSON.stringify(params) + ";window.__COMPOSER_BLOBS__=" + JSON.stringify(blobs) + ";" + closer + "\n";
     if (html.indexOf("<head>") >= 0) html = html.replace("<head>", "<head>\n" + inject);
@@ -10003,17 +10022,42 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     }, { once: true });
   }
 
-  async function embed(frame, opts) {
+  async function mountInDocument(container, opts) {
     opts = opts || {};
     var pack = opts.pack;
     var params = opts.params || {};
-    var method = opts.method || "srcdoc";
-    try { frame.allow = "gpu; webgpu"; frame.setAttribute("allow", "gpu; webgpu"); } catch (e) {}
-    var pre = await preloadPack(pack);
+    var pre = opts.pre || await preloadPack(pack);
+    var blobs = pre.blobs;
+    if (typeof window !== "undefined") {
+      window.__COMPOSER_PACK__ = pack;
+      window.__COMPOSER_PARAMS__ = params;
+      window.__COMPOSER_BLOBS__ = blobs;
+    }
+    if (!container) throw new Error("mountInDocument needs a container in the host document");
+    var shadow = container.shadowRoot || container.attachShadow({ mode: "open" });
+    var url = await appModuleURL(pack, blobs);
+    var mod = await import(url);
+    shadow.innerHTML = mod.composerChromeHTML();
+    try { container.dataset.embedMode = "in-document"; } catch (e) {}
+    var result = await mod.mountComposer({ root: shadow, pack: pack, params: params, blobs: blobs, report: opts.report });
+    return { method: "in-document", files: pre.files, blobs: blobs, result: result };
+  }
+
+  async function embed(target, opts) {
+    opts = opts || {};
+    var pack = opts.pack;
+    var params = opts.params || {};
+    /* Official default is in-document. iframe methods are Safari-supporting only and must be requested explicitly. */
+    var method = opts.method || "in-document";
+    if (method === "in-document") {
+      return mountInDocument(target, { pack: pack, params: params, report: opts.report, pre: opts.pre });
+    }
+    try { target.allow = "gpu; webgpu"; target.setAttribute("allow", "gpu; webgpu"); } catch (e) {}
+    var pre = opts.pre || await preloadPack(pack);
     var html = buildSrcdoc(pre.html, pack, params, pre.blobs);
-    if (method === "blobUrl") applyBlobUrl(frame, html);
-    else if (method === "docWrite") applyDocWrite(frame, html);
-    else applySrcdoc(frame, html);
+    if (method === "blobUrl") applyBlobUrl(target, html);
+    else if (method === "docWrite") applyDocWrite(target, html);
+    else applySrcdoc(target, html);
     return { html: html, blobs: pre.blobs, files: pre.files, method: method };
   }
 
@@ -10025,7 +10069,10 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
     applySrcdoc: applySrcdoc,
     applyBlobUrl: applyBlobUrl,
     applyDocWrite: applyDocWrite,
-    embed: embed
+    mountInDocument: mountInDocument,
+    embed: embed,
+    OFFICIAL_METHOD: "in-document",
+    ACCEPTANCE_HOST: "shortcuts-wkwebview"
   };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
@@ -12881,10 +12928,11 @@ async function readDesignCraftBuf(buf, label) {
     var note = capPage
       ? "the page JRender has JRender.quadMatrix"
       : "The page's embedded JRender is exp7-jrender main 8be9160 and has no JRender.quadMatrix / setGroupMatrix (PR #53, branch ash/projective-groups, is not merged). The composer iframe loads that branch's renderer from the composer pack and uses it for the live views; this is not a fake and does not replace the page's main JRender used by stages 8-10.";
-    var wrap = $("plComposerWrap"), frame = $("plComposer"), noteEl = $("plComposerNote");
+    var wrap = $("plComposerWrap"), frame = $("plComposer"), mount = $("plComposerMount") || wrap, noteEl = $("plComposerNote");
     if (noteEl) noteEl.textContent = note;
     if (wrap) wrap.hidden = false;
-    if (!frame) throw new Error("no composer iframe in the page");
+    if (frame) { try { frame.hidden = true; frame.style.display = "none"; } catch (e) {} }
+    if (!mount) throw new Error("no composer mount in the page");
     var port = (bridge && bridge.port) || DEFAULT_PORT;
     var token = "g11-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
     var pack = "http://127.0.0.1:" + port + "/composer/";
@@ -12936,7 +12984,7 @@ async function readDesignCraftBuf(buf, label) {
       }
       window.addEventListener("message", onMsg);
       pollInbox("composer-proof-result", 120000).then(function (m) { if (m) accept(m); });
-      window.Exp7ComposerEmbed.embed(frame, { pack: pack, params: params, method: "srcdoc" }).catch(function (e) {
+      window.Exp7ComposerEmbed.embed(mount, { pack: pack, params: params, method: "in-document" }).catch(function (e) {
         if (done) return;
         done = true;
         clearTimeout(t);
@@ -12961,6 +13009,8 @@ async function readDesignCraftBuf(buf, label) {
     await plJson("compose/composition.json", recWrap.rec);
     var q = [];
     function add(id, ok, detail) { q.push({ id: id, status: ok === null ? "BLOCKED" : ok ? "PASS" : "FAIL", detail: detail }); }
+    proof.embedMode = proof.embedMode || "in-document";
+    add("embed-mode", proof.embedMode === "in-document", "embedMode=" + proof.embedMode + " (official path is in-document for Shortcuts WKWebView; srcdoc is Safari-supporting only)");
     add("projective-groups", !!(proof.capability && proof.capability.hasQuadMatrix), (proof.capability && proof.capability.detail) || note);
     (proof.results || []).forEach(function (x) { add("proof:" + x.name, !!x.pass, x.pass ? "ok" : JSON.stringify(x.d).slice(0, 300)); });
     var live = ((proof.interactions || recWrap.interactions || [])).length;
@@ -12975,9 +13025,10 @@ async function readDesignCraftBuf(buf, label) {
   async function runHostComposerProof() {
     /* Local-only entry (?composer-proof=1 or ?proof=1): same shared srcdoc embed as official pb11.
      * Does not call Connect and does not take over the bridge WebSocket. */
-    var wrap = $("plComposerWrap"), frame = $("plComposer"), noteEl = $("plComposerNote");
+    var wrap = $("plComposerWrap"), frame = $("plComposer"), mount = $("plComposerMount") || wrap, noteEl = $("plComposerNote");
     if (wrap) wrap.hidden = false;
-    if (!frame) throw new Error("no composer iframe in the page");
+    if (frame) { try { frame.hidden = true; frame.style.display = "none"; } catch (e) {} }
+    if (!mount) throw new Error("no composer mount in the page");
     if (!window.Exp7ComposerEmbed || typeof window.Exp7ComposerEmbed.embed !== "function") {
       throw new Error("Exp7ComposerEmbed missing: the shared composer embed helper did not load");
     }
@@ -13034,7 +13085,7 @@ async function readDesignCraftBuf(buf, label) {
         }
         window.addEventListener("message", onMsg);
         pollInbox("composer-proof-result", 120000).then(function (m) { if (m) accept(m); });
-        window.Exp7ComposerEmbed.embed(frame, { pack: pack, params: params, method: "srcdoc" }).catch(function (e) {
+        window.Exp7ComposerEmbed.embed(mount, { pack: pack, params: params, method: "in-document" }).catch(function (e) {
           if (done) return;
           done = true;
           clearTimeout(t);
@@ -13044,12 +13095,13 @@ async function readDesignCraftBuf(buf, label) {
       });
       frame.removeEventListener("load", onFrameLoad);
       frame.removeEventListener("error", onFrameErr);
-      var line = "hostproof " + (proof.passed || 0) + " pass, " + (proof.failed || 0) + " fail (" + (proof.ms || 0) + " ms); token=" + token;
+      proof.embedMode = proof.embedMode || "in-document";
+      var line = "hostproof " + (proof.passed || 0) + " pass, " + (proof.failed || 0) + " fail (" + (proof.ms || 0) + " ms); embedMode=" + proof.embedMode + "; token=" + token;
       var ok = (proof.failed === 0 && (proof.passed || 0) > 0);
       status(line);
       document.title = ok ? ("hostproof-done " + proof.passed + "/" + proof.failed) : ("hostproof-fail " + line);
       document.body.dataset.hostproof = ok ? "pass" : "fail";
-      window.__hostComposerProof = { token: token, status: ok ? "pass" : "fail", proof: proof, loadNote: loadNote };
+      window.__hostComposerProof = { token: token, status: ok ? "pass" : "fail", proof: proof, loadNote: loadNote, embedMode: (proof && proof.embedMode) || "in-document" };
       var box = $("plQa");
       if (box) {
         box.innerHTML += "<h3>Host composer-proof (no WS)</h3><p>" + line + "</p><ul>" +

@@ -536,21 +536,31 @@ t("stage 11 composition and gizmo policy live in composer-lib", () => {
   assert.match(html, /ash\/projective-groups/);
   assert.match(html, /made-up fixtures/);
 });
-t("stage 11 composer reports proofs over postMessage and the bridge inbox", () => {
+t("stage 11 official composer path is in-document for Shortcuts WKWebView", () => {
   const comp = readFileSync(new URL("./exp7-composer/composer.html", import.meta.url), "utf8");
-  assert.match(comp, /runProofsAndReport/);
-  assert.match(comp, /postInbox/);
-  assert.match(comp, /\/composer-result/);
-  assert.match(comp, /resultToken/);
-  assert.match(comp, /reportBootFailure/);
+  const app = readFileSync(new URL("./exp7-composer/composer-app.mjs", import.meta.url), "utf8");
+  const embed = readFileSync(new URL("./exp7-composer/composer-embed.js", import.meta.url), "utf8");
+  assert.match(app, /export async function mountComposer/);
+  assert.match(app, /PACK_KEYS/);
+  assert.match(app, /Exp7Views/);
+  assert.match(app, /Exp7Journal/);
+  assert.match(app, /runProofsAndReport/);
+  assert.match(app, /postInbox/);
+  assert.match(app, /\/composer-result/);
+  assert.match(app, /resultToken/);
+  assert.match(app, /reportBootFailure/);
+  assert.match(comp, /mountComposer/);
   assert.match(comp, /__COMPOSER_PACK__/);
-  assert.match(comp, /packURL/);
   assert.match(html, /Exp7ComposerEmbed\.embed/);
-  assert.match(html, /method: "srcdoc"/);
+  assert.match(html, /id="plComposerMount"/);
+  assert.match(html, /method: "in-document"/);
+  assert.match(html, /embed-mode/);
   assert.match(html, /__COMPOSER_PARAMS__/);
   assert.match(html, /__COMPOSER_BLOBS__/);
-  assert.match(comp, /blobOr/);
   assert.match(html, /URL\.createObjectURL/);
+  assert.match(embed, /OFFICIAL_METHOD: "in-document"/);
+  assert.match(embed, /ACCEPTANCE_HOST: "shortcuts-wkwebview"/);
+  assert.match(embed, /mountInDocument/);
   assert.doesNotMatch(html, /If the composer frame is blank, open http:\/\/127\.0\.0\.1/);
 });
 
@@ -614,6 +624,7 @@ t("every inline script in the page parses (no raw </script> inside script string
   const autoConnect = html.indexOf("connectBridge()", auto);
   assert.ok(auto >= 0 && proofBranch > auto && proofReturn > proofBranch && autoConnect > proofReturn,
     "composer-proof=1 must return from autorun before any connectBridge() so it does not take over the WS");
+  // composer-webkit-probe.html is Safari-supporting evidence only; Shortcuts WKWebView is the acceptance host.
   const probe = readFileSync(new URL("./exp7-composer/composer-webkit-probe.html", import.meta.url), "utf8");
   assert.match(probe, /composer\/composer-embed\.js/);
   assert.match(probe, /Exp7ComposerEmbed\.preloadPack/);
@@ -622,12 +633,16 @@ t("every inline script in the page parses (no raw </script> inside script string
   assert.match(probe, /composer-live-interactions/);
 });
 
-t("shared composer embed builds srcdoc HTML with pack params and blob imports", () => {
+t("Safari-supporting only: shared embed still builds srcdoc HTML with pack params and blob imports", () => {
   const src = readFileSync(new URL("./exp7-composer/composer-embed.js", import.meta.url), "utf8");
   const g = {};
   vm.runInNewContext(src, g);
   const E = g.Exp7ComposerEmbed;
   assert.equal(typeof E.buildSrcdoc, "function");
+  assert.equal(E.OFFICIAL_METHOD, "in-document");
+  assert.equal(E.ACCEPTANCE_HOST, "shortcuts-wkwebview");
+  assert.equal(typeof E.mountInDocument, "function");
+  assert.ok(E.PACK_FILES.includes("composer-app.mjs"));
   assert.ok(E.PACK_FILES.includes("composer-lib.mjs"));
   assert.ok(E.PACK_FILES.includes("gizmo-probe/lean-1.8.125.html"));
   const pack = "http://127.0.0.1:8978/composer/";

@@ -1,12 +1,11 @@
 /* Shared composer embed used by exp7-workflow.html pb11 and composer-webkit-probe.html.
- * Preload the pack as blob: URLs in the parent, inject __COMPOSER_* into composer.html,
- * apply via srcdoc (the file:// path that reported 31 pass / 0 fail in Safari 27.3).
- * applyBlobUrl and applyDocWrite are the same helper's other proven methods.
+ * Official default: iframe-free in-document mount (Shortcuts WKWebView is the acceptance host).
+ * srcdoc / blobUrl / docWrite remain for Safari-supporting checks only and are never a silent fake.
  * This file must not contain a raw script-closer sequence (it is also inlined in the workflow page).
  */
 (function (global) {
   var PACK_FILES = [
-    "composer-lib.mjs", "fixtures-budget.mjs", "proof-run.mjs",
+    "composer-app.mjs", "composer-lib.mjs", "fixtures-budget.mjs", "proof-run.mjs",
     "gizmo-art/gizmo-parts.json", "gizmo-art/cursors.json",
     "exp7-jrender/src/jrender.js", "exp7-jrender/src/jrender-images.js", "exp7-jrender/src/jrender.wasm",
     "exp7-jrender/src/fonts/jr-font.jrf", "exp7-jrender/src/fonts/jr-font-bold.jrf",
@@ -32,6 +31,16 @@
     return htmlSrc.split("from '" + spec + "'").join("from '" + abs + "'").split('from "' + spec + '"').join('from "' + abs + '"');
   }
 
+  function rewriteModuleImports(src, pack, blobs) {
+    src = rewriteImport(src, "./fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
+    src = rewriteImport(src, pack + "fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
+    src = rewriteImport(src, "./composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
+    src = rewriteImport(src, pack + "composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
+    src = rewriteImport(src, "./composer-app.mjs", blobs[pack + "composer-app.mjs"]);
+    src = rewriteImport(src, pack + "composer-app.mjs", blobs[pack + "composer-app.mjs"]);
+    return src;
+  }
+
   async function preloadPack(pack) {
     var html, blobs = {};
     var hr = await fetch(pack + "composer.html?t=" + Date.now(), { cache: "no-store" });
@@ -47,11 +56,20 @@
     return { html: html, blobs: blobs, files: Object.keys(blobs).length };
   }
 
+  async function appModuleURL(pack, blobs) {
+    var href = pack + "composer-app.mjs";
+    var raw = blobs[href];
+    if (!raw) throw new Error("composer-app.mjs was not in the preloaded pack");
+    var txt = await fetch(raw, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("read composer-app.mjs blob HTTP " + r.status);
+      return r.text();
+    });
+    txt = rewriteModuleImports(txt, pack, blobs);
+    return URL.createObjectURL(new Blob([txt], { type: "text/javascript" }));
+  }
+
   function buildSrcdoc(html, pack, params, blobs) {
-    html = rewriteImport(html, "./fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
-    html = rewriteImport(html, pack + "fixtures-budget.mjs", blobs[pack + "fixtures-budget.mjs"]);
-    html = rewriteImport(html, "./composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
-    html = rewriteImport(html, pack + "composer-lib.mjs", blobs[pack + "composer-lib.mjs"]);
+    html = rewriteModuleImports(html, pack, blobs);
     var closer = "</" + "script>";
     var inject = "<script>window.__COMPOSER_PACK__=" + JSON.stringify(pack) + ";window.__COMPOSER_PARAMS__=" + JSON.stringify(params) + ";window.__COMPOSER_BLOBS__=" + JSON.stringify(blobs) + ";" + closer + "\n";
     if (html.indexOf("<head>") >= 0) html = html.replace("<head>", "<head>\n" + inject);
@@ -80,17 +98,42 @@
     }, { once: true });
   }
 
-  async function embed(frame, opts) {
+  async function mountInDocument(container, opts) {
     opts = opts || {};
     var pack = opts.pack;
     var params = opts.params || {};
-    var method = opts.method || "srcdoc";
-    try { frame.allow = "gpu; webgpu"; frame.setAttribute("allow", "gpu; webgpu"); } catch (e) {}
-    var pre = await preloadPack(pack);
+    var pre = opts.pre || await preloadPack(pack);
+    var blobs = pre.blobs;
+    if (typeof window !== "undefined") {
+      window.__COMPOSER_PACK__ = pack;
+      window.__COMPOSER_PARAMS__ = params;
+      window.__COMPOSER_BLOBS__ = blobs;
+    }
+    if (!container) throw new Error("mountInDocument needs a container in the host document");
+    var shadow = container.shadowRoot || container.attachShadow({ mode: "open" });
+    var url = await appModuleURL(pack, blobs);
+    var mod = await import(url);
+    shadow.innerHTML = mod.composerChromeHTML();
+    try { container.dataset.embedMode = "in-document"; } catch (e) {}
+    var result = await mod.mountComposer({ root: shadow, pack: pack, params: params, blobs: blobs, report: opts.report });
+    return { method: "in-document", files: pre.files, blobs: blobs, result: result };
+  }
+
+  async function embed(target, opts) {
+    opts = opts || {};
+    var pack = opts.pack;
+    var params = opts.params || {};
+    /* Official default is in-document. iframe methods are Safari-supporting only and must be requested explicitly. */
+    var method = opts.method || "in-document";
+    if (method === "in-document") {
+      return mountInDocument(target, { pack: pack, params: params, report: opts.report, pre: opts.pre });
+    }
+    try { target.allow = "gpu; webgpu"; target.setAttribute("allow", "gpu; webgpu"); } catch (e) {}
+    var pre = opts.pre || await preloadPack(pack);
     var html = buildSrcdoc(pre.html, pack, params, pre.blobs);
-    if (method === "blobUrl") applyBlobUrl(frame, html);
-    else if (method === "docWrite") applyDocWrite(frame, html);
-    else applySrcdoc(frame, html);
+    if (method === "blobUrl") applyBlobUrl(target, html);
+    else if (method === "docWrite") applyDocWrite(target, html);
+    else applySrcdoc(target, html);
     return { html: html, blobs: pre.blobs, files: pre.files, method: method };
   }
 
@@ -102,6 +145,9 @@
     applySrcdoc: applySrcdoc,
     applyBlobUrl: applyBlobUrl,
     applyDocWrite: applyDocWrite,
-    embed: embed
+    mountInDocument: mountInDocument,
+    embed: embed,
+    OFFICIAL_METHOD: "in-document",
+    ACCEPTANCE_HOST: "shortcuts-wkwebview"
   };
 })(typeof window !== "undefined" ? window : globalThis);
