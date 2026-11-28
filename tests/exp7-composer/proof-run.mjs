@@ -184,7 +184,8 @@ export async function runProof() {
     const nH = placements.filter(p => p.kind === 'handle').length;
     const nP = placements.filter(p => p.kind === 'pivot').length;
     const nR = placements.filter(p => p.kind === 'rotate').length;
-    ok('gizmo handle count is exactly 8 handles + 1 pivot + 4 rotate zones, only for the selected layer', nH === 8 && nP === 1 && nR === 4, { nH, nP, nR, n: placements.length });
+    const nRdrawn = placements.filter(p => p.kind === 'rotate' && p.draw !== false).length;
+    ok('gizmo placements are 8 handles + 1 pivot, with 4 rotate zones hit-only (not drawn)', nH === 8 && nP === 1 && nR === 4 && nRdrawn === 0, { nH, nP, nR, nRdrawn, n: placements.length });
 
     for (const [name, make] of Object.entries(poses)) {
       const q = make();
@@ -211,6 +212,88 @@ export async function runProof() {
     }
     try { C.hideTestMarks(); } catch (e) {}
     layers.forEach((L, i) => L.visible = visSaved[i]);
+  }
+
+
+  /* (a) selecting A then B leaves only B's 8+1 draws; (b) each layer's
+   * handle box matches its GPU ink AABB; (c) handle art is ≤ 12 CSS px. */
+  {
+    try { C.hideTestMarks(); } catch (e) {}
+    layers.forEach(L => { L.visible = true; });
+    if (C.resetPoses) C.resetPoses();
+    C.gizmo(true);
+    const A = layers[0], B = layers[1] || layers[layers.length - 1];
+    C.select(layers.indexOf(A));
+    await frame();
+    C.select(layers.indexOf(B));
+    await frame();
+    const drawn = (C.gizmoDrawn && C.gizmoDrawn()) || [];
+    const dH = drawn.filter(p => p.kind === 'handle');
+    const dP = drawn.filter(p => p.kind === 'pivot');
+    const dR = drawn.filter(p => p.kind === 'rotate');
+    const belong = drawn.every(p => p.view === B.comp);
+    ok('after selecting A then B, exactly 8+1 handle draws exist and all belong to B', dH.length === 8 && dP.length === 1 && dR.length === 0 && drawn.length === 9 && belong, { n: drawn.length, dH: dH.length, dP: dP.length, dR: dR.length, views: drawn.map(p => p.view), belong, B: B.comp, A: A.comp });
+
+    const ACCENT = [0x7D, 0x74, 0xA8];
+    const bufB = await frame();
+    const blobs = [];
+    const seen = new Uint8Array(P.artW * P.artH);
+    const at = (x, y) => {
+      const c = px(bufB, x, y + P.stripH);
+      return Math.hypot(c[0] - ACCENT[0], c[1] - ACCENT[1], c[2] - ACCENT[2]) < 40;
+    };
+    for (let y = 0; y < P.artH; y++) for (let x = 0; x < P.artW; x++) {
+      if (seen[y * P.artW + x] || !at(x, y)) continue;
+      let sx = 0, sy = 0, n = 0, x0 = x, y0 = y, x1 = x, y1 = y;
+      const st = [[x, y]];
+      seen[y * P.artW + x] = 1;
+      while (st.length) {
+        const [cx, cy] = st.pop();
+        sx += cx; sy += cy; n++;
+        x0 = Math.min(x0, cx); y0 = Math.min(y0, cy); x1 = Math.max(x1, cx); y1 = Math.max(y1, cy);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= P.artW || ny >= P.artH) continue;
+          if (seen[ny * P.artW + nx] || !at(nx, ny)) continue;
+          seen[ny * P.artW + nx] = 1; st.push([nx, ny]);
+        }
+      }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+      /* 10 px handle frames are ~8–14 px; ignore smaller view-chrome accent chips. */
+      if (n >= 16 && bw >= 7 && bh >= 7 && bw <= 18 && bh <= 18) blobs.push({ x: sx / n, y: sy / n, w: bw, h: bh, n });
+    }
+    const bWant = C.gizmoHandlePoints(B).concat([B.pivot]);
+    const nearB = (p) => bWant.some(h => Math.hypot(p.x - h[0], p.y - h[1]) <= 8);
+    const extra = blobs.filter(b => !nearB(b));
+    ok('after selecting B, GPU accent handle marks sit only on B (no leftover A draws)', extra.length === 0, { blobs: blobs.length, extra: extra.slice(0, 6), B: B.comp, bq: B.q });
+
+    const visAll = layers.map(L => L.visible);
+    for (const L of layers) {
+      const spec = layers.map(x => ({
+        view: x.comp, visible: x === L, locked: false,
+        quad: (x.start && x.start.q) || x.q,
+        pivot: (x.start && x.start.pivot) || x.pivot
+      }));
+      loadPose(spec);
+      C.select(layers.indexOf(L));
+      C.gizmo(false);
+      const ink = C.measureArtboardInk ? await C.measureArtboardInk() : { empty: true };
+      const q = L.q;
+      const qBox = { x: Math.min(q[0][0], q[1][0], q[2][0], q[3][0]), y: Math.min(q[0][1], q[1][1], q[2][1], q[3][1]), w: 0, h: 0 };
+      qBox.w = Math.max(q[0][0], q[1][0], q[2][0], q[3][0]) - qBox.x;
+      qBox.h = Math.max(q[0][1], q[1][1], q[2][1], q[3][1]) - qBox.y;
+      const dx = ink && ink.ink ? Math.max(Math.abs(ink.x - qBox.x), Math.abs(ink.x + ink.w - (qBox.x + qBox.w))) : 1e9;
+      const dy = ink && ink.ink ? Math.max(Math.abs(ink.y - qBox.y), Math.abs(ink.y + ink.h - (qBox.y + qBox.h))) : 1e9;
+      ok(L.name + ' handle box matches GPU ink AABB within 2 CSS px', ink && ink.ink > 20 && dx <= 2 && dy <= 2, { view: L.comp, ink, qBox, dx, dy, origin: [L.originX, L.originY], w: L.w, h: L.h });
+    }
+    layers.forEach((L, i) => { L.visible = visAll[i]; });
+
+    C.select(0); C.gizmo(true); await frame();
+    const drawn0 = (C.gizmoDrawn && C.gizmoDrawn()) || [];
+    const hSizes = drawn0.filter(p => p.kind === 'handle').map(p => p.size);
+    const pSizes = drawn0.filter(p => p.kind === 'pivot').map(p => p.size);
+    const hMax = hSizes.length ? Math.max(...hSizes) : 1e9;
+    ok('handle art is no more than 12 CSS px (authored art scaled to a fixed screen size)', hMax <= 12 && hSizes.length === 8, { hMax, hSizes, pSizes, drawn: drawn0.length });
   }
 
   ok('no page errors', C.errors.length === 0, C.errors);

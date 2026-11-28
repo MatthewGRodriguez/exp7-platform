@@ -241,7 +241,7 @@ export async function mountComposer(opts) {
 
   /* ---- gizmo scene (screen-size handles, drawn live) and layers panel scene ---- */
   const giz = r.createScene(P.artW, P.artH), panel = r.createScene(P.panelW, CH), strip = r.createScene(P.artW, P.stripH);
-  let sel = 0, drag = null, hover = null;
+  let sel = 0, drag = null, hover = null, lastGizmoDrawn = [], inksFitted = false;
   const HID = { box: 9000, pivot: 9100, h: i => 9010 + i, rot: i => 9020 + i };
   function quadPath(q) { return [['M', ...q[0]], ['L', ...q[1]], ['L', ...q[2]], ['L', ...q[3]], ['Z']]; }
   function handles(L) { return CL.handlesOf(L.q); }
@@ -250,10 +250,14 @@ export async function mountComposer(opts) {
   function drawGizmo() { const d = new JR.DL(), L = layers[sel];
     /* no backdrop: empty gizmo space is see-through */
     d.node(1).rect(0, 0, 0, 0, 0);
+    lastGizmoDrawn = [];
     if (L && L.visible && showGizmo) {
       d.node(HID.box).stroke(quadPath(L.q), col(T.page), { width: 3, join: 'miter' }).stroke(quadPath(L.q), col(T.accent), { width: 1, join: 'miter' });
       const places = CL.gizmoPlacements(L, GIZMO_PARTS.parts);
+      lastGizmoDrawn = [];
       places.forEach((pl, n) => {
+        /* Rotate zones are hit areas only — never painted. */
+        if (pl.kind === 'rotate' || pl.draw === false) return;
         const part = GIZMO_PARTS.parts[pl.part] || GIZMO_PARTS.parts.Handle;
         if (!part) return;
         const id = pl.kind === 'handle' ? HID.h(pl.i) : pl.kind === 'pivot' ? HID.pivot : HID.rot(pl.i);
@@ -264,6 +268,9 @@ export async function mountComposer(opts) {
           const cmds = xformCmds(parsePath(rec.d), pl);
           node.path(cmds, fill, rec.fillRule === 'evenodd');
         });
+        const szPart = part;
+        const sz = CL.gizmoScreenSize(szPart, pl.scale);
+        lastGizmoDrawn.push({ kind: pl.kind, i: pl.i, at: pl.at && pl.at.slice(), size: sz.max, view: L.comp });
       });
       if (drag && drag.readout) { const t = drag.readout, x = drag.at[0] + 16, y = drag.at[1] + 16, w = 12 + 7 * t.length;
         d.node(9200).rrect(x, y, w, 22, 4, col(T.page)).border(x, y, w, 22, 4, 1, col(T.line)).text(x + 6, y + 15, 12, col(T.ink), FONT, t); } }
@@ -320,6 +327,94 @@ export async function mountComposer(opts) {
   function info() { const L = layers[sel]; if (!L) return ''; const q = L.q, w = Math.hypot(...sub(q[1], q[0])), h = Math.hypot(...sub(q[3], q[0])), a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) * 180 / Math.PI;
     return L.name + '   X ' + q[0][0].toFixed(0) + '  Y ' + q[0][1].toFixed(0) + '   W ' + w.toFixed(0) + '  H ' + h.toFixed(0) + '   angle ' + a.toFixed(1) + ' deg   ' + (drag ? drag.mode : 'Enter commits, Esc cancels'); }
   function redraw() { drawGizmo(); drawStrip(info()); relayout(); }
+
+  const DESK = [0xF3, 0xF3, 0xF5];
+  const readFrame = async () => {
+    await new Promise(f => { let done = false; const go = () => { if (!done) { done = true; f(); } }; requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 50); });
+    return r.read();
+  };
+  const pxAt = (buf, x, y) => {
+    const dprN = Math.max(1, Math.round(Math.sqrt(buf.length / (4 * CW * CH)) || 1));
+    const bw = CW * dprN, i = (Math.round(y * dprN) * bw + Math.round(x * dprN)) * 4;
+    return [buf[i], buf[i + 1], buf[i + 2], buf[i + 3]];
+  };
+  /* Composite a readback pixel over the desk. r.read() RGB of a transparent
+   * texel can be stale or a hidden source-rect fill; on screen those pixels
+   * are the desk, so they must not inflate the ink box. */
+  const visAt = (buf, x, y) => {
+    const c = pxAt(buf, x, y);
+    const a = (c[3] == null ? 255 : c[3]) / 255;
+    if (!(a > 0.05)) return DESK;
+    return [c[0] * a + DESK[0] * (1 - a), c[1] * a + DESK[1] * (1 - a), c[2] * a + DESK[2] * (1 - a)];
+  };
+  /* GPU ink AABB of whatever is currently visible on the artboard (no gizmo). Artboard coords.
+   * Pixels are composited over the desk using their alpha so a transparent
+   * source-rect fill (Board's 364-wide layout box vs a ~314 painted card)
+   * cannot inflate the box. tightInkBounds then drops stray clip-edge specks. */
+  async function measureArtboardInk() {
+    const buf = await readFrame();
+    const col = new Uint32Array(P.artW), row = new Uint32Array(P.artH);
+    let ink = 0;
+    for (let y = 0; y < P.artH; y++) for (let x = 0; x < P.artW; x++) {
+      const c = visAt(buf, x, y + P.stripH);
+      if (Math.abs(c[0] - DESK[0]) <= 2 && Math.abs(c[1] - DESK[1]) <= 2 && Math.abs(c[2] - DESK[2]) <= 2) continue;
+      ink++; col[x]++; row[y]++;
+    }
+    return CL.tightInkBounds(col, row, P.artW, P.artH, ink);
+  }
+    /* Measure one layer's painted pixels at its current pose and invert through H
+   * to a tight source rect in layout space. Snap L.q to the artboard ink AABB
+   * when the pose is axis-aligned (the initial grid). */
+  async function measureLocalInk(L) {
+    const vis = layers.map(x => x.visible);
+    const g = showGizmo;
+    layers.forEach(x => { x.visible = x === L; });
+    showGizmo = false;
+    try { hideTestMarks(); } catch (e) {}
+    drawGizmo(); /* reload giz as empty so leftover handles cannot pollute ink */
+    pose(L);
+    relayout();
+    await readFrame();
+    const ink = await measureArtboardInk();
+    layers.forEach((x, i) => { x.visible = vis[i]; });
+    showGizmo = g;
+    if (!ink.ink || ink.w < 2 || ink.h < 2) return { x: 0, y: 0, w: 0, h: 0, ink: 0, empty: true };
+    const Hi = inv3(H_of(L));
+    const corners = [
+      apply(Hi, ink.x, ink.y),
+      apply(Hi, ink.x + ink.w, ink.y),
+      apply(Hi, ink.x + ink.w, ink.y + ink.h),
+      apply(Hi, ink.x, ink.y + ink.h)
+    ];
+    const lx = Math.min(corners[0][0], corners[1][0], corners[2][0], corners[3][0]);
+    const ly = Math.min(corners[0][1], corners[1][1], corners[2][1], corners[3][1]);
+    const lw = Math.max(corners[0][0], corners[1][0], corners[2][0], corners[3][0]) - lx;
+    const lh = Math.max(corners[0][1], corners[1][1], corners[2][1], corners[3][1]) - ly;
+    return { x: lx, y: ly, w: lw, h: lh, ink: ink.ink, empty: false, art: ink };
+  }
+  async function fitAllInksAndPlace() {
+    const inks = [];
+    for (const L of layers) {
+      const ink = await measureLocalInk(L);
+      inks.push({ view: L.comp, name: L.name, ink });
+      if (ink && !ink.empty && ink.w > 2 && ink.h > 2) {
+        L.originX = ink.x; L.originY = ink.y; L.w = ink.w; L.h = ink.h; L.ink = ink;
+        if (ink.art && ink.art.w > 2 && ink.art.h > 2) {
+          const a = ink.art;
+          L.q = [[a.x, a.y], [a.x + a.w, a.y], [a.x + a.w, a.y + a.h], [a.x, a.y + a.h]];
+          L.pivot = mul(add(L.q[0], L.q[2]), 0.5);
+        }
+      }
+      L.start = { q: L.q.map(c => c.slice()), pivot: L.pivot.slice() };
+      L.committed = L.start;
+      pose(L);
+    }
+    inksFitted = true;
+    showGizmo = true;
+    layers.forEach(L => { L.visible = true; });
+    drawPanel(); redraw();
+    return inks;
+  }
 
   /* ---- free transform ---- */
   // the layer's local frame from three corners (exact for every affine pose; a distorted quad is treated through it)
@@ -388,7 +483,9 @@ export async function mountComposer(opts) {
     layoutContentBounds: lay => CL.layoutContentBounds(lay),
     sourceRect: L => CL.sourceRect(L || layers[sel]),
     gizmoPlacements: L => CL.gizmoPlacements(L || layers[sel], GIZMO_PARTS.parts),
-    showTestMarks, hideTestMarks, resetPoses, dpr, stripH: P.stripH, artSize: { w: CW, h: CH } };
+    showTestMarks, hideTestMarks, resetPoses, dpr, stripH: P.stripH, artSize: { w: CW, h: CH },
+    gizmoDrawn: () => lastGizmoDrawn.slice(),
+    measureArtboardInk, measureLocalInk, fitAllInksAndPlace };
   drawPanel(); redraw();
   status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);
   readyEl.dataset.ready = '1';
@@ -398,6 +495,7 @@ export async function mountComposer(opts) {
     proofsRan = true;
     const t0 = performance.now();
     status('Running the proofs...');
+    if (!inksFitted) { try { await fitAllInksAndPlace(); } catch (e) { errors.push('fitAllInksAndPlace: ' + (e && e.message || e)); } }
     let res;
     try {
       res = await (await import(packURL('proof-run.mjs').href)).runProof();
@@ -434,6 +532,7 @@ export async function mountComposer(opts) {
       await postInbox(comp);
     } else if (m.type === 'composer-load' && m.rec) { load(m.rec); ev.source.postMessage({ type: 'composer-loaded', rec: save() }, reply); }
   });
+  try { await fitAllInksAndPlace(); } catch (e) { errors.push('fitAllInksAndPlace: ' + (e && e.message || e)); }
   report({ type: 'composer-ready', capability: cap, layers: layers.map(L => L.comp) });
   await postInbox({ type: 'composer-ready', capability: cap, layers: layers.map(L => L.comp) });
   if (qget('proof') === '1' || qget('resultToken')) {

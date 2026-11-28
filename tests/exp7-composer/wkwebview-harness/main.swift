@@ -79,7 +79,7 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
     window.isReleasedWhenClosed = false
     window.level = .floating
     window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-    window.setFrame(NSRect(x: 40, y: 80, width: 1500, height: 980), display: true)
+    window.setFrame(NSRect(x: 10, y: 40, width: 1680, height: 1040), display: true)
     window.makeKeyAndOrderFront(nil)
     NSApp.activate(ignoringOtherApps: true)
     self.window = window
@@ -133,15 +133,27 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
           var ls = null;
           try { localStorage.setItem('exp7.harness','1'); ls = localStorage.getItem('exp7.harness'); } catch (e) { ls = 'error:' + (e.message || e); }
           var mount = document.getElementById('plComposerMount');
-          if (c && c.scrollIntoView) { try { c.style.scrollMarginTop = '0px'; c.style.scrollMarginLeft = '0px'; c.scrollIntoView({block:'start', inline:'start'}); } catch (e) {} } else if (mount && mount.scrollIntoView) try { mount.scrollIntoView({block:'start', inline:'start'}); } catch (e) {}
           var c = document.getElementById('c');
           if (!c) {
             var m = document.getElementById('plComposerMount');
             c = m && m.shadowRoot && (m.shadowRoot.getElementById('c') || m.shadowRoot.querySelector('canvas'));
           }
+          if (c && c.scrollIntoView) { try { c.style.scrollMarginTop = '0px'; c.style.scrollMarginLeft = '0px'; c.scrollIntoView({block:'start', inline:'start'}); } catch (e) {} } else if (mount && mount.scrollIntoView) try { mount.scrollIntoView({block:'start', inline:'start'}); } catch (e) {}
           var cr = c && c.getBoundingClientRect();
+          var boxes = null;
+          try {
+            var C = window.__composer;
+            if (!C && c && c.getRootNode) {
+              var rn = c.getRootNode();
+              C = (rn.defaultView && rn.defaultView.__composer) || (rn.host && rn.host.ownerDocument && rn.host.ownerDocument.defaultView && rn.host.ownerDocument.defaultView.__composer);
+            }
+            if (C && C.layers) boxes = C.layers.map(function(L, i) {
+              return { i: i, comp: L.comp, name: L.name, q: L.q, pivot: L.pivot, w: L.w, h: L.h };
+            });
+          } catch (e) { boxes = null; }
           return JSON.stringify({
             canvas: cr && { x: cr.x, y: cr.y, w: cr.width, h: cr.height, dpr: devicePixelRatio },
+            layers: boxes,
             title: document.title,
             href: String(location.href).slice(0, 180),
             origin: String(location.origin),
@@ -185,6 +197,13 @@ final class Harness: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUI
           ]
           if let data = try? JSONSerialization.data(withJSONObject: rec, options: [.prettyPrinted]) {
             try? data.write(to: self.outURL.deletingLastPathComponent().appendingPathComponent("canvas.json"))
+          }
+          if let layers = obj["layers"] {
+            var rec2 = rec
+            rec2["layers"] = layers
+            if let data2 = try? JSONSerialization.data(withJSONObject: rec2, options: [.prettyPrinted]) {
+              try? data2.write(to: self.outURL.deletingLastPathComponent().appendingPathComponent("layers.json"))
+            }
           }
         }
         if !self.proofDone && (s.contains("\"status\":\"pass\"") || s.contains("\"status\":\"fail\"") || s.contains("hostproof-done") || s.contains("hostproof-fail")) {

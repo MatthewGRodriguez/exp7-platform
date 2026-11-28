@@ -130,6 +130,58 @@ export function layoutContentBounds(lay) {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0, empty: false };
 }
 
+/* Tight AABB of a solid painted card from per-column / per-row ink counts.
+ * A raw min/max of every non-desk pixel is inflated by stray clip-edge
+ * specks at the layout width (Board was 364 px wide while the visible
+ * card is ~314). Take the longest run of solid columns and rows
+ * (density >= 8% of the raw span, at least 3 px), allow 3 px gaps
+ * inside the card, then expand back over a short fringe so rounded
+ * caps stay included, without jumping a long empty gap to a hairline. */
+export function tightInkBounds(col, row, artW, artH, ink) {
+  if (!ink) return { x: 0, y: 0, w: 0, h: 0, ink: 0, empty: true };
+  let x0 = 0, x1 = artW - 1, y0 = 0, y1 = artH - 1;
+  while (x0 < artW && !(col[x0] > 0)) x0++;
+  while (x1 >= 0 && !(col[x1] > 0)) x1--;
+  while (y0 < artH && !(row[y0] > 0)) y0++;
+  while (y1 >= 0 && !(row[y1] > 0)) y1--;
+  if (x1 < x0 || y1 < y0) return { x: 0, y: 0, w: 0, h: 0, ink: 0, empty: true };
+  const raw = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  const minC = Math.max(3, Math.round(0.08 * raw.h));
+  const minR = Math.max(3, Math.round(0.08 * raw.w));
+  const run = (count, a, b, min, allowGap) => {
+    let bestS = a, bestE = b, best = -1, s = -1, gap = 0;
+    for (let i = a; i <= b; i++) {
+      if (count[i] >= min) {
+        if (s < 0) s = i;
+        gap = 0;
+        const len = i - s + 1;
+        if (len > best) { best = len; bestS = s; bestE = i; }
+      } else if (s >= 0) {
+        gap++;
+        if (gap > allowGap) s = -1;
+      }
+    }
+    return [bestS, bestE];
+  };
+  const expand = (count, s, e, lo, hi, maxGap) => {
+    let g = 0;
+    for (let i = s - 1; i >= lo; i--) {
+      if (count[i] > 0) { s = i; g = 0; } else { g++; if (g > maxGap) break; }
+    }
+    g = 0;
+    for (let i = e + 1; i <= hi; i++) {
+      if (count[i] > 0) { e = i; g = 0; } else { g++; if (g > maxGap) break; }
+    }
+    return [s, e];
+  };
+  let [sx, ex] = run(col, x0, x1, minC, 3);
+  let [sy, ey] = run(row, y0, y1, minR, 3);
+  [sx, ex] = expand(col, sx, ex, x0, x1, 4);
+  [sy, ey] = expand(row, sy, ey, y0, y1, 4);
+  return { x: sx, y: sy, w: ex - sx + 1, h: ey - sy + 1, ink, empty: false, raw };
+}
+
+
 export function H_of(L) { const r = sourceRect(L); return quadMatrix([r.x, r.y, r.w, r.h], L.q); }
 
 export function beginDrag(L, p, g, mods) {
@@ -273,10 +325,12 @@ export function handleOutbound(i) {
 export function handleArtRotation(i) { return handleOutbound(i) + Math.PI; }
 export function rotateArtRotation(i) { return handleOutbound(i); }
 
-/* CSS pixels at 1×, matching stage-5 320×320 object art bboxes. The renderer
- * applies devicePixelRatio; these sizes must not be multiplied by dpr again. */
-export const GIZMO_SCREEN_PX = { handle: 36, pivot: 61.5, rotate: 58.5 };
-export const GIZMO_ROTATE_OFFSET_PX = 18;
+/* CSS pixels at 1×. Photoshop-like chrome on a ~200 px layer: 8–10 px
+ * handle squares, a ~12 px pivot. Rotate zones are hit areas only and are
+ * not drawn. The renderer applies devicePixelRatio; do not multiply by dpr. */
+export const GIZMO_SCREEN_PX = { handle: 10, pivot: 12, rotate: 10 };
+export const GIZMO_HANDLE_MAX_CSS = 12;
+export const GIZMO_ROTATE_OFFSET_PX = 16;
 
 export function partBBoxSize(part) {
   const bb = part && part.bbox;
@@ -318,10 +372,14 @@ export function gizmoPlacements(L, parts, opts) {
       const vx = hs[i][0] - mid[0], vy = hs[i][1] - mid[1];
       const n = Math.hypot(vx, vy) || 1;
       const at = [hs[i][0] + vx / n * rad, hs[i][1] + vy / n * rad];
-      out.push({ kind: "rotate", i, ...placePart(arc, at, rotateArtRotation(i), rScale), cursor: HANDLE_ROTATE_CURSOR[i] });
+      out.push({ kind: "rotate", i, ...placePart(arc, at, rotateArtRotation(i), rScale), cursor: HANDLE_ROTATE_CURSOR[i], draw: false });
     }
   }
   return out;
+}
+/* Placements that are actually painted: 8 handles + 1 pivot. Rotate zones are hit-only. */
+export function gizmoDrawnPlacements(L, parts, opts) {
+  return gizmoPlacements(L, parts, opts).filter((p) => p.kind !== "rotate" && p.draw !== false);
 }
 
 export function transformPoint(placement, x, y) {

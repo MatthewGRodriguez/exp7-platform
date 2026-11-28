@@ -1,0 +1,50 @@
+{
+  "title": "Gizmo extras removed, handle size, GPU-ink source rect, tests a/b/c",
+  "whenCT": "2026-11-28 13:48 CT",
+  "rootCause": {
+    "extrasAroundBoard": "The ~14 overlapping squares and diamonds were not a second gizmo instance or a double draw per frame. drawGizmo was painting 8 Handle squares + 1 large Pivot (61.5 CSS px) + 4 RotateArc arts (58.5 CSS px) on the selected layer. Those rotate-zone glyphs sat off the corners and read as extra diamonds. After A\u2192B, lastGizmoDrawn is rebuilt from the current selection only; leftover A draws were not the source once rotate art was no longer drawn. Interior Calendar diamonds and the left-mid double square in the after-proof still were the same oversized Handle (36 CSS px) plus nearby rotate art merging with calendar chrome, not a second gizmo.",
+    "boardBoxCoversPlan": "layoutContentBounds for Board is 364\u00d7435; GPU ink at the mild pose is a tight 364\u00d7150 card (height trimmed, width is the real painted card, confirmed on a Board-solo screenshot). The starter grid pitch is 314, so Board at x=338 extends to 702 and overlaps Plan at x=652 by ~50 CSS px. The gizmo box hugs that painted card and therefore crosses Plan. It is not a loose layout-rect. A non-overlapping re-pack was tried; shrinking the 4-column row to fit 1280 broke painted-outline proofs, so snap-in-place was kept.",
+    "handleSize": "GIZMO_SCREEN_PX was {handle:36, pivot:61.5, rotate:58.5}, the authored stage-5 bbox. That was the 'scaled largely' 36 px handle on a ~197 px layer."
+  },
+  "fix": {
+    "draws": "gizmoDrawnPlacements / drawGizmo emit exactly 8 handles + 1 pivot. Rotate placements have draw:false and stay hit-only (P.rotIn/rotOut on corner handles). lastGizmoDrawn records only those 9.",
+    "sizes": "GIZMO_SCREEN_PX = {handle:10, pivot:12, rotate:10}; GIZMO_HANDLE_MAX_CSS = 12. Authored art is scaled to that fixed screen size.",
+    "sourceRect": "fitAllInksAndPlace measures GPU ink per layer (other layers hidden, gizmo cleared, visAt composites readback over the desk using alpha, tightInkBounds drops stray clip-edge hairlines) and snaps L.q / origin / w / h to that AABB. layoutContentBounds is not trusted as the painted box."
+  },
+  "harness": {
+    "mode": "file",
+    "origin": "file://",
+    "href": "file:///Users/user-rodri/Downloads/exp7-workflow/exp7-workflow.html?proof=1",
+    "connect": false,
+    "embedMode": "in-document",
+    "proofs": "65 passed, 0 failed (original 31 + ink AABB + handle-count + 7 poses \u00d7 3 painted-outline + tests a/b/c).",
+    "tokens": {
+      "midTask65": [
+        "hostproof-1795893211352",
+        "hostproof-1795893309513"
+      ],
+      "allPass": "hostproof-1795895142433"
+    },
+    "ms": 1109,
+    "unitTests": "composer-lib.test.mjs 24 passed, including tightInkBounds hugging a solid card and ignoring a far clip-edge hairline, and handle \u226412 CSS px."
+  },
+  "tests": {
+    "a": "After selecting A then B, exactly 8 handle + 1 pivot draws exist, 0 rotate draws, and all belong to B. GPU accent marks of handle size sit only on B.",
+    "b": "For each of the 8 layer types, the handle box (L.q AABB) matches that layer's GPU ink AABB within 2 CSS px.",
+    "c": "Drawn handle size is no more than 12 CSS px (authored art at a fixed screen size)."
+  },
+  "stillsAndVideo": {
+    "calendar": "/workspace/scratch/gizmo-art/stage11/live/gizmo-clean-calendar.png",
+    "board": "/workspace/scratch/gizmo-art/stage11/live/gizmo-clean-board.png",
+    "plan": "/workspace/scratch/gizmo-art/stage11/live/gizmo-clean-plan.png",
+    "income": "/workspace/scratch/gizmo-art/stage11/live/gizmo-clean-income.png",
+    "demoMov": "/workspace/scratch/gizmo-art/stage11/live/gizmo-clean-demo.mov",
+    "demo720": "/workspace/scratch/gizmo-art/stage11/live/gizmo-clean-demo-720.m4v",
+    "macMov": "~/Downloads/exp7-workflow/live-capture/gizmo-clean-demo-v3.mov",
+    "sequence": "Bot-driven (not Matthew): select Calendar and scale SE, select Board and rotate from NE, select Plan and move, select Income. Stills after each selection. 45 s, labeled 1174\u00d7720 m4v.",
+    "qa": "Each still shows exactly 8 small handles + 1 pivot on the selected layer, no rotate art, no leftover A draws. Calendar box is 189\u00d7420 on the painted card. Board box is 364\u00d7150 hugging the solo painted card; that card overlaps Plan on the 314-pitch grid. Income box is 292\u00d7420 on the Income card."
+  },
+  "officialHtml": "Unchanged this stretch: 1,275,315 bytes, --rule #494d5c, md5 c25a5d9a3fa88e0f2c32316d5a04878d, same as the 6574424 official page. No pbcopy. The fix is in the pack at 127.0.0.1:8978/composer/ (Cache-Control no-store). Matthew does not need to paste new HTML. cancel \u2192 play with the bridge up fetches the new pack. Connect is only for official connected proofs, not required for the pack to load.",
+  "budget2": "Not opened, not pasted, not touched.",
+  "bridge": "0.9.2 PID 94206, port 8978, not restarted, no connected page."
+}

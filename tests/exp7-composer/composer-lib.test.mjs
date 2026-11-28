@@ -5,12 +5,12 @@ import {
   quadMatrix, apply, inv3, H_of, handlesOf, frameOf,
   beginDrag, applyDrag, isProjective, isProportional,
   hitGizmo, cursorForHit, nearBorder,
-  gizmoPlacements, gizmoHandlePoints, gizmoArtScale, gizmoScreenSize, GIZMO_SCREEN_PX,
+  gizmoPlacements, gizmoDrawnPlacements, gizmoHandlePoints, gizmoArtScale, gizmoScreenSize, GIZMO_SCREEN_PX, GIZMO_HANDLE_MAX_CSS,
   transformPoint, handleArtRotation,
   paintOrder, reorderLayer, moveLayer,
   saveComposition, checkComposition, loadComposition,
   recordInteraction, livePointerPairs, matrixChanged, mapChanged, hitThroughInverse,
-  projectiveCapability, layoutContentBounds
+  projectiveCapability, layoutContentBounds, tightInkBounds
 } from "./composer-lib.mjs";
 
 let n = 0; const t = (name, f) => { f(); n++; console.log("ok", name); };
@@ -163,7 +163,7 @@ t("authored handle placements sit on the 8 box points; pivot on the pivot", () =
   assert.deepEqual(pv.at, L.pivot);
 });
 
-t("gizmo handle count is exactly 8 + pivot + 4 rotate zones, at fixed CSS size (not dpr-scaled)", () => {
+t("gizmo handle count is exactly 8 + pivot drawn, 4 rotate zones hit-only, handle ≤12 CSS px", () => {
   const L = layer();
   const parts = {
     Handle: { name: "Handle", center: [86.5, 115.75], bbox: [68.5, 99, 104.5, 132.5], paths: [] },
@@ -171,14 +171,23 @@ t("gizmo handle count is exactly 8 + pivot + 4 rotate zones, at fixed CSS size (
     RotateArc: { name: "RotateArc", center: [232.25, 122], bbox: [203, 94.5, 261.5, 149.5], paths: [] }
   };
   const pl = gizmoPlacements(L, parts);
+  const drawn = gizmoDrawnPlacements(L, parts);
   assert.equal(pl.filter((x) => x.kind === "handle").length, 8);
   assert.equal(pl.filter((x) => x.kind === "pivot").length, 1);
   assert.equal(pl.filter((x) => x.kind === "rotate").length, 4);
-  assert.equal(pl.length, 13, "only the selected layer's gizmo: 8 handles + pivot + 4 rotate");
+  assert.ok(pl.filter((x) => x.kind === "rotate").every((x) => x.draw === false), "rotate zones must not be drawn");
+  assert.equal(drawn.length, 9, "drawn gizmo is 8 handles + 1 pivot");
+  assert.equal(drawn.filter((x) => x.kind === "handle").length, 8);
+  assert.equal(drawn.filter((x) => x.kind === "pivot").length, 1);
+  assert.equal(drawn.filter((x) => x.kind === "rotate").length, 0);
   const h = pl.find((x) => x.kind === "handle");
   const sz = gizmoScreenSize(parts.Handle, h.scale);
+  const pv = pl.find((x) => x.kind === "pivot");
+  const psz = gizmoScreenSize(parts.Pivot, pv.scale);
   assert.ok(Math.abs(sz.max - GIZMO_SCREEN_PX.handle) <= 1, "handle CSS size " + sz.max + " != " + GIZMO_SCREEN_PX.handle);
-  // DPR must not change the CSS scale (the old Retina bug: multiplying scale by dpr).
+  assert.ok(sz.max <= GIZMO_HANDLE_MAX_CSS, "handle " + sz.max + " must be ≤ " + GIZMO_HANDLE_MAX_CSS);
+  assert.ok(Math.abs(psz.max - GIZMO_SCREEN_PX.pivot) <= 1, "pivot CSS size " + psz.max);
+  assert.ok(psz.max <= 14, "pivot stays near 12 CSS px");
   const s1 = gizmoArtScale(parts.Handle, GIZMO_SCREEN_PX.handle);
   const sWrong = s1 * 2;
   assert.equal(s1, gizmoArtScale(parts.Handle, GIZMO_SCREEN_PX.handle));
@@ -341,6 +350,39 @@ t("layoutContentBounds unions node hits and rects; empty layout is empty", () =>
   assert.equal(e.empty, true);
 });
 
+
+
+t("tightInkBounds hugs a solid card and ignores a far clip-edge hairline", () => {
+  const artW = 1280, artH = 900;
+  const col = new Uint32Array(artW), row = new Uint32Array(artH);
+  const x0 = 338, x1 = 647, y0 = 24, y1 = 173; /* ~310 x 150 card */
+  for (let x = x0; x <= x1; x++) col[x] = y1 - y0 + 1;
+  for (let y = y0; y <= y1; y++) row[y] = x1 - x0 + 1;
+  /* 1-px layout-width hairline 50 px to the right, even if it is full height */
+  col[701] = y1 - y0 + 1;
+  const ink = (x1 - x0 + 1) * (y1 - y0 + 1) + (y1 - y0 + 1);
+  const b = tightInkBounds(col, row, artW, artH, ink);
+  assert.equal(b.empty, false);
+  assert.equal(b.x, 338);
+  assert.equal(b.y, 24);
+  assert.equal(b.w, 310);
+  assert.equal(b.h, 150);
+  assert.ok(b.raw.w >= 364, "raw min/max still sees the hairline");
+});
+
+t("tightInkBounds keeps a 2 px rounded cap fringe next to the solid body", () => {
+  const artW = 400, artH = 200;
+  const col = new Uint32Array(artW), row = new Uint32Array(artH);
+  for (let x = 20; x <= 219; x++) col[x] = 80;
+  col[18] = 8; col[19] = 20; col[220] = 20; col[221] = 8; /* cap fringe */
+  for (let y = 10; y <= 89; y++) row[y] = 200;
+  row[8] = 40; row[9] = 80; row[90] = 80; row[91] = 40;
+  const b = tightInkBounds(col, row, artW, artH, 200 * 80);
+  assert.equal(b.x, 18);
+  assert.equal(b.y, 8);
+  assert.equal(b.w, 204);
+  assert.equal(b.h, 84);
+});
 
 t("H_of maps the content origin, not 0,0, when originX/originY are set", () => {
   const L = { originX: 13, originY: 14, w: 364, h: 807, q: [[24, 24], [213, 24], [213, 444], [24, 444]] };
