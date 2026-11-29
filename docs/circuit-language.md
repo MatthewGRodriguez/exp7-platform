@@ -513,3 +513,14 @@ conditions giving "mid" and "out"; a loop that never breaks ended by the step bo
 that can fail, a `case` that can fail outside a failure context, an `_` never reached, a `break` out of a `for` and a tab in
 an indent were each left out with a plain message, and the rest of the circuit worked. The test page's storage was cleared
 after.
+
+Version 7 (1.8.130, Verse's concurrency): checked in Chrome 158 on Matthew's Mac (2026-11-29, the lean by its sha at
+f5793ff, which matches release.json, made-up data only). The platform booted with no failure recorded and no page error,
+and `Exp7Lang` started at version 7. A circuit in V6 syntax ran on the request's own clock: two spawned tasks and the
+handler wrote 10, 20, 30 in clock order; `race` gave the first arm (10) and cancelled the other; `sync` waited for both arms
+(10, 20, then 1); `rush` gave the first arm and let the other finish while the call lasted (10, 11, 20); `branch` ran beside
+the call and was cancelled when the call ended (10, 15); a score that races gave 1. A spawned task that overflowed failed
+alone, recorded as `CIRCUIT_FAILED` in its handler's context, while the handler carried on and what the task wrote stayed;
+a `Sleep` past a day failed the handler as a `LIMIT` fault and nothing was kept. A function that sleeps without
+`<suspends>`, a suspending call inside a larger expression, a `race` with one arm and `<suspends>` with `<decides>` were
+each left out with a plain message, and the rest of the circuit worked. The test page's storage was cleared after.
