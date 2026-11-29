@@ -222,5 +222,7 @@ Version 2 (1.8.125, Verse's surface syntax): checked in Chrome on Matthew's Mac 
 says: text with `{X}` in it, `array{}` with `<>` and an indexed `for`, `Round` taking a tie to the even number, `first`
 picking a match and failing with NONE when none passed, `.Length` on text, and division by zero failing its rule. The `Paid`
 and `Pick` rules applied when they could and applied nothing when the bill was missing or the option unavailable. `==`, `[`
-lists and an old lowercase name were each left out with the reason the doc gives, as was `not` as an operand of `<`, and the
-rest of the circuit worked. The test page's storage was cleared after.
+lists and an old lowercase name were each left out, as was `not` as an operand of `<`, and the rest of the circuit worked.
+The test page's storage was cleared after. Checked again the same day after old spellings lost their hints (the lean at
+696f07d, matching release.json): `==`, `!=`, `[1, 2]`, `len`, `min` and `first[...]` each failed to load with an error that
+names no new spelling, the rest of the circuit did what it says, nothing else was recorded and the page had no error.
