@@ -215,3 +215,12 @@ present). The doc's `paid`, `pick` and `tick` rules did what they say; a bill no
 each failed their rule alone with nothing applied; a declaration that didn't parse and the one calling it were left out and
 the rest of the circuit worked; a rule fired inside a context that then failed applied nothing. A score over a
 20,000-item atlas took 42 ms and a rule on one item 14 ms. The test page's storage was cleared after.
+
+Version 2 (1.8.125, Verse's surface syntax): checked in Chrome on Matthew's Mac (2026-11-29, the lean by its sha at
+9148acd, which matches release.json, made-up data only). The platform booted with no failure recorded and no page error,
+`Exp7Lang` started at version 2 with WebGPU present, and Budget drew its calendar. A circuit in the new syntax did what it
+says: text with `{X}` in it, `array{}` with `<>` and an indexed `for`, `Round` taking a tie to the even number, `first`
+picking a match and failing with NONE when none passed, `.Length` on text, and division by zero failing its rule. The `Paid`
+and `Pick` rules applied when they could and applied nothing when the bill was missing or the option unavailable. `==`, `[`
+lists and an old lowercase name were each left out with the reason the doc gives, as was `not` as an operand of `<`, and the
+rest of the circuit worked. The test page's storage was cleared after.
