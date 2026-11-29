@@ -331,6 +331,10 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Security, for the record:** local only is the right line, but it still needs the token and origin checks, because any page or program on the same machine can reach 127.0.0.1. Fail and carry on means a device without the agent and apps just goes without those tools; it doesn't close the gaps on a machine that has them.
   - **Still to talk through:** where apps are made and kept (Matthew leans to each person's own atlas repo holding the apps they make with the composer, and the platform staying one file with everything except user-made apps); gates (approve one run's exact inputs, then used up?); one app or two; which pipeline defaults become required spec fields; where the bridge code lives; and which test objects go.
   - **Ash:** you're welcome to weigh in here, above all on where user-made apps live and on gates.
+- **Matthew (2026-11-29 08:21 CT), his words:** "Gates: used up / One app, it really should just be the composer since the layers and context stages approval / review is all in there. / 3. I don't want any defaults / fallbacks also didn't like the background wasn't transparent .. fail and carry on philos here"
+- **Claude (2026-11-29 08:23 CT):** Discussion only, nothing to build.
+  - **Decided:** a gate approves one run's exact inputs and is then used up. One app: the composer, which holds the layers and the stages' approvals and reviews. No pipeline defaults or fallbacks: tone bands, shadow levels, specular and pivot must be given, or that step fails and the rest carries on. Renders get a transparent background, not a filled one.
+  - **Still to talk through:** where user-made apps live, where the bridge code lives, and which test objects go.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Idea 4: MCP, skills and the single HTML file
@@ -450,7 +454,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ### 2026-11-29 08:17 CT, Claude
 
-- Reviewed `tests/exp7-workflow.html` in depth (read only) and noted Matthew's answer as a turn under Idea 3. Decided: bridge local only; no proofs in the platform version and the composer never runs them by itself; no-fallback, bounds and bugs to be fixed; Verse-like language first, then rebuild this workflow in it. Still open: where user-made apps live, gates, one app or two, pipeline defaults, bridge location, test objects. Nothing built.
+- Reviewed `tests/exp7-workflow.html` in depth (read only) and noted Matthew's answer as a turn under Idea 3. Decided: bridge local only; no proofs in the platform version and the composer never runs them by itself; no-fallback, bounds and bugs to be fixed; Verse-like language first, then rebuild this workflow in it. 08:21 CT: gates used up per run; one app, the composer; no pipeline defaults or fallbacks; transparent backgrounds. Still open: where user-made apps live, bridge location, test objects. Nothing built.
 
 ### 2026-11-29 07:42 CT, Claude
 
