@@ -5,7 +5,9 @@
 (phase V3: the Atlas as a named value, `set`, `var`, options, maps and tuples) in 1.8.127 (2026-11-29); Verse's types
 (phase V4: `int` and `float` apart, typed lists, maps and options, structs and enums, the Atlas's shape) in 1.8.128
 (2026-11-29); the rest of Verse's control flow (phase V5: indented and one-line blocks, `case`, `loop`, `break`,
-`return`, `defer`) in 1.8.129 (2026-11-29). Language version 6, `Exp7Lang` in the lean, `circuit_version() = 6`.
+`return`, `defer`) in 1.8.129 (2026-11-29); Verse's concurrency (phase V6: `<suspends>`, `Sleep`, `spawn` and `Await`,
+`sync`, `race`, `rush`, `branch`) in 1.8.130 (2026-11-29). Language version 7, `Exp7Lang` in the lean,
+`circuit_version() = 7`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
 `<decides>` is, so strict fail and carry on (Rule 1 of `design-system.md`, Matthew's rule of 2026-11-16) is how every
@@ -28,9 +30,11 @@ value `Atlas`, read like any record and changed with `set`, `var` names a value 
 puts back, and there are options, maps and tuples; phase V4 gave it Verse's static types: every parameter, result and
 `var` has a type, `int` and `float` are kept apart, lists, maps and options are typed, circuits declare structs and enums,
 and the Atlas has the shape of the struct named `atlas`, so most mistakes that failed a handler when it ran are refused
-when the circuit loads. Phase V5, this version, gives it the rest of Verse's control flow: a body can be braces, a `:` and
-indented lines, or a `.` and one statement; `if (C) then A else B`, `if:`, `for:` and `case`; `loop` with `break`;
-`return`; and `defer`. Verse's modules are left out until two apps share circuit code.
+when the circuit loads; phase V5 gave it the rest of Verse's control flow: a body can be braces, a `:` and indented
+lines, or a `.` and one statement; `if (C) then A else B`, `if:`, `for:` and `case`; `loop` with `break`; `return`; and
+`defer`. Phase V6, this version, gives it Verse's concurrency (Matthew, 2026-11-29: "do concurrency"): `<suspends>`
+functions, `Sleep`, `spawn` and `Await`, `sync`, `race`, `rush` and `branch`, run on a clock of the request's own. Verse's
+modules are left out until two apps share circuit code.
 
 Matthew, 2026-11-29: "we will have even more strict fail first and carry on philosophy than the official verse". So Exp7
 follows Verse's spelling and meaning, and wherever Verse is looser about failing, Exp7 keeps the stricter way:
@@ -63,7 +67,15 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | `else`, `then` and `do` starting a line | lined up with the header by convention | must line up with the line its header starts on (`PARSE` otherwise) |
 | default values for parameters | allowed (`?By:int = 1`) | none: every named parameter is given at every call, once (`ARITY` otherwise), and `?By = 1` doesn't parse; a missing value stays missing |
 | a function with no effect specifier | `<transacts>`, the default | no default: every function says `<computes>`, `<reads>` or `<transacts>`, and one with none is left out (`EFFECT`) |
-| `<writes>`, `<allocates>`, `<suspends>`, `<converges>`, `<predicts>` | allowed | refused at load (`EFFECT`); a `var` lives only for one call and changing it needs no effect, the Atlas is changed only by `<transacts>`, and there is no async and no client prediction |
+| `<writes>`, `<allocates>`, `<converges>`, `<predicts>` | allowed | refused at load (`EFFECT`); a `var` lives only for one call and changing it needs no effect, the Atlas is changed only by `<transacts>`, and there is no client prediction |
+| time in a `<suspends>` function | real time, across frames, with no end | a clock of the request's own, from 0 seconds; nothing waits for real time, a run ends when every task has ended, and the clock stops at a day (86,400 seconds, a `LIMIT` fault past it) |
+| a task that faults (an arm, a branch, a spawned call) | n/a | fails alone: it is listed in the answer's `failed_tasks` and recorded, what it changed in the Atlas is rolled back (and any change that needed it is left out, `UNDONE`), and the other tasks and the handler carry on; whoever needs its value faults with `TASK` (`sync` when an arm faults, `race` and `rush` when every arm has, `Await` on it) |
+| how many tasks | no bound | 1,024 a run (a `LIMIT` fault past it); every step of every task counts toward the one bound on steps |
+| a step that suspends inside a larger expression (`F() + 1`) | allowed | refused at load (`SUSPENDS`): it suspends only where a whole value stands, so a half-worked expression never waits while other tasks change what it read |
+| `set` in an arm or a branch on a name from outside it | allowed | refused at load (`ARM_SET`): an arm sees the names as they are when it starts, as its own copies |
+| `break` or `return` out of an arm or a branch | n/a | refused at load (`BREAK`, `RETURN`) |
+| when a task started with `spawn` or `branch` first runs | at once, until it suspends | when the task that started it next suspends or ends; tasks then take their turns in a fixed order, so a run is the same every time |
+| `Sleep` with seconds below 0 or not a number | n/a | a `TIME` fault |
 | `set L += array{X}` on a list | adds `X` even when it is there already | in the Atlas, fails (`IN_LIST`) when `X` is already in the list, and nothing is added |
 | `set L -= array{X}` on a list | n/a (Exp7's own) | takes `X` out of an Atlas list, and fails (`MISSING`) when it isn't there |
 | options, tuples and rationals | values like any other | never go into the Atlas, a request or out as a score (the Atlas's shape and a handler's parameters can't name one, refused at load; a score that gives one is a `TYPE` fault); they live inside one call |
@@ -81,7 +93,7 @@ The language is Rust compiled to WebAssembly: parser, checker and evaluator, wit
 and WebGPU, so there is no JavaScript copy of it and nothing stands in when it can't run.
 
 - Source and tests: `exp7-jrender/rust/lang` (`cargo test`), built by `exp7-jrender/rust/tools/build_lang.sh` to
-  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 258 KB.
+  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 328 KB.
 - In the lean: `<script type="text/plain" id="circuit-wasm" data-enc="b91">`, written by
   `exp7-jrender/tools/embed_lang.py`, and the host `<script data-exp7-shared="circuit-lang">`, which defines `Exp7Lang`.
 - Tests of the module the lean carries and of the host: `exp7-jrender/tests/layer-lang.mjs` (`node tests/run.mjs lang`).
@@ -224,6 +236,42 @@ Tick.Subscribe(CountTick)
   `return` leaves it, the last `defer` first; a `return`'s value is taken before. It doesn't run when the block fails
   (what the block did is put back). Nothing in it can fail, and it holds no `break` or `return`.
 - `struct:` and `enum:` can list their fields or values one a line, indented.
+- Concurrency (phase V6). A function marked `<suspends>` (with one of the three effects, never with `<decides>`) may
+  suspend; no other function may. These steps suspend: `Sleep(Seconds)` (a float, 0 or more), a call to a `<suspends>`
+  function, `T.Await()`, `sync`, `race`, `rush` and `branch`. They stand only where a whole value stands: a statement, a
+  value bound with `:=`, returned or given to a var with `set`, an arm, or the bodies of the `if`, `for`, `loop`, `case`
+  and block standing there; never inside a larger expression, a failure context or a `defer` (`SUSPENDS`).
+
+  ```
+  Paid(Bill:string)<reads><suspends>:int =
+    loop:
+      if (Atlas.items[Bill].paid?) then return 1
+      Sleep(1.0)
+  Remind(Bill:string)<transacts><suspends>:void =
+    Got := race:
+      Paid(Bill)
+      block:
+        Sleep(3.0)
+        0
+    if (Got = 0, set Atlas.items[Bill].notes += array{"late"}) {}
+  ```
+  - `sync { A; B }` runs its arms (two or more, each an expression that suspends) side by side and gives a tuple of
+    their values when all have ended; `race` gives the value of the first arm to end and cancels the rest; `rush` gives
+    the first too and leaves the rest running until the call it is in ends. `race` and `rush` give the arms' joined type;
+    when an arm gives nothing, so does the whole.
+  - `branch { ... }` (it holds something that suspends) runs its body beside the rest of the call and goes on at once;
+    it is cancelled when the call ends.
+  - `spawn{ F(X) }` is one call to a `<suspends>` function, from any function (outside a failure context or a `defer`,
+    `SPAWN` otherwise); it starts the call as a task of its own and gives a `task(t)`. `T.Await()` gives the task's value
+    when it has ended. A task is never saved: the Atlas and a request can't carry one.
+  - An arm or a branch sees the names as they are when it starts, as its own copies: it can't `set` a name from outside
+    it (`ARM_SET`), and `break` and `return` don't leave it.
+  - Cancelling a task stops it where it waits, as if `return` were on its way up, so its defers run; a task that hasn't
+    started doesn't run at all.
+  - The clock: a request starts at 0 seconds and `Sleep(S)` moves the task's turn to S seconds later; nothing waits for
+    real time. One task runs at a time, until it suspends. Tasks started go first, in the order they were started; when
+    no task is ready, the clock moves to the earliest wake-up and those tasks run in the order they went to sleep, so
+    `Sleep(0.0)` lets every ready task go first. A run ends when every task has ended.
 - `first(X : List, Filters) { Body }` (also with `I -> X` or `I := From..To`): the body's value for the first item whose
   filters work. It fails when none does (`NONE`), so it belongs in a failure context.
 - `array{A, B, C}` is a list (it may span lines), its items all one type; lists join with `+`. `L[I]` reads an item (`I`
@@ -301,6 +349,16 @@ Atlas or given as a score (`NUMBER`), an option, tuple or rational given as a sc
 fault fails the whole handler or score it is in, past any `or` or `if`, and the failure says "fault". It still fails alone:
 the other handlers carry on (Verse would end the program here; Exp7 is stricter about carrying on).
 
+**Tasks fail alone.** A fault in a task the handler or score started (an arm, a branch, a spawned call) fails that task
+alone: it is listed in the answer's `failed_tasks`, what it changed in the Atlas is rolled back (Matthew, 2026-11-29: "Roll
+back failed tasks"), and the rest carry on. Rolling back takes the task's own changes out and makes everyone else's again
+in the order they were made; a change that can't be made without the rolled-back one (removing an item only the failed
+task added, say) is left out too, listed in `failed_tasks` as an `UNDONE` fault where it was made. A change that only
+read a value the failed task wrote stays as it was made. Whoever needs its value faults with `TASK`: `sync` when an arm faults ("an arm of sync failed:
+OVERFLOW at 15:3"), `race` and `rush` when every arm has, and `Await` on a task that faulted. `Sleep` with seconds below 0
+or not a number is a `TIME` fault. A fault in the handler's own body still fails the handler, with nothing kept, and a bound
+reached in any task (`LIMIT`) fails the whole handler.
+
 **Missing stays missing.** Nothing fills in a value that isn't there; there is no default. A handler or score that needs
 it fails, and so does one whose argument (a named one too) isn't given.
 
@@ -312,11 +370,11 @@ out, with its line, column and code, and the rest of the circuit loads:
 | Code | Why |
 |---|---|
 | `PARSE` | it doesn't parse, including an old spelling (`==`, `!=`, `[a, b]`, `first[l]`, `score`, `fn`, `on`, `when`, `@a`, `delta`, `add`, `remove`, `ref`, a parameter or result with no type, `var X := E`), a new keyword used as a name, a tab in an indent, a block's lines not lined up, an `else`, `then` or `do` not lined up with its header, a named parameter or struct field with a default, an int too large for 64 bits and a `<#` with no closing `#>` (which leaves out only the declaration it is in) |
-| `TYPE` | a value that isn't the type wanted: a result, an argument, a field, a `set`, an operator's operands (`int + float`), a comparison, text with `{X}` in it, a map's key or a list's index; `.k` on a map; a struct that holds itself; an `atlas` struct that holds an option, tuple or rational; a handler whose parameter a request can't give |
+| `TYPE` | a value that isn't the type wanted: a result, an argument, a field, a `set`, an operator's operands (`int + float`), a comparison, text with `{X}` in it, a map's key or a list's index; `.k` on a map; a struct that holds itself; an `atlas` struct that holds an option, tuple, rational or task; a handler whose parameter a request can't give |
 | `UNKNOWN_TYPE`, `UNKNOWN_FIELD`, `FIELDS` | a type name that isn't declared; a field or enum value that isn't there; a field not given or given twice when a struct is made |
 | `NO_ATLAS` | it reads or changes the Atlas and the circuit declares no `atlas` struct |
 | `USES_LEFT_OUT` | it uses a struct or enum that was left out, so it is left out too |
-| `EFFECT` | effects that aren't one of computes, reads or transacts (none, two, or one Exp7 refuses), a `<computes>` function that reads the Atlas, a `set` on the Atlas in a function that isn't `<transacts>`, a call to a function with a larger effect, a handler that isn't `<transacts>` |
+| `EFFECT` | effects that aren't one of computes, reads or transacts (none, two, or one Exp7 refuses), `<suspends>` with `<decides>`, a `<computes>` function that reads the Atlas, a `set` on the Atlas in a function that isn't `<transacts>`, a call to a function with a larger effect, a step that suspends in a function that isn't `<suspends>`, a handler that isn't `<transacts>` |
 | `NAME_TAKEN` | a name declared twice (the first is kept), a built-in's or a type's name, a parameter, field or enum value named twice, an enum with no values, a handler subscribed to the same event twice |
 | `FAILABLE_OUTSIDE` | a failable step outside a failure context, such as `F(Id:string)<reads>:int = Atlas.items[Id].amount`, `set Atlas.a = 1` outside one, `H(X:int)<computes>:rational = X / 2`, or `G(L:[]int)<computes>:int = first(X : L) { X }` |
 | `SET_IN_FILTER` | a `set` in a `for` or `first` filter |
@@ -330,6 +388,10 @@ out, with its line, column and code, and the rest of the circuit loads:
 | `NO_EXIT` | a `loop` with no `break` or `return` in it, or with nothing but `break` |
 | `DEFER` | an empty `defer`, one in a condition, or one whose body can fail |
 | `CASE` | a `case` with no arms, a pattern of another type, a pattern given twice, `_` before the last arm or never reached |
+| `SUSPENDS` | a step that suspends inside a larger expression, a failure context or a `defer` |
+| `ARMS` | a `sync`, `race` or `rush` with fewer than two arms, or an arm that is a statement or doesn't suspend; a `branch` with nothing in it that suspends |
+| `ARM_SET` | a `set` in an arm or a branch on a name from outside it |
+| `SPAWN` | a `spawn` that isn't one call to a `<suspends>` function, or one in a failure context or a `defer` |
 | `CALLS_LEFT_OUT` | it calls (or subscribes) a function that was left out, so it is left out too, found at load |
 
 A failure's message says what is wrong and nothing more: "Peek is <computes> and reads the Atlas", "T isn't a var", "?By isn't given",
@@ -353,6 +415,8 @@ handler or score alone.
 | circuit text | 1 MiB |
 | one request (circuit, atlas and arguments) | 64 MiB |
 | WebAssembly stack | 8 MiB |
+| tasks in one handler or score | 1,024 |
+| the request's clock | 86,400 seconds |
 
 A 20,000-item atlas: a score over all of it takes about 60 ms in Node, a handler on one item about 40 ms, each including
 passing the atlas in as JSON.
@@ -362,7 +426,7 @@ passing the atlas in as JSON.
 ```js
 await Exp7Lang.ready;                    // true, or false when the module did not start (recorded, CIRCUIT_FAILED)
 const c = Exp7Lang.load('budget', src);  // a circuit; each bad declaration recorded as CIRCUIT_INVALID and left out
-const n = Exp7Lang.fire(c, 'Paid', { Bill: 'i7', Amount: 12 }, atlas, Exp7Lang.apply(atlas)); // { done, failed }
+const n = Exp7Lang.fire(c, 'Paid', { Bill: 'i7', Amount: 12 }, atlas, Exp7Lang.apply(atlas)); // { done, failed, tasks }
 const v = Exp7Lang.score(c, 'Left', { Joy: 'fun' }, atlas);  // a <computes> or <reads> function's value, or Exp7Fail.FAIL
 Exp7Lang.check(src);                     // { decls, invalid }, recording nothing
 ```
@@ -371,6 +435,10 @@ Exp7Lang.check(src);                     // { decls, invalid }, recording nothin
   subscription's line, so a test can force one to fail. A handler that works stages its ops; `apply(op)` runs for each only
   when its context and every context around it succeed.
   Called inside a larger context that then fails, the ops are dropped with it.
+- A task that failed alone in a handler that worked is recorded as `CIRCUIT_FAILED` under the handler's context name
+  ("a task failed alone and was rolled back, fault at line L, col C: CODE, ..."), and `tasks` counts them; a change left
+  out with it is recorded the same way ("a change was left out when a task was rolled back, at line L, col C: UNDONE, ..."); the handler's ops still apply. In a
+  score, each is recorded under `circuit:NAME:FUNCTION` and the score gives its value.
 - An op is `{ op, path, value }` with `op` one of `set`, `delta`, `add`, `remove` and `path` as `a/b/c`; `delta` carries
   the signed amount, and `add` and `remove` one item each. `Exp7Lang.apply(atlas)`
   applies ops to a plain JSON atlas. An op that no longer fits when it is applied (an earlier handler's op replaced its place)
@@ -381,7 +449,7 @@ Exp7Lang.check(src);                     // { decls, invalid }, recording nothin
   decides }` (types written as in the circuit, `[]string`), `{ kind: 'struct', name, line, fields }` (each `F:t`),
   `{ kind: 'enum', name, line, values }` or `{ kind: 'subscribe', name, line, event, handler }` (`name` is the event).
 - Failure codes added to `Exp7Fail`: `CIRCUIT_INVALID` (a declaration left out at load) and `CIRCUIT_FAILED` (a handler or
-  score that failed, an op left out, the module not running).
+  score that failed, a task that failed alone, an op left out, the module not running).
 - Nothing in the host throws. The one `try` is the WebAssembly boundary: a trap there, which the language's bounds are meant
   to make impossible, fails that one call, and a fresh instance serves the calls after it. A page with no `circuit-wasm`
   still loads; only `Exp7Lang` fails.
@@ -449,3 +517,16 @@ conditions giving "mid" and "out"; a loop that never breaks ended by the step bo
 that can fail, a `case` that can fail outside a failure context, an `_` never reached, a `break` out of a `for` and a tab in
 an indent were each left out with a plain message, and the rest of the circuit worked. The test page's storage was cleared
 after.
+
+Version 7 (1.8.130, Verse's concurrency): checked in Chrome 158 on Matthew's Mac (2026-11-29, the lean by its sha at
+433ad4a, which matches release.json, made-up data only, again after failed tasks were made to roll back). The platform booted with no failure recorded and no page error,
+and `Exp7Lang` started at version 7. A circuit in V6 syntax ran on the request's own clock: two spawned tasks and the
+handler wrote 10, 20, 30 in clock order; `race` gave the first arm (10) and cancelled the other; `sync` waited for both arms
+(10, 20, then 1); `rush` gave the first arm and let the other finish while the call lasted (10, 11, 20); `branch` ran beside
+the call and was cancelled when the call ended (10, 15); a score that races gave 1. A spawned task that overflowed failed
+alone, recorded as `CIRCUIT_FAILED` in its handler's context, while the handler carried on and what the task wrote was
+rolled back (the list held 20 alone); when the handler had removed an item that only the failed task added, that removal
+was left out too and recorded as `UNDONE`, and the handler's later change was kept (30);
+a `Sleep` past a day failed the handler as a `LIMIT` fault and nothing was kept. A function that sleeps without
+`<suspends>`, a suspending call inside a larger expression, a `race` with one arm and `<suspends>` with `<decides>` were
+each left out with a plain message, and the rest of the circuit worked. The test page's storage was cleared after.
