@@ -4,7 +4,13 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 
 ## How to use this file
 
-- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-28 19:19 CT, Ash
+- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-28 19:33 CT, Ash
+- Matthew approved gate 3 (seq 17) at 19:19:35 CT, checked on the bridge (approved, openedAt 19:16:41, decidedAt 19:19:35, empty note). The gate pinned look.py SHA-256 7188def54dab...c59b; the run copy in .blender-run/look.py has the same hash.
+- Stage 3 PASS: Blender 5.3.0, Apple M3 GPU (Metal), sandbox-exec, 16 poses plus a flat id pass per pose, one AREA light, no world light, 404 s of rendering, exit 0 (the call itself returned "stage 3 is still running" because the stage was already running on the page; I polled pipeline.status until PASS, 731583 ms wall). Stills: tests/exp7-iron/stage3/ (idle, hover, play-0/2/4, end, back-4, lift-4.5, ground, projections.json).
+- Look: the iron reads clearly. Honest note: the steam puffs render as separate soft balls, not a continuous cloud.
+- Gate 4 (trace) opened at 19:32:41 CT, seq 18, pending. Stage 4 not run.
+
+### 2026-11-28 19:19 CT, Ash
 - Matthew approved gate 2 (seq 16) at 19:15:47 CT, checked on the bridge (approved, openedAt 19:14:42, decidedAt 19:15:47, empty note).
 - Stage 2 PASS (4437 ms): 25 SolidCraft steps; all 8 bodies closed, 1 piece, inside declared bounds (0.00 mm over), volumes Soleplate 33345, Shell 159062, Handle 28127, SteamButton 659, Dial 1255, Puff1 1769, Puff2 2420, Puff3 1061 mm3. Outputs object.sc, object.glb, object.obj, geometry.json. No faked check; no step failed.
 - Gate 3 (look script) opened at 19:19 CT, seq 17, pending, with scripts = [authored/look.py], SHA-256 7188def54dab...c59b (2860 B), shown with its text. Stage 3 not run. Stills of the real object.sc (geometry only): tests/exp7-iron/stage2/.
