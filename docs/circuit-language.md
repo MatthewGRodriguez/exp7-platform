@@ -6,8 +6,9 @@
 (phase V4: `int` and `float` apart, typed lists, maps and options, structs and enums, the Atlas's shape) in 1.8.128
 (2026-11-29); the rest of Verse's control flow (phase V5: indented and one-line blocks, `case`, `loop`, `break`,
 `return`, `defer`) in 1.8.129 (2026-11-29); Verse's concurrency (phase V6: `<suspends>`, `Sleep`, `spawn` and `Await`,
-`sync`, `race`, `rush`, `branch`) in 1.8.130 (2026-11-29). Language version 7, `Exp7Lang` in the lean,
-`circuit_version() = 7`.
+`sync`, `race`, `rush`, `branch`) in 1.8.130 (2026-11-29); Verse's modules and access specifiers (phase V7:
+`M<public> := module:`, `<public>` and `<internal>`, `M.F`, `using { /circuit/M }`) in 1.8.131 (2026-11-29). Language
+version 8, `Exp7Lang` in the lean, `circuit_version() = 8`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
 `<decides>` is, so strict fail and carry on (Rule 1 of `design-system.md`, Matthew's rule of 2026-11-16) is how every
@@ -32,9 +33,11 @@ puts back, and there are options, maps and tuples; phase V4 gave it Verse's stat
 and the Atlas has the shape of the struct named `atlas`, so most mistakes that failed a handler when it ran are refused
 when the circuit loads; phase V5 gave it the rest of Verse's control flow: a body can be braces, a `:` and indented
 lines, or a `.` and one statement; `if (C) then A else B`, `if:`, `for:` and `case`; `loop` with `break`; `return`; and
-`defer`. Phase V6, this version, gives it Verse's concurrency (Matthew, 2026-11-29: "do concurrency"): `<suspends>`
-functions, `Sleep`, `spawn` and `Await`, `sync`, `race`, `rush` and `branch`, run on a clock of the request's own. Verse's
-modules are left out until two apps share circuit code.
+`defer`; phase V6 gave it Verse's concurrency (Matthew, 2026-11-29: "do concurrency"): `<suspends>` functions, `Sleep`,
+`spawn` and `Await`, `sync`, `race`, `rush` and `branch`, run on a clock of the request's own. Phase V7, this version,
+gives it Verse's modules and access specifiers (Matthew, 2026-11-29: "pause here do the modules"), so pieces (functions,
+structs, enums) can be shared between circuits, and so between apps working on the same atlas: "the same view using the
+same data would be able to be used in multiple apps acting upon that data". See "Modules" below.
 
 Matthew, 2026-11-29: "we will have even more strict fail first and carry on philosophy than the official verse". So Exp7
 follows Verse's spelling and meaning, and wherever Verse is looser about failing, Exp7 keeps the stricter way:
@@ -83,6 +86,13 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | a failure inside an event handler | depends on the handler | a `<transacts><decides>` handler that fails proposes nothing (rollback), and the other handlers subscribed to the event carry on |
 | `when` on a rule, and a rule "skipped" | n/a (Exp7's own) | gone with the rules: a handler tests with `if`, and runs or fails |
 | `X? or Default` to fill in what is missing | a common idiom | `or` is there, as Verse has it, but Exp7 apps don't use it to fill in missing data |
+| an access specifier | `<internal>` when none is given | no default: every module and every member of one says `<public>` or `<internal>` (`ACCESS` otherwise); a specifier outside a module is refused too |
+| `<private>`, `<protected>` | there (for classes and their members) | refused (`ACCESS`): Exp7 has no classes, and a struct's fields go with their struct |
+| what a module holds | anything, modules included | functions, structs and enums only; a module, a subscription or a `using` in one is refused (`MODULE`) |
+| what a module's members see | the scope around the module too | their own module, the modules named in `using` and built-ins, not the rest of their circuit (`UNKNOWN_NAME`), so a module means the same in every circuit that uses it |
+| a module's function changing data | any effect | `<computes>` or `<reads>` only (`EFFECT` for `<transacts>`): shared pieces read the atlas, and only an app's own handlers change it, until it is decided which app may change a shared part of it |
+| a name found in two places (the circuit or module it is written in, and a module named in `using`) | the nearer one, or an error | refused where it is written (`AMBIGUOUS`); a local or module named like a module is `NAME_TAKEN` |
+| a module, a member or a `using` that is wrong | the build fails | it is left out with what uses it (`USES_LEFT_OUT`, `CALLS_LEFT_OUT`) and the rest of the circuit loads |
 | the old spellings (`==`, `!=`, `[a, b]`, `len`, lowercase built-ins, since V2 `score`, `fn`, `on` and `when`, since V3 `@` atlas reads and the `delta`, `add`, `remove` and `ref` ops, since V4 untyped parameters, results and vars, `var X := E`, and `AsNumber`, `AsString` and `AsArray`, and since V5 `then`, `do`, `case`, `loop`, `break`, `return`, `block` and `defer` as names) | n/a | gone, with no second spelling and no hint (Matthew, 2026-11-29: "the will fail no hint (strict fail and carry on)"): a declaration that uses one fails to load like any other mistake, and the error doesn't name the new spelling |
 
 The atlas evaluator's five kept fallbacks (Matthew's choice, 2026-11-21) are a separate thing and stay as they are.
@@ -93,7 +103,7 @@ The language is Rust compiled to WebAssembly: parser, checker and evaluator, wit
 and WebGPU, so there is no JavaScript copy of it and nothing stands in when it can't run.
 
 - Source and tests: `exp7-jrender/rust/lang` (`cargo test`), built by `exp7-jrender/rust/tools/build_lang.sh` to
-  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 328 KB.
+  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 364 KB.
 - In the lean: `<script type="text/plain" id="circuit-wasm" data-enc="b91">`, written by
   `exp7-jrender/tools/embed_lang.py`, and the host `<script data-exp7-shared="circuit-lang">`, which defines `Exp7Lang`.
 - Tests of the module the lean carries and of the host: `exp7-jrender/tests/layer-lang.mjs` (`node tests/run.mjs lang`).
@@ -297,7 +307,37 @@ Tick.Subscribe(CountTick)
   `Floor[X]`, `Ceil[X]` (a float or a rational), `Round[X]` (ties to even: `Round[2.5] = 2`), `Int[X]` (toward zero:
   `Int[-1.5] = -1`), which are Verse's.
 
-## Failure
+## Modules
+
+A module (phase V7) is a set of pieces a circuit shares: functions, structs and enums. Every module and every member
+says `<public>` or `<internal>` after its name, and none is implied:
+
+```
+<# made-up data #>
+Money<public> := module:
+  side<public> := enum{In, Out}
+  Total<public>(L:[]int)<computes>:int = Sum(L) + Bump(0)
+  Bump<internal>(X:int)<computes>:int = X
+  Signed<public>(X:int, S:side)<computes>:int = case (S) { side.In => X, side.Out => -X }
+  Cash<public>()<reads><decides>:int = Atlas.joys["cash"].value
+```
+
+- A member is written `M.F(...)` (or `M.F[...]` when it can fail), `M.t{F := v}`, `M.t` as a type and `M.t.Value` as a
+  pattern. `X.Y(0)` on a value is still a tuple's item and `X.Y[I]` still an index.
+- `using { M }` (a module of this circuit) or `using { /circuit/M }` (a `<public>` module of another circuit), alone on a
+  line at the top level, brings in the module's `<public>` members by their own names, and lets the module be named.
+  Another circuit's module is reached only through `using`.
+- `<public>`: reachable wherever its module is. `<internal>`: a member is reached only inside its own module; a module
+  only in its own circuit.
+- Inside a module, a member sees its own module, the modules named in `using` and built-ins; not the rest of its
+  circuit.
+- A module holds functions, structs and enums, never a module, a subscription or a `using`. Its functions are
+  `<computes>` or `<reads>`; only an app's own `<transacts>` handlers change the Atlas. A `<reads>` member reads the Atlas
+  through the shape (the `atlas` struct) of the circuit that uses it.
+- A loaded circuit names a member `M.F`, and another circuit's member it reaches `/circuit/M.F`. Only the members it
+  reaches are brought in, checked against this circuit and reported here. A score runs a top-level function or a
+  `<public>` member of the circuit's own module (`M.F`).
+
 
 **Failable steps.** These fail instead of giving a value:
 
@@ -373,9 +413,9 @@ out, with its line, column and code, and the rest of the circuit loads:
 | `TYPE` | a value that isn't the type wanted: a result, an argument, a field, a `set`, an operator's operands (`int + float`), a comparison, text with `{X}` in it, a map's key or a list's index; `.k` on a map; a struct that holds itself; an `atlas` struct that holds an option, tuple, rational or task; a handler whose parameter a request can't give |
 | `UNKNOWN_TYPE`, `UNKNOWN_FIELD`, `FIELDS` | a type name that isn't declared; a field or enum value that isn't there; a field not given or given twice when a struct is made |
 | `NO_ATLAS` | it reads or changes the Atlas and the circuit declares no `atlas` struct |
-| `USES_LEFT_OUT` | it uses a struct or enum that was left out, so it is left out too |
-| `EFFECT` | effects that aren't one of computes, reads or transacts (none, two, or one Exp7 refuses), `<suspends>` with `<decides>`, a `<computes>` function that reads the Atlas, a `set` on the Atlas in a function that isn't `<transacts>`, a call to a function with a larger effect, a step that suspends in a function that isn't `<suspends>`, a handler that isn't `<transacts>` |
-| `NAME_TAKEN` | a name declared twice (the first is kept), a built-in's or a type's name, a parameter, field or enum value named twice, an enum with no values, a handler subscribed to the same event twice |
+| `USES_LEFT_OUT` | it uses a struct, enum or module that was left out, so it is left out too |
+| `EFFECT` | effects that aren't one of computes, reads or transacts (none, two, or one Exp7 refuses), `<suspends>` with `<decides>`, a module's `<transacts>` function, a `<computes>` function that reads the Atlas, a `set` on the Atlas in a function that isn't `<transacts>`, a call to a function with a larger effect, a step that suspends in a function that isn't `<suspends>`, a handler that isn't `<transacts>` |
+| `NAME_TAKEN` | a name declared twice (the first is kept), a built-in's or a type's name, a module named like another name, a local named like a module, a `using` given twice or of another circuit's module named like one here, a parameter, field or enum value named twice, an enum with no values, a handler subscribed to the same event twice |
 | `FAILABLE_OUTSIDE` | a failable step outside a failure context, such as `F(Id:string)<reads>:int = Atlas.items[Id].amount`, `set Atlas.a = 1` outside one, `H(X:int)<computes>:rational = X / 2`, or `G(L:[]int)<computes>:int = first(X : L) { X }` |
 | `SET_IN_FILTER` | a `set` in a `for` or `first` filter |
 | `NOT_VAR` | a `set` on a name bound with `:=` or a parameter, not with `var` |
@@ -392,6 +432,11 @@ out, with its line, column and code, and the rest of the circuit loads:
 | `ARMS` | a `sync`, `race` or `rush` with fewer than two arms, or an arm that is a statement or doesn't suspend; a `branch` with nothing in it that suspends |
 | `ARM_SET` | a `set` in an arm or a branch on a name from outside it |
 | `SPAWN` | a `spawn` that isn't one call to a `<suspends>` function, or one in a failure context or a `defer` |
+| `ACCESS` | a module or member with no `<public>` or `<internal>`, two of them, `<private>`, `<protected>` or an unknown one; a specifier outside a module; an `<internal>` member reached from outside its module, or an `<internal>` module of another circuit named in `using` |
+| `MODULE` | a module that holds a module, a subscription or a `using` |
+| `NO_MODULE` | `M.F` where M isn't a module here; a `using` of a module that isn't there, or of a circuit the request doesn't carry |
+| `UNKNOWN_MEMBER` | `M.F` where M has no F |
+| `AMBIGUOUS` | a name written alone that is in two places (this circuit or the module it is written in, and a module named in `using`) |
 | `CALLS_LEFT_OUT` | it calls (or subscribes) a function that was left out, so it is left out too, found at load |
 
 A failure's message says what is wrong and nothing more: "Peek is <computes> and reads the Atlas", "T isn't a var", "?By isn't given",
@@ -413,6 +458,8 @@ handler or score alone.
 | nesting in the text (brackets, blocks) | 64 |
 | JSON depth of the atlas and arguments | 256 |
 | circuit text | 1 MiB |
+| other circuits one request carries (`libs`), each 1 MiB at most | 16 |
+| modules inside a module | none |
 | one request (circuit, atlas and arguments) | 64 MiB |
 | WebAssembly stack | 8 MiB |
 | tasks in one handler or score | 1,024 |
@@ -425,10 +472,11 @@ passing the atlas in as JSON.
 
 ```js
 await Exp7Lang.ready;                    // true, or false when the module did not start (recorded, CIRCUIT_FAILED)
-const c = Exp7Lang.load('budget', src);  // a circuit; each bad declaration recorded as CIRCUIT_INVALID and left out
+const s = Exp7Lang.load('shared', lib, []);    // a circuit that uses no other circuit's modules: uses is [], never implied
+const c = Exp7Lang.load('budget', src, [s]);   // a circuit whose using lines name /shared/M; each bad declaration recorded as CIRCUIT_INVALID and left out
 const n = Exp7Lang.fire(c, 'Paid', { Bill: 'i7', Amount: 12 }, atlas, Exp7Lang.apply(atlas)); // { done, failed, tasks }
 const v = Exp7Lang.score(c, 'Left', { Joy: 'fun' }, atlas);  // a <computes> or <reads> function's value, or Exp7Fail.FAIL
-Exp7Lang.check(src);                     // { decls, invalid }, recording nothing
+Exp7Lang.check(src, [s]);                // { decls, invalid, libs }, recording nothing
 ```
 
 - Each handler subscribed to the event runs in its own `Exp7Fail` context, named `circuit:NAME:EVENT:LINE` with the
@@ -444,7 +492,10 @@ Exp7Lang.check(src);                     // { decls, invalid }, recording nothin
   applies ops to a plain JSON atlas. An op that no longer fits when it is applied (an earlier handler's op replaced its place)
   is recorded and left out alone.
 - `check`, `load`, `fire` and `score` are failable steps: they return `Exp7Fail.FAIL` when the language can't answer (the
-  module did not start, a request over 64 MiB), recorded in the context around the call.
+  module did not start, a request over 64 MiB), recorded in the context around the call. `check` and `load` also fail when
+  `uses` is not a list of loaded circuits or two different circuits in it share a name.
+- `uses` lists the loaded circuits whose modules a circuit's `using { /circuit/M }` lines may name; a circuit records them
+  and the circuits they use in turn as `libs` (`{ name: src }`) and every request carries them, at most 16.
 - `check` lists each declaration: `{ kind: 'function', name, line, params, types, named, named_types, result, effects,
   decides }` (types written as in the circuit, `[]string`), `{ kind: 'struct', name, line, fields }` (each `F:t`),
   `{ kind: 'enum', name, line, values }` or `{ kind: 'subscribe', name, line, event, handler }` (`name` is the event).
@@ -530,3 +581,13 @@ was left out too and recorded as `UNDONE`, and the handler's later change was ke
 a `Sleep` past a day failed the handler as a `LIMIT` fault and nothing was kept. A function that sleeps without
 `<suspends>`, a suspending call inside a larger expression, a `race` with one arm and `<suspends>` with `<decides>` were
 each left out with a plain message, and the rest of the circuit worked. The test page's storage was cleared after.
+
+Version 8 (1.8.131, Verse's modules and access specifiers): checked in Chrome 158 on Matthew's Mac (2026-11-29, the lean
+by its sha at d4afdcb, which matches release.json, made-up data only). The page loaded with no page error and `Exp7Lang`
+started at version 8. A circuit `shared` with a `<public>` module `Money` loaded clean; its public `Money.Twice` scored 8
+from 4, and its `<internal>` `Money.Secret` was refused as a score. An app with `using { /shared/Money }`, loaded with
+`shared` in its uses, scored 42 through `Money.Twice`, and `/shared/Money.Twice` was refused as a score of the app. An app
+calling `Money.Secret` had that function left out with `ACCESS` (`/shared/Money.Secret is <internal>`) while its other
+function loaded. The same app loaded with no uses left out both its using and the function that needed it with
+`NO_MODULE`. Uses that weren't a list, or held something that isn't a loaded circuit, failed the load with `CIRCUIT_FAILED`.
+The test page's storage was cleared after.
