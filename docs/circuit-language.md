@@ -581,3 +581,13 @@ was left out too and recorded as `UNDONE`, and the handler's later change was ke
 a `Sleep` past a day failed the handler as a `LIMIT` fault and nothing was kept. A function that sleeps without
 `<suspends>`, a suspending call inside a larger expression, a `race` with one arm and `<suspends>` with `<decides>` were
 each left out with a plain message, and the rest of the circuit worked. The test page's storage was cleared after.
+
+Version 8 (1.8.131, Verse's modules and access specifiers): checked in Chrome 158 on Matthew's Mac (2026-11-29, the lean
+by its sha at d4afdcb, which matches release.json, made-up data only). The page loaded with no page error and `Exp7Lang`
+started at version 8. A circuit `shared` with a `<public>` module `Money` loaded clean; its public `Money.Twice` scored 8
+from 4, and its `<internal>` `Money.Secret` was refused as a score. An app with `using { /shared/Money }`, loaded with
+`shared` in its uses, scored 42 through `Money.Twice`, and `/shared/Money.Twice` was refused as a score of the app. An app
+calling `Money.Secret` had that function left out with `ACCESS` (`/shared/Money.Secret is <internal>`) while its other
+function loaded. The same app loaded with no uses left out both its using and the function that needed it with
+`NO_MODULE`. Uses that weren't a list, or held something that isn't a loaded circuit, failed the load with `CIRCUIT_FAILED`.
+The test page's storage was cleared after.
