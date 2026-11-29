@@ -4,7 +4,8 @@
 (2026-11-29); Verse's declarations, effects and `Event.Subscribe` (phase V2) in 1.8.126 (2026-11-29); Verse's state
 (phase V3: the Atlas as a named value, `set`, `var`, options, maps and tuples) in 1.8.127 (2026-11-29); Verse's types
 (phase V4: `int` and `float` apart, typed lists, maps and options, structs and enums, the Atlas's shape) in 1.8.128
-(2026-11-29). Language version 5, `Exp7Lang` in the lean, `circuit_version() = 5`.
+(2026-11-29); the rest of Verse's control flow (phase V5: indented and one-line blocks, `case`, `loop`, `break`,
+`return`, `defer`) in 1.8.129 (2026-11-29). Language version 6, `Exp7Lang` in the lean, `circuit_version() = 6`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
 `<decides>` is, so strict fail and carry on (Rule 1 of `design-system.md`, Matthew's rule of 2026-11-16) is how every
@@ -24,10 +25,12 @@ Exp7's language is being matched to real Verse in phases (the gap list and plan 
 Phase V1 gave it Verse's surface syntax; phase V2 gave it Verse's declarations (functions with effect specifiers, named
 parameters, and handlers subscribed to events in place of rules); phase V3 gave it Verse's state: the atlas is the named
 value `Atlas`, read like any record and changed with `set`, `var` names a value that `set` changes and a failed context
-puts back, and there are options, maps and tuples. Phase V4, this version, gives it Verse's static types: every parameter,
-result and `var` has a type, `int` and `float` are kept apart, lists, maps and options are typed, circuits declare structs
-and enums, and the Atlas has the shape of the struct named `atlas`, so most mistakes that failed a handler when it ran are
-refused when the circuit loads. V5 (the rest of control flow) comes later, on Matthew's go.
+puts back, and there are options, maps and tuples; phase V4 gave it Verse's static types: every parameter, result and
+`var` has a type, `int` and `float` are kept apart, lists, maps and options are typed, circuits declare structs and enums,
+and the Atlas has the shape of the struct named `atlas`, so most mistakes that failed a handler when it ran are refused
+when the circuit loads. Phase V5, this version, gives it the rest of Verse's control flow: a body can be braces, a `:` and
+indented lines, or a `.` and one statement; `if (C) then A else B`, `if:`, `for:` and `case`; `loop` with `break`;
+`return`; and `defer`. Verse's modules are left out until two apps share circuit code.
 
 Matthew, 2026-11-29: "we will have even more strict fail first and carry on philosophy than the official verse". So Exp7
 follows Verse's spelling and meaning, and wherever Verse is looser about failing, Exp7 keeps the stricter way:
@@ -48,7 +51,16 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | `<# ... #>` inside text | silently taken out of the text as a comment | refused at load; write `\<#` to keep it as text |
 | text over several lines with `{` `}` | allowed | text stays on one line |
 | `not A = B` | a type error | refused at load (`NOT_OPERAND`) |
-| loops and ranges | unbounded | every `for`, `first` and range counts steps (200,000 at most); a range longer than that is refused before it starts |
+| loops and ranges | unbounded | every `for`, `first`, `loop` and range counts steps (200,000 at most); a range longer than that is refused before it starts, and a `loop` that never breaks is a `LIMIT` fault |
+| a `loop` with no `break` or `return` in it | allowed (it runs until the program ends) | refused at load (`NO_EXIT`), as is a loop with nothing in it but `break` |
+| the value of a `loop` | `true` | nothing (`void`); a loop that only a `return` ends never gives a value where it stands |
+| `break` | ends the innermost loop | ends the innermost loop, and only from that loop's own blocks: never out of a `for` or `first` body inside the loop (`BREAK`) |
+| `break` or `return` in a failure context (an `if` condition, a filter, `option`, the left of `or`, the operand of `not`) or in a `defer` | n/a | refused at load (`BREAK`, `RETURN`): leaving a context early would skip its rollback |
+| a statement after `break` or `return` in the same block | allowed | refused at load (`UNREACHABLE`) |
+| a `defer` whose body can fail | n/a | refused at load (`DEFER`), as is an empty `defer` or one in a condition; a `defer` runs when its block ends or a `break` or `return` leaves it, never when the block fails |
+| `_` in a `case` that the other patterns already cover | a warning | refused at load (`CASE`), as is a pattern given twice or `_` before the last arm |
+| a tab in a line's indent | allowed | refused (`PARSE`): an indent is spaces only, so a block's lines line up the same in every editor |
+| `else`, `then` and `do` starting a line | lined up with the header by convention | must line up with the line its header starts on (`PARSE` otherwise) |
 | default values for parameters | allowed (`?By:int = 1`) | none: every named parameter is given at every call, once (`ARITY` otherwise), and `?By = 1` doesn't parse; a missing value stays missing |
 | a function with no effect specifier | `<transacts>`, the default | no default: every function says `<computes>`, `<reads>` or `<transacts>`, and one with none is left out (`EFFECT`) |
 | `<writes>`, `<allocates>`, `<suspends>`, `<converges>`, `<predicts>` | allowed | refused at load (`EFFECT`); a `var` lives only for one call and changing it needs no effect, the Atlas is changed only by `<transacts>`, and there is no async and no client prediction |
@@ -59,7 +71,7 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | a failure inside an event handler | depends on the handler | a `<transacts><decides>` handler that fails proposes nothing (rollback), and the other handlers subscribed to the event carry on |
 | `when` on a rule, and a rule "skipped" | n/a (Exp7's own) | gone with the rules: a handler tests with `if`, and runs or fails |
 | `X? or Default` to fill in what is missing | a common idiom | `or` is there, as Verse has it, but Exp7 apps don't use it to fill in missing data |
-| the old spellings (`==`, `!=`, `[a, b]`, `len`, lowercase built-ins, since V2 `score`, `fn`, `on` and `when`, since V3 `@` atlas reads and the `delta`, `add`, `remove` and `ref` ops, and since V4 untyped parameters, results and vars, `var X := E`, and `AsNumber`, `AsString` and `AsArray`) | n/a | gone, with no second spelling and no hint (Matthew, 2026-11-29: "the will fail no hint (strict fail and carry on)"): a declaration that uses one fails to load like any other mistake, and the error doesn't name the new spelling |
+| the old spellings (`==`, `!=`, `[a, b]`, `len`, lowercase built-ins, since V2 `score`, `fn`, `on` and `when`, since V3 `@` atlas reads and the `delta`, `add`, `remove` and `ref` ops, since V4 untyped parameters, results and vars, `var X := E`, and `AsNumber`, `AsString` and `AsArray`, and since V5 `then`, `do`, `case`, `loop`, `break`, `return`, `block` and `defer` as names) | n/a | gone, with no second spelling and no hint (Matthew, 2026-11-29: "the will fail no hint (strict fail and carry on)"): a declaration that uses one fails to load like any other mistake, and the error doesn't name the new spelling |
 
 The atlas evaluator's five kept fallbacks (Matthew's choice, 2026-11-21) are a separate thing and stay as they are.
 
@@ -69,7 +81,7 @@ The language is Rust compiled to WebAssembly: parser, checker and evaluator, wit
 and WebGPU, so there is no JavaScript copy of it and nothing stands in when it can't run.
 
 - Source and tests: `exp7-jrender/rust/lang` (`cargo test`), built by `exp7-jrender/rust/tools/build_lang.sh` to
-  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 237 KB.
+  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 258 KB.
 - In the lean: `<script type="text/plain" id="circuit-wasm" data-enc="b91">`, written by
   `exp7-jrender/tools/embed_lang.py`, and the host `<script data-exp7-shared="circuit-lang">`, which defines `Exp7Lang`.
 - Tests of the module the lean carries and of the host: `exp7-jrender/tests/layer-lang.mjs` (`node tests/run.mjs lang`).
@@ -77,7 +89,7 @@ and WebGPU, so there is no JavaScript copy of it and nothing stands in when it c
 ## A circuit
 
 A circuit is a text file of declarations. Each starts at column 1; indented lines and a line starting with `}` continue the
-one above. `#` starts a line comment; `<# ... #>` is a block comment, which can sit inside a line or span lines, and nests.
+one above. An indent is spaces only. `#` starts a line comment; `<# ... #>` is a block comment, which can sit inside a line or span lines, and nests.
 Names are PascalCase, as in Verse (`Bill`, `Left`); type names, fields and atlas keys are lowercase, as the atlas has them (`Atlas.joys["cash"].value`).
 
 ```
@@ -179,10 +191,39 @@ Tick.Subscribe(CountTick)
   `-=`, `*=`, `/=`) changes. A var always says its type. Only a var can be set (`NOT_VAR`). Setting a var needs no effect;
   setting an item of one (`set M[K] = V`, `set L[I] += 1`) can fail (`MISSING`), so it sits in a failure context, as does
   `/=` by anything but a float written out that isn't zero. Setting a struct field of a var (`set P.x += 1.0`) can't fail.
-- `if (Conds) { ... } else if (Conds) { ... } else { ... }`.
+- Blocks, as in Verse. Wherever a body goes (a function after `=`, `if`, `else`, `then`, `for`, `do`, `block`,
+  `option`, `loop`, `defer`) it can be `{ ... }`; a `:` at the end of the line and the lines below, each indented the
+  same and deeper than the line with the `:`; or a `.` and one statement on the same line. A function's body can also
+  start on the line after `=`, indented. `block:` is a block where a value is wanted.
+
+  ```
+  Count(N:int)<computes>:int =
+    var I:int = 0
+    loop:
+      if (I >= N) then break
+      set I += 1
+    I
+  ```
+- `if (Conds) { ... } else if (Conds) { ... } else { ... }`, or `if (C) then A else B` with one statement each, or
+  `if:` with one condition a line and then `then:` (and `else:`). `else`, `then` and `do` that start a line line up with
+  the line the `if` or `for` starts on.
 - `for (X : List, Filters) { ... }` gives a list of what its body gives for each item whose filters work;
   `for (I -> X : List)` also names each item's index (from 0); `for (I := From..To)` goes through whole numbers, both ends
   included (none when `To` is below `From`).
+- `for:` with the generator on the first indented line and each filter on its own line, then `do:` and the body.
+- `case (X) { P => A, Q => B, _ => C }`, or `case (X):` with an arm a line: the value of the first arm whose pattern is
+  `X`. `X` is an int, a string, a logic value or an enum; a pattern is a number (`-1` too), a text, `true`, `false`, an
+  enum value (`size.small`) or `_` (anything), each given once, `_` last. A case that covers every value (every value of
+  an enum, both of a logic, or `_`) can't fail; one that doesn't fails when nothing matches (`NO_MATCH`), so it sits in a
+  failure context. `_` after every value is covered is refused.
+- `loop { ... }` runs its body again and again until a `break` in it ends the loop (only the innermost one) or a `return`
+  ends the function; a loop with neither is refused. It gives nothing, and it runs under the step bound.
+- `return E` ends the function with `E` (its result's type), and `return` alone ends a `void` one (a handler). It can
+  leave `if` bodies, `for` and `first` bodies and loops, but not a failure context or a `defer`.
+- `defer { ... }` runs its body when the block it is in ends, after the block's last statement or when a `break` or
+  `return` leaves it, the last `defer` first; a `return`'s value is taken before. It doesn't run when the block fails
+  (what the block did is put back). Nothing in it can fail, and it holds no `break` or `return`.
+- `struct:` and `enum:` can list their fields or values one a line, indented.
 - `first(X : List, Filters) { Body }` (also with `I -> X` or `I := From..To`): the body's value for the first item whose
   filters work. It fails when none does (`NONE`), so it belongs in a failure context.
 - `array{A, B, C}` is a list (it may span lines), its items all one type; lists join with `+`. `L[I]` reads an item (`I`
@@ -221,6 +262,7 @@ Tick.Subscribe(CountTick)
 | `not E` when `E` works | `NOT` |
 | dividing by zero (and every division of two ints is failable) | `DIV_ZERO` |
 | `first(...)` when no item passes | `NONE` |
+| `case (X)` when no pattern matches (a case that doesn't cover every value) | `NO_MATCH` |
 | `Floor[X]`, `Ceil[X]`, `Round[X]`, `Int[X]` when the answer doesn't fit in an int | `NUMBER` |
 | text with `{X}` in it, when `X` fails | whatever failed in `X` (nothing is put in its place) |
 | calling a `<decides>` function | whatever failed inside it |
@@ -238,6 +280,8 @@ further:
 
 - `if (C) { ... } else { ... }`: when `C` fails, the next arm runs.
 - `A or B`: `A`, or when `A` fails, `B`.
+- `case`: a case that doesn't cover every value is failable, like a comparison, and fails its context when nothing
+  matches.
 - `for (X : L, Filter)`: an item whose filter fails is left out of the list.
 - `option{ ... }`: when the body fails, the option is empty.
 - `first(X : L, Filter) { ... }`: an item whose filter fails is passed over; when none is left, `first` fails.
@@ -267,7 +311,7 @@ out, with its line, column and code, and the rest of the circuit loads:
 
 | Code | Why |
 |---|---|
-| `PARSE` | it doesn't parse, including an old spelling (`==`, `!=`, `[a, b]`, `first[l]`, `score`, `fn`, `on`, `when`, `@a`, `delta`, `add`, `remove`, `ref`, a parameter or result with no type, `var X := E`), a named parameter or struct field with a default, an int too large for 64 bits and a `<#` with no closing `#>` (which leaves out only the declaration it is in) |
+| `PARSE` | it doesn't parse, including an old spelling (`==`, `!=`, `[a, b]`, `first[l]`, `score`, `fn`, `on`, `when`, `@a`, `delta`, `add`, `remove`, `ref`, a parameter or result with no type, `var X := E`), a new keyword used as a name, a tab in an indent, a block's lines not lined up, an `else`, `then` or `do` not lined up with its header, a named parameter or struct field with a default, an int too large for 64 bits and a `<#` with no closing `#>` (which leaves out only the declaration it is in) |
 | `TYPE` | a value that isn't the type wanted: a result, an argument, a field, a `set`, an operator's operands (`int + float`), a comparison, text with `{X}` in it, a map's key or a list's index; `.k` on a map; a struct that holds itself; an `atlas` struct that holds an option, tuple or rational; a handler whose parameter a request can't give |
 | `UNKNOWN_TYPE`, `UNKNOWN_FIELD`, `FIELDS` | a type name that isn't declared; a field or enum value that isn't there; a field not given or given twice when a struct is made |
 | `NO_ATLAS` | it reads or changes the Atlas and the circuit declares no `atlas` struct |
@@ -280,6 +324,12 @@ out, with its line, column and code, and the rest of the circuit loads:
 | `UNKNOWN_NAME`, `UNKNOWN_FUNCTION`, `NOT_A_FUNCTION`, `ARITY` | a name with no value, a call to (or a subscription of) nothing (an old built-in name is just unknown), a wrong count of arguments, a named argument not given, given twice or not the function's |
 | `NOT_OPERAND` | `not` used as a value in a comparison or arithmetic (`not A = B`); write `not (A = B)` |
 | `CALL_BRACKETS` | a failable call written with `( )`, or a pure one with `[ ]` |
+| `BREAK` | a `break` outside a loop, or one that would leave a `for` or `first` body, a failure context or a `defer` |
+| `RETURN` | a `return` in a failure context or a `defer`; a value returned from a `void` function, or none from one that gives a value |
+| `UNREACHABLE` | a statement after `break` or `return` in the same block |
+| `NO_EXIT` | a `loop` with no `break` or `return` in it, or with nothing but `break` |
+| `DEFER` | an empty `defer`, one in a condition, or one whose body can fail |
+| `CASE` | a `case` with no arms, a pattern of another type, a pattern given twice, `_` before the last arm or never reached |
 | `CALLS_LEFT_OUT` | it calls (or subscribes) a function that was left out, so it is left out too, found at load |
 
 A failure's message says what is wrong and nothing more: "Peek is <computes> and reads the Atlas", "T isn't a var", "?By isn't given",
@@ -292,7 +342,7 @@ handler or score alone.
 
 | Bound | Value |
 |---|---|
-| steps in one handler or score (every pass of a `for` or `first` counts) | 200,000 |
+| steps in one handler or score (every pass of a `for`, `first` or `loop` counts) | 200,000 |
 | numbers in one range | 200,000 |
 | text inside `{...}` inside text | 16 deep |
 | an `int` | 64 bits (past them `OVERFLOW`) |
