@@ -88,6 +88,8 @@ input[type=text],input[type=password],textarea{font:inherit;width:100%;max-width
 .appSlot.is-dormant{z-index:0;opacity:0;pointer-events:none;visibility:visible}
 /* legacy [hidden] from first paint — neutralize display:none so GPU hosts stay sized */
 .appSlot[hidden]{display:block!important}
+/* the composer (1.8.134): its screens on one canvas, a 16px gutter at phone width */
+#appSlot-composer .composerPage{padding:12px 16px 24px;max-width:760px;margin:0 auto}#appSlot-composer canvas{display:block}
 #out{display:none}
 /* GPU fail presentation — no substitute renderer; keep readable alert chrome */
 .jrerr{padding:12px 14px;margin:12px;border:1px solid #e8b4b4;border-radius:8px;background:#fff5f5;color:#a00;max-width:40rem}
@@ -178,6 +180,7 @@ input[type=text],input[type=password],textarea{font:inherit;width:100%;max-width
 <div id="appShell">
 <div id="appSlot-exp7" class="appSlot is-dormant" data-app="exp7" aria-hidden="true"></div>
 <div id="appSlot-budget" class="appSlot is-dormant" data-app="budget" aria-hidden="true"></div>
+<div id="appSlot-composer" class="appSlot is-dormant" data-app="composer" aria-hidden="true"></div>
 
 </div>
 <div id="out" class="na" hidden></div>
@@ -10100,7 +10103,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   root.Exp7AtlasApps = Object.freeze({ load: load, listing: listing, fromFiles: fromFiles, FORMAT: 'exp7-app/1', FOLDER: 'apps', MAX_APPS: MAX_APPS, MAX_FILE: MAX_FILE });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
-<script type="application/json" id="builtin-apps" data-exp7-shared="builtin-apps">{"format":"exp7-builtin-apps/1","apps":[]}</script>
+<script type="text/plain" id="builtin-apps" data-exp7-shared="builtin-apps">{"format":"exp7-builtin-apps/1","apps":[{"format":"exp7-app/1","id":"composer","name":"Composer","language":9,"owns":["views"],"using":[],"uses":[],"circuit":"# The composer's circuit: the views a person composes, each a stack of layers, top first.\n# Each change is a shared write function in the Layers module, and the composer's buttons fire the events below.\natlas := struct{views:[string]Layers.view}\n\nLayers<public> := module:\n  layer<public> := struct{id:string, name:string}\n  view<public> := struct{name:string, layers:[]layer}\n  # a name is 1 to 60 characters\n  Named<internal>(Name:string)<computes><decides>:void =\n    Name.Length > 0\n    Name.Length <= 60\n  # a new view, with no layers; at most 64 views\n  AddView<public>(View:string, Name:string)<transacts><decides>:void =\n    Named[Name]\n    not option{Atlas.views[View]}?\n    Atlas.views.Length < 64\n    set Atlas.views[View] = view{name := Name, layers := array{}}\n  # a new layer goes on top; at most 64 layers in a view\n  Add<public>(View:string, Id:string, Name:string)<transacts><decides>:void =\n    Named[Name]\n    Ls := Atlas.views[View].layers\n    not option{first (L : Ls, L.id = Id) { L }}?\n    Ls.Length < 64\n    set Atlas.views[View].layers = array{layer{id := Id, name := Name}} + Ls\n  Remove<public>(View:string, Id:string)<transacts><decides>:void =\n    Ls := Atlas.views[View].layers\n    first (L : Ls, L.id = Id) { L }\n    set Atlas.views[View].layers = for (L : Ls, L.id <> Id) { L }\n  # higher in the list is higher on screen: Up moves a layer one place toward the top\n  Up<public>(View:string, Id:string)<transacts><decides>:void =\n    Ls := Atlas.views[View].layers\n    I := first (J -> L : Ls, L.id = Id) { J }\n    I > 0\n    set Atlas.views[View].layers = Swap[Ls, I - 1]\n  Down<public>(View:string, Id:string)<transacts><decides>:void =\n    Ls := Atlas.views[View].layers\n    I := first (J -> L : Ls, L.id = Id) { J }\n    I < Ls.Length - 1\n    set Atlas.views[View].layers = Swap[Ls, I]\n  # the list with the items at I and I + 1 swapped\n  Swap<internal>(Ls:[]layer, I:int)<computes><decides>:[]layer =\n    A := Ls[I]\n    B := Ls[I + 1]\n    for (J -> L : Ls) { if (J = I) then B else if (J = I + 1) then A else L }\n\n# the composer's buttons: each is an event the platform fires\nMakeView(View:string, Name:string)<transacts><decides>:void = Layers.AddView[View, Name]\nAddLayer(View:string, Id:string, Name:string)<transacts><decides>:void = Layers.Add[View, Id, Name]\nRemoveLayer(View:string, Id:string)<transacts><decides>:void = Layers.Remove[View, Id]\nLayerUp(View:string, Id:string)<transacts><decides>:void = Layers.Up[View, Id]\nLayerDown(View:string, Id:string)<transacts><decides>:void = Layers.Down[View, Id]\nNewView.Subscribe(MakeView)\nNewLayer.Subscribe(AddLayer)\nRemove.Subscribe(RemoveLayer)\nUp.Subscribe(LayerUp)\nDown.Subscribe(LayerDown)\n"}]}</script>
 <script data-exp7-shared="design-tokens">
 /* Exp7 design system: tokens (docs/design-system.md section 5).
  * Every number and colour a component uses is a token, read by name. Each app declares one complete set; it is checked
@@ -13497,6 +13500,193 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
+<script data-exp7-shared="composer">
+/* Exp7Composer: the composer, the platform's built-in app for making views (apps platform phase 3, 1.8.134; the apps talk,
+ * Matthew 2026-11-29; docs/circuit-language.md "The composer"). It is an app like any other: its record is in the lean's
+ * builtin-apps block, its circuit owns the atlas part views, and every change to a view is one of its circuit's shared write
+ * functions (Layers.AddView, Add, Remove, Up, Down), fired as an event when a button is pressed. A person's apps can list
+ * those functions and change views the same way.
+ * - views: each view is { name, layers }, its layers top first: higher in the list is higher on screen. A new layer goes on
+ *   top. At most 64 views and 64 layers in a view; a name is 1 to 60 characters. The circuit decides all of this: a change it
+ *   refuses fails alone, is recorded, and the composer says so.
+ * - screens (routes): setup, the agent setup prompt, shown when the composer opens until a bridge connects (dismissing it
+ *   leaves the layers view); layers, the views and the chosen view's layers with add, remove, up and down; layer, one
+ *   layer's context view, the view's layers around it and its stages (Ash's art stages, phase 6).
+ * - its look: the platform's view components (Panel, Button, Chip, InputBox, ...) from the exp7-views pack and the platform's
+ *   view tokens, opened as the app composer (Exp7Apps), so its art is swappable like any app's.
+ * Nothing is saved yet: a view lives until the page reloads. The bridge (phase 4) keeps drafts on the person's computer and
+ * the push (phase 5) sends established views to the atlas repo. No throw, no try/catch, no || defaults. */
+(function (root) {
+  'use strict';
+  var F = root.Exp7Fail, FAIL = F.FAIL, X = root.Exp7VM;
+  var ID = 'composer', VERSION = 1, MAX = 64, NAME = 60;
+  var ROUTES = ['setup', 'layers', 'layer'];
+  var loaded = null;
+
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function bad(detail) { return F.with('APP_INVALID', { app: ID, detail: detail }); }
+
+  /* record() -> the composer's app record from the builtin-apps block, or FAIL */
+  function record() {
+    var el = root.document.getElementById('builtin-apps');
+    if (!el) return bad('the builtin-apps block is missing');
+    var list = JSON.parse(el.textContent);
+    if (list === null || typeof list !== 'object' || list.format !== 'exp7-builtin-apps/1' || !Array.isArray(list.apps)) return bad('the builtin-apps block is not exp7-builtin-apps/1');
+    var r = list.apps.filter(function (a) { return a !== null && typeof a === 'object' && a.id === ID; });
+    return r.length === 1 ? r[0] : bad('the builtin-apps block has ' + r.length + ' composer records');
+  }
+  /* circuit() -> the composer's circuit, loaded once through Exp7AtlasApps (its own record alone: it uses no other app), or
+   * FAIL when the language has not started or the record does not load (the reason is recorded) */
+  function circuit() {
+    if (loaded) return loaded;
+    var r = record(); if (r === FAIL) return FAIL;
+    var got = root.Exp7AtlasApps.load({ builtIn: [r], atlas: [] }); if (got === FAIL) return FAIL;
+    if (!own(got.apps, ID)) return bad('the composer did not load (its record or circuit failed; see the records)');
+    loaded = got.apps[ID].circuit; return loaded;
+  }
+
+  /* ---------------- state ---------------- */
+  /* start() -> a composer as it opens: on the setup prompt, no bridge, no views. fields holds what is typed in the two name
+   * fields; note is the last thing the composer has to say ({ text, bad }), or null. */
+  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, fields: { view: '', layer: '' }, note: null }; }
+  function viewOf(st, id) { return typeof id === 'string' && own(st.atlas.views, id) ? st.atlas.views[id] : null; }
+  function layerOf(st, id) { var v = viewOf(st, st.view); return v ? v.layers.filter(function (l) { return l.id === id; })[0] : undefined; }
+  /* fresh(taken, stem) -> stem1, stem2, ...: the first that is not taken */
+  function fresh(taken, stem) { var n = 1; while (taken.indexOf(stem + n) >= 0) n++; return stem + n; }
+
+  /* act(st, a) -> true, or FAIL. a is a button's act, composer:VERB or composer:VERB:ID. Each act is its own failure context:
+   * what it changes is staged and applied only when it works; when it fails nothing changes but the note, which says why.
+   * Copying the prompt (composer:copy) is the shell's: it needs the clipboard. */
+  function act(st, a) {
+    var m = /^composer:([a-z]+)(?::([A-Za-z0-9_]+))?$/.exec(a), verb = m ? m[1] : '';
+    return F.context('composer:' + verb, function (tx) {
+      if (!m) return bad('no composer act ' + a);
+      var arg = m[2], to = {};
+      if (verb === 'dismiss' || verb === 'back') to = { route: 'layers', layer: null };
+      else if (verb === 'setup') to = { route: 'setup' };
+      else if (verb === 'view') { if (!viewOf(st, arg)) return bad('no view ' + arg); to = { view: arg, route: 'layers', layer: null }; }
+      else if (verb === 'open') { if (!layerOf(st, arg)) return bad('no layer ' + arg + ' in this view'); to = { layer: arg, route: 'layer' }; }
+      else if (verb === 'newview') {
+        var vid = fresh(Object.keys(st.atlas.views), 'view');
+        if (fire(st, 'NewView', { View: vid, Name: st.fields.view }) === FAIL) return FAIL;
+        to = { view: vid, route: 'layers', layer: null }; tx.stage(function () { st.fields.view = ''; }); }
+      else if (verb === 'add') {
+        if (!viewOf(st, st.view)) return bad('no view is chosen');
+        var lid = fresh(viewOf(st, st.view).layers.map(function (l) { return l.id; }), 'layer');
+        if (fire(st, 'NewLayer', { View: st.view, Id: lid, Name: st.fields.layer }) === FAIL) return FAIL;
+        tx.stage(function () { st.fields.layer = ''; }); }
+      else if (verb === 'remove' || verb === 'up' || verb === 'down') {
+        if (fire(st, verb === 'remove' ? 'Remove' : verb === 'up' ? 'Up' : 'Down', { View: st.view, Id: arg }) === FAIL) return FAIL;
+        if (verb === 'remove' && st.layer === arg) to = { route: 'layers', layer: null }; }
+      else return bad('no composer act ' + a);
+      tx.stage(function () { Object.keys(to).forEach(function (k) { st[k] = to[k]; }); st.note = null; });
+      return true;
+    }, function (failure) { st.note = { text: says(verb, failure), bad: true }; });
+  }
+  /* fire(st, event, args): the composer's circuit handles the event against its atlas; the change applies when the act works */
+  function fire(st, event, args) {
+    var c = circuit(); if (c === FAIL) return FAIL;
+    var L = root.Exp7Lang, n = L.fire(c, event, args, st.atlas, L.apply(st.atlas));
+    if (n === FAIL) return FAIL;
+    return n.done === 1 && n.failed === 0 ? true : F.with('CIRCUIT_FAILED', { app: ID, id: event, detail: 'the circuit refused ' + event });
+  }
+  /* what the person reads when an act fails */
+  function says(verb, f) {
+    if (verb === 'newview') return 'That view was not added: a view needs a name of 1 to ' + NAME + ' characters, and there can be at most ' + MAX + ' views.';
+    if (verb === 'add') return 'That layer was not added: a layer needs a name of 1 to ' + NAME + ' characters, and a view holds at most ' + MAX + ' layers.';
+    if (verb === 'up') return 'That layer is already on top.';
+    if (verb === 'down') return 'That layer is already at the bottom.';
+    return 'That did not work (' + f.code + (f.detail === null ? '' : ': ' + f.detail) + ').';
+  }
+
+  /* ---------------- the setup prompt ---------------- */
+  /* prompt() -> the text the person copies into their agent: what the bridge is, the steps, and the composer's version, which
+   * the bridge must match (a bridge of another version fails, and the composer runs without local saves) */
+  function prompt() {
+    return ['Exp7 composer ' + VERSION + ': agent setup', '',
+      'The Exp7 composer keeps its drafts on this computer through a small bridge that you, the agent, start and keep running.',
+      'The bridge only links the composer to the drafts on this computer. It never reads or writes the atlas repo.', '',
+      '1. Check that you can run commands on this computer. If you can\'t, say so and stop.',
+      '2. Save the bridge script below and start it. It must be for composer ' + VERSION + '.',
+      '3. Tell the person the bridge is running. The composer leaves this prompt once the bridge connects.', '',
+      'The bridge script comes with the composer\'s next update (the bridge). Until then there is nothing to start: say so and stop.'].join('\n');
+  }
+
+  /* ---------------- screens ---------------- */
+  function note(st) { return st.note ? X.col('note', [X.text('t', st.note.text, st.note.bad ? 'flag' : 'muted')], { role: 'detail' }) : null; }
+  var UNSAVED = 'Nothing is saved yet: what you make here lasts until the page reloads.';
+  function setup(st) {
+    return [X.col('setup', [
+      X.text('title', 'Set up your agent', 'title'),
+      X.text('what', 'The composer keeps your drafts on this computer through a bridge that your agent starts. Copy this prompt into an agent that can run commands.'),
+      X.col('prompt', [X.text('text', prompt(), 'code')], { role: 'section' }),
+      X.row('do', [X.btn('copy', 'Copy prompt', 'composer:copy', { kind: 'primary' }), X.btn('dismiss', 'Dismiss', 'composer:dismiss')]),
+      X.text('state', st.bridge ? 'A bridge is connected.' : 'No bridge is connected. This shows each time the composer opens until one is.', 'muted'),
+      note(st)], { role: 'view' })];
+  }
+  function layers(st) {
+    var ids = Object.keys(st.atlas.views), v = viewOf(st, st.view), kids = [
+      X.row('head', [X.text('title', 'Views', 'title'), st.bridge ? null : X.btn('setup', 'Agent setup', 'composer:setup')], { alignLast: 'end' }),
+      X.text('unsaved', UNSAVED, 'muted'),
+      ids.length ? X.row('views', ids.map(function (id) { return X.btn('v:' + id, st.atlas.views[id].name, 'composer:view:' + id, { kind: 'tab', on: id === st.view }); })) : null,
+      X.row('newview', [X.field('name', 'view', 'New view name', { fill: true, v: st.fields.view }), X.btn('add', 'Add view', 'composer:newview')])];
+    if (!v) kids.push(X.text('none', ids.length ? 'Choose a view to see its layers.' : 'Add a view to start.', 'muted'));
+    else {
+      kids.push(X.text('layers', v.name + ': layers, top first', 'h'),
+        X.row('newlayer', [X.field('name', 'layer', 'New layer name', { fill: true, v: st.fields.layer }), X.btn('add', 'Add layer', 'composer:add', { kind: 'primary' })]));
+      if (!v.layers.length) kids.push(X.text('empty', 'No layers yet. A new layer goes on top.', 'muted'));
+      v.layers.forEach(function (l, i) {
+        kids.push(X.col('l:' + l.id, [X.row('r', [X.text('name', l.name, 'body', { bold: true }),
+          X.btn('up', 'Up', 'composer:up:' + l.id, { disabled: i === 0 }), X.btn('down', 'Down', 'composer:down:' + l.id, { disabled: i === v.layers.length - 1 }),
+          X.btn('remove', 'Remove', 'composer:remove:' + l.id), X.btn('open', 'Open', 'composer:open:' + l.id)], { alignLast: 'end' })], { role: 'row' })); });
+    }
+    kids.push(note(st));
+    return [X.col('layers', kids, { role: 'view' })];
+  }
+  function layer(st) {
+    var v = viewOf(st, st.view), l = layerOf(st, st.layer);
+    if (!v || !l) return bad('the layer view needs a chosen view and layer');
+    return [X.col('layer', [
+      X.row('head', [X.btn('back', 'Back to layers', 'composer:back'), X.text('title', l.name, 'title')]),
+      X.text('where', 'In ' + v.name + ', layer ' + (v.layers.indexOf(l) + 1) + ' of ' + v.layers.length + ' from the top.', 'muted'),
+      X.col('context', v.layers.map(function (o) { return X.text('l:' + o.id, o.name, o.id === l.id ? 'h' : 'muted'); }), { role: 'section' }),
+      X.text('stages', 'Stages', 'h'),
+      X.text('nostages', 'This layer has no stages yet. Its stages come with the art stages, and you approve each one.', 'muted'),
+      X.row('do', [X.btn('remove', 'Remove layer', 'composer:remove:' + l.id)]),
+      note(st)], { role: 'view' })];
+  }
+  var LAYOUT = { setup: setup, layers: layers, layer: layer };
+
+  /* model(st) -> the screen's view model ({ __vm, app: composer, tokens, kids }) for Exp7VM, in the composer's look, or FAIL */
+  function model(st) {
+    return F.context('composer.screen:' + st.route, function () {
+      var app = root.Exp7Apps.get(ID); if (app === FAIL) return FAIL;
+      var r = root.Exp7Apps.route(app, st.route); if (r === FAIL) return FAIL;
+      var T = root.Exp7Apps.tokens(app, 'views'); if (T === FAIL) return FAIL;
+      var kids = app.screens.layout[r](st); if (kids === FAIL) return FAIL;
+      return { __vm: true, app: ID, tokens: T, kids: kids };
+    }, function (failure) { F.record(failure); });
+  }
+
+  /* the composer as an Exp7 app: its atlas part (views), its token set (the platform's view tokens), its pack (the platform's
+   * view art, exp7-views) and its three screens */
+  function atlasMake() { return { views: {} }; }
+  function atlasLoad(saved) { return saved; }
+  function atlasCheck(a) {
+    if (a === null || typeof a !== 'object' || a.views === null || typeof a.views !== 'object' || Array.isArray(a.views)) return F.with('DATA_MISSING', { app: ID, detail: 'the composer\'s atlas part views is a map of views' });
+    return true;
+  }
+  root.Exp7Apps.define(ID, {
+    atlas: { make: atlasMake, load: atlasLoad, check: atlasCheck },
+    tokens: { views: { kind: 'views', set: {} } },
+    pack: { block: 'art-exp7-views', components: root.Exp7ViewComponents.views },
+    screens: { routes: ROUTES, aliases: {}, components: root.Exp7ViewComponents.views, layout: LAYOUT } });
+  root.Exp7Apps.open(ID);
+
+  root.Exp7Composer = Object.freeze({ ID: ID, VERSION: VERSION, MAX: MAX, NAME: NAME, ROUTES: ROUTES,
+    record: record, circuit: circuit, start: start, act: act, model: model, prompt: prompt });
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>/* PlatformChromeJR: the platform's top bar (back, the avatar, the title) and the Apps picker, drawn by JRender.
  * Phase 4 (part 2): both are design system components (design-chrome: TopBar, ChromeButton, Avatar, AppsPanel, AppCard),
  * laid out by Exp7Chrome.layout from a model; their art is the exp7-chrome pack and their sizes the chrome token set.
@@ -13876,7 +14066,7 @@ let gen=0,ctrl=null,deb=null,busy=false,DB=null,NS="unscoped",syncTimer=null,rea
 const S={token:null,login:null,avatarUrl:null,cfg:null,wctrl:null};
 const R={test:TEST,v:2,boundary:BOUNDARY,steps:[]};
 const M={appMount:null,update:{},sync:{published:0,fetched:0,applied:0,pending:0,conflicts:0},builtinDigestOK:false};
-let UI={appsOpen:false,accountOpen:false,mountedAppId:null,mounting:false,handoffConsumed:false,slots:{exp7:{mounted:false,ready:false},budget:{mounted:false,ready:false}}};
+let UI={appsOpen:false,accountOpen:false,mountedAppId:null,mounting:false,handoffConsumed:false,slots:{exp7:{mounted:false,ready:false},budget:{mounted:false,ready:false},composer:{mounted:false,ready:false}}};
 
 function dbOpen(){if(DB)return Promise.resolve(DB);return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("no indexedDB"));const q=indexedDB.open(DBN,1);q.onupgradeneeded=()=>{const d=q.result;["kv","outbox","seen","log"].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,n==="outbox"||n==="seen"?{keyPath:"opId"}:n==="log"?{autoIncrement:true}:undefined)})};q.onsuccess=()=>res(DB=q.result);q.onerror=()=>rej(q.error)})}
 async function tx(stores,mode,fn){const d=await dbOpen();return new Promise((res,rej)=>{const t=d.transaction(stores,mode);const o={};fn(n=>t.objectStore(n),o);t.oncomplete=()=>res(o);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error("abort"))})}
@@ -14316,12 +14506,54 @@ function setAvatar(url,login){
 }
 function initials(login){if(!login)return"?";const s=String(login).replace(/[^A-Za-z0-9]/g,"");return(s.slice(0,2)||"?").toUpperCase()}
 
+/* The composer (1.8.134, apps platform phase 3, docs/circuit-language.md "The composer"): a built-in app drawn in its own slot,
+   on one canvas, by Exp7VM from Exp7Composer's screens (setup, layers, layer). A button's act goes to Exp7Composer.act; copying
+   the setup prompt is the shell's, since it needs the clipboard. The two name fields are live text fields over the canvas.
+   Nothing is saved yet: the composer's views live until the page reloads (drafts come with the bridge, phase 4). */
+const CM={st:null,view:null,drawing:false,again:false,tf:{},shipped:null};
+function composerShipped(){if(CM.shipped===null){const F=window.Exp7Fail;CM.shipped=!!window.Exp7Composer&&F.context("composer:record",()=>window.Exp7Composer.record(),()=>{})!==F.FAIL}return CM.shipped}
+async function composerMount(){const t0=performance.now();clearSlot("composer");CM.view=null;CM.tf={};
+ M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"Composer",mode:"direct",appId:"composer"};
+ setMountStatus("Mounting composer…");hideAppsOverlay();$("appShell").style.visibility="";showOnlySlot("composer");
+ slotEl("composer").innerHTML='<div class="composerPage"><div class="composerBox"><canvas></canvas></div></div>';
+ UI.slots.composer={mounted:true,ready:false};UI.mountedAppId="composer";await rememberAppForUser("composer");
+ const fail=why=>{M.appMount.error=why;rec("app_mount","fail",{appId:"composer",error:why});setMountStatus("Composer: "+why)};
+ if(!(await window.Exp7Lang.ready))return fail("the circuit language did not start");
+ CM.st=window.Exp7Composer.start();
+ if(!(await composerDraw()))return fail("its screen did not draw (see the failure records)");
+ UI.slots.composer.ready=true;M.appMount.renderReady=true;M.appMount.readyMs=Math.round(performance.now()-t0);
+ rec("app_mount","pass",{appId:"composer",readyMs:M.appMount.readyMs});setMountStatus(`App render-ready in ${M.appMount.readyMs} ms`);layoutReservedChrome()}
+/* one draw at a time; a draw asked for while one runs runs once more after it */
+async function composerDraw(){if(CM.drawing){CM.again=true;return true}CM.drawing=true;let ok=false;
+ do{CM.again=false;ok=await composerPass()}while(CM.again);CM.drawing=false;return ok}
+async function composerPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host=slotEl("composer"),cv=host&&host.querySelector("canvas");if(!cv||!CM.st)return false;
+ await window.JRViews.boot();const m=C.model(CM.st);if(m===F.FAIL)return false;
+ if(!CM.view){CM.view=new window.JRViews.View();CM.view.onact=(el,act,n)=>composerAct(n&&n.vm?n.vm.act:null)}
+ const r=await CM.view.show(cv,m,Math.max(1,cv.parentElement.clientWidth));if(r.mode==="failed")return false;
+ composerFields();if(window.Exp7Slabs)window.Exp7Slabs.notify();return true}
+/* the live text fields over the field boxes the screen drew; what is typed goes into the composer's state as it is typed */
+function composerFields(){const V=CM.view;CM.tf={};if(!V||!V.L||!V.r)return;let i=0;
+ V.L.nodes.forEach(n=>{if(!n.tf||!n.hit)return;const f=n.tf,[x,y,w,h]=n.hit;
+  CM.tf[f]=V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...window.Exp7VM.fieldStyle(V.L.tokens),maxLength:window.Exp7Composer.NAME,
+   value:String(CM.st.fields[f]),placeholder:n.ph,label:n.ph,oninput:v=>{CM.st.fields[f]=v},onsubmit:()=>composerAct(f==="view"?"composer:newview":"composer:add")})});
+ guardTextFieldPointer()}
+function composerNote(text,bad){CM.st.note={text,bad};composerDraw()}
+function composerAct(a){if(!CM.st||typeof a!=="string")return;
+ if(a==="composer:copy"){const cb=navigator.clipboard;if(!cb||!cb.writeText)return composerNote("The prompt could not be copied: this browser gives no clipboard here.",true);
+  cb.writeText(window.Exp7Composer.prompt()).then(()=>composerNote("Copied. Paste it into your agent.",false),()=>composerNote("The prompt could not be copied: the browser refused the clipboard.",true));return}
+ if(window.Exp7Composer.act(CM.st,a)===window.Exp7Fail.FAIL)rec("composer_act","fail",{act:a,note:CM.st.note&&CM.st.note.text});composerDraw()}
+addEventListener("resize",()=>{if(UI.mountedAppId==="composer"&&CM.st)composerDraw()});
+window.__exp7Composer=()=>CM;
+
 function availableApps(){
  // Apps shipped in this shell: Budget (the default) and Exp7 (the embedded lean demo and test harness).
  const all=[
   {id:"budget",label:"Budget",hint:"Calendar · Board · Plan (local atlas)"},
   {id:"exp7",label:"Exp7",hint:"Planner / atlas (lean v17)"}
- ];return LAUNCH?all.filter(a=>a.id===LAUNCH.app):all}
+ ];
+ /* 1.8.134: the composer, a built-in app from the builtin-apps block (no launcher serves it yet) */
+ if(composerShipped())all.push({id:"composer",label:"Composer",hint:"Views · layers"});
+ return LAUNCH?all.filter(a=>a.id===LAUNCH.app):all}
 function lastAppKey(){return S.login?"user|"+lc(S.login)+"|lastAppId":"global|lastAppId"}
 async function rememberAppForUser(appId){if(LAUNCH||!appId||!availableApps().some(a=>a.id===appId))return;
  await kvPut("global|lastAppId",appId);if(S.login)await kvPut("user|"+lc(S.login)+"|lastAppId",appId)}
@@ -14341,7 +14573,7 @@ function renderAppButtons(){const box=$("appButtons");if(!box)return;box.innerHT
 function dbgPush(kind,detail){try{if(window.__exp7Dbg)window.__exp7Dbg.push(kind,detail)}catch(e){}}
 function dbgChrome(kind){const ov=$("appsOverlay"), sh=$("appShell");
  dbgPush(kind,{appsOpen:!!UI.appsOpen,mounted:UI.mountedAppId||null,overlayHidden:!(ov&&!ov.hidden),overlayClass:ov?String(ov.className):"",shellClass:sh?String(sh.className):"",
-  slots:["exp7","budget"].map(function(id){const el=slotEl(id);if(!el)return{id:id,missing:true};var cs;try{cs=getComputedStyle(el)}catch(e){cs={opacity:"",display:""}}
+  slots:["exp7","budget","composer"].map(function(id){const el=slotEl(id);if(!el)return{id:id,missing:true};var cs;try{cs=getComputedStyle(el)}catch(e){cs={opacity:"",display:""}}
    return{id:id,active:el.classList.contains("is-active"),dormant:el.classList.contains("is-dormant"),opacity:cs.opacity,display:cs.display}})})}
 function showAppsOverlay(){if(LAUNCH){rec("app_boundary","rejected",{route:"picker"});return}UI.appsOpen=true;try{window.__platUi={mountedAppId:UI.mountedAppId,appsOpen:true}}catch(e){}
  const o=$("appsOverlay");if(o)o.hidden=false;
@@ -14416,7 +14648,7 @@ function exp7Handoff(){
  return {shell:SHELL_VERSION, ua:navigator.userAgent, gpu:!!navigator.gpu, dpr:window.devicePixelRatio||1, when:new Date().toISOString(),
   mounted:UI.mountedAppId||null, appsOpen:!!UI.appsOpen,
   chromeJr:(window.PlatformChromeJR&&PlatformChromeJR.debugState)?PlatformChromeJR.debugState():null,
-  chrome:{overlay:dbgBox($("appsOverlay")), shell:dbgBox($("appShell")), slots:["exp7","budget"].map(function(id){return dbgBox(slotEl(id))})},
+  chrome:{overlay:dbgBox($("appsOverlay")), shell:dbgBox($("appShell")), slots:["exp7","budget","composer"].map(function(id){return dbgBox(slotEl(id))})},
   topEl:topEl, canvases:canvases, jrerr:[].map.call(document.querySelectorAll(".jrerr"),function(e){return String(e.textContent||"").slice(0,200)}),
   pageerr:(window.PAGEERR||[]).slice(-8), style:styleProbe(), log:(window.__exp7Dbg&&window.__exp7Dbg.log||[]).slice()};
 }
@@ -14476,14 +14708,14 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.133",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.134",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
 async function pkgText(p){if(p.kind==="builtin")return builtinText();return await kvGet("global|pkgdata:"+p.sha)}
 function setMountStatus(t){for(const id of["appmount","appmountBar"]){const el=$(id);if(el)el.textContent=t}}
 function slotEl(appId){return document.getElementById("appSlot-"+appId)}
-function showOnlySlot(appId){["exp7","budget"].forEach(id=>{
+function showOnlySlot(appId){["exp7","budget","composer"].forEach(id=>{
   const el=slotEl(id); if(!el)return;
   const on=(id===appId);
   el.hidden=false; /* never display:none — keeps canvas CSS size for WebGPU */
@@ -14645,7 +14877,8 @@ function bindAppSignals(t0,st,appId){window._appMountAbort=window._appMountAbort
 function appHtml(appId){if(appId==="budget"){const b=atob(document.getElementById("budgetpkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}
  return null}
 async function mountAppFresh(appId){if(LAUNCH&&appId!==LAUNCH.app){rec("app_boundary","rejected",{appId,route:"mount"});return}if(UI.mounting)return;UI.mounting=true;
- try{let t=null,st=null;
+ try{if(appId==="composer"){await composerMount();return}
+  let t=null,st=null;
   if(appId==="budget"){t=appHtml("budget");st={active:{label:"Budget"}}}
   else{st=await pkgState();t=await pkgText(st.active);if(t==null){rec("app_mount","fail","package data missing");return}}
   clearSlot(appId);
