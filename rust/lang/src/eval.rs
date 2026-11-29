@@ -7,12 +7,13 @@
 //! - a *fault* (hard): a value of the wrong kind, an argument not given, a bound reached. No context inside the
 //!   declaration catches it; the whole handler or score fails, alone, and nothing it did is kept.
 //!
-//! Rollback: everything a context writes is held in its journal (`Tx`). Reads see the journal over the atlas
-//! snapshot. When a context fails, its journal goes back to how it was when the context began.
+//! Rollback: everything a context writes to the Atlas is held in its journal (`Tx`). Reads see the journal over the
+//! atlas snapshot. When a context fails, its journal goes back to how it was when the context began, and every var it
+//! changed gets back the value it had then (the undo log), as Verse rolls back a `var`.
 
 use crate::json::{index_of, Val};
 use crate::lex::Pos;
-use crate::parse::{Bin, Cmp, Decl, Expr, Gen, IPart, OpKind, Seg, Stmt};
+use crate::parse::{Bin, Cmp, Decl, Expr, Gen, IPart, Root, Seg, SetOp, Stmt};
 
 /// Bounds: every evaluation is bounded in steps and call depth, so it always ends.
 pub const MAX_STEPS: u32 = 200_000;
@@ -40,6 +41,10 @@ pub struct Ev<'a> {
     atlas: &'a Val,
     tx: Tx,
     locals: Vec<(String, Val)>,
+    /// vars changed inside a failure context: (place in `locals`, value before), so a failed context can put them back
+    undo: Vec<(usize, Val)>,
+    /// where each open failure context starts in `undo`
+    marks: Vec<usize>,
     base: usize,
     steps: u32,
     depth: u32,
@@ -68,7 +73,7 @@ fn put(root: &mut Val, rel: &[String], val: Val) -> bool {
 
 impl<'a> Ev<'a> {
     pub fn new(decls: &'a [Decl], atlas: &'a Val) -> Self {
-        Ev { decls, atlas, tx: Tx::default(), locals: Vec::new(), base: 0, steps: 0, depth: 0 }
+        Ev { decls, atlas, tx: Tx::default(), locals: Vec::new(), undo: Vec::new(), marks: Vec::new(), base: 0, steps: 0, depth: 0 }
     }
 
     fn tick(&mut self, pos: Pos) -> R<()> {
@@ -78,6 +83,7 @@ impl<'a> Ev<'a> {
     }
 
     fn local(&self, n: &str) -> Option<&Val> { self.locals[self.base..].iter().rev().find(|(k, _)| k == n).map(|(_, v)| v) }
+    fn local_at(&self, n: &str) -> Option<usize> { self.locals[self.base..].iter().rposition(|(k, _)| k == n).map(|i| i + self.base) }
 
     // ---------- the atlas, seen through the journal ----------
     fn read(&self, path: &[String]) -> Option<Val> {
@@ -91,7 +97,7 @@ impl<'a> Ev<'a> {
         Some(base)
     }
     fn write(&mut self, path: &[String], val: Val, pos: Pos) -> R<()> {
-        let missing = |p: &[String]| format!("@{} isn't in the atlas", p.join("."));
+        let missing = |p: &[String]| format!("{} isn't in the Atlas", shown(p));
         for (p, v) in self.tx.writes.iter_mut() {
             if path.starts_with(p) {
                 return if put(v, &path[p.len()..], val) { Ok(()) } else { soft("MISSING", pos, missing(&path[..path.len() - 1])) };
@@ -123,9 +129,13 @@ impl<'a> Ev<'a> {
     }
     fn stmt(&mut self, s: &Stmt) -> R<Val> {
         match s {
-            Stmt::Bind(n, e, _) => { let v = self.expr(e)?; self.locals.push((n.clone(), v)); Ok(Val::Unit) }
+            Stmt::Bind(n, e, _, pos) => {
+                let v = self.expr(e)?;
+                if matches!(v, Val::Unit) { return hard("TYPE", *pos, format!("{} is given nothing", n)); }
+                self.locals.push((n.clone(), v)); Ok(Val::Unit)
+            }
             Stmt::Ex(e) => self.expr(e),
-            Stmt::Op(k, t, minus, v, pos) => { self.op(*k, t, *minus, v, *pos)?; Ok(Val::Unit) }
+            Stmt::Set(root, segs, op, v, pos) => { self.set(root, segs, *op, v, *pos)?; Ok(Val::Unit) }
         }
     }
     fn path(&mut self, root: &str, segs: &[Seg]) -> R<Vec<String>> {
@@ -147,46 +157,105 @@ impl<'a> Ev<'a> {
             x => hard("TYPE", pos, format!("a path part is text or a number, not {}", x.kind())),
         }
     }
-    fn op(&mut self, k: OpKind, t: &Expr, minus: bool, v: &Expr, pos: Pos) -> R<()> {
-        let path = match t { Expr::At(r, s, _) => self.path(r, s)?, _ => return hard("TYPE", pos, "an op writes an atlas path".into()) };
-        let val = self.expr(v)?;
-        let shown = |p: &[String]| format!("@{}", p.join("."));
-        let (op, out, new) = match k {
-            OpKind::Set => {
-                if matches!(val, Val::Unit | Val::Null) { return hard("TYPE", pos, "set needs a value".into()); }
-                ("set", val.clone(), val)
+    /// `set Target op Value`: on the Atlas it proposes ops (`set`, `delta`, `add`, `remove`) and writes the journal; on
+    /// a var it changes the var.
+    fn set(&mut self, root: &Root, segs: &[Seg], op: SetOp, v: &Expr, pos: Pos) -> R<()> {
+        match root {
+            Root::Atlas => {
+                let mut path = Vec::with_capacity(segs.len());
+                for s in segs {
+                    match s { Seg::Lit(k) => path.push(k.clone()), Seg::Ex(e) => { let x = self.expr(e)?; path.push(self.seg(&x, pos_of(e))?); } }
+                }
+                let val = self.expr(v)?;
+                self.set_atlas(path, op, val, pos)
             }
-            OpKind::Ref => {
-                if !matches!(val, Val::Str(_)) { return hard("TYPE", pos, format!("ref needs an id (text), not {}", val.kind())); }
-                ("ref", val.clone(), val)
+            Root::Local(n) => {
+                let at = match self.local_at(n) { Some(i) => i, None => return hard("UNKNOWN_NAME", pos, format!("{} has no value here", n)) };
+                let mut keys = Vec::with_capacity(segs.len());
+                for s in segs {
+                    match s { Seg::Lit(k) => keys.push((Val::Str(k.clone()), true, pos)), Seg::Ex(e) => keys.push((self.expr(e)?, false, pos_of(e))) }
+                }
+                let val = self.expr(v)?;
+                if matches!(val, Val::Unit) { return hard("TYPE", pos, "set needs a value".into()); }
+                let mut cur = self.locals[at].1.clone();
+                change(&mut cur, &keys, op, val, pos)?;
+                if let Some(&m) = self.marks.last() {
+                    if !self.undo[m..].iter().any(|(i, _)| *i == at) { let old = self.locals[at].1.clone(); self.undo.push((at, old)); }
+                }
+                self.locals[at].1 = cur;
+                Ok(())
             }
-            OpKind::Delta => {
-                let by = match val { Val::Num(n) => n, x => return hard("TYPE", pos, format!("delta needs a number, not {}", x.kind())) };
-                let cur = match self.read(&path) { Some(Val::Num(n)) => n, Some(x) => return hard("TYPE", pos, format!("{} is {}, not a number", shown(&path), x.kind())), None => return soft("MISSING", pos, format!("{} isn't in the atlas", shown(&path))) };
-                let by = if minus { -by } else { by };
-                let n = cur + by;
-                if !n.is_finite() { return soft("NUMBER", pos, "the result is too large".into()); }
-                ("delta", Val::Num(by), Val::Num(n))
+        }
+    }
+
+    fn set_atlas(&mut self, path: Vec<String>, op: SetOp, val: Val, pos: Pos) -> R<()> {
+        if let Some(k) = unsaved(&val) { return hard("TYPE", pos, format!("the Atlas can't hold {}", k)); }
+        let cur = |s: &Self| match s.read(&path) { Some(v) => Ok(v), None => soft("MISSING", pos, format!("{} isn't in the Atlas", shown(&path))) };
+        match op {
+            SetOp::Eq => {
+                self.write(&path, val.clone(), pos)?;
+                self.tx.ops.push(OutOp { op: "set", path, value: val });
             }
-            OpKind::Add | OpKind::Remove => {
-                if matches!(val, Val::Unit | Val::Null) { return hard("TYPE", pos, format!("{} needs a value", k.name())); }
-                let mut l = match self.read(&path) { Some(Val::List(l)) => l, Some(x) => return hard("TYPE", pos, format!("{} is {}, not a list", shown(&path), x.kind())), None => return soft("MISSING", pos, format!("{} isn't in the atlas", shown(&path))) };
-                let at = l.iter().position(|x| *x == val);
-                if k == OpKind::Add { if at.is_none() { l.push(val.clone()); } } else if let Some(i) = at { l.remove(i); }
-                (k.name(), val, Val::List(l))
+            SetOp::Add | SetOp::Sub => match (cur(self)?, val) {
+                (Val::Num(a), Val::Num(b)) => {
+                    let by = if op == SetOp::Add { b } else { -b };
+                    let n = a + by;
+                    if !n.is_finite() { return soft("NUMBER", pos, "the result is too large".into()); }
+                    self.write(&path, Val::Num(n), pos)?;
+                    self.tx.ops.push(OutOp { op: "delta", path, value: Val::Num(by) });
+                }
+                (Val::List(mut l), Val::List(items)) => {
+                    let mut ops = Vec::with_capacity(items.len());
+                    for x in items {
+                        let at = l.iter().position(|y| *y == x);
+                        if op == SetOp::Add {
+                            if at.is_some() { return soft("IN_LIST", pos, format!("an item is already in {}", shown(&path))); }
+                            l.push(x.clone());
+                        } else {
+                            match at { Some(i) => { l.remove(i); } None => return soft("MISSING", pos, format!("an item isn't in {}", shown(&path))) }
+                        }
+                        ops.push(OutOp { op: if op == SetOp::Add { "add" } else { "remove" }, path: path.clone(), value: x });
+                    }
+                    self.write(&path, Val::List(l), pos)?;
+                    self.tx.ops.extend(ops);
+                }
+                (Val::Str(a), Val::Str(b)) if op == SetOp::Add => {
+                    let t = Val::Str(a + &b);
+                    self.write(&path, t.clone(), pos)?;
+                    self.tx.ops.push(OutOp { op: "set", path, value: t });
+                }
+                (a, b) => return hard("TYPE", pos, format!("{} can't take {} and {}", op.text(), a.kind(), b.kind())),
+            },
+            SetOp::Mul | SetOp::Div => {
+                let n = arith(if op == SetOp::Mul { Bin::Mul } else { Bin::Div }, cur(self)?, val, pos)?;
+                self.write(&path, n.clone(), pos)?;
+                self.tx.ops.push(OutOp { op: "set", path, value: n });
             }
-        };
-        self.write(&path, new, pos)?;
-        self.tx.ops.push(OutOp { op, path, value: out });
+        }
         Ok(())
     }
 
     /// Runs `f` as a failure context: when it fails (soft), the journal and the names go back to where they were.
-    fn context<X>(&mut self, f: impl FnOnce(&mut Self) -> R<X>) -> R<X> {
+    fn context<X>(&mut self, f: impl FnOnce(&mut Self) -> R<X>) -> R<X> { self.trial(f, false) }
+
+    /// Runs `f` with rollback: the journal, the names and the vars go back to where they were when it fails (soft), or
+    /// always when `always` is set (`not`).
+    fn trial<X>(&mut self, f: impl FnOnce(&mut Self) -> R<X>, always: bool) -> R<X> {
         let saved = self.tx.clone();
         let n = self.locals.len();
+        let m = self.undo.len();
+        self.marks.push(m);
         let r = f(self);
-        if let Err(e) = &r { if !e.hard { self.tx = saved; self.locals.truncate(n); } }
+        self.marks.pop();
+        let back = match &r { Ok(_) => always, Err(e) => !e.hard };
+        if back {
+            self.tx = saved;
+            self.locals.truncate(n);
+            while self.undo.len() > m {
+                let (i, v) = self.undo.pop().expect("undo has an entry");
+                if i < n { self.locals[i].1 = v; }
+            }
+        }
         r
     }
 
@@ -200,14 +269,15 @@ impl<'a> Ev<'a> {
             Expr::Name(n, pos) => match self.local(n) { Some(v) => Ok(v.clone()), None => hard("UNKNOWN_NAME", *pos, format!("{} has no value here", n)) },
             Expr::At(r, s, pos) => {
                 let p = self.path(r, s)?;
-                match self.read(&p) { Some(v) => Ok(v), None => soft("MISSING", *pos, format!("@{} isn't in the atlas", p.join("."))) }
+                match self.read(&p) { Some(v) => Ok(v), None => soft("MISSING", *pos, format!("{} isn't in the Atlas", shown(&p))) }
             }
             Expr::Field(a, f, pos) => { let v = self.expr(a)?; self.member(&v, f, *pos) }
             Expr::Index(a, i, pos) => { let v = self.expr(a)?; let i = self.expr(i)?; self.index(&v, &i, *pos) }
             Expr::Query(a, pos) => match self.expr(a)? {
                 Val::Bool(true) => Ok(Val::Bool(true)),
                 Val::Bool(false) => soft("FALSE", *pos, "it is false".into()),
-                x => hard("TYPE", *pos, format!("? asks a logic value (true or false), not {}", x.kind())),
+                Val::Opt(v) => Ok(*v),
+                x => hard("TYPE", *pos, format!("? asks a logic value or an option, not {}", x.kind())),
             },
             Expr::Neg(a, pos) => match self.expr(a)? { Val::Num(n) => Ok(Val::Num(-n)), x => hard("TYPE", *pos, format!("- needs a number, not {}", x.kind())) },
             Expr::Bin(op, a, b, pos) => { let x = self.expr(a)?; let y = self.expr(b)?; arith(*op, x, y, *pos) }
@@ -219,14 +289,13 @@ impl<'a> Ev<'a> {
                 Err(_) => self.expr(b),
             },
             Expr::Not(a, pos) => {
-                let saved = self.tx.clone(); let n = self.locals.len();
-                let r = self.expr(a);
-                self.tx = saved; self.locals.truncate(n);
+                let r = self.trial(|s| s.expr(a), true);
                 match r { Ok(_) => soft("NOT", *pos, "what follows not succeeded".into()), Err(f) if f.hard => Err(f), Err(_) => Ok(Val::Unit) }
             }
             Expr::Call(n, args, named, brackets, pos) => {
                 if let Some(v) = self.local(n).cloned() {
                     if *brackets && args.len() == 1 && named.is_empty() { let i = self.expr(&args[0])?; return self.index(&v, &i, *pos); }
+                    if let (false, [Expr::Num(i)], true) = (*brackets, args.as_slice(), named.is_empty()) { return item(&v, *i as usize, *pos); }
                     return hard("TYPE", *pos, format!("{} is a value, not a function", n));
                 }
                 let mut vals = Vec::with_capacity(args.len());
@@ -298,6 +367,33 @@ impl<'a> Ev<'a> {
                 soft("NONE", *pos, "no item passed first's filters".into())
             }
             Expr::Block(b) => self.block(b),
+            Expr::Opt(b, pos) => match self.context(|s| s.block(b)) {
+                Ok(Val::Unit) => hard("TYPE", *pos, "option{} is given nothing".into()),
+                Ok(v) => Ok(Val::Opt(Box::new(v))),
+                Err(f) if f.hard => Err(f),
+                Err(_) => Ok(Val::Bool(false)),
+            },
+            Expr::Map(kv, pos) => {
+                let mut r = crate::json::Rec::new();
+                for (k, x) in kv {
+                    let key = match self.expr(k)? { Val::Str(t) => t, y => return hard("TYPE", pos_of(k), format!("a map key is text, not {}", y.kind())) };
+                    let v = self.expr(x)?;
+                    if matches!(v, Val::Unit) { return hard("TYPE", pos_of(x), format!("the key {:?} is given nothing", key)); }
+                    if r.get(&key).is_some() { return hard("KEY_TWICE", *pos, format!("the key {:?} is given twice", key)); }
+                    r.insert(key, v);
+                }
+                Ok(Val::Rec(r))
+            }
+            Expr::Tuple(l, pos) => {
+                let mut v = Vec::with_capacity(l.len());
+                for x in l {
+                    let y = self.expr(x)?;
+                    if matches!(y, Val::Unit) { return hard("TYPE", *pos, "a tuple item is given nothing".into()); }
+                    v.push(y);
+                }
+                Ok(Val::Tuple(v))
+            }
+            Expr::TupleGet(a, i, pos) => { let v = self.expr(a)?; item(&v, *i, *pos) }
         }
     }
 
@@ -305,10 +401,15 @@ impl<'a> Ev<'a> {
     fn items(&mut self, g: &Gen, what: &str, pos: Pos) -> R<Vec<Vec<(String, Val)>>> {
         match g {
             Gen::Each { index, var, list } => {
-                let l = match self.expr(list)? { Val::List(l) => l, x => return hard("TYPE", pos, format!("{} goes through a list, not {}", what, x.kind())) };
-                Ok(l.into_iter().enumerate().map(|(i, x)| {
+                let pairs: Vec<(Val, Val)> = match self.expr(list)? {
+                    Val::List(l) => l.into_iter().enumerate().map(|(i, x)| (Val::Num(i as f64), x)).collect(),
+                    // a map (a record) goes key by key, in its order
+                    Val::Rec(r) => r.iter().filter(|(_, x)| !matches!(x, Val::Null)).map(|(k, x)| (Val::Str(k.clone()), x.clone())).collect(),
+                    x => return hard("TYPE", pos, format!("{} goes through a list or a map, not {}", what, x.kind())),
+                };
+                Ok(pairs.into_iter().map(|(i, x)| {
                     let mut b = Vec::with_capacity(2);
-                    if let Some(n) = index { b.push((n.clone(), Val::Num(i as f64))); }
+                    if let Some(n) = index { b.push((n.clone(), i)); }
                     b.push((var.clone(), x));
                     b
                 }).collect())
@@ -404,7 +505,10 @@ impl<'a> Ev<'a> {
     pub fn score(mut self, name: &str, args: &Val) -> R<Val> {
         let (params, body, pos) = match self.func(name) { Some(x) => x, None => return hard("UNKNOWN_SCORE", Pos::default(), format!("there is no function {}", name)) };
         self.bind_args(&params, args, pos)?;
-        match self.expr(body)? { Val::Unit => hard("TYPE", pos, format!("{} gives no value", name)), v => Ok(v) }
+        match self.expr(body)? {
+            Val::Unit => hard("TYPE", pos, format!("{} gives no value", name)),
+            v => match unsaved(&v) { Some(k) => hard("TYPE", pos, format!("{} gives {}, which a score can't give", name, k)), None => Ok(v) },
+        }
     }
 }
 
@@ -412,10 +516,79 @@ pub fn pos_of(e: &Expr) -> Pos {
     match e {
         Expr::Name(_, p) | Expr::At(_, _, p) | Expr::Field(_, _, p) | Expr::Index(_, _, p) | Expr::Query(_, p) | Expr::Neg(_, p)
         | Expr::Bin(_, _, _, p) | Expr::Cmp(_, _, _, p) | Expr::Or(_, _, p) | Expr::Not(_, p) | Expr::Call(_, _, _, _, p) | Expr::If(_, _, p)
-        | Expr::For(_, _, _, p) | Expr::First(_, _, _, p) | Expr::Length(_, p) | Expr::Interp(_, p) => *p,
+        | Expr::For(_, _, _, p) | Expr::First(_, _, _, p) | Expr::Length(_, p) | Expr::Interp(_, p)
+        | Expr::Opt(_, p) | Expr::Map(_, p) | Expr::Tuple(_, p) | Expr::TupleGet(_, _, p) => *p,
         Expr::And(a, _) => pos_of(a),
         Expr::List(l) => l.first().map(pos_of).unwrap_or_default(),
         Expr::Block(_) | Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => Pos::default(),
+    }
+}
+
+/// An Atlas path as it is written: `Atlas.a.b.c`.
+fn shown(p: &[String]) -> String { format!("Atlas.{}", p.join(".")) }
+
+/// The first value inside `v` that the Atlas can't hold, if any: an option, a tuple or nothing.
+pub fn unsaved(v: &Val) -> Option<&'static str> {
+    match v {
+        Val::Opt(_) => Some("an option"),
+        Val::Tuple(_) => Some("a tuple"),
+        Val::Unit => Some("nothing"),
+        Val::List(l) => l.iter().find_map(unsaved),
+        Val::Rec(r) => r.iter().find_map(|(_, x)| unsaved(x)),
+        _ => None,
+    }
+}
+
+/// A tuple's item.
+fn item(v: &Val, i: usize, pos: Pos) -> R<Val> {
+    match v {
+        Val::Tuple(t) => match t.get(i) { Some(x) => Ok(x.clone()), None => hard("TYPE", pos, format!("the tuple has {} items", t.len())) },
+        x => hard("TYPE", pos, format!("({}) reads a tuple, not {}", i, x.kind())),
+    }
+}
+
+/// Changes the part of a var's value at `keys` (`.field` is true for a field, false for `[index]`) with `op`.
+fn change(cur: &mut Val, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Pos) -> R<()> {
+    let ((k, field, kp), head) = match keys.split_last() {
+        None => { let n = combine(cur.clone(), op, val, pos)?; *cur = n; return Ok(()); }
+        Some(x) => x,
+    };
+    let mut at = cur;
+    for (k, f, p) in head { at = step(at, k, *f, *p)?; }
+    match (&mut *at, k) {
+        (Val::Rec(r), Val::Str(key)) => {
+            let n = if op == SetOp::Eq { val } else {
+                match r.get(key) { Some(Val::Null) | None => return soft("MISSING", *kp, format!("it has no {}", key)), Some(x) => combine(x.clone(), op, val, pos)? }
+            };
+            r.insert(key.clone(), n);
+            Ok(())
+        }
+        (Val::List(l), Val::Num(n)) if !*field => {
+            let x = if *n >= 0.0 && n.fract() == 0.0 { l.get_mut(*n as usize) } else { None };
+            match x { Some(x) => { let n = combine(x.clone(), op, val, pos)?; *x = n; Ok(()) } None => soft("MISSING", *kp, "no entry there".into()) }
+        }
+        (x, k) => hard("TYPE", *kp, format!("{} can't be changed at {}", x.kind(), k.kind())),
+    }
+}
+
+fn step<'v>(v: &'v mut Val, k: &Val, field: bool, pos: Pos) -> R<&'v mut Val> {
+    let kind = v.kind();
+    let got = match (v, k) {
+        (Val::Rec(r), Val::Str(key)) => r.get_mut(key),
+        (Val::List(l), Val::Num(n)) if !field => if *n >= 0.0 && n.fract() == 0.0 { l.get_mut(*n as usize) } else { None },
+        (_, k) => return hard("TYPE", pos, format!("{} can't be changed at {}", kind, k.kind())),
+    };
+    match got { Some(Val::Null) | None => soft("MISSING", pos, "no entry there".into()), Some(x) => Ok(x) }
+}
+
+/// The value `set` gives: the new value for `=`, or the old one combined with it.
+fn combine(old: Val, op: SetOp, val: Val, pos: Pos) -> R<Val> {
+    match op {
+        SetOp::Eq => Ok(val),
+        SetOp::Add => arith(Bin::Add, old, val, pos),
+        SetOp::Sub => arith(Bin::Sub, old, val, pos),
+        SetOp::Mul => arith(Bin::Mul, old, val, pos),
+        SetOp::Div => arith(Bin::Div, old, val, pos),
     }
 }
 

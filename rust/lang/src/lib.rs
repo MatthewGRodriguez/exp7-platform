@@ -1,14 +1,18 @@
-//! Exp7 circuit language, version 3. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
+//! Exp7 circuit language, version 4. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
 //! as a prefix, `<# #>` comments, `array{}`, `.Length`, `for (I -> X : L)`, `for (I := A..B)`, `first(...)`, text with
 //! `{X}`, Verse's built-in names). Phase V2 gives it Verse's declarations: functions `Name(X, ?N)<effects> = Body` with
-//! effects checked at load, named parameters, and `Event.Subscribe(Handler)` in place of rules. Exp7 is stricter than
-//! official Verse about failing first and carrying on: see docs/circuit-language.md in exp7-platform.
+//! effects checked at load, named parameters, and `Event.Subscribe(Handler)` in place of rules. Phase V3 gives it Verse's
+//! state: the atlas is the named value `Atlas`, read with `Atlas.a[K]` and changed with `set` (`=`, `+=`, `-=`, `*=`,
+//! `/=`), `var` names that `set` changes and a failed context puts back, options (`option{}`, `x?`), `map{}`, tuples,
+//! and `for` over a map. Exp7 is stricter than official Verse about failing first and carrying on: see
+//! docs/circuit-language.md in exp7-platform.
 //!
 //! - Failable expressions: reading the atlas or a field that isn't there, a comparison that is false, `x?` on false,
 //!   dividing by zero and calling a `<decides>` function fail instead of giving a value.
 //! - Failure contexts: a failable step may only be used inside one (checked when the circuit loads). A failure ends its
 //!   context and goes no further.
-//! - Rollback: what a context wrote is dropped when it fails; a handler's ops are proposed only when its whole body works.
+//! - Rollback: what a context wrote to the Atlas or to a var is put back when it fails; a handler's ops are proposed only
+//!   when its whole body works.
 //!
 //! The platform talks to it through one request in and one answer out, both JSON (see `handle`). In WebAssembly:
 //! `circuit_input(n)` gives a buffer of n bytes to write the request into, `circuit_run()` answers and returns the
@@ -27,7 +31,7 @@ use parse::{Decl, Invalid};
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 3;
+pub const VERSION: u32 = 4;
 
 pub struct Circuit { pub decls: Vec<Decl>, pub invalid: Vec<Invalid> }
 
