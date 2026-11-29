@@ -125,7 +125,7 @@ score Rounded = for (X := 0..3) { Round[X + 0.5] }
 score Old = len(@list) == 3
 `);
   const inv8 = c8.invalid.map(b => b.name + ':' + b.code).join(' ');
-  C.ok('V1: the old spelling is left out with its reason; the V1 declarations load', inv8 === 'Old:PARSE' && /equal is written =/.test(c8.invalid[0].detail) && c8.decls.length === 4, inv8);
+  C.ok('V1: the old spelling just fails, with no hint, and the V1 declarations load', inv8 === 'Old:PARSE' && !/written|write|Length/.test(c8.invalid[0].detail) && c8.decls.length === 4, inv8 + ' ' + (c8.invalid[0] || {}).detail);
   const at8 = { list: [1, 2, 5, 7] }, sc = (nm, args) => attempt(W, 'test:v1', () => L.score(c8, nm, args || {}, at8));
   C.ok('V1: text with {X} in it', sc('Label', { N: 21 }).value === 'Total: 42 {ok}', JSON.stringify(sc('Label', { N: 21 })));
   C.ok('V1: array{}, <> and for (I -> X : L)', JSON.stringify(sc('Firsts').value) === '[0,2]');

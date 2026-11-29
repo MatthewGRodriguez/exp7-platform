@@ -168,7 +168,7 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   not have to fail with `APP_INVALID`.
 - `layer-lang.mjs` (1.8.97, version 2 in 1.8.125): the Exp7 circuit language (`docs/circuit-language.md` in exp7-platform;
   source and Rust tests in `rust/lang`). Its circuits are written in Verse's surface syntax (phase V1), and six checks run V1
-  through the module the lean carries: an old spelling left out with its reason, text with `{X}`, `array{}` with `<>` and
+  through the module the lean carries: an old spelling just failing with no hint, text with `{X}`, `array{}` with `<>` and
   `for (I -> X : L)`, `first(...)` and its failing when no item passes, `Round[]` ties to even. The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts; the host has no throw,
   no `||` default and one try, around the WebAssembly calls only. The doc's rules (paid, pick, tick) do what they say, and
   a `when` that fails skips with nothing recorded. Strict fail and carry on at every level: a declaration that doesn't parse

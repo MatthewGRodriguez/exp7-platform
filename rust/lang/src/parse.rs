@@ -360,7 +360,7 @@ impl P {
         }
         if self.is_p(":=") {
             self.nx(); let from = self.sum()?;
-            if !self.is_p("..") { return self.err("\"..\": a for over numbers is written for (I := From..To)"); }
+            if !self.is_p("..") { return self.err("\"..\""); }
             self.nx(); let to = self.sum()?;
             return Ok(Gen::Range { var: a, from: Box::new(from), to: Box::new(to) });
         }
@@ -399,7 +399,6 @@ impl P {
             Tok::Kw("true") => { self.nx(); Ok(Expr::Bool(true)) }
             Tok::Kw("false") => { self.nx(); Ok(Expr::Bool(false)) }
             Tok::P("(") => { self.nx(); let e = self.expr()?; self.eat_p(")")?; Ok(e) }
-            Tok::P("[") => Err((pos, "a list is written array{A, B}".into())),
             Tok::Kw("array") => {
                 self.nx();
                 if !self.is_p("{") { return self.err("\"{\" after array"); }
@@ -437,7 +436,7 @@ impl P {
             Tok::Kw("for") | Tok::Kw("first") => {
                 let first = self.is_kw("first");
                 self.nx();
-                if !self.is_p("(") { return self.err(if first { "\"(\": first is written first(X : List, Filters) { Body }" } else { "\"(\"" }); }
+                if !self.is_p("(") { return self.err("\"(\""); }
                 self.nx();
                 let g = self.generator()?;
                 let mut filters = Vec::new();

@@ -143,9 +143,6 @@ pub fn lex_at(src: &str, at: Pos) -> Vec<T> {
             let (t, end) = text(src, i, pos);
             out.push(T { t, pos }); i = end; continue;
         }
-        // the old spellings of equal and not equal are not the language's; say so rather than read them as something else
-        if src[i..].starts_with("==") { out.push(T { t: Tok::Bad("equal is written = (== isn't Exp7's or Verse's)".into()), pos }); i += 2; continue; }
-        if src[i..].starts_with("!=") { out.push(T { t: Tok::Bad("not equal is written <> (!= isn't Exp7's or Verse's)".into()), pos }); i += 2; continue; }
         if let Some(p) = PUNCT.iter().find(|p| src[i..].starts_with(**p)) {
             match *p { "(" => open.push(b'('), "[" => open.push(b'['), "{" => open.push(b'{'), ")" | "]" | "}" => { open.pop(); } _ => {} }
             out.push(T { t: Tok::P(p), pos }); i += p.len(); continue;

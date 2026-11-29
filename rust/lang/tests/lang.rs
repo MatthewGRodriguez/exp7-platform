@@ -220,14 +220,17 @@ fn arithmetic_and_comparison() {
 
 #[test]
 fn old_spellings_fail_to_parse() {
-    // no second spelling: each old form is left out with a reason, and the rest of the file loads
+    // no second spelling and no hint: each old form just fails, its declaration is left out, and the rest of the file loads
     let src = "score A = 1 == 1\nscore B = 1 != 2\nscore C = [1, 2]\nscore D = len(@list)\nscore E = min(1, 2)\nscore F = first[@list]\nscore G = text(1)\nscore Ok = 1 = 1\n";
     let c = load(src);
     let bad: Vec<(&str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect();
     assert_eq!(bad, vec![("A", "PARSE"), ("B", "PARSE"), ("C", "PARSE"), ("D", "UNKNOWN_FUNCTION"), ("E", "UNKNOWN_FUNCTION"), ("F", "PARSE"), ("G", "UNKNOWN_FUNCTION")]);
     let say: Vec<&str> = c.invalid.iter().map(|b| b.detail.as_str()).collect();
-    assert!(say[0].contains("equal is written =") && say[1].contains("not equal is written <>") && say[2].contains("array{A, B}"), "{:?}", say);
-    assert!(say[3].contains("X.Length") && say[4].contains("Min(A, B)") && say[6].contains("ToString(X)"), "{:?}", say);
+    // nothing names the new spelling
+    for (d, now) in say.iter().zip(["<>", "<>", "array", "Length", "Min", "first(", "ToString"]) {
+        assert!(!d.contains(now) && !d.contains("written") && !d.contains("write"), "{:?}", say);
+    }
+    assert_eq!(say[3], "there is no function len");
     assert_eq!(c.decls.iter().map(|d| d.name()).collect::<Vec<_>>(), vec!["Ok"]);
 }
 

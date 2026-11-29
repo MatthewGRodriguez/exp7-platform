@@ -19,13 +19,6 @@ pub const BUILTINS: &[(&str, usize, bool)] = &[
     ("AsNumber", 1, true), ("AsString", 1, true), ("AsArray", 1, true),
 ];
 
-/// The v1 names, which are gone (no second spelling): only used to say what replaced them.
-const OLD_NAMES: &[(&str, &str)] = &[
-    ("min", "Min(A, B)"), ("max", "Max(A, B)"), ("abs", "Abs(X)"), ("clamp01", "Clamp01(X)"), ("sum", "Sum(L)"), ("keys", "Keys(R)"),
-    ("floor", "Floor[X]"), ("ceil", "Ceil[X]"), ("round", "Round[X]"), ("int", "Int[X]"), ("len", "X.Length"), ("text", "ToString(X)"),
-    ("num", "AsNumber[X]"), ("str", "AsString[X]"), ("list", "AsArray[X]"), ("last", "L[L.Length - 1]"),
-];
-
 #[derive(Clone, Debug)]
 pub struct FnSig { pub name: String, pub params: usize, pub fails: bool }
 
@@ -125,7 +118,7 @@ impl<'a> Ck<'a> {
     /// `not` binds tighter than comparisons and arithmetic (as in Verse), so `not A = B` is `(not A) = B`: refused at load.
     fn not_operand(&mut self, e: &Expr, pos: Pos) {
         if let Expr::Not(..) = e {
-            self.fail("NOT_OPERAND", pos, "not binds tighter than comparisons and arithmetic, so its value is used here; write not (A = B)".into());
+            self.fail("NOT_OPERAND", pos, "not binds tighter than comparisons and arithmetic, so its value can't be used here".into());
         }
     }
     fn bind(&mut self, n: &str, pos: Pos) {
@@ -192,13 +185,7 @@ impl<'a> Ck<'a> {
                 let sig = match builtin(n) { Some((p, f)) => Some((p, f)), None => self.sigs.iter().find(|s| s.name == *n).map(|s| (s.params, s.fails)) };
                 let (np, fails) = match sig {
                     Some(x) => x,
-                    None => {
-                        let detail = match OLD_NAMES.iter().find(|o| o.0 == n) {
-                            Some((_, now)) => format!("there is no function {}; it is written {} now", n, now),
-                            None => format!("there is no function {}", n),
-                        };
-                        self.fail("UNKNOWN_FUNCTION", *pos, detail); return;
-                    }
+                    None => { self.fail("UNKNOWN_FUNCTION", *pos, format!("there is no function {}", n)); return; }
                 };
                 if np != args.len() { self.fail("ARITY", *pos, format!("{} takes {} argument(s), given {}", n, np, args.len())); return; }
                 if fails && !*brackets { self.fail("CALL_BRACKETS", *pos, format!("{} can fail, so it is called with brackets: {}[...]", n, n)); return; }
