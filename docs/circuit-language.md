@@ -1,8 +1,9 @@
 # The Exp7 circuit language
 
 **Status:** built in 1.8.97 (2026-11-21); Verse's surface syntax (phase V1 of matching real Verse) in 1.8.125
-(2026-11-29); Verse's declarations, effects and `Event.Subscribe` (phase V2) in 1.8.126 (2026-11-29). Language version 3,
-`Exp7Lang` in the lean, `circuit_version() = 3`.
+(2026-11-29); Verse's declarations, effects and `Event.Subscribe` (phase V2) in 1.8.126 (2026-11-29); Verse's state
+(phase V3: the Atlas as a named value, `set`, `var`, options, maps and tuples) in 1.8.127 (2026-11-29). Language version 4,
+`Exp7Lang` in the lean, `circuit_version() = 4`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
 `<decides>` is, so strict fail and carry on (Rule 1 of `design-system.md`, Matthew's rule of 2026-11-16) is how every
@@ -19,10 +20,11 @@ blueprints onto this language are later steps, decided with Matthew.
 
 Exp7's language is being matched to real Verse in phases (the gap list and plan are in the project files,
 `exp7-verse/verse-gap-plan.md`, from Epic's Book of Verse, which is CC0; no Epic code or tests are copied into Exp7).
-Phase V1 gave it Verse's surface syntax; phase V2, this version, gives it Verse's declarations (functions with effect
-specifiers, named parameters, and handlers subscribed to events in place of rules). V3 (state like Verse), V4 (static types)
-and V5 (the rest of control flow) come later, each on Matthew's go. Ops (`set`, `delta`, ...) on `@` atlas paths stay until
-V3.
+Phase V1 gave it Verse's surface syntax; phase V2 gave it Verse's declarations (functions with effect specifiers, named
+parameters, and handlers subscribed to events in place of rules); phase V3, this version, gives it Verse's state: the atlas
+is the named value `Atlas`, read like any record and changed with `set`, `var` names a value that `set` changes and a
+failed context puts back, and there are options, maps and tuples. V4 (static types) and V5 (the rest of control flow) come
+later, each on Matthew's go.
 
 Matthew, 2026-11-29: "we will have even more strict fail first and carry on philosophy than the official verse". So Exp7
 follows Verse's spelling and meaning, and wherever Verse is looser about failing, Exp7 keeps the stricter way:
@@ -40,11 +42,15 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | loops and ranges | unbounded | every `for`, `first` and range counts steps (200,000 at most); a range longer than that is refused before it starts |
 | default values for parameters | allowed (`?By:int = 1`) | none: every named parameter is given at every call, once (`ARITY` otherwise), and `?By = 1` doesn't parse; a missing value stays missing |
 | a function with no effect specifier | `<transacts>`, the default | no default: every function says `<computes>`, `<reads>` or `<transacts>`, and one with none is left out (`EFFECT`) |
-| `<writes>`, `<allocates>`, `<suspends>`, `<converges>`, `<predicts>` | allowed | refused at load (`EFFECT`); Exp7 has no state of its own yet (V3), no async and no client prediction |
+| `<writes>`, `<allocates>`, `<suspends>`, `<converges>`, `<predicts>` | allowed | refused at load (`EFFECT`); a `var` lives only for one call and changing it needs no effect, the Atlas is changed only by `<transacts>`, and there is no async and no client prediction |
+| `set L += array{X}` on a list | adds `X` even when it is there already | in the Atlas, fails (`IN_LIST`) when `X` is already in the list, and nothing is added |
+| `set L -= array{X}` on a list | n/a (Exp7's own) | takes `X` out of an Atlas list, and fails (`MISSING`) when it isn't there |
+| options and tuples | values like any other | never go into the Atlas or out as a score (a `TYPE` fault); they live inside one call |
+| map keys | any comparable type | text only, each key given once (`KEY_TWICE` otherwise) |
 | a failure inside an event handler | depends on the handler | a `<transacts><decides>` handler that fails proposes nothing (rollback), and the other handlers subscribed to the event carry on |
 | `when` on a rule, and a rule "skipped" | n/a (Exp7's own) | gone with the rules: a handler tests with `if`, and runs or fails |
 | `X? or Default` to fill in what is missing | a common idiom | `or` is there, as Verse has it, but Exp7 apps don't use it to fill in missing data |
-| the old spellings (`==`, `!=`, `[a, b]`, `len`, lowercase built-ins, and since V2 `score`, `fn`, `on` and `when`) | n/a | gone, with no second spelling and no hint (Matthew, 2026-11-29: "the will fail no hint (strict fail and carry on)"): a declaration that uses one fails to load like any other mistake, and the error doesn't name the new spelling |
+| the old spellings (`==`, `!=`, `[a, b]`, `len`, lowercase built-ins, since V2 `score`, `fn`, `on` and `when`, and since V3 `@` atlas reads and the `delta`, `add`, `remove` and `ref` ops) | n/a | gone, with no second spelling and no hint (Matthew, 2026-11-29: "the will fail no hint (strict fail and carry on)"): a declaration that uses one fails to load like any other mistake, and the error doesn't name the new spelling |
 
 The atlas evaluator's five kept fallbacks (Matthew's choice, 2026-11-21) are a separate thing and stay as they are.
 
@@ -54,7 +60,7 @@ The language is Rust compiled to WebAssembly: parser, checker and evaluator, wit
 and WebGPU, so there is no JavaScript copy of it and nothing stands in when it can't run.
 
 - Source and tests: `exp7-jrender/rust/lang` (`cargo test`), built by `exp7-jrender/rust/tools/build_lang.sh` to
-  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 167 KB.
+  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 184 KB.
 - In the lean: `<script type="text/plain" id="circuit-wasm" data-enc="b91">`, written by
   `exp7-jrender/tools/embed_lang.py`, and the host `<script data-exp7-shared="circuit-lang">`, which defines `Exp7Lang`.
 - Tests of the module the lean carries and of the host: `exp7-jrender/tests/layer-lang.mjs` (`node tests/run.mjs lang`).
@@ -63,34 +69,40 @@ and WebGPU, so there is no JavaScript copy of it and nothing stands in when it c
 
 A circuit is a text file of declarations. Each starts at column 1; indented lines and a line starting with `}` continue the
 one above. `#` starts a line comment; `<# ... #>` is a block comment, which can sit inside a line or span lines, and nests.
-Names are PascalCase, as in Verse (`Bill`, `Left`); atlas keys stay as the atlas has them.
+Names are PascalCase, as in Verse (`Bill`, `Left`); atlas keys stay as the atlas has them (`Atlas.joys.cash`).
 
 ```
 # Budget-like example (made-up data)
 Over(X, Limit)<computes><decides> = X > Limit
-Left(Joy)<reads><decides> = @joys[Joy].value - @joys[Joy].spent
-Summary(Joy)<reads><decides> = "{Joy}: {@joys[Joy].value} left"
+Left(Joy)<reads><decides> = Atlas.joys[Joy].value - Atlas.joys[Joy].spent
+Summary(Joy)<reads><decides> = "{Joy}: {Atlas.joys[Joy].value} left"
 Scale(X, ?By)<computes> = X * By
+Total(L)<computes> = {
+  var T := 0
+  for (X : L) { set T += X }
+  T
+}
+Spent()<reads><decides> = for (Name -> Joy : Atlas.joys, Joy.spent > 0) { Name }
 
 PayBill(Bill, Amount)<transacts><decides> = {
   if (Amount > 0) {
-    delta @joys.cash.value -= Amount
-    add @items[Bill].notes "paid"
+    set Atlas.joys.cash.value -= Amount
+    set Atlas.items[Bill].notes += array{"paid"}
   }
 }
 Paid.Subscribe(PayBill)
 
 PickOption(Alt, Opt)<transacts><decides> = {
-  @alts[Alt].opts[Opt]
-  not @alts[Alt].opts[Opt].unavail?   <# not binds tight: this is not (the read ?) #>
-  ref @alts[Alt].pick = Opt
+  Atlas.alts[Alt].opts[Opt]
+  not Atlas.alts[Alt].opts[Opt].unavail?   <# not binds tight: this is not (the read ?) #>
+  set Atlas.alts[Alt].pick = Opt
 }
 Pick.Subscribe(PickOption)
 
 CountTick()<transacts><decides> = {
-  if (@clock.on?, not @clock.paused?) {
-    J := @clock.joy
-    delta @joys[J].value += 1
+  if (Atlas.clock.on?, not Atlas.clock.paused?) {
+    J := Atlas.clock.joy
+    set Atlas.joys[J].value += 1
   }
 }
 Tick.Subscribe(CountTick)
@@ -99,8 +111,8 @@ Tick.Subscribe(CountTick)
 - `Name(Params)<effects> = Expr`: a function. The body is one expression, often a `{ ... }` block. A function with no
   parameters is written `Name()`.
 - Effects, in any order, each once:
-  - exactly one of `<computes>` (it doesn't touch the atlas), `<reads>` (it reads `@` paths) and `<transacts>` (it reads
-    them and writes them with ops). There is no default: a function with none of the three is left out.
+  - exactly one of `<computes>` (it doesn't touch the Atlas), `<reads>` (it reads the Atlas) and `<transacts>` (it reads
+    it and changes it with `set`). There is no default: a function with none of the three is left out.
   - `<decides>` when it can fail. Its body is a failure context, and it is called with brackets: `Over[X, 10]`.
   - A function may call only functions whose effect is the same as its own or smaller: computes, then reads, then transacts.
 - Named parameters: `?By` among the parameters, after the positional ones, and `Scale(4, ?By := 2)` at the call, after the
@@ -110,19 +122,37 @@ Tick.Subscribe(CountTick)
   event runs against the same atlas, in file order. A handler is subscribed to an event once.
 - A score is any `<computes>` or `<reads>` function the platform asks for by name (`Exp7Lang.score`); its parameters come
   by name from the arguments too.
-- Ops, inside a `<transacts>` function: `set @path = E`, `ref @path = Id`, `delta @path += E` (or `-=`), `add @path E`, `remove @path E`.
-- `X := E` names a value; `if (Conds) { ... } else if (Conds) { ... } else { ... }`.
+- `Atlas.a.b`, `Atlas.items[Bill]`: the atlas, a named value read like any record. Reading it needs `<reads>` or
+  `<transacts>`, and a read can fail (`MISSING`).
+- `set Atlas.path Op E`, inside a `<transacts>` function and a failure context, proposes ops to the platform:
+
+  | `set` | at a number | at a list | at a text |
+  |---|---|---|---|
+  | `= E` | `set` | `set` | `set` |
+  | `+= E`, `-= E` | `delta` by `E` or `-E` | `+= array{...}`: an `add` per item, failing (`IN_LIST`) when one is there; `-= array{...}`: a `remove` per item, failing (`MISSING`) when one isn't | `+=` joins the texts (`set`) |
+  | `*= E`, `/= E` | `set` with the result (`/=` by zero fails `DIV_ZERO`) | a fault | a fault |
+
+  The place must be in the Atlas (`MISSING` otherwise), and an option, a tuple or nothing can't be put there (a fault).
+- `X := E` names a value; `var X := E` names one that `set X = E` (and `+=`, `-=`, `*=`, `/=`) changes. Only a var can be
+  set (`NOT_VAR`). Setting a var needs no effect; setting a part of one (`set M[K] = V`, `set R.f += 1`) can fail
+  (`MISSING`), so it sits in a failure context, as does `/=` by anything but a number written out.
+- `if (Conds) { ... } else if (Conds) { ... } else { ... }`.
 - `for (X : List, Filters) { ... }` gives a list of what its body gives for each item whose filters work;
   `for (I -> X : List)` also names each item's index (from 0); `for (I := From..To)` goes through whole numbers, both ends
   included (none when `To` is below `From`).
 - `first(X : List, Filters) { Body }` (also with `I -> X` or `I := From..To`): the body's value for the first item whose
   filters work. It fails when none does (`NONE`), so it belongs in a failure context.
 - `array{A, B, C}` is a list (it may span lines); lists join with `+`. `L[I]` reads an item; the last is `L[L.Length - 1]`.
+- `map{"a" => 1, K => V}` is a map: a record whose keys are text, each given once (`KEY_TWICE`). `M[K]` reads it, and
+  `for (K -> V : M)` (or `for (V : M)`) goes over it in order.
+- `option{ Body }` is an option: the body's value, or the empty option (`false`) when the body fails. It is a failure
+  context. `O?` gives what the option holds and fails (`FALSE`) when it is empty.
+- `(A, B)` is a tuple; `T(0)` reads its first item (the index is a whole number written out).
 - `.Length`: how many items a list or record holds, or characters a text holds. A field named `Length` is read with
   `R["Length"]`.
 - Text: `"Score: {X}"` puts a number's or a text's value in (as Verse's `ToString`); `\{` and `\}` are braces. Escapes:
   `\"` `\\` `\n` `\t` `\r` `\'` `\{` `\}` `\<` `\>` `\&` `\#` `\~`.
-- `@a.b`, `@items[Bill]`: the atlas. `.field` and `[index]` read a record or list.
+- `.field` and `[index]` read a record or a list.
 - Comparisons: `=` equal, `<>` not equal, `<` `<=` `>` `>=`. A comparison that holds gives its left side.
 - Precedence, tightest first, as in Verse: `.` `[ ]` `?`; prefix `-` and `not`; `*` `/`; `+` `-`; comparisons; `and`; `or`.
   So `not A = B` would be `(not A) = B`, which is refused at load; write `not (A = B)`.
@@ -139,7 +169,7 @@ Tick.Subscribe(CountTick)
 |---|---|
 | reading an atlas path, a field or an index that isn't there (a JSON `null` counts as not there) | `MISSING` |
 | a comparison that is false (`A < B` gives `A` when it holds; one comparison at a time, joined with `and`) | `FALSE` |
-| `X?` when `X` is false | `FALSE` |
+| `X?` when `X` is false or the empty option | `FALSE` |
 | `not E` when `E` works | `NOT` |
 | dividing by zero | `DIV_ZERO` |
 | `first(...)` when no item passes | `NONE` |
@@ -147,31 +177,35 @@ Tick.Subscribe(CountTick)
 | `AsNumber[X]`, `AsString[X]`, `AsArray[X]` when `X` isn't one | `NOT_NUMBER`, `NOT_TEXT`, `NOT_LIST` |
 | text with `{X}` in it, when `X` fails | whatever failed in `X` (nothing is put in its place) |
 | calling a `<decides>` function | whatever failed inside it |
-| an op whose place isn't in the atlas | `MISSING` |
+| a `set` whose place isn't in the Atlas, or a part of a var that isn't there | `MISSING` |
+| `set ... += array{X}` on an Atlas list that already holds `X`; `-=` when it doesn't | `IN_LIST`, `MISSING` |
 
 A failable call is written with brackets, `Over[X, 10]`, and a call that cannot fail with parentheses, `Min(A, B)`, as in
 Verse; the checker refuses the wrong one (`CALL_BRACKETS`).
 
 **Failure contexts.** A failable step may only be used inside one: a `<decides>` function's body, an `if (...)`
-condition, a `for (...)` or `first(...)` filter, the operand of `not` and the left side of `or`, as in Verse. A function
-without `<decides>` is not a context: it can't fail on data, so its callers rely on its value, and an op in it sits inside
-an `if`. This is checked when the circuit loads, not when it runs. A failure ends the innermost context around it and goes no
+condition, a `for (...)` or `first(...)` filter, `option{ ... }`, the operand of `not` and the left side of `or`, as in
+Verse. A function without `<decides>` is not a context: it can't fail on data, so its callers rely on its value, and a `set`
+on the Atlas in it sits inside an `if`. This is checked when the circuit loads, not when it runs. A failure ends the innermost context around it and goes no
 further:
 
 - `if (C) { ... } else { ... }`: when `C` fails, the next arm runs.
 - `A or B`: `A`, or when `A` fails, `B`.
 - `for (X : L, Filter)`: an item whose filter fails is left out of the list.
+- `option{ ... }`: when the body fails, the option is empty.
 - `first(X : L, Filter) { ... }`: an item whose filter fails is passed over; when none is left, `first` fails.
 - a `<decides>` handler's body: the handler proposes nothing, and the other handlers subscribed to the event carry on. A
   handler that only means to act sometimes says so with `if`: when the condition fails, the handler works and proposes
   nothing, and nothing is recorded.
 
-**Rollback.** What a context wrote is dropped when it fails, as in Verse. Inside a handler, reads see its own earlier
-writes; a handler's ops are proposed only when its whole body works. A handler that fails after `set @a = 5` leaves `@a` as
-it was.
+**Rollback.** What a context changed is put back when it fails, as in Verse: its `set`s on the Atlas and on vars alike.
+Inside a handler, reads see its own earlier changes; a handler's ops are proposed only when its whole body works. A handler
+that fails after `set Atlas.a = 5` leaves `Atlas.a` as it was, and `if (set T += 1, T > 9) {...}` leaves `T` as it was
+when `T > 9` fails. `not E` always puts back what `E` changed.
 
-**Faults.** A wrong type (adding text to a number, `delta` on a list, a logic value put into text, a range between numbers
-that aren't whole) and passing a bound are faults, not decisions. Until the language has static types (phase V4), a fault
+**Faults.** A wrong type (adding text to a number, `set += 1` on a list, a logic value put into text, a range between
+numbers that aren't whole, an option or a tuple put into the Atlas or given as a score, a map key that isn't text or is
+given twice, a tuple item past its end) and passing a bound are faults, not decisions. Until the language has static types (phase V4), a fault
 fails the whole handler or score it is in, past any `or` or `if`, and the failure says "fault". It still fails alone: the
 other handlers carry on (Verse would end the program here; Exp7 is stricter about carrying on).
 
@@ -185,17 +219,18 @@ out, with its line, column and code, and the rest of the circuit loads:
 
 | Code | Why |
 |---|---|
-| `PARSE` | it doesn't parse, including an old spelling (`==`, `!=`, `[a, b]`, `first[l]`, `score`, `fn`, `on`, `when`), a named parameter with a default and a `<#` with no closing `#>` (which leaves out only the declaration it is in) |
-| `EFFECT` | effects that aren't one of computes, reads or transacts (none, two, or one Exp7 refuses), a `<computes>` function that reads the atlas, an op in a function that isn't `<transacts>`, a call to a function with a larger effect, a handler that isn't `<transacts>` |
+| `PARSE` | it doesn't parse, including an old spelling (`==`, `!=`, `[a, b]`, `first[l]`, `score`, `fn`, `on`, `when`, `@a`, `delta`, `add`, `remove`, `ref`), a named parameter with a default and a `<#` with no closing `#>` (which leaves out only the declaration it is in) |
+| `EFFECT` | effects that aren't one of computes, reads or transacts (none, two, or one Exp7 refuses), a `<computes>` function that reads the Atlas, a `set` on the Atlas in a function that isn't `<transacts>`, a call to a function with a larger effect, a handler that isn't `<transacts>` |
 | `NAME_TAKEN` | a name declared twice (the first is kept), a built-in's name, a parameter named twice, a handler subscribed to the same event twice |
-| `FAILABLE_OUTSIDE` | a failable step outside a failure context, such as `F(X)<reads> = @a.b` or `G(L)<computes> = first(X : L) { X }` |
-| `OP_IN_FILTER` | an op in a `for` or `first` filter |
+| `FAILABLE_OUTSIDE` | a failable step outside a failure context, such as `F(X)<reads> = Atlas.a.b`, `set Atlas.a = 1` outside one, or `G(L)<computes> = first(X : L) { X }` |
+| `SET_IN_FILTER` | a `set` in a `for` or `first` filter |
+| `NOT_VAR` | a `set` on a name bound with `:=` or a parameter, not with `var` |
 | `UNKNOWN_NAME`, `UNKNOWN_FUNCTION`, `NOT_A_FUNCTION`, `ARITY` | a name with no value, a call to (or a subscription of) nothing (an old built-in name is just unknown), a wrong count of arguments, a named argument not given, given twice or not the function's |
 | `NOT_OPERAND` | `not` used as a value in a comparison or arithmetic (`not A = B`); write `not (A = B)` |
 | `CALL_BRACKETS` | a failable call written with `( )`, or a pure one with `[ ]` |
 | `CALLS_LEFT_OUT` | it calls (or subscribes) a function that was left out, so it is left out too, found at load |
 
-A failure's message says what is wrong and nothing more: "Peek is <computes> and reads the atlas", "?By isn't given",
+A failure's message says what is wrong and nothing more: "Peek is <computes> and reads the Atlas", "T isn't a var", "?By isn't given",
 "expected \"(\", found S".
 
 ## Bounds
@@ -233,7 +268,8 @@ Exp7Lang.check(src);                     // { decls, invalid }, recording nothin
   subscription's line, so a test can force one to fail. A handler that works stages its ops; `apply(op)` runs for each only
   when its context and every context around it succeed.
   Called inside a larger context that then fails, the ops are dropped with it.
-- An op is `{ op, path, value }` with `path` as `a/b/c`; `delta` carries the signed amount. `Exp7Lang.apply(atlas)`
+- An op is `{ op, path, value }` with `op` one of `set`, `delta`, `add`, `remove` and `path` as `a/b/c`; `delta` carries
+  the signed amount, and `add` and `remove` one item each. `Exp7Lang.apply(atlas)`
   applies ops to a plain JSON atlas. An op that no longer fits when it is applied (an earlier handler's op replaced its place)
   is recorded and left out alone.
 - `check`, `load`, `fire` and `score` are failable steps: they return `Exp7Fail.FAIL` when the language can't answer (the
