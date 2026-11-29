@@ -185,6 +185,11 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-29 — apps read from the repos, phase A2 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.133)
+
+- The built-in apps ship in the lean's `builtin-apps` block; a person's own apps are the files `apps/ID.json` in their data repo, which the shell reads on each sync and loads with `Exp7AtlasApps`. Each file is its own fail point (`APP_INVALID` in `apps:file:NAME`), at most 64 files of at most 2 MiB.
+- `tests/layer-lang.mjs`: six new checks for `Exp7AtlasApps.listing`, `fromFiles` and the `builtin-apps` block. 110 checks. No Rust change; `rust/web/circuit.wasm` is unchanged.
+
 ## 2026-11-29 — one owner for each part of the atlas, and shared write functions, phase A1 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.132)
 
 - Matthew: "I think we are ready to make this thing", after the apps talk with Ash: each part of the atlas has one owner app; non-owners change owned data only through the owner's shared public transacts functions; apps list the shared functions they use, with no allow asked. Same rules: strict fail and carry on, no hints, no defaults, bound driven.

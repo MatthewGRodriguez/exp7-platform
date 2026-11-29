@@ -509,6 +509,33 @@ Pay.Subscribe(Paid)
   const notLists = attempt(W, 'test:apps', () => A.load({ builtIn: [] }));
   C.ok('apps: load takes both lists; neither is implied', notLists.failed && /two lists/.test(notLists.records[0].detail));
 
+  /* phase A2: the apps in a person's data repo, the files apps/ID.json, and the built-in apps the lean ships (made-up data) */
+  F.clear();
+  const names = A.listing([{ name: 'b.json', type: 'file', size: 10 }, { name: 'a.json', type: 'file', size: 10 }, { name: 'notes.txt', type: 'file', size: 1 },
+    { name: 'sub', type: 'dir', size: 0 }, { name: 'big.json', type: 'file', size: A.MAX_FILE + 1 }, { name: 'if.json', type: 'file', size: 1 }]);
+  const lctx = F.records().map(r => r.context + ':' + r.code);
+  C.ok('A2: the apps folder lists files named ID.json in name order; any other entry is recorded and left out alone',
+    names.join() === 'a.json,b.json' && ['apps:file:notes.txt', 'apps:file:sub', 'apps:file:big.json', 'apps:file:if.json'].every(c => lctx.indexOf(c + ':APP_INVALID') >= 0)
+    && F.records().find(r => r.context === 'apps:file:big.json').app === 'big', JSON.stringify(lctx));
+  F.clear();
+  const capped = A.listing(Array.from({ length: 66 }, (_, i) => ({ name: 'x' + String(i).padStart(2, '0') + '.json', type: 'file', size: 1 })));
+  C.ok('A2: the folder is bounded at 64 files; each file past it is left out alone', capped.length === 64 && capped[63] === 'x63.json' && F.records().length === 2);
+  F.clear();
+  const recs = A.fromFiles([{ name: 'a.json', value: rec('a'), why: null }, { name: 'b.json', value: null, why: 'is not JSON' },
+    { name: 'c.json', value: rec('d'), why: null }, { name: 'e.json', value: null, why: 'could not be read (network/CORS failure)' }, { name: 'f.json' }]);
+  const fctx = F.records().map(r => r.context + ':' + r.code);
+  C.ok('A2: each file read is its own fail point: one not JSON, unread or holding another app is recorded and left out alone',
+    recs.length === 1 && recs[0].id === 'a' && ['b', 'c', 'e', 'f'].every(x => fctx.indexOf('apps:file:' + x + '.json:APP_INVALID') >= 0)
+    && /apps\/b\.json is not JSON/.test(F.records()[0].detail), JSON.stringify(F.records()));
+  F.clear();
+  const fromRepo = A.load({ builtIn: [choresApp], atlas: A.fromFiles([{ name: 'ledger.json', value: rec('ledger', { owns: ['ledger'], using: ['chores'], uses: ['/chores/Tasks.Done'], circuit: fin }), why: null }]) });
+  C.ok('A2: an app read from the repo loads beside the built-ins and uses their shared write functions', fromRepo !== F.FAIL && fromRepo.apps.ledger.uses.join() === '/chores/Tasks.Done' && F.records().length === 0, JSON.stringify(F.records()));
+  const notList = attempt(W, 'test:apps', () => A.listing({ name: 'apps' })), notFiles = attempt(W, 'test:apps', () => A.fromFiles(null));
+  C.ok('A2: listing and fromFiles fail only when they are not given a list', notList.failed && notFiles.failed && A.FOLDER === 'apps' && A.MAX_FILE === 2 << 20);
+  const builtBlock = W.__blocks.find(b => b.key === 'builtin-apps'), built = builtBlock ? JSON.parse(builtBlock.code) : null;
+  C.ok('A2: the lean ships its built-in apps as data in the builtin-apps block (none yet; the composer and Budget join it)',
+    !!built && built.format === 'exp7-builtin-apps/1' && Array.isArray(built.apps) && built.apps.length === 0, builtBlock && builtBlock.code);
+
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
   const c7 = L.load('big', 'Total()<reads><decides>:int = Sum(for (X : Keys(Atlas.items)) { Atlas.items[X].amount })\nPayOne(I:string)<transacts><decides>:void = { set Atlas.items[I].amount -= 2 }\nPay.Subscribe(PayOne)\nit := struct{amount:int, notes:[]string}\natlas := struct{items:[string]it}\n', []);

@@ -166,7 +166,7 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   removed, and makes, loads and checks its atlas through the opened app. `run.mjs`'s loader takes `{ patch }` for that.
   `layer1-static.mjs` lints `design-app` with the other design scripts; `layer2-screens.mjs` expects a route Budget does
   not have to fail with `APP_INVALID`.
-- `layer-lang.mjs` (1.8.97, version 2 in 1.8.125, version 3 in 1.8.126, version 4 in 1.8.127, version 5 in 1.8.128, version 6 in 1.8.129, version 7 in 1.8.130, version 8 in 1.8.131, version 9 in 1.8.132): the Exp7 circuit language
+- `layer-lang.mjs` (1.8.97, version 2 in 1.8.125, version 3 in 1.8.126, version 4 in 1.8.127, version 5 in 1.8.128, version 6 in 1.8.129, version 7 in 1.8.130, version 8 in 1.8.131, version 9 in 1.8.132, apps read from the repos in 1.8.133): the Exp7 circuit language
   (`docs/circuit-language.md` in exp7-platform; source and Rust tests in `rust/lang`). Its circuits are written in Verse's
   surface syntax (phase V1), Verse's declarations (phase V2) Verse's state (phase V3: `Atlas` and `set`) and Verse's types (phase V4: typed functions and vars, structs, enums and the Atlas's shape) and the rest of Verse's control flow (phase V5: indented blocks, `case`, `loop`, `break`, `return`, `defer`) and Verse's concurrency (phase V6: `<suspends>`, `Sleep`, `spawn`, `sync`, `race`, `rush`, `branch`) and Verse's modules (phase V7: `M<public> := module:`, `<public>`/`<internal>`, `M.F`, `using { /circuit/M }`). Six checks run V1 through the module the lean carries: an
   old spelling just failing with no hint, text with `{X}`, `array{}` with `<>` and `for (I -> X : L)`, `first(...)` and its
@@ -206,7 +206,10 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   built-in's part failing alone; a `uses` entry kept only when it is a `<transacts>` function of an app it uses; two apps
   that use each other each losing that use while one that only waits on them keeps its; a loaded app's circuit changing a
   built-in's part; a part two apps claim owned by neither, its sets left out; the bound of 64 apps; `load` taking both
-  lists. The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts at version 9;
+  lists. Six run phase A2 (apps read from the repos): `listing` keeping only files named `ID.json` in name order and
+  leaving each other entry out alone; its bound of 64 files; `fromFiles` leaving out alone a file that isn't JSON, can't
+  be read or holds another app; an app read from the repo loading beside the built-ins and using their shared write
+  functions; both failing only when not given a list; the lean's `builtin-apps` block (`exp7-builtin-apps/1`, empty). The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts at version 9;
   the host has no throw, no `||` default and one try, around the WebAssembly calls only. The doc's handlers (paid, pick,
   tick) do what they say, and one whose `if` decides no works and proposes nothing, with nothing recorded and no `skipped`.
   Strict fail and carry on at every level: a declaration that doesn't parse is left out with what calls it
