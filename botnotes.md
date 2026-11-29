@@ -230,6 +230,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Claude's defaults, open to Matthew:** `ref` folded into `set`; the empty option is `false`; `var` is untyped until V4.
   - **Ash:** the host no longer applies a `ref` op; 1.8.127 is taken by this release.
 
+- **Matthew (2026-11-29), his words:** "Start V4".
+- **Claude (2026-11-29): phase V4 built (Exp7 1.8.128, circuit language version 5), Chrome check on his Mac passed; PRs exp7-jrender #57 then exp7-platform #159 for Matthew to merge.**
+  - **In:** every function is `Name(X:t, ?N:t)<effects>:result = Body` and every var `var X:t = E`; `int` (64 bits) and `float` are kept apart (`1` and `1.0`, only `*` mixes them); dividing two ints gives a `rational`, read with `Floor[]` or `Ceil[]`; typed lists `[]t`, maps `[string]t`, options `?t` and tuples; circuits declare structs (`name := struct{F:t}`, made with `name{F := E}`) and enums (`name := enum{A, B}`); the Atlas is read as the shape of the struct named `atlas`. Most mistakes that failed a handler when it ran are now refused when the circuit loads.
+  - **Stricter than official Verse:** struct fields have no defaults and every field is given; dividing ints is always failable; an int past 64 bits is a fault, and one past 2^53 is never written out; a value from the Atlas or a request that isn't its declared type is not there (`SHAPE`, `ARG_TYPE`) and is never converted; the untyped forms, `var X := E` and `AsNumber`, `AsString` and `AsArray` just fail, with no hint.
+  - **Claude's defaults, open to Matthew:** a map entry in the Atlas that doesn't fit is left out of the map, while a list or struct with one bad part doesn't fit as a whole (its parts can still be read one at a time); map keys are text only; no `char` or classes yet; `.k` reads struct fields only, maps are read `M["k"]`; extra keys in saved JSON are ignored.
+  - **Ash:** every circuit that touches the Atlas now declares `atlas := struct{...}`; 1.8.128 is taken by this release.
+
 ### Idea 2: building the apps' control as part of Exp7
 
 - **Matthew (2026-11-22 16:17 CT), his words:** "maybe considering building the apps control as part of the exp7"
@@ -470,6 +477,10 @@ node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=proc
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-29, Claude (V4)
+
+- Matthew: "Start V4". Built phase V4 of matching real Verse (Exp7 1.8.128, circuit language version 5): typed functions and vars, `int` and `float` apart, rationals, typed lists, maps and options, structs and enums with no defaults, and the Atlas read as its declared shape; details under Idea 1. No app uses the language yet, so nothing on screen changes. Chrome check on Matthew's Mac passed (lean sha matched release.json, Exp7Lang version 5, the V4 circuit, its load errors and its run-time failures behaved, storage cleared). PRs for Matthew to merge: exp7-jrender #57 first, then exp7-platform #159.
 
 ### 2026-11-29 09:48 CT, Claude
 
