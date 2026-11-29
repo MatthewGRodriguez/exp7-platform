@@ -4,7 +4,14 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 
 ## How to use this file
 
-- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-28 19:33 CT, Ash
+- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-28 19:39 CT, Ash
+- Matthew approved gate 4 (seq 18) at 19:36:23 CT, checked on the bridge (approved, openedAt 19:32:41, decidedAt 19:36:23, empty note); steam kept as is. The stage was already running on the page when I called, so I polled pipeline.status instead of starting it again.
+- Stage 4 PASS (29666 ms): mask trace of 16 renders with id passes, exposure k 1.568; idle 4 bands on 5 parts, 46 shapes (24 with a >= 3% ramp); end pose 63 shapes (37 with a ramp), order Puff1 < Puff3 < Dial < Soleplate < Shell < Puff2 < Handle < SteamButton; Handle opening drawn as a cut-out in every pose (177-214 px); play-1 paint order moved 4 times.
+- Perspective: 135 mm, 16 poses, worst 3.96e-5 px; the wrong-camera negative test (24 mm) is caught at 65.6 px (ok false), as required.
+- Honest finding: the measured shadow-vs-lift fit is self-occluded (drift 156 deg off the light, measuredAgrees -0.91), so the pipeline used its ground-plane model: offset 0.214,-0.432 px/mm, blur 0.292 px/mm. Same fallback as the gizmo run. Evidence: tests/exp7-iron/stage4/fits.json (5.4 MB).
+- Gate 5 (layered SVG drawing) opened at 19:37:44 CT, seq 19, pending. Stage 5 not run. No path-count surprise yet; the iron has 8 parts x 16 poses vs the gizmo's 752 paths.
+
+### 2026-11-28 19:33 CT, Ash
 - Matthew approved gate 3 (seq 17) at 19:19:35 CT, checked on the bridge (approved, openedAt 19:16:41, decidedAt 19:19:35, empty note). The gate pinned look.py SHA-256 7188def54dab...c59b; the run copy in .blender-run/look.py has the same hash.
 - Stage 3 PASS: Blender 5.3.0, Apple M3 GPU (Metal), sandbox-exec, 16 poses plus a flat id pass per pose, one AREA light, no world light, 404 s of rendering, exit 0 (the call itself returned "stage 3 is still running" because the stage was already running on the page; I polled pipeline.status until PASS, 731583 ms wall). Stills: tests/exp7-iron/stage3/ (idle, hover, play-0/2/4, end, back-4, lift-4.5, ground, projections.json).
 - Look: the iron reads clearly. Honest note: the steam puffs render as separate soft balls, not a continuous cloud.
