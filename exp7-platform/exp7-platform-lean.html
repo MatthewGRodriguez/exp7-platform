@@ -139,6 +139,7 @@ input[type=text],input[type=password],textarea{font:inherit;width:100%;max-width
 <p class="ok" id="who"></p>
 <p id="tstat" aria-live="polite"></p>
 <p id="syncstat" class="na" aria-live="polite">Sync idle.</p>
+<p id="appsStat" class="na" aria-live="polite"></p>
 <label class="na">Data repo <input type="text" id="tgt" value="exp7-app-data" autocomplete="off" spellcheck="false" title="Your personal data repo name. Made private for you if it does not exist."></label>
 <div class="row">
 <input type="text" id="userIn" placeholder="GitHub username or paste invite JSON" autocomplete="off" spellcheck="false">
@@ -9892,8 +9893,9 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 /* Exp7AtlasApps: apps as data, with one owner for each part of the atlas (docs/circuit-language.md "Apps in the atlas",
  * phase A1, 1.8.132; the apps talk, Matthew 2026-11-29). An app is data, not code: a record whose circuit is Exp7
  * language text. A person's own apps live in their atlas repo; the built-in apps ship from the platform repo in the same
- * format. This script checks the records and loads their circuits; nothing on screen uses it yet (phase A2 loads the
- * records from the repos).
+ * format: the platform's are the builtin-apps block below, which ships with the lean from the platform repo; a person's are
+ * the files apps/ID.json in their data repo, which the shell reads when GitHub is connected (phase A2, 1.8.133). This
+ * script checks the records and loads their circuits.
  *
  * A record, exactly these keys, none implied:
  *   { format: 'exp7-app/1', id, name, language, owns, using, uses, circuit }
@@ -9921,7 +9923,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 (function (root) {
   'use strict';
   var F = root.Exp7Fail, FAIL = F.FAIL;
-  var KEYS = ['format', 'id', 'name', 'language', 'owns', 'using', 'uses', 'circuit'], MAX_APPS = 64, MAX_LIST = 256;
+  var KEYS = ['format', 'id', 'name', 'language', 'owns', 'using', 'uses', 'circuit'], MAX_APPS = 64, MAX_LIST = 256, MAX_FILE = 2 << 20;
   var ID = /^[A-Za-z][A-Za-z0-9_]{0,39}$/, SHARED = /^\/([A-Za-z][A-Za-z0-9_]*)\/([A-Za-z][A-Za-z0-9_]*)\.([A-Za-z][A-Za-z0-9_]*)$/;
   var WORDS = ['if', 'then', 'else', 'for', 'do', 'or', 'and', 'not', 'set', 'var', 'case', 'loop', 'break', 'return', 'defer',
     'struct', 'enum', 'module', 'using', 'true', 'false', 'option', 'array', 'map', 'first', 'spawn', 'sync', 'race', 'rush', 'branch', 'Atlas'];
@@ -10054,9 +10056,51 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     return Object.freeze({ apps: Object.freeze(out), owners: Object.freeze(owners) });
   }
 
-  root.Exp7AtlasApps = Object.freeze({ load: load, FORMAT: 'exp7-app/1', MAX_APPS: MAX_APPS });
+  /* The atlas repo (1.8.133, phase A2): a person's apps are the files apps/ID.json in their data repo, one app to a file,
+   * the file named by the app's id. The shell reads the folder and the files (it holds the GitHub key); these two steps check
+   * what it read, each entry and each file its own fail point, recorded as APP_INVALID in context apps:file:NAME.
+   * listing(entries) -> the names to read, from the folder's entries as GitHub lists them ({ name, type, size }): each a
+   * file named ID.json, at most 2 MiB, at most 64 of them in name order. Anything else in the folder is recorded and left
+   * out alone. Failable only when entries is not a list. */
+  function listing(entries) {
+    if (!Array.isArray(entries)) return F.with('APP_INVALID', { detail: 'the apps folder is not a list of entries' });
+    var ok = [];
+    entries.forEach(function (e) {
+      var name = isObj(e) && typeof e.name === 'string' ? e.name : '?';
+      alone('apps:file:' + name, function () {
+        if (!isObj(e) || e.type !== 'file') return bad(null, 'apps/' + name + ' is not a file');
+        var m = /^([A-Za-z][A-Za-z0-9_]{0,39})\.json$/.exec(name);
+        if (!m || WORDS.indexOf(m[1]) >= 0) return bad(null, 'apps/' + name + ' is not named ID.json');
+        if (typeof e.size !== 'number' || e.size > MAX_FILE) return bad(m[1], 'apps/' + name + ' is over 2 MiB');
+        ok.push(name); return true;
+      });
+    });
+    ok.sort();
+    ok.slice(MAX_APPS).forEach(function (name) { alone('apps:file:' + name, function () { return bad(null, 'more than ' + MAX_APPS + ' files in apps/'); }); });
+    return ok.slice(0, MAX_APPS);
+  }
+  /* fromFiles(files) -> the records, from the files the shell read: [{ name, value, why }], value being the file's JSON,
+   * or why saying why there is none (it could not be read, or is not JSON). A file with no value, or whose record's id is not
+   * its name, is recorded and left out alone; load checks the rest of each record. Failable only when files is not a list. */
+  function fromFiles(files) {
+    if (!Array.isArray(files)) return F.with('APP_INVALID', { detail: 'files is not a list' });
+    var out = [];
+    files.forEach(function (f) {
+      var name = isObj(f) && typeof f.name === 'string' ? f.name : '?';
+      alone('apps:file:' + name, function () {
+        if (!isObj(f) || !own(f, 'value') || !own(f, 'why')) return bad(null, 'a file read is { name, value, why }');
+        if (typeof f.why === 'string') return bad(null, 'apps/' + name + ' ' + f.why);
+        if (!isObj(f.value) || f.value.id + '.json' !== name) return bad(null, 'apps/' + name + ' does not hold the app ' + name.replace(/\.json$/, ''));
+        out.push(f.value); return true;
+      });
+    });
+    return out;
+  }
+
+  root.Exp7AtlasApps = Object.freeze({ load: load, listing: listing, fromFiles: fromFiles, FORMAT: 'exp7-app/1', FOLDER: 'apps', MAX_APPS: MAX_APPS, MAX_FILE: MAX_FILE });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script type="application/json" id="builtin-apps" data-exp7-shared="builtin-apps">{"format":"exp7-builtin-apps/1","apps":[]}</script>
 <script data-exp7-shared="design-tokens">
 /* Exp7 design system: tokens (docs/design-system.md section 5).
  * Every number and colour a component uses is a token, read by name. Each app declares one complete set; it is checked
@@ -13861,7 +13905,7 @@ const TOP_IDS=new Set(["btnBack","btnAvatar"]);
 const CTL=()=>[...document.querySelectorAll("button,input,textarea:not([readonly])")].filter(el=>!TOP_IDS.has(el.id));
 function lock(f){return async()=>{if(busy)return;busy=true;CTL().forEach(b=>b.disabled=true);try{await f()}catch(e){rec("internal","fail",String(e&&e.message||e))}finally{busy=false;CTL().forEach(b=>b.disabled=false);await renderUI()}}}
 
-function invalidate(){S.cfg=null;setSyncStatus("Not ready.")}
+function invalidate(){S.cfg=null;setSyncStatus("Not ready.");appsReset()}
 
 /* Create the personal data repo. Private by default (1.8.62). Creation is automatic once GitHub access is available;
    an existing repo this key can use is reused, public or private, and is never overwritten. Budget data stays sealed.
@@ -14210,7 +14254,43 @@ async function fetchAndApplyRemote(){if(!scoped())return;if(!window.exp7||!windo
   else{rec("app_merge","info",{opId:o.opId,reason:ent&&ent.r&&ent.r.reason||"rejected"});M.sync.conflicts++}}
 }
 
-async function autoSync(){if(!S.cfg||!scoped())return;try{setSyncStatus("Syncing…");await publishOutbox();await fetchAndApplyRemote();await renderUI();setSyncStatus(`Synced · pending ${M.sync.pending} · published ${M.sync.published} · applied ${M.sync.applied}`)}catch(e){setSyncStatus("Sync error (local edits kept): "+(e&&e.message||e));rec("auto_sync","fail",String(e&&e.message||e))}}
+/* Apps in the atlas (1.8.133, apps platform phase 2, docs/circuit-language.md "Apps in the atlas"). The built-in apps are the
+   lean's builtin-apps block, so they ship with the platform from its repo. A person's own apps are the files apps/ID.json in
+   their data repo; with GitHub connected, each sync reads the folder, reads only the files that changed, and loads every app
+   with Exp7AtlasApps: each file and each app fails alone, recorded, and the rest load. The apps are kept in AA.result. A read
+   that fails (offline, a GitHub error) changes nothing: the apps loaded last stay as they are until a read works, and the
+   failure is shown. With no folder there are no apps of the person's own. Nothing here writes to the repo. */
+const AA={key:null,files:{},result:null,left:[],note:"",reading:false};
+function appsReset(){AA.key=null;AA.files={};AA.result=null;AA.left=[];appsMsg("")}
+function appsMsg(t,bad){AA.note=t;const e=$("appsStat");if(e){e.textContent=t;e.className=bad?"bad":"na"}}
+function builtInApps(){const el=document.getElementById("builtin-apps");const j=el?JSON.parse(el.textContent):null;
+ return j&&j.format==="exp7-builtin-apps/1"&&Array.isArray(j.apps)?j.apps:null}
+async function readAtlasApps(L){if(AA.reading||!L||!window.Exp7AtlasApps||!window.Exp7Lang)return;AA.reading=true;
+ try{const A=window.Exp7AtlasApps,F=window.Exp7Fail,base="/repos/"+L.owner+"/"+L.repo+"/contents/"+A.FOLDER,ref="?ref="+encodeURIComponent(L.branch);
+  const ls=await gh(base+ref,{tok:L.tok});if(S.cfg!==L)return;
+  if(!ls.ok&&ls.status!==404){appsMsg("Your apps could not be read from "+L.owner+"/"+L.repo+" ("+ls.cat+")."+(AA.result?" The apps loaded last keep running.":""),true);rec("atlas_apps","fail",{status:ls.status});return}
+  const entries=ls.ok?ls.data:[];if(ls.ok&&!Array.isArray(entries)){appsMsg(A.FOLDER+" in "+L.owner+"/"+L.repo+" is not a folder.",true);rec("atlas_apps","fail","not a folder");return}
+  const key=JSON.stringify(entries.map(e=>[e&&e.name,e&&e.sha]));if(key===AA.key)return;
+  const n0=F.records().length,names=A.listing(entries),files=[];let unread=false;
+  if(names===F.FAIL)return;
+  for(const name of names){const e=entries.find(x=>x.name===name),had=AA.files[name];
+   if(had&&had.sha===e.sha){files.push(had.file);continue}
+   const r=await gh(base+"/"+encodeURIComponent(name)+ref,{tok:L.tok,raw:true});if(S.cfg!==L)return;
+   let file;if(!r.ok){unread=true;file={name,value:null,why:"could not be read ("+r.cat+")"}}
+   else{let v=null,why=null;try{v=JSON.parse(r.data)}catch{why="is not JSON"}file={name,value:v,why}}
+   if(r.ok)AA.files[name]={sha:e.sha,file};files.push(file)}
+  if(!(await window.Exp7Lang.ready)){appsMsg("Your apps can't load: the circuit language did not start.",true);return}
+  const built=builtInApps();if(!built){appsMsg("The built-in apps list is not readable.",true);rec("atlas_apps","fail","builtin-apps");return}
+  const got=F.context("apps",()=>{const recs=A.fromFiles(files);return recs===F.FAIL?F.FAIL:A.load({builtIn:built,atlas:recs})},()=>{});
+  if(got===F.FAIL){appsMsg("Your apps could not be loaded.",true);return}
+  AA.key=unread?null:key;AA.result=got;AA.left=F.records().slice(n0).filter(f=>/^apps:/.test(f.context||""));
+  const mine=Object.keys(got.apps).filter(id=>!got.apps[id].builtIn);
+  appsMsg((mine.length?"Your apps: "+mine.map(id=>got.apps[id].name).join(", ")+".":"No apps of your own yet; they go in "+A.FOLDER+"/ in "+L.repo+".")
+   +(AA.left.length?" Left out: "+AA.left.map(f=>(f.app||f.context.replace(/^apps:/,""))+" ("+f.detail+")").join("; ")+".":""),AA.left.length>0);
+  rec("atlas_apps","pass",{apps:mine.length,leftOut:AA.left.length})}
+ finally{AA.reading=false}}
+window.__exp7Apps=()=>AA.result;
+async function autoSync(){if(!S.cfg||!scoped())return;try{setSyncStatus("Syncing…");await publishOutbox();await fetchAndApplyRemote();await readAtlasApps(S.cfg);await renderUI();setSyncStatus(`Synced · pending ${M.sync.pending} · published ${M.sync.published} · applied ${M.sync.applied}`)}catch(e){setSyncStatus("Sync error (local edits kept): "+(e&&e.message||e));rec("auto_sync","fail",String(e&&e.message||e))}}
 function startAutoSync(){stopAutoSync();syncTimer=setInterval(()=>{if(!busy)autoSync()},8000);autoSync();bsStart()}
 function stopAutoSync(){if(syncTimer){clearInterval(syncTimer);syncTimer=null}bsStop()}
 
@@ -14396,7 +14476,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.132",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.133",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
