@@ -1,0 +1,6 @@
+#!/bin/bash
+# DO NOT RUN unless told: backs up the html, installs the 0.9.5 bridge file, restarts the bridge by PID (23297). The page must reconnect (cancel, play, Connect).
+set -e
+cd ~/Downloads/exp7-workflow
+cp exp7-workflow.html exp7-workflow.pre-sandbox-read-64mb.html
+cp /tmp/iron-bridge-test/exp7-workflow.html exp7-workflow.html

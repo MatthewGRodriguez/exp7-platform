@@ -256,7 +256,7 @@ import zlib from "node:zlib";
 
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const PROTOCOL = "2025-06-18";
-const BRIDGE_VERSION = "0.9.4";
+const BRIDGE_VERSION = "0.9.5";
 const CALL_TIMEOUT_MS = 120000;
 const DEFAULT_PORT = 8978;
 
@@ -1029,7 +1029,7 @@ async function toolSandboxRead(args) {
   const abs = resolveSandboxPath(args && args.path);
   const st = await fsp.stat(abs);
   if (!st.isFile()) return { ok: false, error: "not a file" };
-  if (st.size > 6e6) return { ok: false, error: "file too large (" + st.size + " B)" };
+  if (st.size > 64e6) return { ok: false, error: "file too large (" + st.size + " B)" };
   const enc = (args && args.encoding) || (/\.(png|jpg|jpeg|webp|gif|pdf|zip|designcraft|pcraft|sc|anicraft|wasm)$/i.test(abs) ? "base64" : "utf8");
   const buf = await fsp.readFile(abs);
   return { ok: true, path: args.path, size: buf.length, encoding: enc, contents: enc === "base64" ? buf.toString("base64") : buf.toString("utf8") };

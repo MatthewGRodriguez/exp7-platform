@@ -1,0 +1,123 @@
+{
+ "format": "exp7-art-manifest/1",
+ "pack": "exp7-pipeline-bmx12pebvyg",
+ "version": 1,
+ "app": "exp7-workflow",
+ "note": "Made-up Clothing iron that steams from the pipeline (Clothing iron that steams): DesignCraft art from Blender-traced lighting. Not real data.",
+ "pieces": [
+  {
+   "component": "Object",
+   "slot": "object.art",
+   "file": "Object/object.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "idle": {
+     "idle": "#idle"
+    },
+    "hover": {
+     "idle": "#hover"
+    },
+    "play-0": {
+     "idle": "#play-0"
+    },
+    "play-1": {
+     "idle": "#play-1"
+    },
+    "play-2": {
+     "idle": "#play-2"
+    },
+    "play-3": {
+     "idle": "#play-3"
+    },
+    "play-4": {
+     "idle": "#play-4"
+    },
+    "end": {
+     "idle": "#end"
+    },
+    "back-0": {
+     "idle": "#back-0"
+    },
+    "back-1": {
+     "idle": "#back-1"
+    },
+    "back-2": {
+     "idle": "#back-2"
+    },
+    "back-3": {
+     "idle": "#back-3"
+    },
+    "back-4": {
+     "idle": "#back-4"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "https://docs.krita.org/en/reference_manual/tools/transform.html",
+    "https://docs.krita.org/en/reference_manual/tools/transform.html",
+    "https://docs.krita.org/en/reference_manual/dockers/layers.html",
+    "https://inkscape-manuals.readthedocs.io/en/latest/selector-tool.html",
+    "https://inkscape-manuals.readthedocs.io/en/latest/selector-tool.html",
+    "https://commons.wikimedia.org/wiki/File:2020093002_Severin-Dampfbuegeleisen_Seitenansicht_2020.jpg",
+    "https://commons.wikimedia.org/wiki/File:2020093001_Dampfb%C3%BCgeleisen.jpg",
+    "https://commons.wikimedia.org/wiki/File:Electric_iron_FV2530J3,_by_T-fal_(2015-06-10)_1.JPG",
+    "https://commons.wikimedia.org/wiki/File:2020093004_Buegeleisenspitze_severin_2020.jpg"
+   ]
+  },
+  {
+   "component": "Card",
+   "slot": "object.card",
+   "file": "Card/card.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "card": {
+     "idle": "#card"
+    },
+    "button-idle": {
+     "idle": "#button-idle"
+    },
+    "button-hover": {
+     "idle": "#button-hover"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "https://docs.krita.org/en/reference_manual/tools/transform.html",
+    "https://docs.krita.org/en/reference_manual/tools/transform.html",
+    "https://docs.krita.org/en/reference_manual/dockers/layers.html",
+    "https://inkscape-manuals.readthedocs.io/en/latest/selector-tool.html",
+    "https://inkscape-manuals.readthedocs.io/en/latest/selector-tool.html",
+    "https://commons.wikimedia.org/wiki/File:2020093002_Severin-Dampfbuegeleisen_Seitenansicht_2020.jpg",
+    "https://commons.wikimedia.org/wiki/File:2020093001_Dampfb%C3%BCgeleisen.jpg",
+    "https://commons.wikimedia.org/wiki/File:Electric_iron_FV2530J3,_by_T-fal_(2015-06-10)_1.JPG",
+    "https://commons.wikimedia.org/wiki/File:2020093004_Buegeleisenspitze_severin_2020.jpg"
+   ]
+  }
+ ]
+}
