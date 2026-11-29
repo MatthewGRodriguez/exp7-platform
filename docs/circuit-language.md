@@ -377,3 +377,14 @@ given as a score failed as a fault. The subscribed `PayBill` took 12 from cash a
 it failed with `IN_LIST` because "paid" was already there and nothing it did was applied; `PickOption` set the pick and
 failed alone on an option ruled out. An `@` read, the old `delta` op and a `set` on a name that isn't a var were each left
 out with a plain message, and the rest of the circuit worked. The test page's storage was cleared after.
+
+Version 5 (1.8.128, Verse's types): checked in Chrome on Matthew's Mac (2026-11-29, the lean by its sha at 83ec15e, which
+matches release.json, made-up data only). The platform booted with no failure recorded and no page error, and `Exp7Lang`
+started at version 5 with WebGPU present. A circuit in V4 syntax did what it says: a struct made from an enum argument
+(`{"x":2,"y":10}`), `Floor[7 / 2]` 3 and `Floor[-7 / 2]` -4, a float share of 3.5, an Atlas map read whole with an entry
+that didn't fit left out, and the subscribed `PayBill` taking 12 and adding "paid", then failing alone with `IN_LIST` and
+nothing applied when fired again. An enum argument that isn't a value and a float given as an int each failed with
+`ARG_TYPE`, a zero share with `DIV_ZERO`, an Atlas value that isn't its type with `SHAPE` (not a fault), and a handler
+writing an int past 2^53 as a `NUMBER` fault with the Atlas kept. `int + float`, a struct with a field not given, `var V := 1`,
+`AsNumber` and an untyped parameter were each left out with a plain message, and the rest of the circuit worked. The test
+page's storage was cleared after.
