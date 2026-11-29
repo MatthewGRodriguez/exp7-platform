@@ -8,6 +8,11 @@
 //! - a struct: `name := struct{F:t, G:t}`, every field typed and none with a default (built with `name{F := v, G := w}`);
 //! - an enum: `name := enum{A, B}` (its values are `name.A`, `name.B`).
 //!
+//! A file may also hold modules (phase V7): `M<public> := module:` with its members (functions, structs and enums, each
+//! with `<public>` or `<internal>` after its name) indented below it, and `using { M }` or `using { /circuit/M }`. A
+//! module's member is written `M.F(...)`, `M.F[...]`, `M.t{...}`, `M.t` as a type and `M.t.Value` as a pattern; linking
+//! and access are `module`'s.
+//!
 //! State is Verse's: `Atlas.a.b[K]` reads the app's atlas, `var X:t = E` names a value that can change, and
 //! `set Target = E` (or `+=`, `-=`, `*=`, `/=`) changes a var, a part of one, or a place in the Atlas.
 //!
@@ -172,11 +177,30 @@ pub struct Invalid { pub code: &'static str, pub pos: Pos, pub detail: String, p
 
 pub const MAX_NEST: u32 = 64;
 
+/// A declaration and the access specifiers written after its name (`F<public>(X:int)<computes>:int`).
+#[derive(Clone, Debug)]
+pub struct Member { pub decl: Decl, pub access: Vec<(String, Pos)> }
+
+/// `Name<public> := module:` and its members, indented below it (phase V7). `bad` holds the members that didn't parse,
+/// named as written.
+#[derive(Clone, Debug)]
+pub struct Module { pub name: String, pub access: Vec<(String, Pos)>, pub pos: Pos, pub members: Vec<Member>, pub bad: Vec<Invalid> }
+
+/// `using { Module }` (a module of this circuit) or `using { /lib/Module }` (a module of another circuit the request
+/// carries).
+#[derive(Clone, Debug)]
+pub struct Using { pub lib: Option<String>, pub module: String, pub pos: Pos }
+
+/// A parsed circuit: its own declarations, its modules, its usings, and what didn't parse.
+#[derive(Clone, Debug, Default)]
+pub struct File { pub decls: Vec<Member>, pub modules: Vec<Module>, pub usings: Vec<Using>, pub bad: Vec<Invalid> }
+
+fn lead(l: &str) -> usize { l.len() - l.trim_start().len() }
+
 /// Splits the file into declarations and parses each one alone.
-pub fn parse_file(src: &str) -> (Vec<Decl>, Vec<Invalid>) {
+pub fn parse_file(src: &str) -> File {
     let src = blank_comments(src);
-    let mut decls = Vec::new();
-    let mut bad = Vec::new();
+    let mut f = File::default();
     let lines: Vec<&str> = src.split('\n').collect();
     let starts = |l: &str| l.as_bytes().first().map_or(false, |c| c.is_ascii_alphabetic() || *c == b'_');
     let mut i = 0usize;
@@ -188,37 +212,135 @@ pub fn parse_file(src: &str) -> (Vec<Decl>, Vec<Invalid>) {
             // an indented line or a stray `}` with no declaration above it
             let mut j = i + 1;
             while j < lines.len() && !starts(lines[j]) { j += 1; }
-            let col = (l.len() - l.trim_start().len() + 1) as u32;
-            bad.push(Invalid { code: "PARSE", pos: Pos { line: i as u32 + 1, col }, kind: String::new(), name: String::new(),
+            let col = (lead(l) + 1) as u32;
+            f.bad.push(Invalid { code: "PARSE", pos: Pos { line: i as u32 + 1, col }, kind: String::new(), name: String::new(),
                 detail: if first == Some(b'}') { "a } with no declaration above it".into() } else { "an indented line with no declaration above it".into() } });
             i = j; continue;
         }
         let mut j = i + 1;
         while j < lines.len() && !starts(lines[j]) { j += 1; }
-        let chunk = lines[i..j].join("\n");
-        let toks = lex(&chunk, i as u32 + 1);
-        let mut p = P::new(toks, 0);
-        match p.decl() {
-            Ok(d) => decls.push(d),
-            Err((pos, detail)) => {
-                let (kind, name) = head(l);
-                bad.push(Invalid { code: "PARSE", pos, detail, kind, name });
+        let at = i as u32 + 1;
+        let head_toks = lex(l, at);
+        if matches!(head_toks.first().map(|t| &t.t), Some(Tok::Kw("using"))) {
+            match using(&lines[i..j].join("\n"), at) { Ok(u) => f.usings.push(u), Err((pos, detail)) => f.bad.push(Invalid { code: "PARSE", pos, detail, kind: "using".into(), name: String::new() }) }
+        } else if let Some((name, access, pos)) = module_head(&head_toks) {
+            match module(&lines, i, j, name.clone(), access, pos) {
+                Ok(m) => f.modules.push(m),
+                Err((pos, detail)) => f.bad.push(Invalid { code: "PARSE", pos, detail, kind: "module".into(), name }),
+            }
+        } else {
+            match member(&lines[i..j].join("\n"), at) {
+                Ok(m) => f.decls.push(m),
+                Err((pos, detail)) => { let (kind, name) = head(l); f.bad.push(Invalid { code: "PARSE", pos, detail, kind, name }); }
             }
         }
         i = j;
     }
-    (decls, bad)
+    f
+}
+
+fn member(chunk: &str, at: u32) -> R<Member> {
+    let mut p = P::new(lex(chunk, at), 0);
+    let (decl, access) = p.decl()?;
+    Ok(Member { decl, access })
+}
+
+/// `Name<spec>... := module`: a module's first line (its name, specifiers and where it is), or None when the line is
+/// something else.
+fn module_head(t: &[T]) -> Option<(String, Vec<(String, Pos)>, Pos)> {
+    let name = match t.first() { Some(T { t: Tok::Name(n), .. }) => n.clone(), _ => return None };
+    let mut k = 1;
+    let mut access = Vec::new();
+    while matches!(t.get(k).map(|x| &x.t), Some(Tok::P("<"))) {
+        match (t.get(k + 1), t.get(k + 2)) {
+            (Some(T { t: Tok::Name(s), pos }), Some(T { t: Tok::P(">"), .. })) => { access.push((s.clone(), *pos)); k += 3; }
+            _ => return None,
+        }
+    }
+    match (t.get(k).map(|x| &x.t), t.get(k + 1).map(|x| &x.t)) {
+        (Some(Tok::P(":=")), Some(Tok::Kw("module"))) => Some((name, access, t[0].pos)),
+        _ => None,
+    }
+}
+
+/// A module: its first line ends with `module:`, and each member starts at the indent of the first line below it.
+/// Members are functions, structs and enums; one that doesn't parse is listed in the module's `bad`.
+fn module(lines: &[&str], i: usize, j: usize, name: String, access: Vec<(String, Pos)>, pos: Pos) -> R<Module> {
+    let t = lex(lines[i], pos.line);
+    let k = t.iter().position(|x| matches!(x.t, Tok::Kw("module"))).unwrap_or(0);
+    match (t.get(k + 1).map(|x| &x.t), t.get(k + 2).map(|x| &x.t)) {
+        (Some(Tok::P(":")), Some(Tok::Nl | Tok::Eof)) => {}
+        _ => { let at = t.get(k + 1).map_or(pos, |x| x.pos); return Err((at, "expected \":\" and the end of the line after module".into())); }
+    }
+    let mut m = Module { name, access, pos, members: Vec::new(), bad: Vec::new() };
+    let filled = |l: &str| !(l.trim().is_empty() || l.trim_start().starts_with('#'));
+    let base = match lines[i + 1..j].iter().find(|l| filled(l)) { Some(l) => lead(l), None => return Err((pos, format!("{} has no members", m.name))) };
+    let opens = |l: &str| lead(l) == base && l.as_bytes().get(base).map_or(false, |c| c.is_ascii_alphabetic() || *c == b'_');
+    let mut a = i + 1;
+    while a < j {
+        let l = lines[a];
+        if !filled(l) { a += 1; continue; }
+        let lp = Pos { line: a as u32 + 1, col: lead(l) as u32 + 1 };
+        if !opens(l) {
+            let mut b = a + 1;
+            while b < j && !opens(lines[b]) { b += 1; }
+            let detail = if lead(l) < base { "a line indented less than the module's members" } else { "an indented line with no member above it" };
+            m.bad.push(Invalid { code: "PARSE", pos: lp, detail: detail.into(), kind: String::new(), name: String::new() });
+            a = b; continue;
+        }
+        // a member's other lines are indented more than it, or are a `}` at its indent
+        let mut b = a + 1;
+        while b < j && (!filled(lines[b]) || lead(lines[b]) > base || (lead(lines[b]) == base && lines[b].trim_start().starts_with('}'))) { b += 1; }
+        let at = a as u32 + 1;
+        let toks = lex(l, at);
+        let (kind, mname) = head(&l[base..]);
+        if matches!(toks.first().map(|t| &t.t), Some(Tok::Kw("using"))) {
+            m.bad.push(Invalid { code: "MODULE", pos: lp, detail: "a module holds no using".into(), kind: "using".into(), name: String::new() });
+        } else if let Some((n, _, p)) = module_head(&toks) {
+            m.bad.push(Invalid { code: "MODULE", pos: p, detail: format!("{} holds module {}; a module holds no module", m.name, n), kind: "module".into(), name: n });
+        } else {
+            match member(&lines[a..b].join("\n"), at) {
+                Ok(x) if matches!(x.decl, Decl::Subscribe { .. }) => m.bad.push(Invalid { code: "MODULE", pos: x.decl.pos(), detail: "a module holds no subscription".into(), kind: "subscribe".into(), name: x.decl.name().into() }),
+                Ok(x) => m.members.push(x),
+                Err((p, detail)) => m.bad.push(Invalid { code: "PARSE", pos: p, detail, kind, name: mname }),
+            }
+        }
+        a = b;
+    }
+    Ok(m)
+}
+
+/// `using { Module }` or `using { /lib/Module }`, alone on its line.
+fn using(chunk: &str, at: u32) -> R<Using> {
+    let mut p = P::new(lex(chunk, at), 0);
+    let pos = p.pos();
+    p.nx();
+    p.eat_p("{")?;
+    let lib = if p.is_p("/") { p.nx(); let l = p.name()?; p.eat_p("/")?; Some(l) } else { None };
+    let module = p.name()?;
+    if p.is_p("/") { return Err((p.pos(), "a module holds no module".into())); }
+    p.eat_p("}")?;
+    p.skip_nl();
+    if !matches!(p.pk(), Tok::Eof) { return p.err("the end of the using"); }
+    Ok(Using { lib, module, pos })
 }
 
 /// What a declaration's first line says it is, for a report about one that didn't parse.
 fn head(l: &str) -> (String, String) {
     let n: String = l.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
-    let rest = &l[n.len()..];
+    let mut rest = &l[n.len()..];
+    // access specifiers after the name (`F<public>(...)`)
+    while let Some(r) = rest.strip_prefix('<') { match r.find('>') { Some(k) => rest = &r[k + 1..], None => break } }
     let decl = rest.trim_start().strip_prefix(":=").map(str::trim_start);
     if rest.starts_with(".Subscribe(") { ("subscribe".into(), n) } else if rest.starts_with('(') { ("function".into(), n) }
     else if decl.map_or(false, |d| d.starts_with("struct")) { ("struct".into(), n) }
     else if decl.map_or(false, |d| d.starts_with("enum")) { ("enum".into(), n) }
     else { (String::new(), String::new()) }
+}
+
+/// `M.F` written as a name and a field: the qualified name it may be (`module` decides whether M is a module).
+fn qualified(e: &Expr) -> Option<(String, Pos)> {
+    match e { Expr::Field(b, f, _) => match &**b { Expr::Name(m, p) => Some((format!("{}.{}", m, f), *p)), _ => None }, _ => None }
 }
 
 type R<X> = Result<X, (Pos, String)>;
@@ -323,6 +445,8 @@ impl P {
                     Ty::Tuple(l)
                 }
                 "task" => { self.eat_p("(")?; let t = self.ty()?; self.eat_p(")")?; Ty::Task(Box::new(t)) }
+                // `M.t`: a type of module M
+                n if self.is_p(".") && matches!(self.t.get(self.i + 1).map(|x| &x.t), Some(Tok::Name(_))) => { self.nx(); let m = self.name()?; Ty::Named(format!("{}.{}", n, m)) }
                 n => Ty::Named(n.to_string()),
             }
         };
@@ -346,10 +470,14 @@ impl P {
         Ok(v)
     }
 
-    fn decl(&mut self) -> R<Decl> {
+    fn decl(&mut self) -> R<(Decl, Vec<(String, Pos)>)> {
         let pos = self.pos();
         let name = self.name()?;
+        // access specifiers: `<public>` or `<internal>` (checked when the circuit loads, see `module`)
+        let mut access = Vec::new();
+        while self.is_p("<") { self.nx(); let p = self.pos(); let a = self.name()?; self.eat_p(">")?; access.push((a, p)); }
         let d = if self.is_p(".") {
+            if let Some((_, p)) = access.first() { return Err((*p, "a subscription has no access specifier".into())); }
             self.nx();
             if !matches!(self.pk(), Tok::Name(n) if n == "Subscribe") { return self.err("Subscribe"); }
             self.nx();
@@ -392,7 +520,7 @@ impl P {
         };
         self.skip_nl();
         if !matches!(self.pk(), Tok::Eof) { return self.err("the end of the declaration"); }
-        Ok(d)
+        Ok((d, access))
     }
 
     /// Condition items separated by commas, up to (not including) `end`.
@@ -485,7 +613,14 @@ impl P {
             Tok::Kw("true") => { self.nx(); Pat::Bool(true) }
             Tok::Kw("false") => { self.nx(); Pat::Bool(false) }
             Tok::Name(n) if n == "_" => { self.nx(); Pat::Any }
-            Tok::Name(n) => { self.nx(); self.eat_p(".")?; let v = self.name()?; Pat::Enum(n, v) }
+            Tok::Name(n) => {
+                // `name.Value`, or `M.name.Value` for an enum of module M
+                self.nx(); self.eat_p(".")?;
+                let mut v = self.name()?;
+                let mut t = n;
+                if self.is_p(".") { self.nx(); t = format!("{}.{}", t, v); v = self.name()?; }
+                Pat::Enum(t, v)
+            }
             _ => return self.err("a pattern"),
         };
         self.eat_p("=>")?;
@@ -609,19 +744,33 @@ impl P {
                 if n == "Await" { self.eat_p("(")?; self.eat_p(")")?; e = Expr::Await(Box::new(e), pos); continue; }
                 e = match e { Expr::At(r, mut s, p) => { s.push(Seg::Lit(n)); Expr::At(r, s, p) } x => Expr::Field(Box::new(x), n, pos) };
             } else if self.is_p("[") {
-                // `f[...]` straight after a name is a call; after anything else it is an index
+                // `f[...]` straight after a name is a call; after anything else it is an index. `M.F[...]` is read as a
+                // call to module M's F; when M isn't a module it is the index it looks like (see `module`).
                 if let Expr::Name(..) = e { break; }
+                if let Some((q, at)) = qualified(&e) {
+                    self.nx();
+                    let (mut a, k) = self.args("]")?;
+                    e = if a.len() == 1 && k.is_empty() { Expr::Index(Box::new(e), Box::new(a.remove(0)), pos) } else { Expr::Call(q, a, k, true, at) };
+                    continue;
+                }
                 self.nx(); let i = self.expr()?; self.eat_p("]")?;
                 e = match e { Expr::At(r, mut s, p) => { s.push(Seg::Ex(i)); Expr::At(r, s, p) } x => Expr::Index(Box::new(x), Box::new(i), pos) };
             } else if self.is_p("?") {
                 self.nx(); e = Expr::Query(Box::new(e), pos);
             } else if self.is_p("(") {
-                // `f(...)` straight after a name is a call; after anything else it reads a tuple's item
+                // `f(...)` straight after a name is a call; `M.F(...)` is a call to module M's F unless it is `X.Y(0)`, a
+                // tuple's item; after anything else it reads a tuple's item
                 if let Expr::Name(..) = e { break; }
+                let item = matches!((self.t.get(self.i + 1).map(|x| &x.t), self.t.get(self.i + 2).map(|x| &x.t)), (Some(Tok::Int(_)), Some(Tok::P(")"))));
+                if let (Some((q, at)), false) = (qualified(&e), item) { self.nx(); let (a, k) = self.args(")")?; e = Expr::Call(q, a, k, false, at); continue; }
                 self.nx();
                 let i = match self.pk() { Tok::Int(n) if (0..1_000_000_000).contains(n) => *n as usize, _ => return self.err("an int from 0") };
                 self.nx(); self.eat_p(")")?;
                 e = Expr::TupleGet(Box::new(e), i, pos);
+            } else if self.is_p("{") && qualified(&e).is_some() {
+                // `M.T{F := v}`: a struct of module M
+                let (q, at) = qualified(&e).unwrap_or_default();
+                e = self.construct(q, at)?;
             } else { break; }
         }
         Ok(e)
