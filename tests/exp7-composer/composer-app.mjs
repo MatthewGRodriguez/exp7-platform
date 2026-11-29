@@ -699,7 +699,8 @@ export async function mountComposer(opts) {
   const PW = { x: 700, y: 52, w: 560, h: 876 }, PWF = { x: 16, y: 94, w: 528, h: 112 }, PWL = { y: 318, h: 876 - 318 - 36 };
   const PWN = { w: 484, h: 38 };  /* the note field inside a pending gate of the chain */
   const pwBack = r.createScene(PW.w, PW.h), pwField = r.createScene(PWF.w, PWF.h), pwNote = r.createScene(PWN.w, PWN.h);
-  const STORE_NAME = String(qget('pstore') || 'main').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40) || 'main';
+  /* The live store is 'main'. A proof or test load (?proof=1 or ?resultToken) with no ?pstore gets its own throwaway name, never 'main', so a test can not write into the user's saved prompts. */
+  const STORE_NAME = String(qget('pstore') || ((qget('proof') === '1' || qget('resultToken')) ? 'proof-unnamed-' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36) : 'main')).toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40) || 'proof-unnamed';
   const storeKeyOf = (name) => 'exp7.view-store/1:' + name;
   const BRIDGE_HTTP = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(packBase);
   const nowIso = () => new Date().toISOString();
@@ -736,7 +737,21 @@ export async function mountComposer(opts) {
   }
   async function syncFromBridge() {
     const remote = await bridgeGet(); if (!remote) return false;
-    const merged = CL.viewStoreMerge(prompts.store, remote); prompts.store = merged; return true;
+    const merged = CL.viewStoreMerge(prompts.store, remote); prompts.store = merged;
+    await purgeOnce(); return true;
+  }
+  /* One-shot cleanup list shipped beside the pack (purge.json, exp7-view-purge/1): each item names a view, an entry id and the exact prompt text,
+     and removes that entry only when it is cancelled or failed (CL.viewStoreRemoveEntry), leaving a tombstone so no older copy brings it back.
+     The pack ships it with an empty list (so there is no 404 in the console); a missing file is still harmless. */
+  let purgeDone = false;
+  async function purgeOnce() {
+    if (purgeDone || !prompts.useBridge) return; purgeDone = true;
+    try {
+      const rsp = await fetch(new URL('purge.json', packBase).href, { cache: 'no-store' }); if (!rsp.ok) return;
+      const j = await rsp.json(); if (!j || j.format !== 'exp7-view-purge/1' || !Array.isArray(j.items)) return;
+      let n = 0; j.items.forEach((it) => { const r = CL.viewStoreRemoveEntry(prompts.store, String(it.view), String(it.entry), nowIso(), it.prompt == null ? null : String(it.prompt)); if (r.ok) n++; });
+      if (n) persist(true);
+    } catch (e) { /* no list, or not readable: nothing to remove */ }
   }
   const entryCount = (comp) => { const v = prompts.store.views[comp]; return v ? v.entries.length : 0; };
   const versionOf = (comp) => CL.viewCurrentN(prompts.store.views[comp]);

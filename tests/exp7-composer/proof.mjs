@@ -1,7 +1,7 @@
 // Composer proofs in headless Chrome (SwiftShader WebGPU); the checks themselves are in proof-run.mjs (also run by composer.html?proof=1 in Safari).
 import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);
 const { chromium } = require('/workspace/exp7-spec-work/node_modules/playwright-core');
-const URL0 = process.env.URL0 || 'http://localhost:8012/exp7-budget-studies/tests/exp7-composer/composer.html?dpr=1';
+const URL0 = process.env.URL0 || 'http://localhost:8012/exp7-budget-studies/tests/exp7-composer/composer.html?dpr=1&pstore=proof-' + Date.now().toString(36);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: 1600, height: 1040 }, deviceScaleFactor: 1 }); const logs = []; p.on('pageerror', e => logs.push('pageerror: ' + e.message));
 await p.goto(URL0); await p.waitForFunction(() => document.body.dataset.ready, null, { timeout: 90000 });

@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { deflateSync } from "node:zlib";
-const [PORT, PAGE, SPEC, OUT] = process.argv.slice(2); mkdirSync(OUT, { recursive: true });
+const [PORT, PAGE, SPEC, OUT] = process.argv.slice(2); if (String(PORT) === "8978") throw new Error("refusing the LIVE bridge port 8978: tests use their own port and a ?pstore name"); if (!/exp7-test-home/.test(homedir() + "")) throw new Error("run with HOME set to an isolated exp7-test-home (the bridge keeps gates and saved prompts under $HOME; never the real one)"); mkdirSync(OUT, { recursive: true });
 const token = () => readFileSync(homedir() + "/.exp7-workflow/bridge-" + PORT + ".token", "utf8").trim();
 const call = async (name, args) => { const r = await fetch("http://127.0.0.1:" + PORT + "/call", { method: "POST", headers: { "Content-Type": "application/json", "x-exp7-token": token() }, body: JSON.stringify({ name, arguments: args || {} }) }); return r.json(); };
 const crcT = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();

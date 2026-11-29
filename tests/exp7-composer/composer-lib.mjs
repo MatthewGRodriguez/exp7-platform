@@ -677,7 +677,28 @@ export function viewStoreParse(text) {
     const entries = Array.isArray(v.entries) ? v.entries.filter((e) => e && typeof e === "object" && typeof e.id === "string") : [];
     views[id] = Object.assign({}, v, { id, entries: entries });
   });
-  return { format: VIEW_STORE_FORMAT, updatedAt: o.updatedAt || null, views };
+  const out = { format: VIEW_STORE_FORMAT, updatedAt: o.updatedAt || null, views };
+  const rem = cleanRemoved(o.removed); if (rem) out.removed = rem;
+  return out;
+}
+/* Tombstones: { entryId: iso } for entries removed on purpose. A merge honors them, so an older copy of the store (the page's memory,
+   localStorage, the bridge file) cannot bring a removed entry back. */
+function cleanRemoved(r) {
+  if (!r || typeof r !== "object" || Array.isArray(r)) return null;
+  const out = {}; let n = 0; Object.keys(r).forEach((k) => { if (typeof r[k] === "string") { out[k] = r[k]; n++; } });
+  return n ? out : null;
+}
+export const REMOVABLE_STATUSES = ["cancelled", "failed", "error", "rejected"];
+/* Removes one finished entry (cancelled or failed only; never a running, briefed, waiting or done one) and tombstones it. */
+export function viewStoreRemoveEntry(store, viewId, entryId, nowIso, expectPrompt) {
+  const v = store && store.views && store.views[viewId]; if (!v) return { ok: false, reason: "no such view" };
+  const e = (v.entries || []).find((x) => x.id === entryId); if (!e) return { ok: false, reason: "no such entry" };
+  if (expectPrompt != null && e.prompt !== expectPrompt) return { ok: false, reason: "prompt text differs" };
+  if (REMOVABLE_STATUSES.indexOf(e.status) < 0) return { ok: false, reason: "status " + e.status + " is not removable" };
+  v.entries = v.entries.filter((x) => x.id !== entryId);
+  store.removed = Object.assign({}, store.removed || {}); store.removed[entryId] = nowIso || new Date().toISOString();
+  if (nowIso) store.updatedAt = nowIso;
+  return { ok: true };
 }
 function entryStamp(e) { return String((e && (e.updatedAt || e.createdAt)) || ""); }
 function sortNewest(entries) {
@@ -691,10 +712,12 @@ function sortNewest(entries) {
 export function viewStoreMerge(a, b) {
   const out = viewStoreEmpty(null), A = a || viewStoreEmpty(), B = b || viewStoreEmpty();
   const ids = {}; Object.keys(A.views || {}).forEach((k) => { ids[k] = 1; }); Object.keys(B.views || {}).forEach((k) => { ids[k] = 1; });
+  const gone = Object.assign({}, cleanRemoved(A.removed) || {}); const gb = cleanRemoved(B.removed) || {}; Object.keys(gb).forEach((k) => { if (!gone[k] || gb[k] > gone[k]) gone[k] = gb[k]; });
+  if (Object.keys(gone).length) out.removed = gone;
   Object.keys(ids).forEach((id) => {
     const va = (A.views || {})[id], vb = (B.views || {})[id];
     const byId = {};
-    [va, vb].forEach((v) => { ((v && v.entries) || []).forEach((e) => { const cur = byId[e.id]; if (!cur || entryStamp(e) > entryStamp(cur)) byId[e.id] = e; }); });
+    [va, vb].forEach((v) => { ((v && v.entries) || []).forEach((e) => { if (gone[e.id]) return; const cur = byId[e.id]; if (!cur || entryStamp(e) > entryStamp(cur)) byId[e.id] = e; }); });
     const base = Object.assign({}, va || {}, vb || {});
     base.id = id;
     base.name = (vb && vb.name) || (va && va.name) || id;

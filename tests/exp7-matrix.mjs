@@ -8,6 +8,7 @@
 import { chromium } from "playwright-core";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 const [PORT, CHROME, PAGE, SPEC, OUT, REFS, SEED0, NEG] = process.argv.slice(2);
+if (String(PORT) === "8978") throw new Error("refusing the LIVE bridge port 8978: tests use their own port and a ?pstore name"); if (!/exp7-test-home/.test(homedir() + "")) throw new Error("run with HOME set to an isolated exp7-test-home (the bridge keeps gates and saved prompts under $HOME; never the real one)");
 import { homedir } from "node:os";
 const tokenFile = homedir() + "/.exp7-workflow/bridge-" + PORT + ".token";
 const token = () => readFileSync(tokenFile, "utf8").trim();
@@ -20,7 +21,7 @@ const b = await chromium.launch({ executablePath: CHROME, headless: true, args: 
 const p = await b.newPage({ viewport: { width: 1700, height: 1100 } });
 p.on("pageerror", (e) => res.errors.push(String(e))); p.on("console", (m) => { if (m.type() === "error") res.errors.push("console: " + m.text().slice(0, 300)); });
 try {
-  await p.goto("file://" + PAGE);
+  await p.goto("file://" + PAGE + "?pstore=matrix-" + Date.now().toString(36));
   await p.evaluate(() => localStorage.clear());
   await p.fill("#port", String(PORT)); for (let k = 0; ; k++) { await p.click("#btnConnect"); try { await p.waitForFunction(() => /connected to/.test(document.getElementById("connState").textContent), null, { timeout: 15000 }); break; } catch (e) { const st = await p.evaluate(() => document.getElementById("connState").textContent); console.log("connect try " + (k + 1) + " failed: " + st); if (k >= 3) throw e; } }
   const spec = JSON.parse(readFileSync(SPEC, "utf8"));

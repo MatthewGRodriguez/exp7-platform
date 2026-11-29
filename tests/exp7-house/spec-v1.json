@@ -1,0 +1,462 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "bmx1ljk0kxo",
+ "title": "Flat house, door opens",
+ "views": {
+  "object": {
+   "w": 380,
+   "h": 300
+  },
+  "card": {
+   "w": 440,
+   "h": 300
+  }
+ },
+ "light": {
+  "type": "AREA",
+  "sizeM": 0.25,
+  "azimuthDeg": -50,
+  "elevationDeg": 60,
+  "distanceM": 0.5
+ },
+ "camera": {
+  "focalMm": 135,
+  "elevationDeg": 8,
+  "azimuthDeg": -16,
+  "framing": 1.15
+ },
+ "render": {
+  "samples": 512,
+  "scale": 2
+ },
+ "object": {
+  "kind": "parts",
+  "parts": [
+   {
+    "name": "Lawn",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      210,
+      36,
+      4
+     ]
+    },
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "material": {
+     "color": "mint",
+     "roughness": 0.8,
+     "specular": 0.1
+    }
+   },
+   {
+    "name": "Wall",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      120,
+      10,
+      70
+     ]
+    },
+    "at": [
+     0,
+     0,
+     4
+    ],
+    "material": {
+     "color": "wall",
+     "roughness": 0.7,
+     "specular": 0.15
+    }
+   },
+   {
+    "name": "Roof",
+    "mesh": {
+     "vertices": [
+      [
+       -84,
+       -13,
+       70
+      ],
+      [
+       84,
+       -13,
+       70
+      ],
+      [
+       0,
+       -13,
+       126
+      ],
+      [
+       -84,
+       -5,
+       70
+      ],
+      [
+       84,
+       -5,
+       70
+      ],
+      [
+       0,
+       -5,
+       126
+      ]
+     ],
+     "faces": [
+      [
+       1,
+       2,
+       0
+      ],
+      [
+       5,
+       4,
+       3
+      ],
+      [
+       3,
+       4,
+       1,
+       0
+      ],
+      [
+       4,
+       5,
+       2,
+       1
+      ],
+      [
+       5,
+       3,
+       0,
+       2
+      ]
+     ]
+    },
+    "material": {
+     "color": "accent",
+     "roughness": 0.45,
+     "specular": 0.35
+    }
+   },
+   {
+    "name": "Chimney",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      14,
+      8,
+      36
+     ]
+    },
+    "at": [
+     46,
+     0,
+     88
+    ],
+    "material": {
+     "color": "brick",
+     "roughness": 0.8,
+     "specular": 0.1
+    }
+   },
+   {
+    "name": "Doorway",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      26,
+      1,
+      46
+     ]
+    },
+    "at": [
+     0,
+     -5.5,
+     4
+    ],
+    "material": {
+     "color": "ink",
+     "roughness": 0.9,
+     "specular": 0.05
+    }
+   },
+   {
+    "name": "Door",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      26,
+      3,
+      46
+     ]
+    },
+    "at": [
+     0,
+     -6.5,
+     4
+    ],
+    "material": {
+     "color": "mint",
+     "roughness": 0.5,
+     "specular": 0.3
+    },
+    "pivot": [
+     -13,
+     -6.5,
+     4
+    ]
+   },
+   {
+    "name": "Knob",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      3,
+      3,
+      3
+     ]
+    },
+    "at": [
+     8,
+     -9.5,
+     24
+    ],
+    "material": {
+     "color": "ink",
+     "roughness": 0.3,
+     "specular": 0.6
+    },
+    "parent": "Door"
+   },
+   {
+    "name": "WinLFrame",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      28,
+      2,
+      28
+     ]
+    },
+    "at": [
+     -36,
+     -6,
+     31
+    ],
+    "material": {
+     "color": "mutedInk",
+     "roughness": 0.55,
+     "specular": 0.2
+    }
+   },
+   {
+    "name": "WinLGlass",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      22,
+      2.6,
+      22
+     ]
+    },
+    "at": [
+     -36,
+     -6.3,
+     34
+    ],
+    "material": {
+     "color": "glass",
+     "roughness": 0.15,
+     "specular": 0.9
+    }
+   },
+   {
+    "name": "MullLV",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      2,
+      2.8,
+      22
+     ]
+    },
+    "at": [
+     -36,
+     -6.8,
+     34
+    ],
+    "material": {
+     "color": "mutedInk",
+     "roughness": 0.55,
+     "specular": 0.2
+    }
+   },
+   {
+    "name": "MullLH",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      22,
+      2.8,
+      2
+     ]
+    },
+    "at": [
+     -36,
+     -6.8,
+     44
+    ],
+    "material": {
+     "color": "mutedInk",
+     "roughness": 0.55,
+     "specular": 0.2
+    }
+   },
+   {
+    "name": "WinRFrame",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      28,
+      2,
+      28
+     ]
+    },
+    "at": [
+     36,
+     -6,
+     31
+    ],
+    "material": {
+     "color": "mutedInk",
+     "roughness": 0.55,
+     "specular": 0.2
+    }
+   },
+   {
+    "name": "WinRGlass",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      22,
+      2.6,
+      22
+     ]
+    },
+    "at": [
+     36,
+     -6.3,
+     34
+    ],
+    "material": {
+     "color": "glass",
+     "roughness": 0.15,
+     "specular": 0.9
+    }
+   },
+   {
+    "name": "MullRV",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      2,
+      2.8,
+      22
+     ]
+    },
+    "at": [
+     36,
+     -6.8,
+     34
+    ],
+    "material": {
+     "color": "mutedInk",
+     "roughness": 0.55,
+     "specular": 0.2
+    }
+   },
+   {
+    "name": "MullRH",
+    "primitive": {
+     "type": "box",
+     "sizeMm": [
+      22,
+      2.8,
+      2
+     ]
+    },
+    "at": [
+     36,
+     -6.8,
+     44
+    ],
+    "material": {
+     "color": "mutedInk",
+     "roughness": 0.55,
+     "specular": 0.2
+    }
+   }
+  ]
+ },
+ "motions": [
+  {
+   "id": "doorOpen",
+   "trigger": "press",
+   "part": "Door",
+   "kind": "rotate",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "from": 0,
+   "to": -78,
+   "durationMs": 380,
+   "easing": "easeOut",
+   "release": {
+    "durationMs": 300,
+    "easing": "smoothstep"
+   }
+  }
+ ],
+ "interaction": {
+  "interrupt": "ignore"
+ },
+ "palette": {
+  "paper": "#FFFFFF",
+  "ink": "#24232B",
+  "mutedInk": "#4D4C57",
+  "rule": "#DCDCE3",
+  "lavender": "#ECEAF3",
+  "mint": "#BFE8D6",
+  "accent": "#7D74A8",
+  "wall": "#E8D8C3",
+  "brick": "#B8806A",
+  "glass": "#FDFDFE"
+ },
+ "card": {
+  "title": "House",
+  "button": "Hold to open",
+  "result": "Closed",
+  "resultEnd": "Open",
+  "resultBusy": "Opening...",
+  "resultBusyBack": "Closing...",
+  "buttonFill": "mint"
+ },
+ "poses": {
+  "hoverLiftMm": 2,
+  "pressScale": 0.98,
+  "framesPerMotion": 24
+ },
+ "timing": {
+  "pressMs": 60
+ }
+}
