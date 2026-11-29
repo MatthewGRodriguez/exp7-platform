@@ -17,7 +17,7 @@ const call = async (name, args) => { const r = await fetch(base + "/call", { met
 const res = { spec: SPEC, stages: {}, clicks: [], errors: [] };
 const save = () => writeFileSync(OUT, JSON.stringify(res, null, 1));
 const b = await chromium.launch({ executablePath: CHROME, headless: true, args: ["--enable-unsafe-webgpu", "--ignore-gpu-blocklist", "--enable-features=WebGPU"] });
-const p = await b.newPage({ viewport: { width: 1200, height: 1000 } });
+const p = await b.newPage({ viewport: { width: 1700, height: 1100 } });
 p.on("pageerror", (e) => res.errors.push(String(e))); p.on("console", (m) => { if (m.type() === "error") res.errors.push("console: " + m.text().slice(0, 300)); });
 try {
   await p.goto("file://" + PAGE);
@@ -38,12 +38,25 @@ try {
     res.stages[n] = { status: r.status, detail: (r.detail || "").slice(0, 1500), s: Math.round((Date.now() - t0) / 100) / 10 }; save();
     console.log("stage", n, r.status, (r.detail || "").slice(0, 300)); return r.status;
   }
+  const window__click = { x: 0, y: 0 };
+  async function approveInChain(n) {
+    if (!(await p.evaluate(() => !!(window.__composer && window.__composer.prompts)))) { await p.click("#btnComposerOpen"); await p.waitForFunction(() => window.__composer && window.__composer.prompts && window.__composer.r, null, { timeout: 90000 }); await p.waitForTimeout(1500); }
+    await p.evaluate(() => { const PR = window.__composer.prompts; if (!PR.isOpen()) PR.open(PR.buttons()[0].comp); PR.state.scroll = 0; PR.draw(); });
+    for (let k = 0; k < 80; k++) {
+      const q = await p.evaluate((st) => { const PR = window.__composer.prompts, cv = document.getElementById("plComposerMount").shadowRoot.querySelector("canvas"); cv.scrollIntoView({ block: "start" }); const rc = cv.getBoundingClientRect(), hits = PR.state.hits, key = Object.keys(hits).find((x) => hits[x] && hits[x].type === "gate" && hits[x].state === "approved" && hits[x].stage === st); if (!key) return { none: true, cx: rc.left + PR.PW.x + 300, cy: rc.top + PR.PW.y + PR.PWL.y + 200 }; const r = PR.state.rects[key]; return { x: rc.left + PR.PW.x + r.x + 20, y: rc.top + PR.PW.y + r.y + 16 }; }, n);
+      if (!q.none) { window__click.x = q.x; window__click.y = q.y; return; }
+      await p.mouse.move(q.cx, q.cy); await p.mouse.wheel(0, 120); await p.waitForTimeout(120);
+    }
+    throw new Error("the Approve button of gate " + n + " never showed inside the composer's context chain");
+  }
   async function approve(n, scripts) {
     if (!scripts && n === 3 && spec.authoring) scripts = [DIR + "/" + spec.authoring.look];
     const o = await call("gate.open", Object.assign({ stage: n, decision: "matrix test gate " + n + " for a made-up spec (test bridge, not Matthew's page)", refs: [REF0] }, scripts ? { scripts } : {}));
     if (!o.ok) throw new Error("gate.open " + n + ": " + JSON.stringify(o).slice(0, 300));
-    await p.waitForSelector(`button[data-gate="approved"][data-stage="${n}"]`);
-    if (scripts) { res.gateScripts = (res.gateScripts || []).concat(o.result.gate.scripts.map((x) => ({ stage: n, path: x.path, sha256: x.sha256, bytes: x.bytes }))); const shown = await p.textContent(".gate-script code.sha"); if (!shown || shown !== o.result.gate.scripts[0].sha256) throw new Error("gate " + n + " does not show the script SHA-256 (" + shown + ")"); } await p.click(`button[data-gate="approved"][data-stage="${n}"]`);
+    // Gate approvals live inside the composer's layer prompt window (context chain). A real mouse click on Approve there, as Matthew's.
+    await approveInChain(n);
+    if (scripts) { res.gateScripts = (res.gateScripts || []).concat(o.result.gate.scripts.map((x) => ({ stage: n, path: x.path, sha256: x.sha256, bytes: x.bytes }))); const shown = await p.evaluate(() => window.__composer.prompts.rows().filter((r) => r.k === "gate-sha").map((r) => r.text.replace(/^SHA-256 /, ""))); if (!shown.includes(o.result.gate.scripts[0].sha256)) throw new Error("gate " + n + " does not show the script SHA-256 (" + shown.join(",") + ")"); }
+    await p.mouse.click(window__click.x, window__click.y);
     const w = await call("gate.wait", { stage: n, timeoutMs: 5000 }); if (!w.ok || w.result.gate.state !== "approved") throw new Error("gate " + n + " " + JSON.stringify(w).slice(0, 200));
   }
   if (!SEED0) await run(0);

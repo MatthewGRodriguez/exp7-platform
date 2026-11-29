@@ -1,0 +1,64 @@
+{
+ "format": "exp7-pipeline/1",
+ "briefId": "bexample1",
+ "title": "Roll a d20",
+ "object": {
+  "kind": "d20",
+  "edgeMm": 20,
+  "body": "lavender",
+  "numerals": "ink"
+ },
+ "palette": {
+  "paper": "#ffffff",
+  "ink": "#1f2633",
+  "mutedInk": "#5c6270",
+  "rule": "#d9dbe2",
+  "lavender": "#c4bae0",
+  "mint": "#cfe8dc"
+ },
+ "views": {
+  "die": {
+   "w": 240,
+   "h": 240
+  },
+  "card": {
+   "w": 360,
+   "h": 240
+  }
+ },
+ "card": {
+  "title": "Roll a d20",
+  "button": "Roll",
+  "result": "Press Roll to roll",
+  "buttonFill": "mint"
+ },
+ "light": {
+  "type": "AREA",
+  "sizeM": 0.25,
+  "azimuthDeg": -35,
+  "elevationDeg": 55,
+  "distanceM": 0.6
+ },
+ "camera": {
+  "focalMm": 85,
+  "elevationDeg": 50,
+  "azimuthDeg": 0,
+  "framing": 1.9
+ },
+ "poses": {
+  "hoverLiftMm": 3,
+  "rollLiftMm": 12,
+  "pressScale": 0.96,
+  "tumbleFrames": 8,
+  "seed": 20261122
+ },
+ "timing": {
+  "pressMs": 90,
+  "tumbleFrameMs": 70,
+  "settleMs": 160
+ },
+ "render": {
+  "samples": 64,
+  "scale": 2
+ }
+}

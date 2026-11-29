@@ -75,12 +75,6 @@
   .gallery { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .gallery figure { margin: 0; width: 200px; font-size: 13px; }
   .gallery img { width: 200px; height: 160px; object-fit: contain; border: 1px solid var(--rule); background: var(--paper); }
-  .gate { border: 1px solid var(--ink); padding: 0.5rem 0.7rem; margin: 0.5rem 0; }
-  .gate h3 { margin: 0 0 0.3rem; font-size: 1rem; }
-  .gate textarea { width: 100%; box-sizing: border-box; }
-  .gate-script pre { max-height: 18rem; overflow: auto; white-space: pre-wrap; border: 1px solid var(--rule); padding: 0.4rem; font-size: 12px; }
-  .gate-script code.sha { word-break: break-all; }
-  .refrow img { height: 64px; margin-right: 0.3rem; border: 1px solid var(--rule); }
   #plArt svg.art { width: 100%; max-width: 900px; height: auto; border: 1px solid var(--rule); margin: 0.3rem 0; }
   #plStages { list-style: none; padding-left: 0.4rem; }
   #plStages .status { font-weight: 600; }
@@ -128,7 +122,8 @@
   <p id="plSpec" class="sec"></p>
   <ol id="plStages" class="sec" aria-label="Pipeline stages"></ol>
   <h3>Gates</h3>
-  <div id="plGates" aria-live="polite"></div>
+  <p id="plGateNote" class="sec" aria-live="polite"></p>
+  <div class="row"><button type="button" id="btnComposerOpen" hidden>Open the composer</button></div>
   <h3>References</h3>
   <div id="plRefs" class="gallery"></div>
   <h3>Blender lighting references (not shipped)</h3>
@@ -256,7 +251,7 @@ import zlib from "node:zlib";
 
 const WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const PROTOCOL = "2025-06-18";
-const BRIDGE_VERSION = "0.9.7";
+const BRIDGE_VERSION = "0.9.8";
 const CALL_TIMEOUT_MS = 120000;
 const DEFAULT_PORT = 8978;
 
@@ -1355,7 +1350,7 @@ const BRIDGE_TOOL_DEFS = [
   { name: "moho.sample", description: "Copy a template bundled inside Moho.app (Support/Pro/Templates, Night Sky first) into the sandbox as moho-sample.moho. Fails alone if Moho or its templates are missing.", inputSchema: { type: "object", properties: {} } },
   { name: "refs.put", description: "Store one reference image the agent downloaded from the internet (stage 0) in <sandbox>/pipeline/refs with its source: name (a-z0-9._- .png/.jpg/.webp), url (the image), source (the page it is from), license, author, note (what it shows), stage (which pipeline stage it serves), borrow, avoid, base64 (the bytes). The bridge does not fetch anything. The page shows it in the reference gallery.", inputSchema: { type: "object", properties: { name: { type: "string" }, url: { type: "string" }, source: { type: "string" }, license: { type: "string" }, author: { type: "string" }, note: { type: "string" }, stage: { type: "string" }, borrow: { type: "string" }, avoid: { type: "string" }, base64: { type: "string" } }, required: ["name", "url", "source", "license", "note", "stage", "base64"] } },
   { name: "refs.list", description: "The stored reference images and their sources (pipeline/refs/refs.json).", inputSchema: { type: "object", properties: {} } },
-  { name: "gate.open", description: "Open the discussion gate for pipeline stage 1..11: decision (the design decision in words), refs (stored reference names), questions. The page shows it with Approve / Request changes; only Matthew's click there decides. Opening again replaces the gate (new seq, pending). scripts: sandbox paths of authored scripts this approval lets run (stage 3: pipeline/<brief>/authored/look.py); the gate shows each one's text and SHA-256 and only those exact bytes run.", inputSchema: { type: "object", properties: { stage: { type: "integer" }, decision: { type: "string" }, refs: { type: "array", items: { type: "string" } }, questions: { type: "array", items: { type: "string" } }, scripts: { type: "array", items: { type: "string" } } }, required: ["stage", "decision", "refs"] } },
+  { name: "gate.open", description: "Open the discussion gate for pipeline stage 1..11: decision (the design decision in words), refs (stored reference names), questions. The gate appears inside the composer's layer prompt window, in the context chain item of its run, with Approve / Request changes; only Matthew's real click there decides. Opening again replaces the gate (new seq, pending). scripts: sandbox paths of authored scripts this approval lets run (stage 3: pipeline/<brief>/authored/look.py); the gate shows each one's text and SHA-256 and only those exact bytes run.", inputSchema: { type: "object", properties: { stage: { type: "integer" }, decision: { type: "string" }, refs: { type: "array", items: { type: "string" } }, questions: { type: "array", items: { type: "string" } }, scripts: { type: "array", items: { type: "string" } } }, required: ["stage", "decision", "refs"] } },
   { name: "gate.status", description: "Every gate (or one: stage) with state pending | approved | changes, Matthew's note and times.", inputSchema: { type: "object", properties: { stage: { type: "integer" } } } },
   { name: "gate.wait", description: "Wait up to timeoutMs (max 25000) for Matthew's decision on a stage's gate; returns decided false while it is still pending (silence is not approval). Poll it.", inputSchema: { type: "object", properties: { stage: { type: "integer" }, timeoutMs: { type: "integer" } }, required: ["stage"] } },
   { name: "png.decode", description: "Decode an 8-bit PNG in the sandbox to RGBA (base64) for the page's trace.", inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] } },
@@ -12170,24 +12165,45 @@ async function readDesignCraftBuf(buf, label) {
     var sp = $("plSpec");
     if (sp) sp.textContent = PL.spec ? "Spec " + PL.spec.briefId + ": " + PL.spec.title + " (" + PL.dir + ")" : "No pipeline spec yet: the agent sends one with pipeline.set_spec after reading the brief.";
   }
+  /* Gate approvals live inside the layer prompt window's context chain (composer Layers panel), in the item of the run they belong to.
+     This page keeps the gate data, the reference stills and the decision channel; it draws no approve control of its own. */
+  function plComposerMounted() { try { return !!(window.__composer && window.__composer.prompts && !(window.__composer.isDisposed && window.__composer.isDisposed())); } catch (e) { return false; } }
   function plRenderGates() {
-    var box = $("plGates"); if (!box) return;
-    var open = PLS.filter(function (s) { return PL.gates[s.n]; });
-    if (!open.length) { box.innerHTML = '<p class="sec">No gate is open. The agent opens one per stage with its decision and references; nothing past the references runs until you approve it here.</p>'; return; }
-    var keep = {}; open.forEach(function (s) { var t = $("plNote-" + s.n); if (t) keep[s.n] = t.value; });
-    box.innerHTML = open.map(function (s) {
-      var g = PL.gates[s.n];
-      var refs = (g.refs || []).map(function (n) { var u = PL.refImgs[n]; return u ? '<img src="' + u + '" alt="' + escHtml(n) + '" title="' + escHtml(n) + '">' : '<span class="sec">' + escHtml(n) + "</span>"; }).join("");
-      var q = (g.questions || []).length ? "<ul>" + g.questions.map(function (x) { return "<li>" + escHtml(x) + "</li>"; }).join("") + "</ul>" : "";
-      if ((g.scripts || []).length) q += '<p><b>Approving lets these exact scripts run</b> (sandboxed: no network, writes only in the run folder):</p>' + g.scripts.map(function (x) { return '<details class="gate-script"><summary><code>' + escHtml(x.path) + "</code> " + x.bytes + ' B, SHA-256 <code class="sha">' + escHtml(x.sha256) + "</code></summary><pre>" + escHtml(x.text || "") + "</pre></details>"; }).join("");
-      var ctl = g.state === "pending" ?
-        '<textarea id="plNote-' + s.n + '" rows="2" aria-label="Note for stage ' + s.n + '" placeholder="Note (needed for Request changes)"></textarea><div class="row">' +
-        '<button type="button" data-gate="approved" data-stage="' + s.n + '" data-seq="' + g.seq + '">Approve stage ' + s.n + "</button>" +
-        '<button type="button" data-gate="changes" data-stage="' + s.n + '" data-seq="' + g.seq + '">Request changes</button></div>' :
-        '<p class="sec">' + escHtml(g.state + (g.note ? ": " + g.note : "") + (g.decidedAt ? " (" + new Date(g.decidedAt).toLocaleString() + ")" : "")) + "</p>";
-      return '<div class="gate gate-' + g.state + '"><h3>Gate ' + s.n + ": " + escHtml(s.name) + ' <span class="sec">seq ' + g.seq + ", " + escHtml(g.state) + "</span></h3><p>" + escHtml(g.decision) + "</p>" + q + '<div class="refrow">' + refs + "</div>" + ctl + "</div>";
-    }).join("");
-    Object.keys(keep).forEach(function (n) { var t = $("plNote-" + n); if (t) t.value = keep[n]; });
+    var note = $("plGateNote"), btn = $("btnComposerOpen");
+    var open = PLS.filter(function (s) { return PL.gates[s.n]; }), pend = open.filter(function (s) { return PL.gates[s.n].state === "pending"; });
+    var mounted = plComposerMounted();
+    if (note) note.textContent = (open.length ? open.length + " gate" + (open.length > 1 ? "s" : "") + " open, " + pend.length + " waiting for your click. " : "No gate is open. ") +
+      "Approvals are in the composer: Layers panel, the prompt button on a row, then the run's item in the context chain. They are not shown on this page." +
+      (mounted ? "" : " The composer is not open in this page yet.");
+    if (btn) btn.hidden = mounted;
+    plGateListeners.slice().forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+  var plGateListeners = [];
+  /* Matthew's click inside the chain, relayed by the composer. Only a real (trusted) pointer or click event counts; the page then sends the
+     gate message over its own WebSocket exactly as the old card did. */
+  function plDecideGate(stage, seq, state, note, ev) {
+    stage = parseInt(stage, 10); seq = parseInt(seq, 10); note = String(note == null ? "" : note);
+    if (!(ev && ev.isTrusted === true && /^(pointer|mouse|click|touch)/.test(String(ev.type || "")))) { logLine("gate click was not a trusted user click; left out"); return { ok: false, error: "not a trusted user click" }; }
+    if (state !== "approved" && state !== "changes") return { ok: false, error: "state must be approved or changes" };
+    var g = PL.gates[stage]; if (!g) return { ok: false, error: "stage " + stage + " has no open gate" };
+    if (g.seq !== seq) return { ok: false, error: "gate seq " + seq + " is stale (now " + g.seq + ")" };
+    if (g.state !== "pending") return { ok: false, error: "gate " + stage + " is already " + g.state };
+    if (state === "changes" && !note.trim()) return { ok: false, error: "Request changes needs a note saying what to change" };
+    if (!bridge.ws || bridge.ws.readyState !== 1) { logLine("gate decision needs the bridge: press Connect first"); return { ok: false, error: "the bridge is not connected: press Connect first" }; }
+    bridge.ws.send(JSON.stringify({ v: 1, type: "gate", stage: stage, seq: seq, state: state, note: note.trim(), trusted: true }));
+    logLine("gate " + stage + " " + state + " sent");
+    return { ok: true };
+  }
+  /* A plain page mount of the composer (no proofs), so the gates have their window after a reload. Needs Matthew's click on the button. */
+  async function plOpenComposer() {
+    var wrap = $("plComposerWrap"), mount = $("plComposerMount") || wrap;
+    if (!window.Exp7ComposerEmbed || typeof window.Exp7ComposerEmbed.embed !== "function") throw new Error("Exp7ComposerEmbed missing: the shared composer embed helper did not load");
+    if (!mount) throw new Error("no composer mount in the page");
+    if (wrap) wrap.hidden = false;
+    var port = (bridge && bridge.port) || DEFAULT_PORT, token = "open-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    var pack = "http://127.0.0.1:" + port + "/composer/";
+    await window.Exp7ComposerEmbed.embed(mount, { pack: pack, params: { src: pack + "exp7-jrender/src/", lean: pack + "gizmo-probe/lean-1.8.125.html", resultToken: token }, method: "in-document" });
+    plRenderGates();
   }
   function plRenderRefs() {
     var box = $("plRefs"); if (!box) return;
@@ -12221,17 +12237,6 @@ async function readDesignCraftBuf(buf, label) {
       plRender(); plRenderGates(); plRenderRefs(); plLoadRefImgs();
     } catch (e) { logLine("pipeline sync failed alone: " + (e.message || e) + " (bridge older than 0.6.0?)"); }
   }
-  function plDecide(ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest("button[data-gate]") : null; if (!b) return;
-    if (!ev.isTrusted) { logLine("gate click was not a trusted user click; left out"); return; }
-    var stage = parseInt(b.getAttribute("data-stage"), 10), seq = parseInt(b.getAttribute("data-seq"), 10), state = b.getAttribute("data-gate");
-    var note = ($("plNote-" + stage) || {}).value || "";
-    if (state === "changes" && !note.trim()) { $("plNote-" + stage).focus(); logLine("Request changes needs a note saying what to change"); return; }
-    if (!bridge.ws || bridge.ws.readyState !== 1) { logLine("gate decision needs the bridge: press Connect first"); return; }
-    bridge.ws.send(JSON.stringify({ v: 1, type: "gate", stage: stage, seq: seq, state: state, note: note.trim(), trusted: true }));
-    logLine("gate " + stage + " " + state + " sent");
-  }
-
   /* ---------- stage runner ---------- */
   async function plRunStage(n) {
     var S = PLS[n]; if (!S) throw new Error("stage must be 0..11");
@@ -12241,7 +12246,7 @@ async function readDesignCraftBuf(buf, label) {
     var g = null;
     if (S.gated) {
       g = (await httpCall("gate.status", { stage: n })).gate;
-      if (!g || g.state !== "approved") throw new Error("stage " + n + " gate is " + (g ? g.state : "not open") + ": Matthew approves it in this page first (gate.open, then gate.wait)");
+      if (!g || g.state !== "approved") throw new Error("stage " + n + " gate is " + (g ? g.state : "not open") + ": Matthew approves it first, in the composer's context chain (gate.open, then gate.wait)");
       PL.gates[n] = g;
     }
     for (var k = n; k < PLS.length; k++) PL.st[k] = { status: "NOT RUN", detail: "", ms: null, startedAt: null, gateSeq: null };
@@ -13377,7 +13382,10 @@ async function readDesignCraftBuf(buf, label) {
     }
   }
     var PL_FNS = [pl0, pl1, pl2, pl3, pl4, pl5, pl6, pl7, pl8, pl9, pl10, pl11];
-  exp7.pipelineState = function () { return PL; };   // read by the box integration test
+  PL.stageNames = PLS.map(function (s) { return s.name; });
+  exp7.pipelineState = function () { return PL; };   // read by the box integration test and the composer
+  exp7.decideGate = plDecideGate;   // the composer relays Matthew's real click here (trusted events only)
+  exp7.onGates = function (fn) { if (typeof fn !== "function") return function () {}; plGateListeners.push(fn); return function () { var i = plGateListeners.indexOf(fn); if (i >= 0) plGateListeners.splice(i, 1); }; };
 
   /* ---------- tools ---------- */
   exp7.modelContext.registerTool({
@@ -13409,7 +13417,7 @@ async function readDesignCraftBuf(buf, label) {
   });
   exp7.modelContext.registerTool({
     name: "pipeline.run_stage",
-    description: "Run pipeline stage n (0..11). Stage n needs stage n-1 passed; gated stages need their gate approved by Matthew in the page. Returns the result, or {status: RUNNING} after waitMs (default 90000, max 100000): then poll pipeline.status.",
+    description: "Run pipeline stage n (0..11). Stage n needs stage n-1 passed; gated stages need their gate approved by Matthew in the composer's context chain. Returns the result, or {status: RUNNING} after waitMs (default 90000, max 100000): then poll pipeline.status.",
     inputSchema: { type: "object", properties: { stage: { type: "integer" }, waitMs: { type: "integer" } }, required: ["stage"] },
     execute: async function (args) {
       var n = args && args.stage, w = Math.min(Math.max(args && args.waitMs != null ? args.waitMs : 90000, 0), 100000);
@@ -13458,7 +13466,7 @@ async function readDesignCraftBuf(buf, label) {
   }
 
   function bind() {
-    $("plGates") && $("plGates").addEventListener("click", plDecide);
+    $("btnComposerOpen") && $("btnComposerOpen").addEventListener("click", function (ev) { if (!ev.isTrusted) return; plOpenComposer().catch(function (e) { logLine("open composer failed: " + (e.message || e)); }); });
     $("plMode") && $("plMode").addEventListener("click", function () { if (PL.view && PL.r) { plLayout(PL.view, PL.view.mode === "slot" ? "overlay" : "slot"); PL.r.draw(); } });
     $("btnMake") && $("btnMake").addEventListener("click", function () { makeBrief(); });
     $("btnRunAll") && $("btnRunAll").addEventListener("click", function () {

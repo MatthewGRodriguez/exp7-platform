@@ -539,7 +539,7 @@ t("stage 11 is a gated composer on the official pipeline (0..11)", () => {
   assert.match(bridge, /function serveComposer/);
   assert.match(bridge, /function loadGates/);
   assert.match(bridge, /exp7-bridge-gates\/1/);
-  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.7"/);
+  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.8"/);
   assert.match(bridge, /readBody\(req, 400e6\); \} catch \(e\) \{ reject\(res, 413, "view-store too large"/);
   assert.match(bridge, /readBody\(req, 400e6\); \} catch \(e\) \{ reject\(res, 413, "view-art too large"/);
   assert.match(bridge, /st\.size > 400e6/);

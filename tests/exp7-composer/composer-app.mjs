@@ -5,7 +5,7 @@
 import { fixtureAtlas } from './fixtures-budget.mjs';
 import * as CL from './composer-lib.mjs';
 
-export const COMPOSER_CHROME_CSS = "/* Page chrome only: the artboard, the layers, the gizmo and every view are drawn by JRender on one canvas. */\n:host,html,body{margin:0;background:#F3F3F5;color:#24232B;font:13px/1.4 system-ui,sans-serif}\n#status{padding:6px 10px;font:12px/1.4 ui-monospace,monospace;color:#4D4C57;white-space:pre-wrap}\n#status.bad{color:#8c3600}\ncanvas{display:block;width:1560px;height:940px;touch-action:none;outline:none}";
+export const COMPOSER_CHROME_CSS = "/* Page chrome only: the artboard, the layers, the gizmo and every view are drawn by JRender on one canvas. */\n:host{display:block;position:relative}\nbody{position:relative}\nhtml,body{margin:0;background:#F3F3F5;color:#24232B;font:13px/1.4 system-ui,sans-serif}\n#status{padding:6px 10px;font:12px/1.4 ui-monospace,monospace;color:#4D4C57;white-space:pre-wrap}\n#status.bad{color:#8c3600}\ncanvas{display:block;width:1560px;height:940px;touch-action:none;outline:none}";
 
 export function composerChromeHTML() {
   return "<style>" + COMPOSER_CHROME_CSS + "</style><canvas id=\"c\" width=\"1560\" height=\"940\" tabindex=\"0\"></canvas><div id=\"status\">Loading...</div>";
@@ -150,6 +150,9 @@ export async function mountComposer(opts) {
     try { if (livePostTimer) { clearTimeout(livePostTimer); livePostTimer = null; } } catch (e) {}
     try { stopTicker(); } catch (e) {}
     try { if (prompts.tf && prompts.tf.focused) prompts.tf.blur(); } catch (e) {}
+    try { if (prompts.gtf && prompts.gtf.focused) prompts.gtf.blur(); } catch (e) {}
+    try { if (prompts.unGates) { prompts.unGates(); prompts.unGates = null; } } catch (e) {}
+    try { if (stillBox && stillBox.parentNode) stillBox.parentNode.removeChild(stillBox); stillBox = null; stillEls.clear(); } catch (e) {}
     try { if (rendererRef && !rendererRef.destroyed) rendererRef.destroy(); } catch (e) {}
     try { readyEl.dataset.disposed = String(why || 'disposed'); } catch (e) {}
     if (window.__composer && window.__composer.__instance === instanceId) window.__composer = null;
@@ -558,7 +561,7 @@ export async function mountComposer(opts) {
   function relayout() { const winOpen = prompts.open && !inkMeasuring; r.layout([{ scene: strip, x: 0, y: 0, w: P.artW, h: P.stripH }]
     .concat(layers.filter(L => L.visible).reduce((acc, L) => { acc.push({ scene: L.scene, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }); if (L.art && L.scene2) acc.push({ scene: L.scene2, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }); return acc; }, []))
     .concat(testMarks ? [{ scene: testMarks, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }] : [])
-    .concat([{ scene: giz, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }]).concat(winOpen ? [{ scene: pwBack, x: PW.x, y: PW.y, w: PW.w, h: PW.h }, { scene: pwField, x: PW.x + PWF.x, y: PW.y + PWF.y, w: PWF.w, h: PWF.h }] : []).concat([{ scene: panel, x: P.artW, y: 0, w: P.panelW, h: CH }])); }
+    .concat([{ scene: giz, x: 0, y: P.stripH, w: P.artW, h: P.artH, hit: 'fallthrough' }]).concat(winOpen ? [{ scene: pwBack, x: PW.x, y: PW.y, w: PW.w, h: PW.h }, { scene: pwField, x: PW.x + PWF.x, y: PW.y + PWF.y, w: PWF.w, h: PWF.h }].concat(prompts.noteSlot ? [{ scene: pwNote, x: PW.x + prompts.noteSlot.x, y: PW.y + prompts.noteSlot.y, w: PWN.w, h: PWN.h }] : []) : []).concat([{ scene: panel, x: P.artW, y: 0, w: P.panelW, h: CH }])); }
   function info() { const L = layers[sel]; if (!L) return ''; const q = L.q, w = Math.hypot(...sub(q[1], q[0])), h = Math.hypot(...sub(q[3], q[0])), a = Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) * 180 / Math.PI;
     return L.name + '   X ' + q[0][0].toFixed(0) + '  Y ' + q[0][1].toFixed(0) + '   W ' + w.toFixed(0) + '  H ' + h.toFixed(0) + '   angle ' + a.toFixed(1) + ' deg   ' + (drag ? drag.mode : 'Enter commits, Esc cancels'); }
   function redraw() { drawGizmo(); drawStrip(info()); relayout(); placeComposerFields(); }
@@ -694,14 +697,15 @@ export async function mountComposer(opts) {
    *      context chain (newest first). Submitting starts the FULL art workflow for the view with Matthew's real
    *      gate clicks. The store (exp7-view-store/1) is kept in localStorage and on the loopback bridge. ---- */
   const PW = { x: 700, y: 52, w: 560, h: 876 }, PWF = { x: 16, y: 94, w: 528, h: 112 }, PWL = { y: 318, h: 876 - 318 - 36 };
-  const pwBack = r.createScene(PW.w, PW.h), pwField = r.createScene(PWF.w, PWF.h);
+  const PWN = { w: 484, h: 38 };  /* the note field inside a pending gate of the chain */
+  const pwBack = r.createScene(PW.w, PW.h), pwField = r.createScene(PWF.w, PWF.h), pwNote = r.createScene(PWN.w, PWN.h);
   const STORE_NAME = String(qget('pstore') || 'main').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40) || 'main';
   const storeKeyOf = (name) => 'exp7.view-store/1:' + name;
   const BRIDGE_HTTP = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(packBase);
   const nowIso = () => new Date().toISOString();
   const prompts = {
     open: false, viewId: null, scroll: 0, msg: '', expanded: {}, drafts: {}, tf: null, hits: {}, contentH: 0, timer: null, busy: false, ticks: 0,
-    name: STORE_NAME, key: storeKeyOf(STORE_NAME), useBridge: BRIDGE_HTTP, bridge: { ok: null, at: null, error: null }, host: null,
+    gateOpen: {}, scriptOpen: {}, gateNotes: {}, gtf: null, noteSlot: null, noteRects: [], noteActive: null, stills: [], gateMsg: '', gateMsgBad: false, name: STORE_NAME, key: storeKeyOf(STORE_NAME), useBridge: BRIDGE_HTTP, bridge: { ok: null, at: null, error: null }, host: null,
     store: CL.viewStoreLoad((function () { try { return window.localStorage; } catch (e) { return null; } })(), storeKeyOf(STORE_NAME)) || CL.viewStoreEmpty(nowIso())
   };
   const lsOf = () => { try { return window.localStorage || null; } catch (e) { return null; } };
@@ -737,14 +741,21 @@ export async function mountComposer(opts) {
   const entryCount = (comp) => { const v = prompts.store.views[comp]; return v ? v.entries.length : 0; };
   const versionOf = (comp) => CL.viewCurrentN(prompts.store.views[comp]);
   const viewName = (comp) => { const L = layers.find(x => x.comp === comp); return L ? L.name : comp; };
-  const rowH = (row) => (row.size || 13) + (row.k === 'gap' ? 0 : 4);
+  const rowH = (row) => row.h != null ? row.h : (row.size || 13) + (row.k === 'gap' ? 0 : 4);
   const TONE = { ink: T.ink, muted: T.muted, ok: [0x2F, 0x6B, 0x4F], warn: [0x8C, 0x36, 0x00] };
   function wrapWith(size) { return (text, width) => { try { return core.wrap(FONT, size, String(text), width).lines.map(l => l.text); } catch (e) { return String(text).split('\n'); } }; }
-  const isOpen = (id) => { if (prompts.expanded[id] !== undefined) return !!prompts.expanded[id]; const v = prompts.store.views[prompts.viewId]; return !!(v && v.entries[0] && v.entries[0].id === id); };
+  const isOpen = (id) => { if (prompts.expanded[id] !== undefined) return !!prompts.expanded[id]; if (id === '(agent)') return true; const v = prompts.store.views[prompts.viewId]; return !!(v && v.entries[0] && v.entries[0].id === id); };
   function promptRows() {
-    const v = prompts.store.views[prompts.viewId]; if (!v) return [];
-    return CL.historyRows(v, { width: PW.w - 32, wrap: (t, w, s) => wrapWith(s || 13)(t, w), expanded: isOpen });
+    const v = prompts.store.views[prompts.viewId] || { entries: [], versions: [] };
+    return CL.historyRows(v, { width: PW.w - 32, wrap: (t, w, s) => wrapWith(s || 13)(t, w), expanded: isOpen, live: liveGates(),
+      gateOpen: (eid, g) => prompts.gateOpen[eid + '|' + CL.gateKey(g)], scriptOpen: (eid, g, path) => !!prompts.scriptOpen[eid + '|' + CL.gateKey(g) + '|' + path] });
   }
+  /* The page's live gates (the page owns them; the composer only shows them and relays Matthew's click). */
+  function liveGates() {
+    const h = hostOf(); if (!h.gateInfo) return null;
+    try { const gi = h.gateInfo(); if (!gi || !gi.gates) return null; return { briefId: gi.briefId || null, gates: gi.gates, stageNames: gi.stageNames || {}, stillOk: (n) => !!(gi.imgs && gi.imgs[n]) }; } catch (e) { return null; }
+  }
+  const gateSig = () => { try { const gi = hostOf().gateInfo && hostOf().gateInfo(); return gi ? JSON.stringify(Object.keys(gi.gates || {}).map((k) => { const g = gi.gates[k]; return [g.stage, g.seq, g.state, g.note || '', Object.keys(gi.imgs || {}).length]; })) : ''; } catch (e) { return ''; } };
   function activeRun() { return CL.viewStoreActive(prompts.store); }
   function drawPromptWindow() {
     const d = new JR.DL(), v = prompts.store.views[prompts.viewId], name = viewName(prompts.viewId), act = activeRun();
@@ -764,7 +775,9 @@ export async function mountComposer(opts) {
     d.node(10).text(16, 304, 13, col(T.ink), FONTB, 'Context chain, newest first').text(PW.w - 96, 304, 12, col(T.muted), FONT, (v ? v.entries.length : 0) + ' entries', { maxw: 80 }).rect(0, 310, PW.w, 1, col(T.line));
     const rows = promptRows(); let y = 0, total = 0; rows.forEach(rw => { total += rowH(rw); }); prompts.contentH = total;
     const maxScroll = Math.max(0, total - PWL.h); prompts.scroll = Math.max(0, Math.min(maxScroll, prompts.scroll));
-    let drawn = 0, prevEntry = null;
+    let drawn = 0, prevEntry = null, noteSlot = null; const stills = [], noteRects = [];
+    { let yy = 0; const vis = []; rows.forEach((rw) => { const hh = rowH(rw), tt = yy - prompts.scroll; yy += hh; if (rw.k === 'gate-note' && !(tt < 0 || tt + hh > PWL.h)) vis.push(rw.entry + '|' + CL.gateKey(rw.gate)); });
+      prompts.noteActiveNow = vis.indexOf(prompts.noteActive) >= 0 ? prompts.noteActive : (vis[0] || null); }
     rows.forEach((rw, i) => {
       const h = rowH(rw), top = y - prompts.scroll; y += h;
       if (top < 0 || top + h > PWL.h || rw.k === 'gap') return;
@@ -774,6 +787,23 @@ export async function mountComposer(opts) {
         d.node(id, JR.NF.HIT).text(36, base + 13, 13, c, FONTB, rw.text, { maxw: PW.w - 36 - 44, ellipsis: true }).stroke(isOpen(rw.entry) ? [['M', PW.w - 34, base + 11], ['L', PW.w - 28, base + 5], ['L', PW.w - 22, base + 11]] : [['M', PW.w - 34, base + 5], ['L', PW.w - 28, base + 11], ['L', PW.w - 22, base + 5]], col(T.muted), { width: 1.5, cap: 'round', join: 'round' }).hit(24, base, PW.w - 30, h);
         prompts.hits[id] = rw.hit; }
       else if (rw.k === 'result' || rw.k === 'version') { d.node(id, JR.NF.HIT).text(x0, base + 13, 13, c, FONTB, rw.text, { maxw: PW.w - x0 - 16, ellipsis: true }).rect(x0, base + 15, Math.min(PW.w - x0 - 16, 8 * rw.text.length), 1, c).hit(x0, base, PW.w - x0 - 8, h); prompts.hits[id] = rw.hit; }
+      else if (rw.k === 'gate' && rw.hit) { d.node(id, JR.NF.HIT).text(x0, base + 13, 12, c, FONTB, (rw.lines || [rw.text])[0], { maxw: PW.w - x0 - 40, ellipsis: true }).stroke(rw.gateOpen ? [['M', PW.w - 34, base + 10], ['L', PW.w - 28, base + 4], ['L', PW.w - 22, base + 10]] : [['M', PW.w - 34, base + 4], ['L', PW.w - 28, base + 10], ['L', PW.w - 22, base + 4]], col(T.muted), { width: 1.5, cap: 'round', join: 'round' }).hit(x0 - 6, base, PW.w - x0 - 6, h);
+        (rw.lines || []).slice(1).forEach((ln, j) => { d.node(id + 30000 + j).text(x0, base + 13 + (j + 1) * 14, 12, c, FONTB, ln, { maxw: PW.w - x0 - 40, ellipsis: true }); });
+        prompts.hits[id] = rw.hit; prompts.rects[id] = { x: 0, y: base, w: PW.w, h }; }
+      else if (rw.k === 'gate-script' && rw.hit) { d.node(id, JR.NF.HIT).text(x0, base + 13, 12, c, FONT, rw.text, { maxw: PW.w - x0 - 16, ellipsis: true }).rect(x0, base + 15, 36, 1, c).hit(x0, base, PW.w - x0 - 8, h); prompts.hits[id] = rw.hit; prompts.rects[id] = { x: 0, y: base, w: PW.w, h }; }
+      else if (rw.k === 'gate-stills') {
+        CL.gateStillRects(rw.stills.length, PW.w - 32).forEach((q, j) => { const st = rw.stills[j], sx = x0 + q.x, sy = base + q.y;
+          d.node(id * 10 + j).rect(sx, sy, q.w, q.h, col(T.wash)).border(sx, sy, q.w, q.h, 3, 1, col(T.line)).text(sx + 6, sy + 16, 11, col(T.muted), FONT, st.name, { maxw: q.w - 12, ellipsis: true });
+          if (st.ok) stills.push({ name: st.name, gate: rw.gate, entry: rw.entry, x: sx, y: PWL.y + top + q.y, w: q.w, h: q.h }); }); }
+      else if (rw.k === 'gate-note') {
+        const nk = rw.entry + '|' + CL.gateKey(rw.gate), act = nk === prompts.noteActiveNow, typed = String(prompts.gateNotes[nk] || '');
+        d.node(id).text(x0, base + 12, 12, col(T.muted), FONT, rw.text, { maxw: PW.w - x0 - 16, ellipsis: true }).border(x0 - 1, base + 19, PWN.w + 2, PWN.h + 2, 4, 1, col(act ? T.muted : T.line));
+        if (!act) d.node(id + 40000).text(x0 + 8, base + 20 + 22, 13, col(typed ? T.ink : T.muted), FONT, typed || 'Click to write a note for this gate', { maxw: PWN.w - 16, ellipsis: true });
+        noteRects.push({ key: nk, x: x0, y: PWL.y + top + 20, w: PWN.w, h: PWN.h }); if (act) noteSlot = { x: x0, y: PWL.y + top + 20, key: nk }; }
+      else if (rw.k === 'gate-btns') {
+        (rw.buttons || []).forEach((b, j) => { const bx = x0 + j * 164, bid = 20000 + i * 2 + j, prime = j === 0;
+          d.node(bid, JR.NF.HIT).rrect(bx, base + 6, 152, 32, 6, prime ? col(T.accent) : col(T.page)).border(bx, base + 6, 152, 32, 6, 1, prime ? col(T.accent) : col(T.muted)).text(bx + 16, base + 27, 13, prime ? col([255, 255, 255]) : col(T.ink), FONTB, b.label, { maxw: 124, ellipsis: true }).hit(bx, base + 6, 152, 32);
+          prompts.hits[bid] = b.hit; prompts.rects[bid] = { x: bx, y: base + 6, w: 152, h: 32 }; }); }
       else d.node(id).text(x0, base + (rw.size || 13) , rw.size || 13, c, rw.bold ? FONTB : FONT, rw.text, { maxw: PW.w - x0 - 12, ellipsis: true });
       drawn++;
     });
@@ -783,7 +813,39 @@ export async function mountComposer(opts) {
     const br = prompts.useBridge ? (prompts.bridge.ok === true ? ' and the bridge (' + CL.fmtCT(prompts.bridge.at) + ')' : prompts.bridge.ok === false ? ', bridge failed: ' + prompts.bridge.error : ', bridge not synced yet') : '';
     d.node(92).rect(0, PW.h - 30, PW.w, 1, col(T.line)).text(16, PW.h - 11, 11, col(prompts.bridge.ok === false || (prompts.local && !prompts.local.ok) ? TONE.warn : T.muted), FONT, 'Saved to ' + store + br + '. Loopback only.', { maxw: PW.w - 32, ellipsis: true });
     pwBack.load(d);
-    prompts.drawn = drawn;
+    prompts.drawn = drawn; prompts.stills = stills;
+    const prevKey = prompts.noteSlot && prompts.noteSlot.key, prevY = prompts.noteSlot && prompts.noteSlot.y;
+    prompts.noteRects = noteRects; prompts.noteRect = noteSlot ? { x: noteSlot.x, y: noteSlot.y, w: PWN.w, h: PWN.h } : null;
+    prompts.noteSlot = noteSlot;
+    if (noteSlot) { const g = ensureGateField(); if (g && prevKey !== noteSlot.key) { g.value = prompts.gateNotes[noteSlot.key] || ''; } }
+    else if (prompts.gtf && prompts.gtf.focused) { try { prompts.gtf.blur(); } catch (e) {} }
+    if ((prevKey || null) !== (noteSlot ? noteSlot.key : null) || prevY !== (noteSlot ? noteSlot.y : undefined)) relayout();
+    syncStills();
+  }
+  let stillBox = null; const stillEls = new Map();
+  /* The gate stills are ordinary images laid over the canvas inside the list area (JRender has no bitmap op), clipped to the list, never taking pointer events. */
+  function syncStills() {
+    const gi = (() => { try { const h = hostOf(); return h.gateInfo ? h.gateInfo() : null; } catch (e) { return null; } })(), imgs = (gi && gi.imgs) || {};
+    const want = prompts.open && !disposed ? prompts.stills : [];
+    if (!want.length) { if (stillBox) { stillBox.style.display = 'none'; } return; }
+    if (!stillBox) { stillBox = document.createElement('div'); stillBox.setAttribute('data-gate-stills', '1'); stillBox.setAttribute('aria-label', 'Gate stills'); stillBox.style.cssText = 'position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;'; (canvas.parentNode || document.body).appendChild(stillBox); }
+    stillBox.style.display = 'block'; stillBox.style.left = '0px'; stillBox.style.top = '0px';
+    const rc = canvas.getBoundingClientRect(), b0 = stillBox.getBoundingClientRect(), kx = CW > 0 ? rc.width / CW : 1, ky = CH > 0 ? rc.height / CH : 1;
+    stillBox.style.left = (rc.left - b0.left + PW.x * kx) + 'px'; stillBox.style.top = (rc.top - b0.top + (PW.y + PWL.y) * ky) + 'px'; stillBox.style.width = (PW.w * kx) + 'px'; stillBox.style.height = (PWL.h * ky) + 'px';
+    const used = new Set();
+    want.forEach((st) => { const k = st.entry + '|' + CL.gateKey(st.gate) + '|' + st.name, src = imgs[st.name]; if (!src) return; used.add(k);
+      let el = stillEls.get(k); if (!el) { el = document.createElement('img'); el.alt = st.name; el.title = st.name; el.setAttribute('data-gate-still', st.name); el.style.cssText = 'position:absolute;object-fit:contain;background:#fff;pointer-events:none;'; stillEls.set(k, el); stillBox.appendChild(el); }
+      if (el.getAttribute('src') !== src) el.src = src; if (el.parentNode !== stillBox) stillBox.appendChild(el);
+      el.style.display = 'block'; el.style.left = ((st.x + 1) * kx) + 'px'; el.style.top = ((st.y - PWL.y + 1) * ky) + 'px'; el.style.width = ((st.w - 2) * kx) + 'px'; el.style.height = ((st.h - 2) * ky) + 'px'; });
+    stillEls.forEach((el, k) => { if (!used.has(k)) el.style.display = 'none'; });
+  }
+  function ensureGateField() {
+    if (prompts.gtf) return prompts.gtf;
+    const style = composerFieldStyle(layers[0]); style.size = 13; style.font = FONT;
+    prompts.gtf = r.textField(pwNote, Object.assign({ id: 7002, x: 0, y: 0, w: PWN.w, h: PWN.h, multiline: true, maxLength: 400, label: 'Gate note', placeholder: 'What should change? (needed for Request changes)',
+      oninput: (val) => { if (prompts.noteSlot) prompts.gateNotes[prompts.noteSlot.key] = val; } }, style));
+    hookFieldPaint(prompts.gtf);
+    return prompts.gtf;
   }
   function ensureField() {
     if (prompts.tf) return prompts.tf;
@@ -798,7 +860,7 @@ export async function mountComposer(opts) {
     const tf = ensureField(); if (tf) { tf.value = prompts.drafts[comp] || ''; hookFieldPaint(tf); }
     sel = layers.indexOf(L); drawPanel(); drawPromptWindow(); redraw(); return true;
   }
-  function closePrompt() { if (prompts.tf) { try { prompts.tf.blur(); } catch (e) {} } prompts.open = false; drawPanel(); redraw(); }
+  function closePrompt() { if (prompts.tf) { try { prompts.tf.blur(); } catch (e) {} } if (prompts.gtf) { try { prompts.gtf.blur(); } catch (e) {} } prompts.open = false; prompts.noteSlot = null; prompts.noteRect = null; prompts.noteRects = []; prompts.stills = []; syncStills(); drawPanel(); redraw(); }
   function promptButtons() {
     return layers.map((L, i) => { const k = layers.length - 1 - i; return { i, comp: L.comp, name: L.name, node: 300 + i, count: entryCount(L.comp), rect: [P.artW + 1 + P.panelW - 39, 40 + k * 32 + 7, 26, 18] }; });
   }
@@ -809,6 +871,10 @@ export async function mountComposer(opts) {
       label: 'page', available: ok,
       exec: (name, args) => { if (!ok()) return Promise.reject(new Error('the workflow page tools are not here (standalone composer)')); return window.exp7.modelContext.executeTool(name, args || {}); },
       gates: () => { try { return (window.exp7.pipelineState && window.exp7.pipelineState().gates) || {}; } catch (e) { return {}; } },
+      /* everything the chain needs to show gates: the page's live gates, the active spec's brief, stage names, and the loaded reference stills */
+      gateInfo: () => { try { const PLs = window.exp7.pipelineState(); const names = {}; (PLs.stageNames || []).forEach((n, i) => { names[i] = n; }); return { briefId: PLs.spec && PLs.spec.briefId || null, gates: PLs.gates || {}, imgs: PLs.refImgs || {}, stageNames: names }; } catch (e) { return null; } },
+      decideGate: (stage, seq, state, note, ev) => { if (typeof window.exp7.decideGate !== 'function') return { ok: false, error: 'this page has no decideGate' }; return window.exp7.decideGate(stage, seq, state, note, ev); },
+      onGates: (fn) => { try { if (typeof window.exp7.onGates === 'function') return window.exp7.onGates(fn); } catch (e) {} return () => {}; },
       /* the finished stage 8 view store (views.json as the page loaded it), for this brief; the page keeps it in its pipeline state */
       artStore: async (briefId) => {
         const PLs = ok() && typeof window.exp7.pipelineState === 'function' ? window.exp7.pipelineState() : null;
@@ -851,7 +917,7 @@ export async function mountComposer(opts) {
   /* One step of the workflow for the run in flight. Never approves a gate: the plan only runs a gated stage when its
      gate was opened for this run and Matthew's click set it to approved (CL.runnerPlan). */
   async function tickPrompts(onlyId) {
-    if (disposed || prompts.busy) return false; prompts.busy = true; prompts.ticks++;
+    if (disposed || prompts.busy) return false; if (prompts.open) { const gs = gateSig(); if (gs !== prompts.gsig) { prompts.gsig = gs; drawPromptWindow(); } } prompts.busy = true; prompts.ticks++;
     try {
       if (prompts.useBridge && (prompts.ticks % 3 === 1)) { const was = CL.viewStoreSerialize(prompts.store); if (await syncFromBridge() && CL.viewStoreSerialize(prompts.store) !== was) persist(nowIso()); }
       const act = activeRun(); if (!act) { stopTicker(); return false; }
@@ -883,6 +949,22 @@ export async function mountComposer(opts) {
     } finally { prompts.busy = false; if (!activeRun()) stopTicker(); }
   }
   function cancelPrompt(entryId) { const f = CL.viewStoreFind(prompts.store, entryId); if (!f || CL.RUN_TERMINAL.indexOf(f.entry.status) >= 0) return false; patchEntry(entryId, { status: 'cancelled', detail: 'cancelled by you' }, 'cancelled by you (no gate was touched)'); return true; }
+  /* Matthew's click on Approve / Request changes inside a chain item. The page checks again that it is a real (trusted) click and sends the gate
+     message itself; this never approves anything on its own, and a stage then runs only through the runner's ticker once the page shows it approved. */
+  function decideGate(h, e) {
+    const say = (m, bad) => { prompts.msg = m; prompts.msgBad = !!bad; drawPromptWindow(); return false; };
+    const host = hostOf(); if (typeof host.decideGate !== 'function') return say('The workflow page is not here, so this gate cannot be decided from this window.', true);
+    const key = h.entry + '|' + h.stage + ':' + h.seq, note = String(prompts.gateNotes[key] || '').trim();
+    if (!e || e.isTrusted !== true) { CL.recordInteraction(interactions, { type: 'gate-click-refused', view: prompts.viewId, stage: h.stage, source: 'not-trusted' }); return say('That click was not a real user click, so gate ' + h.stage + ' was left alone.', true); }
+    if (h.state === 'changes' && !note) { try { const g = ensureGateField(); g.focus(); } catch (err) {} return say('Request changes needs a note saying what to change.', true); }
+    let out; try { out = host.decideGate(h.stage, h.seq, h.state, note, e); } catch (err) { out = { ok: false, error: String((err && err.message) || err) }; }
+    CL.recordInteraction(interactions, { type: 'gate-click', view: prompts.viewId, stage: h.stage, seq: h.seq, state: h.state, ok: !!(out && out.ok), source: 'pointer' }); scheduleLiveInbox();
+    if (!out || !out.ok) return say('Gate ' + h.stage + ' ' + (h.state === 'approved' ? 'approve' : 'request changes') + ' not sent: ' + ((out && out.error) || 'no answer from the page'), true);
+    if (h.state === 'changes') prompts.gateNotes[key] = '';
+    prompts.msg = (h.state === 'approved' ? 'Approval for stage ' : 'Changes requested for stage ') + h.stage + ' sent. ' + (h.state === 'approved' ? 'The stage runs here once the page shows it approved.' : ''); prompts.msgBad = false;
+    if (activeRun()) startTicker(); setTimeout(() => { if (!disposed) tickPrompts(); }, 900);
+    drawPromptWindow(); return true;
+  }
   function promptPointer(p, e) {
     if (!prompts.open) return false;
     const lx = p[0] - PW.x, ly = p[1] - PW.y; if (lx < 0 || ly < 0 || lx >= PW.w || ly >= PW.h) return false;
@@ -890,13 +972,23 @@ export async function mountComposer(opts) {
       const tf = ensureField(); try { tf.focus(); } catch (err) {} if (r) r.keepFocus = true; placeComposerFields(); try { if (tf.place) tf.place(); } catch (err) {}
       CL.recordInteraction(interactions, { type: 'field-focus', view: 'prompt:' + prompts.viewId, tf: 'Layer prompt', source: 'pointer' }); scheduleLiveInbox(); return true;
     }
+    const nr = (prompts.noteRects || []).find((q) => lx >= q.x && ly >= q.y && lx < q.x + q.w && ly < q.y + q.h && ly >= PWL.y && ly < PWL.y + PWL.h);
+    if (nr) {
+      if (prompts.noteSlot && prompts.noteSlot.key !== nr.key) { prompts.noteActive = nr.key; drawPromptWindow(); }
+      const g = ensureGateField(); try { if (prompts.tf && prompts.tf.focused) prompts.tf.blur(); } catch (err) {} try { g.focus(); } catch (err) {} if (r) r.keepFocus = true; placeComposerFields(); try { if (g.place) g.place(); } catch (err) {}
+      CL.recordInteraction(interactions, { type: 'field-focus', view: 'prompt:' + prompts.viewId, tf: 'Gate note', source: 'pointer' }); scheduleLiveInbox(); return true;
+    }
     if (prompts.tf && prompts.tf.focused) { try { prompts.tf.blur(); } catch (err) {} }
+    if (prompts.gtf && prompts.gtf.focused) { try { prompts.gtf.blur(); } catch (err) {} }
     const id = pwBack.hit(lx, ly), h = id != null ? prompts.hits[id] : null; if (!h) return true;
     if (h.type === 'close') closePrompt();
     else if (h.type === 'submit') { submitPrompt(null, prompts.viewId); CL.recordInteraction(interactions, { type: 'prompt-submit-click', view: prompts.viewId, source: 'pointer' }); scheduleLiveInbox(); }
     else if (h.type === 'cancel') cancelPrompt(h.entry);
     else if (h.type === 'use') { useVersion(prompts.viewId, h.n); CL.recordInteraction(interactions, { type: 'prompt-use-version', view: prompts.viewId, n: h.n, source: 'pointer' }); scheduleLiveInbox(); }
     else if (h.type === 'toggle') { prompts.expanded[h.entry] = !isOpen(h.entry); drawPromptWindow(); }
+    else if (h.type === 'gate-toggle') { prompts.gateOpen[h.entry + '|' + h.stage + ':' + h.seq] = !h.open; drawPromptWindow(); }
+    else if (h.type === 'gate-script') { const k = h.entry + '|' + h.stage + ':' + h.seq + '|' + h.path; prompts.scriptOpen[k] = !prompts.scriptOpen[k]; drawPromptWindow(); }
+    else if (h.type === 'gate') decideGate(h, e);
     else if (h.type === 'result') { const f = CL.viewStoreFind(prompts.store, h.entry); const L = f && layers.find(x => x.comp === f.viewId); if (L) { sel = layers.indexOf(L); drawPanel(); redraw(); } }
     return true;
   }
@@ -1114,7 +1206,7 @@ export async function mountComposer(opts) {
     const t = await tapAt(a); window.__composer.lastTap = t; redraw(); });
   listen(canvas, 'mousedown', e => { if (r && r.keepFocus) e.preventDefault(); });
   listen(canvas, 'pointermove', e => { const p = pt(e), a = [p[0], p[1] - P.stripH]; if (drag) { move(a, e); return; }
-    if (prompts.open && p[0] >= PW.x && p[0] < PW.x + PW.w && p[1] >= PW.y && p[1] < PW.y + PW.h) { canvas.removeAttribute('data-jr-cursor'); const lx = p[0] - PW.x, ly = p[1] - PW.y, inF = lx >= PWF.x && ly >= PWF.y && lx < PWF.x + PWF.w && ly < PWF.y + PWF.h, hid = pwBack.hit(lx, ly); canvas.style.cursor = inF ? 'text' : (hid != null && prompts.hits[hid] ? 'pointer' : 'default'); return; }
+    if (prompts.open && p[0] >= PW.x && p[0] < PW.x + PW.w && p[1] >= PW.y && p[1] < PW.y + PW.h) { canvas.removeAttribute('data-jr-cursor'); const lx = p[0] - PW.x, ly = p[1] - PW.y, inF = lx >= PWF.x && ly >= PWF.y && lx < PWF.x + PWF.w && ly < PWF.y + PWF.h, hid = pwBack.hit(lx, ly), nr = prompts.noteRect, inN = (prompts.noteRects || []).some((q) => lx >= q.x && ly >= q.y && lx < q.x + q.w && ly < q.y + q.h); canvas.style.cursor = (inF || inN) ? 'text' : (hid != null && prompts.hits[hid] ? 'pointer' : 'default'); return; }
     if (canvas.style.cursor) canvas.style.cursor = '';
     const g = p[0] < P.artW ? hitGizmo(a) : null, h = g && g.kind === 'handle' ? HID.h(g.i) : null;
     const cur = CL.cursorForHit(g, modsOf(e));
@@ -1147,6 +1239,7 @@ export async function mountComposer(opts) {
     fieldAt, focusComposerField, taIsActive, prompts: promptsApi,
     packURL: (rel) => packURL(rel).href, fieldRecords: L => CL.fieldRecords(L), fieldValueOf: (L, n) => CL.fieldValueOf(L, n) };
   try { await reloadPromptStore(); if (activeRun()) startTicker(); } catch (e) { errors.push('prompt store: ' + (e && e.message || e)); }
+  try { const hh = hostOf(); if (hh.onGates) prompts.unGates = hh.onGates(() => { if (disposed) return; if (prompts.open) drawPromptWindow(); if (activeRun()) startTicker(); }); } catch (e) { errors.push('gate listener: ' + (e && e.message || e)); }
   drawPanel(); redraw();
   status('Composer: ' + layers.length + ' live views (made-up fixtures) from ' + LEAN + ', renderer ' + SRC + ', dpr ' + dpr + ', authored gizmos + 14 cursors, empty space see-through, projective ' + cap.hasQuadMatrix);
   readyEl.dataset.ready = '1';

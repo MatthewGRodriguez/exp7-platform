@@ -1014,6 +1014,76 @@ export async function runProof(opts) {  // opts.coreOnly: stop after the core pr
   if (opts && opts.coreOnly) { ok('no page errors', C.errors.length === 0, C.errors); return out; }
   let coreN = null;
   if (opts && typeof opts.afterCore === 'function') { ok('no page errors', C.errors.length === 0, C.errors); coreN = out.length; await opts.afterCore(out.slice()); }
+  /* ---- gates inside the context chain (Matthew, Nov 29): the gate's decision, questions, stills, note and Approve / Request changes are rows of the
+   * run's own item in the layer prompt window, not on the page. Real composer, real pointer events (script-made, so never "trusted": a gate click
+   * must be refused), a recording host as the page's stand-in (labelled). The trusted-click path is proved with real mouse input in gate-e2e. ---- */
+  async function gateChainProofs() {
+    const PR = C.prompts;
+    if (!PR || !PR.rows) { ok('gates in chain: the composer exposes the prompts API', false, { reason: 'C.prompts missing' }); return; }
+    const sleep = (ms) => new Promise(f => setTimeout(f, ms));
+    const canvasEl = C.canvasEl || (C.r && C.r.c);
+    const press = async (cx, cy) => {
+      const client = C.canvasToClient(cx, cy), ev = { bubbles: true, cancelable: true, clientX: client.clientX, clientY: client.clientY, pointerId: 1, isPrimary: true, pointerType: 'mouse', button: 0, buttons: 1, view: window };
+      canvasEl.dispatchEvent(new PointerEvent('pointerdown', ev)); canvasEl.dispatchEvent(new MouseEvent('mousedown', ev));
+      canvasEl.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, ev, { buttons: 0 }))); canvasEl.dispatchEvent(new MouseEvent('mouseup', Object.assign({}, ev, { buttons: 0 })));
+      await frame();
+    };
+    const PW = PR.PW, PWL = PR.PWL, NAMES = ['refs', 'params', 'solid', 'render', 'trace', 'art', 'states', 'moho', 'views', 'overlay', 'qa', 'composer'];
+    const sb = PR.sandbox('proof-gates-' + Date.now().toString(36), { bridge: false });
+    const hadHost = PR.hostLabel();
+    try {
+      PR.close(); PR.setNoTimer(true);
+      const cv = document.createElement('canvas'); cv.width = 8; cv.height = 8; const g2d = cv.getContext('2d'); g2d.fillStyle = 'rgb(200,40,40)'; g2d.fillRect(0, 0, 8, 8); const png = cv.toDataURL('image/png');
+      const later = new Date(Date.now() + 60000).toISOString(), dec = [], calls = [];
+      const G = {
+        1: { stage: 1, seq: 51, state: 'pending', decision: 'Proof decision for stage 1: the lift is 2.33 mm and the shadow has 36 soft rings. Approve to run the parameters stage.', questions: ['Is the lift right?', 'Do the rings read as soft?'], refs: ['p.png', 'q.png'], scripts: [], openedAt: later, decidedAt: null, note: null },
+        2: { stage: 2, seq: 52, state: 'approved', decision: 'Proof decision for stage 2: one part.', questions: ['Is the split right?'], refs: [], scripts: [], openedAt: later, decidedAt: later, note: null }
+      };
+      const host = {
+        label: 'gate-proof host (test double of the page; the harness page has no bridge)', available: () => true, gates: () => G,
+        gateInfo: () => ({ briefId: 'bG1', gates: G, imgs: { 'p.png': png }, stageNames: { 1: 'Parameters', 2: 'Solid' } }),
+        decideGate: (st, sq, state, note, ev) => { dec.push({ st, sq, state, note, trusted: !!(ev && ev.isTrusted) }); return { ok: true }; }, onGates: () => () => {},
+        makeBrief: async (text) => ({ id: 'bG1', text: text.trim(), time: new Date().toISOString() }),
+        exec: async (name) => { calls.push(name); if (name === 'pipeline.status') return { spec: { briefId: 'bG1', title: 'Gate proof' }, dir: 'x', stages: NAMES.map((nm, n) => ({ n, id: nm, name: nm, gated: n >= 1, status: n === 0 ? 'PASS' : 'NOT RUN', detail: '', ms: n === 0 ? 5 : null })) }; throw new Error('unexpected tool call: ' + name); }
+      };
+      PR.setHost(host);
+      const comp = PR.buttons()[0].comp; PR.open(comp);
+      const e1 = await PR.submit('Gate proof prompt (made-up)', comp); await PR.tick();
+      const rows = () => PR.rows(), blockRows = () => { const eid = e1.id, a = rows().findIndex(r => r.k === 'head' && r.entry === eid), b = rows().findIndex((r, i) => i > a && r.k === 'gap' && r.entry === eid); return rows().slice(a, b + 1); };
+      PR.state.scroll = 0; PR.draw(); await frame();
+      const kinds = blockRows().map(r => r.k);
+      /* the window draws whole rows; scroll (as the wheel would) until the stills, note and buttons of the pending gate are all on screen */
+      const onScreen = () => Object.keys(PR.state.hits).some(k => PR.state.hits[k] && PR.state.hits[k].type === 'gate' && PR.state.hits[k].state === 'approved') && PR.state.stills.length >= 1;
+      for (let sc = 0; sc <= PR.state.contentH && !onScreen(); sc += 20) { PR.state.scroll = sc; PR.draw(); }
+      await frame();
+      ok('gates in chain: the pending gate is a block of rows inside its own run item (decision, questions, stills, note, buttons)', ['gate', 'gate-decision', 'gate-q', 'gate-stills', 'gate-note', 'gate-btns'].every(k => kinds.indexOf(k) >= 0) && rows().filter(r => /^gate/.test(r.k)).length === blockRows().filter(r => /^gate/.test(r.k)).length, { kinds });
+      ok('gates in chain: the approved gate is folded to its header with no buttons, and there is no second copy of any gate', rows().filter(r => r.k === 'gate').length === 2 && rows().filter(r => r.k === 'gate-btns').length === 1 && !rows().some(r => r.gate && r.gate.stage === 2 && r.k !== 'gate'), { heads: rows().filter(r => r.k === 'gate').map(r => r.text) });
+      ok('gates in chain: nothing of a gate is in the page outside the window (no old card, no approve button)', !document.getElementById('plGates') && document.querySelectorAll('button[data-gate], .gate').length === 0, { plGates: !!document.getElementById('plGates') });
+      const buf = await frame(), hits = PR.state.hits, rects = PR.state.rects, keys = Object.keys(hits).filter(k => hits[k] && hits[k].type === 'gate');
+      const ap = keys.find(k => hits[k].state === 'approved'), chg = keys.find(k => hits[k].state === 'changes');
+      const qa = rects[ap], qc = rects[chg], pa = px(buf, PW.x + qa.x + 6, PW.y + qa.y + qa.h / 2), pc = px(buf, PW.x + qc.x + 6, PW.y + qc.y + qc.h / 2), pbg = px(buf, PW.x + qa.x - 8, PW.y + qa.y + qa.h / 2);
+      ok('gates in chain: painted - the Approve button is the accent colour and Request changes is paper white, inside the list', !!ap && !!chg && pa[2] > pa[0] + 20 && pa[0] < 200 && pc.every(c => c >= 240) && pbg.every(c => c >= 240) && PW.y + qa.y >= PW.y + PWL.y && PW.y + qa.y + qa.h <= PW.y + PWL.y + PWL.h, { pa, pc, pbg, qa });
+      const box = (canvasEl.parentNode || document).querySelector('[data-gate-stills]'), imgs = box ? [...box.querySelectorAll('img')].filter(i => i.style.display !== 'none') : [];
+      const crc = canvasEl.getBoundingClientRect(), irc = imgs[0] && imgs[0].getBoundingClientRect();
+      let rgb = null; if (imgs[0]) { await (imgs[0].decode ? imgs[0].decode().catch(() => {}) : sleep(50)); const c2 = document.createElement('canvas'); c2.width = 4; c2.height = 4; const gg = c2.getContext('2d'); gg.drawImage(imgs[0], 0, 0, 4, 4); const dd = gg.getImageData(1, 1, 1, 1).data; rgb = [dd[0], dd[1], dd[2]]; }
+      ok('gates in chain: the loaded still is laid over its slot inside the window list, takes no pointer events, and shows its pixels; the one with no image says its name only', imgs.length === 1 && imgs[0].getAttribute('data-gate-still') === 'p.png' && irc.left >= crc.left + PW.x && irc.right <= crc.left + PW.x + PW.w && irc.top >= crc.top + PW.y + PWL.y && irc.bottom <= crc.top + PW.y + PWL.y + PWL.h && getComputedStyle(box).pointerEvents === 'none' && rgb && Math.abs(rgb[0] - 200) < 12 && Math.abs(rgb[1] - 40) < 12, { n: imgs.length, irc: irc && [irc.left, irc.top, irc.right, irc.bottom], rgb });
+      await press(PW.x + qa.x + 20, PW.y + qa.y + 14);
+      ok('gates in chain: a script-made click on Approve is refused (not a real click): nothing sent, the window says so', dec.length === 0 && /not a real user click/.test(PR.state.msg), { dec, msg: PR.state.msg });
+      await press(PW.x + qc.x + 20, PW.y + qc.y + 14);
+      ok('gates in chain: a script-made click on Request changes is refused too', dec.length === 0, { dec });
+      const findK2 = () => Object.keys(PR.state.hits).find(k => PR.state.hits[k] && PR.state.hits[k].type === 'gate-toggle' && PR.state.hits[k].stage === 2);
+      for (let sc = PR.state.scroll; sc <= PR.state.contentH && !findK2(); sc += 20) { PR.state.scroll = sc; PR.draw(); }
+      await frame();
+      const rr = PR.state.rects, k2 = findK2();
+      await press(PW.x + 120, PW.y + rr[k2].y + 6);
+      ok('gates in chain: tapping the approved gate\'s header opens its decision and questions inside the item (still no buttons)', rows().some(r => r.gate && r.gate.stage === 2 && r.k === 'gate-decision') && rows().some(r => r.gate && r.gate.stage === 2 && r.k === 'gate-q') && rows().filter(r => r.k === 'gate-btns').length === 1, { kinds: blockRows().map(r => r.k) });
+      PR.close(); await frame();
+      ok('gates in chain: closing the window removes the stills and the note box with it', (() => { const b2 = (canvasEl.parentNode || document).querySelector('[data-gate-stills]'); return !b2 || b2.style.display === 'none'; })() && !PR.state.noteSlot, { noteSlot: PR.state.noteSlot });
+      ok('gates in chain: the run never called a gate tool (only status; no gate was approved by the composer)', calls.every(c => c === 'pipeline.status') && dec.length === 0, { calls, dec });
+    } catch (err) { ok('gates in chain: proofs ran without throwing', false, { error: String((err && err.stack) || err) }); }
+    finally { try { PR.close(); PR.setHost(null); PR.setNoTimer(false); } catch (e) {} try { sb.restore(); } catch (e) {} }
+  }
+  await gateChainProofs();
   await promptProofs();
 
     ok(coreN != null ? 'no page errors (after layer prompts and layer art)' : 'no page errors', C.errors.length === 0, C.errors);

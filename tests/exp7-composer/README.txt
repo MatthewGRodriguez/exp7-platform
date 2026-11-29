@@ -23,3 +23,8 @@ The workflow bridge (0.9.1+) serves this pack at http://127.0.0.1:8978/composer/
 the files sit in a composer/ folder next to exp7-workflow.html.
 
 Query: ?src=<renderer dir>  ?lean=<lean HTML url>  ?dpr=<n>  ?themes=demo  ?proof=1
+
+Gate approvals (Nov 29): a gate's decision, questions, stills, note box and Approve / Request changes are rows of the run's own item in the layer prompt
+window's context chain. The workflow page draws none of it (Gates section is a pointer plus an Open the composer button). The page keeps the gate data and
+checks that a decision comes from a real (trusted) pointer event (window.exp7.decideGate); the composer relays Matthew's click. Tests: gates-in-chain.test.mjs,
+proof-run.mjs 'gates in chain', gate-e2e/.

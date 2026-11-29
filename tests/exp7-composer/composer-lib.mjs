@@ -893,6 +893,22 @@ export function runnerPatch(entry, plan, nowIso) {
   return patch;
 }
 
+/* ---- gate approvals inside the context chain ----------------------------------------------------
+ * A gate belongs to the chain item of the run it was opened for (the entry whose brief is the page's active spec brief).
+ * The item shows it as rows: header, decision, questions, scripts, stills, a note slot and the two buttons (pending only).
+ * o.live = { briefId, gates: {stage: gate}, stillOk(name) } supplies the page's live gates; without it the entry's
+ * recorded gates are shown as one line each, as before. Row heights: row.h overrides the text height. */
+export const GATE_STILL = { w: 118, h: 88, gap: 8, pad: 6 };
+export const GATE_NOTE_H = 66;
+export const GATE_BTN_H = 44;
+export const gateKey = (g) => g.stage + ":" + g.seq;
+export function gateStillRects(count, width) {
+  const per = Math.max(1, Math.floor((width - 44 + GATE_STILL.gap) / (GATE_STILL.w + GATE_STILL.gap))), out = [];
+  for (let i = 0; i < count; i++) out.push({ x: (i % per) * (GATE_STILL.w + GATE_STILL.gap), y: GATE_STILL.pad + Math.floor(i / per) * (GATE_STILL.h + GATE_STILL.gap), w: GATE_STILL.w, h: GATE_STILL.h });
+  return out;
+}
+export const gateStillsHeight = (count, width) => count ? GATE_STILL.pad * 2 + Math.ceil(count / Math.max(1, Math.floor((width - 44 + GATE_STILL.gap) / (GATE_STILL.w + GATE_STILL.gap)))) * (GATE_STILL.h + GATE_STILL.gap) - GATE_STILL.gap : 0;
+
 /* ---- the history as text rows (what the Layers panel's prompt window draws) ------------------------
  * o.wrap(text, widthPx, sizePx) -> [lines] (JRender core.wrap in the app), o.width, o.expanded(entryId) -> bool.
  * Rows: { k, text, tone: ink|muted|warn|ok, entry, indent, size, bold, hit: {type, entry} | null }. */
@@ -902,6 +918,56 @@ export function historyRows(view, o) {
   const width = o.width || 440, expanded = o.expanded || ((id) => false);
   const rows = [], entries = (view && view.entries) || [];
   const push = (r) => rows.push(Object.assign({ tone: "ink", indent: 0, size: 13, bold: false, hit: null }, r));
+  const live = o.live && o.live.gates && Object.keys(o.live.gates).length ? o.live : null;
+  const liveOwner = live && live.briefId ? entries.find((x) => x.brief && x.brief.id === live.briefId) : null;
+  const gateOpenDef = (eid, g) => (o.gateOpen ? o.gateOpen(eid, g) : undefined);
+  /* one gate inside its chain item */
+  const pushGate = (e, g, stName, isLive) => {
+    const eid = e.id, tone = g.state === "approved" ? "ok" : g.state === "changes" ? "warn" : "muted", gk = { stage: g.stage, seq: g.seq };
+    const head = "Gate " + g.seq + " (stage " + g.stage + (stName ? " " + stName : "") + "): " + (g.state === "approved" ? "approved by you at " + fmtCT(g.decidedAt, true) : g.state === "changes" ? "changes requested at " + fmtCT(g.decidedAt, true) : "open since " + fmtCT(g.openedAt, true) + ", waiting for your click") + (g.note ? " - " + g.note : "");
+    const dflt = g.state === "pending", op0 = gateOpenDef(eid, g), open = isLive && (op0 === undefined ? dflt : !!op0);
+    const hl = wrap(head, width - 62, 12);
+    push({ k: "gate", entry: eid, indent: 1, size: 12, tone, text: head, lines: hl, h: hl.length * 14 + 4, gate: gk, gateOpen: open, hit: isLive ? { type: "gate-toggle", entry: eid, stage: g.stage, seq: g.seq, open } : null });
+    if (!open) return;
+    wrap(String(g.decision || ""), width - 44, 12).forEach((t) => push({ k: "gate-decision", entry: eid, indent: 2, size: 12, text: t, gate: gk }));
+    (g.questions || []).forEach((q) => wrap("- " + q, width - 58, 12).forEach((t, i) => push({ k: "gate-q", entry: eid, indent: i ? 3 : 2, size: 12, tone: "ink", text: t, gate: gk })));
+    if ((g.scripts || []).length) {
+      push({ k: "gate-script-head", entry: eid, indent: 2, size: 12, bold: true, text: "Approving lets these exact scripts run (sandboxed: no network, writes only in the run folder):", gate: gk });
+      g.scripts.forEach((sc) => {
+        const so = o.scriptOpen ? !!o.scriptOpen(eid, g, sc.path) : false;
+        push({ k: "gate-script", entry: eid, indent: 2, size: 12, tone: "muted", text: (so ? "Hide " : "Show ") + sc.path + "  " + sc.bytes + " B, SHA-256 " + String(sc.sha256 || "").slice(0, 16) + "...", gate: gk, hit: { type: "gate-script", entry: eid, stage: g.stage, seq: g.seq, path: sc.path } });
+        push({ k: "gate-sha", entry: eid, indent: 3, size: 11, tone: "muted", text: "SHA-256 " + String(sc.sha256 || ""), gate: gk });
+        if (so) String(sc.text || "").split("\n").forEach((ln) => wrap(ln === "" ? " " : ln, width - 58, 11).forEach((t) => push({ k: "gate-script-line", entry: eid, indent: 3, size: 11, tone: "muted", text: t, gate: gk })));
+      });
+    }
+    const refs = (g.refs || []).slice();
+    if (refs.length) {
+      const h = gateStillsHeight(refs.length, width);
+      push({ k: "gate-stills", entry: eid, indent: 2, size: 12, h, text: "", gate: gk, stills: refs.map((n) => ({ name: n, ok: live && live.stillOk ? !!live.stillOk(n) : false })) });
+    }
+    if (g.state === "pending") {
+      push({ k: "gate-note", entry: eid, indent: 2, size: 12, h: GATE_NOTE_H, tone: "muted", text: "Note (needed for Request changes)", gate: gk });
+      push({ k: "gate-btns", entry: eid, indent: 2, size: 12, h: GATE_BTN_H, text: "", gate: gk, stageN: g.stage, buttons: [
+        { label: "Approve stage " + g.stage, hit: { type: "gate", state: "approved", entry: eid, stage: g.stage, seq: g.seq } },
+        { label: "Request changes", hit: { type: "gate", state: "changes", entry: eid, stage: g.stage, seq: g.seq } }] });
+    }
+  };
+  const gatesOf = (e, isLive) => {
+    const by = {}; (e.gates || []).forEach((g) => { by[g.stage] = Object.assign({}, g); });
+    if (isLive) Object.keys(live.gates).forEach((k) => { const g = live.gates[k]; if (g && (e.id === "(agent)" || gateFreshForEntry(g, e))) by[g.stage] = Object.assign({}, by[g.stage] || {}, g); });
+    return Object.keys(by).map(Number).sort((a, b) => a - b).map((k) => by[k]);
+  };
+  const stageName = (e, n) => { const s = (e.stages || []).find((x) => x.n === n); return s ? (s.name || s.id || "") : ((o.live && o.live.stageNames && o.live.stageNames[n]) || ""); };
+  if (live && live.briefId && !liveOwner) {
+    /* a run the agent started with no prompt: its gates still belong in the chain, as its own item at the top */
+    const ag = { id: "(agent)", seq: null, createdAt: null, status: "waiting-gate", prompt: "", gates: [], stages: [], brief: { id: live.briefId } };
+    const aopen = !!expanded(ag.id);
+    push({ k: "head", entry: ag.id, bold: true, text: "Agent run, no prompt  brief " + live.briefId, hit: { type: "toggle", entry: ag.id } });
+    push({ k: "prompt", entry: ag.id, indent: 1, text: "Started by the agent through the page tools, not from a layer prompt. Its gates wait for your click here." });
+    if (aopen) gatesOf(ag, true).forEach((g) => pushGate(ag, g, stageName(ag, g.stage), true));
+    else { const pend = gatesOf(ag, true).filter((g) => g.state === "pending").length; push({ k: "summary", entry: ag.id, indent: 1, size: 12, tone: pend ? "warn" : "muted", text: pend ? pend + " gate" + (pend > 1 ? "s" : "") + " waiting for you - open this item" : "no gate waiting" }); }
+    push({ k: "gap", entry: ag.id, text: "", size: 6 });
+  }
   entries.forEach((e) => {
     const open = !!expanded(e.id), total = entries.length;
     const stamp = fmtCT(e.createdAt);
@@ -911,6 +977,7 @@ export function historyRows(view, o) {
     shown.forEach((t, i) => push({ k: "prompt", entry: e.id, indent: 1, text: t + (!open && i === shown.length - 1 && plines.length > shown.length ? " ..." : "") }));
     if (!open) {
       const done = (e.stages || []).filter((s) => s.status === "PASS" || s.status === "SKIPPED").length;
+      if (live && liveOwner && liveOwner.id === e.id) { const pend = gatesOf(e, true).filter((g) => g.state === "pending").length; if (pend) push({ k: "summary", entry: e.id, indent: 1, size: 12, tone: "warn", text: pend + " gate" + (pend > 1 ? "s" : "") + " waiting for your click - open this item" }); }
       if (e.detail || (e.stages && e.stages.length)) push({ k: "summary", entry: e.id, indent: 1, size: 12, tone: "muted", text: (e.stages && e.stages.length ? done + " of " + (WORKFLOW_LAST_STAGE + 1) + " stages " : "") + (e.detail ? "" + (e.stages && e.stages.length ? "· " : "") + e.detail : "") });
     } else {
       if (e.brief && e.brief.id) push({ k: "brief", entry: e.id, indent: 1, size: 12, tone: "muted", text: "Brief " + e.brief.id + (e.brief.time ? " at " + fmtCT(e.brief.time, true) : "") });
@@ -919,9 +986,8 @@ export function historyRows(view, o) {
         const tone = s.status === "PASS" ? "ok" : s.status === "FAIL" ? "warn" : "muted";
         wrap("Stage " + s.n + " " + (s.name || s.id || "") + ": " + s.status + (s.ms != null ? " (" + (s.ms >= 1000 ? (s.ms / 1000).toFixed(1) + " s" : s.ms + " ms") + ")" : "") + (s.detail ? " - " + s.detail : ""), width - 40, 12).slice(0, 3).forEach((t, i) => push({ k: "stage", entry: e.id, indent: i ? 2 : 1, size: 12, tone, text: t }));
       });
-      (e.gates || []).forEach((g) => {
-        push({ k: "gate", entry: e.id, indent: 1, size: 12, tone: g.state === "approved" ? "ok" : g.state === "changes" ? "warn" : "muted", text: "Gate " + g.seq + " (stage " + g.stage + "): " + (g.state === "approved" ? "approved by you at " + fmtCT(g.decidedAt, true) : g.state === "changes" ? "changes requested at " + fmtCT(g.decidedAt, true) : "open since " + fmtCT(g.openedAt, true) + ", waiting for your click") + (g.note ? " - " + g.note : "") });
-      });
+      const isLive = !!(live && liveOwner && liveOwner.id === e.id);
+      gatesOf(e, isLive).forEach((g) => pushGate(e, g, stageName(e, g.stage), isLive));
       if (e.result) push({ k: "result", entry: e.id, indent: 1, bold: true, tone: "ok", text: "Result: " + (e.result.name || e.target && e.target.name || "view") + " v" + e.result.version + (e.result.at ? " at " + fmtCT(e.result.at, true) : ""), hit: { type: "result", entry: e.id } });
       if (e.result && e.result.note) wrap(e.result.note, width - 40, 12).slice(0, 3).forEach((t) => push({ k: "result-note", entry: e.id, indent: 1, size: 12, tone: "muted", text: t }));
       if (e.result && e.result.art) { const cur = viewCurrentN(view) === e.result.version; push({ k: "version", entry: e.id, indent: 1, bold: true, tone: cur ? "ok" : "ink", text: cur ? "Showing now on the layer (v" + e.result.version + ")" : (e.result.replaced ? "Show v" + e.result.version + " on the layer again" : "Try drawing v" + e.result.version + " on the layer"), hit: cur ? null : { type: "use", entry: e.id, n: e.result.version } }); }
