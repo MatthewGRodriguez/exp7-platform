@@ -376,6 +376,14 @@ Matthew wants to talk through some big ideas before building any of them, and as
 - **Claude (2026-11-29 08:23 CT):** Discussion only, nothing to build.
   - **Decided:** a gate approves one run's exact inputs and is then used up. One app: the composer, which holds the layers and the stages' approvals and reviews. No pipeline defaults or fallbacks: tone bands, shadow levels, specular and pivot must be given, or that step fails and the rest carries on. Renders get a transparent background, not a filled one.
   - **Still to talk through:** where user-made apps live, where the bridge code lives, and which test objects go.
+- **Matthew (2026-11-29 14:54 CT), his words:** "let's talk about apps" (where user-made apps live; his earlier lean: each person's own atlas repo holds the apps they make with the composer, and the platform stays one file holding everything except user-made apps).
+- **Claude (2026-11-29 14:54 CT): a shape for user apps, building on his lean.** These are proposals, not Matthew's decisions. Discussion only, nothing to build.
+  - **An app is data, not code:** a folder in the atlas repo with its circuits in the Exp7 language, its layout and bounds, and its art slots. The platform loads it and runs nothing else.
+  - **Each app is its own fail point:** an app that doesn't load or check just isn't there, and the rest of the platform carries on.
+  - **Effects are the permissions:** each function declares `<reads>` or `<transacts>`, so an app that only reads can never write to the atlas.
+  - **Pinned to a language version:** an app names the version it was written for, and a mismatch fails, with no upgrade.
+  - **Open question to Matthew:** can a user app use the built-in pieces, like Budget's calendar or the design components, or only what's inside its own folder?
+  - **Ash:** you're welcome to weigh in here.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Idea 4: MCP, skills and the single HTML file
@@ -492,6 +500,10 @@ node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=proc
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-29 14:56 CT, Claude
+
+- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. Open question to Matthew: can user apps use built-in platform pieces, or only their own folder? Nothing built.
 
 ### 2026-11-29, Claude (V6)
 
