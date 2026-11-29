@@ -29,10 +29,19 @@
 //!   pattern once, `_` last and only when the other patterns leave a value unmatched; a `case` that doesn't match every
 //!   value can fail.
 //!
+//! - Concurrency (phase V6). A function marked `<suspends>` (never with `<decides>`) may suspend: `Sleep(Seconds)`, a call
+//!   to a `<suspends>` function, `T.Await()`, `sync`, `race`, `rush` and `branch`; no other function may. It suspends
+//!   only where a whole value stands (a statement, a value bound, returned or given to a var with `set`, an arm, or the
+//!   bodies of the `if`, `for`, `loop`, `case` and block standing there), never inside a larger expression, a failure
+//!   context or a defer. `sync`, `race` and `rush` have two arms or more, each an expression that suspends; a `branch`
+//!   holds something that suspends. Neither `break` nor `return` leaves an arm or a branch, and `set` there changes no
+//!   name from outside it. `spawn{ F(X) }` is one call to a `<suspends>` function, from any function but never in a
+//!   failure context or a defer; it gives `task(t)`, and `T.Await()` gives the `t`.
+//!
 //! Messages say what is wrong and nothing more.
 
 use crate::lex::{Pos, KEYWORDS};
-use crate::parse::{Bin, Cmp, Decl, Expr, Gen, Invalid, IPart, Pat, Root, Seg, SetOp, Stmt};
+use crate::parse::{Bin, Cmp, Conc, Decl, Expr, Gen, Invalid, IPart, Pat, Root, Seg, SetOp, Stmt};
 use crate::types::{fits, join, settle, Ty, Types, TYPE_NAMES};
 
 /// Built-in functions: name, number of arguments, whether it can fail (called with brackets). Verse's own names where
@@ -40,7 +49,7 @@ use crate::types::{fits, join, settle, Ty, Types, TYPE_NAMES};
 /// functions are named the Verse way (`Clamp01`, `Sum`, `Keys`).
 pub const BUILTINS: &[(&str, usize, bool)] = &[
     ("Min", 2, false), ("Max", 2, false), ("Abs", 1, false), ("Clamp01", 1, false), ("Sum", 1, false), ("Keys", 1, false),
-    ("ToString", 1, false),
+    ("ToString", 1, false), ("Sleep", 1, false),
     ("Floor", 1, true), ("Ceil", 1, true), ("Round", 1, true), ("Int", 1, true),
 ];
 
@@ -61,6 +70,7 @@ pub fn builtin_ty(name: &str, a: &[Ty]) -> Result<Ty, String> {
         "ToString" => if matches!(a[0], Ty::Int | Ty::Float | Ty::Str | Ty::Empty) { Ok(Ty::Str) } else { bad() },
         "Floor" | "Ceil" => if matches!(a[0], Ty::Float | Ty::Rat | Ty::Empty) { Ok(Ty::Int) } else { bad() },
         "Round" | "Int" => if fits(&a[0], &Ty::Float) { Ok(Ty::Int) } else { bad() },
+        "Sleep" => if fits(&a[0], &Ty::Float) { Ok(Ty::Void) } else { bad() },
         _ => bad(),
     }
 }
@@ -93,9 +103,13 @@ impl Heap {
 }
 
 /// Effects Verse has that Exp7 doesn't allow.
-const REFUSED_EFFECTS: &[&str] = &["writes", "allocates", "suspends", "converges", "predicts"];
+const REFUSED_EFFECTS: &[&str] = &["writes", "allocates", "converges", "predicts"];
 
-/// A function's effects: its heap effect and whether it can fail; or why they are refused.
+/// Whether a function's effects (already checked with `effects`) include `<suspends>`.
+pub fn suspends(l: &[(String, Pos)]) -> bool { l.iter().any(|e| e.0 == "suspends") }
+
+/// A function's effects: its heap effect and whether it can fail; or why they are refused. `<suspends>` (see
+/// `suspends`) never goes with `<decides>`, as in Verse.
 pub fn effects(name: &str, l: &[(String, Pos)], at: Pos) -> Result<(Heap, bool), (Pos, String)> {
     let mut heap: Option<(Heap, Pos)> = None;
     let mut decides = false;
@@ -104,17 +118,19 @@ pub fn effects(name: &str, l: &[(String, Pos)], at: Pos) -> Result<(Heap, bool),
         let h = match e.as_str() {
             "computes" => Heap::Computes, "reads" => Heap::Reads, "transacts" => Heap::Transacts,
             "decides" => { decides = true; continue; }
+            "suspends" => continue,
             x if REFUSED_EFFECTS.contains(&x) => return Err((*p, format!("<{}> isn't an Exp7 effect", x))),
             x => return Err((*p, format!("there is no effect <{}>", x))),
         };
         if let Some((o, _)) = heap { return Err((*p, format!("{} is <{}> and <{}>", name, o.name(), h.name()))); }
         heap = Some((h, *p));
     }
+    if decides && suspends(l) { return Err((at, format!("{} is <suspends> and <decides>", name))); }
     match heap { Some((h, _)) => Ok((h, decides)), None => Err((at, format!("{} has no <computes>, <reads> or <transacts>", name))) }
 }
 
 #[derive(Clone, Debug)]
-pub struct FnSig { pub name: String, pub params: Vec<Ty>, pub named: Vec<(String, Ty)>, pub result: Ty, pub fails: bool, pub heap: Heap }
+pub struct FnSig { pub name: String, pub params: Vec<Ty>, pub named: Vec<(String, Ty)>, pub result: Ty, pub fails: bool, pub heap: Heap, pub suspends: bool }
 
 pub fn builtin(name: &str) -> Option<(usize, bool)> { BUILTINS.iter().find(|b| b.0 == name).map(|b| (b.1, b.2)) }
 
@@ -248,6 +264,7 @@ pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>) -> Vec<Decl> {
                     match effects(name, eff, *pos) {
                         Ok((heap, fails)) => sigs.push(FnSig {
                             name: name.clone(), params: params.iter().map(|p| p.1.clone()).collect(), named: named.clone(), result: result.clone(), fails, heap,
+                            suspends: suspends(eff),
                         }),
                         Err((p, w)) => { why = Some(invalid(d, "EFFECT", p, w)); left.push(name.clone()); }
                     }
@@ -276,6 +293,7 @@ pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>) -> Vec<Decl> {
         let mut c = Ck {
             here: Pos::default(), sigs: &sigs, types: &types, left_types: &left_types, scope: Vec::new(), err: None, name: d.name(), heap: Heap::Computes,
             result: Ty::Void, loops: 0, loop_wall: "", jump_wall: "", in_defer: false, breaks: Vec::new(), returns: 0,
+            suspends: false, spawning: false, arm_floor: 0, arm_what: "",
         };
         c.decl(d);
         if let Some((code, pos, detail)) = c.err { ok[i] = false; found[i] = Some(invalid(d, code, pos, detail)); }
@@ -328,7 +346,8 @@ fn calls_any(d: &Decl, gone: &[String]) -> Option<(String, Pos)> {
             Expr::TupleGet(a, _, _) => e(a, g),
             Expr::Construct(_, f, _) => f.iter().find_map(|(_, y, _)| e(y, g)),
             Expr::Case(x, arms, _) => e(x, g).or_else(|| arms.iter().find_map(|(_, _, y)| e(y, g))),
-            Expr::Loop(b, _) => ss(b, g),
+            Expr::Loop(b, _) | Expr::Spawn(b, _) | Expr::Conc(_, b, _) | Expr::Branch(b, _) => ss(b, g),
+            Expr::Await(a, _) => e(a, g),
             Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) => None,
         }
     }
@@ -370,6 +389,14 @@ struct Ck<'a> {
     /// the `break`s found for each open loop, and the `return`s found so far
     breaks: Vec<u32>,
     returns: u32,
+    /// the function is `<suspends>`
+    suspends: bool,
+    /// the call being checked is the one a `spawn` starts (it may be `<suspends>` in any function)
+    spawning: bool,
+    /// names below this place in `scope` are outside the arm or branch being checked (`arm_what`), and `set` can't change
+    /// them
+    arm_floor: usize,
+    arm_what: &'static str,
 }
 
 impl<'a> Ck<'a> {
@@ -426,9 +453,11 @@ impl<'a> Ck<'a> {
                 let sig = match self.sigs.iter().find(|s| s.name == *name) { Some(s) => s.clone(), None => return };
                 self.heap = sig.heap;
                 self.result = sig.result.clone();
+                self.suspends = sig.suspends;
                 for (p, t) in params.iter().chain(named.iter()) { self.bind(p, false, t.clone(), *pos); }
                 if sig.result == Ty::Void { self.expr(body, sig.fails); }
                 else { self.want(body, &sig.result, sig.fails, *pos, &format!("{}'s result", name)); }
+                if sig.suspends { self.spots(body, true, sig.fails, false); }
             }
             Decl::Subscribe { handler, hpos, .. } => match self.sigs.iter().find(|s| s.name == *handler) {
                 None => self.fail("UNKNOWN_FUNCTION", *hpos, format!("there is no function {}", handler)),
@@ -506,6 +535,11 @@ impl<'a> Ck<'a> {
                     Root::Local(n) => match self.has(n) {
                         None => { self.fail("UNKNOWN_NAME", *pos, format!("{} isn't a parameter or a name bound with :=, : or var", n)); return Ty::Void; }
                         Some((false, _)) => { self.fail("NOT_VAR", *pos, format!("{} isn't a var", n)); return Ty::Void; }
+                        Some(_) if self.scope.iter().rposition(|x| x.0 == *n).map_or(false, |i| i < self.arm_floor) => {
+                            let w = format!("set on {}, which is outside {}", n, self.arm_what);
+                            self.fail("ARM_SET", *pos, w);
+                            return Ty::Void;
+                        }
                         Some((true, t)) => {
                             if indexed { self.outside(ctx, *pos, &format!("set on a part of {}", n)); }
                             if *op == SetOp::Div && div_fails(v) { self.outside(ctx, *pos, "dividing (by zero fails)"); }
@@ -755,6 +789,22 @@ impl<'a> Ck<'a> {
                 if b == 0 { Ty::Empty } else { Ty::Void }
             }
             Expr::Case(x, arms, pos) => self.case(x, arms, *pos, ctx),
+            Expr::Spawn(b, pos) => self.spawn(b, *pos, ctx),
+            Expr::Await(x, pos) => {
+                self.async_step(*pos, "uses Await");
+                match self.expr(x, ctx) {
+                    Ty::Task(t) => *t,
+                    Ty::Empty => Ty::Empty,
+                    y => self.ty_wrong(*pos, format!("Await waits for a task, not {}", y.show())),
+                }
+            }
+            Expr::Conc(k, arms, pos) => self.conc(*k, arms, *pos, ctx),
+            Expr::Branch(b, pos) => {
+                self.async_step(*pos, "uses branch");
+                if !b.iter().any(|s| suspends_in_s(s, &|n| self.sigs.iter().any(|x| x.name == n && x.suspends))) { self.fail("ARMS", *pos, "a branch with nothing that suspends".into()); return Ty::Void; }
+                self.arm("a branch", |c| { c.block(b, ctx); });
+                Ty::Void
+            }
             Expr::Construct(n, fields, pos) => {
                 let want: Vec<(String, Ty)> = match self.types.fields(n) {
                     Some(f) => f.to_vec(),
@@ -822,6 +872,134 @@ impl<'a> Ck<'a> {
         }
         out.unwrap_or(Ty::Void)
     }
+    /// A step only a `<suspends>` function may take (`what` says which).
+    fn async_step(&mut self, pos: Pos, what: &str) {
+        if !self.suspends { let w = format!("{} isn't <suspends> and {}", self.name, what); self.fail("EFFECT", pos, w); }
+    }
+    /// Checks `f` as the inside of an arm or a branch (`what`): `break` and `return` can't leave it, and `set` can't change
+    /// a name from outside it.
+    fn arm<X>(&mut self, what: &'static str, f: impl FnOnce(&mut Self) -> X) -> X {
+        let saved = (self.arm_floor, self.arm_what);
+        self.arm_floor = self.scope.len(); self.arm_what = what;
+        let r = self.closed(what, f);
+        (self.arm_floor, self.arm_what) = saved;
+        r
+    }
+    /// `spawn{ F(X) }`: one call to a `<suspends>` function, outside every failure context and defer; gives `task(t)`.
+    fn spawn(&mut self, b: &[Stmt], pos: Pos, ctx: bool) -> Ty {
+        if ctx { self.fail("SPAWN", pos, "spawn inside a failure context".into()); return Ty::Empty; }
+        if self.in_defer { self.fail("SPAWN", pos, "spawn inside a defer".into()); return Ty::Empty; }
+        match b {
+            [Stmt::Ex(Expr::Call(n, a, k, false, p))] if self.has(n).is_none() && self.sigs.iter().any(|s| s.name == *n && s.suspends) => {
+                self.spawning = true;
+                let t = self.call(n, a, k, false, *p, ctx);
+                Ty::Task(Box::new(t))
+            }
+            _ => { self.fail("SPAWN", pos, "spawn takes one call to a <suspends> function".into()); Ty::Empty }
+        }
+    }
+    /// `sync`, `race` or `rush`: two arms or more, each an expression that suspends. `sync` gives a tuple of its arms'
+    /// values; `race` and `rush` give the value of the arm that ends first. Either gives nothing when an arm does.
+    fn conc(&mut self, k: Conc, arms: &[Stmt], pos: Pos, ctx: bool) -> Ty {
+        self.async_step(pos, &format!("uses {}", k.name()));
+        if arms.len() < 2 { self.fail("ARMS", pos, format!("{} has fewer than two arms", k.name())); return Ty::Empty; }
+        let what: &'static str = match k { Conc::Sync => "an arm of sync", Conc::Race => "an arm of race", Conc::Rush => "an arm of rush" };
+        let mut ts = Vec::with_capacity(arms.len());
+        for s in arms {
+            let e = match s {
+                Stmt::Ex(e) => e,
+                _ => { self.fail("ARMS", pos, format!("{} is a statement, not an expression", what)); return Ty::Empty; }
+            };
+            if !self.susp(e) {
+                let p = crate::eval::pos_of(e);
+                self.fail("ARMS", if p.line == 0 { pos } else { p }, format!("{} that doesn't suspend", what));
+                return Ty::Empty;
+            }
+            ts.push(self.arm(what, |c| c.expr(e, ctx)));
+        }
+        if self.err.is_some() || ts.iter().any(|t| *t == Ty::Void) { return Ty::Void; }
+        match k {
+            Conc::Sync => Ty::Tuple(ts.into_iter().map(settle).collect()),
+            Conc::Race | Conc::Rush => {
+                let mut t = ts[0].clone();
+                for x in &ts[1..] {
+                    t = match join(&t, x) { Some(j) => j, None => return self.ty_wrong(pos, format!("{}'s arms give {} and {}", k.name(), t.show(), x.show())) };
+                }
+                settle(t)
+            }
+        }
+    }
+    /// What a suspending step is called in a message, or None when `e` isn't one: `Sleep`, a call to a `<suspends>`
+    /// function, `Await`, `sync`, `race`, `rush` or `branch`. (`spawn` isn't: it starts its task and goes on.)
+    fn suspending(&self, e: &Expr) -> Option<String> {
+        match e {
+            Expr::Call(n, ..) if n == "Sleep" => Some("Sleep".into()),
+            Expr::Call(n, ..) if self.sigs.iter().any(|s| s.name == *n && s.suspends) => Some(format!("calling {}", n)),
+            Expr::Await(..) => Some("Await".into()),
+            Expr::Conc(k, ..) => Some(k.name().into()),
+            Expr::Branch(..) => Some("branch".into()),
+            _ => None,
+        }
+    }
+    fn susp(&self, e: &Expr) -> bool { suspends_in(e, &|n| self.sigs.iter().any(|s| s.name == n && s.suspends)) }
+    /// Where a `<suspends>` function may suspend: never in a failure context or a defer, and only where a whole value
+    /// stands (`ok`): a statement, the value bound or returned, the value `set` gives a var, an arm, or the bodies of the
+    /// `if`, `for`, `loop`, `case` and block standing there. Never inside a larger expression.
+    fn spots(&mut self, e: &Expr, ok: bool, ctx: bool, def: bool) {
+        if self.err.is_some() { return; }
+        if let Some(w) = self.suspending(e) {
+            let p = crate::eval::pos_of(e);
+            if ctx { self.fail("SUSPENDS", p, format!("{} suspends inside a failure context", w)); }
+            else if def { self.fail("SUSPENDS", p, format!("{} suspends inside a defer", w)); }
+            else if !ok { self.fail("SUSPENDS", p, format!("{} suspends inside a larger expression", w)); }
+        }
+        let no = |c: &mut Self, x: &Expr| c.spots(x, false, ctx, def);
+        match e {
+            Expr::Call(_, a, k, _, _) => { for x in a { no(self, x); } for (_, x) in k { no(self, x); } }
+            Expr::Await(a, _) | Expr::Field(a, _, _) | Expr::Query(a, _) | Expr::Neg(a, _) | Expr::Length(a, _) | Expr::TupleGet(a, _, _) => no(self, a),
+            Expr::Conc(_, arms, _) => self.spots_ss(arms, true, ctx, def),
+            Expr::Branch(b, _) => self.spots_ss(b, true, ctx, def),
+            // the call a spawn starts is its task's, not a step here; its arguments are
+            Expr::Spawn(b, _) => for s in b {
+                match s { Stmt::Ex(Expr::Call(_, a, k, _, _)) => { for x in a { no(self, x); } for (_, x) in k { no(self, x); } } _ => self.spots_ss(std::slice::from_ref(s), false, ctx, def) }
+            },
+            Expr::If(arms, els, _) => {
+                for (c, b) in arms { self.spots_ss(c, false, true, def); self.spots_ss(b, ok, ctx, def); }
+                if let Some(b) = els { self.spots_ss(b, ok, ctx, def); }
+            }
+            Expr::For(g, f, b, _) | Expr::First(g, f, b, _) => {
+                match g { Gen::Each { list, .. } => no(self, list), Gen::Range { from, to, .. } => { no(self, from); no(self, to); } }
+                self.spots_ss(f, false, true, def);
+                self.spots_ss(b, ok && matches!(e, Expr::For(..)), ctx, def);
+            }
+            Expr::Loop(b, _) | Expr::Block(b) => self.spots_ss(b, ok, ctx, def),
+            Expr::Case(x, arms, _) => { no(self, x); for (_, _, y) in arms { self.spots(y, ok, ctx, def); } }
+            Expr::Opt(b, _) => self.spots_ss(b, false, true, def),
+            Expr::Or(a, b, _) => { self.spots(a, false, true, def); no(self, b); }
+            Expr::Not(a, _) => self.spots(a, false, true, def),
+            Expr::At(_, s, _) => for z in s { if let Seg::Ex(y) = z { no(self, y); } },
+            Expr::Index(a, b, _) | Expr::Bin(_, a, b, _) | Expr::Cmp(_, a, b, _) | Expr::And(a, b) => { no(self, a); no(self, b); }
+            Expr::List(l) | Expr::Tuple(l, _) => for x in l { no(self, x); },
+            Expr::Interp(parts, _) => for p in parts { if let IPart::Ex(y) = p { no(self, y); } },
+            Expr::Map(kv, _) => for (k, v) in kv { no(self, k); no(self, v); },
+            Expr::Construct(_, f, _) => for (_, y, _) in f { no(self, y); },
+            Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) => {}
+        }
+    }
+    fn spots_ss(&mut self, l: &[Stmt], ok: bool, ctx: bool, def: bool) {
+        for s in l {
+            match s {
+                Stmt::Bind(_, _, x, _, _) | Stmt::Ex(x) | Stmt::Return(Some(x), _) => self.spots(x, ok, ctx, def),
+                Stmt::Set(root, segs, _, v, _) => {
+                    for z in segs { if let Seg::Ex(y) = z { self.spots(y, false, ctx, def); } }
+                    let var = matches!(root, Root::Local(_)) && segs.iter().all(|z| matches!(z, Seg::Lit(_)));
+                    self.spots(v, ok && var, ctx, def);
+                }
+                Stmt::Defer(b, _) => self.spots_ss(b, false, ctx, true),
+                Stmt::Break(_) | Stmt::Return(None, _) => {}
+            }
+        }
+    }
     fn case_wrong(&mut self, pos: Pos, t: &Ty) -> Ty { self.ty_wrong(pos, format!("case matches an int, a string, a logic value or an enum, not {}", t.show())) }
     fn tuple_item(&mut self, t: Ty, i: usize, pos: Pos) -> Ty {
         match t {
@@ -831,6 +1009,7 @@ impl<'a> Ck<'a> {
         }
     }
     fn call(&mut self, n: &str, args: &[Expr], named: &[(String, Expr)], brackets: bool, pos: Pos, ctx: bool) -> Ty {
+        let spawning = std::mem::replace(&mut self.spawning, false);
         if let Some((_, t)) = self.has(n) {
             // x[i] on a local is an index; x(0) is a tuple's item
             if brackets && args.len() == 1 && named.is_empty() {
@@ -844,6 +1023,7 @@ impl<'a> Ck<'a> {
             return Ty::Empty;
         }
         if let Some((np, fails)) = builtin(n) {
+            if n == "Sleep" { self.async_step(pos, "calls Sleep"); }
             if np != args.len() { self.fail("ARITY", pos, format!("{} takes {} argument(s), given {}", n, np, args.len())); return Ty::Empty; }
             if let Some((k, _)) = named.first() { self.fail("ARITY", pos, format!("{} has no ?{}", n, k)); return Ty::Empty; }
             let tys: Vec<Ty> = args.iter().map(|a| self.expr(a, ctx)).collect();
@@ -871,7 +1051,54 @@ impl<'a> Ck<'a> {
         if s.fails && !brackets { self.fail("CALL_BRACKETS", pos, format!("{} can fail and is called with parentheses", n)); return Ty::Empty; }
         if !s.fails && brackets { self.fail("CALL_BRACKETS", pos, format!("{} can't fail and is called with brackets", n)); return Ty::Empty; }
         if s.heap > self.heap { self.needs(s.heap, pos, &format!("calls {}, which is <{}>", n, s.heap.name())); return Ty::Empty; }
+        if s.suspends && !spawning { self.async_step(pos, &format!("calls {}, which is <suspends>", n)); }
         if s.fails { self.outside(ctx, pos, &format!("calling {}", n)); }
         s.result
+    }
+}
+
+/// A step that suspends on its own: `Sleep`, a call to a `<suspends>` function (`is`), `Await`, `sync`, `race`, `rush`
+/// or `branch`. (`spawn` isn't: it starts its task and goes on.)
+pub fn suspending_step(e: &Expr, is: &dyn Fn(&str) -> bool) -> bool {
+    match e {
+        Expr::Call(n, ..) => n == "Sleep" || is(n),
+        Expr::Await(..) | Expr::Conc(..) | Expr::Branch(..) => true,
+        _ => false,
+    }
+}
+
+/// `e` holds a step that suspends (not counting what a `spawn` runs); `is` tells the `<suspends>` functions.
+pub fn suspends_in(e: &Expr, is: &dyn Fn(&str) -> bool) -> bool {
+    if suspending_step(e, is) { return true; }
+    let ss = |l: &[Stmt]| l.iter().any(|s| suspends_in_s(s, is));
+    let x = |y: &Expr| suspends_in(y, is);
+    match e {
+        Expr::Spawn(..) => false,
+        Expr::Call(_, a, k, _, _) => a.iter().chain(k.iter().map(|z| &z.1)).any(x),
+        Expr::At(_, s, _) => s.iter().any(|z| matches!(z, Seg::Ex(y) if x(y))),
+        Expr::Field(a, _, _) | Expr::Query(a, _) | Expr::Neg(a, _) | Expr::Not(a, _) | Expr::Length(a, _) | Expr::TupleGet(a, _, _) | Expr::Await(a, _) => x(a),
+        Expr::Index(a, b, _) | Expr::Bin(_, a, b, _) | Expr::Cmp(_, a, b, _) | Expr::And(a, b) | Expr::Or(a, b, _) => x(a) || x(b),
+        Expr::List(l) | Expr::Tuple(l, _) => l.iter().any(x),
+        Expr::Interp(parts, _) => parts.iter().any(|p| matches!(p, IPart::Ex(y) if x(y))),
+        Expr::If(arms, els, _) => arms.iter().any(|(c, b)| ss(c) || ss(b)) || els.as_ref().map_or(false, |b| ss(b)),
+        Expr::For(g, f, b, _) | Expr::First(g, f, b, _) => {
+            let from = match g { Gen::Each { list, .. } => x(list), Gen::Range { from, to, .. } => x(from) || x(to) };
+            from || ss(f) || ss(b)
+        }
+        Expr::Block(b) | Expr::Opt(b, _) | Expr::Loop(b, _) | Expr::Conc(_, b, _) | Expr::Branch(b, _) => ss(b),
+        Expr::Map(kv, _) => kv.iter().any(|(k, v)| x(k) || x(v)),
+        Expr::Construct(_, f, _) => f.iter().any(|(_, y, _)| x(y)),
+        Expr::Case(c, arms, _) => x(c) || arms.iter().any(|(_, _, y)| x(y)),
+        Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) => false,
+    }
+}
+
+/// A statement holds a step that suspends.
+pub fn suspends_in_s(s: &Stmt, is: &dyn Fn(&str) -> bool) -> bool {
+    match s {
+        Stmt::Bind(_, _, x, _, _) | Stmt::Ex(x) | Stmt::Return(Some(x), _) => suspends_in(x, is),
+        Stmt::Set(_, segs, _, v, _) => segs.iter().any(|z| matches!(z, Seg::Ex(y) if suspends_in(y, is))) || suspends_in(v, is),
+        Stmt::Defer(b, _) => b.iter().any(|x| suspends_in_s(x, is)),
+        Stmt::Break(_) | Stmt::Return(None, _) => false,
     }
 }

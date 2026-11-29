@@ -20,10 +20,15 @@
 //! Rollback: everything a context writes to the Atlas is held in its journal (`Tx`). Reads see the journal over the
 //! atlas snapshot. When a context fails, its journal goes back to how it was when the context began, and every var it
 //! changed gets back the value it had then (the undo log), as Verse rolls back a `var`.
+//!
+//! Tasks (phase V6): the steps that suspend run in `task`, which keeps one frame of names per task and hands this
+//! evaluator the frame of the task running now; `spawn` only starts a task here. Cancelling travels up as `CANCEL`, a
+//! jump like `return`, so the defers on its way run.
 
 use crate::json::{index_of, Val};
 use crate::lex::Pos;
 use crate::parse::{Bin, Cmp, Decl, Expr, Gen, IPart, Pat, Root, Seg, SetOp, Stmt};
+use crate::task::MAX_TASKS;
 use crate::types::{Ty, Types};
 
 /// Bounds: every evaluation is bounded in steps and call depth, so it always ends.
@@ -38,24 +43,45 @@ pub struct Fail { pub code: &'static str, pub pos: Pos, pub detail: String, pub 
 
 pub type R<X> = Result<X, Fail>;
 
-fn soft<X>(code: &'static str, pos: Pos, detail: String) -> R<X> { Err(Fail { code, pos, detail, hard: false }) }
-fn hard<X>(code: &'static str, pos: Pos, detail: String) -> R<X> { Err(Fail { code, pos, detail, hard: true }) }
+pub(crate) fn soft<X>(code: &'static str, pos: Pos, detail: String) -> R<X> { Err(Fail { code, pos, detail, hard: false }) }
+pub(crate) fn hard<X>(code: &'static str, pos: Pos, detail: String) -> R<X> { Err(Fail { code, pos, detail, hard: true }) }
 
-/// A `break` or `return` on its way up: not a failure.
-pub fn is_jump(f: &Fail) -> bool { f.code == "BREAK" || f.code == "RETURN" }
+/// A `break` or `return` on its way up, or a task being cancelled (`CANCEL`, see `task`): not a failure.
+pub fn is_jump(f: &Fail) -> bool { f.code == "BREAK" || f.code == "RETURN" || f.code == "CANCEL" }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct OutOp { pub op: &'static str, pub path: Vec<String>, pub value: Val }
 
 #[derive(Clone, Default)]
-struct Tx { writes: Vec<(Vec<String>, Val)>, ops: Vec<OutOp> }
+pub(crate) struct Tx {
+    pub(crate) writes: Vec<(Vec<String>, Val)>,
+    pub(crate) ops: Vec<OutOp>,
+    /// for each op, the task that made it and where, so a task that fails can be rolled back (see `task`)
+    pub(crate) by: Vec<(u32, Pos)>,
+}
+
+/// What a task runs (see `task`): an arm of `sync`, `race` or `rush`, a `branch`'s body, or the call a `spawn` starts.
+pub(crate) enum Start<'a> { Arm(&'a Expr), Body(&'a [Stmt]), Call(String, Vec<Val>, Vec<(String, Val)>, Pos) }
+
+/// What is a task's own while it runs: its names, its calls and what they started. The evaluator holds the frame of the
+/// task running now; the others wait in theirs (`swap_frame`).
+#[derive(Clone, Default)]
+pub(crate) struct Frame {
+    locals: Vec<(String, Val)>,
+    undo: Vec<(usize, Val)>,
+    marks: Vec<usize>,
+    base: usize,
+    depth: u32,
+    ret: Option<Val>,
+    owned: Vec<Vec<u32>>,
+}
 
 pub struct Ev<'a> {
-    decls: &'a [Decl],
+    pub(crate) decls: &'a [Decl],
     types: Types,
     atlas: &'a Val,
-    tx: Tx,
-    locals: Vec<(String, Val)>,
+    pub(crate) tx: Tx,
+    pub(crate) locals: Vec<(String, Val)>,
     /// vars changed inside a failure context: (place in `locals`, value before), so a failed context can put them back
     undo: Vec<(usize, Val)>,
     /// where each open failure context starts in `undo`
@@ -64,11 +90,21 @@ pub struct Ev<'a> {
     steps: u32,
     depth: u32,
     /// the value a `return` on its way up gives
-    ret: Option<Val>,
+    pub(crate) ret: Option<Val>,
+    /// for each call open in the running task (and the task itself), the tasks it started that end when it ends: its
+    /// `branch`es and what its `rush`es left running
+    pub(crate) owned: Vec<Vec<u32>>,
+    /// tasks started and not yet handed to the scheduler: number, what it runs, its frame
+    pub(crate) starts: Vec<(u32, Start<'a>, Frame)>,
+    /// the number the next task gets (the run's main task is 0)
+    pub(crate) next_task: u32,
+    /// the task running now
+    pub(crate) task: u32,
 }
 
 #[derive(Debug, PartialEq)]
-pub enum RuleOut { Done(Vec<OutOp>), Failed(Fail) }
+/// A handler's outcome: its ops and the tasks that failed alone (see `task`), or its failure.
+pub enum RuleOut { Done(Vec<OutOp>, Vec<Fail>), Failed(Fail) }
 
 fn walk<'v>(v: &'v Val, path: &[String]) -> Option<&'v Val> {
     let mut cur = v;
@@ -90,18 +126,43 @@ fn put(root: &mut Val, rel: &[String], val: Val) -> bool {
 
 impl<'a> Ev<'a> {
     pub fn new(decls: &'a [Decl], atlas: &'a Val) -> Self {
-        Ev { decls, types: types_of(decls), atlas, tx: Tx::default(), locals: Vec::new(), undo: Vec::new(), marks: Vec::new(), base: 0, steps: 0, depth: 0, ret: None }
+        Ev { decls, types: types_of(decls), atlas, tx: Tx::default(), locals: Vec::new(), undo: Vec::new(), marks: Vec::new(), base: 0, steps: 0, depth: 0, ret: None,
+            owned: Vec::new(), starts: Vec::new(), next_task: 1, task: 0 }
+    }
+
+    // ---------- tasks ----------
+    /// Puts `f` in place of the running task's frame, and the running task's frame in `f`.
+    pub(crate) fn swap_frame(&mut self, f: &mut Frame) {
+        std::mem::swap(&mut self.locals, &mut f.locals);
+        std::mem::swap(&mut self.undo, &mut f.undo);
+        std::mem::swap(&mut self.marks, &mut f.marks);
+        std::mem::swap(&mut self.base, &mut f.base);
+        std::mem::swap(&mut self.depth, &mut f.depth);
+        std::mem::swap(&mut self.ret, &mut f.ret);
+        std::mem::swap(&mut self.owned, &mut f.owned);
+    }
+    /// A frame for an arm or a branch: the names it can see, as they are now.
+    pub(crate) fn snapshot(&self) -> Frame {
+        Frame { locals: self.locals[self.base..].to_vec(), depth: self.depth, ..Frame::default() }
+    }
+    /// Starts a task (it runs when the scheduler next gets its turn); its number, or a fault past the bound on tasks.
+    pub(crate) fn new_task(&mut self, s: Start<'a>, f: Frame, pos: Pos) -> R<u32> {
+        if self.next_task >= MAX_TASKS { return hard("LIMIT", pos, format!("more than {} tasks", MAX_TASKS)); }
+        let id = self.next_task;
+        self.next_task += 1;
+        self.starts.push((id, s, f));
+        Ok(id)
     }
 
     /// The place in the Atlas at `path`, read as its declared type: MISSING when it isn't there, SHAPE when it doesn't
     /// fit its type.
-    fn read_typed(&self, path: &[String], pos: Pos) -> R<Val> {
+    pub(crate) fn read_typed(&self, path: &[String], pos: Pos) -> R<Val> {
         let raw = match self.read(path) { Some(v) => v, None => return soft("MISSING", pos, format!("{} isn't in the Atlas", shown(path))) };
         let t = match self.types.path_ty(path) { Some(t) => t, None => return hard("TYPE", pos, format!("{} has no type", shown(path))) };
         match self.types.from_json(&raw, &t, 0) { Some(v) => Ok(v), None => soft("SHAPE", pos, format!("{} isn't {}", shown(path), t.show())) }
     }
 
-    fn tick(&mut self, pos: Pos) -> R<()> {
+    pub(crate) fn tick(&mut self, pos: Pos) -> R<()> {
         self.steps += 1;
         if self.steps > MAX_STEPS { return hard("LIMIT", pos, format!("more than {} steps", MAX_STEPS)); }
         Ok(())
@@ -141,13 +202,13 @@ impl<'a> Ev<'a> {
     }
 
     // ---------- statements ----------
-    fn block(&mut self, l: &[Stmt]) -> R<Val> {
+    pub(crate) fn block(&mut self, l: &[Stmt]) -> R<Val> {
         let n = self.locals.len();
         let r = self.stmts(l);
         self.locals.truncate(n);
         r
     }
-    fn stmts(&mut self, l: &[Stmt]) -> R<Val> {
+    pub(crate) fn stmts(&mut self, l: &[Stmt]) -> R<Val> {
         let mut last = Val::Unit;
         let mut defers: Vec<&[Stmt]> = Vec::new();
         let mut r = Ok(());
@@ -167,7 +228,7 @@ impl<'a> Ev<'a> {
             }
         }
     }
-    fn stmt(&mut self, s: &Stmt) -> R<Val> {
+    pub(crate) fn stmt(&mut self, s: &Stmt) -> R<Val> {
         match s {
             Stmt::Bind(n, _, e, _, pos) => {
                 let v = self.expr(e)?;
@@ -218,22 +279,31 @@ impl<'a> Ev<'a> {
                 self.set_atlas(path, op, val, pos)
             }
             Root::Local(n) => {
-                let at = match self.local_at(n) { Some(i) => i, None => return hard("UNKNOWN_NAME", pos, format!("{} has no value here", n)) };
-                let mut keys = Vec::with_capacity(segs.len());
-                for s in segs {
-                    match s { Seg::Lit(k) => keys.push((Val::Str(k.clone()), true, pos)), Seg::Ex(e) => keys.push((self.expr(e)?, false, pos_of(e))) }
-                }
+                let keys = self.keys(segs, pos)?;
                 let val = self.expr(v)?;
-                if matches!(val, Val::Unit) { return hard("TYPE", pos, "set needs a value".into()); }
-                let mut cur = self.locals[at].1.clone();
-                change(&mut cur, &keys, op, val, pos)?;
-                if let Some(&m) = self.marks.last() {
-                    if !self.undo[m..].iter().any(|(i, _)| *i == at) { let old = self.locals[at].1.clone(); self.undo.push((at, old)); }
-                }
-                self.locals[at].1 = cur;
-                Ok(())
+                self.set_local(n, &keys, op, val, pos)
             }
         }
+    }
+    /// The keys of a part of a var: `.field` (true) or `[index]` (false), each with where it is written.
+    pub(crate) fn keys(&mut self, segs: &[Seg], pos: Pos) -> R<Vec<(Val, bool, Pos)>> {
+        let mut keys = Vec::with_capacity(segs.len());
+        for s in segs {
+            match s { Seg::Lit(k) => keys.push((Val::Str(k.clone()), true, pos)), Seg::Ex(e) => keys.push((self.expr(e)?, false, pos_of(e))) }
+        }
+        Ok(keys)
+    }
+    /// `set` on the var `n` (at `keys`, a part of it) with a value already worked out.
+    pub(crate) fn set_local(&mut self, n: &str, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Pos) -> R<()> {
+        let at = match self.local_at(n) { Some(i) => i, None => return hard("UNKNOWN_NAME", pos, format!("{} has no value here", n)) };
+        if matches!(val, Val::Unit) { return hard("TYPE", pos, "set needs a value".into()); }
+        let mut cur = self.locals[at].1.clone();
+        change(&mut cur, keys, op, val, pos)?;
+        if let Some(&m) = self.marks.last() {
+            if !self.undo[m..].iter().any(|(i, _)| *i == at) { let old = self.locals[at].1.clone(); self.undo.push((at, old)); }
+        }
+        self.locals[at].1 = cur;
+        Ok(())
     }
 
     fn set_atlas(&mut self, path: Vec<String>, op: SetOp, val: Val, pos: Pos) -> R<()> {
@@ -242,7 +312,7 @@ impl<'a> Ev<'a> {
         match op {
             SetOp::Eq => {
                 self.write(&path, val.clone(), pos)?;
-                self.tx.ops.push(OutOp { op: "set", path, value: val });
+                self.op(OutOp { op: "set", path, value: val }, pos);
             }
             SetOp::Add | SetOp::Sub => match (cur(self)?, val) {
                 (a @ (Val::Int(_) | Val::Float(_)), b @ (Val::Int(_) | Val::Float(_))) => {
@@ -251,7 +321,7 @@ impl<'a> Ev<'a> {
                     out_check(&n, pos)?;
                     out_check(&by, pos)?;
                     self.write(&path, n, pos)?;
-                    self.tx.ops.push(OutOp { op: "delta", path, value: by });
+                    self.op(OutOp { op: "delta", path, value: by }, pos);
                 }
                 (Val::List(mut l), Val::List(items)) => {
                     let mut ops = Vec::with_capacity(items.len());
@@ -266,12 +336,12 @@ impl<'a> Ev<'a> {
                         ops.push(OutOp { op: if op == SetOp::Add { "add" } else { "remove" }, path: path.clone(), value: x });
                     }
                     self.write(&path, Val::List(l), pos)?;
-                    self.tx.ops.extend(ops);
+                    for o in ops { self.op(o, pos); }
                 }
                 (Val::Str(a), Val::Str(b)) if op == SetOp::Add => {
                     let t = Val::Str(a + &b);
                     self.write(&path, t.clone(), pos)?;
-                    self.tx.ops.push(OutOp { op: "set", path, value: t });
+                    self.op(OutOp { op: "set", path, value: t }, pos);
                 }
                 (a, b) => return hard("TYPE", pos, format!("{} can't take {} and {}", op.text(), a.kind(), b.kind())),
             },
@@ -279,14 +349,54 @@ impl<'a> Ev<'a> {
                 let n = arith(if op == SetOp::Mul { Bin::Mul } else { Bin::Div }, cur(self)?, val, pos)?;
                 out_check(&n, pos)?;
                 self.write(&path, n.clone(), pos)?;
-                self.tx.ops.push(OutOp { op: "set", path, value: n });
+                self.op(OutOp { op: "set", path, value: n }, pos);
             }
         }
         Ok(())
     }
 
+    fn op(&mut self, o: OutOp, pos: Pos) { self.tx.ops.push(o); self.tx.by.push((self.task, pos)); }
+
+    /// Rolls back what task `id` changed in the Atlas: its ops are taken out and the others are made again, in order,
+    /// on the Atlas as it was. An op that can't be made without what was rolled back is left out too; each such op
+    /// comes back as an `UNDONE` fault at the place it was made.
+    pub(crate) fn roll_back(&mut self, id: u32) -> Vec<Fail> {
+        if !self.tx.by.iter().any(|b| b.0 == id) { return Vec::new(); }
+        let old = std::mem::take(&mut self.tx);
+        let mut left = Vec::new();
+        for (o, (t, pos)) in old.ops.into_iter().zip(old.by) {
+            if t == id { continue; }
+            match self.redo(&o, pos) {
+                Ok(()) => { self.tx.ops.push(o); self.tx.by.push((t, pos)); }
+                Err(f) => left.push(Fail { code: "UNDONE", pos, detail: format!("a change left out: it needed what a failed task changed ({}, {})", f.code, f.detail), hard: true }),
+            }
+        }
+        left
+    }
+    /// Makes an op again on the Atlas as the journal has it.
+    fn redo(&mut self, o: &OutOp, pos: Pos) -> R<()> {
+        let p = &o.path;
+        match o.op {
+            "set" => self.write(p, o.value.clone(), pos),
+            "delta" => { let n = arith(Bin::Add, self.read_typed(p, pos)?, o.value.clone(), pos)?; out_check(&n, pos)?; self.write(p, n, pos) }
+            _ => match self.read_typed(p, pos)? {
+                Val::List(mut l) => {
+                    let at = l.iter().position(|y| *y == o.value);
+                    if o.op == "add" {
+                        if at.is_some() { return soft("IN_LIST", pos, format!("an item is already in {}", shown(p))); }
+                        l.push(o.value.clone());
+                    } else {
+                        match at { Some(i) => { l.remove(i); } None => return soft("MISSING", pos, format!("an item isn't in {}", shown(p))) }
+                    }
+                    self.write(p, Val::List(l), pos)
+                }
+                x => hard("TYPE", pos, format!("{} can't take {}", o.op, x.kind())),
+            },
+        }
+    }
+
     /// Runs `f` as a failure context: when it fails (soft), the journal and the names go back to where they were.
-    fn context<X>(&mut self, f: impl FnOnce(&mut Self) -> R<X>) -> R<X> { self.trial(f, false) }
+    pub(crate) fn context<X>(&mut self, f: impl FnOnce(&mut Self) -> R<X>) -> R<X> { self.trial(f, false) }
 
     /// Runs `f` with rollback: the journal, the names and the vars go back to where they were when it fails (soft), or
     /// always when `always` is set (`not`).
@@ -458,14 +568,7 @@ impl<'a> Ev<'a> {
             Expr::Case(x, arms, pos) => {
                 let v = self.expr(x)?;
                 for (p, _, e) in arms {
-                    let hit = match (p, &v) {
-                        (Pat::Any, _) => true,
-                        (Pat::Int(a), Val::Int(b)) => a == b,
-                        (Pat::Str(a), Val::Str(b)) | (Pat::Enum(_, a), Val::Str(b)) => a == b,
-                        (Pat::Bool(a), Val::Bool(b)) => a == b,
-                        _ => false,
-                    };
-                    if hit { return self.expr(e); }
+                    if hit(p, &v) { return self.expr(e); }
                 }
                 soft("NO_MATCH", *pos, "no pattern matched".into())
             }
@@ -477,6 +580,19 @@ impl<'a> Ev<'a> {
                     Err(f) => return Err(f),
                 }
             },
+            Expr::Spawn(b, pos) => match b.as_slice() {
+                [Stmt::Ex(Expr::Call(n, args, named, _, _))] => {
+                    let mut vals = Vec::with_capacity(args.len());
+                    for a in args { vals.push(self.expr(a)?); }
+                    let mut nv = Vec::with_capacity(named.len());
+                    for (k, a) in named { nv.push((k.clone(), self.expr(a)?)); }
+                    let id = self.new_task(Start::Call(n.clone(), vals, nv, *pos), Frame::default(), *pos)?;
+                    Ok(Val::Task(id))
+                }
+                _ => hard("SPAWN", *pos, "spawn takes one call".into()),
+            },
+            // the checker keeps every step that suspends in a <suspends> function, where `task` runs it
+            Expr::Conc(_, _, pos) | Expr::Branch(_, pos) | Expr::Await(_, pos) => hard("SUSPENDS", *pos, "a step that suspends outside a task".into()),
             Expr::Construct(n, fields, pos) => {
                 let want: Vec<String> = match self.types.fields(n) { Some(f) => f.iter().map(|x| x.0.clone()).collect(), None => return hard("TYPE", *pos, format!("there is no struct {}", n)) };
                 let mut got: Vec<(String, Val)> = Vec::with_capacity(fields.len());
@@ -492,7 +608,7 @@ impl<'a> Ev<'a> {
     }
 
     /// The names each pass of a `for` or `first` binds, in order.
-    fn items(&mut self, g: &Gen, what: &str, pos: Pos) -> R<Vec<Vec<(String, Val)>>> {
+    pub(crate) fn items(&mut self, g: &Gen, what: &str, pos: Pos) -> R<Vec<Vec<(String, Val)>>> {
         match g {
             Gen::Each { index, var, list } => {
                 let pairs: Vec<(Val, Val)> = match self.expr(list)? {
@@ -540,8 +656,19 @@ impl<'a> Ev<'a> {
     fn call(&mut self, name: &str, args: Vec<Val>, named: Vec<(String, Val)>, pos: Pos) -> R<Val> {
         if crate::check::builtin(name).is_some() {
             if !named.is_empty() { return hard("ARITY", pos, format!("{} has no named parameters", name)); }
+            if name == "Sleep" { return hard("SUSPENDS", pos, "Sleep outside a task".into()); }
             return builtin(name, args, pos);
         }
+        if self.decls.iter().any(|d| matches!(d, Decl::Func { name: n, effects, .. } if n == name && crate::check::suspends(effects))) {
+            return hard("SUSPENDS", pos, format!("{} is <suspends> and is called outside a task", name));
+        }
+        let (body, n, base) = self.enter(name, args, named, pos)?;
+        let r = self.body(body);
+        self.leave(n, base);
+        r
+    }
+    /// Starts a call of the function `name`: its arguments become its names. Gives its body and what `leave` puts back.
+    pub(crate) fn enter(&mut self, name: &str, args: Vec<Val>, named: Vec<(String, Val)>, pos: Pos) -> R<(&'a Expr, usize, usize)> {
         let (params, want, body) = match self.decls.iter().find(|d| matches!(d, Decl::Func { name: n, .. } if n == name)) {
             Some(Decl::Func { params, named, body, .. }) => (params, named, body),
             _ => return hard("UNKNOWN_FUNCTION", pos, format!("there is no function {}", name)),
@@ -556,13 +683,13 @@ impl<'a> Ev<'a> {
         self.base = n;
         for ((p, _), a) in params.iter().zip(args) { self.locals.push((p.clone(), a)); }
         self.locals.extend(named);
-        let r = self.body(body);
-        self.locals.truncate(n); self.base = base; self.depth -= 1;
-        r
+        Ok((body, n, base))
     }
+    /// Ends a call `enter` started.
+    pub(crate) fn leave(&mut self, n: usize, base: usize) { self.locals.truncate(n); self.base = base; self.depth -= 1; }
 
     /// A function's body: its value, or the value its `return` gives.
-    fn body(&mut self, body: &Expr) -> R<Val> {
+    pub(crate) fn body(&mut self, body: &Expr) -> R<Val> {
         match self.expr(body) {
             Err(f) if f.code == "RETURN" => Ok(self.ret.take().unwrap_or(Val::Unit)),
             // the checker keeps break inside its loop; one that got out is a fault
@@ -574,7 +701,7 @@ impl<'a> Ev<'a> {
     // ---------- running a declaration ----------
     /// Binds a function's parameters, positional and named, by name from the request's arguments record, each read as
     /// its declared type.
-    fn bind_args(&mut self, params: &[(String, Ty)], args: &Val, pos: Pos) -> R<()> {
+    pub(crate) fn bind_args(&mut self, params: &[(String, Ty)], args: &Val, pos: Pos) -> R<()> {
         if !matches!(args, Val::Rec(_)) { return hard("ARG_MISSING", pos, "the arguments are a record".into()); }
         for (p, t) in params {
             match args.get(p) {
@@ -589,31 +716,11 @@ impl<'a> Ev<'a> {
     }
 
     /// The function `name`, with its parameters (positional, then named) and body.
-    fn func(&self, name: &str) -> Option<(Vec<(String, Ty)>, &'a Expr, Pos)> {
+    pub(crate) fn func(&self, name: &str) -> Option<(Vec<(String, Ty)>, &'a Expr, Pos)> {
         self.decls.iter().find_map(|d| match d {
             Decl::Func { name: n, params, named, body, pos, .. } if n == name => Some((params.iter().chain(named.iter()).cloned().collect(), body, *pos)),
             _ => None,
         })
-    }
-
-    /// One subscription's handler, as its own failure context: it does everything or nothing.
-    pub fn handler(mut self, name: &str, args: &Val, at: Pos) -> RuleOut {
-        let (params, body, _) = match self.func(name) { Some(x) => x, None => return RuleOut::Failed(Fail { code: "UNKNOWN_FUNCTION", pos: at, detail: format!("there is no function {}", name), hard: true }) };
-        if let Err(f) = self.bind_args(&params, args, at) { return RuleOut::Failed(f); }
-        match self.body(body) {
-            Ok(_) => RuleOut::Done(self.tx.ops),
-            Err(f) => RuleOut::Failed(f),
-        }
-    }
-
-    /// One function run as a score: it gives its value or fails.
-    pub fn score(mut self, name: &str, args: &Val) -> R<Val> {
-        let (params, body, pos) = match self.func(name) { Some(x) => x, None => return hard("UNKNOWN_SCORE", Pos::default(), format!("there is no function {}", name)) };
-        self.bind_args(&params, args, pos)?;
-        match self.body(body)? {
-            Val::Unit => hard("TYPE", pos, format!("{} gives no value", name)),
-            v => { out_check(&v, pos)?; Ok(v) }
-        }
     }
 }
 
@@ -623,10 +730,21 @@ pub fn pos_of(e: &Expr) -> Pos {
         | Expr::Bin(_, _, _, p) | Expr::Cmp(_, _, _, p) | Expr::Or(_, _, p) | Expr::Not(_, p) | Expr::Call(_, _, _, _, p) | Expr::If(_, _, p)
         | Expr::For(_, _, _, p) | Expr::First(_, _, _, p) | Expr::Length(_, p) | Expr::Interp(_, p)
         | Expr::Opt(_, p) | Expr::Map(_, p) | Expr::Tuple(_, p) | Expr::TupleGet(_, _, p) | Expr::Construct(_, _, p)
-        | Expr::Case(_, _, p) | Expr::Loop(_, p) => *p,
+        | Expr::Case(_, _, p) | Expr::Loop(_, p) | Expr::Spawn(_, p) | Expr::Conc(_, _, p) | Expr::Branch(_, p) | Expr::Await(_, p) => *p,
         Expr::And(a, _) => pos_of(a),
         Expr::List(l) => l.first().map(pos_of).unwrap_or_default(),
         Expr::Block(_) | Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) => Pos::default(),
+    }
+}
+
+/// A `case` pattern matches the value.
+pub(crate) fn hit(p: &Pat, v: &Val) -> bool {
+    match (p, v) {
+        (Pat::Any, _) => true,
+        (Pat::Int(a), Val::Int(b)) => a == b,
+        (Pat::Str(a), Val::Str(b)) | (Pat::Enum(_, a), Val::Str(b)) => a == b,
+        (Pat::Bool(a), Val::Bool(b)) => a == b,
+        _ => false,
     }
 }
 
@@ -653,6 +771,7 @@ pub fn unsaved(v: &Val) -> Option<&'static str> {
         Val::Tuple(_) => Some("a tuple"),
         Val::Rat(..) => Some("a rational"),
         Val::Unit => Some("nothing"),
+        Val::Task(_) => Some("a task"),
         Val::List(l) => l.iter().find_map(unsaved),
         Val::Rec(r) => r.iter().find_map(|(_, x)| unsaved(x)),
         _ => None,
@@ -661,7 +780,7 @@ pub fn unsaved(v: &Val) -> Option<&'static str> {
 
 /// A value written out (to the Atlas, or as a score) is one JSON carries, and its ints are within 2^53 so a JSON reader
 /// holds them exactly. A fault otherwise (a bound reached).
-fn out_check(v: &Val, pos: Pos) -> R<()> {
+pub(crate) fn out_check(v: &Val, pos: Pos) -> R<()> {
     fn big(v: &Val) -> bool {
         match v {
             Val::Int(i) => i.unsigned_abs() > MAX_OUT as u64,

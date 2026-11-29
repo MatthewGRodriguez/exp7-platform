@@ -37,7 +37,12 @@ fn fns(c: &Circuit) -> Vec<&str> { c.decls.iter().filter(|d| matches!(d, Decl::F
 fn bad(c: &Circuit) -> Vec<(&str, &str)> { c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect() }
 fn ops(r: &RuleOut) -> String {
     match r {
-        RuleOut::Done(o) => o.iter().map(|o| format!("{} {} {}", o.op, o.path.join("/"), json::to_string(&o.value))).collect::<Vec<_>>().join("; "),
+        RuleOut::Done(o, failed) => {
+            let mut t = o.iter().map(|o| format!("{} {} {}", o.op, o.path.join("/"), json::to_string(&o.value))).collect::<Vec<_>>().join("; ");
+            // tasks that failed alone (phase V6), after the ops
+            if !failed.is_empty() { t += &format!(" | failed {}", failed.iter().map(|f| format!("{}@{}", f.code, f.pos.line)).collect::<Vec<_>>().join(", ")); }
+            t
+        }
         RuleOut::Failed(f) => format!("failed {}", f.code),
     }
 }
@@ -444,13 +449,13 @@ fn json_requests() {
     assert_eq!(a, r#"{"result":"done","decls":[{"kind":"function","name":"S","line":1,"params":[],"types":[],"named":[],"named_types":[],"result":"int","effects":["computes"],"decides":false},{"kind":"function","name":"F","line":2,"params":["X"],"types":["int"],"named":["Y"],"named_types":["[]string"],"result":"int","effects":["computes","decides"],"decides":true},{"kind":"subscribe","name":"E","line":4,"event":"E","handler":"H"},{"kind":"function","name":"H","line":5,"params":[],"types":[],"named":[],"named_types":[],"result":"void","effects":["transacts"],"decides":false},{"kind":"struct","name":"pt","line":6,"fields":["x:float","y:float"]},{"kind":"enum","name":"side","line":7,"values":["left","right"]}],"invalid":[{"code":"FAILABLE_OUTSIDE","kind":"function","name":"G","line":3,"col":28,"detail":"a comparison can fail outside a failure context"}]}"#);
     let src = r#"H(X:int)<transacts><decides>:void = {\n  X > 1\n  set Atlas.a = X\n}\nE.Subscribe(H)\natlas := struct{a:int}\n"#;
     let f = handle(&format!(r#"{{"op":"fire","src":"{}","event":"E","args":{{"X":2}},"atlas":{{"a":0}}}}"#, src));
-    assert_eq!(f, r#"{"result":"done","invalid":[],"rules":[{"line":5,"result":"done","ops":[{"op":"set","path":"a","value":2}]}]}"#);
+    assert_eq!(f, r#"{"result":"done","invalid":[],"rules":[{"line":5,"result":"done","ops":[{"op":"set","path":"a","value":2}],"failed_tasks":[]}]}"#);
     let f = handle(&format!(r#"{{"op":"fire","src":"{}","event":"E","args":{{"X":0}},"atlas":{{"a":0}}}}"#, src));
     assert!(f.contains(r#""result":"failed","failure":{"code":"FALSE""#) && !f.contains("skipped"), "{}", f);
     let s = handle(r#"{"op":"score","src":"S(X:int)<reads><decides>:int = X * 2\n","name":"S","args":{"X":21},"atlas":{}}"#);
-    assert_eq!(s, r#"{"result":"done","value":42}"#);
+    assert_eq!(s, r#"{"result":"done","value":42,"failed_tasks":[]}"#);
     let s = handle(r#"{"op":"score","src":"S(X:float)<computes>:float = X * 2.0\n","name":"S","args":{"X":0.25},"atlas":{}}"#);
-    assert_eq!(s, r#"{"result":"done","value":0.5}"#);
+    assert_eq!(s, r#"{"result":"done","value":0.5,"failed_tasks":[]}"#);
     let u = handle(r#"{"op":"score","src":"","name":"S","args":{},"atlas":{}}"#);
     assert!(u.contains(r#""code":"UNKNOWN_SCORE""#), "{}", u);
     // a <transacts> function isn't run as a score
@@ -522,7 +527,7 @@ UsesNoEffect()<computes>:int = NoEffect(1)
         ("CallsUp", "EFFECT", "CallsUp is <reads> and calls Up, which is <transacts>"),
         ("UsesNoEffect", "CALLS_LEFT_OUT", "calls NoEffect, which was left out"),
     ]);
-    for e in ["allocates", "suspends", "converges", "predicts"] {
+    for e in ["allocates", "converges", "predicts"] {
         let c = load(&format!("F()<computes><{}>:int = 1\n", e));
         assert_eq!(c.invalid[0].detail, format!("<{}> isn't an Exp7 effect", e));
     }
@@ -1230,4 +1235,305 @@ Returns()<computes>:int = { defer { return 1 }; 0 }
         ("InCondition", "DEFER", "a defer in a condition"),
         ("Returns", "RETURN", "return can't leave a defer"),
     ]);
+}
+
+// ---------- phase V6: concurrency ----------
+/// Helpers for the concurrency tests: `Put` adds N to Atlas.list (failing when it is there), `After` waits S seconds
+/// on the request's clock and then puts N, `W` waits and gives N.
+const TASKS: &str = r#"
+Put(N:int)<transacts><decides>:void =
+  set Atlas.list += array{N}
+After(S:float, N:int)<transacts><suspends>:int =
+  Sleep(S)
+  if (Put[N]) {}
+  N
+W(S:float, N:int)<computes><suspends>:int =
+  Sleep(S)
+  N
+"#;
+
+#[test]
+fn concurrency_runs_on_the_requests_clock() {
+    let src = format!("{}{}", TASKS, r#"
+Order()<transacts><suspends>:void =
+  spawn{ After(2.0, 20) }
+  spawn{ After(1.0, 10) }
+  After(3.0, 30)
+E1.Subscribe(Order)
+Sync()<transacts><suspends>:void =
+  T := sync:
+    After(2.0, 20)
+    After(1.0, 10)
+  if (Put[T(0) + T(1)]) {}
+E2.Subscribe(Sync)
+Race()<transacts><suspends>:void =
+  W := race:
+    After(2.0, 20)
+    After(1.0, 10)
+  Sleep(5.0)
+  if (Put[W + 1]) {}
+E3.Subscribe(Race)
+Rush()<transacts><suspends>:void =
+  W := rush:
+    After(2.0, 20)
+    After(1.0, 10)
+  if (Put[W + 1]) {}
+  Sleep(5.0)
+E4.Subscribe(Rush)
+Branch()<transacts><suspends>:void =
+  branch:
+    After(1.0, 10)
+    After(1.0, 11)
+  Sleep(1.5)
+  if (Put[100]) {}
+E5.Subscribe(Branch)
+Await()<transacts><suspends>:void =
+  T := spawn{ After(1.0, 10) }
+  V := T.Await()
+  if (Put[V + 1]) {}
+E6.Subscribe(Await)
+Defers()<transacts><suspends>:void =
+  race:
+    block:
+      defer:
+        if (Put[7]) {}
+      After(3.0, 30)
+    After(1.0, 10)
+E7.Subscribe(Defers)
+Nested()<transacts><suspends>:void =
+  race:
+    block:
+      sync:
+        After(1.0, 41)
+        After(5.0, 45)
+      0
+    After(2.0, 42)
+E8.Subscribe(Nested)
+Plain()<transacts>:void =
+  spawn{ After(1.0, 63) }
+  if (Put[64]) {}
+E9.Subscribe(Plain)
+Yield()<transacts><suspends>:void =
+  spawn{ After(0.0, 51) }
+  Sleep(0.0)
+  if (Put[52]) {}
+EA.Subscribe(Yield)
+Copy()<computes><suspends>:int =
+  var X:int = 5
+  T := sync:
+    block:
+      var Y:int = X + 1
+      W(1.0, Y)
+    W(1.0, X)
+  T(0) * 10 + T(1)
+Cases()<computes><suspends>:int =
+  var Total:int = 0
+  for (I := 1..3):
+    set Total = W(1.0, Total + I)
+  case (Total):
+    6 => W(1.0, 60)
+    _ => 0
+First()<computes><suspends>:int =
+  race:
+    W(2.0, 2)
+    W(1.0, 1)
+"#);
+    // spawned tasks run beside the handler; each wakes when the clock reaches it
+    assert_eq!(run(&src, "E1", "{}"), vec!["add list 10; add list 20; add list 30"]);
+    // sync waits for every arm and gives their values in arm order
+    assert_eq!(run(&src, "E2", "{}"), vec!["add list 10; add list 20; add list 30"]);
+    // race gives the first arm to end and cancels the rest
+    assert_eq!(run(&src, "E3", "{}"), vec!["add list 10; add list 11"]);
+    // rush gives the first arm to end and leaves the rest running until the call ends
+    assert_eq!(run(&src, "E4", "{}"), vec!["add list 10; add list 11; add list 20"]);
+    // a branch runs beside its call and is cancelled when the call ends
+    assert_eq!(run(&src, "E5", "{}"), vec!["add list 10; add list 100"]);
+    assert_eq!(run(&src, "E6", "{}"), vec!["add list 10; add list 11"]);
+    // a cancelled arm stops where it waits and runs its defers
+    assert_eq!(run(&src, "E7", "{}"), vec!["add list 10; add list 7"]);
+    // cancelling an arm cancels what it waits on
+    assert_eq!(run(&src, "E8", "{}"), vec!["add list 41; add list 42"]);
+    // a function that isn't <suspends> may spawn; what it starts runs after it
+    assert_eq!(run(&src, "E9", "{}"), vec!["add list 64; add list 63"]);
+    // Sleep(0.0) lets every task ready to run go first, in the order they went to sleep
+    assert_eq!(run(&src, "EA", "{}"), vec!["add list 52; add list 51"]);
+    // arms see the names as they are when the arms start
+    assert_eq!(score_of(&src, "Copy", "{}"), Ok("65".into()));
+    assert_eq!(score_of(&src, "Cases", "{}"), Ok("60".into()));
+    assert_eq!(score_of(&src, "First", "{}"), Ok("1".into()));
+}
+
+#[test]
+fn a_failing_task_fails_alone_and_bounds_hold() {
+    let src = format!("{}{}", TASKS, r#"
+Boom(S:float)<transacts><suspends>:int =
+  Sleep(S)
+  if (Put[99]) {}
+  Abs(-9223372036854775807 - 1)
+Fault()<transacts><suspends>:void =
+  spawn{ Boom(1.0) }
+  After(2.0, 20)
+E1.Subscribe(Fault)
+SyncFault()<transacts><suspends>:void =
+  sync:
+    Boom(1.0)
+    After(2.0, 20)
+E2.Subscribe(SyncFault)
+RaceFault()<transacts><suspends>:void =
+  W := race:
+    Boom(1.0)
+    After(2.0, 20)
+  if (Put[W + 1]) {}
+E3.Subscribe(RaceFault)
+AllFail()<transacts><suspends>:void =
+  race:
+    Boom(2.0)
+    Boom(1.0)
+E4.Subscribe(AllFail)
+AwaitFault()<transacts><suspends>:void =
+  T := spawn{ Boom(1.0) }
+  T.Await()
+E5.Subscribe(AwaitFault)
+Clock()<transacts><suspends>:void =
+  Sleep(86400.5)
+E6.Subscribe(Clock)
+Negative()<transacts><suspends>:void =
+  Sleep(-1.0)
+E7.Subscribe(Negative)
+Many()<transacts><suspends>:void =
+  for (I := 1..2000):
+    spawn{ After(1.0, I) }
+E8.Subscribe(Many)
+LateLimit()<transacts>:void =
+  spawn{ After(90000.0, 1) }
+E9.Subscribe(LateLimit)
+Grow(S:float)<transacts><suspends>:int =
+  if (Put[5]) {}
+  Sleep(S)
+  Abs(-9223372036854775807 - 1)
+Take()<transacts><decides>:void =
+  set Atlas.list -= array{5}
+Undone()<transacts><suspends>:void =
+  spawn{ Grow(2.0) }
+  Sleep(1.0)
+  if (Take[]) {}
+  After(3.0, 30)
+EA.Subscribe(Undone)
+"#);
+    // the spawned task faults alone: what it changed is rolled back, the handler carries on and lists it
+    assert_eq!(run(&src, "E1", "{}"), vec!["add list 20 | failed OVERFLOW@15"]);
+    // a change that needed what the failed task changed is left out too, listed as UNDONE where it was made
+    assert_eq!(run(&src, "EA", "{}"), vec!["add list 30 | failed OVERFLOW@56, UNDONE@58"]);
+    // whoever needs a failed task's value faults: sync when an arm faults
+    let c = ld(&src);
+    let out = fire(&c, "E2", &j("{}"), &atlas());
+    match &out[0].1 { RuleOut::Failed(f) => assert_eq!((f.code, f.detail.as_str()), ("TASK", "an arm of sync failed: OVERFLOW at 15:3")), r => panic!("{:?}", r) }
+    // race carries on with the arms left
+    assert_eq!(run(&src, "E3", "{}"), vec!["add list 20; add list 21 | failed OVERFLOW@15"]);
+    let out = fire(&c, "E4", &j("{}"), &atlas());
+    match &out[0].1 { RuleOut::Failed(f) => assert_eq!(f.detail, "every arm of race failed, the first: OVERFLOW at 15:3"), r => panic!("{:?}", r) }
+    let out = fire(&c, "E5", &j("{}"), &atlas());
+    match &out[0].1 { RuleOut::Failed(f) => assert_eq!((f.code, f.detail.as_str()), ("TASK", "the task failed: OVERFLOW at 15:3")), r => panic!("{:?}", r) }
+    // bounds: the clock, the number of tasks; reaching one fails the whole handler, even in a spawned task
+    assert_eq!(run(&src, "E6", "{}"), vec!["failed LIMIT"]);
+    assert_eq!(run(&src, "E7", "{}"), vec!["failed TIME"]);
+    assert_eq!(run(&src, "E8", "{}"), vec!["failed LIMIT"]);
+    assert_eq!(run(&src, "E9", "{}"), vec!["failed LIMIT"]);
+    // the answer lists the tasks that failed alone
+    let req = format!(r#"{{"op":"fire","src":{},"event":"E1","args":{{}},"atlas":{}}}"#, json::to_string(&Val::Str(format!("{}\n{}", src, SHAPE))), json::to_string(&atlas()));
+    let a = handle(&req);
+    assert!(a.contains(r#""failed_tasks":[{"code":"OVERFLOW","kind":"fault","line":15,"col":3"#), "{}", a);
+}
+
+#[test]
+fn concurrency_is_checked_at_load() {
+    let c = load(r#"
+W(S:float)<computes><suspends>:int =
+  Sleep(S)
+  1
+NotSusp()<computes>:int =
+  Sleep(1.0)
+  1
+CallsW()<computes>:int =
+  W(1.0)
+Both()<computes><suspends><decides>:int = 1
+Larger()<computes><suspends>:int =
+  W(1.0) + 1
+InCond()<computes><suspends>:int =
+  if (W(1.0) > 0) then 1 else 2
+InDefer()<computes><suspends>:int =
+  defer:
+    Sleep(1.0)
+  1
+OneArm()<computes><suspends>:int =
+  race:
+    W(1.0)
+NoSuspArm()<computes><suspends>:int =
+  race:
+    W(1.0)
+    2
+SetOuter()<computes><suspends>:int =
+  var X:int = 0
+  sync:
+    block:
+      set X = 1
+      W(1.0)
+    W(2.0)
+  X
+BreakArm()<computes><suspends>:int =
+  loop:
+    race:
+      block:
+        W(1.0)
+        break
+      W(1.0)
+  1
+EmptyBranch()<computes><suspends>:void =
+  branch:
+    X := 1
+SpawnPlain()<computes>:int =
+  spawn{ NotSusp() }
+  1
+SpawnTwo()<computes>:int =
+  spawn{ W(1.0); W(2.0) }
+  1
+SpawnInCond()<computes><decides>:int =
+  if (spawn{ W(1.0) }) then 1 else 2
+AwaitPlain(T:task(int))<computes>:int = T.Await()
+AwaitBad()<computes><suspends>:int = 1.Await()
+Mixed()<computes><suspends>:int =
+  race:
+    W(1.0)
+    block:
+      Sleep(1.0)
+      "a"
+FromPlain()<computes>:task(int) = spawn{ W(1.0) }
+Given(T:task(int))<transacts>:void = {}
+E.Subscribe(Given)
+"#);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("NotSusp", "EFFECT", "NotSusp isn't <suspends> and calls Sleep"),
+        ("CallsW", "EFFECT", "CallsW isn't <suspends> and calls W, which is <suspends>"),
+        ("Both", "EFFECT", "Both is <suspends> and <decides>"),
+        ("Larger", "SUSPENDS", "calling W suspends inside a larger expression"),
+        ("InCond", "SUSPENDS", "calling W suspends inside a failure context"),
+        ("InDefer", "SUSPENDS", "Sleep suspends inside a defer"),
+        ("OneArm", "ARMS", "race has fewer than two arms"),
+        ("NoSuspArm", "ARMS", "an arm of race that doesn't suspend"),
+        ("SetOuter", "ARM_SET", "set on X, which is outside an arm of sync"),
+        ("BreakArm", "BREAK", "break can't leave an arm of race"),
+        ("EmptyBranch", "ARMS", "a branch with nothing that suspends"),
+        ("SpawnPlain", "SPAWN", "spawn takes one call to a <suspends> function"),
+        ("SpawnTwo", "SPAWN", "spawn takes one call to a <suspends> function"),
+        ("SpawnInCond", "SPAWN", "spawn inside a failure context"),
+        ("AwaitPlain", "EFFECT", "AwaitPlain isn't <suspends> and uses Await"),
+        ("AwaitBad", "TYPE", "Await waits for a task, not int"),
+        ("Mixed", "TYPE", "race's arms give int and string"),
+        ("E", "TYPE", "Given takes task(int), which a request can't give"),
+    ]);
+    // a task is never saved: the Atlas and a request's arguments can't carry one
+    assert_eq!(fns(&c), vec!["W", "FromPlain", "Given"]);
+    let c = load("atlas := struct{t:task(int)}\n");
+    assert_eq!(c.invalid.iter().map(|b| (b.code, b.detail.as_str())).collect::<Vec<_>>(), vec![("TYPE", "the Atlas can't hold task(int)")]);
 }

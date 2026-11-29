@@ -15,7 +15,8 @@
 //! indented below it (all by the same amount, more than the line the `:` is on), and a `.` with one statement on the
 //! same line (`if (X?). A`). A function's body may also be the indented lines below its `=`. Control flow is Verse's:
 //! `if (c) then A else B` and `if:` / `then:` / `else:`, `for:` / `do:`, `case`, `loop` with `break`, `return`, `block`
-//! and `defer`.
+//! and `defer`. Concurrency is Verse's: `spawn{ F() }`, `sync`, `race`, `rush` and `branch` (each with a body in any of
+//! the three forms; each statement of a `sync`, `race` or `rush` body is one arm), `T.Await()` and `Sleep(Seconds)`.
 //!
 //! Operator precedence follows Verse, tightest first: `.` `[ ]` `?` (postfix); `-` and `not` (prefix); `*` `/`;
 //! `+` `-`; comparisons `=` `<>` `<` `<=` `>` `>=` (one at a time); `and`; `or`. So `not A = B` is `(not A) = B`, which
@@ -42,6 +43,14 @@ pub enum Gen {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Bin { Add, Sub, Mul, Div }
+
+/// The three ways Verse runs arms side by side.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Conc { Sync, Race, Rush }
+
+impl Conc {
+    pub fn name(self) -> &'static str { match self { Conc::Sync => "sync", Conc::Race => "race", Conc::Rush => "rush" } }
+}
 
 /// A `case` pattern: a value written in the code, an enum's value (`name.Value`), or `_` (any value).
 #[derive(Clone, Debug, PartialEq)]
@@ -98,6 +107,14 @@ pub enum Expr {
     Case(Box<Expr>, Vec<(Pat, Pos, Expr)>, Pos),
     /// `loop { ... }`: runs its body again and again until a `break` (or a `return`) ends it
     Loop(Vec<Stmt>, Pos),
+    /// `spawn{ F(X) }`: starts a task that runs the call, and gives the task (`task(t)`)
+    Spawn(Vec<Stmt>, Pos),
+    /// `sync`, `race` or `rush`: runs its arms (one expression each) side by side
+    Conc(Conc, Vec<Stmt>, Pos),
+    /// `branch { ... }`: runs its body as a task beside the code after it
+    Branch(Vec<Stmt>, Pos),
+    /// `T.Await()`: waits for a task to end and gives its result
+    Await(Box<Expr>, Pos),
 }
 
 /// How `set` changes its target: `=`, `+=`, `-=`, `*=`, `/=`.
@@ -280,8 +297,8 @@ impl P {
         Ok((v, named))
     }
 
-    /// A type: `int`, `float`, `rational`, `logic`, `string`, `void`, `[]t`, `[string]t`, `?t`, `tuple(a, b)`, or a
-    /// struct or enum's name.
+    /// A type: `int`, `float`, `rational`, `logic`, `string`, `void`, `[]t`, `[string]t`, `?t`, `tuple(a, b)`, `task(t)`,
+    /// or a struct or enum's name.
     fn ty(&mut self) -> R<Ty> {
         self.nest()?;
         let t = if self.is_p("[") {
@@ -305,6 +322,7 @@ impl P {
                     if l.len() < 2 { return Err((self.pos(), "a tuple type has two or more items".into())); }
                     Ty::Tuple(l)
                 }
+                "task" => { self.eat_p("(")?; let t = self.ty()?; self.eat_p(")")?; Ty::Task(Box::new(t)) }
                 n => Ty::Named(n.to_string()),
             }
         };
@@ -587,6 +605,8 @@ impl P {
                 self.nx(); let n = self.key()?;
                 // .Length is always the length; a field named Length is read with ["Length"]
                 if n == "Length" { e = Expr::Length(Box::new(e), pos); continue; }
+                // .Await() waits for a task; it always has its ()
+                if n == "Await" { self.eat_p("(")?; self.eat_p(")")?; e = Expr::Await(Box::new(e), pos); continue; }
                 e = match e { Expr::At(r, mut s, p) => { s.push(Seg::Lit(n)); Expr::At(r, s, p) } x => Expr::Field(Box::new(x), n, pos) };
             } else if self.is_p("[") {
                 // `f[...]` straight after a name is a call; after anything else it is an index
@@ -666,6 +686,11 @@ impl P {
             Tok::Kw("option") => { self.nx(); Ok(Expr::Opt(self.body()?, pos)) }
             Tok::Kw("block") => { self.nx(); Ok(Expr::Block(self.body()?)) }
             Tok::Kw("loop") => { self.nx(); Ok(Expr::Loop(self.body()?, pos)) }
+            Tok::Kw("spawn") => { self.nx(); Ok(Expr::Spawn(self.body()?, pos)) }
+            Tok::Kw("sync") => { self.nx(); Ok(Expr::Conc(Conc::Sync, self.body()?, pos)) }
+            Tok::Kw("race") => { self.nx(); Ok(Expr::Conc(Conc::Race, self.body()?, pos)) }
+            Tok::Kw("rush") => { self.nx(); Ok(Expr::Conc(Conc::Rush, self.body()?, pos)) }
+            Tok::Kw("branch") => { self.nx(); Ok(Expr::Branch(self.body()?, pos)) }
             Tok::Kw("case") => self.case_form(pos),
             Tok::Kw("map") => self.map_form(pos),
             Tok::Kw("array") => self.array_form(pos),
