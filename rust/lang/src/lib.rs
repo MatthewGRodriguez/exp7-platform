@@ -1,4 +1,4 @@
-//! Exp7 circuit language, version 5. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
+//! Exp7 circuit language, version 6. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
 //! as a prefix, `<# #>` comments, `array{}`, `.Length`, `for (I -> X : L)`, `for (I := A..B)`, `first(...)`, text with
 //! `{X}`, Verse's built-in names). Phase V2 gives it Verse's declarations: functions `Name(X, ?N)<effects> = Body` with
 //! effects checked at load, named parameters, and `Event.Subscribe(Handler)` in place of rules. Phase V3 gives it Verse's
@@ -7,7 +7,10 @@
 //! and `for` over a map. Phase V4 gives it Verse's types (see `types`): every parameter, result and `var` is typed
 //! (`Name(X:int)<computes>:int`, `var X:float = E`), `int` (64 bits) and `float` are kept apart, int division gives a
 //! `rational`, lists, maps and options are typed, circuits declare structs and enums, and the Atlas has the shape of the
-//! struct named `atlas`, so most mistakes are refused at load. Exp7 is stricter than official Verse about failing first
+//! struct named `atlas`, so most mistakes are refused at load. Phase V5 gives it the rest of Verse's control flow: a
+//! body may be braces, a `:` and indented lines, or a `.` and one statement; `if (C) then A else B` and the `if:`,
+//! `for:` and `then:`/`do:` forms; `case`; `loop` with `break`; `return`; `defer`; and `struct:`/`enum:` with a member on
+//! each line. Exp7 is stricter than official Verse about failing first
 //! and carrying on: see docs/circuit-language.md in exp7-platform.
 //!
 //! - Failable expressions: reading the atlas or a field that isn't there, a comparison that is false, `x?` on false,
@@ -36,7 +39,7 @@ use types::Ty;
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 5;
+pub const VERSION: u32 = 6;
 
 pub struct Circuit { pub decls: Vec<Decl>, pub invalid: Vec<Invalid> }
 

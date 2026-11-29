@@ -1,7 +1,8 @@
 /* Layer lang: the Exp7 circuit language (exp7-platform docs/circuit-language.md), with failure built in as in Verse's <decides>,
- * version 5: Verse's surface syntax (phase V1), Verse's declarations, effects and Event.Subscribe (phase V2), Verse's state:
- * Atlas, var, set, options, map{} and tuples (phase V3) and Verse's types: int and float apart, typed lists, maps and options,
- * structs and enums, the Atlas's shape (phase V4), with Exp7 stricter than official Verse about failing first and carrying on.
+ * version 6: Verse's surface syntax (phase V1), Verse's declarations, effects and Event.Subscribe (phase V2), Verse's state:
+ * Atlas, var, set, options, map{} and tuples (phase V3), Verse's types: int and float apart, typed lists, maps and options,
+ * structs and enums, the Atlas's shape (phase V4) and the rest of Verse's control flow: indented and one-line blocks, case,
+ * loop, break, return and defer (phase V5), with Exp7 stricter than official Verse about failing first and carrying on.
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -57,7 +58,7 @@ export async function layerLang(load) {
   const blk = W.__blocks.find(b => b.id === 'circuit-wasm'), host = (W.__blocks.find(b => b.key === 'circuit-lang') || {}).code || '';
   C.ok('the lean embeds circuit-wasm', !!blk && blk.enc === 'b91');
   C.ok('the embedded module is rust/web/circuit.wasm', !!blk && sha(W.JRender.b91ToBytes(blk.code)) === sha(fs.readFileSync(WASM)), blk && sha(W.JRender.b91ToBytes(blk.code)));
-  C.ok('Exp7Lang starts (language version 5, phase V4 of matching Verse)', (await L.ready) === true && L.status() === 'ready' && L.version() === 5, L.status());
+  C.ok('Exp7Lang starts (language version 6, phase V5 of matching Verse)', (await L.ready) === true && L.status() === 'ready' && L.version() === 6, L.status());
   C.ok('Exp7Fail knows CIRCUIT_INVALID and CIRCUIT_FAILED', F.CODES.indexOf('CIRCUIT_INVALID') >= 0 && F.CODES.indexOf('CIRCUIT_FAILED') >= 0);
   C.ok('circuit-lang: no throw', !/\bthrow\b/.test(host));
   C.ok('circuit-lang: one try, around the WebAssembly calls only', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var p = x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
@@ -246,6 +247,63 @@ atlas := struct{price:int}
   C.ok('V4: a handler writes an int', n.done === 1 && at11.price === 10);
   F.clear(); n = L.fire(c11, 'Saved', { N: 4503599627370496 }, at11, L.apply(at11));
   C.ok('V4: an int past 2^53 is not written to the Atlas: the handler fails as a fault and the Atlas keeps its value', n.failed === 1 && at11.price === 10 && /fault at .*NUMBER/.test(F.records()[0].detail), JSON.stringify(F.records().map(r => r.detail)));
+
+  /* V5, the rest of Verse's control flow: indented and one-line blocks, case, loop, break, return and defer */
+  F.clear();
+  const c12 = L.load('v5', `size := enum{small, large}
+Label(S:size)<computes>:string = case (S) {size.small => "s", size.large => "l"}
+Code(T:string)<computes><decides>:int =
+  case (T):
+    "one" => 1
+    "two" => 2
+Count(N:int)<computes>:int =
+  var I:int = 0
+  loop:
+    if (I >= N) then break
+    set I += 1
+  I
+Find(L:[]int, W:int)<computes>:int =
+  for (I -> X : L):
+    if (X = W) then return I
+  -1
+Order()<computes>:int =
+  var X:int = 0
+  block:
+    defer. set X = X * 10 + 1
+    defer. set X = X * 10 + 2
+    set X = 5
+  X
+Spin()<computes>:int =
+  loop:
+    if (1 = 2) then break
+  0
+Keep(N:int)<transacts><decides>:void =
+  if (N < 0) then return
+  set Atlas.price = N
+Saved.Subscribe(Keep)
+NoExit()<computes>:int = { loop { 1 }; 0 }
+After()<computes>:int = { return 1; 2 }
+Fails()<computes>:int = { defer { X := 1 / 0 }; 0 }
+Some(N:int)<computes>:int = case (N) { 1 => 1 }
+Never(S:size)<computes>:int = case (S) { size.small => 0, size.large => 1, _ => 2 }
+Tab()<computes>:int =
+\t1
+atlas := struct{price:int}
+`);
+  const inv12 = c12.invalid.map(b => b.name + ':' + b.code).join(' ');
+  C.ok('V5: a loop with no way out, a statement after return, a defer that can fail, a case that can fail outside a failure context, an _ never reached and a tab in an indent are each left out, with no hint', inv12 === 'NoExit:NO_EXIT After:UNREACHABLE Fails:DEFER Some:FAILABLE_OUTSIDE Never:CASE Tab:PARSE', inv12 + ' ' + JSON.stringify(c12.invalid.map(b => b.detail)));
+  const at12 = { price: 1 }, sc12 = (nm, args) => attempt(W, 'test:v5', () => L.score(c12, nm, args || {}, at12));
+  C.ok('V5: case picks the arm whose pattern matches', sc12('Label', { S: 'large' }).value === 'l' && sc12('Code', { T: 'two' }).value === 2);
+  const nm12 = sc12('Code', { T: 'three' });
+  C.ok('V5: a case where no pattern matches fails its call (not a fault), and nothing picks an arm for it', nm12.failed && /NO_MATCH/.test(nm12.records[0].detail) && !/fault at/.test(nm12.records[0].detail), JSON.stringify(nm12.records));
+  C.ok('V5: loop runs until break, and return leaves a for', sc12('Count', { N: 4 }).value === 4 && sc12('Find', { L: [5, 6, 7], W: 7 }).value === 2 && sc12('Find', { L: [5, 6, 7], W: 9 }).value === -1);
+  C.ok('V5: defers run when their block ends, the last one first', sc12('Order').value === 521);
+  const sp12 = sc12('Spin');
+  C.ok('V5: a loop that never breaks is ended by the step bound, as a fault', sp12.failed && /fault at .*LIMIT/.test(sp12.records[0].detail), JSON.stringify(sp12.records));
+  F.clear(); n = L.fire(c12, 'Saved', { N: -1 }, at12, L.apply(at12));
+  C.ok('V5: a return ends a handler early, and it is done with nothing proposed', n.done === 1 && at12.price === 1, JSON.stringify(n));
+  F.clear(); n = L.fire(c12, 'Saved', { N: 6 }, at12, L.apply(at12));
+  C.ok('V5: a handler that carries on past its if writes', n.done === 1 && at12.price === 6);
 
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };

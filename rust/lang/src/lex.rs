@@ -1,4 +1,4 @@
-//! Lexer. Newlines end statements, except inside ( ) and [ ], where they are spaces. `#` starts a line comment and
+//! Lexer. Newlines end statements, except inside ( ) and [ ], where they are spaces. A line's indent is spaces only. `#` starts a line comment and
 //! `<# ... #>` is a block comment, which may sit inside a line or span lines and nests (blanked out before parsing, see
 //! `blank_comments`). Text in double quotes may hold `{Expr}`, whose value is put into the text (interpolation).
 //! A character the language doesn't know becomes a `Bad` token, so the parser fails only the declaration it is in.
@@ -31,7 +31,7 @@ pub struct Pos { pub line: u32, pub col: u32 }
 pub struct T { pub t: Tok, pub pos: Pos }
 
 pub const KEYWORDS: &[&str] = &["if", "else", "for", "first", "array", "map", "option", "var", "set", "Atlas", "and", "or", "not", "true", "false",
-    "struct", "enum"];
+    "struct", "enum", "then", "do", "case", "loop", "break", "return", "block", "defer"];
 /// longest first, so `<>` is read before `<` and `..` before `.`
 const PUNCT: &[&str] = &[":=", "+=", "-=", "*=", "/=", "=>", "<=", ">=", "<>", "->", "..", "+", "-", "*", "/", "(", ")", "[", "]", "{", "}", ",", ";", ":", "=", "<", ">", "@", ".", "?"];
 
@@ -121,6 +121,11 @@ pub fn lex_at(src: &str, at: Pos) -> Vec<T> {
         if c == b'\n' {
             if !matches!(open.last(), Some(b'(') | Some(b'[')) { out.push(T { t: Tok::Nl, pos }); }
             i += 1; line += 1; ls = i; continue;
+        }
+        // a line's indent shapes its block (`:` blocks), so it is spaces only: a tab there would make its width a guess
+        if c == b'\t' && src[ls..i].bytes().all(|x| x == b' ' || x == b'\t') {
+            out.push(T { t: Tok::Bad("a tab in a line's indent".into()), pos });
+            i += 1; continue;
         }
         if c == b' ' || c == b'\t' || c == b'\r' { i += 1; continue; }
         if c == b'<' && b.get(i + 1) == Some(&b'#') {

@@ -9,13 +9,21 @@
 //!   fails, alone, and nothing it did is kept. The checker has already refused every step whose types don't fit, so a
 //!   fault for a value of the wrong kind can't happen in a circuit that loaded; those faults stay as the last line.
 //!
+//! Leaving early: `break` and `return` travel up as a `Fail` whose code is `BREAK` or `RETURN` (see `is_jump`). They are
+//! marked hard, so no failure context catches them or rolls anything back: leaving early is success. The loop catches
+//! its `break`, and the call catches its `return` and gives the value held in `ret`. The checker keeps both out of
+//! every failure context inside a function, so neither ever crosses one.
+//!
+//! `defer`: a block keeps the defers it has passed and runs them, last first, when it ends, whether at its end or by
+//! `break` or `return`; when it fails, they never run (a failure undoes everything, the defers with it).
+//!
 //! Rollback: everything a context writes to the Atlas is held in its journal (`Tx`). Reads see the journal over the
 //! atlas snapshot. When a context fails, its journal goes back to how it was when the context began, and every var it
 //! changed gets back the value it had then (the undo log), as Verse rolls back a `var`.
 
 use crate::json::{index_of, Val};
 use crate::lex::Pos;
-use crate::parse::{Bin, Cmp, Decl, Expr, Gen, IPart, Root, Seg, SetOp, Stmt};
+use crate::parse::{Bin, Cmp, Decl, Expr, Gen, IPart, Pat, Root, Seg, SetOp, Stmt};
 use crate::types::{Ty, Types};
 
 /// Bounds: every evaluation is bounded in steps and call depth, so it always ends.
@@ -32,6 +40,9 @@ pub type R<X> = Result<X, Fail>;
 
 fn soft<X>(code: &'static str, pos: Pos, detail: String) -> R<X> { Err(Fail { code, pos, detail, hard: false }) }
 fn hard<X>(code: &'static str, pos: Pos, detail: String) -> R<X> { Err(Fail { code, pos, detail, hard: true }) }
+
+/// A `break` or `return` on its way up: not a failure.
+pub fn is_jump(f: &Fail) -> bool { f.code == "BREAK" || f.code == "RETURN" }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct OutOp { pub op: &'static str, pub path: Vec<String>, pub value: Val }
@@ -52,6 +63,8 @@ pub struct Ev<'a> {
     base: usize,
     steps: u32,
     depth: u32,
+    /// the value a `return` on its way up gives
+    ret: Option<Val>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -77,7 +90,7 @@ fn put(root: &mut Val, rel: &[String], val: Val) -> bool {
 
 impl<'a> Ev<'a> {
     pub fn new(decls: &'a [Decl], atlas: &'a Val) -> Self {
-        Ev { decls, types: types_of(decls), atlas, tx: Tx::default(), locals: Vec::new(), undo: Vec::new(), marks: Vec::new(), base: 0, steps: 0, depth: 0 }
+        Ev { decls, types: types_of(decls), atlas, tx: Tx::default(), locals: Vec::new(), undo: Vec::new(), marks: Vec::new(), base: 0, steps: 0, depth: 0, ret: None }
     }
 
     /// The place in the Atlas at `path`, read as its declared type: MISSING when it isn't there, SHAPE when it doesn't
@@ -136,8 +149,23 @@ impl<'a> Ev<'a> {
     }
     fn stmts(&mut self, l: &[Stmt]) -> R<Val> {
         let mut last = Val::Unit;
-        for s in l { last = self.stmt(s)?; }
-        Ok(last)
+        let mut defers: Vec<&[Stmt]> = Vec::new();
+        let mut r = Ok(());
+        for s in l {
+            if let Stmt::Defer(b, _) = s { defers.push(b); last = Val::Unit; continue; }
+            match self.stmt(s) { Ok(v) => last = v, Err(f) => { r = Err(f); break; } }
+        }
+        if defers.is_empty() { return r.map(|_| last); }
+        match r {
+            Err(f) if !is_jump(&f) => Err(f),
+            r => {
+                // a return on its way up keeps its value while the defers run
+                let ret = self.ret.take();
+                for d in defers.iter().rev() { self.block(d)?; }
+                self.ret = ret;
+                r.map(|_| last)
+            }
+        }
     }
     fn stmt(&mut self, s: &Stmt) -> R<Val> {
         match s {
@@ -148,6 +176,14 @@ impl<'a> Ev<'a> {
             }
             Stmt::Ex(e) => self.expr(e),
             Stmt::Set(root, segs, op, v, pos) => { self.set(root, segs, *op, v, *pos)?; Ok(Val::Unit) }
+            Stmt::Break(pos) => hard("BREAK", *pos, "break".into()),
+            Stmt::Return(e, pos) => {
+                let v = match e { Some(e) => self.expr(e)?, None => Val::Unit };
+                self.ret = Some(v);
+                hard("RETURN", *pos, "return".into())
+            }
+            // a block runs its defers itself (see stmts)
+            Stmt::Defer(..) => Ok(Val::Unit),
         }
     }
     fn path(&mut self, root: &str, segs: &[Seg]) -> R<Vec<String>> {
@@ -419,6 +455,28 @@ impl<'a> Ev<'a> {
                 Ok(Val::Tuple(v))
             }
             Expr::TupleGet(a, i, pos) => { let v = self.expr(a)?; item(&v, *i, *pos) }
+            Expr::Case(x, arms, pos) => {
+                let v = self.expr(x)?;
+                for (p, _, e) in arms {
+                    let hit = match (p, &v) {
+                        (Pat::Any, _) => true,
+                        (Pat::Int(a), Val::Int(b)) => a == b,
+                        (Pat::Str(a), Val::Str(b)) | (Pat::Enum(_, a), Val::Str(b)) => a == b,
+                        (Pat::Bool(a), Val::Bool(b)) => a == b,
+                        _ => false,
+                    };
+                    if hit { return self.expr(e); }
+                }
+                soft("NO_MATCH", *pos, "no pattern matched".into())
+            }
+            Expr::Loop(body, pos) => loop {
+                self.tick(*pos)?;
+                match self.block(body) {
+                    Ok(_) => {}
+                    Err(f) if f.code == "BREAK" => return Ok(Val::Unit),
+                    Err(f) => return Err(f),
+                }
+            },
             Expr::Construct(n, fields, pos) => {
                 let want: Vec<String> = match self.types.fields(n) { Some(f) => f.iter().map(|x| x.0.clone()).collect(), None => return hard("TYPE", *pos, format!("there is no struct {}", n)) };
                 let mut got: Vec<(String, Val)> = Vec::with_capacity(fields.len());
@@ -498,9 +556,19 @@ impl<'a> Ev<'a> {
         self.base = n;
         for ((p, _), a) in params.iter().zip(args) { self.locals.push((p.clone(), a)); }
         self.locals.extend(named);
-        let r = self.expr(body);
+        let r = self.body(body);
         self.locals.truncate(n); self.base = base; self.depth -= 1;
         r
+    }
+
+    /// A function's body: its value, or the value its `return` gives.
+    fn body(&mut self, body: &Expr) -> R<Val> {
+        match self.expr(body) {
+            Err(f) if f.code == "RETURN" => Ok(self.ret.take().unwrap_or(Val::Unit)),
+            // the checker keeps break inside its loop; one that got out is a fault
+            Err(f) if f.code == "BREAK" => hard("TYPE", f.pos, "a break outside a loop".into()),
+            r => r,
+        }
     }
 
     // ---------- running a declaration ----------
@@ -532,7 +600,7 @@ impl<'a> Ev<'a> {
     pub fn handler(mut self, name: &str, args: &Val, at: Pos) -> RuleOut {
         let (params, body, _) = match self.func(name) { Some(x) => x, None => return RuleOut::Failed(Fail { code: "UNKNOWN_FUNCTION", pos: at, detail: format!("there is no function {}", name), hard: true }) };
         if let Err(f) = self.bind_args(&params, args, at) { return RuleOut::Failed(f); }
-        match self.expr(body) {
+        match self.body(body) {
             Ok(_) => RuleOut::Done(self.tx.ops),
             Err(f) => RuleOut::Failed(f),
         }
@@ -542,7 +610,7 @@ impl<'a> Ev<'a> {
     pub fn score(mut self, name: &str, args: &Val) -> R<Val> {
         let (params, body, pos) = match self.func(name) { Some(x) => x, None => return hard("UNKNOWN_SCORE", Pos::default(), format!("there is no function {}", name)) };
         self.bind_args(&params, args, pos)?;
-        match self.expr(body)? {
+        match self.body(body)? {
             Val::Unit => hard("TYPE", pos, format!("{} gives no value", name)),
             v => { out_check(&v, pos)?; Ok(v) }
         }
@@ -554,7 +622,8 @@ pub fn pos_of(e: &Expr) -> Pos {
         Expr::Name(_, p) | Expr::At(_, _, p) | Expr::Field(_, _, p) | Expr::Index(_, _, p) | Expr::Query(_, p) | Expr::Neg(_, p)
         | Expr::Bin(_, _, _, p) | Expr::Cmp(_, _, _, p) | Expr::Or(_, _, p) | Expr::Not(_, p) | Expr::Call(_, _, _, _, p) | Expr::If(_, _, p)
         | Expr::For(_, _, _, p) | Expr::First(_, _, _, p) | Expr::Length(_, p) | Expr::Interp(_, p)
-        | Expr::Opt(_, p) | Expr::Map(_, p) | Expr::Tuple(_, p) | Expr::TupleGet(_, _, p) | Expr::Construct(_, _, p) => *p,
+        | Expr::Opt(_, p) | Expr::Map(_, p) | Expr::Tuple(_, p) | Expr::TupleGet(_, _, p) | Expr::Construct(_, _, p)
+        | Expr::Case(_, _, p) | Expr::Loop(_, p) => *p,
         Expr::And(a, _) => pos_of(a),
         Expr::List(l) => l.first().map(pos_of).unwrap_or_default(),
         Expr::Block(_) | Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) => Pos::default(),
