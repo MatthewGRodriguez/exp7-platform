@@ -21,11 +21,18 @@
 //!   parameters a request can give (JSON: no option, tuple or rational).
 //! - State. `set` changes a name bound with `var`, a part of one, or a place in the Atlas; never a parameter or a name
 //!   bound with `:=`. Changing a part at an index (`set X[K] = V`) and anything in the Atlas can fail.
+//! - Control flow. `break` is inside a loop and `return` inside a function, and neither leaves a failure context (a
+//!   condition, `option`, `or`, `not`) or a `defer`; `break` doesn't leave a `for` or `first` either. Nothing follows a
+//!   `break` or `return` in its block. Every `loop` has a `break` or a `return` in it, and more than `break`; one with
+//!   no `break` of its own never ends where it stands, so it fits wherever a value is wanted. A `defer` holds at least
+//!   one statement and nothing in it can fail. A `case` matches an int, a string, a logic value or an enum, each
+//!   pattern once, `_` last and only when the other patterns leave a value unmatched; a `case` that doesn't match every
+//!   value can fail.
 //!
 //! Messages say what is wrong and nothing more.
 
 use crate::lex::{Pos, KEYWORDS};
-use crate::parse::{Bin, Cmp, Decl, Expr, Gen, Invalid, IPart, Root, Seg, SetOp, Stmt};
+use crate::parse::{Bin, Cmp, Decl, Expr, Gen, Invalid, IPart, Pat, Root, Seg, SetOp, Stmt};
 use crate::types::{fits, join, settle, Ty, Types, TYPE_NAMES};
 
 /// Built-in functions: name, number of arguments, whether it can fail (called with brackets). Verse's own names where
@@ -266,7 +273,10 @@ pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>) -> Vec<Decl> {
             found[i] = Some(invalid(d, "CALLS_LEFT_OUT", pos, format!("calls {}, which was left out", callee)));
             continue;
         }
-        let mut c = Ck { here: Pos::default(), sigs: &sigs, types: &types, left_types: &left_types, scope: Vec::new(), err: None, name: d.name(), heap: Heap::Computes };
+        let mut c = Ck {
+            here: Pos::default(), sigs: &sigs, types: &types, left_types: &left_types, scope: Vec::new(), err: None, name: d.name(), heap: Heap::Computes,
+            result: Ty::Void, loops: 0, loop_wall: "", jump_wall: "", in_defer: false, breaks: Vec::new(), returns: 0,
+        };
         c.decl(d);
         if let Some((code, pos, detail)) = c.err { ok[i] = false; found[i] = Some(invalid(d, code, pos, detail)); }
     }
@@ -292,6 +302,11 @@ pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>) -> Vec<Decl> {
     keep
 }
 
+/// Where a `break` or `return` is, for a report about what follows it.
+fn stmt_pos(s: &Stmt) -> Pos {
+    match s { Stmt::Break(p) | Stmt::Return(_, p) => *p, _ => Pos::default() }
+}
+
 fn calls_any(d: &Decl, gone: &[String]) -> Option<(String, Pos)> {
     fn e(x: &Expr, g: &[String]) -> Option<(String, Pos)> {
         match x {
@@ -312,6 +327,8 @@ fn calls_any(d: &Decl, gone: &[String]) -> Option<(String, Pos)> {
             Expr::Tuple(l, _) => l.iter().find_map(|y| e(y, g)),
             Expr::TupleGet(a, _, _) => e(a, g),
             Expr::Construct(_, f, _) => f.iter().find_map(|(_, y, _)| e(y, g)),
+            Expr::Case(x, arms, _) => e(x, g).or_else(|| arms.iter().find_map(|(_, _, y)| e(y, g))),
+            Expr::Loop(b, _) => ss(b, g),
             Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) => None,
         }
     }
@@ -319,6 +336,9 @@ fn calls_any(d: &Decl, gone: &[String]) -> Option<(String, Pos)> {
         l.iter().find_map(|s| match s {
             Stmt::Bind(_, _, x, _, _) | Stmt::Ex(x) => e(x, g),
             Stmt::Set(_, segs, _, v, _) => segs.iter().find_map(|z| if let Seg::Ex(y) = z { e(y, g) } else { None }).or_else(|| e(v, g)),
+            Stmt::Return(Some(x), _) => e(x, g),
+            Stmt::Defer(b, _) => ss(b, g),
+            Stmt::Break(_) | Stmt::Return(None, _) => None,
         })
     }
     match d {
@@ -339,6 +359,17 @@ struct Ck<'a> {
     err: Option<(&'static str, Pos, String)>,
     name: &'a str,
     heap: Heap,
+    /// the function's result, which `return` gives
+    result: Ty,
+    /// loops a `break` here may end; what stops it reaching one further out ("" for the function's edge)
+    loops: u32,
+    loop_wall: &'static str,
+    /// what a `return` here may not leave ("" when it may return)
+    jump_wall: &'static str,
+    in_defer: bool,
+    /// the `break`s found for each open loop, and the `return`s found so far
+    breaks: Vec<u32>,
+    returns: u32,
 }
 
 impl<'a> Ck<'a> {
@@ -348,7 +379,21 @@ impl<'a> Ck<'a> {
         if self.err.is_none() { self.err = Some((code, pos, detail)); }
     }
     fn outside(&mut self, ctx: bool, pos: Pos, what: &str) {
+        if !ctx && self.in_defer { self.fail("DEFER", pos, format!("{} can fail inside a defer", what)); }
         if !ctx { self.fail("FAILABLE_OUTSIDE", pos, format!("{} can fail outside a failure context", what)); }
+    }
+    /// Checks `f` where neither `break` nor `return` may leave (`what` names the place).
+    fn closed<X>(&mut self, what: &'static str, f: impl FnOnce(&mut Self) -> X) -> X {
+        let saved = (self.loops, self.loop_wall, self.jump_wall);
+        self.loops = 0; self.loop_wall = what; self.jump_wall = what;
+        let r = f(self);
+        (self.loops, self.loop_wall, self.jump_wall) = saved;
+        r
+    }
+    /// A condition's statements: no defer among them, and nothing leaves them.
+    fn conditions(&mut self, l: &[Stmt]) {
+        if let Some(Stmt::Defer(_, p)) = l.iter().find(|s| matches!(s, Stmt::Defer(..))) { self.fail("DEFER", *p, "a defer in a condition".into()); }
+        self.closed("a condition", |c| { c.stmts(l, true); });
     }
     /// A step that needs `need`: refused when this function's effect is smaller.
     fn needs(&mut self, need: Heap, pos: Pos, what: &str) {
@@ -380,6 +425,7 @@ impl<'a> Ck<'a> {
             Decl::Func { name, params, named, body, pos, .. } => {
                 let sig = match self.sigs.iter().find(|s| s.name == *name) { Some(s) => s.clone(), None => return };
                 self.heap = sig.heap;
+                self.result = sig.result.clone();
                 for (p, t) in params.iter().chain(named.iter()) { self.bind(p, false, t.clone(), *pos); }
                 if sig.result == Ty::Void { self.expr(body, sig.fails); }
                 else { self.want(body, &sig.result, sig.fails, *pos, &format!("{}'s result", name)); }
@@ -399,7 +445,13 @@ impl<'a> Ck<'a> {
     /// statements in their own scope (bindings end with the block); the value of the last one
     fn stmts(&mut self, l: &[Stmt], ctx: bool) -> Ty {
         let mut t = Ty::Void;
-        for s in l { t = self.stmt(s, ctx); }
+        for (k, s) in l.iter().enumerate() {
+            if k > 0 && matches!(l[k - 1], Stmt::Break(_) | Stmt::Return(..)) {
+                let w = format!("a statement after {}", if matches!(l[k - 1], Stmt::Break(_)) { "break" } else { "return" });
+                self.fail("UNREACHABLE", stmt_pos(&l[k - 1]), w);
+            }
+            t = self.stmt(s, ctx);
+        }
         t
     }
     /// The type at a part of `t` (`.field` on a struct, `[K]` on a list or map); `index` tells whether any part was
@@ -477,6 +529,32 @@ impl<'a> Ck<'a> {
                 };
                 if !ok { self.fail("TYPE", *pos, format!("set {} can't take {} and {}", op.text(), target.show(), val.show())); }
                 if target == Ty::Void { self.fail("TYPE", *pos, "set needs a place that holds a value".into()); }
+                Ty::Void
+            }
+            Stmt::Break(pos) => {
+                if self.loops > 0 { if let Some(b) = self.breaks.last_mut() { *b += 1; } }
+                else if self.loop_wall.is_empty() { self.fail("BREAK", *pos, "break is outside a loop".into()); }
+                else { let w = format!("break can't leave {}", self.loop_wall); self.fail("BREAK", *pos, w); }
+                Ty::Empty
+            }
+            Stmt::Return(e, pos) => {
+                if !self.jump_wall.is_empty() { let w = format!("return can't leave {}", self.jump_wall); self.fail("RETURN", *pos, w); return Ty::Empty; }
+                self.returns += 1;
+                let r = self.result.clone();
+                match (e, r == Ty::Void) {
+                    (Some(x), false) => self.want(x, &r, ctx, *pos, &format!("{}'s result", self.name)),
+                    (None, true) => {}
+                    (Some(_), true) => { let w = format!("{} gives nothing, and return gives a value", self.name); self.fail("RETURN", *pos, w); }
+                    (None, false) => { let w = format!("{} gives {}, and return gives nothing", self.name, r.show()); self.fail("RETURN", *pos, w); }
+                }
+                Ty::Empty
+            }
+            Stmt::Defer(b, pos) => {
+                if b.is_empty() { self.fail("DEFER", *pos, "an empty defer".into()); }
+                let saved = self.in_defer;
+                self.in_defer = true;
+                self.closed("a defer", |c| { c.block(b, false); });
+                self.in_defer = saved;
                 Ty::Void
             }
         }
@@ -559,8 +637,8 @@ impl<'a> Ck<'a> {
                 settle(x)
             }
             Expr::And(a, b) => { self.expr(a, ctx); self.expr(b, ctx) }
-            Expr::Or(a, b, _) => { let x = self.expr(a, true); let y = self.expr(b, ctx); join(&x, &y).unwrap_or(Ty::Void) }
-            Expr::Not(a, pos) => { self.expr(a, true); self.outside(ctx, *pos, "not"); Ty::Void }
+            Expr::Or(a, b, _) => { let x = self.closed("or", |c| c.expr(a, true)); let y = self.expr(b, ctx); join(&x, &y).unwrap_or(Ty::Void) }
+            Expr::Not(a, pos) => { self.closed("not", |c| { c.expr(a, true); }); self.outside(ctx, *pos, "not"); Ty::Void }
             Expr::Call(n, args, named, brackets, pos) => self.call(n, args, named, *brackets, *pos, ctx),
             Expr::List(l) => {
                 let mut t = Ty::Empty;
@@ -610,7 +688,7 @@ impl<'a> Ck<'a> {
                 let mut ts = Vec::new();
                 for (c, b) in arms {
                     let n = self.scope.len();
-                    self.stmts(c, true);
+                    self.conditions(c);
                     ts.push(self.block(b, ctx));
                     self.scope.truncate(n);
                 }
@@ -647,17 +725,36 @@ impl<'a> Ck<'a> {
                 }
                 let what = if first { "first" } else { "for" };
                 for s in filters { if let Stmt::Set(_, _, _, _, p) = s { self.fail("SET_IN_FILTER", *p, format!("a set in a {} filter", what)); } }
-                self.stmts(filters, true);
+                self.conditions(filters);
+                // a break inside the body can't end a loop outside the for; a return may leave it
+                let saved = (self.loops, self.loop_wall);
+                self.loops = 0;
+                self.loop_wall = if first { "a first" } else { "a for" };
                 let t = self.block(body, ctx);
+                (self.loops, self.loop_wall) = saved;
                 self.scope.truncate(n);
                 if first { t } else if t == Ty::Void { Ty::Void } else { Ty::List(Box::new(settle(t))) }
             }
             Expr::Block(b) => self.block(b, ctx),
             Expr::Opt(b, pos) => {
-                let t = self.block(b, true);
+                let t = self.closed("an option", |c| c.block(b, true));
                 if t == Ty::Void { return self.ty_wrong(*pos, "option{} is given nothing".into()); }
                 Ty::Opt(Box::new(settle(t)))
             }
+            Expr::Loop(body, pos) => {
+                if body.iter().all(|s| matches!(s, Stmt::Break(_))) { self.fail("NO_EXIT", *pos, "a loop with nothing in it but break".into()); return Ty::Void; }
+                self.breaks.push(0);
+                let r0 = self.returns;
+                let saved = (self.loops, self.loop_wall);
+                self.loops += 1;
+                self.block(body, ctx);
+                (self.loops, self.loop_wall) = saved;
+                let b = self.breaks.pop().unwrap_or(0);
+                if b == 0 && self.returns == r0 { self.fail("NO_EXIT", *pos, "a loop with no break or return".into()); }
+                // a loop that only a return ends never gives a value where it stands
+                if b == 0 { Ty::Empty } else { Ty::Void }
+            }
+            Expr::Case(x, arms, pos) => self.case(x, arms, *pos, ctx),
             Expr::Construct(n, fields, pos) => {
                 let want: Vec<(String, Ty)> = match self.types.fields(n) {
                     Some(f) => f.to_vec(),
@@ -681,6 +778,51 @@ impl<'a> Ck<'a> {
             }
         }
     }
+    /// `case (X) { P => A, ... }`: X is an int, a string, a logic value or an enum; each pattern is of X's type and given
+    /// once; `_` is last and only where a value is left unmatched; a case that doesn't match every value can fail.
+    fn case(&mut self, x: &Expr, arms: &[(Pat, Pos, Expr)], pos: Pos, ctx: bool) -> Ty {
+        let t = settle(self.expr(x, ctx));
+        if self.err.is_some() { return Ty::Empty; }
+        let values: Option<Vec<String>> = match &t {
+            Ty::Named(n) => match self.types.values(n) { Some(v) => Some(v.to_vec()), None => return self.case_wrong(pos, &t) },
+            Ty::Int | Ty::Str | Ty::Logic => None,
+            _ => return self.case_wrong(pos, &t),
+        };
+        if arms.is_empty() { self.fail("CASE", pos, "a case with no arms".into()); return Ty::Empty; }
+        for (k, (p, at, _)) in arms.iter().enumerate() {
+            let fits = match (p, &t) {
+                (Pat::Any, _) => true,
+                (Pat::Int(_), Ty::Int) | (Pat::Str(_), Ty::Str) | (Pat::Bool(_), Ty::Logic) => true,
+                (Pat::Enum(e, v), Ty::Named(n)) => {
+                    if e != n { false }
+                    else if !values.as_ref().map_or(false, |l| l.contains(v)) { self.fail("UNKNOWN_FIELD", *at, format!("{} has no value {}", n, v)); return Ty::Empty; }
+                    else { true }
+                }
+                _ => false,
+            };
+            if !fits { self.fail("CASE", *at, format!("a pattern that isn't {}", t.show())); return Ty::Empty; }
+            if arms[..k].iter().any(|a| a.0 == *p) { self.fail("CASE", *at, "a pattern given twice".into()); return Ty::Empty; }
+            if matches!(p, Pat::Any) && k + 1 < arms.len() { self.fail("CASE", *at, "_ isn't the last pattern".into()); return Ty::Empty; }
+        }
+        let has = |p: Pat| arms.iter().any(|a| a.0 == p);
+        let all = match (&t, &values) {
+            (_, Some(vals)) => vals.iter().all(|v| arms.iter().any(|a| matches!(&a.0, Pat::Enum(_, x) if x == v))),
+            (Ty::Logic, _) => has(Pat::Bool(true)) && has(Pat::Bool(false)),
+            _ => false,
+        };
+        let any = has(Pat::Any);
+        if any && all { let at = arms.last().map_or(pos, |a| a.1); self.fail("CASE", at, "_ is never reached".into()); return Ty::Empty; }
+        if !any && !all { self.outside(ctx, pos, "case (it fails when no pattern matches)"); }
+        let mut out: Option<Ty> = None;
+        for (_, _, e) in arms {
+            let n = self.scope.len();
+            let y = self.expr(e, ctx);
+            self.scope.truncate(n);
+            out = Some(match out { None => y, Some(o) => match join(&o, &y) { Some(j) => j, None => return Ty::Void } });
+        }
+        out.unwrap_or(Ty::Void)
+    }
+    fn case_wrong(&mut self, pos: Pos, t: &Ty) -> Ty { self.ty_wrong(pos, format!("case matches an int, a string, a logic value or an enum, not {}", t.show())) }
     fn tuple_item(&mut self, t: Ty, i: usize, pos: Pos) -> Ty {
         match t {
             Ty::Tuple(l) => match l.get(i) { Some(x) => x.clone(), None => self.ty_wrong(pos, format!("the tuple has {} items", l.len())) },

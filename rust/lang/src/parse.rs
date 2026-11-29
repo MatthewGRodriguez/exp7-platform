@@ -11,6 +11,12 @@
 //! State is Verse's: `Atlas.a.b[K]` reads the app's atlas, `var X:t = E` names a value that can change, and
 //! `set Target = E` (or `+=`, `-=`, `*=`, `/=`) changes a var, a part of one, or a place in the Atlas.
 //!
+//! Blocks take Verse's three forms: braces (`if (X?) { A }`), a `:` at the end of the line with the block's lines
+//! indented below it (all by the same amount, more than the line the `:` is on), and a `.` with one statement on the
+//! same line (`if (X?). A`). A function's body may also be the indented lines below its `=`. Control flow is Verse's:
+//! `if (c) then A else B` and `if:` / `then:` / `else:`, `for:` / `do:`, `case`, `loop` with `break`, `return`, `block`
+//! and `defer`.
+//!
 //! Operator precedence follows Verse, tightest first: `.` `[ ]` `?` (postfix); `-` and `not` (prefix); `*` `/`;
 //! `+` `-`; comparisons `=` `<>` `<` `<=` `>` `>=` (one at a time); `and`; `or`. So `not A = B` is `(not A) = B`, which
 //! the checker refuses; write `not (A = B)`.
@@ -36,6 +42,10 @@ pub enum Gen {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Bin { Add, Sub, Mul, Div }
+
+/// A `case` pattern: a value written in the code, an enum's value (`name.Value`), or `_` (any value).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Pat { Int(i64), Str(String), Bool(bool), Enum(String, String), Any }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Cmp { Eq, Ne, Lt, Le, Gt, Ge }
@@ -84,6 +94,10 @@ pub enum Expr {
     TupleGet(Box<Expr>, usize, Pos),
     /// `name{F := v, G := w}`: a struct, every field given once
     Construct(String, Vec<(String, Expr, Pos)>, Pos),
+    /// `case (X) { P => A, ... }`: the value of the first arm whose pattern is X's value; fails when none is
+    Case(Box<Expr>, Vec<(Pat, Pos, Expr)>, Pos),
+    /// `loop { ... }`: runs its body again and again until a `break` (or a `return`) ends it
+    Loop(Vec<Stmt>, Pos),
 }
 
 /// How `set` changes its target: `=`, `+=`, `-=`, `*=`, `/=`.
@@ -105,6 +119,12 @@ pub enum Stmt {
     /// `set Target op E`: root, path below it, op, value
     Set(Root, Vec<Seg>, SetOp, Expr, Pos),
     Ex(Expr),
+    /// `break`: ends the loop it is in
+    Break(Pos),
+    /// `return` or `return E`: ends the function, giving E
+    Return(Option<Expr>, Pos),
+    /// `defer { ... }`: runs when the block it is in ends (not when it fails)
+    Defer(Vec<Stmt>, Pos),
 }
 
 #[derive(Clone, Debug)]
@@ -160,7 +180,7 @@ pub fn parse_file(src: &str) -> (Vec<Decl>, Vec<Invalid>) {
         while j < lines.len() && !starts(lines[j]) { j += 1; }
         let chunk = lines[i..j].join("\n");
         let toks = lex(&chunk, i as u32 + 1);
-        let mut p = P { t: toks, i: 0, depth: 0 };
+        let mut p = P::new(toks, 0);
         match p.decl() {
             Ok(d) => decls.push(d),
             Err((pos, detail)) => {
@@ -188,7 +208,8 @@ type R<X> = Result<X, (Pos, String)>;
 /// A call's positional and named arguments.
 type Args = (Vec<Expr>, Vec<(String, Expr)>);
 
-struct P { t: Vec<T>, i: usize, depth: u32 }
+/// The parser: tokens, where it is, how deep it has nested, and each line's indent (the column of its first token).
+struct P { t: Vec<T>, i: usize, depth: u32, ind: Vec<(u32, u32)> }
 
 fn show(t: &Tok) -> String {
     match t {
@@ -206,6 +227,18 @@ fn show(t: &Tok) -> String {
 }
 
 impl P {
+    fn new(t: Vec<T>, depth: u32) -> P {
+        let mut ind = Vec::new();
+        for (k, x) in t.iter().enumerate() {
+            if matches!(x.t, Tok::Nl | Tok::Eof) { continue; }
+            if k == 0 || matches!(t[k - 1].t, Tok::Nl) { ind.push((x.pos.line, x.pos.col)); }
+        }
+        P { t, i: 0, depth, ind }
+    }
+    /// The indent of a line: the column its first token is at.
+    fn indent(&self, line: u32) -> u32 { self.ind.iter().find(|x| x.0 == line).map_or(1, |x| x.1) }
+    /// The current token is the first on its line.
+    fn starts_line(&self) -> bool { self.i == 0 || matches!(self.t[self.i - 1].t, Tok::Nl) }
     fn pk(&self) -> &Tok { &self.t[self.i.min(self.t.len() - 1)].t }
     fn pos(&self) -> Pos { self.t[self.i.min(self.t.len() - 1)].pos }
     fn nx(&mut self) -> Tok { let t = self.pk().clone(); if self.i < self.t.len() - 1 { self.i += 1; } t }
@@ -311,11 +344,14 @@ impl P {
             self.nx();
             if self.is_kw("struct") {
                 self.nx();
-                let fields = self.members(true)?.into_iter().map(|(n, t, p)| (n, t.unwrap_or(Ty::Void), p)).collect();
+                let fields = if self.is_p(":") {
+                    self.lines(|p, _| { let at = p.pos(); let n = p.name()?; p.eat_p(":")?; Ok((n, p.ty()?, at)) })?
+                } else { self.members(true)?.into_iter().map(|(n, t, p)| (n, t.unwrap_or(Ty::Void), p)).collect() };
                 Decl::Struct { name, fields, pos }
             } else if self.is_kw("enum") {
                 self.nx();
-                let values = self.members(false)?.into_iter().map(|(n, _, p)| (n, p)).collect();
+                let values = if self.is_p(":") { self.lines(|p, _| { let at = p.pos(); Ok((p.name()?, at)) })? }
+                    else { self.members(false)?.into_iter().map(|(n, _, p)| (n, p)).collect() };
                 Decl::Enum { name, values, pos }
             } else { return self.err("struct or enum"); }
         } else {
@@ -330,8 +366,10 @@ impl P {
             }
             self.eat_p(":")?;
             let result = self.ty()?;
-            self.eat_p("=")?; self.skip_nl();
-            let body = self.expr()?;
+            let open = self.indent(self.pos().line);
+            self.eat_p("=")?;
+            // `=` at the end of the line: the body is the indented lines below it
+            let body = if matches!(self.pk(), Tok::Nl) { Expr::Block(self.indented(open, |p, _| p.stmt())?) } else { self.expr()? };
             Decl::Func { name, params, named, effects, result, body, pos }
         };
         self.skip_nl();
@@ -364,8 +402,88 @@ impl P {
         Ok(v)
     }
 
+    /// A `:` block: the `:` ends its line, and the block's lines are below it, each indented by the same amount and more
+    /// than the line the `:` is on. `item` reads one line (it is given the line's number in the block, from 0).
+    fn lines<X>(&mut self, item: impl FnMut(&mut Self, usize) -> R<X>) -> R<Vec<X>> {
+        let open = self.indent(self.pos().line);
+        self.eat_p(":")?;
+        self.indented(open, item)
+    }
+    /// The lines below the end of this line, indented more than `open`.
+    fn indented<X>(&mut self, open: u32, mut item: impl FnMut(&mut Self, usize) -> R<X>) -> R<Vec<X>> {
+        if !matches!(self.pk(), Tok::Nl) { return self.err("the end of the line"); }
+        self.skip_nl();
+        if matches!(self.pk(), Tok::Eof) || self.pos().col <= open { return self.err("an indented line"); }
+        let ind = self.pos().col;
+        self.nest()?;
+        let mut v = Vec::new();
+        loop {
+            v.push(item(self, v.len())?);
+            if !matches!(self.pk(), Tok::Nl | Tok::Eof) { return self.err("the end of the line"); }
+            let save = self.i;
+            self.skip_nl();
+            if matches!(self.pk(), Tok::Eof) { self.i = save; break; }
+            let col = self.pos().col;
+            if col == ind { continue; }
+            if col > ind { return Err((self.pos(), "a line indented more than the line above it".into())); }
+            self.i = save;
+            break;
+        }
+        self.depth -= 1;
+        Ok(v)
+    }
+    /// A body after a header: `{ ... }`, a `:` block, or `.` and one statement on the same line.
+    fn body(&mut self) -> R<Vec<Stmt>> {
+        if self.is_p("{") { return self.block(); }
+        if self.is_p(":") { return self.lines(|p, _| p.stmt()); }
+        if self.is_p(".") {
+            self.nx();
+            self.nest()?;
+            let s = self.stmt()?;
+            self.depth -= 1;
+            return Ok(vec![s]);
+        }
+        self.err("\"{\", \":\" or \".\"")
+    }
+    /// `kw` (`then`, `do`), on this line or starting the next one; a line it starts is lined up with `head`, the indent
+    /// of the line its header began on.
+    fn lined_up(&mut self, kw: &str, head: u32) -> R<()> {
+        self.skip_nl();
+        if !self.is_kw(kw) { return self.err(kw); }
+        if self.starts_line() && self.pos().col != head { return Err((self.pos(), format!("{} isn't lined up with the line its {} began on", kw, if kw == "do" { "header" } else { "if" }))); }
+        self.nx();
+        Ok(())
+    }
+    /// One arm of a `case`: a pattern, `=>`, and the arm's value.
+    fn arm(&mut self) -> R<(Pat, Pos, Expr)> {
+        let at = self.pos();
+        let pat = match self.pk().clone() {
+            Tok::Int(n) => { self.nx(); Pat::Int(n) }
+            Tok::P("-") => {
+                self.nx();
+                match self.pk().clone() { Tok::Int(n) => { self.nx(); Pat::Int(-n) } _ => return self.err("an int") }
+            }
+            Tok::Str(t) => { self.nx(); Pat::Str(t) }
+            Tok::Kw("true") => { self.nx(); Pat::Bool(true) }
+            Tok::Kw("false") => { self.nx(); Pat::Bool(false) }
+            Tok::Name(n) if n == "_" => { self.nx(); Pat::Any }
+            Tok::Name(n) => { self.nx(); self.eat_p(".")?; let v = self.name()?; Pat::Enum(n, v) }
+            _ => return self.err("a pattern"),
+        };
+        self.eat_p("=>")?;
+        let e = self.expr()?;
+        Ok((pat, at, e))
+    }
+
     fn stmt(&mut self) -> R<Stmt> {
         let pos = self.pos();
+        if self.is_kw("break") { self.nx(); return Ok(Stmt::Break(pos)); }
+        if self.is_kw("return") {
+            self.nx();
+            let bare = matches!(self.pk(), Tok::Nl | Tok::Eof | Tok::P("}") | Tok::P(";") | Tok::Kw("else"));
+            return Ok(Stmt::Return(if bare { None } else { Some(self.expr()?) }, pos));
+        }
+        if self.is_kw("defer") { self.nx(); let b = self.body()?; return Ok(Stmt::Defer(b, pos)); }
         if self.is_kw("var") {
             self.nx();
             let n = self.name()?;
@@ -515,7 +633,7 @@ impl P {
             match p {
                 TPart::Lit(s) => v.push(IPart::Lit(s)),
                 TPart::Code(code, at) => {
-                    let mut q = P { t: lex_at(&code, at), i: 0, depth: self.depth };
+                    let mut q = P::new(lex_at(&code, at), self.depth);
                     let e = q.expr()?;
                     q.skip_nl();
                     if !matches!(q.pk(), Tok::Eof) { return q.err("\"}\" after the value put into text"); }
@@ -545,38 +663,12 @@ impl P {
                 self.eat_p(")")?;
                 Ok(Expr::Tuple(v, pos))
             }
-            Tok::Kw("option") => {
-                self.nx();
-                if !self.is_p("{") { return self.err("\"{\" after option"); }
-                Ok(Expr::Opt(self.block()?, pos))
-            }
-            Tok::Kw("map") => {
-                self.nx();
-                if !self.is_p("{") { return self.err("\"{\" after map"); }
-                self.nx(); self.skip_nl();
-                let mut v = Vec::new();
-                while !self.is_p("}") {
-                    let k = self.expr()?;
-                    self.eat_p("=>")?;
-                    let x = self.expr()?; self.skip_nl();
-                    v.push((k, x));
-                    if self.is_p(",") { self.nx(); self.skip_nl(); } else if !self.is_p("}") { return self.err("\",\" or \"}\""); }
-                }
-                self.nx();
-                Ok(Expr::Map(v, pos))
-            }
-            Tok::Kw("array") => {
-                self.nx();
-                if !self.is_p("{") { return self.err("\"{\" after array"); }
-                self.nx(); self.skip_nl();
-                let mut v = Vec::new();
-                while !self.is_p("}") {
-                    v.push(self.expr()?); self.skip_nl();
-                    if self.is_p(",") { self.nx(); self.skip_nl(); } else if !self.is_p("}") { return self.err("\",\" or \"}\""); }
-                }
-                self.nx();
-                Ok(Expr::List(v))
-            }
+            Tok::Kw("option") => { self.nx(); Ok(Expr::Opt(self.body()?, pos)) }
+            Tok::Kw("block") => { self.nx(); Ok(Expr::Block(self.body()?)) }
+            Tok::Kw("loop") => { self.nx(); Ok(Expr::Loop(self.body()?, pos)) }
+            Tok::Kw("case") => self.case_form(pos),
+            Tok::Kw("map") => self.map_form(pos),
+            Tok::Kw("array") => self.array_form(pos),
             Tok::P("{") => Ok(Expr::Block(self.block()?)),
             Tok::Kw("Atlas") => { self.nx(); self.eat_p(".")?; let r = self.key()?; Ok(Expr::At(r, Vec::new(), pos)) }
             Tok::Name(n) => {
@@ -586,34 +678,119 @@ impl P {
                 if self.is_p("{") { return self.construct(n, pos); }
                 Ok(Expr::Name(n, pos))
             }
-            Tok::Kw("if") => {
-                self.nx(); let mut arms = Vec::new(); let mut els = None;
-                loop {
-                    self.eat_p("(")?; let c = self.conds(")")?; self.eat_p(")")?;
-                    let b = self.block()?; arms.push((c, b));
-                    // `else` may start the next line
-                    let save = self.i; self.skip_nl();
-                    if !self.is_kw("else") { self.i = save; break; }
-                    self.nx();
-                    if self.is_kw("if") { self.nx(); continue; }
-                    els = Some(self.block()?); break;
-                }
-                Ok(Expr::If(arms, els, pos))
-            }
-            Tok::Kw("for") | Tok::Kw("first") => {
-                let first = self.is_kw("first");
-                self.nx();
-                if !self.is_p("(") { return self.err("\"(\""); }
-                self.nx();
-                let g = self.generator()?;
-                let mut filters = Vec::new();
-                if self.is_p(",") { self.nx(); self.skip_nl(); filters = self.conds(")")?; }
-                self.eat_p(")")?;
-                let body = self.block()?;
-                Ok(if first { Expr::First(g, filters, body, pos) } else { Expr::For(g, filters, body, pos) })
-            }
+            Tok::Kw("if") => self.if_form(pos),
+            Tok::Kw("for") | Tok::Kw("first") => self.for_form(pos),
             _ => self.err("a value"),
         }
+    }
+}
+
+impl P {
+    #[inline(never)]
+    fn case_form(&mut self, pos: Pos) -> R<Expr> {
+        self.nx();
+        self.eat_p("(")?;
+        let x = self.expr()?;
+        self.eat_p(")")?;
+        let arms = if self.is_p(":") { self.lines(|p, _| p.arm())? }
+        else if self.is_p("{") {
+            self.nest()?;
+            self.nx();
+            let mut v = Vec::new();
+            loop {
+                while matches!(self.pk(), Tok::Nl) || self.is_p(",") { self.nx(); }
+                if self.is_p("}") { self.nx(); break; }
+                v.push(self.arm()?);
+                if !(matches!(self.pk(), Tok::Nl) || self.is_p(",") || self.is_p("}")) { return self.err("\",\", a new line or \"}\""); }
+            }
+            self.depth -= 1;
+            v
+        } else { return self.err("\"{\" or \":\""); };
+        Ok(Expr::Case(Box::new(x), arms, pos))
+    }
+    #[inline(never)]
+    fn map_form(&mut self, pos: Pos) -> R<Expr> {
+        self.nx();
+        if !self.is_p("{") { return self.err("\"{\" after map"); }
+        self.nx(); self.skip_nl();
+        let mut v = Vec::new();
+        while !self.is_p("}") {
+            let k = self.expr()?;
+            self.eat_p("=>")?;
+            let x = self.expr()?; self.skip_nl();
+            v.push((k, x));
+            if self.is_p(",") { self.nx(); self.skip_nl(); } else if !self.is_p("}") { return self.err("\",\" or \"}\""); }
+        }
+        self.nx();
+        Ok(Expr::Map(v, pos))
+    }
+    #[inline(never)]
+    fn array_form(&mut self, _pos: Pos) -> R<Expr> {
+        self.nx();
+        if !self.is_p("{") { return self.err("\"{\" after array"); }
+        self.nx(); self.skip_nl();
+        let mut v = Vec::new();
+        while !self.is_p("}") {
+            v.push(self.expr()?); self.skip_nl();
+            if self.is_p(",") { self.nx(); self.skip_nl(); } else if !self.is_p("}") { return self.err("\",\" or \"}\""); }
+        }
+        self.nx();
+        Ok(Expr::List(v))
+    }
+    #[inline(never)]
+    fn if_form(&mut self, pos: Pos) -> R<Expr> {
+        self.nx();
+        let head = self.indent(pos.line);
+        let (mut arms, mut els) = (Vec::new(), None);
+        loop {
+            // `(c, d)` then a body, or `then` and one statement; or `:`, one condition a line, and `then`
+            let (c, b, plain) = if self.is_p(":") {
+                let c = self.lines(|p, _| p.stmt())?;
+                self.lined_up("then", head)?;
+                (c, self.body()?, false)
+            } else {
+                self.eat_p("(")?; let c = self.conds(")")?; self.eat_p(")")?;
+                if self.is_kw("then") {
+                    self.nx();
+                    if self.is_p("{") || self.is_p(":") || self.is_p(".") { (c, self.body()?, false) } else { (c, vec![self.stmt()?], true) }
+                } else { (c, self.body()?, false) }
+            };
+            arms.push((c, b));
+            // `else` may start the next line, lined up with the if
+            let save = self.i; self.skip_nl();
+            if !self.is_kw("else") { self.i = save; break; }
+            if self.starts_line() && self.pos().col != head { return Err((self.pos(), "else isn't lined up with its if".into())); }
+            self.nx();
+            if self.is_kw("if") { self.nx(); continue; }
+            els = Some(if self.is_p("{") || self.is_p(":") || self.is_p(".") { self.body()? }
+                else if plain { vec![self.stmt()?] }
+                else { return self.err("\"{\", \":\", \".\" or if"); });
+            break;
+        }
+        Ok(Expr::If(arms, els, pos))
+    }
+    #[inline(never)]
+    fn for_form(&mut self, pos: Pos) -> R<Expr> {
+        let first = self.is_kw("first");
+        self.nx();
+        let head = self.indent(pos.line);
+        let (g, filters) = if self.is_p(":") {
+            // `for:`, the generator and then each filter on its own line, and `do`
+            let (mut g, mut filters) = (None, Vec::new());
+            self.lines(|p, k| { if k == 0 { g = Some(p.generator()?); } else { filters.push(p.stmt()?); } Ok(()) })?;
+            self.lined_up("do", head)?;
+            match g { Some(g) => (g, filters), None => return self.err("a generator") }
+        } else {
+            if !self.is_p("(") { return self.err("\"(\" or \":\""); }
+            self.nx();
+            let g = self.generator()?;
+            let mut filters = Vec::new();
+            if self.is_p(",") { self.nx(); self.skip_nl(); filters = self.conds(")")?; }
+            self.eat_p(")")?;
+            (g, filters)
+        };
+        let body = self.body()?;
+        Ok(if first { Expr::First(g, filters, body, pos) } else { Expr::For(g, filters, body, pos) })
     }
 }
 

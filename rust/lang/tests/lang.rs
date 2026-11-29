@@ -997,3 +997,237 @@ Mood()<reads><decides>:string = Atlas.clock.joy
     let h = ld("H(X:?int)<transacts><decides>:void = { set Atlas.list[0] = X? }\nE.Subscribe(H)\n");
     assert_eq!((h.invalid[0].code, h.invalid[0].detail.as_str()), ("TYPE", "H takes ?int, which a request can't give"));
 }
+
+#[test]
+fn blocks_take_braces_an_indented_colon_or_a_dot() {
+    let src = r#"
+Lines(X:int)<computes>:int =
+  Y := X + 1
+  Y * 2
+Dot(X:int)<computes>:int = block. X + 3
+Colon(X:int)<computes>:int = block:
+  Y := X * 3
+  Y + 1
+Then(X:int)<computes>:string = if (X > 2) then "big" else "small"
+Mid(X:int)<computes>:string =
+  if:
+    X > 2
+    X < 10
+  then:
+    "mid"
+  else:
+    "out"
+Tens(N:int)<computes>:[]int =
+  for:
+    I := 1..N
+    I <> 2
+  do:
+    I * 10
+Opt()<computes><decides>:int = (option. 1 = 2)?
+Some()<computes><decides>:int = (option. 4)?
+pt := struct:
+  x:int
+  y:int
+dir := enum:
+  up
+  down
+Pts()<computes>:int = { P := pt{x := 1, y := 2}; P.x + P.y }
+Up()<computes>:dir = dir.up
+"#;
+    assert_eq!(score_of(src, "Lines", r#"{"X":3}"#), Ok("8".into()));
+    assert_eq!(score_of(src, "Dot", r#"{"X":3}"#), Ok("6".into()));
+    assert_eq!(score_of(src, "Colon", r#"{"X":3}"#), Ok("10".into()));
+    assert_eq!(score_of(src, "Then", r#"{"X":3}"#), Ok(r#""big""#.into()));
+    assert_eq!(score_of(src, "Then", r#"{"X":1}"#), Ok(r#""small""#.into()));
+    assert_eq!(score_of(src, "Mid", r#"{"X":3}"#), Ok(r#""mid""#.into()));
+    assert_eq!(score_of(src, "Mid", r#"{"X":30}"#), Ok(r#""out""#.into()));
+    assert_eq!(score_of(src, "Tens", r#"{"N":4}"#), Ok("[10,30,40]".into()));
+    assert_eq!(code_of(src, "Opt", "{}"), Err("FALSE"));
+    assert_eq!(score_of(src, "Some", "{}"), Ok("4".into()));
+    assert_eq!(score_of(src, "Pts", "{}"), Ok("3".into()));
+    assert_eq!(score_of(src, "Up", "{}"), Ok(r#""up""#.into()));
+    // an indent is spaces; a block's lines share one indent; else, then and do line up with their header; the new
+    // keywords aren't names
+    let c = load("Tab()<computes>:int =\n\t1\nDeeper()<computes>:int =\n  X := 1\n    Y := 2\n  X\nElse(X:int)<computes>:int =\n  if (X > 1) then 1\n else 0\nDo()<computes>:[]int =\n  for:\n    I := 1..3\n   do:\n    I\nKw()<computes>:int = { loop := 1; loop }\nEmpty()<computes>:int = block:\nNone()<computes>:int = 1\n");
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("Tab", "PARSE", "a tab in a line's indent"),
+        ("Deeper", "PARSE", "a line indented more than the line above it"),
+        ("Else", "PARSE", "else isn't lined up with its if"),
+        ("Do", "PARSE", "do isn't lined up with the line its header began on"),
+        ("Kw", "PARSE", "expected \"{\", \":\" or \".\", found :="),
+        ("Empty", "PARSE", "expected an indented line, found the end of the declaration"),
+    ]);
+    assert_eq!(fns(&c), vec!["None"]);
+}
+
+#[test]
+fn case_matches_one_pattern_or_fails() {
+    let src = r#"
+size := enum{small, medium, large}
+Name(S:size)<computes>:string = case (S) {size.small => "s", size.medium => "m", size.large => "l"}
+Text(T:string)<computes><decides>:int =
+  case (T):
+    "one" => 1
+    "two" => 2
+Logic(B:logic)<computes>:int = case (B) {true => 1, false => 0}
+Num(N:int)<computes>:string = case (N) {-1 => "neg", 0 => "zero", _ => "other"}
+Or(T:string)<computes>:int = Text[T] or 0
+"#;
+    assert_eq!(score_of(src, "Name", r#"{"S":"medium"}"#), Ok(r#""m""#.into()));
+    assert_eq!(score_of(src, "Text", r#"{"T":"two"}"#), Ok("2".into()));
+    assert_eq!(code_of(src, "Text", r#"{"T":"three"}"#), Err("NO_MATCH"));
+    assert_eq!(score_of(src, "Or", r#"{"T":"three"}"#), Ok("0".into()));
+    assert_eq!(score_of(src, "Logic", r#"{"B":false}"#), Ok("0".into()));
+    assert_eq!(score_of(src, "Num", r#"{"N":-1}"#), Ok(r#""neg""#.into()));
+    assert_eq!(score_of(src, "Num", r#"{"N":7}"#), Ok(r#""other""#.into()));
+    let c = load(r#"
+size := enum{small, large}
+Float(F:float)<computes>:int = case (F) { _ => 1 }
+Kind(N:int)<computes>:int = case (N) { "a" => 1, _ => 0 }
+Twice(N:int)<computes>:int = case (N) { 1 => 1, 1 => 2, _ => 0 }
+Early(N:int)<computes>:int = case (N) { _ => 0, 1 => 1 }
+AllEnum(S:size)<computes>:int = case (S) { size.small => 0, size.large => 1, _ => 2 }
+AllLogic(B:logic)<computes>:int = case (B) { true => 0, false => 1, _ => 2 }
+Some(N:int)<computes>:int = case (N) { 1 => 1 }
+Huge(S:size)<computes>:int = case (S) { size.huge => 1, _ => 0 }
+None(N:int)<computes>:int = case (N) {}
+"#);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("Float", "TYPE", "case matches an int, a string, a logic value or an enum, not float"),
+        ("Kind", "CASE", "a pattern that isn't int"),
+        ("Twice", "CASE", "a pattern given twice"),
+        ("Early", "CASE", "_ isn't the last pattern"),
+        ("AllEnum", "CASE", "_ is never reached"),
+        ("AllLogic", "CASE", "_ is never reached"),
+        ("Some", "FAILABLE_OUTSIDE", "case (it fails when no pattern matches) can fail outside a failure context"),
+        ("Huge", "UNKNOWN_FIELD", "size has no value huge"),
+        ("None", "CASE", "a case with no arms"),
+    ]);
+}
+
+#[test]
+fn loop_break_and_return() {
+    let src = r#"
+Count(N:int)<computes>:int =
+  var I:int = 0
+  loop:
+    if (I >= N) then break
+    set I += 1
+  I
+Find(L:[]int, W:int)<computes>:int =
+  for (I -> X : L):
+    if (X = W) then return I
+  -1
+Inner()<computes>:int =
+  var I:int = 0
+  loop:
+    set I += 1
+    var J:int = 0
+    loop:
+      set J += 1
+      if (J = 2) then break
+    if (I = 3) then break
+  I
+Only()<computes>:int =
+  var I:int = 0
+  loop:
+    set I += 1
+    if (I = 5) then return I * 2
+Spin()<computes>:int =
+  loop:
+    if (1 = 2) then break
+  0
+Stop(N:int)<transacts><decides>:void =
+  if (N < 0) then return
+  set Atlas.list[0] = N
+E.Subscribe(Stop)
+"#;
+    assert_eq!(score_of(src, "Count", r#"{"N":4}"#), Ok("4".into()));
+    assert_eq!(score_of(src, "Find", r#"{"L":[5,6,7],"W":7}"#), Ok("2".into()));
+    assert_eq!(score_of(src, "Find", r#"{"L":[5,6,7],"W":9}"#), Ok("-1".into()));
+    assert_eq!(score_of(src, "Inner", "{}"), Ok("3".into()));
+    assert_eq!(score_of(src, "Only", "{}"), Ok("10".into()));
+    // a loop runs under the step bound like everything else
+    let c = ld(src);
+    let f = score(&c, "Spin", &j("{}"), &atlas()).unwrap_err();
+    assert_eq!((f.code, f.hard), ("LIMIT", true));
+    assert_eq!(run(src, "E", r#"{"N":4}"#), vec!["set list/0 4"]);
+    assert_eq!(run(src, "E", r#"{"N":-1}"#), vec![""]);
+    let c = load(r#"
+Outside()<computes>:int = { break; 0 }
+ThroughFor()<computes>:[]int = { loop { for (I := 1..3) { break } }; array{} }
+InCondition()<computes>:int = { loop { if (break) { 0 } }; 0 }
+ReturnInCondition()<computes>:int = { if (return 1) { 0 } else { 2 } }
+ReturnInOption()<computes>:int = { X := option{ return 1 }; 0 }
+ReturnInOr()<computes>:int = { X := { return 1 } or 2; X }
+ValueFromVoid()<computes>:void = { return 1 }
+NothingFromInt()<computes>:int = { return }
+WrongType()<computes>:int = { return "a" }
+AfterReturn()<computes>:int = { return 1; 2 }
+AfterBreak()<computes>:int = { loop { break; 1 }; 0 }
+NoExit()<computes>:int = { loop { 1 }; 0 }
+OnlyBreak()<computes>:int = { loop { break }; 0 }
+"#);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("Outside", "BREAK", "break is outside a loop"),
+        ("ThroughFor", "BREAK", "break can't leave a for"),
+        ("InCondition", "BREAK", "break can't leave a condition"),
+        ("ReturnInCondition", "RETURN", "return can't leave a condition"),
+        ("ReturnInOption", "RETURN", "return can't leave an option"),
+        ("ReturnInOr", "RETURN", "return can't leave or"),
+        ("ValueFromVoid", "RETURN", "ValueFromVoid gives nothing, and return gives a value"),
+        ("NothingFromInt", "RETURN", "NothingFromInt gives int, and return gives nothing"),
+        ("WrongType", "TYPE", "WrongType's result is int, not string"),
+        ("AfterReturn", "UNREACHABLE", "a statement after return"),
+        ("AfterBreak", "UNREACHABLE", "a statement after break"),
+        ("NoExit", "NO_EXIT", "a loop with no break or return"),
+        ("OnlyBreak", "NO_EXIT", "a loop with nothing in it but break"),
+    ]);
+}
+
+#[test]
+fn defer_runs_last_first_when_its_block_ends() {
+    let src = r#"
+Order()<computes>:int =
+  var X:int = 0
+  block:
+    defer. set X = X * 10 + 1
+    defer. set X = X * 10 + 2
+    set X = 5
+  X
+Kept()<computes>:int =
+  var X:int = 1
+  defer. set X = 100
+  return X
+Each()<computes>:int =
+  var T:int = 0
+  loop:
+    defer. set T += 1
+    if (T >= 3) then break
+  T
+"#;
+    // the defers run after the block's last statement, the last one first
+    assert_eq!(score_of(src, "Order", "{}"), Ok("521".into()));
+    // a return's value is taken before the defers run
+    assert_eq!(score_of(src, "Kept", "{}"), Ok("1".into()));
+    // a break ends the loop's block, so its defers run too
+    assert_eq!(score_of(src, "Each", "{}"), Ok("4".into()));
+    let c = load(r#"
+Empty()<computes>:int = { defer {}; 0 }
+CanFail()<computes>:int = { defer { X := 1 / 0 }; 0 }
+Breaks()<computes>:int = { loop { defer { break } }; 0 }
+InCondition()<computes>:int = { if (defer { 1 }, 1 = 1) { 0 } else { 1 } }
+Returns()<computes>:int = { defer { return 1 }; 0 }
+"#);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("Empty", "DEFER", "an empty defer"),
+        ("CanFail", "DEFER", "dividing (by zero fails) can fail inside a defer"),
+        ("Breaks", "BREAK", "break can't leave a defer"),
+        ("InCondition", "DEFER", "a defer in a condition"),
+        ("Returns", "RETURN", "return can't leave a defer"),
+    ]);
+}
