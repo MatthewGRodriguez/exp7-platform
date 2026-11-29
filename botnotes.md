@@ -4,7 +4,12 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 
 ## How to use this file
 
-- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-28 18:07 CT, Ash
+- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-28 19:15 CT, Ash
+- Matthew approved gate 1 (seq 14) at 19:13:12 CT, checked on the bridge (state approved, openedAt 18:06:53 CT, decidedAt 19:13:12 CT, empty note). Defaults stand: 3/4 camera, lavender steam, lift plus composer Move.
+- Stage 1 PASS (26 ms): camera 135 mm with 1.87% bend (shortest lens under 3%: 105 mm), 8 parts, 5 press motions, 16 poses over 490 ms, object 380x300, card 440x300.
+- Gate 2 (SolidCraft geometry) opened at 19:14:42 CT, seq 16, pending (a first opening, seq 15, said 24 steps instead of 25 and was replaced before he saw it). Stage 2 not run. Previews: tests/exp7-iron/gate2/ (rest and pressed pose, iso and front, SolidCraft dry run of the same steps; the 7 mm lift is not drawn). Older approvals for gates 3-11 are from the gizmo brief; each gets opened fresh before its stage runs.
+
+### 2026-11-28 18:07 CT, Ash
 - Matthew submitted a prompt in the live composer at 18:00 CT: layer "Calendar" (component budget, view v0), entry p1-20261129000037yk, brief bmx12pebvyg: "Make a clothing iron that steams when pressed, it can also be picked up and moved around with the mouse".
 - Wrote the exp7-pipeline/1 spec tests/exp7-iron/spec.json (parts model, 8 authored parts, 5 press motions), authored/solidcraft.json (dry-run in solidcraft-cli: 8 closed bodies, every body inside its declared bounds) and authored/look.py. Dry-run still dryrun-iron.png.
 - 4 iron references stored via refs.put (Wikimedia Commons, CC BY-SA 4.0: VSchagow x3, Lombroso x1) with sources, licences, borrow and avoid. set_spec ok, stage 0 PASS (9 references). Gate 1 opened (seq 14) at 18:06 CT, pending. I approved nothing and stopped there.
