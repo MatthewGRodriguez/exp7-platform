@@ -313,3 +313,13 @@ applying its ops, proposing nothing when its `if` decided no, and failing alone 
 missing. The old `score` and `on`, a function with no effect, a `<computes>` one reading the atlas, a named argument not
 given and a `<reads>` handler were each left out with a plain message, and the rest of the circuit worked. The test page's
 storage was cleared after.
+
+Version 4 (1.8.127, Verse's state): checked in Chrome on Matthew's Mac (2026-11-29, the lean by its sha at 7857cf0, which
+matches release.json, made-up data only). The platform booted with no page error, and `Exp7Lang` started at version 4 with
+WebGPU present. A circuit in V3 syntax did what it says: a `var` summed with `set +=` in a `for` (6.5), a failed `if`
+condition putting its var back (3, and 10 when it held), `option{}` and `?` reading a name and nothing filling in a missing
+one, a `for` over a `map{}`, a tuple's item, and text reading `Atlas`. `Left` failed alone on a missing field and an option
+given as a score failed as a fault. The subscribed `PayBill` took 12 from cash and added "paid" to the notes; fired again,
+it failed with `IN_LIST` because "paid" was already there and nothing it did was applied; `PickOption` set the pick and
+failed alone on an option ruled out. An `@` read, the old `delta` op and a `set` on a name that isn't a var were each left
+out with a plain message, and the rest of the circuit worked. The test page's storage was cleared after.
