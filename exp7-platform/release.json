@@ -2,7 +2,7 @@
   "format": "exp7-platform-release/1",
   "version": "1.8.133",
   "file": "exp7-platform/exp7-platform-lean.html",
-  "sha256": "80fe8f710f2f25ab25e3f918d37001af7a31f99af7d9c22e56548aba2b80cd02",
+  "sha256": "18f1efb7a33a7715f5272200890a05e562c3f00aedba522db122a36957e9b7e8",
   "minLauncherMajor": 1,
   "contains": {
     "1.8.133": "The apps platform's second phase (2026-11-29): apps are read from the repos. The built-in apps ship in the lean as data (the new builtin-apps block, exp7-builtin-apps/1, empty until the composer and Budget join it); a person's own apps are the files apps/ID.json in their data repo, read on every sync while GitHub is connected, only changed files read again, and loaded with the built-ins by Exp7AtlasApps (new listing and fromFiles). Each file is its own fail point (APP_INVALID in apps:file:NAME): not a file, not named ID.json, over 2 MiB, unreadable, not JSON or holding another app, it is left out alone; at most 64 files. A failed read keeps the apps loaded last; no folder means no apps; signing out clears them. The account panel says which of the person's apps loaded and which were left out. Nothing runs an app yet.",

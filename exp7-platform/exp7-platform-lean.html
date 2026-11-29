@@ -14286,7 +14286,7 @@ async function readAtlasApps(L){if(AA.reading||!L||!window.Exp7AtlasApps||!windo
   AA.key=unread?null:key;AA.result=got;AA.left=F.records().slice(n0).filter(f=>/^apps:/.test(f.context||""));
   const mine=Object.keys(got.apps).filter(id=>!got.apps[id].builtIn);
   appsMsg((mine.length?"Your apps: "+mine.map(id=>got.apps[id].name).join(", ")+".":"No apps of your own yet; they go in "+A.FOLDER+"/ in "+L.repo+".")
-   +(AA.left.length?" Left out: "+AA.left.map(f=>(f.app||f.context.replace(/^apps:/,""))+" ("+f.detail+")").join("; ")+".":""),AA.left.length>0);
+   +(AA.left.length?" Left out: "+AA.left.map(f=>(/^apps:file:/.test(f.context)?f.detail:(f.app||f.context.replace(/^apps:/,""))+" ("+f.detail+")")).join("; ")+".":""),AA.left.length>0);
   rec("atlas_apps","pass",{apps:mine.length,leftOut:AA.left.length})}
  finally{AA.reading=false}}
 window.__exp7Apps=()=>AA.result;
