@@ -533,8 +533,8 @@ Pay.Subscribe(Paid)
   const notList = attempt(W, 'test:apps', () => A.listing({ name: 'apps' })), notFiles = attempt(W, 'test:apps', () => A.fromFiles(null));
   C.ok('A2: listing and fromFiles fail only when they are not given a list', notList.failed && notFiles.failed && A.FOLDER === 'apps' && A.MAX_FILE === 2 << 20);
   const builtBlock = W.__blocks.find(b => b.key === 'builtin-apps'), built = builtBlock ? JSON.parse(builtBlock.code) : null;
-  C.ok('A2: the lean ships its built-in apps as data in the builtin-apps block (none yet; the composer and Budget join it)',
-    !!built && built.format === 'exp7-builtin-apps/1' && Array.isArray(built.apps) && built.apps.length === 0, builtBlock && builtBlock.code);
+  C.ok('A2: the lean ships its built-in apps as data in the builtin-apps block (the composer since 1.8.134; Budget joins it)',
+    !!built && built.format === 'exp7-builtin-apps/1' && Array.isArray(built.apps) && built.apps.map(a => a.id).join() === 'composer', builtBlock && builtBlock.code.slice(0, 200));
 
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };

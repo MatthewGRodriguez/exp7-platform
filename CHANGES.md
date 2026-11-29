@@ -185,6 +185,11 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-29 — the composer, phase A3 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.134)
+
+- The composer is the first built-in app: its record is in the lean's `builtin-apps` block, it owns the atlas part `views`, and its `Layers` module's shared write functions (`AddView`, `Add` on top, `Remove`, `Up`, `Down`) change views; the lean's new `composer` script (`Exp7Composer`) draws its three screens (setup prompt, layers, a layer's context view) as an `Exp7Apps` app.
+- New `tests/layer-composer.mjs` (42 checks, in `run.mjs`'s default list after `lang`): the record and its circuit, the app's parts, each screen laid out at 390 and 760 wide, every act, the bounds (64 views, 64 layers, names of 1 to 60), a refused act leaving the state as it was with its note, a person's app changing views through `/composer/Layers.Add`, and a person's app that claims `views` refused. `tests/layer-lang.mjs` A2 now expects the block to hold the composer. No Rust change; `rust/web/circuit.wasm` is unchanged.
+
 ## 2026-11-29 — apps read from the repos, phase A2 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.133)
 
 - The built-in apps ship in the lean's `builtin-apps` block; a person's own apps are the files `apps/ID.json` in their data repo, which the shell reads on each sync and loads with `Exp7AtlasApps`. Each file is its own fail point (`APP_INVALID` in `apps:file:NAME`), at most 64 files of at most 2 MiB.

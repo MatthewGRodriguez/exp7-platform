@@ -6,7 +6,7 @@ data, never Matthew's.
 
 ```
 node tests/run.mjs                    # layers 1, 2 (Home and screens), 3 (rollback), 4 (views, chrome, journal and the Exp7 demo), 5 (journeys), glyphs, art, xform, frames, paints, idle, app and testpage
-node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform frames paints idle views chrome journal demo app states lang testpage parity
+node tests/run.mjs screens rollback   # pick layers: static bounds screens rollback journeys glyphs art xform frames paints idle views chrome journal demo app states lang composer testpage parity
 node tests/run.mjs parity             # phase 1 gate: Budget Home against 1.8.76
 EXP7_LEAN=/path/to/exp7-platform-lean.html node tests/run.mjs
 ```
@@ -166,7 +166,7 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   removed, and makes, loads and checks its atlas through the opened app. `run.mjs`'s loader takes `{ patch }` for that.
   `layer1-static.mjs` lints `design-app` with the other design scripts; `layer2-screens.mjs` expects a route Budget does
   not have to fail with `APP_INVALID`.
-- `layer-lang.mjs` (1.8.97, version 2 in 1.8.125, version 3 in 1.8.126, version 4 in 1.8.127, version 5 in 1.8.128, version 6 in 1.8.129, version 7 in 1.8.130, version 8 in 1.8.131, version 9 in 1.8.132, apps read from the repos in 1.8.133): the Exp7 circuit language
+- `layer-lang.mjs` (1.8.97, version 2 in 1.8.125, version 3 in 1.8.126, version 4 in 1.8.127, version 5 in 1.8.128, version 6 in 1.8.129, version 7 in 1.8.130, version 8 in 1.8.131, version 9 in 1.8.132, apps read from the repos in 1.8.133, the builtin-apps block holding the composer in 1.8.134): the Exp7 circuit language
   (`docs/circuit-language.md` in exp7-platform; source and Rust tests in `rust/lang`). Its circuits are written in Verse's
   surface syntax (phase V1), Verse's declarations (phase V2) Verse's state (phase V3: `Atlas` and `set`) and Verse's types (phase V4: typed functions and vars, structs, enums and the Atlas's shape) and the rest of Verse's control flow (phase V5: indented blocks, `case`, `loop`, `break`, `return`, `defer`) and Verse's concurrency (phase V6: `<suspends>`, `Sleep`, `spawn`, `sync`, `race`, `rush`, `branch`) and Verse's modules (phase V7: `M<public> := module:`, `<public>`/`<internal>`, `M.F`, `using { /circuit/M }`). Six checks run V1 through the module the lean carries: an
   old spelling just failing with no hint, text with `{X}`, `array{}` with `<>` and `for (I -> X : L)`, `first(...)` and its
@@ -220,6 +220,13 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   replaced is left out alone; a call past the bound and an int past 64 bits are faults that fail their handler alone; a page with
   no `circuit-wasm` still loads and each call fails alone; a trap at the boundary fails one call and a fresh instance serves
   the next; a request over 64 MiB fails alone. A 20,000-item atlas is timed (printed as info).
+- `layer-composer.mjs` (1.8.134, phase A3 of the apps platform): the composer, the first built-in app (`docs/circuit-language.md`
+  "The composer" in exp7-platform). Its record in the `builtin-apps` block and its circuit (owning `views`, its `Layers`
+  module's shared write functions); the `composer` script's parts (`Exp7Apps` app, routes, tokens, pack); each screen
+  (setup, layers, a layer) laid out on canvas at 390 and 760 wide without a GPU, every button a hit and a disabled one not;
+  every act (dismiss, setup, a new view, a new layer on top, up, down, remove, open, back), each refused one failing alone
+  with its note and the state as it was; the bounds (64 views, 64 layers, names of 1 to 60); a person's app changing views
+  through `/composer/Layers.Add` and one claiming `views` refused. 42 checks.
 - `testpage.mjs` (2026-11-22): the test page (`testpage/index.html`) loads a lean's shared blocks as the lean does.
   `testpage/shared.js` plans each block: a block with no type runs (jrender and jrender-images from `src/`), a data block
   (`type="text/plain"`: the art packs and `circuit-wasm`) goes in as the same tag with its own attributes and text and is

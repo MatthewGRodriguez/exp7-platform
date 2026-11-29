@@ -6,7 +6,7 @@
 import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
 import { print } from './lib/check.mjs';
 
-const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs', 'art', 'xform', 'frames', 'paints', 'idle', 'views', 'chrome', 'journal', 'demo', 'app', 'states', 'lang', 'testpage'];
+const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs', 'art', 'xform', 'frames', 'paints', 'idle', 'views', 'chrome', 'journal', 'demo', 'app', 'states', 'lang', 'composer', 'testpage'];
 /* load(o): a fresh lean window; o.patch changes the lean text first (in memory only) */
 const file = leanPath(), load = o => loadLean(file, { patch: s => exposeEntries(o && o.patch ? o.patch(s) : s) });
 console.log('Lean under test: ' + file);
@@ -30,6 +30,7 @@ for (const layer of want) {
   else if (layer === 'states') { const { layer5states } = await import('./layer5-states.mjs'); const c = await layer5states(load); print(c); failed += c.failed().length; }
   else if (layer === 'app') { const { layerApp } = await import('./layer5-app.mjs'); const c = await layerApp(load); print(c); failed += c.failed().length; }
   else if (layer === 'lang') { const { layerLang } = await import('./layer-lang.mjs'); const c = await layerLang(load); print(c); failed += c.failed().length; }
+  else if (layer === 'composer') { const { layerComposer } = await import('./layer-composer.mjs'); const c = await layerComposer(load); print(c); failed += c.failed().length; }
   else if (layer === 'testpage') { const { testpage } = await import('./testpage.mjs'); const c = await testpage(); print(c); failed += c.failed().length; }
   else if (layer === 'parity') { const { parity } = await import('./parity.mjs'); const c = await parity(load); print(c); failed += c.failed().length; }
   else { console.log('Unknown layer ' + layer); failed++; }
