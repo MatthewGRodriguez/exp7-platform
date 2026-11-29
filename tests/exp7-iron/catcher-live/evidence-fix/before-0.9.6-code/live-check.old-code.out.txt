@@ -1,0 +1,62 @@
+trace ok 11.2 s; notes: idle: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px | hover: the background shows through 1 hole(s), drawn as cut-outs: Handle 192 px | play-0: the background shows through 1 hole(s), drawn as cut-outs: Handle 208 px | play-1: paint order moved 2 time(s) so no part covers an earlier one | play-1: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px | play-2: paint order moved 4 time(s) so no part covers an earlier one | play-2: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px | play-3: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px | play-4: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px | play-5: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px | play-6: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px | play-7: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px | end: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px | back-0: the background shows through 1 hole(s), drawn as cut-outs: Handle 201 px | back-1: the background shows through 1 hole(s), drawn as cut-outs: Handle 193 px | back-2: the background shows through 1 hole(s), drawn as cut-outs: Handle 186 px | back-3: paint order moved 2 time(s) so no part covers an earlier one | back-3: the background shows through 1 hole(s), drawn as cut-outs: Handle 182 px | back-4: the background shows through 1 hole(s), drawn as cut-outs: Handle 178 px | back-5: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px | back-6: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px | back-7: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px | lift-4.67: the background shows through 1 hole(s), drawn as cut-outs: Handle 202 px | lift-7: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px | lift fit from the shadow-catcher renders: drift 0.253,-0.607 px/mm (light geometry 0.214,-0.432), linearity R^2 0.9997, penumbra sigma 2.26 px + 0.264 px/mm, peak 1.004 - 0.0051/mm
+fits {"off":[0.25347695083644783,-0.6067324943702752],"pred":[0.21378794479798557,-0.43203321863944666],"cos":0.9979668637528389,"ratio":1.3641163879825255,"r2":0.9997374819191895,"sigma0":2.2583246223501363,"sigmaPerMm":0.26440894690919936,"peak0":1.0042653501033783,"peakPerMm":-0.005079332419804164}
+idle {"rings":36,"distinctAlphas":35,"meanAbsGrey":0.4346846021003773,"p99":3.314406777234609,"p999":41.512743477683955,"darkPx":46903,"partialShare":0.2653702694773899,"centroid":[154.31325237996475,220.64512083574755],"peakDarkness":215.86686058835278}
+hover {"rings":36,"distinctAlphas":36,"meanAbsGrey":0.3408560492311749,"p99":4.376425967007705,"p999":13.147113424395627,"darkPx":47848,"partialShare":0.3977079011686418,"centroid":[155.01101711841395,218.78480858599235],"peakDarkness":215.42989104236054}
+play-3 {"rings":40,"distinctAlphas":35,"meanAbsGrey":0.2208791104706224,"p99":2.9295556514483962,"p999":5.94058217592098,"darkPx":57395,"partialShare":0.6389596887785901,"centroid":[160.5376018755518,213.67468832260215],"peakDarkness":199.2175153756599}
+end {"rings":38,"distinctAlphas":36,"meanAbsGrey":0.18409867200614194,"p99":2.8519572832733218,"p999":5.896734902681544,"darkPx":49587,"partialShare":0.5921024211125729,"centroid":[156.25174281381433,215.66959460630602],"peakDarkness":199.0182203311408}
+painted hover-idle centroid shift 0.698,-1.860 page px; light direction 0.214,-0.432 px/mm; cos 0.9949 ; per mm 0.852 vs model 0.482
+Puff1 idle:a=0.00 play-0:a=0.53 play-1:a=0.98/dk=31.0 play-2:a=1.00/dk=31.4 play-3:a=1.00/dk=31.4 play-4:a=0.97/dk=29.4 play-5:a=0.75/dk=23.0 play-6:a=0.15/dk=4.4 play-7:a=0.00 end:a=0.00 back-0:a=0.21/dk=6.6 back-1:a=0.25/dk=7.5 back-2:a=0.21/dk=7.5 back-3:a=0.14 back-4:a=0.08 back-5:a=0.04 back-6:a=0.01 back-7:a=0.00
+Puff1 darkness / alpha over play frames: 31.7 31.4 31.4 30.3 30.5 29.5
+Puff2 idle:a=0.00 play-0:a=0.00 play-1:a=0.60/dk=22.7 play-2:a=0.99/dk=22.4 play-3:a=1.00/dk=22.2 play-4:a=1.00/dk=22.0 play-5:a=0.96/dk=20.3 play-6:a=0.72/dk=15.2 play-7:a=0.08/dk=1.6 end:a=0.00 back-0:a=0.21/dk=4.8 back-1:a=0.25/dk=6.0 back-2:a=0.21/dk=5.5 back-3:a=0.14/dk=7.4 back-4:a=0.08 back-5:a=0.04 back-6:a=0.01 back-7:a=0.00
+Puff2 darkness / alpha over play frames: 22.7 22.2 22.0 21.1 21.0 21.5
+Puff3 idle:a=0.00 play-0:a=0.00 play-1:a=0.00 play-2:a=0.66/dk=10.3 play-3:a=0.99/dk=39.1 play-4:a=1.00/dk=35.5 play-5:a=1.00/dk=34.5 play-6:a=0.95/dk=32.2 play-7:a=0.69/dk=23.0 end:a=0.00 back-0:a=0.21/dk=7.9 back-1:a=0.25/dk=8.8 back-2:a=0.21/dk=3.4 back-3:a=0.14 back-4:a=0.08 back-5:a=0.04 back-6:a=0.01 back-7:a=0.00
+Puff3 darkness / alpha over play frames: 39.5 35.5 34.5 33.8 33.5
+no drawing for lift-4.67
+no drawing for lift-7
+under-puff tone continuity: [{"name":"play-1","px":560,"meanDiff":89.82},{"name":"play-2","px":1633,"meanDiff":97.48},{"name":"back-0","px":855,"meanDiff":86.6},{"name":"back-1","px":2062,"meanDiff":42.71},{"name":"back-2","px":1867,"meanDiff":52.51},{"name":"back-3","px":191,"meanDiff":82.76}] opaque puffs painted as rendered: [{"name":"play-1","px":583,"meanErr":4.56},{"name":"play-2","px":1452,"meanErr":5.74},{"name":"play-3","px":1892,"meanErr":4.33},{"name":"play-4","px":1892,"meanErr":4.13},{"name":"play-5","px":1319,"meanErr":6.19},{"name":"play-6","px":427,"meanErr":4.41}]
+whole-frame bare-ground and faded-only checks, all 19 poses: [["idle",27,null,0],["hover",25,null,0],["play-0",26,null,0],["play-1",25,4.29,14.8],["play-2",23,6.5,24.1],["play-3",20,4.79,24.2],["play-4",24,4.3,11.3],["play-5",26,5.83,16],["play-6",26,25.66,59.1],["play-7",25,81.34,173.4],["end",24,87.24,186.6],["back-0",26,41.74,150.7],["back-1",25,1.24,3.2],["back-2",20,1.08,4.9],["back-3",22,null,0],["back-4",25,null,0],["back-5",28,null,0],["back-6",27,null,0],["back-7",27,null,0]]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: whole-frame checks: play-1: the part under a puff does not continue its own tone: mean 89.8 grey over 560 px | play-2: the part under a puff does not continue its own tone: mean 97.5 grey over 1633 px | play-6: faded-only pixels off the alpha blend: mean error 25.66, 99th-percentile darker 59.1 (worst pixel 186.9) | play-7: faded-only pixels off the alpha blend: mean error 81.34, 99th-percentile darker 173.4 (worst pixel 185.8) | end: faded-only pixels off the alpha blend: mean error 87.24, 99th-percentile darker 186.6 (worst pixel 186.6) | back-0: the part under a puff does not continue its own tone: mean 86.6 grey over 855 px | back-0: faded-only pixels off the alpha blend: mean error 41.74, 99th-percentile darker 150.7 (worst pixel 179.9) | back-1: the part under a puff does not continue its own tone: mean 42.7 grey over 2062 px | back-2: the part under a puff does not continue its own tone: mean 52.5 grey over 1867 px | back-3: the part under a puff does not continue its own tone: mean 82.8 grey over 191 px
++ actual - expected
+
++ [
++   'play-1: the part under a puff does not continue its own tone: mean 89.8 grey over 560 px',
++   'play-2: the part under a puff does not continue its own tone: mean 97.5 grey over 1633 px',
++   'play-6: faded-only pixels off the alpha blend: mean error 25.66, 99th-percentile darker 59.1 (worst pixel 186.9)',
++   'play-7: faded-only pixels off the alpha blend: mean error 81.34, 99th-percentile darker 173.4 (worst pixel 185.8)',
++   'end: faded-only pixels off the alpha blend: mean error 87.24, 99th-percentile darker 186.6 (worst pixel 186.6)',
++   'back-0: the part under a puff does not continue its own tone: mean 86.6 grey over 855 px',
++   'back-0: faded-only pixels off the alpha blend: mean error 41.74, 99th-percentile darker 150.7 (worst pixel 179.9)',
++   'back-1: the part under a puff does not continue its own tone: mean 42.7 grey over 2062 px',
++   'back-2: the part under a puff does not continue its own tone: mean 52.5 grey over 1867 px',
++   'back-3: the part under a puff does not continue its own tone: mean 82.8 grey over 191 px'
++ ]
+- []
+
+    at file:///Users/user-rodri/Downloads/exp7-workflow/iron-live-test/exp7-iron/catcher-live/live-check.mjs:126:34
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'play-1: the part under a puff does not continue its own tone: mean 89.8 grey over 560 px',
+    'play-2: the part under a puff does not continue its own tone: mean 97.5 grey over 1633 px',
+    'play-6: faded-only pixels off the alpha blend: mean error 25.66, 99th-percentile darker 59.1 (worst pixel 186.9)',
+    'play-7: faded-only pixels off the alpha blend: mean error 81.34, 99th-percentile darker 173.4 (worst pixel 185.8)',
+    'end: faded-only pixels off the alpha blend: mean error 87.24, 99th-percentile darker 186.6 (worst pixel 186.6)',
+    'back-0: the part under a puff does not continue its own tone: mean 86.6 grey over 855 px',
+    'back-0: faded-only pixels off the alpha blend: mean error 41.74, 99th-percentile darker 150.7 (worst pixel 179.9)',
+    'back-1: the part under a puff does not continue its own tone: mean 42.7 grey over 2062 px',
+    'back-2: the part under a puff does not continue its own tone: mean 52.5 grey over 1867 px',
+    'back-3: the part under a puff does not continue its own tone: mean 82.8 grey over 191 px'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.13.0

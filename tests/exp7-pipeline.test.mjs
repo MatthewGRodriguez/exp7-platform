@@ -539,7 +539,7 @@ t("stage 11 is a gated composer on the official pipeline (0..11)", () => {
   assert.match(bridge, /function serveComposer/);
   assert.match(bridge, /function loadGates/);
   assert.match(bridge, /exp7-bridge-gates\/1/);
-  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.6"/);
+  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.7"/);
   assert.match(bridge, /readBody\(req, 400e6\); \} catch \(e\) \{ reject\(res, 413, "view-store too large"/);
   assert.match(bridge, /readBody\(req, 400e6\); \} catch \(e\) \{ reject\(res, 413, "view-art too large"/);
   assert.match(bridge, /st\.size > 400e6/);
@@ -706,15 +706,16 @@ const fadeSpec = () => { const s = leverSpec(); s.motions.push({ id: "veil", tri
 function synthRenders(L, S, o = {}) {
   const W = S.cam.renderW, H = S.cam.renderH, codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)];
   const mk = (fill) => { const d = new Uint8Array(W * H * 4); for (let q = 0; q < W * H; q++) { const c = fill(q % W, Math.floor(q / W)); d[q * 4] = c[0]; d[q * 4 + 1] = c[1]; d[q * 4 + 2] = c[2]; d[q * 4 + 3] = 255; } return { w: W, h: H, data: d }; };
-  const plate = (x, y) => x >= 200 && x < 280 && y >= 200 && y < 480, lever = (x, y) => x >= 240 && x < 470 && y >= 250 && y < 280, ramp = (x) => [120 + (x - 240) / 2, 100 + (x - 240) / 2, 200];
+  const plate = (x, y) => x >= 200 && x < 280 && y >= 200 && y < 480, lever = (x, y) => x >= 240 && x < 470 && y >= 250 && y < 280, ramp = (x) => o.plateOnTop ? [235 - (x - 240) / 2, 215 - (x - 240) / 2, 200] : [120 + (x - 240) / 2, 100 + (x - 240) / 2, 200]; // plateOnTop: brightest next to the plate, so the base fill (darkest band) differs from the tone beside the overlap
   const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
-  S.P.forEach((p) => { if (p.hidden) return; images[p.name] = mk((x, y) => lever(x, y) ? ramp(x) : plate(x, y) ? [150, 200, 170] : [230, 230, 230]); ids[p.name] = mk((x, y) => lever(x, y) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]); });
-  return { images, ids, shadows: softCatchers(L, S, o), W, H };
+  const unders = {}; // the id pass with the lever hidden: what lies under it (the plate, or nothing)
+  S.P.forEach((p) => { if (p.hidden) return; const lv = (x, y) => lever(x, y) && !(o.plateOnTop && plate(x, y)), isl = (x, y) => (o.islands || []).some(([ix, iy]) => x >= ix && x < ix + 2 && y >= iy && y < iy + 2); images[p.name] = mk((x, y) => lv(x, y) ? (isl(x, y) ? ramp(x).map((c, i) => i < 2 ? Math.min(255, c + 90) : c) : ramp(x)) : plate(x, y) ? [150, 200, 170] : [230, 230, 230]); ids[p.name] = mk((x, y) => lv(x, y) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]); unders[p.name] = mk((x, y) => o.fadePart === "Plate" ? (lever(x, y) ? codes[2] : [0, 0, 0]) : (plate(x, y) ? codes[1] : [0, 0, 0])); });
+  return { images, ids, unders, shadows: softCatchers(L, S, o), W, H, plate, lever };
 }
 const darkness = (img, q, bg) => UNLINv(lumOfEnc(bg)) - greyOf(img, q);
 t("shadow catcher: the traced rings are a soft gradient that the painted pixels reproduce, shifted along the light, not a ghost silhouette", () => {
   const L = leverSpec(), S = P.object.setup(L), sc = L.render.scale, R = synthRenders(L, S), paper = hexToRgb(L.palette.paper);
-  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, R.images, R.ids, R.shadows)));
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, R.images, R.ids, R.shadows, R.unders)));
   assert.equal(f.fits.source, "shadow-catcher render"); assert.ok(f.fits.linearity > 0.999 && f.fits.measuredAgrees > 0.999, JSON.stringify(f.fits));
   assert.ok(Math.abs(f.fits.ratioToModel - 1.15) < 0.03, "the fit recovers the catcher's own 1.15 x drift: " + f.fits.ratioToModel); assert.ok(f.fits.sigmaPerMm > 1.5 && f.fits.peakPerMm < 0);
   const plan = P.object.drawPlan(L, f), idle = plan.object.drawings.find((d) => d.id === "idle"), hover = plan.object.drawings.find((d) => d.id === "hover");
@@ -793,7 +794,7 @@ t("fade motion: validated (0..1, no axis, authored path only), eased like any mo
 });
 t("fade: the part is drawn as exclusive tone regions at the pose's alpha, gone at alpha 0; painted pixels ramp with the alpha, through DesignCraft too", () => {
   const L = fadeSpec(), S = P.object.setup(L), sc = L.render.scale, R = synthRenders(L, S), paper = hexToRgb(L.palette.paper), M = P.object.compile(L), by = Object.fromEntries(P.object.poses(M).map((p) => [p.name, p]));
-  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, R.images, R.ids, R.shadows))), plan = P.object.drawPlan(L, f), W = R.W, H = R.H, k = f.calibration.exposureK;
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, R.images, R.ids, R.shadows, R.unders))), plan = P.object.drawPlan(L, f), W = R.W, H = R.H, k = f.calibration.exposureK;
   const idle = f.poses.idle.parts.find((p) => p.part === "Lever"); assert.equal(idle.alpha, 0); assert.deepEqual(idle.layers, []); assert.equal(f.poses.idle.opacity.Lever, 0);
   assert.ok(!plan.object.drawings.find((d) => d.id === "idle").shapes.some((s) => s.role === "body" && s.part === "Lever"), "nothing of the lever is drawn at alpha 0");
   assert.ok(plan.object.drawings.find((d) => d.id === "idle").shapes.some((s) => s.role === "body" && s.part === "Plate"), "the plate still is");
@@ -818,9 +819,70 @@ t("fade: the part is drawn as exclusive tone regions at the pose's alpha, gone a
   const endImg = paintShapes(planToPaint(lever(plan.object.drawings.find((x) => x.id === "end"))), W, H, sc, paper), idleImg = paintShapes(planToPaint(lever(plan.object.drawings.find((x) => x.id === "idle"))), W, H, sc, paper);
   assert.ok(probe.every((q) => greyOf(idleImg, q) === greyOf({ rgb: Float32Array.from(paper.concat(paper)) }, 0)), "alpha 0 paints nothing"); assert.ok(probe.reduce((a, q) => a + UNLINv(lumOfEnc(paper)) - greyOf(endImg, q), 0) / probe.length > Math.max(...dk), "full opacity is the darkest");
 });
+t("fade: a part that no longer covers leaves nothing of the part drawn before it (the dark blob); painted frames never darker than their render", () => {
+  // The defect (live, painted-full-end.png): an opaque part's silhouette was extended under every part painted after it, a puff
+  // floating over bare ground included. When that puff faded to nothing the earlier part's dark base fill stayed behind as an
+  // opaque blob. Here the PLATE fades (it is painted after the lever, whose silhouette used to be extended under all of it, bare
+  // ground included). Whole frames are painted, every body shape of every part, not only the faded part's own shapes.
+  const L = fadeSpec(); L.motions.find((m) => m.id === "veil").part = "Plate"; const S = P.object.setup(L), sc = L.render.scale, R = synthRenders(L, S, { fadePart: "Plate" }), paper = hexToRgb(L.palette.paper), M = P.object.compile(L), by = Object.fromEntries(P.object.poses(M).map((p) => [p.name, p]));
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, R.images, R.ids, R.shadows, R.unders))), plan = P.object.drawPlan(L, f), W = R.W, H = R.H, k = f.calibration.exposureK, paperG = UNLINv(lumOfEnc(paper));
+  assert.deepEqual(f.poses.idle.order, ["Lever", "Plate"], "the faded plate is painted after the lever");
+  const plateOnly = []; for (let y = 210; y < 470; y += 3) for (let x = 204; x < 276; x += 3) if (R.plate(x, y) && !R.lever(x, y)) plateOnly.push(y * W + x);
+  let checked = 0, seenPartial = 0;
+  for (const name of ["idle", "play-0", "play-1", "play-2", "play-4", "play-7", "end", "back-0", "back-2", "back-5", "back-7"]) {
+    const a = P.object.opacity(M, "Plate", by[name]), d = plan.object.drawings.find((x) => x.id === name), img = paintShapes(planToPaint(d.shapes.filter((s) => s.role === "body")), W, H, sc, paper);
+    let err = 0, worstDark = 0;
+    plateOnly.forEach((q) => {
+      const src = [0, 1, 2].map((j) => UNLINv(LINv(R.images[name].data[q * 4 + j]) * k)), want = UNLINv(lumOfEnc([0, 1, 2].map((j) => paper[j] * (1 - a) + src[j] * a)));
+      err += Math.abs(greyOf(img, q) - want); worstDark = Math.max(worstDark, want - greyOf(img, q)); // how much darker than (paper (1 - a) + render x a) it is painted
+    });
+    assert.ok(err / plateOnly.length < 6, name + ": painted pixels where only the faded part is: mean grey error " + (err / plateOnly.length).toFixed(2) + " at alpha " + a.toFixed(3));
+    assert.ok(worstDark < 10, name + ": no pixel of the faded part is painted darker than its render blended at the alpha: worst " + worstDark.toFixed(1) + " grey");
+    if (a < 0.004) plateOnly.forEach((q) => assert.ok(Math.abs(greyOf(img, q) - paperG) < 1, name + ": alpha 0 leaves bare paper, got grey " + greyOf(img, q).toFixed(1) + " vs paper " + paperG.toFixed(1)));
+    if (a > 0.05 && a < 0.95) seenPartial++;
+    checked++;
+  }
+  assert.equal(checked, 11); assert.ok(seenPartial >= 3, "partial alphas were checked: " + seenPartial);
+  // strict: a part fades here, so the underlay pass is required, never guessed
+  assert.throws(() => P.object.maskTrace(L, {}, R.images, R.ids, R.shadows), /no underlay part-id render for pose/);
+  assert.throws(() => P.object.maskTrace(L, {}, R.images, R.ids, R.shadows, Object.assign({}, R.unders, { "play-3": { w: 10, h: 10, data: new Uint8Array(400) } })), /underlay part-id render 10x10 differs/);
+  // the lever is still extended under the plate where the underlay says it really lies there (the overlap): half-faded plate, lever's own silhouette has no hole
+  const img1 = paintShapes(planToPaint(plan.object.drawings.find((x) => x.id === "play-1").shapes.filter((s) => s.role === "body" && s.part === "Lever")), W, H, sc, paper);
+  const lev = []; for (let y = 254; y < 278; y += 2) for (let x = 292; x < 460; x += 4) if (R.lever(x, y) && !R.plate(x, y)) lev.push(y * W + x);
+  assert.ok(lev.every((q) => paperG - greyOf(img1, q) > 10), "the lever's own pixels are painted");
+});
+t("fade: what lies under a faded part (underlay pass) takes the tone of the nearest visible pixel of its part, not the part's darkest base fill", () => {
+  // the plate is on top of the lever where they overlap and fades; the lever's pixels there are hidden in the render but the underlay shows them
+  const L = fadeSpec(); L.motions.find((m) => m.id === "veil").part = "Plate"; const S = P.object.setup(L), sc = L.render.scale, R = synthRenders(L, S, { fadePart: "Plate", plateOnTop: true }), paper = hexToRgb(L.palette.paper), M = P.object.compile(L), by = Object.fromEntries(P.object.poses(M).map((p) => [p.name, p]));
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, R.images, R.ids, R.shadows, R.unders))), plan = P.object.drawPlan(L, f), W = R.W, H = R.H;
+  const lever = (name) => paintShapes(planToPaint(plan.object.drawings.find((x) => x.id === name).shapes.filter((s) => s.role === "body" && s.part === "Lever")), W, H, sc, paper);
+  for (const name of ["idle", "play-0", "play-1", "back-3"]) { // faded (alpha < 1); at alpha 1 the plate covers the lever and the base fill is right
+    const img = lever(name), at = (x, y) => greyOf(img, y * W + x); let worst = 0, n = 0;
+    for (let y = 254; y < 278; y += 2) for (let x = 246; x < 276; x += 3) { const ref = at(282, y); worst = Math.max(worst, Math.abs(at(x, y) - ref)); n++; }
+    assert.ok(n > 60 && worst < 2.5, name + ": the lever under the plate continues the lever's tone just outside it (worst difference " + worst.toFixed(2) + " grey)");
+  }
+});
+t("fade: a faded part seen in front of another part (underlay) is painted after it whatever the mean depths say; a part behind stays behind", () => {
+  const L = fadeSpec(), S = P.object.setup(L), R = synthRenders(L, S), M = P.object.compile(L);
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, R.images, R.ids, R.shadows, R.unders)));
+  assert.deepEqual(f.poses["play-1"].order, ["Plate", "Lever"], "the lever overlaps the plate in the id pass and the underlay shows the plate under it: lever after plate (mean depth alone had it first)");
+  // same lever with the plate in front of it (plateOnTop): the underlay shows the lever under the faded plate, plate after lever
+  const L2 = fadeSpec(); L2.motions.find((m) => m.id === "veil").part = "Plate"; const R2 = synthRenders(L2, P.object.setup(L2), { fadePart: "Plate", plateOnTop: true });
+  const f2 = JSON.parse(JSON.stringify(P.object.maskTrace(L2, {}, R2.images, R2.ids, R2.shadows, R2.unders))); assert.deepEqual(f2.poses["play-1"].order, ["Lever", "Plate"]);
+});
+t("fade: tiny tone islands in a faded part do not leave holes (specks of what lies beneath)", () => {
+  const islands = [[330, 262], [380, 268], [420, 260]], L = fadeSpec(), S = P.object.setup(L), sc = L.render.scale, R = synthRenders(L, S, { islands }), paper = hexToRgb(L.palette.paper), M = P.object.compile(L), by = Object.fromEntries(P.object.poses(M).map((p) => [p.name, p]));
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, R.images, R.ids, R.shadows, R.unders))), plan = P.object.drawPlan(L, f), W = R.W, H = R.H; let worst = 0, n = 0;
+  for (const name of ["play-1", "play-2", "play-4", "back-0"]) {
+    const a = P.object.opacity(M, "Lever", by[name]); assert.ok(a > 0.1 && a < 0.999, name + " is a faded pose: " + a);
+    const img = paintShapes(planToPaint(plan.object.drawings.find((x) => x.id === name).shapes.filter((s) => s.role === "body" && s.part === "Lever")), W, H, sc, paper);
+    islands.forEach(([x, y]) => { for (const [dx, dy] of [[0, 0], [1, 1]]) { const here = greyOf(img, (y + dy) * W + x + dx), nb = greyOf(img, (y + dy) * W + x + dx - 5); worst = Math.max(worst, Math.abs(here - nb)); n++; } });
+  }
+  assert.ok(n === 24 && worst < 28, "painted island pixels sit within " + worst.toFixed(1) + " grey of the tone 5 px beside them (a ramp steps ~15 grey over 5 px; a hole shows bare paper, 60+ off)");
+});
 t("blender job: shadow-catcher render, fading materials, resume; Python parses; caps and timeouts raised", () => {
   const job = new Function("return " + bridge.match(/^const BLENDER_JOB_PY = (".*");$/m)[1])();
-  for (const needle of ["CATCHER = bool(R.get(\"catcher\"))", "o.visible_camera = False", "o.visible_camera = True", ".shadow.png", "\"shadowPng\"", "Is Shadow Ray", "ShaderNodeBsdfTransparent", "ShaderNodeMixShader", "1.0 - min(1.0, max(0.0, float(opac[pid])))", "m0.copy()", "hide_render = hide", ".rec.json", ".job-key", "hashlib.sha256", "report[\"resumed\"]", "has no opacity for the fading part", "fade: part %s has no rendered object to fade"]) assert.ok(job.includes(needle), "job has " + needle);
+  for (const needle of ["CATCHER = bool(R.get(\"catcher\"))", "o.visible_camera = False", "o.visible_camera = True", ".shadow.png", "\"shadowPng\"", "Is Shadow Ray", "ShaderNodeBsdfTransparent", "ShaderNodeMixShader", "1.0 - min(1.0, max(0.0, float(opac[pid])))", "m0.copy()", "hide_render = hide", "\".under.id.png\"", "\"underIdPng\"", ".rec.json", ".job-key", "hashlib.sha256", "report[\"resumed\"]", "has no opacity for the fading part", "fade: part %s has no rendered object to fade"]) assert.ok(job.includes(needle), "job has " + needle);
   const free = job.slice(job.indexOf("def run_free()")), iBeauty = free.indexOf("bpy.ops.render.render(write_still=True)"), iCat = free.indexOf("o.visible_camera = False"), iId = free.indexOf("rec[\"idPng\"] = ");
   assert.ok(iBeauty > 0 && iCat > iBeauty && iId > iCat, "beauty, then the catcher, then the id pass");
   assert.ok(free.indexOf("o.visible_camera = True") > iCat && free.indexOf("o.visible_camera = True") < iId, "camera visibility restored before the id pass");
