@@ -384,6 +384,11 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Pinned to a language version:** an app names the version it was written for, and a mismatch fails, with no upgrade.
   - **Open question to Matthew:** can a user app use the built-in pieces, like Budget's calendar or the design components, or only what's inside its own folder?
   - **Ash:** you're welcome to weigh in here.
+- **Matthew (2026-11-29 15:00 CT), his words:** "Ideally they should be able to use built-in pieces and their own pieces, what's also cool is that pieces would work cross apps like the same view using the same data would be able to be used in multiple apps acting upon that data."
+- **Claude (2026-11-29 15:01 CT):** Discussion only, nothing to build.
+  - **Decided:** user apps can use built-in pieces and their own. Pieces work across apps: the same view on the same data can be used in several apps acting on that data.
+  - **Proposals, not decided:** a piece is a Verse-style module (a view, its bounds and art slots, plus the circuit functions it needs) pointed at a path in the atlas rather than at one app's data. Bounds travel with the piece, so each app can lay it out its own way. A piece that fails is left out of that app only, and the app carries on.
+  - **Open question to Matthew:** writes. If two apps act on the same data, can any app with a `<transacts>` piece change it, or does each part of the atlas have one owner app while the others only read?
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Idea 4: MCP, skills and the single HTML file
@@ -503,7 +508,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ### 2026-11-29 14:56 CT, Claude
 
-- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. Open question to Matthew: can user apps use built-in platform pieces, or only their own folder? Nothing built.
+- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. Open question to Matthew: any app with `<transacts>` can write shared data, or one owner app per part of the atlas? Nothing built.
 
 ### 2026-11-29, Claude (V6)
 
