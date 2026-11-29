@@ -2,10 +2,13 @@
 //! indented (a closing `}` may sit in the first column). Each declaration is cut out and parsed on its own, so a mistake
 //! in one is reported for that one and the rest of the file still loads. A declaration is one of:
 //!
-//! - a function, Verse-shaped: `Name(X, Y, ?Named)<effect><effect> = Body` (types come in a later phase);
-//! - a subscription: `Event.Subscribe(Handler)`, which runs `Handler` when the platform fires `Event`.
+//! - a function, Verse-shaped: `Name(X:int, Y:float, ?Named:string)<effect><effect>:result = Body`; every parameter
+//!   and the result have a type (`void` for a function that gives nothing);
+//! - a subscription: `Event.Subscribe(Handler)`, which runs `Handler` when the platform fires `Event`;
+//! - a struct: `name := struct{F:t, G:t}`, every field typed and none with a default (built with `name{F := v, G := w}`);
+//! - an enum: `name := enum{A, B}` (its values are `name.A`, `name.B`).
 //!
-//! State is Verse's: `Atlas.a.b[K]` reads the app's atlas, `var X := E` names a value that can change, and
+//! State is Verse's: `Atlas.a.b[K]` reads the app's atlas, `var X:t = E` names a value that can change, and
 //! `set Target = E` (or `+=`, `-=`, `*=`, `/=`) changes a var, a part of one, or a place in the Atlas.
 //!
 //! Operator precedence follows Verse, tightest first: `.` `[ ]` `?` (postfix); `-` and `not` (prefix); `*` `/`;
@@ -13,6 +16,7 @@
 //! the checker refuses; write `not (A = B)`.
 
 use crate::lex::{blank_comments, lex, lex_at, Pos, TPart, Tok, T};
+use crate::types::Ty;
 
 #[derive(Clone, Debug)]
 pub enum Seg { Lit(String), Ex(Expr) }
@@ -26,7 +30,7 @@ pub enum IPart { Lit(String), Ex(Expr) }
 pub enum Gen {
     /// `X : List` or `I -> X : List`
     Each { index: Option<String>, var: String, list: Box<Expr> },
-    /// `I := From..To`, whole numbers, both ends included
+    /// `I := From..To`, ints, both ends included
     Range { var: String, from: Box<Expr>, to: Box<Expr> },
 }
 
@@ -38,7 +42,8 @@ pub enum Cmp { Eq, Ne, Lt, Le, Gt, Ge }
 
 #[derive(Clone, Debug)]
 pub enum Expr {
-    Num(f64),
+    Int(i64),
+    Float(f64),
     Str(String),
     Bool(bool),
     Name(String, Pos),
@@ -75,8 +80,10 @@ pub enum Expr {
     Map(Vec<(Expr, Expr)>, Pos),
     /// `(A, B)`
     Tuple(Vec<Expr>, Pos),
-    /// `T(0)`: a tuple's item, by a whole number written in the code
+    /// `T(0)`: a tuple's item, by an int written in the code
     TupleGet(Box<Expr>, usize, Pos),
+    /// `name{F := v, G := w}`: a struct, every field given once
+    Construct(String, Vec<(String, Expr, Pos)>, Pos),
 }
 
 /// How `set` changes its target: `=`, `+=`, `-=`, `*=`, `/=`.
@@ -93,8 +100,8 @@ pub enum Root { Atlas, Local(String) }
 
 #[derive(Clone, Debug)]
 pub enum Stmt {
-    /// `X := E`, or `var X := E` (var true): a var can be changed with `set`
-    Bind(String, Expr, bool, Pos),
+    /// `X := E`, `X:t = E`, or `var X:t = E` (var true): a var can be changed with `set`
+    Bind(String, Option<Ty>, Expr, bool, Pos),
     /// `set Target op E`: root, path below it, op, value
     Set(Root, Vec<Seg>, SetOp, Expr, Pos),
     Ex(Expr),
@@ -102,16 +109,24 @@ pub enum Stmt {
 
 #[derive(Clone, Debug)]
 pub enum Decl {
-    /// `Name(params, ?named)<effects> = body`; the effects are checked by the checker (`check::effects`)
-    Func { name: String, params: Vec<String>, named: Vec<String>, effects: Vec<(String, Pos)>, body: Expr, pos: Pos },
+    /// `Name(params, ?named)<effects>:result = body`; the effects are checked by the checker (`check::effects`)
+    Func { name: String, params: Vec<(String, Ty)>, named: Vec<(String, Ty)>, effects: Vec<(String, Pos)>, result: Ty, body: Expr, pos: Pos },
     /// `Event.Subscribe(Handler)`
     Subscribe { event: String, handler: String, pos: Pos, hpos: Pos },
+    /// `name := struct{F:t, ...}`
+    Struct { name: String, fields: Vec<(String, Ty, Pos)>, pos: Pos },
+    /// `name := enum{A, B}`
+    Enum { name: String, values: Vec<(String, Pos)>, pos: Pos },
 }
 
 impl Decl {
-    pub fn kind(&self) -> &'static str { match self { Decl::Func { .. } => "function", Decl::Subscribe { .. } => "subscribe" } }
-    pub fn name(&self) -> &str { match self { Decl::Func { name, .. } => name, Decl::Subscribe { event, .. } => event } }
-    pub fn pos(&self) -> Pos { match self { Decl::Func { pos, .. } | Decl::Subscribe { pos, .. } => *pos } }
+    pub fn kind(&self) -> &'static str {
+        match self { Decl::Func { .. } => "function", Decl::Subscribe { .. } => "subscribe", Decl::Struct { .. } => "struct", Decl::Enum { .. } => "enum" }
+    }
+    pub fn name(&self) -> &str {
+        match self { Decl::Func { name, .. } | Decl::Struct { name, .. } | Decl::Enum { name, .. } => name, Decl::Subscribe { event, .. } => event }
+    }
+    pub fn pos(&self) -> Pos { match self { Decl::Func { pos, .. } | Decl::Subscribe { pos, .. } | Decl::Struct { pos, .. } | Decl::Enum { pos, .. } => *pos } }
 }
 
 /// A declaration left out: where, why, and what it was if that much could be read.
@@ -162,7 +177,11 @@ pub fn parse_file(src: &str) -> (Vec<Decl>, Vec<Invalid>) {
 fn head(l: &str) -> (String, String) {
     let n: String = l.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
     let rest = &l[n.len()..];
-    if rest.starts_with(".Subscribe(") { ("subscribe".into(), n) } else if rest.starts_with('(') { ("function".into(), n) } else { (String::new(), String::new()) }
+    let decl = rest.trim_start().strip_prefix(":=").map(str::trim_start);
+    if rest.starts_with(".Subscribe(") { ("subscribe".into(), n) } else if rest.starts_with('(') { ("function".into(), n) }
+    else if decl.map_or(false, |d| d.starts_with("struct")) { ("struct".into(), n) }
+    else if decl.map_or(false, |d| d.starts_with("enum")) { ("enum".into(), n) }
+    else { (String::new(), String::new()) }
 }
 
 type R<X> = Result<X, (Pos, String)>;
@@ -173,7 +192,8 @@ struct P { t: Vec<T>, i: usize, depth: u32 }
 
 fn show(t: &Tok) -> String {
     match t {
-        Tok::Num(n) => { let mut s = String::new(); crate::json::num(*n, &mut s); s }
+        Tok::Int(n) => n.to_string(),
+        Tok::Float(n) => { let mut s = String::new(); crate::json::num(*n, &mut s); s }
         Tok::Str(s) => format!("{:?}", s),
         Tok::Tmpl(_) => "text".into(),
         Tok::Name(n) => n.clone(),
@@ -207,20 +227,72 @@ impl P {
         if self.depth > MAX_NEST { Err((self.pos(), format!("nested more than {} deep", MAX_NEST))) } else { Ok(()) }
     }
 
-    /// `(X, Y, ?N)`: positional parameters, then named ones. A named parameter has no default value.
-    fn params(&mut self) -> R<(Vec<String>, Vec<String>)> {
+    /// `(X:t, Y:t, ?N:t)`: positional parameters, then named ones, each with its type. A named parameter has no default
+    /// value.
+    fn params(&mut self) -> R<(Vec<(String, Ty)>, Vec<(String, Ty)>)> {
         let (mut v, mut named) = (Vec::new(), Vec::new());
         self.eat_p("(")?;
         if !self.is_p(")") {
             loop {
-                if self.is_p("?") { self.nx(); named.push(self.name()?); }
-                else if named.is_empty() { v.push(self.name()?); }
-                else { return self.err("\"?\""); }
+                let is_named = self.is_p("?");
+                if is_named { self.nx(); } else if !named.is_empty() { return self.err("\"?\""); }
+                let n = self.name()?;
+                self.eat_p(":")?;
+                let t = self.ty()?;
+                if is_named { named.push((n, t)); } else { v.push((n, t)); }
                 if self.is_p(",") { self.nx(); } else { break; }
             }
         }
         self.eat_p(")")?;
         Ok((v, named))
+    }
+
+    /// A type: `int`, `float`, `rational`, `logic`, `string`, `void`, `[]t`, `[string]t`, `?t`, `tuple(a, b)`, or a
+    /// struct or enum's name.
+    fn ty(&mut self) -> R<Ty> {
+        self.nest()?;
+        let t = if self.is_p("[") {
+            self.nx();
+            if self.is_p("]") { self.nx(); Ty::List(Box::new(self.ty()?)) }
+            else {
+                if !matches!(self.pk(), Tok::Name(n) if n == "string") { return self.err("string"); }
+                self.nx(); self.eat_p("]")?;
+                Ty::Map(Box::new(self.ty()?))
+            }
+        } else if self.is_p("?") {
+            self.nx(); Ty::Opt(Box::new(self.ty()?))
+        } else {
+            match self.name()?.as_str() {
+                "int" => Ty::Int, "float" => Ty::Float, "rational" => Ty::Rat, "logic" => Ty::Logic, "string" => Ty::Str, "void" => Ty::Void,
+                "tuple" => {
+                    self.eat_p("(")?;
+                    let mut l = vec![self.ty()?];
+                    while self.is_p(",") { self.nx(); l.push(self.ty()?); }
+                    self.eat_p(")")?;
+                    if l.len() < 2 { return Err((self.pos(), "a tuple type has two or more items".into())); }
+                    Ty::Tuple(l)
+                }
+                n => Ty::Named(n.to_string()),
+            }
+        };
+        self.depth -= 1;
+        Ok(t)
+    }
+
+    /// `{A, B}` or one per line: names, for an enum's values or a struct's fields (each followed by `:t`).
+    fn members(&mut self, typed: bool) -> R<Vec<(String, Option<Ty>, Pos)>> {
+        self.eat_p("{")?;
+        let mut v = Vec::new();
+        loop {
+            while matches!(self.pk(), Tok::Nl) || self.is_p(",") { self.nx(); }
+            if self.is_p("}") { self.nx(); break; }
+            let p = self.pos();
+            let n = self.name()?;
+            let t = if typed { self.eat_p(":")?; Some(self.ty()?) } else { None };
+            v.push((n, t, p));
+            if !(matches!(self.pk(), Tok::Nl) || self.is_p(",") || self.is_p("}")) { return self.err("\",\", a new line or \"}\""); }
+        }
+        Ok(v)
     }
 
     fn decl(&mut self) -> R<Decl> {
@@ -235,6 +307,17 @@ impl P {
             let handler = self.name()?;
             self.eat_p(")")?;
             Decl::Subscribe { event: name, handler, pos, hpos }
+        } else if self.is_p(":=") {
+            self.nx();
+            if self.is_kw("struct") {
+                self.nx();
+                let fields = self.members(true)?.into_iter().map(|(n, t, p)| (n, t.unwrap_or(Ty::Void), p)).collect();
+                Decl::Struct { name, fields, pos }
+            } else if self.is_kw("enum") {
+                self.nx();
+                let values = self.members(false)?.into_iter().map(|(n, _, p)| (n, p)).collect();
+                Decl::Enum { name, values, pos }
+            } else { return self.err("struct or enum"); }
         } else {
             let (params, named) = self.params()?;
             let mut effects = Vec::new();
@@ -245,9 +328,11 @@ impl P {
                 self.eat_p(">")?;
                 effects.push((e, p));
             }
+            self.eat_p(":")?;
+            let result = self.ty()?;
             self.eat_p("=")?; self.skip_nl();
             let body = self.expr()?;
-            Decl::Func { name, params, named, effects, body, pos }
+            Decl::Func { name, params, named, effects, result, body, pos }
         };
         self.skip_nl();
         if !matches!(self.pk(), Tok::Eof) { return self.err("the end of the declaration"); }
@@ -284,13 +369,23 @@ impl P {
         if self.is_kw("var") {
             self.nx();
             let n = self.name()?;
-            self.eat_p(":=")?;
+            self.eat_p(":")?;
+            let t = self.ty()?;
+            self.eat_p("=")?;
             let e = self.expr()?;
-            return Ok(Stmt::Bind(n, e, true, pos));
+            return Ok(Stmt::Bind(n, Some(t), e, true, pos));
         }
         if let Tok::Name(n) = self.pk().clone() {
-            if matches!(self.t.get(self.i + 1).map(|t| &t.t), Some(Tok::P(":="))) {
-                self.nx(); self.nx(); let e = self.expr()?; return Ok(Stmt::Bind(n, e, false, pos));
+            match self.t.get(self.i + 1).map(|t| &t.t) {
+                Some(Tok::P(":=")) => { self.nx(); self.nx(); let e = self.expr()?; return Ok(Stmt::Bind(n, None, e, false, pos)); }
+                Some(Tok::P(":")) => {
+                    self.nx(); self.nx();
+                    let t = self.ty()?;
+                    self.eat_p("=")?;
+                    let e = self.expr()?;
+                    return Ok(Stmt::Bind(n, Some(t), e, false, pos));
+                }
+                _ => {}
             }
         }
         if self.is_kw("set") {
@@ -386,7 +481,7 @@ impl P {
                 // `f(...)` straight after a name is a call; after anything else it reads a tuple's item
                 if let Expr::Name(..) = e { break; }
                 self.nx();
-                let i = match self.pk() { Tok::Num(n) if *n >= 0.0 && n.fract() == 0.0 && *n < 1e9 => *n as usize, _ => return self.err("a whole number") };
+                let i = match self.pk() { Tok::Int(n) if (0..1_000_000_000).contains(n) => *n as usize, _ => return self.err("an int from 0") };
                 self.nx(); self.eat_p(")")?;
                 e = Expr::TupleGet(Box::new(e), i, pos);
             } else { break; }
@@ -435,7 +530,8 @@ impl P {
     fn atom(&mut self) -> R<Expr> {
         let pos = self.pos();
         match self.pk().clone() {
-            Tok::Num(n) => { self.nx(); Ok(Expr::Num(n)) }
+            Tok::Int(n) => { self.nx(); Ok(Expr::Int(n)) }
+            Tok::Float(n) => { self.nx(); Ok(Expr::Float(n)) }
             Tok::Str(s) => { self.nx(); Ok(Expr::Str(s)) }
             Tok::Tmpl(parts) => { self.nx(); self.interp(parts, pos) }
             Tok::Kw("true") => { self.nx(); Ok(Expr::Bool(true)) }
@@ -487,6 +583,7 @@ impl P {
                 self.nx();
                 if self.is_p("(") { self.nx(); let (a, k) = self.args(")")?; return Ok(Expr::Call(n, a, k, false, pos)); }
                 if self.is_p("[") { self.nx(); let (a, k) = self.args("]")?; return Ok(Expr::Call(n, a, k, true, pos)); }
+                if self.is_p("{") { return self.construct(n, pos); }
                 Ok(Expr::Name(n, pos))
             }
             Tok::Kw("if") => {
@@ -517,6 +614,27 @@ impl P {
             }
             _ => self.err("a value"),
         }
+    }
+}
+
+impl P {
+    /// `name{F := v, G := w}` (fields separated by commas or new lines)
+    fn construct(&mut self, name: String, pos: Pos) -> R<Expr> {
+        self.nest()?;
+        self.eat_p("{")?;
+        let mut v = Vec::new();
+        loop {
+            while matches!(self.pk(), Tok::Nl) || self.is_p(",") { self.nx(); }
+            if self.is_p("}") { self.nx(); break; }
+            let p = self.pos();
+            let f = self.name()?;
+            self.eat_p(":=")?;
+            let e = self.expr()?;
+            v.push((f, e, p));
+            if !(matches!(self.pk(), Tok::Nl) || self.is_p(",") || self.is_p("}")) { return self.err("\",\", a new line or \"}\""); }
+        }
+        self.depth -= 1;
+        Ok(Expr::Construct(name, v, pos))
     }
 }
 

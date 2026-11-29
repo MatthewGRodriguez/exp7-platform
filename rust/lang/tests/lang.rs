@@ -2,16 +2,39 @@
 //! written for this language; none are copied from Verse's.
 use exp7_circuit::eval::RuleOut;
 use exp7_circuit::json::{self, Val};
-use exp7_circuit::{fire, handle, load, score};
+use exp7_circuit::parse::Decl;
+use exp7_circuit::{fire, handle, load, score, Circuit};
 
 fn j(s: &str) -> Val { json::parse(s).expect("fixture JSON") }
 fn atlas() -> Val {
-    j(r#"{"joys":{"cash":{"value":100},"fun":{"value":3}},
+    j(r#"{"joys":{"cash":{"value":100,"spent":0},"fun":{"value":3,"spent":0}},
           "items":{"i7":{"name":"Rent","amount":12,"notes":[]},"i8":{"name":"Gym","notes":["old"]}},
           "alts":{"car":{"pick":"used","opts":{"lease":{"unavail":false},"used":{"unavail":false},"bike":{"unavail":true}}}},
           "clock":{"on":true,"paused":false,"joy":"fun"},
-          "list":[1,2,3]}"#)
+          "list":[1,2,3],
+          "rate":1.5}"#)
 }
+/// The shape of the fixture atlas, put at the end of a circuit so its line numbers stay as written. i8 has no amount,
+/// so it doesn't fit `item`: a read of the whole items map leaves it out, and a read of a part of it still works.
+const SHAPE: &str = "
+joy := struct{value:int, spent:int}
+item := struct{name:string, amount:int, notes:[]string}
+opt := struct{unavail:logic}
+alt := struct{pick:string, opts:[string]opt}
+clock := struct{on:logic, paused:logic, joy:string}
+atlas := struct{
+  joys:[string]joy
+  items:[string]item
+  alts:[string]alt
+  clock:clock
+  list:[]int
+  rate:float
+}
+";
+fn ld(src: &str) -> Circuit { load(&format!("{}\n{}", src, SHAPE)) }
+/// The functions a circuit kept, in order.
+fn fns(c: &Circuit) -> Vec<&str> { c.decls.iter().filter(|d| matches!(d, Decl::Func { .. })).map(|d| d.name()).collect() }
+fn bad(c: &Circuit) -> Vec<(&str, &str)> { c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect() }
 fn ops(r: &RuleOut) -> String {
     match r {
         RuleOut::Done(o) => o.iter().map(|o| format!("{} {} {}", o.op, o.path.join("/"), json::to_string(&o.value))).collect::<Vec<_>>().join("; "),
@@ -19,49 +42,61 @@ fn ops(r: &RuleOut) -> String {
     }
 }
 fn run(src: &str, ev: &str, args: &str) -> Vec<String> {
-    let c = load(src);
+    let c = ld(src);
     assert!(c.invalid.is_empty(), "unexpected invalid: {:?}", c.invalid);
     fire(&c, ev, &j(args), &atlas()).iter().map(|(_, r)| ops(r)).collect()
 }
 /// A `<transacts><decides>` handler with this body, subscribed to E.
 fn on_e(body: &str) -> String {
     let body: Vec<String> = body.lines().map(|l| format!("  {}", l)).collect();
-    format!("H()<transacts><decides> = {{\n{}\n}}\nE.Subscribe(H)\n", body.join("\n"))
+    format!("H()<transacts><decides>:void = {{\n{}\n}}\nE.Subscribe(H)\n", body.join("\n"))
 }
+fn score_of(src: &str, name: &str, args: &str) -> Result<String, (String, &'static str)> {
+    let c = ld(src);
+    assert!(c.invalid.is_empty(), "unexpected invalid: {:?}", c.invalid);
+    score(&c, name, &j(args), &atlas()).map(|v| json::to_string(&v)).map_err(|f| (f.detail, f.code))
+}
+fn code_of(src: &str, name: &str, args: &str) -> Result<String, &'static str> { score_of(src, name, args).map_err(|e| e.1) }
 
 const DOC: &str = r#"
 # the examples in docs/circuit-language.md
-Over(X, Limit)<computes><decides> = X > Limit
-Left(Joy)<reads><decides> = Atlas.joys[Joy].value - Atlas.joys[Joy].spent
-Summary(Joy)<reads><decides> = "{Joy}: {Atlas.joys[Joy].value} left"
-Scale(X, ?By)<computes> = X * By
-Total(L)<computes> = {
-  var T := 0
+Over(X:int, Limit:int)<computes><decides>:int = X > Limit
+Left(Joy:string)<reads><decides>:int = Atlas.joys[Joy].value - Atlas.joys[Joy].spent
+Summary(Joy:string)<reads><decides>:string = "{Joy}: {Left[Joy]} left"
+Scale(X:float, ?By:float)<computes>:float = X * By
+Total(L:[]int)<computes>:int = {
+  var T:int = 0
   for (X : L) { set T += X }
   T
 }
-Spent()<reads><decides> = for (Name -> Joy : Atlas.joys, Joy.spent > 0) { Name }
-Tries(N)<computes> = {
-  var T := N
+Spent()<reads><decides>:[]string = for (Name -> Joy : Atlas.joys, Joy.spent > 0) { Name }
+Tries(N:int)<computes>:int = {
+  var T:int = N
   if (set T += 1, T > 9) { T } else { T }
 }
+Half(N:int)<computes><decides>:int = Floor[N / 2]
+Share(Total:int, People:int)<computes><decides>:float = (Total * 1.0) / (People * 1.0)
+mood := enum{calm, busy}
+day := struct{mood:mood, hours:int}
+Busy(D:day)<computes><decides>:day = { D.mood = mood.busy; D }
+Rest(Hours:int)<computes>:day = day{mood := mood.calm, hours := Hours}
 
-PayBill(Bill, Amount)<transacts><decides> = {
+PayBill(Bill:string, Amount:int)<transacts><decides>:void = {
   if (Amount > 0) {
-    set Atlas.joys.cash.value -= Amount
+    set Atlas.joys["cash"].value -= Amount
     set Atlas.items[Bill].notes += array{"paid"}
   }
 }
 Paid.Subscribe(PayBill)
 
-PickOption(Alt, Opt)<transacts><decides> = {
+PickOption(Alt:string, Opt:string)<transacts><decides>:void = {
   Atlas.alts[Alt].opts[Opt]
   not Atlas.alts[Alt].opts[Opt].unavail?
   set Atlas.alts[Alt].pick = Opt
 }
 Pick.Subscribe(PickOption)
 
-CountTick()<transacts><decides> = {
+CountTick()<transacts><decides>:void = {
   if (Atlas.clock.on?, not Atlas.clock.paused?) {
     J := Atlas.clock.joy
     set Atlas.joys[J].value += 1
@@ -75,6 +110,8 @@ fn doc_examples() {
     assert_eq!(run(DOC, "Paid", r#"{"Bill":"i7","Amount":12}"#), vec![r#"delta joys/cash/value -12; add items/i7/notes "paid""#]);
     // the if's condition fails, so the handler works and proposes nothing
     assert_eq!(run(DOC, "Paid", r#"{"Bill":"i7","Amount":0}"#), vec![""]);
+    // an int argument is a whole number
+    assert_eq!(fire(&ld(DOC), "Paid", &j(r#"{"Bill":"i7","Amount":1.5}"#), &atlas()).iter().map(|(_, r)| ops(r)).collect::<Vec<_>>(), vec!["failed ARG_TYPE"]);
     assert_eq!(run(DOC, "Pick", r#"{"Alt":"car","Opt":"lease"}"#), vec![r#"set alts/car/pick "lease""#]);
     // an option that isn't there, or one ruled out: the handler fails and proposes nothing
     assert_eq!(run(DOC, "Pick", r#"{"Alt":"car","Opt":"plane"}"#), vec!["failed MISSING"]);
@@ -83,22 +120,30 @@ fn doc_examples() {
     assert_eq!(run(DOC, "Nobody", "{}"), Vec::<String>::new());
     assert_eq!(score_of(DOC, "Total", r#"{"L":[1,2,3]}"#), Ok("6".into()));
     assert_eq!(score_of(DOC, "Summary", r#"{"Joy":"fun"}"#), Ok(r#""fun: 3 left""#.into()));
-    assert_eq!(score_of(DOC, "Left", r#"{"Joy":"fun"}"#).map_err(|e| e.1), Err("MISSING"));
+    assert_eq!(code_of(DOC, "Left", r#"{"Joy":"gym"}"#), Err("MISSING"));
     assert_eq!(score_of(DOC, "Spent", "{}"), Ok("[]".into()));
     // the rollback example: the condition fails, so T is put back before the else arm reads it
     assert_eq!(score_of(DOC, "Tries", r#"{"N":3}"#), Ok("3".into()));
     assert_eq!(score_of(DOC, "Tries", r#"{"N":9}"#), Ok("10".into()));
+    assert_eq!(score_of(DOC, "Half", r#"{"N":7}"#), Ok("3".into()));
+    assert_eq!(score_of(DOC, "Share", r#"{"Total":7,"People":2}"#), Ok("3.5".into()));
+    assert_eq!(code_of(DOC, "Share", r#"{"Total":7,"People":0}"#), Err("DIV_ZERO"));
+    assert_eq!(score_of(DOC, "Scale", r#"{"X":2,"By":1.5}"#), Ok("3".into()));
+    assert_eq!(score_of(DOC, "Rest", r#"{"Hours":8}"#), Ok(r#"{"mood":"calm","hours":8}"#.into()));
+    assert_eq!(score_of(DOC, "Busy", r#"{"D":{"mood":"busy","hours":9}}"#), Ok(r#"{"mood":"busy","hours":9}"#.into()));
+    assert_eq!(code_of(DOC, "Busy", r#"{"D":{"mood":"calm","hours":9}}"#), Err("FALSE"));
+    assert_eq!(code_of(DOC, "Busy", r#"{"D":{"mood":"sleepy","hours":9}}"#), Err("ARG_TYPE"));
 }
 
 #[test]
 fn a_failed_handler_keeps_nothing_and_the_others_carry_on() {
     let src = r#"
-Note(Bill)<transacts><decides> = {
-  set Atlas.joys.cash.value -= 5
+Note(Bill:string)<transacts><decides>:void = {
+  set Atlas.joys["cash"].value -= 5
   set Atlas.items[Bill].notes += array{"paid"}
   Atlas.items[Bill].amount > 0
 }
-Rename(Bill)<transacts><decides> = {
+Rename(Bill:string)<transacts><decides>:void = {
   set Atlas.items[Bill].name = "Paid"
 }
 Paid.Subscribe(Note)
@@ -112,67 +157,65 @@ Paid.Subscribe(Rename)
 #[test]
 fn if_conditions_roll_back_their_writes() {
     let src = on_e(r#"
-  if (set Atlas.joys.fun.value = 50, Atlas.joys.cash.value > 1000) {
-    set Atlas.items.i7.name = "rich"
-  } else if (set Atlas.joys.fun.value = 7, Atlas.joys.cash.value > 10) {
-    set Atlas.items.i7.name = "fine"
+  if (set Atlas.joys["fun"].value = 50, Atlas.joys["cash"].value > 1000) {
+    set Atlas.items["i7"].name = "rich"
+  } else if (set Atlas.joys["fun"].value = 7, Atlas.joys["cash"].value > 10) {
+    set Atlas.items["i7"].name = "fine"
   }
-  set Atlas.joys.fun.value += 1"#);
+  set Atlas.joys["fun"].value += 1"#);
     // the first condition's write is dropped when its comparison fails; the second's is kept and seen by the delta
     assert_eq!(run(&src, "E", "{}"), vec![r#"set joys/fun/value 7; set items/i7/name "fine"; delta joys/fun/value 1"#]);
 }
 
 #[test]
 fn reads_see_this_handlers_writes() {
-    let src = on_e("  set Atlas.joys.cash.value = 1\n  X := Atlas.joys.cash.value\n  set Atlas.items.i7.amount = X + 1\n  set Atlas.items.i7.notes += array{\"a\"}\n  set Atlas.items.i7.notes -= array{\"a\"}\n  Y := Atlas.items.i7\n  Y.notes.Length = 0");
+    let src = on_e("set Atlas.joys[\"cash\"].value = 1\nX := Atlas.joys[\"cash\"].value\nset Atlas.items[\"i7\"].amount = X + 1\nset Atlas.items[\"i7\"].notes += array{\"a\"}\nset Atlas.items[\"i7\"].notes -= array{\"a\"}\nY := Atlas.items[\"i7\"]\nY.notes.Length = 0");
     assert_eq!(run(&src, "E", "{}"), vec![r#"set joys/cash/value 1; set items/i7/amount 2; add items/i7/notes "a"; remove items/i7/notes "a""#]);
 }
 
 #[test]
 fn for_filters_or_and_not() {
     let src = r#"
-Named(Id)<reads><decides> = { X := Atlas.items[Id]; AsString[X.name] }
-Names()<reads><decides> = for (Id : Keys(Atlas.items), N := Named[Id], N <> "Gym") { N }
-PickOr()<reads><decides> = Atlas.items.i9.name or Atlas.items.i8.name
-Amounts()<reads><decides> = for (Id : Keys(Atlas.items), A := AsNumber[Atlas.items[Id].amount]) { A }
-Never()<reads><decides> = not Atlas.clock.on?
+Named(Id:string)<reads><decides>:string = { X := Atlas.items[Id]; X.name }
+Names()<reads><decides>:[]string = for (Id : Keys(Atlas.items), N := Named[Id], N <> "Gym") { N }
+PickOr()<reads><decides>:string = Atlas.items["i9"].name or Atlas.items["i8"].name
+Amounts()<reads><decides>:[]int = for (Id -> I : Atlas.items, A := I.amount, A > 1) { A }
+Never()<reads><decides>:void = not Atlas.clock.on?
 "#;
-    let c = load(src);
+    let c = ld(src);
     assert!(c.invalid.is_empty(), "{:?}", c.invalid);
     let a = atlas(); let e = j("{}");
     assert_eq!(score(&c, "Names", &e, &a), Ok(j(r#"["Rent"]"#)));
     assert_eq!(score(&c, "PickOr", &e, &a), Ok(Val::Str("Gym".into())));
-    assert_eq!(score(&c, "Amounts", &e, &a), Ok(j("[12]")));
+    assert_eq!(score(&c, "Amounts", &e, &a), Ok(Val::List(vec![Val::Int(12)])));
     assert_eq!(score(&c, "Never", &e, &a).map_err(|f| f.code), Err("NOT"));
 }
 
 #[test]
 fn failable_steps_only_inside_failure_contexts() {
     let src = r#"
-Half(X)<computes> = X / 2
-Ratio(A, B)<computes> = A / B
-BadRead(Id)<reads> = Atlas.items[Id].name
-OkRead(Id)<reads> = if (N := Atlas.items[Id].name) { N } else { "" }
-Safe(Id)<reads><decides> = Atlas.items[Id].name
-CallsWrong(Id)<reads> = Safe(Id)
-CallsRight(Id)<reads> = if (N := Safe[Id]) { N } else { "" }
-FloorOutside(X)<computes> = Floor[X]
-FirstOutside(L)<computes> = first(X : L, X > 1) { X }
-S()<reads><decides> = Ratio(1, 2)
+Half(X:float)<computes>:float = X / 2.0
+Ratio(A:float, B:float)<computes>:float = A / B
+BadRead(Id:string)<reads>:string = Atlas.items[Id].name
+OkRead(Id:string)<reads>:string = if (N := Atlas.items[Id].name) { N } else { "" }
+Safe(Id:string)<reads><decides>:string = Atlas.items[Id].name
+CallsWrong(Id:string)<reads>:string = Safe(Id)
+CallsRight(Id:string)<reads>:string = if (N := Safe[Id]) { N } else { "" }
+FloorOutside(X:float)<computes>:int = Floor[X]
+FirstOutside(L:[]int)<computes>:int = first(X : L, X > 1) { X }
+S()<reads><decides>:float = Ratio(1.0, 2.0)
+IntDivide(X:int)<computes>:rational = X / 2
 "#;
-    let c = load(src);
-    let bad: Vec<(&str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect();
-    assert_eq!(bad, vec![("Ratio", "FAILABLE_OUTSIDE"), ("BadRead", "FAILABLE_OUTSIDE"), ("CallsWrong", "CALL_BRACKETS"),
-        ("FloorOutside", "FAILABLE_OUTSIDE"), ("FirstOutside", "FAILABLE_OUTSIDE"), ("S", "CALLS_LEFT_OUT")]);
-    let kept: Vec<&str> = c.decls.iter().map(|d| d.name()).collect();
-    assert_eq!(kept, vec!["Half", "OkRead", "Safe", "CallsRight"]);
+    let c = ld(src);
+    assert_eq!(bad(&c), vec![("Ratio", "FAILABLE_OUTSIDE"), ("BadRead", "FAILABLE_OUTSIDE"), ("CallsWrong", "CALL_BRACKETS"),
+        ("FloorOutside", "FAILABLE_OUTSIDE"), ("FirstOutside", "FAILABLE_OUTSIDE"), ("S", "CALLS_LEFT_OUT"), ("IntDivide", "FAILABLE_OUTSIDE")]);
+    assert_eq!(fns(&c), vec!["Half", "OkRead", "Safe", "CallsRight"]);
 }
 
 #[test]
 fn ops_only_in_transacts_and_names_once() {
-    let c = load("F(X)<reads> = { set Atlas.a = X }\nF()<reads><decides> = 1\nMin()<reads><decides> = 2\nG(A, A)<reads><decides> = 1\nK(A, ?A)<computes> = A\nE2(X)<transacts><decides> = { X := 1 }\nBare()<transacts> = { set Atlas.a = 1 }\n");
-    let bad: Vec<(&str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect();
-    assert_eq!(bad, vec![("F", "EFFECT"), ("F", "NAME_TAKEN"), ("Min", "NAME_TAKEN"), ("G", "NAME_TAKEN"), ("K", "NAME_TAKEN"), ("E2", "NAME_TAKEN"), ("Bare", "FAILABLE_OUTSIDE")]);
+    let c = ld("F(X:int)<reads>:void = { set Atlas.list[0] = X }\nF()<reads><decides>:int = 1\nMin()<reads><decides>:int = 2\nG(A:int, A:int)<reads><decides>:int = 1\nK(A:int, ?A:int)<computes>:int = A\nE2(X:int)<transacts><decides>:void = { X := 1 }\nBare()<transacts>:void = { set Atlas.list[0] = 1 }\n");
+    assert_eq!(bad(&c), vec![("F", "EFFECT"), ("F", "NAME_TAKEN"), ("Min", "NAME_TAKEN"), ("G", "NAME_TAKEN"), ("K", "NAME_TAKEN"), ("E2", "NAME_TAKEN"), ("Bare", "FAILABLE_OUTSIDE")]);
     assert_eq!(c.invalid[0].detail, "F is <reads> and changes the Atlas with set");
     // F1: an op can fail, and a function without <decides> is not a failure context
     assert_eq!(c.invalid[6].detail, "set on the Atlas can fail outside a failure context");
@@ -180,18 +223,17 @@ fn ops_only_in_transacts_and_names_once() {
 
 #[test]
 fn a_mistake_leaves_out_only_its_declaration() {
-    let src = "A()<reads><decides> = 1 +\nB()<reads><decides> = 2\n  oops\nOk()<transacts><decides> = {\n  set Atlas.joys.fun.value = 1\n}\nBroken()<transacts><decides> = {\n  set Atlas.x = $\n}\n   stray\nC()<reads><decides> = \"unclosed\n";
-    let c = load(src);
-    let kept: Vec<&str> = c.decls.iter().map(|d| d.name()).collect();
-    assert_eq!(kept, vec!["Ok"]);
-    let bad: Vec<(u32, &str)> = c.invalid.iter().map(|b| (b.pos.line, b.name.as_str())).collect();
+    let src = "A()<reads><decides>:int = 1 +\nB()<reads><decides>:int = 2\n  oops\nOk()<transacts><decides>:void = {\n  set Atlas.joys[\"fun\"].value = 1\n}\nBroken()<transacts><decides>:void = {\n  set Atlas.list[0] = $\n}\n   stray\nC()<reads><decides>:string = \"unclosed\n";
+    let c = ld(src);
+    assert_eq!(fns(&c), vec!["Ok"]);
+    let b: Vec<(u32, &str)> = c.invalid.iter().map(|b| (b.pos.line, b.name.as_str())).collect();
     // line 10 is indented, so it belongs to `Broken` above it, which is left out already
-    assert_eq!(bad, vec![(1, "A"), (3, "B"), (8, "Broken"), (11, "C")]);
+    assert_eq!(b, vec![(1, "A"), (3, "B"), (8, "Broken"), (11, "C")]);
     assert!(c.invalid.iter().all(|b| b.code == "PARSE" && b.kind == "function"));
     // indented lines and a stray } with no declaration above them are reported; what follows loads
     let c = load("  X := 1
 }
-Ok()<reads><decides> = 1
+Ok()<reads><decides>:int = 1
 ");
     assert_eq!(c.invalid.iter().map(|b| (b.pos.line, b.code)).collect::<Vec<_>>(), vec![(1, "PARSE")]);
     assert_eq!(c.decls.len(), 1);
@@ -199,15 +241,18 @@ Ok()<reads><decides> = 1
 
 #[test]
 fn faults_fail_the_whole_handler_but_not_its_neighbours() {
-    let src = "A()<transacts><decides> = {\n  X := if (\"a\" + 1 > 0) { 1 } else { 2 }\n}\nB()<transacts><decides> = {\n  set Atlas.joys.fun.value = 4\n}\nE.Subscribe(A)\nE.Subscribe(B)\n";
-    // a type fault isn't a decision: the if doesn't take its else, the handler fails; the next one runs
-    assert_eq!(run(src, "E", "{}"), vec!["failed TYPE", "set joys/fun/value 4"]);
-    assert_eq!(run("H(A)<transacts><decides> = { set Atlas.x = A }\nE.Subscribe(H)\n", "E", "{}"), vec!["failed ARG_MISSING"]);
+    let src = "A()<transacts><decides>:void = {\n  X := if (9223372036854775807 + 1 > 0) { 1 } else { 2 }\n}\nB()<transacts><decides>:void = {\n  set Atlas.joys[\"fun\"].value = 4\n}\nE.Subscribe(A)\nE.Subscribe(B)\n";
+    // a fault isn't a decision: the if doesn't take its else, the handler fails; the next one runs
+    assert_eq!(run(src, "E", "{}"), vec!["failed OVERFLOW", "set joys/fun/value 4"]);
+    let h = "H(A:int)<transacts><decides>:void = { set Atlas.list[0] = A }\nE.Subscribe(H)\n";
+    assert_eq!(run(h, "E", "{}"), vec!["failed ARG_MISSING"]);
+    assert_eq!(run(h, "E", r#"{"A":"1"}"#), vec!["failed ARG_TYPE"]);
+    assert_eq!(run(h, "E", r#"{"A":4}"#), vec!["set list/0 4"]);
 }
 
 #[test]
 fn bounds_end_every_evaluation() {
-    let c = load("Loop(N)<reads><decides> = Loop[N + 1]\nS()<reads><decides> = Loop[0]\nSpin(N)<reads> = for (X := 1..10) { for (Y := 1..10) { for (Z := 1..10) { for (W := 1..10) { for (V := 1..10) { V } } } } }\nT()<reads><decides> = Spin(1)\nHuge()<reads><decides> = for (I := 0..1000000) { I }\nEmpty()<reads><decides> = for (I := 0..10000000, I < 0) { I }\n");
+    let c = ld("Loop(N:int)<reads><decides>:int = Loop[N + 1]\nS()<reads><decides>:int = Loop[0]\nSpin(N:int)<reads>:[][][][][]int = for (X := 1..10) { for (Y := 1..10) { for (Z := 1..10) { for (W := 1..10) { for (V := 1..10) { V } } } } }\nT()<reads><decides>:[][][][][]int = Spin(1)\nHuge()<reads><decides>:[]int = for (I := 0..1000000) { I }\nEmpty()<reads><decides>:[]int = for (I := 0..10000000, I < 0) { I }\n");
     assert!(c.invalid.is_empty(), "{:?}", c.invalid);
     let (a, e) = (atlas(), j("{}"));
     let f = score(&c, "S", &e, &a).unwrap_err(); assert_eq!((f.code, f.hard), ("LIMIT", true));
@@ -215,41 +260,45 @@ fn bounds_end_every_evaluation() {
     // a range longer than the step bound is refused before it starts, and a long run with nothing in it still counts steps
     let f = score(&c, "Huge", &e, &a).unwrap_err(); assert_eq!((f.code, f.hard), ("LIMIT", true));
     let f = score(&c, "Empty", &e, &a).unwrap_err(); assert_eq!((f.code, f.hard), ("LIMIT", true));
-    let deep = format!("D()<reads><decides> = {}1{}\n", "(".repeat(200), ")".repeat(200));
+    let deep = format!("D()<reads><decides>:int = {}1{}\n", "(".repeat(200), ")".repeat(200));
     assert_eq!(load(&deep).invalid[0].code, "PARSE");
-    let deep_text = format!("D()<reads><decides> = {}1{}\n", "\"{".repeat(40), "}\"".repeat(40));
+    let deep_text = format!("D()<reads><decides>:string = {}1{}\n", "\"{".repeat(40), "}\"".repeat(40));
     assert_eq!(load(&deep_text).invalid[0].code, "PARSE");
+    let deep_type = format!("D(X:{}int)<computes>:int = 1\n", "[]".repeat(100));
+    assert_eq!(load(&deep_type).invalid[0].code, "PARSE");
 }
 
 #[test]
 fn missing_stays_missing() {
     // null in the atlas is missing; nothing fills it in
-    let c = load("S(Id)<reads><decides> = Atlas.items[Id].amount\nT()<reads><decides> = Atlas.items.i8.notes.Length\n");
+    let c = ld("S(Id:string)<reads><decides>:int = Atlas.items[Id].amount\nT()<reads><decides>:int = Atlas.items[\"i8\"].notes.Length\n");
     let a = j(r#"{"items":{"i7":{"amount":null},"i8":{"notes":["x"]}}}"#);
     assert_eq!(score(&c, "S", &j(r#"{"Id":"i7"}"#), &a).unwrap_err().code, "MISSING");
     assert_eq!(score(&c, "S", &j(r#"{"Id":"i9"}"#), &a).unwrap_err().code, "MISSING");
-    assert_eq!(score(&c, "T", &j("{}"), &a), Ok(Val::Num(1.0)));
+    assert_eq!(score(&c, "T", &j("{}"), &a), Ok(Val::Int(1)));
     // writing under a parent that isn't there fails; nothing is created on the way
-    assert_eq!(run(&on_e("set Atlas.items.i9.name = \"x\""), "E", "{}"), vec!["failed MISSING"]);
-    assert_eq!(run(&on_e("set Atlas.items.i7.extra = 1"), "E", "{}"), vec!["set items/i7/extra 1"]);
+    assert_eq!(run(&on_e("set Atlas.items[\"i9\"].name = \"x\""), "E", "{}"), vec!["failed MISSING"]);
+    assert_eq!(run(&on_e("set Atlas.items[\"i8\"].amount = 1"), "E", "{}"), vec!["set items/i8/amount 1"]);
     assert_eq!(run(&on_e("set Atlas.list[3] = 1"), "E", "{}"), vec!["failed MISSING"]);
     assert_eq!(run(&on_e("set Atlas.list[2] = 9"), "E", "{}"), vec!["set list/2 9"]);
 }
 
 #[test]
 fn arithmetic_and_comparison() {
-    let c = load("A()<reads><decides> = 7 / 2\nB()<reads><decides> = 1 / 0\nC()<reads><decides> = \"a\" + \"b\"\nD()<reads><decides> = (3 > 2) + 1\nE()<reads><decides> = -(2 * 3) + Clamp01(4) + Abs(-1) + Min(2, 5) + Max(-1, -4)\nF()<reads><decides> = ToString(0.1 + 0.2)\nG()<reads><decides> = 2 = 2\nH()<reads><decides> = 2 <> 2\nL()<reads><decides> = array{1, 2} + array{3}\n");
+    let c = ld("A()<computes><decides>:int = Floor[7 / 2]\nB()<computes><decides>:rational = 1 / 0\nC()<computes>:string = \"a\" + \"b\"\nD()<computes><decides>:int = (3 > 2) + 1\nE()<computes>:float = -(2.0 * 3.0) + Clamp01(4.0) + Abs(-1.0) + Min(2.0, 5.0) + Max(-1.0, -4.0)\nF()<computes>:string = ToString(0.1 + 0.2)\nG()<computes><decides>:int = 2 = 2\nH()<computes><decides>:int = 2 <> 2\nL()<computes>:[]int = array{1, 2} + array{3}\nM()<computes>:float = 3 * 1.5\nN()<computes>:int = Abs(-4) + Min(2, 5) + Max(-1, -4)\n");
     assert!(c.invalid.is_empty(), "{:?}", c.invalid);
     let (a, e) = (atlas(), j("{}"));
-    assert_eq!(score(&c, "A", &e, &a), Ok(Val::Num(3.5)));
+    assert_eq!(score(&c, "A", &e, &a), Ok(Val::Int(3)));
     assert_eq!(score(&c, "B", &e, &a).unwrap_err().code, "DIV_ZERO");
     assert_eq!(score(&c, "C", &e, &a), Ok(Val::Str("ab".into())));
-    assert_eq!(score(&c, "D", &e, &a), Ok(Val::Num(4.0)));
-    assert_eq!(score(&c, "E", &e, &a), Ok(Val::Num(-3.0)));
+    assert_eq!(score(&c, "D", &e, &a), Ok(Val::Int(4)));
+    assert_eq!(score(&c, "E", &e, &a), Ok(Val::Float(-3.0)));
     assert_eq!(score(&c, "F", &e, &a), Ok(Val::Str("0.30000000000000004".into())));
-    assert_eq!(score(&c, "G", &e, &a), Ok(Val::Num(2.0)));
+    assert_eq!(score(&c, "G", &e, &a), Ok(Val::Int(2)));
     assert_eq!(score(&c, "H", &e, &a).unwrap_err().code, "FALSE");
-    assert_eq!(score(&c, "L", &e, &a), Ok(j("[1,2,3]")));
+    assert_eq!(score(&c, "L", &e, &a), Ok(Val::List(vec![Val::Int(1), Val::Int(2), Val::Int(3)])));
+    assert_eq!(score(&c, "M", &e, &a), Ok(Val::Float(4.5)));
+    assert_eq!(score(&c, "N", &e, &a), Ok(Val::Int(5)));
 }
 
 // ---------- V1: Verse's surface syntax ----------
@@ -257,24 +306,22 @@ fn arithmetic_and_comparison() {
 #[test]
 fn old_spellings_fail_to_parse() {
     // no second spelling and no hint: each old form just fails, its declaration is left out, and the rest of the file loads
-    let src = "A()<reads><decides> = 1 == 1\nB()<reads><decides> = 1 != 2\nC()<reads><decides> = [1, 2]\nD()<reads><decides> = len(Atlas.list)\nE()<reads><decides> = min(1, 2)\nF()<reads><decides> = first[Atlas.list]\nG()<reads><decides> = text(1)\nOk()<reads><decides> = 1 = 1\n";
-    let c = load(src);
-    let bad: Vec<(&str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect();
-    assert_eq!(bad, vec![("A", "PARSE"), ("B", "PARSE"), ("C", "PARSE"), ("D", "UNKNOWN_FUNCTION"), ("E", "UNKNOWN_FUNCTION"), ("F", "PARSE"), ("G", "UNKNOWN_FUNCTION")]);
+    let src = "A()<reads><decides>:int = 1 == 1\nB()<reads><decides>:int = 1 != 2\nC()<reads><decides>:[]int = [1, 2]\nD()<reads><decides>:int = len(Atlas.list)\nE()<reads><decides>:int = min(1, 2)\nF()<reads><decides>:int = first[Atlas.list]\nG()<reads><decides>:string = text(1)\nOk()<reads><decides>:int = 1 = 1\n";
+    let c = ld(src);
+    assert_eq!(bad(&c), vec![("A", "PARSE"), ("B", "PARSE"), ("C", "PARSE"), ("D", "UNKNOWN_FUNCTION"), ("E", "UNKNOWN_FUNCTION"), ("F", "PARSE"), ("G", "UNKNOWN_FUNCTION")]);
     let say: Vec<&str> = c.invalid.iter().map(|b| b.detail.as_str()).collect();
     // nothing names the new spelling
     for (d, now) in say.iter().zip(["<>", "<>", "array", "Length", "Min", "first(", "ToString"]) {
         assert!(!d.contains(now) && !d.contains("written") && !d.contains("write"), "{:?}", say);
     }
     assert_eq!(say[3], "there is no function len");
-    assert_eq!(c.decls.iter().map(|d| d.name()).collect::<Vec<_>>(), vec!["Ok"]);
+    assert_eq!(fns(&c), vec!["Ok"]);
 }
 
 #[test]
 fn not_binds_tighter_than_comparisons() {
-    let c = load("A(X)<reads><decides> = not X = 1\nB(X)<reads><decides> = not (X = 1)\nC(X)<reads><decides> = not X + 1\nD()<reads><decides> = not Atlas.clock.paused?\n");
-    let bad: Vec<(&str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect();
-    assert_eq!(bad, vec![("A", "NOT_OPERAND"), ("C", "NOT_OPERAND")]);
+    let c = ld("A(X:int)<reads><decides>:void = not X = 1\nB(X:int)<reads><decides>:void = not (X = 1)\nC(X:int)<reads><decides>:void = not X + 1\nD()<reads><decides>:void = not Atlas.clock.paused?\n");
+    assert_eq!(bad(&c), vec![("A", "NOT_OPERAND"), ("C", "NOT_OPERAND")]);
     let (a, e) = (atlas(), j("{}"));
     // not succeeds with no value, so a score made of it alone is a fault; its operand succeeding makes not fail
     assert_eq!(score(&c, "B", &j(r#"{"X":2}"#), &a).unwrap_err().code, "TYPE");
@@ -284,125 +331,130 @@ fn not_binds_tighter_than_comparisons() {
 
 #[test]
 fn block_comments_inline_nested_and_across_lines() {
-    let src = "A()<reads><decides> = 2 <# two #> * 3 <# six #>\n<# a note\nGone()<reads><decides> = 1\n  <# nested #> still the note\n#>\nB()<reads><decides> = \"a\\<#b\"\nC()<reads><decides> = \"<# not a comment\"\nD()<reads><decides> = 1 <# never closed\nE()<reads><decides> = 5\n";
+    let src = "A()<reads><decides>:int = 2 <# two #> * 3 <# six #>\n<# a note\nGone()<reads><decides>:int = 1\n  <# nested #> still the note\n#>\nB()<reads><decides>:string = \"a\\<#b\"\nC()<reads><decides>:string = \"<# not a comment\"\nD()<reads><decides>:int = 1 <# never closed\nE()<reads><decides>:int = 5\n";
     let c = load(src);
     let (a, e) = (atlas(), j("{}"));
-    assert_eq!(score(&c, "A", &e, &a), Ok(Val::Num(6.0)));
+    assert_eq!(score(&c, "A", &e, &a), Ok(Val::Int(6)));
     assert_eq!(score(&c, "B", &e, &a), Ok(Val::Str("a<#b".into())));
     // the declaration inside the comment is not there at all; an unclosed comment leaves out only its own declaration
     assert!(c.decls.iter().all(|d| d.name() != "Gone"));
-    let bad: Vec<(u32, &str)> = c.invalid.iter().map(|b| (b.pos.line, b.name.as_str())).collect();
-    assert_eq!(bad, vec![(7, "C"), (8, "D")]);
-    assert_eq!(score(&c, "E", &e, &a), Ok(Val::Num(5.0)));
+    let b: Vec<(u32, &str)> = c.invalid.iter().map(|b| (b.pos.line, b.name.as_str())).collect();
+    assert_eq!(b, vec![(7, "C"), (8, "D")]);
+    assert_eq!(score(&c, "E", &e, &a), Ok(Val::Int(5)));
 }
 
 #[test]
 fn arrays_length_and_index_for() {
     let src = r#"
-L()<reads><decides> = array{
+L()<reads><decides>:[]int = array{
   1,
   2, 3,
 }
-Empty()<reads><decides> = array{}
-N()<reads><decides> = L[].Length
-Text()<reads><decides> = "héllo".Length
-Count()<reads><decides> = Atlas.items.Length
-Pairs()<reads><decides> = for (I -> X : array{"a", "b", "c"}, I > 0) { ToString(I) + X }
-Range()<reads><decides> = for (I := 2..5) { I * 10 }
-Backward()<reads><decides> = for (I := 5..2) { I }
-Bad()<reads><decides> = for (I := 0.5..2) { I }
-Last()<reads><decides> = { L := Atlas.list; L[L.Length - 1] }
+Empty()<reads><decides>:[]int = array{}
+N()<reads><decides>:int = L[].Length
+Text()<reads><decides>:int = "héllo".Length
+Count()<reads><decides>:int = Atlas.joys.Length
+Pairs()<reads><decides>:[]string = for (I -> X : array{"a", "b", "c"}, I > 0) { ToString(I) + X }
+Range()<reads><decides>:[]int = for (I := 2..5) { I * 10 }
+Backward()<reads><decides>:[]int = for (I := 5..2) { I }
+Last()<reads><decides>:int = { L := Atlas.list; L[L.Length - 1] }
 "#;
-    let c = load(src);
+    let c = ld(src);
     assert!(c.invalid.is_empty(), "{:?}", c.invalid);
     let (a, e) = (atlas(), j("{}"));
-    assert_eq!(score(&c, "L", &e, &a), Ok(j("[1,2,3]")));
+    assert_eq!(score(&c, "L", &e, &a), Ok(Val::List(vec![Val::Int(1), Val::Int(2), Val::Int(3)])));
     assert_eq!(score(&c, "Empty", &e, &a), Ok(j("[]")));
-    assert_eq!(score(&c, "N", &e, &a), Ok(Val::Num(3.0)));
-    assert_eq!(score(&c, "Text", &e, &a), Ok(Val::Num(5.0)));
-    assert_eq!(score(&c, "Count", &e, &a), Ok(Val::Num(2.0)));
+    assert_eq!(score(&c, "N", &e, &a), Ok(Val::Int(3)));
+    assert_eq!(score(&c, "Text", &e, &a), Ok(Val::Int(5)));
+    assert_eq!(score(&c, "Count", &e, &a), Ok(Val::Int(2)));
     assert_eq!(score(&c, "Pairs", &e, &a), Ok(j(r#"["1b","2c"]"#)));
-    assert_eq!(score(&c, "Range", &e, &a), Ok(j("[20,30,40,50]")));
+    assert_eq!(score(&c, "Range", &e, &a).map(|v| json::to_string(&v)), Ok("[20,30,40,50]".into()));
     assert_eq!(score(&c, "Backward", &e, &a), Ok(j("[]")));
-    let f = score(&c, "Bad", &e, &a).unwrap_err(); assert_eq!((f.code, f.hard), ("TYPE", true));
-    assert_eq!(score(&c, "Last", &e, &a), Ok(Val::Num(3.0)));
+    assert_eq!(score(&c, "Last", &e, &a), Ok(Val::Int(3)));
+    // a range runs between ints
+    assert_eq!(bad(&load("Bad()<computes>:[]float = for (I := 0.5..2) { I * 1.0 }\n")), vec![("Bad", "TYPE")]);
 }
 
 #[test]
 fn first_gives_the_first_item_that_passes_or_fails() {
     let src = r#"
-Big(Min)<reads><decides> = first(X : Atlas.list, X > Min) { X * 100 }
-Where(Want)<reads><decides> = first(I -> X : Atlas.list, X = Want) { I }
-Pick()<reads><decides> = if (N := first(Id : Keys(Atlas.items), Atlas.items[Id].amount > 5) { Atlas.items[Id].name }) { N } else { "none" }
+Big(Min:int)<reads><decides>:int = first(X : Atlas.list, X > Min) { X * 100 }
+Where(Want:int)<reads><decides>:int = first(I -> X : Atlas.list, X = Want) { I }
+Pick()<reads><decides>:string = if (N := first(Id : Keys(Atlas.items), Atlas.items[Id].amount > 5) { Atlas.items[Id].name }) { N } else { "none" }
 "#;
-    let c = load(src);
+    let c = ld(src);
     assert!(c.invalid.is_empty(), "{:?}", c.invalid);
     let a = atlas();
-    assert_eq!(score(&c, "Big", &j(r#"{"Min":1}"#), &a), Ok(Val::Num(200.0)));
+    assert_eq!(score(&c, "Big", &j(r#"{"Min":1}"#), &a), Ok(Val::Int(200)));
     assert_eq!(score(&c, "Big", &j(r#"{"Min":9}"#), &a).unwrap_err().code, "NONE");
-    assert_eq!(score(&c, "Where", &j(r#"{"Want":3}"#), &a), Ok(Val::Num(2.0)));
+    assert_eq!(score(&c, "Where", &j(r#"{"Want":3}"#), &a), Ok(Val::Int(2)));
     assert_eq!(score(&c, "Pick", &j("{}"), &a), Ok(Val::Str("Rent".into())));
 }
 
 #[test]
 fn floor_ceil_round_int_can_fail_and_round_ties_to_even() {
-    let src = "R(X)<reads><decides> = Round[X]\nF(X)<reads><decides> = Floor[X]\nC(X)<reads><decides> = Ceil[X]\nI(X)<reads><decides> = Int[X]\n";
+    let src = "R(X:float)<reads><decides>:int = Round[X]\nF(X:float)<reads><decides>:int = Floor[X]\nC(X:float)<reads><decides>:int = Ceil[X]\nI(X:float)<reads><decides>:int = Int[X]\n";
     let c = load(src);
     assert!(c.invalid.is_empty(), "{:?}", c.invalid);
     let a = atlas();
     let r = |name: &str, x: &str| score(&c, name, &j(&format!(r#"{{"X":{}}}"#, x)), &a);
-    for (x, want) in [("0.5", 0.0), ("1.5", 2.0), ("2.5", 2.0), ("-1.5", -2.0), ("-0.5", 0.0), ("1.4", 1.0), ("2.6", 3.0)] {
-        assert_eq!(r("R", x), Ok(Val::Num(want)), "Round[{}]", x);
+    for (x, want) in [("0.5", 0), ("1.5", 2), ("2.5", 2), ("-1.5", -2), ("-0.5", 0), ("1.4", 1), ("2.6", 3), ("2", 2)] {
+        assert_eq!(r("R", x), Ok(Val::Int(want)), "Round[{}]", x);
     }
-    assert_eq!(r("F", "-1.5"), Ok(Val::Num(-2.0)));
-    assert_eq!(r("C", "-1.5"), Ok(Val::Num(-1.0)));
-    assert_eq!(r("I", "-1.5"), Ok(Val::Num(-1.0)));
-    assert_eq!(r("I", "7.9"), Ok(Val::Num(7.0)));
-    // beyond 2^53 a number can't hold every whole number, so the conversion fails rather than give a near one
+    assert_eq!(r("F", "-1.5"), Ok(Val::Int(-2)));
+    assert_eq!(r("C", "-1.5"), Ok(Val::Int(-1)));
+    assert_eq!(r("I", "-1.5"), Ok(Val::Int(-1)));
+    assert_eq!(r("I", "7.9"), Ok(Val::Int(7)));
+    // past 64 bits a float isn't an int, so the conversion fails rather than give a near one
     assert_eq!(r("F", "1e300").unwrap_err().code, "NUMBER");
-    assert_eq!(r("F", "\"7\"").unwrap_err().code, "TYPE");
+    assert_eq!(r("F", "\"7\"").unwrap_err().code, "ARG_TYPE");
 }
 
 #[test]
 fn text_interpolation() {
     let src = r#"
-A(N)<reads><decides> = "Score: {N}!"
-B(Name)<reads><decides> = "{Name} has {Atlas.joys.cash.value + 1} \{cash\}"
-C()<reads><decides> = "{"inner {1 + 1}"}"
-D(Flag)<reads><decides> = "flag {Flag}"
-E()<reads><decides> = "{Atlas.nope}"
+A(N:float)<reads><decides>:string = "Score: {N}!"
+B(Name:string)<reads><decides>:string = "{Name} has {Atlas.joys["cash"].value + 1} \{cash\}"
+C()<reads><decides>:string = "{"inner {1 + 1}"}"
+E()<reads><decides>:string = "{Atlas.items["i8"].amount}"
 "#;
-    let c = load(src);
+    let c = ld(src);
     assert!(c.invalid.is_empty(), "{:?}", c.invalid);
     let a = atlas();
     assert_eq!(score(&c, "A", &j(r#"{"N":2.5}"#), &a), Ok(Val::Str("Score: 2.5!".into())));
+    // a float is written with its point, as Verse writes one
+    assert_eq!(score(&c, "A", &j(r#"{"N":2}"#), &a), Ok(Val::Str("Score: 2.0!".into())));
     assert_eq!(score(&c, "B", &j(r#"{"Name":"Ann"}"#), &a), Ok(Val::Str("Ann has 101 {cash}".into())));
     assert_eq!(score(&c, "C", &j("{}"), &a), Ok(Val::Str("inner 2".into())));
-    // only numbers and text go into text (as Verse's ToString); a logic value is a fault, not "true"
-    let f = score(&c, "D", &j(r#"{"Flag":true}"#), &a).unwrap_err(); assert_eq!((f.code, f.hard), ("TYPE", true));
     // a part that fails makes the text fail; nothing is put in its place
     assert_eq!(score(&c, "E", &j("{}"), &a).unwrap_err().code, "MISSING");
-    let bad = load("A()<reads><decides> = \"a {} b\"\nB()<reads><decides> = \"a } b\"\nC()<reads><decides> = \"a {1 b\"\nD()<reads><decides> = \"{1 +}\"\nOk()<reads><decides> = \"\\{\\}\"\n");
-    assert_eq!(bad.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect::<Vec<_>>(), vec![("A", "PARSE"), ("B", "PARSE"), ("C", "PARSE"), ("D", "PARSE")]);
+    // only ints, floats and strings go into text (as Verse's ToString); a logic value is refused at load
+    let flag = load("D(Flag:logic)<reads><decides>:string = \"flag {Flag}\"\n");
+    assert_eq!((flag.invalid[0].code, flag.invalid[0].detail.as_str()), ("TYPE", "{} in text takes an int, a float or a string, not logic"));
+    let b = load("A()<reads><decides>:string = \"a {} b\"\nB()<reads><decides>:string = \"a } b\"\nC()<reads><decides>:string = \"a {1 b\"\nD()<reads><decides>:string = \"{1 +}\"\nOk()<reads><decides>:string = \"\\{\\}\"\n");
+    assert_eq!(bad(&b), vec![("A", "PARSE"), ("B", "PARSE"), ("C", "PARSE"), ("D", "PARSE")]);
     // the reason points into the part, where it sits on the line
-    assert_eq!(bad.invalid[3].pos.col, 28);
-    assert_eq!(score(&bad, "Ok", &j("{}"), &a), Ok(Val::Str("{}".into())));
+    assert_eq!(b.invalid[3].pos.col, 35);
+    assert_eq!(score(&b, "Ok", &j("{}"), &a), Ok(Val::Str("{}".into())));
 }
 
 #[test]
 fn json_requests() {
-    let a = handle(r#"{"op":"check","src":"S()<computes> = 1\nF(X, ?Y)<computes><decides> = X > Y\nG(X)<computes> = X > 1\nE.Subscribe(H)\nH()<transacts> = {}\n"}"#);
-    assert_eq!(a, r#"{"result":"done","decls":[{"kind":"function","name":"S","line":1,"params":[],"named":[],"effects":["computes"],"decides":false},{"kind":"function","name":"F","line":2,"params":["X"],"named":["Y"],"effects":["computes","decides"],"decides":true},{"kind":"subscribe","name":"E","line":4,"event":"E","handler":"H"},{"kind":"function","name":"H","line":5,"params":[],"named":[],"effects":["transacts"],"decides":false}],"invalid":[{"code":"FAILABLE_OUTSIDE","kind":"function","name":"G","line":3,"col":20,"detail":"a comparison can fail outside a failure context"}]}"#);
-    let f = handle(r#"{"op":"fire","src":"H(X)<transacts><decides> = {\n  X > 1\n  set Atlas.a = X\n}\nE.Subscribe(H)\n","event":"E","args":{"X":2},"atlas":{"a":0}}"#);
+    let a = handle(r#"{"op":"check","src":"S()<computes>:int = 1\nF(X:int, ?Y:[]string)<computes><decides>:int = X > Y.Length\nG(X:int)<computes>:int = X > 1\nE.Subscribe(H)\nH()<transacts>:void = {}\npt := struct{x:float, y:float}\nside := enum{left, right}\n"}"#);
+    assert_eq!(a, r#"{"result":"done","decls":[{"kind":"function","name":"S","line":1,"params":[],"types":[],"named":[],"named_types":[],"result":"int","effects":["computes"],"decides":false},{"kind":"function","name":"F","line":2,"params":["X"],"types":["int"],"named":["Y"],"named_types":["[]string"],"result":"int","effects":["computes","decides"],"decides":true},{"kind":"subscribe","name":"E","line":4,"event":"E","handler":"H"},{"kind":"function","name":"H","line":5,"params":[],"types":[],"named":[],"named_types":[],"result":"void","effects":["transacts"],"decides":false},{"kind":"struct","name":"pt","line":6,"fields":["x:float","y:float"]},{"kind":"enum","name":"side","line":7,"values":["left","right"]}],"invalid":[{"code":"FAILABLE_OUTSIDE","kind":"function","name":"G","line":3,"col":28,"detail":"a comparison can fail outside a failure context"}]}"#);
+    let src = r#"H(X:int)<transacts><decides>:void = {\n  X > 1\n  set Atlas.a = X\n}\nE.Subscribe(H)\natlas := struct{a:int}\n"#;
+    let f = handle(&format!(r#"{{"op":"fire","src":"{}","event":"E","args":{{"X":2}},"atlas":{{"a":0}}}}"#, src));
     assert_eq!(f, r#"{"result":"done","invalid":[],"rules":[{"line":5,"result":"done","ops":[{"op":"set","path":"a","value":2}]}]}"#);
-    let f = handle(r#"{"op":"fire","src":"H(X)<transacts><decides> = {\n  X > 1\n  set Atlas.a = X\n}\nE.Subscribe(H)\n","event":"E","args":{"X":0},"atlas":{"a":0}}"#);
+    let f = handle(&format!(r#"{{"op":"fire","src":"{}","event":"E","args":{{"X":0}},"atlas":{{"a":0}}}}"#, src));
     assert!(f.contains(r#""result":"failed","failure":{"code":"FALSE""#) && !f.contains("skipped"), "{}", f);
-    let s = handle(r#"{"op":"score","src":"S(X)<reads><decides> = X * 2\n","name":"S","args":{"X":21},"atlas":{}}"#);
+    let s = handle(r#"{"op":"score","src":"S(X:int)<reads><decides>:int = X * 2\n","name":"S","args":{"X":21},"atlas":{}}"#);
     assert_eq!(s, r#"{"result":"done","value":42}"#);
+    let s = handle(r#"{"op":"score","src":"S(X:float)<computes>:float = X * 2.0\n","name":"S","args":{"X":0.25},"atlas":{}}"#);
+    assert_eq!(s, r#"{"result":"done","value":0.5}"#);
     let u = handle(r#"{"op":"score","src":"","name":"S","args":{},"atlas":{}}"#);
     assert!(u.contains(r#""code":"UNKNOWN_SCORE""#), "{}", u);
     // a <transacts> function isn't run as a score
-    let t = handle(r#"{"op":"score","src":"T()<transacts> = 1\n","name":"T","args":{},"atlas":{}}"#);
+    let t = handle(r#"{"op":"score","src":"T()<transacts>:int = 1\n","name":"T","args":{},"atlas":{}}"#);
     assert!(t.contains(r#""code":"UNKNOWN_SCORE""#) && t.contains("T is <transacts>"), "{}", t);
     assert!(handle("[").contains(r#""code":"REQUEST""#));
     assert!(handle(r#"{"op":"run","src":""}"#).contains(r#""code":"REQUEST""#));
@@ -414,10 +466,9 @@ fn json_requests() {
 
 #[test]
 fn calls_to_unparsed_are_left_out() {
-    let c = load("Broken()<reads><decides> = Atlas.a +\nUses()<reads><decides> = Broken[] + 1\nFine()<reads><decides> = 2\n");
-    let codes: Vec<(&str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect();
-    assert_eq!(codes, vec![("Broken", "PARSE"), ("Uses", "CALLS_LEFT_OUT")]);
-    assert_eq!(c.decls.len(), 1);
+    let c = ld("Broken()<reads><decides>:int = Atlas.list[0] +\nUses()<reads><decides>:int = Broken[] + 1\nFine()<reads><decides>:int = 2\n");
+    assert_eq!(bad(&c), vec![("Broken", "PARSE"), ("Uses", "CALLS_LEFT_OUT")]);
+    assert_eq!(fns(&c), vec!["Fine"]);
 }
 
 // ---------- V2: Verse's declarations ----------
@@ -425,16 +476,16 @@ fn calls_to_unparsed_are_left_out() {
 #[test]
 fn old_declarations_just_fail() {
     // score, fn, on and when are gone: each old form fails to parse with a plain message and the rest of the file loads
-    let src = "score S = 1\nfn F(X) <decides> = X > 1\non Paid(Bill) {\n  set Atlas.a = Bill\n}\non Tick when Atlas.clock.on? {\n  set Atlas.a = 1\n}\nOk()<computes> = 1\n";
+    let src = "score S = 1\nfn F(X) <decides> = X > 1\non Paid(Bill) {\n  set Atlas.a = Bill\n}\non Tick when Atlas.clock.on? {\n  set Atlas.a = 1\n}\nOk()<computes>:int = 1\n";
     let c = load(src);
-    let bad: Vec<(u32, &str, &str)> = c.invalid.iter().map(|b| (b.pos.line, b.code, b.kind.as_str())).collect();
-    assert_eq!(bad, vec![(1, "PARSE", ""), (2, "PARSE", ""), (3, "PARSE", ""), (6, "PARSE", "")]);
+    let b: Vec<(u32, &str, &str)> = c.invalid.iter().map(|b| (b.pos.line, b.code, b.kind.as_str())).collect();
+    assert_eq!(b, vec![(1, "PARSE", ""), (2, "PARSE", ""), (3, "PARSE", ""), (6, "PARSE", "")]);
     for b in &c.invalid {
         for now in ["Subscribe", "<", "function", "effect", "written", "write", "instead", "use "] { assert!(!b.detail.contains(now), "{:?}", b.detail); }
     }
     assert_eq!(c.invalid[0].detail, "expected \"(\", found S");
     // a named parameter with a default value fails to parse
-    let c = load("Scale(X, ?By = 1)<computes> = X * By\n");
+    let c = load("Scale(X:float, ?By:float = 1.0)<computes>:float = X * By\n");
     assert_eq!((c.invalid[0].code, c.invalid[0].name.as_str()), ("PARSE", "Scale"));
     assert_eq!(c.decls.len(), 0);
 }
@@ -442,24 +493,24 @@ fn old_declarations_just_fail() {
 #[test]
 fn effects_are_required_and_checked_at_load() {
     let src = r#"
-NoEffect(X) = X
-Twice(X)<reads><reads> = X
-Both(X)<reads><transacts> = X
-Writes(X)<writes> = X
-Unknown(X)<pure> = X
-OnlyDecides(X)<decides> = X > 1
-Pure(X)<computes> = X * 2
-ReadsInComputes(Id)<computes><decides> = Atlas.items[Id].name
-WritesInReads()<reads><decides> = { set Atlas.a = 1 }
-CallsUp()<reads> = Pure(1) + Up(2)
-Up(X)<transacts> = X
-Fine()<reads><decides> = Atlas.joys.cash.value + Pure(1)
-DecidesFirst()<decides><reads> = Atlas.joys.cash.value
-UsesNoEffect()<computes> = NoEffect(1)
+NoEffect(X:int):int = X
+Twice(X:int)<reads><reads>:int = X
+Both(X:int)<reads><transacts>:int = X
+Writes(X:int)<writes>:int = X
+Unknown(X:int)<pure>:int = X
+OnlyDecides(X:int)<decides>:int = X > 1
+Pure(X:int)<computes>:int = X * 2
+ReadsInComputes(Id:string)<computes><decides>:string = Atlas.items[Id].name
+WritesInReads()<reads><decides>:void = { set Atlas.list[0] = 1 }
+CallsUp()<reads>:int = Pure(1) + Up(2)
+Up(X:int)<transacts>:int = X
+Fine()<reads><decides>:int = Atlas.joys["cash"].value + Pure(1)
+DecidesFirst()<decides><reads>:int = Atlas.joys["cash"].value
+UsesNoEffect()<computes>:int = NoEffect(1)
 "#;
-    let c = load(src);
-    let bad: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
-    assert_eq!(bad, vec![
+    let c = ld(src);
+    let b: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(b, vec![
         ("NoEffect", "EFFECT", "NoEffect has no <computes>, <reads> or <transacts>"),
         ("Twice", "EFFECT", "<reads> is given twice"),
         ("Both", "EFFECT", "Both is <reads> and <transacts>"),
@@ -472,32 +523,30 @@ UsesNoEffect()<computes> = NoEffect(1)
         ("UsesNoEffect", "CALLS_LEFT_OUT", "calls NoEffect, which was left out"),
     ]);
     for e in ["allocates", "suspends", "converges", "predicts"] {
-        let c = load(&format!("F()<computes><{}> = 1\n", e));
+        let c = load(&format!("F()<computes><{}>:int = 1\n", e));
         assert_eq!(c.invalid[0].detail, format!("<{}> isn't an Exp7 effect", e));
     }
-    let c = load(src);
-    let kept: Vec<&str> = c.decls.iter().map(|d| d.name()).collect();
-    assert_eq!(kept, vec!["Pure", "Up", "Fine", "DecidesFirst"]);
+    assert_eq!(fns(&c), vec!["Pure", "Up", "Fine", "DecidesFirst"]);
     let (a, e) = (atlas(), j("{}"));
-    assert_eq!(score(&c, "Fine", &e, &a), Ok(Val::Num(102.0)));
-    assert_eq!(score(&c, "Pure", &j(r#"{"X":4}"#), &a), Ok(Val::Num(8.0)));
+    assert_eq!(score(&c, "Fine", &e, &a), Ok(Val::Int(102)));
+    assert_eq!(score(&c, "Pure", &j(r#"{"X":4}"#), &a), Ok(Val::Int(8)));
 }
 
 #[test]
 fn named_parameters_are_always_given_and_have_no_defaults() {
     let src = r#"
-Scale(X, ?By)<computes> = X * By
-Ok()<computes> = Scale(2, ?By := 3)
-Missing()<computes> = Scale(2)
-Twice()<computes> = Scale(2, ?By := 3, ?By := 4)
-Extra()<computes> = Scale(2, ?By := 3, ?To := 4)
-OnBuiltin()<computes> = Min(1, 2, ?X := 3)
-Order()<computes> = Scale(?By := 3, 2)
-Swap(?By, X)<computes> = X
+Scale(X:int, ?By:int)<computes>:int = X * By
+Ok()<computes>:int = Scale(2, ?By := 3)
+Missing()<computes>:int = Scale(2)
+Twice()<computes>:int = Scale(2, ?By := 3, ?By := 4)
+Extra()<computes>:int = Scale(2, ?By := 3, ?To := 4)
+OnBuiltin()<computes>:int = Min(1, 2, ?X := 3)
+Order()<computes>:int = Scale(?By := 3, 2)
+Swap(?By:int, X:int)<computes>:int = X
 "#;
     let c = load(src);
-    let bad: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
-    assert_eq!(bad, vec![
+    let b: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(b, vec![
         ("Missing", "ARITY", "?By isn't given"),
         ("Twice", "ARITY", "?By is given twice"),
         ("Extra", "ARITY", "Scale has no ?To"),
@@ -506,19 +555,19 @@ Swap(?By, X)<computes> = X
         ("Swap", "PARSE", "expected \"?\", found X"),
     ]);
     let a = atlas();
-    assert_eq!(score(&c, "Ok", &j("{}"), &a), Ok(Val::Num(6.0)));
+    assert_eq!(score(&c, "Ok", &j("{}"), &a), Ok(Val::Int(6)));
     // run as a score, named parameters come by name from the arguments, and every one has to be there
-    assert_eq!(score(&c, "Scale", &j(r#"{"X":2,"By":5}"#), &a), Ok(Val::Num(10.0)));
+    assert_eq!(score(&c, "Scale", &j(r#"{"X":2,"By":5}"#), &a), Ok(Val::Int(10)));
     assert_eq!(score(&c, "Scale", &j(r#"{"X":2}"#), &a).unwrap_err().code, "ARG_MISSING");
 }
 
 #[test]
 fn subscriptions_run_transacts_handlers_in_file_order() {
     let src = r#"
-Bump()<transacts><decides> = { set Atlas.joys.fun.value += 1 }
-Look()<reads><decides> = Atlas.joys.fun.value
-Reset()<transacts><decides> = { if (Atlas.joys.fun.value > 0) { set Atlas.joys.fun.value = 0 } }
-Broken()<transacts> = Atlas.a +
+Bump()<transacts><decides>:void = { set Atlas.joys["fun"].value += 1 }
+Look()<reads><decides>:int = Atlas.joys["fun"].value
+Reset()<transacts><decides>:void = { if (Atlas.joys["fun"].value > 0) { set Atlas.joys["fun"].value = 0 } }
+Broken()<transacts>:void = Atlas.list +
 Go.Subscribe(Bump)
 Go.Subscribe(Reset)
 Go.Subscribe(Bump)
@@ -527,9 +576,9 @@ Go.Subscribe(Nobody)
 Go.Subscribe(Broken)
 Other.Subscribe(Bump)
 "#;
-    let c = load(src);
-    let bad: Vec<(u32, &str, &str, &str)> = c.invalid.iter().map(|b| (b.pos.line, b.name.as_str(), b.code, b.detail.as_str())).collect();
-    assert_eq!(bad, vec![
+    let c = ld(src);
+    let b: Vec<(u32, &str, &str, &str)> = c.invalid.iter().map(|b| (b.pos.line, b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(b, vec![
         (5, "Broken", "PARSE", "expected a value, found the end of the line"),
         (8, "Go", "NAME_TAKEN", "Bump already subscribes to Go"),
         (9, "Go", "EFFECT", "Look is <reads>, not <transacts>"),
@@ -545,61 +594,58 @@ Other.Subscribe(Bump)
 
 // ---------- V3: state like Verse ----------
 
-fn score_of(src: &str, name: &str, args: &str) -> Result<String, (String, &'static str)> {
-    let c = load(src);
-    assert!(c.invalid.is_empty(), "unexpected invalid: {:?}", c.invalid);
-    score(&c, name, &j(args), &atlas()).map(|v| json::to_string(&v)).map_err(|f| (f.detail, f.code))
-}
-
 #[test]
 fn old_atlas_reads_and_ops_just_fail() {
     // @ and the ops delta, add, remove and ref are gone: each fails to parse with a plain message, the rest loads
-    let src = "A()<reads><decides> = @joys.fun.value\nB()<transacts><decides> = { delta Atlas.joys.fun.value += 1 }\nC()<transacts><decides> = { add Atlas.list 4 }\nD()<transacts><decides> = { remove Atlas.list 1 }\nE()<transacts><decides> = { ref Atlas.alts.car.pick = \"bike\" }\nF()<transacts><decides> = { set @joys.fun.value = 1 }\nOk()<reads><decides> = Atlas.joys.fun.value\n";
-    let c = load(src);
-    let bad: Vec<(&str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect();
-    assert_eq!(bad, vec![("A", "PARSE"), ("B", "PARSE"), ("C", "PARSE"), ("D", "PARSE"), ("E", "PARSE"), ("F", "PARSE")]);
+    let src = "A()<reads><decides>:int = @joys.fun.value\nB()<transacts><decides>:void = { delta Atlas.joys[\"fun\"].value += 1 }\nC()<transacts><decides>:void = { add Atlas.list 4 }\nD()<transacts><decides>:void = { remove Atlas.list 1 }\nE()<transacts><decides>:void = { ref Atlas.alts[\"car\"].pick = \"bike\" }\nF()<transacts><decides>:void = { set @joys.fun.value = 1 }\nOk()<reads><decides>:int = Atlas.joys[\"fun\"].value\n";
+    let c = ld(src);
+    assert_eq!(bad(&c), vec![("A", "PARSE"), ("B", "PARSE"), ("C", "PARSE"), ("D", "PARSE"), ("E", "PARSE"), ("F", "PARSE")]);
     for b in &c.invalid {
         for now in ["set ", "+=", "array", "instead", "use ", "write"] { assert!(!b.detail.contains(now), "{:?}", b.detail); }
     }
     assert_eq!(c.invalid[0].detail, "expected a value, found @");
-    assert_eq!(c.decls.len(), 1);
+    assert_eq!(fns(&c), vec!["Ok"]);
 }
 
 #[test]
 fn set_on_the_atlas_proposes_ops() {
-    assert_eq!(run(&on_e("set Atlas.joys.fun.value += 2\nset Atlas.joys.cash.value -= 30"), "E", "{}"), vec!["delta joys/fun/value 2; delta joys/cash/value -30"]);
-    assert_eq!(run(&on_e("set Atlas.joys.fun.value *= 2\nset Atlas.joys.cash.value /= 4"), "E", "{}"), vec!["set joys/fun/value 6; set joys/cash/value 25"]);
-    assert_eq!(run(&on_e("set Atlas.joys.fun.value /= 0"), "E", "{}"), vec!["failed DIV_ZERO"]);
-    assert_eq!(run(&on_e("set Atlas.items.i8.notes += array{\"a\", \"b\"}"), "E", "{}"), vec![r#"add items/i8/notes "a"; add items/i8/notes "b""#]);
-    assert_eq!(run(&on_e("set Atlas.items.i8.notes -= array{\"old\"}"), "E", "{}"), vec![r#"remove items/i8/notes "old""#]);
+    assert_eq!(run(&on_e("set Atlas.joys[\"fun\"].value += 2\nset Atlas.joys[\"cash\"].value -= 30"), "E", "{}"), vec!["delta joys/fun/value 2; delta joys/cash/value -30"]);
+    assert_eq!(run(&on_e("set Atlas.joys[\"fun\"].value *= 2\nset Atlas.rate /= 4.0"), "E", "{}"), vec!["set joys/fun/value 6; set rate 0.375"]);
+    assert_eq!(run(&on_e("set Atlas.rate += 1.0\nset Atlas.rate -= 0.25"), "E", "{}"), vec!["delta rate 1; delta rate -0.25"]);
+    assert_eq!(run(&on_e("set Atlas.rate /= 0.0"), "E", "{}"), vec!["failed DIV_ZERO"]);
+    assert_eq!(run(&on_e("set Atlas.items[\"i8\"].notes += array{\"a\", \"b\"}"), "E", "{}"), vec![r#"add items/i8/notes "a"; add items/i8/notes "b""#]);
+    assert_eq!(run(&on_e("set Atlas.items[\"i8\"].notes -= array{\"old\"}"), "E", "{}"), vec![r#"remove items/i8/notes "old""#]);
     // stricter than Verse: an item already in the list, or one not there to take out, fails
-    assert_eq!(run(&on_e("set Atlas.items.i8.notes += array{\"old\"}"), "E", "{}"), vec!["failed IN_LIST"]);
-    assert_eq!(run(&on_e("set Atlas.items.i8.notes -= array{\"new\"}"), "E", "{}"), vec!["failed MISSING"]);
-    assert_eq!(run(&on_e("set Atlas.items.i8.name += \" club\""), "E", "{}"), vec![r#"set items/i8/name "Gym club""#]);
-    assert_eq!(run(&on_e("set Atlas.alts.car.pick = \"bike\""), "E", "{}"), vec![r#"set alts/car/pick "bike""#]);
-    // a set on a place that isn't there fails; a wrong kind is a fault
-    assert_eq!(run(&on_e("set Atlas.joys.nope.value += 1"), "E", "{}"), vec!["failed MISSING"]);
-    assert_eq!(run(&on_e("set Atlas.joys.fun.value += \"x\""), "E", "{}"), vec!["failed TYPE"]);
-    // the Atlas holds JSON only: no option or tuple goes into it
-    assert_eq!(run(&on_e("set Atlas.joys.fun.value = option{1}"), "E", "{}"), vec!["failed TYPE"]);
-    assert_eq!(run(&on_e("set Atlas.joys.fun.value = (1, 2)"), "E", "{}"), vec!["failed TYPE"]);
+    assert_eq!(run(&on_e("set Atlas.items[\"i8\"].notes += array{\"old\"}"), "E", "{}"), vec!["failed IN_LIST"]);
+    assert_eq!(run(&on_e("set Atlas.items[\"i8\"].notes -= array{\"new\"}"), "E", "{}"), vec!["failed MISSING"]);
+    assert_eq!(run(&on_e("set Atlas.items[\"i8\"].name += \" club\""), "E", "{}"), vec![r#"set items/i8/name "Gym club""#]);
+    assert_eq!(run(&on_e("set Atlas.alts[\"car\"].pick = \"bike\""), "E", "{}"), vec![r#"set alts/car/pick "bike""#]);
+    // a set on a place that isn't there fails
+    assert_eq!(run(&on_e("set Atlas.joys[\"nope\"].value += 1"), "E", "{}"), vec!["failed MISSING"]);
     // a later read sees the change
-    assert_eq!(run(&on_e("set Atlas.joys.fun.value += 2\nAtlas.joys.fun.value = 5\nset Atlas.list[0] = Atlas.joys.fun.value"), "E", "{}"), vec!["delta joys/fun/value 2; set list/0 5"]);
+    assert_eq!(run(&on_e("set Atlas.joys[\"fun\"].value += 2\nAtlas.joys[\"fun\"].value = 5\nset Atlas.list[0] = Atlas.joys[\"fun\"].value"), "E", "{}"), vec!["delta joys/fun/value 2; set list/0 5"]);
+    // a wrong kind, an option or a tuple is refused when the circuit loads; the Atlas holds JSON only
+    for body in ["set Atlas.joys[\"fun\"].value += \"x\"", "set Atlas.joys[\"fun\"].value = option{1}", "set Atlas.joys[\"fun\"].value = (1, 2)",
+        "set Atlas.joys[\"fun\"].value /= 2", "set Atlas.joys[\"fun\"].value = 1.0", "set Atlas.rate = 1"] {
+        let c = ld(&on_e(body));
+        // the subscription to the left-out handler is left out with it
+        assert_eq!(bad(&c), vec![("H", "TYPE"), ("E", "CALLS_LEFT_OUT")], "{}", body);
+    }
 }
 
 #[test]
 fn vars_change_with_set_and_other_names_do_not() {
     let src = r#"
-Total(L)<computes> = {
-  var T := 0
+Total(L:[]float)<computes>:float = {
+  var T:float = 0.0
   for (X : L) { set T += X }
   T
 }
-Twice(X)<computes> = { var Y := X; set Y *= 2; Y }
-Joined(L)<computes> = { var S := ""; for (I -> X : L) { set S += "{I}:{X} " }; S }
-Put(K)<computes><decides> = { var M := map{"a" => 1}; set M[K] = 2; set M["a"] += 10; M }
-Swap()<computes><decides> = { var L := array{1, 2, 3}; set L[0] = 9; set L[2] -= 1; L }
-Deep()<computes><decides> = { var R := map{"in" => map{"n" => 1}}; set R["in"].n += 1; R }
+Twice(X:int)<computes>:int = { var Y:int = X; set Y *= 2; Y }
+Joined(L:[]string)<computes>:string = { var S:string = ""; for (I -> X : L) { set S += "{I}:{X} " }; S }
+Put(K:string)<computes><decides>:[string]int = { var M:[string]int = map{"a" => 1}; set M[K] = 2; set M["a"] += 10; M }
+Swap()<computes><decides>:[]int = { var L:[]int = array{1, 2, 3}; set L[0] = 9; set L[2] -= 1; L }
+Deep()<computes><decides>:[string][string]int = { var R:[string][string]int = map{"in" => map{"n" => 1}}; set R["in"]["n"] += 1; R }
 "#;
     assert_eq!(score_of(src, "Total", r#"{"L":[1,2,3.5]}"#), Ok("6.5".into()));
     assert_eq!(score_of(src, "Twice", r#"{"X":4}"#), Ok("8".into()));
@@ -607,105 +653,347 @@ Deep()<computes><decides> = { var R := map{"in" => map{"n" => 1}}; set R["in"].n
     assert_eq!(score_of(src, "Put", r#"{"K":"b"}"#), Ok(r#"{"a":11,"b":2}"#.into()));
     assert_eq!(score_of(src, "Swap", "{}"), Ok("[9,2,2]".into()));
     assert_eq!(score_of(src, "Deep", "{}"), Ok(r#"{"in":{"n":2}}"#.into()));
-    let bad = "OutOfRange()<computes><decides> = { var L := array{1}; set L[3] = 0; L }\n";
-    assert_eq!(score_of(bad, "OutOfRange", "{}").map_err(|e| e.1), Err("MISSING"));
+    let oor = "OutOfRange()<computes><decides>:[]int = { var L:[]int = array{1}; set L[3] = 0; L }\n";
+    assert_eq!(code_of(oor, "OutOfRange", "{}"), Err("MISSING"));
     // only a var changes: not a parameter, a := name, an unknown name; a part of a var only in a failure context
-    let c = load("A(X)<computes> = { set X = 1; X }\nB()<computes> = { Y := 1; set Y = 2; Y }\nC()<computes> = { set Z = 1; 0 }\nD()<computes> = { var M := map{}; set M[\"a\"] = 1; M }\nE()<computes> = { var N := 4; set N /= N; N }\nF()<computes> = { var var := 1; 0 }\nOk()<computes> = { var V := 1; set V /= 2; V }\n");
+    let c = load("A(X:int)<computes>:int = { set X = 1; X }\nB()<computes>:int = { Y := 1; set Y = 2; Y }\nC()<computes>:int = { set Z = 1; 0 }\nD()<computes>:[string]int = { var M:[string]int = map{}; set M[\"a\"] = 1; M }\nE()<computes>:float = { var N:float = 4.0; set N /= N; N }\nF()<computes>:int = { var var:int = 1; 0 }\nG()<computes>:int = { var V := 1; V }\nH()<computes><decides>:int = { var V:int = 4; set V /= 2; V }\nOk()<computes>:float = { var V:float = 1.0; set V /= 2.0; V }\n");
     let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
     assert_eq!(got, vec![
         ("A", "NOT_VAR", "X isn't a var"),
         ("B", "NOT_VAR", "Y isn't a var"),
-        ("C", "UNKNOWN_NAME", "Z isn't a parameter or a name bound with := or var"),
+        ("C", "UNKNOWN_NAME", "Z isn't a parameter or a name bound with :=, : or var"),
         ("D", "FAILABLE_OUTSIDE", "set on a part of M can fail outside a failure context"),
         ("E", "FAILABLE_OUTSIDE", "dividing (by zero fails) can fail outside a failure context"),
         ("F", "PARSE", "expected a name, found var"),
+        ("G", "PARSE", "expected \":\", found :="),
+        ("H", "TYPE", "set /= can't take int and int"),
     ]);
     // changing a var needs no effect beyond <computes>; changing the Atlas needs <transacts>
-    let c = load("R()<reads><decides> = { set Atlas.joys.fun.value = 1 }\n");
+    let c = ld("R()<reads><decides>:void = { set Atlas.joys[\"fun\"].value = 1 }\n");
     assert_eq!(c.invalid[0].detail, "R is <reads> and changes the Atlas with set");
     // a set in a for filter is refused
-    let c = load("S()<computes> = { var T := 0; for (X : array{1}, set T = X) { X } }\n");
+    let c = load("S()<computes>:[]int = { var T:int = 0; for (X : array{1}, set T = X) { X } }\n");
     assert_eq!((c.invalid[0].code, c.invalid[0].detail.as_str()), ("SET_IN_FILTER", "a set in a for filter"));
 }
 
 #[test]
 fn a_failed_context_rolls_back_its_vars() {
     let src = r#"
-IfBack()<computes> = { var X := 1; if (set X = 5, X > 10) { 0 } else { X } }
-IfKeep()<computes> = { var X := 1; if (set X = 5, X > 2) { X } else { 0 } }
-OrBack()<computes> = { var X := 1; Y := { set X = 7; 1 = 2 } or 0; X + Y }
-NotBack()<computes> = { var X := 1; if (not { set X = 7; 1 }) { 0 } else { X } }
-NotAlways()<computes> = { var X := 1; if (not { set X = 7; 1 = 2 }) { X } else { 0 } }
-OptBack()<computes> = { var X := 1; O := option{ set X = 9; 1 = 2 }; X }
-Nested()<computes> = { var X := 1; if (set X = 2, option{ set X = 3; 1 }?, X = 4) { 0 } else { X } }
+IfBack()<computes>:int = { var X:int = 1; if (set X = 5, X > 10) { 0 } else { X } }
+IfKeep()<computes>:int = { var X:int = 1; if (set X = 5, X > 2) { X } else { 0 } }
+OrBack()<computes>:int = { var X:int = 1; Y := { set X = 7; 1 = 2 } or 0; X + Y }
+NotBack()<computes>:int = { var X:int = 1; if (not { set X = 7; 1 }) { 0 } else { X } }
+NotAlways()<computes>:int = { var X:int = 1; if (not { set X = 7; 1 = 2 }) { X } else { 0 } }
+OptBack()<computes>:int = { var X:int = 1; O := option{ set X = 9; 1 = 2 }; X }
+Nested()<computes>:int = { var X:int = 1; if (set X = 2, option{ set X = 3; 1 }?, X = 4) { 0 } else { X } }
 "#;
-    let src_ok = src;
-    assert_eq!(score_of(src_ok, "IfBack", "{}"), Ok("1".into()));
-    assert_eq!(score_of(src_ok, "IfKeep", "{}"), Ok("5".into()));
-    assert_eq!(score_of(src_ok, "OrBack", "{}"), Ok("1".into()));
-    assert_eq!(score_of(src_ok, "NotBack", "{}"), Ok("1".into()));
-    assert_eq!(score_of(src_ok, "NotAlways", "{}"), Ok("1".into()));
-    assert_eq!(score_of(src_ok, "OptBack", "{}"), Ok("1".into()));
-    assert_eq!(score_of(src_ok, "Nested", "{}"), Ok("1".into()));
+    assert_eq!(score_of(src, "IfBack", "{}"), Ok("1".into()));
+    assert_eq!(score_of(src, "IfKeep", "{}"), Ok("5".into()));
+    assert_eq!(score_of(src, "OrBack", "{}"), Ok("1".into()));
+    assert_eq!(score_of(src, "NotBack", "{}"), Ok("1".into()));
+    assert_eq!(score_of(src, "NotAlways", "{}"), Ok("1".into()));
+    assert_eq!(score_of(src, "OptBack", "{}"), Ok("1".into()));
+    assert_eq!(score_of(src, "Nested", "{}"), Ok("1".into()));
     // the Atlas journal and the vars roll back together
-    assert_eq!(run(&on_e("var N := 0\nif (set N = 1, set Atlas.joys.fun.value = 50, N > 1) { 0 }\nset Atlas.list[0] = N"), "E", "{}"), vec!["set list/0 0"]);
+    assert_eq!(run(&on_e("var N:int = 0\nif (set N = 1, set Atlas.joys[\"fun\"].value = 50, N > 1) { 0 }\nset Atlas.list[0] = N"), "E", "{}"), vec!["set list/0 0"]);
     // a for body is not a context: a var changed there stays changed
-    let s = "Sum3()<computes> = { var T := 0; for (I := 1..3) { set T += I }; T }\n";
+    let s = "Sum3()<computes>:int = { var T:int = 0; for (I := 1..3) { set T += I }; T }\n";
     assert_eq!(score_of(s, "Sum3", "{}"), Ok("6".into()));
 }
 
 #[test]
 fn options_and_option_as_a_failure_context() {
     let src = r#"
-Some()<computes><decides> = option{5}?
-None()<computes><decides> = option{1 = 2}?
-Fallse()<computes><decides> = false?
-Name(Id)<reads> = { O := option{Atlas.items[Id].name}; if (N := O?) { N } else { "none" } }
-Inner()<computes><decides> = option{false}?
+Some()<computes><decides>:int = option{5}?
+None()<computes><decides>:int = option{1 = 2}?
+Fallse()<computes><decides>:logic = false?
+Name(Id:string)<reads>:string = { O := option{Atlas.items[Id].name}; if (N := O?) { N } else { "none" } }
+Inner()<computes><decides>:logic = option{false}?
+Empty()<computes><decides>:int = { O:?int = false; O? }
 "#;
     assert_eq!(score_of(src, "Some", "{}"), Ok("5".into()));
-    assert_eq!(score_of(src, "None", "{}").map_err(|e| e.1), Err("FALSE"));
-    assert_eq!(score_of(src, "Fallse", "{}").map_err(|e| e.1), Err("FALSE"));
+    assert_eq!(code_of(src, "None", "{}"), Err("FALSE"));
+    assert_eq!(code_of(src, "Fallse", "{}"), Err("FALSE"));
     assert_eq!(score_of(src, "Name", r#"{"Id":"i7"}"#), Ok(r#""Rent""#.into()));
     assert_eq!(score_of(src, "Name", r#"{"Id":"i9"}"#), Ok(r#""none""#.into()));
     // an option holding false is not the empty option
     assert_eq!(score_of(src, "Inner", "{}"), Ok("false".into()));
-    // a score can't give an option or a tuple, and option{} needs a value
-    let c = "O()<computes> = option{1}\nT()<computes> = (1, \"a\")\nE()<computes> = option{ var Y := 1 }\n";
-    assert_eq!(score_of(c, "O", "{}"), Err(("O gives an option, which a score can't give".into(), "TYPE")));
-    assert_eq!(score_of(c, "T", "{}"), Err(("T gives a tuple, which a score can't give".into(), "TYPE")));
-    assert_eq!(score_of(c, "E", "{}"), Err(("option{} is given nothing".into(), "TYPE")));
+    assert_eq!(code_of(src, "Empty", "{}"), Err("FALSE"));
+    // a score can't give an option or a tuple (JSON can't carry them), and option{} needs a value
+    let c = "O()<computes>:?int = option{1}\nT()<computes>:tuple(int, string) = (1, \"a\")\n";
+    assert_eq!(score_of(c, "O", "{}"), Err(("JSON can't carry an option".into(), "TYPE")));
+    assert_eq!(score_of(c, "T", "{}"), Err(("JSON can't carry a tuple".into(), "TYPE")));
+    let e = load("E()<computes>:?int = option{ var Y:int = 1 }\n");
+    assert_eq!((e.invalid[0].code, e.invalid[0].detail.as_str()), ("TYPE", "option{} is given nothing"));
     // a fault inside option{} is not caught
-    assert_eq!(score_of("F()<computes> = option{\"a\" + 1}\n", "F", "{}").map_err(|e| e.1), Err("TYPE"));
+    assert_eq!(code_of("F()<computes>:?int = option{9223372036854775807 + 1}\n", "F", "{}"), Err("OVERFLOW"));
 }
 
 #[test]
 fn maps_and_tuples() {
     let src = r#"
-Get(K)<computes><decides> = map{"a" => 1, "b" => 2}[K]
-Pairs()<computes> = for (K -> V : map{"x" => 1, "y" => 2}) { "{K}={V}" }
-Values()<reads><decides> = for (J : Atlas.joys) { J.value }
-Names()<reads><decides> = for (Id -> I : Atlas.items) { "{Id} {I.name}" }
-Size()<computes> = map{"a" => 1}.Length
-Pick()<computes> = { T := (1, "a", array{2}); T(1) }
-Second()<computes> = (3, 4)(1)
-Twice()<computes> = map{"a" => 1, "a" => 2}
-NumKey()<computes> = map{1 => 2}
-Far()<computes> = (3, 4)(2)
+Get(K:string)<computes><decides>:int = map{"a" => 1, "b" => 2}[K]
+Pairs()<computes>:[]string = for (K -> V : map{"x" => 1, "y" => 2}) { "{K}={V}" }
+Values()<reads><decides>:[]int = for (J : Atlas.joys) { J.value }
+Names()<reads><decides>:[]string = for (Id -> I : Atlas.items) { "{Id} {I.name}" }
+Size()<computes>:int = map{"a" => 1}.Length
+Pick()<computes>:string = { T := (1, "a", array{2}); T(1) }
+Second()<computes>:int = (3, 4)(1)
+Twice()<computes>:[string]int = map{"a" => 1, "a" => 2}
 "#;
     assert_eq!(score_of(src, "Get", r#"{"K":"b"}"#), Ok("2".into()));
-    assert_eq!(score_of(src, "Get", r#"{"K":"c"}"#).map_err(|e| e.1), Err("MISSING"));
+    assert_eq!(code_of(src, "Get", r#"{"K":"c"}"#), Err("MISSING"));
     assert_eq!(score_of(src, "Pairs", "{}"), Ok(r#"["x=1","y=2"]"#.into()));
     assert_eq!(score_of(src, "Values", "{}"), Ok("[100,3]".into()));
-    assert_eq!(score_of(src, "Names", "{}"), Ok(r#"["i7 Rent","i8 Gym"]"#.into()));
+    // i8 has no amount, so it isn't an item: the map is read without it, as if it weren't there
+    assert_eq!(score_of(src, "Names", "{}"), Ok(r#"["i7 Rent"]"#.into()));
     assert_eq!(score_of(src, "Size", "{}"), Ok("1".into()));
     assert_eq!(score_of(src, "Pick", "{}"), Ok(r#""a""#.into()));
     assert_eq!(score_of(src, "Second", "{}"), Ok("4".into()));
     assert_eq!(score_of(src, "Twice", "{}"), Err((r#"the key "a" is given twice"#.into(), "KEY_TWICE")));
-    assert_eq!(score_of(src, "NumKey", "{}"), Err(("a map key is text, not number".into(), "TYPE")));
-    assert_eq!(score_of(src, "Far", "{}"), Err(("the tuple has 2 items".into(), "TYPE")));
-    // a tuple's item is read with a whole number written in the code
-    let c = load("A()<computes> = { T := (1, 2); I := 0; T(I) }\nB()<computes> = (1, 2)(0.5)\n");
-    let got: Vec<(&str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect();
-    assert_eq!(got, vec![("A", "NOT_A_FUNCTION"), ("B", "PARSE")]);
+    // a tuple's item is read with an int written in the code, and it has to be there; a map's keys are strings
+    let c = load("A()<computes>:int = { T := (1, 2); I := 0; T(I) }\nB()<computes>:int = (1, 2)(0.5)\nFar()<computes>:int = (3, 4)(2)\nNumKey()<computes>:[string]int = map{1 => 2}\nIntKeys(M:[int]string)<computes>:int = 1\n");
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("A", "NOT_A_FUNCTION", "T is a value, not a function"),
+        ("B", "PARSE", "expected an int from 0, found 0.5"),
+        ("Far", "TYPE", "the tuple has 2 items"),
+        ("NumKey", "TYPE", "a map's key is string, not int"),
+        ("IntKeys", "PARSE", "expected string, found int"),
+    ]);
+}
+
+// ---------- V4: types like Verse ----------
+
+#[test]
+fn every_function_and_var_is_typed_and_old_untyped_forms_fail() {
+    // no second spelling and no hint: a parameter, a result or a var without its type just fails
+    let src = "A(X)<computes>:int = 1\nB()<computes> = 1\nC()<computes>:int = { var V := 1; V }\nD(X:int)<computes>:int = AsNumber[X]\nE()<computes>:numbr = 1\nOk(X:int)<computes>:int = X\n";
+    let c = load(src);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("A", "PARSE", "expected \":\", found )"),
+        ("B", "PARSE", "expected \":\", found ="),
+        ("C", "PARSE", "expected \":\", found :="),
+        ("D", "UNKNOWN_FUNCTION", "there is no function AsNumber"),
+        ("E", "UNKNOWN_TYPE", "there is no type numbr"),
+    ]);
+    assert_eq!(fns(&c), vec!["Ok"]);
+    // a function's result is checked against its body; void gives nothing and is only a result
+    let c = load("R()<computes>:int = \"a\"\nV()<computes>:void = 1\nP(X:void)<computes>:int = 1\nL()<computes>:void = { X:void = 1 }\n");
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("R", "TYPE", "R's result is int, not string"),
+        ("P", "TYPE", "void is only a function's result"),
+        ("L", "TYPE", "void is only a function's result"),
+    ]);
+    // a map is indexed, not read with a field
+    let c = ld("F()<reads><decides>:int = Atlas.joys.cash.value\n");
+    assert_eq!((c.invalid[0].code, c.invalid[0].detail.as_str()), ("TYPE", ".cash reads a struct, not [string]joy"));
+}
+
+#[test]
+fn ints_and_floats_are_kept_apart() {
+    let c = load("A()<computes>:int = 1 + 1.0\nB()<computes><decides>:int = 1 < 1.0\nC()<computes>:float = 1\nD()<computes>:int = 1.0\nE()<computes>:float = 2 * 0.5\nF()<computes>:float = 0.5 * 2\nG()<computes>:string = \"a\" + 1\nH()<computes>:float = Min(1, 2.0)\nI()<computes>:int = -2.5\n");
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("A", "TYPE", "+ can't take int and float"),
+        ("B", "TYPE", "can't compare int and float"),
+        ("C", "TYPE", "C's result is float, not int"),
+        ("D", "TYPE", "D's result is int, not float"),
+        ("G", "TYPE", "+ can't take string and int"),
+        ("H", "TYPE", "Min can't take int and float"),
+        ("I", "TYPE", "I's result is int, not float"),
+    ]);
+    assert_eq!(fns(&c), vec!["E", "F"]);
+}
+
+#[test]
+fn ints_are_64_bits_and_cross_json_within_2_53() {
+    let src = r#"
+Big()<computes>:int = 9223372036854775807
+Over()<computes>:int = 9223372036854775807 + 1
+Under()<computes>:int = -9223372036854775807 - 2
+Neg()<computes>:int = { X:int = -9223372036854775807 - 1; -X }
+Times(X:int)<computes>:int = X * X
+Fine()<computes>:int = 9007199254740991
+Echo(X:int)<computes>:int = X
+Mul(X:float)<computes>:float = X * 1e0
+"#;
+    let src = &src.replace("Mul(X:float)<computes>:float = X * 1e0\n", "");
+    // inside the language an int is 64 bits; going past them is a fault (the rule fails alone)
+    assert_eq!(score_of(src, "Big", "{}").map_err(|e| e.1), Err("NUMBER"));
+    assert_eq!(code_of(src, "Over", "{}"), Err("OVERFLOW"));
+    assert_eq!(code_of(src, "Under", "{}"), Err("OVERFLOW"));
+    assert_eq!(code_of(src, "Neg", "{}"), Err("OVERFLOW"));
+    assert_eq!(code_of(src, "Times", r#"{"X":4294967296}"#), Err("OVERFLOW"));
+    assert_eq!(score_of(src, "Times", r#"{"X":3037000499}"#).map_err(|e| e.1), Err("NUMBER"));
+    // an int read from JSON or written out stays within 2^53, which a JSON reader holds exactly
+    assert_eq!(score_of(src, "Fine", "{}"), Ok("9007199254740991".into()));
+    assert_eq!(score_of(src, "Echo", r#"{"X":9007199254740991}"#), Ok("9007199254740991".into()));
+    assert_eq!(code_of(src, "Echo", r#"{"X":9007199254740992}"#), Err("ARG_TYPE"));
+    assert_eq!(code_of(src, "Echo", r#"{"X":2.5}"#), Err("ARG_TYPE"));
+    assert_eq!(score_of(src, "Echo", r#"{"X":2.0}"#), Ok("2".into()));
+    assert_eq!(run(&on_e("set Atlas.list[0] = 9007199254740991 + 1"), "E", "{}"), vec!["failed NUMBER"]);
+    // a number too large for an int, written in the code, doesn't parse
+    assert_eq!(load("F()<computes>:int = 9223372036854775808\n").invalid[0].detail, "number 9223372036854775808 is too large for an int");
+}
+
+#[test]
+fn dividing_ints_gives_a_rational() {
+    let src = r#"
+F(A:int, B:int)<computes><decides>:int = Floor[A / B]
+C(A:int, B:int)<computes><decides>:int = Ceil[A / B]
+Same()<computes><decides>:rational = { X := 2 / 4; Y := 1 / 2; X = Y }
+R()<computes><decides>:rational = 1 / 3
+"#;
+    for (a, b, f, c) in [(7, 2, 3, 4), (-7, 2, -4, -3), (7, -2, -4, -3), (6, 3, 2, 2), (0, 5, 0, 0)] {
+        assert_eq!(score_of(src, "F", &format!(r#"{{"A":{},"B":{}}}"#, a, b)), Ok(f.to_string()), "Floor[{}/{}]", a, b);
+        assert_eq!(score_of(src, "C", &format!(r#"{{"A":{},"B":{}}}"#, a, b)), Ok(c.to_string()), "Ceil[{}/{}]", a, b);
+    }
+    assert_eq!(code_of(src, "F", r#"{"A":1,"B":0}"#), Err("DIV_ZERO"));
+    // rationals compare equal in lowest terms; JSON can't carry one
+    assert_eq!(score_of(src, "Same", "{}"), Err(("JSON can't carry a rational".into(), "TYPE")));
+    assert_eq!(score_of(src, "R", "{}"), Err(("JSON can't carry a rational".into(), "TYPE")));
+    let c = load("A()<computes><decides>:int = Round[1 / 2]\nB()<computes><decides>:rational = { X := 1 / 2; Y := 1 / 3; X < Y }\nC()<computes><decides>:float = 1.0 / 2\n");
+    let got: Vec<(&str, &str)> = bad(&c);
+    assert_eq!(got, vec![("A", "TYPE"), ("B", "TYPE"), ("C", "TYPE")]);
+}
+
+#[test]
+fn structs_have_every_field_given_and_no_defaults() {
+    let src = r#"
+point := struct{x:float, y:float}
+line := struct{
+  from:point
+  to:point
+  name:string
+}
+Make(X:float)<computes>:point = point{x := X, y := 2.0}
+Long()<computes>:line = line{
+  from := point{x := 0.0, y := 0.0}
+  to := point{y := 4.0, x := 3.0}
+  name := "diag"
+}
+Width()<computes>:float = { L := Long(); L.to.x - L.from.x }
+Moved(P:point)<computes>:point = { var Q:point = P; set Q.x += 1.0; Q }
+Equal()<computes><decides>:point = point{x := 1.0, y := 2.0} = Make(1.0)
+"#;
+    assert_eq!(score_of(src, "Make", "{}".replace("{}", r#"{"X":1}"#).as_str()), Ok(r#"{"x":1,"y":2}"#.into()));
+    assert_eq!(score_of(src, "Long", "{}"), Ok(r#"{"from":{"x":0,"y":0},"to":{"x":3,"y":4},"name":"diag"}"#.into()));
+    assert_eq!(score_of(src, "Width", "{}"), Ok("3".into()));
+    assert_eq!(score_of(src, "Moved", r#"{"P":{"x":1,"y":2,"extra":true}}"#), Ok(r#"{"x":2,"y":2}"#.into()));
+    assert_eq!(code_of(src, "Moved", r#"{"P":{"x":1}}"#), Err("ARG_TYPE"));
+    assert_eq!(score_of(src, "Equal", "{}"), Ok(r#"{"x":1,"y":2}"#.into()));
+    let c = load(r#"
+point := struct{x:float, y:float}
+Missing()<computes>:point = point{x := 1.0}
+Twice()<computes>:point = point{x := 1.0, x := 2.0, y := 0.0}
+Extra()<computes>:point = point{x := 1.0, y := 2.0, z := 3.0}
+Wrong()<computes>:point = point{x := 1, y := 2.0}
+NoStruct()<computes>:float = shape{x := 1.0}
+Field()<computes>:float = { P := point{x := 1.0, y := 2.0}; P.z }
+withdefault := struct{x:float = 0.0}
+self := struct{x:float, me:self}
+pair := struct{a:ring}
+ring := struct{b:pair}
+listed := struct{kids:[]listed}
+int := struct{x:int}
+point := struct{z:int}
+blank := struct{}
+"#);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("Missing", "FIELDS", "y isn't given"),
+        ("Twice", "FIELDS", "x is given twice"),
+        ("Extra", "UNKNOWN_FIELD", "point has no field z"),
+        ("Wrong", "TYPE", "x is float, not int"),
+        ("NoStruct", "UNKNOWN_TYPE", "there is no type shape"),
+        ("Field", "UNKNOWN_FIELD", "point has no field z"),
+        ("withdefault", "PARSE", "expected \",\", a new line or \"}\", found ="),
+        ("self", "TYPE", "self holds itself through me"),
+        ("pair", "TYPE", "pair holds itself through a"),
+        ("ring", "USES_LEFT_OUT", "uses pair, which was left out"),
+        ("int", "NAME_TAKEN", "int is already a name"),
+        ("point", "NAME_TAKEN", "point is declared twice; the first one is kept"),
+    ]);
+    // a struct may hold a list or map of itself (it can be empty)
+    assert!(c.decls.iter().any(|d| d.name() == "listed") && c.decls.iter().any(|d| d.name() == "blank"));
+}
+
+#[test]
+fn enums_are_their_values_and_cross_json_as_text() {
+    let src = r#"
+size := enum{small, medium, large}
+Pick(Big:logic)<computes>:size = if (Big?) { size.large } else { size.small }
+IsSmall(S:size)<computes><decides>:size = S = size.small
+Sizes()<computes>:[]size = array{size.small, size.medium}
+Name(S:size)<computes>:string = if (S = size.medium) { "m" } else { "other" }
+"#;
+    assert_eq!(score_of(src, "Pick", r#"{"Big":true}"#), Ok(r#""large""#.into()));
+    assert_eq!(score_of(src, "IsSmall", r#"{"S":"small"}"#), Ok(r#""small""#.into()));
+    assert_eq!(code_of(src, "IsSmall", r#"{"S":"large"}"#), Err("FALSE"));
+    assert_eq!(code_of(src, "IsSmall", r#"{"S":"tiny"}"#), Err("ARG_TYPE"));
+    assert_eq!(score_of(src, "Sizes", "{}"), Ok(r#"["small","medium"]"#.into()));
+    assert_eq!(score_of(src, "Name", r#"{"S":"medium"}"#), Ok(r#""m""#.into()));
+    let c = load(r#"
+size := enum{small, large}
+color := enum{red}
+Unknown()<computes>:size = size.huge
+Mixed()<computes><decides>:size = size.small = color.red
+AsText()<computes>:string = "{size.small}"
+Twice := enum{a, a}
+none := enum{}
+"#);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("Unknown", "UNKNOWN_FIELD", "size has no value huge"),
+        ("Mixed", "TYPE", "can't compare size and color"),
+        ("AsText", "TYPE", "{} in text takes an int, a float or a string, not size"),
+        ("Twice", "NAME_TAKEN", "a is named twice"),
+        ("none", "NAME_TAKEN", "none has no values"),
+    ]);
+}
+
+#[test]
+fn the_atlas_has_the_shape_of_the_atlas_struct() {
+    // reading or changing the Atlas needs the shape; a place the shape doesn't name is refused at load
+    let c = load("A()<reads><decides>:int = Atlas.list[0]\n");
+    assert_eq!((c.invalid[0].code, c.invalid[0].detail.as_str()), ("NO_ATLAS", "the circuit declares no atlas struct"));
+    let c = ld("A()<reads><decides>:int = Atlas.nope\nB()<reads><decides>:string = Atlas.items[1].name\nC()<reads><decides>:int = Atlas.list[\"0\"]\n");
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("A", "UNKNOWN_FIELD", "atlas has no field nope"),
+        ("B", "TYPE", "a map's key is string, not int"),
+        ("C", "TYPE", "a list's index is int, not string"),
+    ]);
+    // the atlas holds only what JSON carries
+    let c = load("atlas := struct{a:?int}\nF()<reads><decides>:int = Atlas.a?\n");
+    assert_eq!(bad(&c), vec![("atlas", "TYPE"), ("F", "USES_LEFT_OUT")]);
+    // what is in the Atlas is read as its declared type: a value that doesn't fit isn't there (SHAPE), a map entry
+    // that doesn't fit is left out of the map, a list with an item that doesn't fit doesn't fit as a whole
+    let src = r#"
+Value(J:string)<reads><decides>:int = Atlas.joys[J].value
+Joys()<reads><decides>:[]string = Keys(Atlas.joys)
+List()<reads><decides>:[]int = Atlas.list
+Item()<reads><decides>:int = Atlas.list[1]
+Mood()<reads><decides>:string = Atlas.clock.joy
+"#;
+    let c = ld(src);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    let a = j(r#"{"joys":{"cash":{"value":"lots","spent":0},"fun":{"value":3,"spent":0},"odd":{"value":1.5,"spent":0}},
+        "list":[1,"two",3],"clock":{"on":true,"paused":false,"joy":7}}"#);
+    let s = |n: &str, args: &str| score(&c, n, &j(args), &a).map(|v| json::to_string(&v)).map_err(|f| (f.code, f.hard));
+    assert_eq!(s("Value", r#"{"J":"fun"}"#), Ok("3".into()));
+    assert_eq!(s("Value", r#"{"J":"cash"}"#), Err(("SHAPE", false)));
+    assert_eq!(s("Value", r#"{"J":"odd"}"#), Err(("SHAPE", false)));
+    assert_eq!(s("Joys", "{}"), Ok(r#"["fun"]"#.into()));
+    assert_eq!(s("List", "{}"), Err(("SHAPE", false)));
+    assert_eq!(s("Item", "{}"), Err(("SHAPE", false)));
+    assert_eq!(s("Mood", "{}"), Err(("SHAPE", false)));
+    // a struct written to the Atlas is a record; a handler takes only what a request can give
+    let w = "item2 := struct{name:string, amount:int, notes:[]string}\nAdd(Id:string)<transacts><decides>:void = { set Atlas.items[Id] = item{name := \"New\", amount := 1, notes := array{}} }\nE.Subscribe(Add)\n";
+    assert_eq!(run(w, "E", r#"{"Id":"i9"}"#), vec![r#"set items/i9 {"name":"New","amount":1,"notes":[]}"#]);
+    let h = ld("H(X:?int)<transacts><decides>:void = { set Atlas.list[0] = X? }\nE.Subscribe(H)\n");
+    assert_eq!((h.invalid[0].code, h.invalid[0].detail.as_str()), ("TYPE", "H takes ?int, which a request can't give"));
 }

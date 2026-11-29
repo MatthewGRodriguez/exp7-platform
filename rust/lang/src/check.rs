@@ -1,35 +1,81 @@
 //! Checker. Runs when a circuit loads, declaration by declaration; a declaration that fails a check is left out and
 //! the rest load. It checks, as Verse does:
 //!
+//! - Types. Every value has a type known at load (see `types`): parameters and results are declared, a name bound with
+//!   `:=` takes its value's type, and every step is checked against the types it is given. `int` and `float` are kept
+//!   apart (`1` is an int, `1.0` a float); only `*` mixes them, giving a float. Dividing two ints gives a rational and
+//!   can fail. A struct is built with every field given; an enum's values are `name.Value`. The Atlas has the shape of
+//!   the struct named `atlas`.
 //! - Effects. Every function says what it may do to the Atlas with exactly one of `<computes>` (it doesn't touch the
 //!   Atlas), `<reads>` (it reads `Atlas` paths) or `<transacts>` (it reads them and changes them with `set`), and
-//!   `<decides>` when it can fail. A var of the function's own may be changed with `set` whatever its effect. Exp7 has no implied effect: a function with none of the three is left out. A function may only call
-//!   functions whose effect is the same as its own or smaller (computes < reads < transacts).
+//!   `<decides>` when it can fail. A var of the function's own may be changed with `set` whatever its effect. Exp7 has
+//!   no implied effect: a function with none of the three is left out. A function may only call functions whose effect
+//!   is the same as its own or smaller (computes < reads < transacts).
 //! - Failure. A step that can fail may only be used inside a failure context, so a failure never travels out of a place
 //!   that isn't marked as able to fail. Failure contexts: a `<decides>` function's body, an `if (...)` condition, a
-//!   `for (...)` or `first (...)` filter, the operand of `not` and the left side of `or`. Everything nested in a
-//!   context is inside it. A function without `<decides>` is not a context: it can't fail on data.
-//! - Named parameters (`?N`). Every one is given at every call, once, after the positional arguments; none has a
+//!   `for (...)` or `first (...)` filter, the operand of `not`, the left side of `or` and `option{}`. Everything nested
+//!   in a context is inside it. A function without `<decides>` is not a context: it can't fail on data.
+//! - Named parameters (`?N:t`). Every one is given at every call, once, after the positional arguments; none has a
 //!   default value.
-//! - Subscriptions (`Event.Subscribe(Handler)`). The handler is a `<transacts>` function in this circuit.
+//! - Subscriptions (`Event.Subscribe(Handler)`). The handler is a `<transacts>` function in this circuit whose
+//!   parameters a request can give (JSON: no option, tuple or rational).
 //! - State. `set` changes a name bound with `var`, a part of one, or a place in the Atlas; never a parameter or a name
-//!   bound with `:=`. Changing a part (`set X[K] = V`) and anything in the Atlas can fail. `option{}` is a failure
-//!   context.
+//!   bound with `:=`. Changing a part at an index (`set X[K] = V`) and anything in the Atlas can fail.
 //!
 //! Messages say what is wrong and nothing more.
 
 use crate::lex::{Pos, KEYWORDS};
-use crate::parse::{Bin, Decl, Expr, Gen, Invalid, IPart, Root, Seg, SetOp, Stmt};
+use crate::parse::{Bin, Cmp, Decl, Expr, Gen, Invalid, IPart, Root, Seg, SetOp, Stmt};
+use crate::types::{fits, join, settle, Ty, Types, TYPE_NAMES};
 
 /// Built-in functions: name, number of arguments, whether it can fail (called with brackets). Verse's own names where
 /// Verse has the function (`Min`, `Max`, `Abs`, `Floor`, `Ceil`, `Round`, `Int`, `ToString`); Exp7's library
-/// functions are named the Verse way (`Clamp01`, `Sum`, `Keys`, `AsNumber`, `AsString`, `AsArray`).
+/// functions are named the Verse way (`Clamp01`, `Sum`, `Keys`).
 pub const BUILTINS: &[(&str, usize, bool)] = &[
     ("Min", 2, false), ("Max", 2, false), ("Abs", 1, false), ("Clamp01", 1, false), ("Sum", 1, false), ("Keys", 1, false),
     ("ToString", 1, false),
     ("Floor", 1, true), ("Ceil", 1, true), ("Round", 1, true), ("Int", 1, true),
-    ("AsNumber", 1, true), ("AsString", 1, true), ("AsArray", 1, true),
 ];
+
+/// A built-in's result for arguments of these types, or what is wrong.
+pub fn builtin_ty(name: &str, a: &[Ty]) -> Result<Ty, String> {
+    let num = |t: &Ty| matches!(t, Ty::Int | Ty::Float | Ty::Empty);
+    let bad = || Err(format!("{} can't take {}", name, a.iter().map(|t| t.show()).collect::<Vec<_>>().join(" and ")));
+    match name {
+        "Min" | "Max" => match join(&a[0], &a[1]) { Some(t @ (Ty::Int | Ty::Float)) => Ok(t), _ => bad() },
+        "Abs" => if num(&a[0]) { Ok(a[0].clone()) } else { bad() },
+        "Clamp01" => if fits(&a[0], &Ty::Float) { Ok(Ty::Float) } else { bad() },
+        "Sum" => match &a[0] {
+            Ty::List(x) if fits(x, &Ty::Int) => Ok(Ty::Int),
+            Ty::List(x) if fits(x, &Ty::Float) => Ok(Ty::Float),
+            _ => bad(),
+        },
+        "Keys" => if matches!(a[0], Ty::Map(_) | Ty::Empty) { Ok(Ty::List(Box::new(Ty::Str))) } else { bad() },
+        "ToString" => if matches!(a[0], Ty::Int | Ty::Float | Ty::Str | Ty::Empty) { Ok(Ty::Str) } else { bad() },
+        "Floor" | "Ceil" => if matches!(a[0], Ty::Float | Ty::Rat | Ty::Empty) { Ok(Ty::Int) } else { bad() },
+        "Round" | "Int" => if fits(&a[0], &Ty::Float) { Ok(Ty::Int) } else { bad() },
+        _ => bad(),
+    }
+}
+
+/// What `a op b` gives, or None.
+pub fn arith_ty(op: Bin, a: &Ty, b: &Ty) -> Option<Ty> {
+    let (a, b) = match (a, b) { (Ty::Empty, x) | (x, Ty::Empty) => (x, x), _ => (a, b) };
+    match (op, a, b) {
+        (Bin::Add, Ty::Str, Ty::Str) => Some(Ty::Str),
+        (Bin::Add, Ty::List(_), Ty::List(_)) => join(a, b),
+        (Bin::Add | Bin::Sub | Bin::Mul, Ty::Int, Ty::Int) => Some(Ty::Int),
+        (Bin::Add | Bin::Sub | Bin::Mul | Bin::Div, Ty::Float, Ty::Float) => Some(Ty::Float),
+        (Bin::Mul, Ty::Int, Ty::Float) | (Bin::Mul, Ty::Float, Ty::Int) => Some(Ty::Float),
+        (Bin::Div, Ty::Int, Ty::Int) => Some(Ty::Rat),
+        _ => None,
+    }
+}
+
+fn op_text(op: Bin) -> &'static str { match op { Bin::Add => "+", Bin::Sub => "-", Bin::Mul => "*", Bin::Div => "/" } }
+
+/// Dividing by this can fail: any int, and a float other than a nonzero float written in the code.
+fn div_fails(b: &Expr) -> bool { !matches!(b, Expr::Float(x) if *x != 0.0) }
 
 /// What a function may do to the atlas, smallest first.
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
@@ -61,33 +107,141 @@ pub fn effects(name: &str, l: &[(String, Pos)], at: Pos) -> Result<(Heap, bool),
 }
 
 #[derive(Clone, Debug)]
-pub struct FnSig { pub name: String, pub params: usize, pub named: Vec<String>, pub fails: bool, pub heap: Heap }
+pub struct FnSig { pub name: String, pub params: Vec<Ty>, pub named: Vec<(String, Ty)>, pub result: Ty, pub fails: bool, pub heap: Heap }
 
 pub fn builtin(name: &str) -> Option<(usize, bool)> { BUILTINS.iter().find(|b| b.0 == name).map(|b| (b.1, b.2)) }
 
 fn invalid(d: &Decl, code: &'static str, pos: Pos, detail: String) -> Invalid { Invalid { code, pos, detail, kind: d.kind().into(), name: d.name().into() } }
 
+type Why = (&'static str, String);
+
+/// A type written in the circuit is one it can use: its structs and enums are declared (and not left out), and `void`
+/// is only a function's result.
+fn ty_ok(t: &Ty, types: &Types, left: &[String], result: bool) -> Result<(), Why> {
+    match t {
+        Ty::Void if result => Ok(()),
+        Ty::Void => Err(("TYPE", "void is only a function's result".into())),
+        Ty::List(x) | Ty::Map(x) | Ty::Opt(x) => ty_ok(x, types, left, false),
+        Ty::Tuple(l) => l.iter().try_for_each(|x| ty_ok(x, types, left, false)),
+        Ty::Named(n) if types.fields(n).is_some() || types.values(n).is_some() => Ok(()),
+        Ty::Named(n) if left.contains(n) => Err(("USES_LEFT_OUT", format!("uses {}, which was left out", n))),
+        Ty::Named(n) => Err(("UNKNOWN_TYPE", format!("there is no type {}", n))),
+        _ => Ok(()),
+    }
+}
+
+/// The struct names a type holds directly (not through a list or map, which may be empty).
+fn holds(t: &Ty, out: &mut Vec<String>) {
+    match t {
+        Ty::Named(n) => out.push(n.clone()),
+        Ty::Opt(x) => holds(x, out),
+        Ty::Tuple(l) => for x in l { holds(x, out); },
+        _ => {}
+    }
+}
+
 /// Checks every declaration. Returns the ones that pass, in file order, and adds the rest to `bad`.
 pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>) -> Vec<Decl> {
-    // 1. names and effects: a function name is used once and never a built-in's; its effects are valid; an event has
-    //    each handler once
-    let mut sigs: Vec<FnSig> = Vec::new();
-    // functions that didn't parse or whose effects are refused: calling one is CALLS_LEFT_OUT
+    let mut first: Vec<Option<Invalid>> = vec![None; decls.len()];
+    // names of declarations that didn't parse or are left out here: using one is CALLS_LEFT_OUT or USES_LEFT_OUT
     let mut left: Vec<String> = bad.iter().filter(|b| b.kind == "function" && !b.name.is_empty()).map(|b| b.name.clone()).collect();
-    let mut first: Vec<Option<Invalid>> = Vec::new();
+    let mut left_types: Vec<String> = bad.iter().filter(|b| (b.kind == "struct" || b.kind == "enum") && !b.name.is_empty()).map(|b| b.name.clone()).collect();
+
+    // 1. types: a struct's or enum's name is used once and isn't a built-in type, keyword, built-in function or
+    //    function; its fields or values are named once; its fields' types are known; a struct doesn't hold itself; the
+    //    atlas struct holds only what JSON can carry
+    let mut types = Types::default();
+    let mut tdecl: Vec<(usize, String)> = Vec::new();
+    for (i, d) in decls.iter().enumerate() {
+        let (name, pos, members): (&String, Pos, Vec<&String>) = match d {
+            Decl::Struct { name, fields, pos } => (name, *pos, fields.iter().map(|f| &f.0).collect()),
+            Decl::Enum { name, values, pos } => (name, *pos, values.iter().map(|v| &v.0).collect()),
+            _ => continue,
+        };
+        // a function declared earlier in the file keeps the name
+        let fn_before = decls[..i].iter().any(|x| matches!(x, Decl::Func { .. }) && x.name() == name);
+        let taken = TYPE_NAMES.contains(&name.as_str()) || KEYWORDS.contains(&name.as_str()) || builtin(name).is_some() || fn_before;
+        let why = if taken { Some(format!("{} is already a name", name)) }
+            else if tdecl.iter().any(|t| t.1 == *name) { Some(format!("{} is declared twice; the first one is kept", name)) }
+            else if let Some(m) = members.iter().enumerate().find(|(j, m)| members[..*j].contains(m)).map(|x| x.1) { Some(format!("{} is named twice", m)) }
+            else if let Some(m) = members.iter().find(|m| KEYWORDS.contains(&m.as_str())) { Some(format!("{} is a keyword", m)) }
+            else if matches!(d, Decl::Enum { .. }) && members.is_empty() { Some(format!("{} has no values", name)) }
+            else { None };
+        match why {
+            Some(w) => { first[i] = Some(invalid(d, "NAME_TAKEN", pos, w)); if !tdecl.iter().any(|t| t.1 == *name) { left_types.push(name.clone()); } }
+            None => {
+                tdecl.push((i, name.clone()));
+                match d {
+                    Decl::Struct { fields, .. } => types.structs.push((name.clone(), fields.iter().map(|f| (f.0.clone(), f.1.clone())).collect())),
+                    Decl::Enum { values, .. } => types.enums.push((name.clone(), values.iter().map(|v| v.0.clone()).collect())),
+                    _ => {}
+                }
+            }
+        }
+    }
+    // a struct whose fields use a type that isn't there, or that holds itself, is left out, and so is every struct that
+    // uses one left out (until nothing changes)
+    loop {
+        let mut out: Option<(usize, Why, Pos)> = None;
+        for (i, name) in &tdecl {
+            if let Decl::Struct { fields, pos, .. } = &decls[*i] {
+                if types.fields(name).is_none() { continue; }
+                for (f, t, p) in fields {
+                    if let Err(w) = ty_ok(t, &types, &left_types, false) { out = Some((*i, w, *p)); break; }
+                    // holds itself: a struct reached from its own fields without a list or map in between
+                    let mut seen: Vec<String> = Vec::new();
+                    let mut todo = Vec::new();
+                    holds(t, &mut todo);
+                    let mut cycle = false;
+                    while let Some(n) = todo.pop() {
+                        if n == *name { cycle = true; break; }
+                        if seen.contains(&n) { continue; }
+                        if let Some(fs) = types.fields(&n) { for (_, x) in fs { holds(x, &mut todo); } }
+                        seen.push(n);
+                    }
+                    if cycle { out = Some((*i, ("TYPE", format!("{} holds itself through {}", name, f)), *p)); break; }
+                }
+                if out.is_none() && name == "atlas" {
+                    if let Some(k) = types.unsaved(&Ty::Named(name.clone()), 0) { out = Some((*i, ("TYPE", format!("the Atlas can't hold {}", k)), *pos)); }
+                }
+            }
+            if out.is_some() { break; }
+        }
+        match out {
+            Some((i, (code, w), p)) => {
+                let name = decls[i].name().to_string();
+                first[i] = Some(invalid(&decls[i], code, p, w));
+                types.structs.retain(|s| s.0 != name);
+                left_types.push(name);
+            }
+            None => break,
+        }
+    }
+
+    // 2. functions and subscriptions: a function name is used once and never a built-in's or a type's; its parameters
+    //    are named once; its types are known; its effects are valid; an event has each handler once
+    let mut sigs: Vec<FnSig> = Vec::new();
     let mut subs: Vec<(&str, &str)> = Vec::new();
-    for d in &decls {
+    for (i, d) in decls.iter().enumerate() {
         let mut why: Option<Invalid> = None;
         match d {
-            Decl::Func { name, params, named, effects: eff, pos, .. } => {
-                let all: Vec<&String> = params.iter().chain(named.iter()).collect();
+            Decl::Func { name, params, named, effects: eff, result, pos, .. } => {
+                let all: Vec<&String> = params.iter().chain(named.iter()).map(|p| &p.0).collect();
+                let tys = params.iter().chain(named.iter()).map(|p| ty_ok(&p.1, &types, &left_types, false)).chain(std::iter::once(ty_ok(result, &types, &left_types, true)));
                 if builtin(name).is_some() { why = Some(invalid(d, "NAME_TAKEN", *pos, format!("{} is a built-in function's name", name))); }
                 else if sigs.iter().any(|s| s.name == *name) { why = Some(invalid(d, "NAME_TAKEN", *pos, format!("{} is declared twice; the first one is kept", name))); }
+                else if decls[..i].iter().any(|x| matches!(x, Decl::Struct { .. } | Decl::Enum { .. }) && x.name() == name) {
+                    why = Some(invalid(d, "NAME_TAKEN", *pos, format!("{} is already a name", name)));
+                }
                 else if let Some(p) = all.iter().enumerate().find(|(i, p)| all[..*i].contains(p)).map(|x| x.1) {
                     why = Some(invalid(d, "NAME_TAKEN", *pos, format!("parameter {} is named twice", p)));
+                } else if let Some(Err((code, w))) = tys.into_iter().find(|r| r.is_err()) {
+                    why = Some(invalid(d, code, *pos, w)); left.push(name.clone());
                 } else {
                     match effects(name, eff, *pos) {
-                        Ok((heap, fails)) => sigs.push(FnSig { name: name.clone(), params: params.len(), named: named.clone(), fails, heap }),
+                        Ok((heap, fails)) => sigs.push(FnSig {
+                            name: name.clone(), params: params.iter().map(|p| p.1.clone()).collect(), named: named.clone(), result: result.clone(), fails, heap,
+                        }),
                         Err((p, w)) => { why = Some(invalid(d, "EFFECT", p, w)); left.push(name.clone()); }
                     }
                 }
@@ -96,22 +250,23 @@ pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>) -> Vec<Decl> {
                 if subs.contains(&(event.as_str(), handler.as_str())) { why = Some(invalid(d, "NAME_TAKEN", *pos, format!("{} already subscribes to {}", handler, event))); }
                 else { subs.push((event, handler)); }
             }
+            Decl::Struct { .. } | Decl::Enum { .. } => continue,
         }
-        first.push(why);
+        first[i] = why;
     }
     left.retain(|n| !sigs.iter().any(|s| s.name == *n));
-    // 2. bodies and handlers. A declaration that calls a function left out is left out as well (fail first: found at
+    // 3. bodies and handlers. A declaration that calls a function left out is left out as well (fail first: found at
     //    load, not later).
     let mut ok: Vec<bool> = first.iter().map(|n| n.is_none()).collect();
     let mut found: Vec<Option<Invalid>> = first;
     for (i, d) in decls.iter().enumerate() {
-        if !ok[i] { continue; }
+        if !ok[i] || matches!(d, Decl::Struct { .. } | Decl::Enum { .. }) { continue; }
         if let Some((callee, pos)) = calls_any(d, &left) {
             ok[i] = false;
             found[i] = Some(invalid(d, "CALLS_LEFT_OUT", pos, format!("calls {}, which was left out", callee)));
             continue;
         }
-        let mut c = Ck { sigs: &sigs, scope: Vec::new(), err: None, name: d.name(), heap: Heap::Computes };
+        let mut c = Ck { here: Pos::default(), sigs: &sigs, types: &types, left_types: &left_types, scope: Vec::new(), err: None, name: d.name(), heap: Heap::Computes };
         c.decl(d);
         if let Some((code, pos, detail)) = c.err { ok[i] = false; found[i] = Some(invalid(d, code, pos, detail)); }
     }
@@ -156,26 +311,42 @@ fn calls_any(d: &Decl, gone: &[String]) -> Option<(String, Pos)> {
             Expr::Map(kv, _) => kv.iter().find_map(|(k, v)| e(k, g).or_else(|| e(v, g))),
             Expr::Tuple(l, _) => l.iter().find_map(|y| e(y, g)),
             Expr::TupleGet(a, _, _) => e(a, g),
-            Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) => None,
+            Expr::Construct(_, f, _) => f.iter().find_map(|(_, y, _)| e(y, g)),
+            Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) => None,
         }
     }
     fn ss(l: &[Stmt], g: &[String]) -> Option<(String, Pos)> {
         l.iter().find_map(|s| match s {
-            Stmt::Bind(_, x, _, _) | Stmt::Ex(x) => e(x, g),
+            Stmt::Bind(_, _, x, _, _) | Stmt::Ex(x) => e(x, g),
             Stmt::Set(_, segs, _, v, _) => segs.iter().find_map(|z| if let Seg::Ex(y) = z { e(y, g) } else { None }).or_else(|| e(v, g)),
         })
     }
     match d {
         Decl::Func { body, .. } => e(body, gone),
         Decl::Subscribe { handler, hpos, .. } => if gone.contains(handler) { Some((handler.clone(), *hpos)) } else { None },
+        Decl::Struct { .. } | Decl::Enum { .. } => None,
     }
 }
 
-/// A name in scope: its name and whether it is a var.
-struct Ck<'a> { sigs: &'a [FnSig], scope: Vec<(String, bool)>, err: Option<(&'static str, Pos, String)>, name: &'a str, heap: Heap }
+/// A name in scope: its name, whether it is a var, and its type.
+struct Ck<'a> {
+    /// the place of the last expression looked at that has one
+    here: Pos,
+    sigs: &'a [FnSig],
+    types: &'a Types,
+    left_types: &'a [String],
+    scope: Vec<(String, bool, Ty)>,
+    err: Option<(&'static str, Pos, String)>,
+    name: &'a str,
+    heap: Heap,
+}
 
 impl<'a> Ck<'a> {
-    fn fail(&mut self, code: &'static str, pos: Pos, detail: String) { if self.err.is_none() { self.err = Some((code, pos, detail)); } }
+    /// A literal carries no place of its own; its fault is placed at the nearest expression that does.
+    fn fail(&mut self, code: &'static str, pos: Pos, detail: String) {
+        let pos = if pos.line == 0 { self.here } else { pos };
+        if self.err.is_none() { self.err = Some((code, pos, detail)); }
+    }
     fn outside(&mut self, ctx: bool, pos: Pos, what: &str) {
         if !ctx { self.fail("FAILABLE_OUTSIDE", pos, format!("{} can fail outside a failure context", what)); }
     }
@@ -189,117 +360,269 @@ impl<'a> Ck<'a> {
             self.fail("NOT_OPERAND", pos, "the value of not is used in a comparison or arithmetic".into());
         }
     }
-    fn has(&self, n: &str) -> Option<bool> { self.scope.iter().rev().find(|s| s.0 == n).map(|s| s.1) }
-    fn bind(&mut self, n: &str, var: bool, pos: Pos) {
+    fn ty_wrong(&mut self, pos: Pos, detail: String) -> Ty { self.fail("TYPE", pos, detail); Ty::Empty }
+    fn has(&self, n: &str) -> Option<(bool, Ty)> { self.scope.iter().rev().find(|s| s.0 == n).map(|s| (s.1, s.2.clone())) }
+    fn bind(&mut self, n: &str, var: bool, t: Ty, pos: Pos) {
         if KEYWORDS.contains(&n) { self.fail("NAME_TAKEN", pos, format!("{} is a keyword", n)); }
         else if self.has(n).is_some() { self.fail("NAME_TAKEN", pos, format!("{} is already a name here", n)); }
-        else { self.scope.push((n.to_string(), var)); }
+        else { self.scope.push((n.to_string(), var, t)); }
+    }
+    fn known(&mut self, t: &Ty, pos: Pos) {
+        if let Err((code, w)) = ty_ok(t, self.types, self.left_types, false) { self.fail(code, pos, w); }
+    }
+    /// `e` gives a value that fits `t`.
+    fn want(&mut self, e: &Expr, t: &Ty, ctx: bool, pos: Pos, what: &str) {
+        let a = self.expr(e, ctx);
+        if self.err.is_none() && !fits(&a, t) { self.fail("TYPE", pos, format!("{} is {}, not {}", what, t.show(), a.show())); }
     }
     fn decl(&mut self, d: &Decl) {
         match d {
             Decl::Func { name, params, named, body, pos, .. } => {
                 let sig = match self.sigs.iter().find(|s| s.name == *name) { Some(s) => s.clone(), None => return };
                 self.heap = sig.heap;
-                for p in params.iter().chain(named.iter()) { self.bind(p, false, *pos); }
-                self.expr(body, sig.fails);
+                for (p, t) in params.iter().chain(named.iter()) { self.bind(p, false, t.clone(), *pos); }
+                if sig.result == Ty::Void { self.expr(body, sig.fails); }
+                else { self.want(body, &sig.result, sig.fails, *pos, &format!("{}'s result", name)); }
             }
             Decl::Subscribe { handler, hpos, .. } => match self.sigs.iter().find(|s| s.name == *handler) {
                 None => self.fail("UNKNOWN_FUNCTION", *hpos, format!("there is no function {}", handler)),
                 Some(s) if s.heap != Heap::Transacts => { let w = format!("{} is <{}>, not <transacts>", handler, s.heap.name()); self.fail("EFFECT", *hpos, w); }
-                Some(_) => {}
+                Some(s) => {
+                    if let Some(k) = s.params.iter().chain(s.named.iter().map(|x| &x.1)).find_map(|t| self.types.unsaved(t, 0)) {
+                        self.fail("TYPE", *hpos, format!("{} takes {}, which a request can't give", handler, k));
+                    }
+                }
             },
+            Decl::Struct { .. } | Decl::Enum { .. } => {}
         }
     }
-    /// statements in their own scope (bindings end with the block)
-    fn stmts(&mut self, l: &[Stmt], ctx: bool) { for s in l { self.stmt(s, ctx); } }
-    fn stmt(&mut self, s: &Stmt, ctx: bool) {
+    /// statements in their own scope (bindings end with the block); the value of the last one
+    fn stmts(&mut self, l: &[Stmt], ctx: bool) -> Ty {
+        let mut t = Ty::Void;
+        for s in l { t = self.stmt(s, ctx); }
+        t
+    }
+    /// The type at a part of `t` (`.field` on a struct, `[K]` on a list or map); `index` tells whether any part was
+    /// an index.
+    fn part(&mut self, t: Ty, s: &Seg, ctx: bool, pos: Pos) -> Ty {
+        match (&t, s) {
+            (Ty::Named(n), Seg::Lit(k)) if self.types.fields(n).is_some() => match self.types.field(n, k) {
+                Some(x) => x.clone(),
+                None => { self.fail("UNKNOWN_FIELD", pos, format!("{} has no field {}", n, k)); Ty::Empty }
+            },
+            (Ty::Map(x), Seg::Ex(e)) => { self.want(e, &Ty::Str, ctx, pos, "a map's key"); (**x).clone() }
+            (Ty::List(x), Seg::Ex(e)) => { self.want(e, &Ty::Int, ctx, pos, "a list's index"); (**x).clone() }
+            (Ty::Empty, Seg::Ex(e)) => { self.expr(e, ctx); Ty::Empty }
+            (Ty::Empty, Seg::Lit(_)) => Ty::Empty,
+            (_, Seg::Lit(k)) => self.ty_wrong(pos, format!(".{} reads a struct, not {}", k, t.show())),
+            (_, Seg::Ex(e)) => { self.expr(e, ctx); self.ty_wrong(pos, format!("{} can't be indexed", t.show())) }
+        }
+    }
+    /// The type of the place in the Atlas at `segs` (the first is the root key).
+    fn atlas(&mut self, segs: &[Seg], ctx: bool, pos: Pos) -> Ty {
+        if self.types.fields("atlas").is_none() {
+            let w = if self.left_types.iter().any(|t| t == "atlas") { "uses atlas, which was left out" } else { "the circuit declares no atlas struct" };
+            self.fail(if w.starts_with("uses") { "USES_LEFT_OUT" } else { "NO_ATLAS" }, pos, w.into());
+            return Ty::Empty;
+        }
+        let mut t = Ty::Named("atlas".into());
+        for s in segs { t = self.part(t, s, ctx, pos); }
+        t
+    }
+    fn stmt(&mut self, s: &Stmt, ctx: bool) -> Ty {
         match s {
-            Stmt::Bind(n, e, var, pos) => { self.expr(e, ctx); self.bind(n, *var, *pos); }
+            Stmt::Bind(n, ty, e, var, pos) => {
+                match ty {
+                    Some(t) => { self.known(t, *pos); self.want(e, t, ctx, *pos, n); self.bind(n, *var, t.clone(), *pos); }
+                    None => {
+                        let t = self.expr(e, ctx);
+                        if t == Ty::Void { self.fail("TYPE", *pos, format!("{} is given nothing", n)); }
+                        self.bind(n, *var, settle(t), *pos);
+                    }
+                }
+                Ty::Void
+            }
             Stmt::Ex(e) => self.expr(e, ctx),
             Stmt::Set(root, segs, op, v, pos) => {
-                for z in segs { if let Seg::Ex(x) = z { self.expr(x, ctx); } }
-                self.expr(v, ctx);
-                match root {
+                let indexed = segs.iter().any(|z| matches!(z, Seg::Ex(_)));
+                let target = match root {
                     Root::Atlas => {
                         self.needs(Heap::Transacts, *pos, "changes the Atlas with set");
                         self.outside(ctx, *pos, "set on the Atlas");
+                        self.atlas(segs, ctx, *pos)
                     }
                     Root::Local(n) => match self.has(n) {
-                        None => self.fail("UNKNOWN_NAME", *pos, format!("{} isn't a parameter or a name bound with := or var", n)),
-                        Some(false) => self.fail("NOT_VAR", *pos, format!("{} isn't a var", n)),
-                        Some(true) => {
-                            if !segs.is_empty() { self.outside(ctx, *pos, &format!("set on a part of {}", n)); }
-                            if *op == SetOp::Div && !matches!(v, Expr::Num(x) if *x != 0.0) { self.outside(ctx, *pos, "dividing (by zero fails)"); }
+                        None => { self.fail("UNKNOWN_NAME", *pos, format!("{} isn't a parameter or a name bound with :=, : or var", n)); return Ty::Void; }
+                        Some((false, _)) => { self.fail("NOT_VAR", *pos, format!("{} isn't a var", n)); return Ty::Void; }
+                        Some((true, t)) => {
+                            if indexed { self.outside(ctx, *pos, &format!("set on a part of {}", n)); }
+                            if *op == SetOp::Div && div_fails(v) { self.outside(ctx, *pos, "dividing (by zero fails)"); }
+                            let mut t = t;
+                            for z in segs { t = self.part(t, z, ctx, *pos); }
+                            t
                         }
                     },
-                }
+                };
+                let val = self.expr(v, ctx);
+                if self.err.is_some() { return Ty::Void; }
+                let atlas = matches!(root, Root::Atlas);
+                let ok = match op {
+                    SetOp::Eq => fits(&val, &target),
+                    // on the Atlas, -= takes items out of a list
+                    SetOp::Sub if atlas && matches!(target, Ty::List(_)) => fits(&val, &target),
+                    _ => {
+                        let b = match op { SetOp::Add => Bin::Add, SetOp::Sub => Bin::Sub, SetOp::Mul => Bin::Mul, _ => Bin::Div };
+                        matches!(arith_ty(b, &target, &val), Some(r) if fits(&r, &target))
+                    }
+                };
+                if !ok { self.fail("TYPE", *pos, format!("set {} can't take {} and {}", op.text(), target.show(), val.show())); }
+                if target == Ty::Void { self.fail("TYPE", *pos, "set needs a place that holds a value".into()); }
+                Ty::Void
             }
         }
     }
-    fn block(&mut self, l: &[Stmt], ctx: bool) { let n = self.scope.len(); self.stmts(l, ctx); self.scope.truncate(n); }
-    fn expr(&mut self, e: &Expr, ctx: bool) {
-        if self.err.is_some() { return; }
+    fn block(&mut self, l: &[Stmt], ctx: bool) -> Ty { let n = self.scope.len(); let t = self.stmts(l, ctx); self.scope.truncate(n); t }
+    fn expr(&mut self, e: &Expr, ctx: bool) -> Ty {
+        if self.err.is_some() { return Ty::Empty; }
+        let p = crate::eval::pos_of(e);
+        if p.line != 0 { self.here = p; }
         match e {
-            Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => {}
-            Expr::Name(n, pos) => { if self.has(n).is_none() { self.fail("UNKNOWN_NAME", *pos, format!("{} isn't a parameter or a name bound with := or var", n)); } }
-            Expr::At(_, segs, pos) => {
+            Expr::Int(_) => Ty::Int,
+            Expr::Float(_) => Ty::Float,
+            Expr::Str(_) => Ty::Str,
+            Expr::Bool(true) => Ty::Logic,
+            Expr::Bool(false) => Ty::False,
+            Expr::Name(n, pos) => match self.has(n) {
+                Some((_, t)) => t,
+                None => { self.fail("UNKNOWN_NAME", *pos, format!("{} isn't a parameter or a name bound with :=, : or var", n)); Ty::Empty }
+            },
+            Expr::At(r, segs, pos) => {
                 self.needs(Heap::Reads, *pos, "reads the Atlas");
                 self.outside(ctx, *pos, "reading the Atlas");
-                for s in segs { if let Seg::Ex(x) = s { self.expr(x, ctx); } }
+                let mut all = vec![Seg::Lit(r.clone())];
+                all.extend(segs.iter().cloned());
+                self.atlas(&all, ctx, *pos)
             }
-            Expr::Field(a, f, pos) => { self.expr(a, ctx); self.outside(ctx, *pos, &format!("reading .{}", f)); }
-            Expr::Index(a, i, pos) => { self.expr(a, ctx); self.expr(i, ctx); self.outside(ctx, *pos, "indexing"); }
-            Expr::Query(a, pos) => { self.expr(a, ctx); self.outside(ctx, *pos, "?"); }
-            Expr::Neg(a, pos) => { self.not_operand(a, *pos); self.expr(a, ctx) }
+            Expr::Field(a, f, pos) => {
+                if let Expr::Name(n, _) = &**a {
+                    if self.has(n).is_none() {
+                        if let Some(vals) = self.types.values(n) {
+                            if vals.contains(f) { return Ty::Named(n.clone()); }
+                            self.fail("UNKNOWN_FIELD", *pos, format!("{} has no value {}", n, f));
+                            return Ty::Empty;
+                        }
+                    }
+                }
+                let t = self.expr(a, ctx);
+                self.part(t, &Seg::Lit(f.clone()), ctx, *pos)
+            }
+            Expr::Index(a, i, pos) => {
+                let t = self.expr(a, ctx);
+                self.outside(ctx, *pos, "indexing");
+                self.part(t, &Seg::Ex((**i).clone()), ctx, *pos)
+            }
+            Expr::Query(a, pos) => {
+                let t = self.expr(a, ctx);
+                self.outside(ctx, *pos, "?");
+                match t {
+                    Ty::Logic | Ty::False => Ty::Logic,
+                    Ty::Opt(x) => *x,
+                    Ty::Empty => Ty::Empty,
+                    x => self.ty_wrong(*pos, format!("? asks a logic value or an option, not {}", x.show())),
+                }
+            }
+            Expr::Neg(a, pos) => {
+                self.not_operand(a, *pos);
+                match self.expr(a, ctx) {
+                    t @ (Ty::Int | Ty::Float | Ty::Empty) => t,
+                    x => self.ty_wrong(*pos, format!("- takes an int or a float, not {}", x.show())),
+                }
+            }
             Expr::Bin(op, a, b, pos) => {
                 self.not_operand(a, *pos); self.not_operand(b, *pos);
-                self.expr(a, ctx); self.expr(b, ctx);
-                if *op == Bin::Div && !matches!(**b, Expr::Num(n) if n != 0.0) { self.outside(ctx, *pos, "dividing (by zero fails)"); }
+                let x = self.expr(a, ctx); let y = self.expr(b, ctx);
+                if self.err.is_some() { return Ty::Empty; }
+                let r = match arith_ty(*op, &x, &y) { Some(r) => r, None => return self.ty_wrong(*pos, format!("{} can't take {} and {}", op_text(*op), x.show(), y.show())) };
+                if *op == Bin::Div && div_fails(b) { self.outside(ctx, *pos, "dividing (by zero fails)"); }
+                r
             }
-            Expr::Cmp(_, a, b, pos) => { self.not_operand(a, *pos); self.not_operand(b, *pos); self.expr(a, ctx); self.expr(b, ctx); self.outside(ctx, *pos, "a comparison"); }
-            Expr::And(a, b) => { self.expr(a, ctx); self.expr(b, ctx); }
-            Expr::Or(a, b, _) => { self.expr(a, true); self.expr(b, ctx); }
-            Expr::Not(a, pos) => { self.expr(a, true); self.outside(ctx, *pos, "not"); }
-            Expr::Call(n, args, named, brackets, pos) => {
-                for a in args.iter().chain(named.iter().map(|x| &x.1)) { self.expr(a, ctx); }
-                if self.has(n).is_some() {
-                    // x[i] on a local is an index; x(0) is a tuple's item
-                    if *brackets && args.len() == 1 && named.is_empty() { self.outside(ctx, *pos, "indexing"); return; }
-                    if !*brackets && named.is_empty() && matches!(args.as_slice(), [Expr::Num(i)] if *i >= 0.0 && i.fract() == 0.0 && *i < 1e9) { return; }
-                    self.fail("NOT_A_FUNCTION", *pos, format!("{} is a value, not a function", n));
-                    return;
-                }
-                let (np, want, fails, heap) = match builtin(n) {
-                    Some((p, f)) => (p, Vec::new(), f, Heap::Computes),
-                    None => match self.sigs.iter().find(|s| s.name == *n) {
-                        Some(s) => (s.params, s.named.clone(), s.fails, s.heap),
-                        None => { self.fail("UNKNOWN_FUNCTION", *pos, format!("there is no function {}", n)); return; }
-                    },
+            Expr::Cmp(op, a, b, pos) => {
+                self.not_operand(a, *pos); self.not_operand(b, *pos);
+                let x = self.expr(a, ctx); let y = self.expr(b, ctx);
+                self.outside(ctx, *pos, "a comparison");
+                if self.err.is_some() { return Ty::Empty; }
+                let ok = match op {
+                    Cmp::Eq | Cmp::Ne => matches!(join(&x, &y), Some(t) if t != Ty::Void),
+                    _ => matches!(join(&x, &y), Some(Ty::Int | Ty::Float | Ty::Empty)),
                 };
-                if np != args.len() { self.fail("ARITY", *pos, format!("{} takes {} argument(s), given {}", n, np, args.len())); return; }
-                for (i, (k, _)) in named.iter().enumerate() {
-                    if !want.contains(k) { self.fail("ARITY", *pos, format!("{} has no ?{}", n, k)); return; }
-                    if named[..i].iter().any(|x| x.0 == *k) { self.fail("ARITY", *pos, format!("?{} is given twice", k)); return; }
-                }
-                if let Some(k) = want.iter().find(|k| !named.iter().any(|x| x.0 == **k)) { self.fail("ARITY", *pos, format!("?{} isn't given", k)); return; }
-                if fails && !*brackets { self.fail("CALL_BRACKETS", *pos, format!("{} can fail and is called with parentheses", n)); return; }
-                if !fails && *brackets { self.fail("CALL_BRACKETS", *pos, format!("{} can't fail and is called with brackets", n)); return; }
-                if heap > self.heap { self.needs(heap, *pos, &format!("calls {}, which is <{}>", n, heap.name())); return; }
-                if fails { self.outside(ctx, *pos, &format!("calling {}", n)); }
+                if !ok { return self.ty_wrong(*pos, format!("can't compare {} and {}", x.show(), y.show())); }
+                settle(x)
             }
-            Expr::List(l) | Expr::Tuple(l, _) => for x in l { self.expr(x, ctx); },
-            Expr::Map(kv, _) => for (k, v) in kv { self.expr(k, ctx); self.expr(v, ctx); },
-            Expr::TupleGet(a, _, _) => self.expr(a, ctx),
-            Expr::Length(a, _) => self.expr(a, ctx),
-            Expr::Interp(parts, _) => for p in parts { if let IPart::Ex(x) = p { self.expr(x, ctx); } },
+            Expr::And(a, b) => { self.expr(a, ctx); self.expr(b, ctx) }
+            Expr::Or(a, b, _) => { let x = self.expr(a, true); let y = self.expr(b, ctx); join(&x, &y).unwrap_or(Ty::Void) }
+            Expr::Not(a, pos) => { self.expr(a, true); self.outside(ctx, *pos, "not"); Ty::Void }
+            Expr::Call(n, args, named, brackets, pos) => self.call(n, args, named, *brackets, *pos, ctx),
+            Expr::List(l) => {
+                let mut t = Ty::Empty;
+                for x in l {
+                    let y = self.expr(x, ctx);
+                    if self.err.is_some() { return Ty::Empty; }
+                    if y == Ty::Void { return self.ty_wrong(crate::eval::pos_of(x), "an array item is given nothing".into()); }
+                    t = match join(&t, &y) { Some(j) => j, None => return self.ty_wrong(crate::eval::pos_of(x), format!("an array holds {} and {}", t.show(), y.show())) };
+                }
+                Ty::List(Box::new(settle(t)))
+            }
+            Expr::Tuple(l, pos) => {
+                let mut v = Vec::with_capacity(l.len());
+                for x in l {
+                    let y = self.expr(x, ctx);
+                    if y == Ty::Void { return self.ty_wrong(*pos, "a tuple item is given nothing".into()); }
+                    v.push(settle(y));
+                }
+                Ty::Tuple(v)
+            }
+            Expr::Map(kv, pos) => {
+                let mut t = Ty::Empty;
+                for (k, v) in kv {
+                    self.want(k, &Ty::Str, ctx, crate::eval::pos_of(k), "a map's key");
+                    let y = self.expr(v, ctx);
+                    if self.err.is_some() { return Ty::Empty; }
+                    if y == Ty::Void { return self.ty_wrong(*pos, "a map value is given nothing".into()); }
+                    t = match join(&t, &y) { Some(j) => j, None => return self.ty_wrong(*pos, format!("a map holds {} and {}", t.show(), y.show())) };
+                }
+                Ty::Map(Box::new(settle(t)))
+            }
+            Expr::TupleGet(a, i, pos) => { let t = self.expr(a, ctx); self.tuple_item(t, *i, *pos) }
+            Expr::Length(a, pos) => match self.expr(a, ctx) {
+                Ty::List(_) | Ty::Map(_) | Ty::Str | Ty::Empty => Ty::Int,
+                x => self.ty_wrong(*pos, format!(".Length takes a list, a map or a string, not {}", x.show())),
+            },
+            Expr::Interp(parts, pos) => {
+                for p in parts {
+                    if let IPart::Ex(x) = p {
+                        let t = self.expr(x, ctx);
+                        if !matches!(t, Ty::Int | Ty::Float | Ty::Str | Ty::Empty) { return self.ty_wrong(*pos, format!("{{}} in text takes an int, a float or a string, not {}", t.show())); }
+                    }
+                }
+                Ty::Str
+            }
             Expr::If(arms, els, _) => {
+                let mut ts = Vec::new();
                 for (c, b) in arms {
                     let n = self.scope.len();
                     self.stmts(c, true);
-                    self.block(b, ctx);
+                    ts.push(self.block(b, ctx));
                     self.scope.truncate(n);
                 }
-                if let Some(b) = els { self.block(b, ctx); }
+                match els {
+                    Some(b) => {
+                        ts.push(self.block(b, ctx));
+                        let mut t = ts[0].clone();
+                        for x in &ts[1..] { t = match join(&t, x) { Some(j) => j, None => return Ty::Void }; }
+                        t
+                    }
+                    None => Ty::Void,
+                }
             }
             Expr::For(gen, filters, body, pos) | Expr::First(gen, filters, body, pos) => {
                 let first = matches!(e, Expr::First(..));
@@ -307,20 +630,106 @@ impl<'a> Ck<'a> {
                 let n = self.scope.len();
                 match gen {
                     Gen::Each { index, var, list } => {
-                        self.expr(list, ctx);
-                        if let Some(i) = index { self.bind(i, false, *pos); }
-                        self.bind(var, false, *pos);
+                        let (it, xt) = match self.expr(list, ctx) {
+                            Ty::List(x) => (Ty::Int, *x),
+                            Ty::Map(x) => (Ty::Str, *x),
+                            Ty::Empty => (Ty::Empty, Ty::Empty),
+                            x => { let w = format!("{} goes through a list or a map, not {}", if first { "first" } else { "for" }, x.show()); self.ty_wrong(*pos, w); (Ty::Empty, Ty::Empty) }
+                        };
+                        if let Some(i) = index { self.bind(i, false, it, *pos); }
+                        self.bind(var, false, xt, *pos);
                     }
-                    Gen::Range { var, from, to } => { self.expr(from, ctx); self.expr(to, ctx); self.bind(var, false, *pos); }
+                    Gen::Range { var, from, to } => {
+                        self.want(from, &Ty::Int, ctx, *pos, "a range's start");
+                        self.want(to, &Ty::Int, ctx, *pos, "a range's end");
+                        self.bind(var, false, Ty::Int, *pos);
+                    }
                 }
                 let what = if first { "first" } else { "for" };
                 for s in filters { if let Stmt::Set(_, _, _, _, p) = s { self.fail("SET_IN_FILTER", *p, format!("a set in a {} filter", what)); } }
                 self.stmts(filters, true);
-                self.block(body, ctx);
+                let t = self.block(body, ctx);
                 self.scope.truncate(n);
+                if first { t } else if t == Ty::Void { Ty::Void } else { Ty::List(Box::new(settle(t))) }
             }
             Expr::Block(b) => self.block(b, ctx),
-            Expr::Opt(b, _) => self.block(b, true),
+            Expr::Opt(b, pos) => {
+                let t = self.block(b, true);
+                if t == Ty::Void { return self.ty_wrong(*pos, "option{} is given nothing".into()); }
+                Ty::Opt(Box::new(settle(t)))
+            }
+            Expr::Construct(n, fields, pos) => {
+                let want: Vec<(String, Ty)> = match self.types.fields(n) {
+                    Some(f) => f.to_vec(),
+                    None => {
+                        let (code, w) = match ty_ok(&Ty::Named(n.clone()), self.types, self.left_types, false) { Err(x) => x, Ok(_) => ("TYPE", format!("{} is an enum, not a struct", n)) };
+                        self.fail(code, *pos, w);
+                        return Ty::Empty;
+                    }
+                };
+                for (i, (f, x, p)) in fields.iter().enumerate() {
+                    match want.iter().find(|w| w.0 == *f) {
+                        None => { self.fail("UNKNOWN_FIELD", *p, format!("{} has no field {}", n, f)); return Ty::Empty; }
+                        Some((_, t)) => {
+                            if fields[..i].iter().any(|y| y.0 == *f) { self.fail("FIELDS", *p, format!("{} is given twice", f)); return Ty::Empty; }
+                            self.want(x, t, ctx, *p, f);
+                        }
+                    }
+                }
+                if let Some((f, _)) = want.iter().find(|w| !fields.iter().any(|y| y.0 == w.0)) { self.fail("FIELDS", *pos, format!("{} isn't given", f)); }
+                Ty::Named(n.clone())
+            }
         }
+    }
+    fn tuple_item(&mut self, t: Ty, i: usize, pos: Pos) -> Ty {
+        match t {
+            Ty::Tuple(l) => match l.get(i) { Some(x) => x.clone(), None => self.ty_wrong(pos, format!("the tuple has {} items", l.len())) },
+            Ty::Empty => Ty::Empty,
+            x => self.ty_wrong(pos, format!("({}) reads a tuple, not {}", i, x.show())),
+        }
+    }
+    fn call(&mut self, n: &str, args: &[Expr], named: &[(String, Expr)], brackets: bool, pos: Pos, ctx: bool) -> Ty {
+        if let Some((_, t)) = self.has(n) {
+            // x[i] on a local is an index; x(0) is a tuple's item
+            if brackets && args.len() == 1 && named.is_empty() {
+                self.outside(ctx, pos, "indexing");
+                return self.part(t, &Seg::Ex(args[0].clone()), ctx, pos);
+            }
+            if let (false, [Expr::Int(i)], true) = (brackets, args, named.is_empty()) {
+                if (0..1_000_000_000).contains(i) { return self.tuple_item(t, *i as usize, pos); }
+            }
+            self.fail("NOT_A_FUNCTION", pos, format!("{} is a value, not a function", n));
+            return Ty::Empty;
+        }
+        if let Some((np, fails)) = builtin(n) {
+            if np != args.len() { self.fail("ARITY", pos, format!("{} takes {} argument(s), given {}", n, np, args.len())); return Ty::Empty; }
+            if let Some((k, _)) = named.first() { self.fail("ARITY", pos, format!("{} has no ?{}", n, k)); return Ty::Empty; }
+            let tys: Vec<Ty> = args.iter().map(|a| self.expr(a, ctx)).collect();
+            if self.err.is_some() { return Ty::Empty; }
+            if fails && !brackets { self.fail("CALL_BRACKETS", pos, format!("{} can fail and is called with parentheses", n)); return Ty::Empty; }
+            if !fails && brackets { self.fail("CALL_BRACKETS", pos, format!("{} can't fail and is called with brackets", n)); return Ty::Empty; }
+            if fails { self.outside(ctx, pos, &format!("calling {}", n)); }
+            return match builtin_ty(n, &tys) { Ok(t) => t, Err(w) => self.ty_wrong(pos, w) };
+        }
+        let s = match self.sigs.iter().find(|s| s.name == *n) {
+            Some(s) => s.clone(),
+            None => {
+                self.fail("UNKNOWN_FUNCTION", pos, format!("there is no function {}", n));
+                return Ty::Empty;
+            }
+        };
+        if s.params.len() != args.len() { self.fail("ARITY", pos, format!("{} takes {} argument(s), given {}", n, s.params.len(), args.len())); return Ty::Empty; }
+        for (i, (k, _)) in named.iter().enumerate() {
+            if !s.named.iter().any(|x| x.0 == *k) { self.fail("ARITY", pos, format!("{} has no ?{}", n, k)); return Ty::Empty; }
+            if named[..i].iter().any(|x| x.0 == *k) { self.fail("ARITY", pos, format!("?{} is given twice", k)); return Ty::Empty; }
+        }
+        if let Some((k, _)) = s.named.iter().find(|k| !named.iter().any(|x| x.0 == k.0)) { self.fail("ARITY", pos, format!("?{} isn't given", k)); return Ty::Empty; }
+        for (i, (a, t)) in args.iter().zip(s.params.iter()).enumerate() { self.want(a, t, ctx, pos, &format!("{}'s argument {}", n, i + 1)); }
+        for (k, a) in named { let t = s.named.iter().find(|x| x.0 == *k).map(|x| x.1.clone()).unwrap_or(Ty::Empty); self.want(a, &t, ctx, pos, &format!("{}'s ?{}", n, k)); }
+        if s.fails && !brackets { self.fail("CALL_BRACKETS", pos, format!("{} can fail and is called with parentheses", n)); return Ty::Empty; }
+        if !s.fails && brackets { self.fail("CALL_BRACKETS", pos, format!("{} can't fail and is called with brackets", n)); return Ty::Empty; }
+        if s.heap > self.heap { self.needs(s.heap, pos, &format!("calls {}, which is <{}>", n, s.heap.name())); return Ty::Empty; }
+        if s.fails { self.outside(ctx, pos, &format!("calling {}", n)); }
+        s.result
     }
 }

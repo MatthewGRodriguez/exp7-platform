@@ -4,8 +4,10 @@
 //! - a *decision* (soft): data that isn't there, a comparison that is false, a `<decides>` call that fails. A failure
 //!   context catches it, rolls back what it did and carries on (an `if` takes its next branch, a `for` skips the item,
 //!   `or` tries its right side, a `<decides>` handler proposes nothing).
-//! - a *fault* (hard): a value of the wrong kind, an argument not given, a bound reached. No context inside the
-//!   declaration catches it; the whole handler or score fails, alone, and nothing it did is kept.
+//! - a *fault* (hard): an argument not given or not of its type, a bound reached (an int past 64 bits, a number
+//!   written out past 2^53, too many steps). No context inside the declaration catches it; the whole handler or score
+//!   fails, alone, and nothing it did is kept. The checker has already refused every step whose types don't fit, so a
+//!   fault for a value of the wrong kind can't happen in a circuit that loaded; those faults stay as the last line.
 //!
 //! Rollback: everything a context writes to the Atlas is held in its journal (`Tx`). Reads see the journal over the
 //! atlas snapshot. When a context fails, its journal goes back to how it was when the context began, and every var it
@@ -14,13 +16,14 @@
 use crate::json::{index_of, Val};
 use crate::lex::Pos;
 use crate::parse::{Bin, Cmp, Decl, Expr, Gen, IPart, Root, Seg, SetOp, Stmt};
+use crate::types::{Ty, Types};
 
 /// Bounds: every evaluation is bounded in steps and call depth, so it always ends.
 pub const MAX_STEPS: u32 = 200_000;
 pub const MAX_DEPTH: u32 = 64;
-/// The largest whole number a number holds exactly (2^53 - 1). Floor, Ceil, Round and Int fail beyond it, and a range's
-/// ends stay within it.
+/// The largest whole number JSON readers hold exactly (2^53 - 1): an int read from JSON or written out stays within it.
 pub const MAX_WHOLE: f64 = 9_007_199_254_740_991.0;
+pub const MAX_OUT: i64 = 9_007_199_254_740_991;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fail { pub code: &'static str, pub pos: Pos, pub detail: String, pub hard: bool }
@@ -38,6 +41,7 @@ struct Tx { writes: Vec<(Vec<String>, Val)>, ops: Vec<OutOp> }
 
 pub struct Ev<'a> {
     decls: &'a [Decl],
+    types: Types,
     atlas: &'a Val,
     tx: Tx,
     locals: Vec<(String, Val)>,
@@ -73,7 +77,15 @@ fn put(root: &mut Val, rel: &[String], val: Val) -> bool {
 
 impl<'a> Ev<'a> {
     pub fn new(decls: &'a [Decl], atlas: &'a Val) -> Self {
-        Ev { decls, atlas, tx: Tx::default(), locals: Vec::new(), undo: Vec::new(), marks: Vec::new(), base: 0, steps: 0, depth: 0 }
+        Ev { decls, types: types_of(decls), atlas, tx: Tx::default(), locals: Vec::new(), undo: Vec::new(), marks: Vec::new(), base: 0, steps: 0, depth: 0 }
+    }
+
+    /// The place in the Atlas at `path`, read as its declared type: MISSING when it isn't there, SHAPE when it doesn't
+    /// fit its type.
+    fn read_typed(&self, path: &[String], pos: Pos) -> R<Val> {
+        let raw = match self.read(path) { Some(v) => v, None => return soft("MISSING", pos, format!("{} isn't in the Atlas", shown(path))) };
+        let t = match self.types.path_ty(path) { Some(t) => t, None => return hard("TYPE", pos, format!("{} has no type", shown(path))) };
+        match self.types.from_json(&raw, &t, 0) { Some(v) => Ok(v), None => soft("SHAPE", pos, format!("{} isn't {}", shown(path), t.show())) }
     }
 
     fn tick(&mut self, pos: Pos) -> R<()> {
@@ -129,7 +141,7 @@ impl<'a> Ev<'a> {
     }
     fn stmt(&mut self, s: &Stmt) -> R<Val> {
         match s {
-            Stmt::Bind(n, e, _, pos) => {
+            Stmt::Bind(n, _, e, _, pos) => {
                 let v = self.expr(e)?;
                 if matches!(v, Val::Unit) { return hard("TYPE", *pos, format!("{} is given nothing", n)); }
                 self.locals.push((n.clone(), v)); Ok(Val::Unit)
@@ -152,9 +164,9 @@ impl<'a> Ev<'a> {
         match v {
             Val::Str(s) if s.is_empty() || s.contains('/') => soft("PATH", pos, format!("{:?} can't be part of an atlas path", s)),
             Val::Str(s) => Ok(s.clone()),
-            Val::Num(n) if *n >= 0.0 && n.fract() == 0.0 && *n < 1e9 => Ok(format!("{}", *n as u64)),
-            Val::Num(_) => soft("PATH", pos, "a number in a path is a whole number from 0".into()),
-            x => hard("TYPE", pos, format!("a path part is text or a number, not {}", x.kind())),
+            Val::Int(n) if (0..1_000_000_000).contains(n) => Ok(n.to_string()),
+            Val::Int(_) => soft("PATH", pos, "an index in a path is an int from 0".into()),
+            x => hard("TYPE", pos, format!("a path part is a string or an int, not {}", x.kind())),
         }
     }
     /// `set Target op Value`: on the Atlas it proposes ops (`set`, `delta`, `add`, `remove`) and writes the journal; on
@@ -189,20 +201,21 @@ impl<'a> Ev<'a> {
     }
 
     fn set_atlas(&mut self, path: Vec<String>, op: SetOp, val: Val, pos: Pos) -> R<()> {
-        if let Some(k) = unsaved(&val) { return hard("TYPE", pos, format!("the Atlas can't hold {}", k)); }
-        let cur = |s: &Self| match s.read(&path) { Some(v) => Ok(v), None => soft("MISSING", pos, format!("{} isn't in the Atlas", shown(&path))) };
+        out_check(&val, pos)?;
+        let cur = |s: &Self| s.read_typed(&path, pos);
         match op {
             SetOp::Eq => {
                 self.write(&path, val.clone(), pos)?;
                 self.tx.ops.push(OutOp { op: "set", path, value: val });
             }
             SetOp::Add | SetOp::Sub => match (cur(self)?, val) {
-                (Val::Num(a), Val::Num(b)) => {
-                    let by = if op == SetOp::Add { b } else { -b };
-                    let n = a + by;
-                    if !n.is_finite() { return soft("NUMBER", pos, "the result is too large".into()); }
-                    self.write(&path, Val::Num(n), pos)?;
-                    self.tx.ops.push(OutOp { op: "delta", path, value: Val::Num(by) });
+                (a @ (Val::Int(_) | Val::Float(_)), b @ (Val::Int(_) | Val::Float(_))) => {
+                    let by = if op == SetOp::Add { b } else { arith(Bin::Sub, zero_of(&b), b, pos)? };
+                    let n = arith(Bin::Add, a, by.clone(), pos)?;
+                    out_check(&n, pos)?;
+                    out_check(&by, pos)?;
+                    self.write(&path, n, pos)?;
+                    self.tx.ops.push(OutOp { op: "delta", path, value: by });
                 }
                 (Val::List(mut l), Val::List(items)) => {
                     let mut ops = Vec::with_capacity(items.len());
@@ -228,6 +241,7 @@ impl<'a> Ev<'a> {
             },
             SetOp::Mul | SetOp::Div => {
                 let n = arith(if op == SetOp::Mul { Bin::Mul } else { Bin::Div }, cur(self)?, val, pos)?;
+                out_check(&n, pos)?;
                 self.write(&path, n.clone(), pos)?;
                 self.tx.ops.push(OutOp { op: "set", path, value: n });
             }
@@ -263,15 +277,22 @@ impl<'a> Ev<'a> {
     pub fn expr(&mut self, e: &Expr) -> R<Val> {
         self.tick(pos_of(e))?;
         match e {
-            Expr::Num(n) => Ok(Val::Num(*n)),
+            Expr::Int(n) => Ok(Val::Int(*n)),
+            Expr::Float(n) => Ok(Val::Float(*n)),
             Expr::Str(s) => Ok(Val::Str(s.clone())),
             Expr::Bool(b) => Ok(Val::Bool(*b)),
             Expr::Name(n, pos) => match self.local(n) { Some(v) => Ok(v.clone()), None => hard("UNKNOWN_NAME", *pos, format!("{} has no value here", n)) },
             Expr::At(r, s, pos) => {
                 let p = self.path(r, s)?;
-                match self.read(&p) { Some(v) => Ok(v), None => soft("MISSING", *pos, format!("{} isn't in the Atlas", shown(&p))) }
+                self.read_typed(&p, *pos)
             }
-            Expr::Field(a, f, pos) => { let v = self.expr(a)?; self.member(&v, f, *pos) }
+            Expr::Field(a, f, pos) => {
+                // an enum's value: `name.Value`
+                if let Expr::Name(n, _) = &**a {
+                    if self.local(n).is_none() && self.types.values(n).is_some() { return Ok(Val::Str(f.clone())); }
+                }
+                let v = self.expr(a)?; self.member(&v, f, *pos)
+            }
             Expr::Index(a, i, pos) => { let v = self.expr(a)?; let i = self.expr(i)?; self.index(&v, &i, *pos) }
             Expr::Query(a, pos) => match self.expr(a)? {
                 Val::Bool(true) => Ok(Val::Bool(true)),
@@ -279,7 +300,11 @@ impl<'a> Ev<'a> {
                 Val::Opt(v) => Ok(*v),
                 x => hard("TYPE", *pos, format!("? asks a logic value or an option, not {}", x.kind())),
             },
-            Expr::Neg(a, pos) => match self.expr(a)? { Val::Num(n) => Ok(Val::Num(-n)), x => hard("TYPE", *pos, format!("- needs a number, not {}", x.kind())) },
+            Expr::Neg(a, pos) => match self.expr(a)? {
+                Val::Int(n) => match n.checked_neg() { Some(m) => Ok(Val::Int(m)), None => hard("OVERFLOW", *pos, "the int is past 64 bits".into()) },
+                Val::Float(n) => Ok(Val::Float(-n)),
+                x => hard("TYPE", *pos, format!("- takes an int or a float, not {}", x.kind())),
+            },
             Expr::Bin(op, a, b, pos) => { let x = self.expr(a)?; let y = self.expr(b)?; arith(*op, x, y, *pos) }
             Expr::Cmp(op, a, b, pos) => { let x = self.expr(a)?; let y = self.expr(b)?; compare(*op, x, y, *pos) }
             Expr::And(a, b) => { self.expr(a)?; self.expr(b) }
@@ -295,7 +320,7 @@ impl<'a> Ev<'a> {
             Expr::Call(n, args, named, brackets, pos) => {
                 if let Some(v) = self.local(n).cloned() {
                     if *brackets && args.len() == 1 && named.is_empty() { let i = self.expr(&args[0])?; return self.index(&v, &i, *pos); }
-                    if let (false, [Expr::Num(i)], true) = (*brackets, args.as_slice(), named.is_empty()) { return item(&v, *i as usize, *pos); }
+                    if let (false, [Expr::Int(i)], true) = (*brackets, args.as_slice(), named.is_empty()) { return item(&v, *i as usize, *pos); }
                     return hard("TYPE", *pos, format!("{} is a value, not a function", n));
                 }
                 let mut vals = Vec::with_capacity(args.len());
@@ -306,10 +331,10 @@ impl<'a> Ev<'a> {
             }
             Expr::List(l) => { let mut v = Vec::with_capacity(l.len()); for x in l { v.push(self.expr(x)?); } Ok(Val::List(v)) }
             Expr::Length(a, pos) => match self.expr(a)? {
-                Val::List(l) => Ok(Val::Num(l.len() as f64)),
-                Val::Rec(r) => Ok(Val::Num(r.len() as f64)),
-                Val::Str(t) => Ok(Val::Num(t.chars().count() as f64)),
-                x => hard("TYPE", *pos, format!(".Length needs a list, record or text, not {}", x.kind())),
+                Val::List(l) => Ok(Val::Int(l.len() as i64)),
+                Val::Rec(r) => Ok(Val::Int(r.len() as i64)),
+                Val::Str(t) => Ok(Val::Int(t.chars().count() as i64)),
+                x => hard("TYPE", *pos, format!(".Length takes a list, a map or a string, not {}", x.kind())),
             },
             Expr::Interp(parts, pos) => {
                 let mut out = String::new();
@@ -394,6 +419,17 @@ impl<'a> Ev<'a> {
                 Ok(Val::Tuple(v))
             }
             Expr::TupleGet(a, i, pos) => { let v = self.expr(a)?; item(&v, *i, *pos) }
+            Expr::Construct(n, fields, pos) => {
+                let want: Vec<String> = match self.types.fields(n) { Some(f) => f.iter().map(|x| x.0.clone()).collect(), None => return hard("TYPE", *pos, format!("there is no struct {}", n)) };
+                let mut got: Vec<(String, Val)> = Vec::with_capacity(fields.len());
+                for (f, x, _) in fields { got.push((f.clone(), self.expr(x)?)); }
+                // the fields in the order the struct declares them
+                let mut r = crate::json::Rec::new();
+                for f in want {
+                    match got.iter().position(|g| g.0 == f) { Some(i) => r.insert(f, got.swap_remove(i).1), None => return hard("TYPE", *pos, format!("{} isn't given", f)) }
+                }
+                Ok(Val::Rec(r))
+            }
         }
     }
 
@@ -402,7 +438,7 @@ impl<'a> Ev<'a> {
         match g {
             Gen::Each { index, var, list } => {
                 let pairs: Vec<(Val, Val)> = match self.expr(list)? {
-                    Val::List(l) => l.into_iter().enumerate().map(|(i, x)| (Val::Num(i as f64), x)).collect(),
+                    Val::List(l) => l.into_iter().enumerate().map(|(i, x)| (Val::Int(i as i64), x)).collect(),
                     // a map (a record) goes key by key, in its order
                     Val::Rec(r) => r.iter().filter(|(_, x)| !matches!(x, Val::Null)).map(|(k, x)| (Val::Str(k.clone()), x.clone())).collect(),
                     x => return hard("TYPE", pos, format!("{} goes through a list or a map, not {}", what, x.kind())),
@@ -417,28 +453,25 @@ impl<'a> Ev<'a> {
             Gen::Range { var, from, to } => {
                 let a = self.expr(from)?; let b = self.expr(to)?;
                 let (a, b) = match (&a, &b) {
-                    (Val::Num(a), Val::Num(b)) if a.fract() == 0.0 && b.fract() == 0.0 && a.abs() <= MAX_WHOLE && b.abs() <= MAX_WHOLE => (*a, *b),
-                    _ => return hard("TYPE", pos, format!("a range runs between whole numbers, not {} and {}", show_kind(&a), show_kind(&b))),
+                    (Val::Int(a), Val::Int(b)) => (*a as i128, *b as i128),
+                    _ => return hard("TYPE", pos, format!("a range runs between ints, not {} and {}", a.kind(), b.kind())),
                 };
                 if b < a { return Ok(Vec::new()); }
-                if b - a + 1.0 > MAX_STEPS as f64 { return hard("LIMIT", pos, format!("a range of more than {} numbers", MAX_STEPS)); }
-                let mut v = Vec::new();
-                let mut x = a;
-                while x <= b { v.push(vec![(var.clone(), Val::Num(x))]); x += 1.0; }
-                Ok(v)
+                if b - a + 1 > MAX_STEPS as i128 { return hard("LIMIT", pos, format!("a range of more than {} numbers", MAX_STEPS)); }
+                Ok((a..=b).map(|x| vec![(var.clone(), Val::Int(x as i64))]).collect())
             }
         }
     }
 
     fn member(&self, v: &Val, f: &str, pos: Pos) -> R<Val> {
         match v {
-            Val::Rec(_) => match v.get(f) { Some(Val::Null) | None => soft("MISSING", pos, format!("it has no {}", f)), Some(x) => Ok(x.clone()) },
-            x => hard("TYPE", pos, format!(".{} reads a record, not {}", f, x.kind())),
+            Val::Rec(_) => match v.get(f) { Some(Val::Null) | None => hard("TYPE", pos, format!("it has no {}", f)), Some(x) => Ok(x.clone()) },
+            x => hard("TYPE", pos, format!(".{} reads a struct, not {}", f, x.kind())),
         }
     }
     fn index(&self, v: &Val, i: &Val, pos: Pos) -> R<Val> {
         let got = match (v, i) {
-            (Val::List(l), Val::Num(n)) => if *n >= 0.0 && n.fract() == 0.0 { l.get(*n as usize) } else { None },
+            (Val::List(l), Val::Int(n)) => if *n >= 0 && *n < l.len() as i64 { l.get(*n as usize) } else { None },
             (Val::Rec(_), Val::Str(k)) => v.get(k),
             (Val::List(_), x) | (Val::Rec(_), x) => return hard("TYPE", pos, format!("{} can't index {}", x.kind(), v.kind())),
             (x, _) => return hard("TYPE", pos, format!("{} can't be indexed", x.kind())),
@@ -456,14 +489,14 @@ impl<'a> Ev<'a> {
             _ => return hard("UNKNOWN_FUNCTION", pos, format!("there is no function {}", name)),
         };
         if params.len() != args.len() { return hard("ARITY", pos, format!("{} takes {} argument(s)", name, params.len())); }
-        if want.len() != named.len() || want.iter().any(|k| !named.iter().any(|x| x.0 == *k)) {
-            return hard("ARITY", pos, format!("{} takes the named arguments {}", name, want.iter().map(|k| format!("?{}", k)).collect::<Vec<_>>().join(", ")));
+        if want.len() != named.len() || want.iter().any(|k| !named.iter().any(|x| x.0 == k.0)) {
+            return hard("ARITY", pos, format!("{} takes the named arguments {}", name, want.iter().map(|k| format!("?{}", k.0)).collect::<Vec<_>>().join(", ")));
         }
         if self.depth >= MAX_DEPTH { return hard("LIMIT", pos, format!("calls nested more than {} deep", MAX_DEPTH)); }
         self.depth += 1;
         let (base, n) = (self.base, self.locals.len());
         self.base = n;
-        for (p, a) in params.iter().zip(args) { self.locals.push((p.clone(), a)); }
+        for ((p, _), a) in params.iter().zip(args) { self.locals.push((p.clone(), a)); }
         self.locals.extend(named);
         let r = self.expr(body);
         self.locals.truncate(n); self.base = base; self.depth -= 1;
@@ -471,20 +504,24 @@ impl<'a> Ev<'a> {
     }
 
     // ---------- running a declaration ----------
-    /// Binds a function's parameters, positional and named, by name from the request's arguments record.
-    fn bind_args(&mut self, params: &[String], args: &Val, pos: Pos) -> R<()> {
+    /// Binds a function's parameters, positional and named, by name from the request's arguments record, each read as
+    /// its declared type.
+    fn bind_args(&mut self, params: &[(String, Ty)], args: &Val, pos: Pos) -> R<()> {
         if !matches!(args, Val::Rec(_)) { return hard("ARG_MISSING", pos, "the arguments are a record".into()); }
-        for p in params {
+        for (p, t) in params {
             match args.get(p) {
                 Some(Val::Null) | None => return hard("ARG_MISSING", pos, format!("no value given for {}", p)),
-                Some(v) => self.locals.push((p.clone(), v.clone())),
+                Some(v) => match self.types.from_json(v, t, 0) {
+                    Some(x) => self.locals.push((p.clone(), x)),
+                    None => return hard("ARG_TYPE", pos, format!("{} isn't {}", p, t.show())),
+                },
             }
         }
         Ok(())
     }
 
     /// The function `name`, with its parameters (positional, then named) and body.
-    fn func(&self, name: &str) -> Option<(Vec<String>, &'a Expr, Pos)> {
+    fn func(&self, name: &str) -> Option<(Vec<(String, Ty)>, &'a Expr, Pos)> {
         self.decls.iter().find_map(|d| match d {
             Decl::Func { name: n, params, named, body, pos, .. } if n == name => Some((params.iter().chain(named.iter()).cloned().collect(), body, *pos)),
             _ => None,
@@ -507,7 +544,7 @@ impl<'a> Ev<'a> {
         self.bind_args(&params, args, pos)?;
         match self.expr(body)? {
             Val::Unit => hard("TYPE", pos, format!("{} gives no value", name)),
-            v => match unsaved(&v) { Some(k) => hard("TYPE", pos, format!("{} gives {}, which a score can't give", name, k)), None => Ok(v) },
+            v => { out_check(&v, pos)?; Ok(v) }
         }
     }
 }
@@ -517,27 +554,60 @@ pub fn pos_of(e: &Expr) -> Pos {
         Expr::Name(_, p) | Expr::At(_, _, p) | Expr::Field(_, _, p) | Expr::Index(_, _, p) | Expr::Query(_, p) | Expr::Neg(_, p)
         | Expr::Bin(_, _, _, p) | Expr::Cmp(_, _, _, p) | Expr::Or(_, _, p) | Expr::Not(_, p) | Expr::Call(_, _, _, _, p) | Expr::If(_, _, p)
         | Expr::For(_, _, _, p) | Expr::First(_, _, _, p) | Expr::Length(_, p) | Expr::Interp(_, p)
-        | Expr::Opt(_, p) | Expr::Map(_, p) | Expr::Tuple(_, p) | Expr::TupleGet(_, _, p) => *p,
+        | Expr::Opt(_, p) | Expr::Map(_, p) | Expr::Tuple(_, p) | Expr::TupleGet(_, _, p) | Expr::Construct(_, _, p) => *p,
         Expr::And(a, _) => pos_of(a),
         Expr::List(l) => l.first().map(pos_of).unwrap_or_default(),
-        Expr::Block(_) | Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => Pos::default(),
+        Expr::Block(_) | Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) => Pos::default(),
     }
 }
 
 /// An Atlas path as it is written: `Atlas.a.b.c`.
 fn shown(p: &[String]) -> String { format!("Atlas.{}", p.join(".")) }
 
-/// The first value inside `v` that the Atlas can't hold, if any: an option, a tuple or nothing.
+/// The structs and enums a circuit declares.
+pub fn types_of(decls: &[Decl]) -> Types {
+    let mut t = Types::default();
+    for d in decls {
+        match d {
+            Decl::Struct { name, fields, .. } => t.structs.push((name.clone(), fields.iter().map(|f| (f.0.clone(), f.1.clone())).collect())),
+            Decl::Enum { name, values, .. } => t.enums.push((name.clone(), values.iter().map(|v| v.0.clone()).collect())),
+            _ => {}
+        }
+    }
+    t
+}
+
+/// The first value inside `v` that JSON can't carry, if any: an option, a tuple, a rational or nothing.
 pub fn unsaved(v: &Val) -> Option<&'static str> {
     match v {
         Val::Opt(_) => Some("an option"),
         Val::Tuple(_) => Some("a tuple"),
+        Val::Rat(..) => Some("a rational"),
         Val::Unit => Some("nothing"),
         Val::List(l) => l.iter().find_map(unsaved),
         Val::Rec(r) => r.iter().find_map(|(_, x)| unsaved(x)),
         _ => None,
     }
 }
+
+/// A value written out (to the Atlas, or as a score) is one JSON carries, and its ints are within 2^53 so a JSON reader
+/// holds them exactly. A fault otherwise (a bound reached).
+fn out_check(v: &Val, pos: Pos) -> R<()> {
+    fn big(v: &Val) -> bool {
+        match v {
+            Val::Int(i) => i.unsigned_abs() > MAX_OUT as u64,
+            Val::List(l) => l.iter().any(big),
+            Val::Rec(r) => r.iter().any(|(_, x)| big(x)),
+            _ => false,
+        }
+    }
+    if let Some(k) = unsaved(v) { return hard("TYPE", pos, format!("JSON can't carry {}", k)); }
+    if big(v) { return hard("NUMBER", pos, "an int written out is past 2^53".into()); }
+    Ok(())
+}
+
+/// 0 of the same kind as `v`.
+fn zero_of(v: &Val) -> Val { if let Val::Float(_) = v { Val::Float(0.0) } else { Val::Int(0) } }
 
 /// A tuple's item.
 fn item(v: &Val, i: usize, pos: Pos) -> R<Val> {
@@ -563,8 +633,8 @@ fn change(cur: &mut Val, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Po
             r.insert(key.clone(), n);
             Ok(())
         }
-        (Val::List(l), Val::Num(n)) if !*field => {
-            let x = if *n >= 0.0 && n.fract() == 0.0 { l.get_mut(*n as usize) } else { None };
+        (Val::List(l), Val::Int(n)) if !*field => {
+            let x = if *n >= 0 { l.get_mut(*n as usize) } else { None };
             match x { Some(x) => { let n = combine(x.clone(), op, val, pos)?; *x = n; Ok(()) } None => soft("MISSING", *kp, "no entry there".into()) }
         }
         (x, k) => hard("TYPE", *kp, format!("{} can't be changed at {}", x.kind(), k.kind())),
@@ -575,7 +645,7 @@ fn step<'v>(v: &'v mut Val, k: &Val, field: bool, pos: Pos) -> R<&'v mut Val> {
     let kind = v.kind();
     let got = match (v, k) {
         (Val::Rec(r), Val::Str(key)) => r.get_mut(key),
-        (Val::List(l), Val::Num(n)) if !field => if *n >= 0.0 && n.fract() == 0.0 { l.get_mut(*n as usize) } else { None },
+        (Val::List(l), Val::Int(n)) if !field => if *n >= 0 { l.get_mut(*n as usize) } else { None },
         (_, k) => return hard("TYPE", pos, format!("{} can't be changed at {}", kind, k.kind())),
     };
     match got { Some(Val::Null) | None => soft("MISSING", pos, "no entry there".into()), Some(x) => Ok(x) }
@@ -592,21 +662,42 @@ fn combine(old: Val, op: SetOp, val: Val, pos: Pos) -> R<Val> {
     }
 }
 
+fn over<X>(pos: Pos) -> R<X> { hard("OVERFLOW", pos, "the result is past what an int or a float holds".into()) }
+
+fn float(r: f64, pos: Pos) -> R<Val> { if r.is_finite() { Ok(Val::Float(r)) } else { over(pos) } }
+
+fn gcd(mut a: i128, mut b: i128) -> i128 { while b != 0 { let t = a % b; a = b; b = t; } a.abs() }
+
+/// `a / b` for ints: a rational in lowest terms, denominator above 0. Fails (DIV_ZERO) when b is 0.
+fn rational(a: i64, b: i64, pos: Pos) -> R<Val> {
+    if b == 0 { return soft("DIV_ZERO", pos, "dividing by zero".into()); }
+    let (mut n, mut d) = (a as i128, b as i128);
+    if d < 0 { n = -n; d = -d; }
+    let g = gcd(n, d).max(1);
+    let (n, d) = (n / g, d / g);
+    if n < i64::MIN as i128 || n > i64::MAX as i128 { return over(pos); }
+    Ok(Val::Rat(n as i64, d as i64))
+}
+
 fn arith(op: Bin, x: Val, y: Val, pos: Pos) -> R<Val> {
-    let r = match (op, &x, &y) {
-        (Bin::Add, Val::Str(a), Val::Str(b)) => return Ok(Val::Str(format!("{}{}", a, b))),
-        (Bin::Add, Val::List(a), Val::List(b)) => { let mut l = a.clone(); l.extend(b.iter().cloned()); return Ok(Val::List(l)); }
-        (Bin::Add, Val::Num(a), Val::Num(b)) => a + b,
-        (Bin::Sub, Val::Num(a), Val::Num(b)) => a - b,
-        (Bin::Mul, Val::Num(a), Val::Num(b)) => a * b,
-        (Bin::Div, Val::Num(_), Val::Num(b)) if *b == 0.0 => return soft("DIV_ZERO", pos, "dividing by zero".into()),
-        (Bin::Div, Val::Num(a), Val::Num(b)) => a / b,
+    match (op, &x, &y) {
+        (Bin::Add, Val::Str(a), Val::Str(b)) => Ok(Val::Str(format!("{}{}", a, b))),
+        (Bin::Add, Val::List(a), Val::List(b)) => { let mut l = a.clone(); l.extend(b.iter().cloned()); Ok(Val::List(l)) }
+        (Bin::Add, Val::Int(a), Val::Int(b)) => a.checked_add(*b).map(Val::Int).map_or_else(|| over(pos), Ok),
+        (Bin::Sub, Val::Int(a), Val::Int(b)) => a.checked_sub(*b).map(Val::Int).map_or_else(|| over(pos), Ok),
+        (Bin::Mul, Val::Int(a), Val::Int(b)) => a.checked_mul(*b).map(Val::Int).map_or_else(|| over(pos), Ok),
+        (Bin::Div, Val::Int(a), Val::Int(b)) => rational(*a, *b, pos),
+        (Bin::Add, Val::Float(a), Val::Float(b)) => float(a + b, pos),
+        (Bin::Sub, Val::Float(a), Val::Float(b)) => float(a - b, pos),
+        (Bin::Mul, Val::Float(a), Val::Float(b)) => float(a * b, pos),
+        (Bin::Mul, Val::Int(a), Val::Float(b)) | (Bin::Mul, Val::Float(b), Val::Int(a)) => float(*a as f64 * b, pos),
+        (Bin::Div, Val::Float(_), Val::Float(b)) if *b == 0.0 => soft("DIV_ZERO", pos, "dividing by zero".into()),
+        (Bin::Div, Val::Float(a), Val::Float(b)) => float(a / b, pos),
         _ => {
             let o = match op { Bin::Add => "+", Bin::Sub => "-", Bin::Mul => "*", Bin::Div => "/" };
-            return hard("TYPE", pos, format!("{} can't take {} and {}", o, x.kind(), y.kind()));
+            hard("TYPE", pos, format!("{} can't take {} and {}", o, x.kind(), y.kind()))
         }
-    };
-    if r.is_finite() { Ok(Val::Num(r)) } else { soft("NUMBER", pos, "the result is too large".into()) }
+    }
 }
 
 /// A comparison succeeds with its left value, or fails.
@@ -618,8 +709,8 @@ fn compare(op: Cmp, x: Val, y: Val, pos: Pos) -> R<Val> {
         }
         _ => {
             let o = match (&x, &y) {
-                (Val::Num(a), Val::Num(b)) => a.partial_cmp(b),
-                (Val::Str(a), Val::Str(b)) => Some(a.cmp(b)),
+                (Val::Int(a), Val::Int(b)) => Some(a.cmp(b)),
+                (Val::Float(a), Val::Float(b)) => a.partial_cmp(b),
                 _ => return hard("TYPE", pos, format!("can't order {} and {}", x.kind(), y.kind())),
             };
             match o {
@@ -631,51 +722,60 @@ fn compare(op: Cmp, x: Val, y: Val, pos: Pos) -> R<Val> {
     if holds { Ok(x) } else { soft("FALSE", pos, "the comparison is false".into()) }
 }
 
-fn num1(name: &str, v: &Val, pos: Pos) -> R<f64> {
-    match v { Val::Num(n) => Ok(*n), x => hard("TYPE", pos, format!("{} needs a number, not {}", name, x.kind())) }
+/// A float as text: always with a `.` (`3.0`), as Verse writes one.
+fn float_text(x: f64) -> String {
+    let mut s = String::new();
+    crate::json::num(x, &mut s);
+    if !s.contains('.') && !s.contains('e') && !s.contains("inf") && !s.contains("NaN") { s.push_str(".0"); }
+    s
 }
 
-fn show_kind(v: &Val) -> String { if let Val::Num(_) = v { "a number with a fraction or out of range".into() } else { v.kind().to_string() } }
-
-/// Text for a value put into text: a number or text, as Verse's ToString takes (not a logic value, list or record).
+/// Text for a value put into text: an int, a float or a string (not a logic value, list or struct).
 fn to_text(v: &Val, what: &str, pos: Pos) -> R<String> {
     match v {
         Val::Str(s) => Ok(s.clone()),
-        Val::Num(x) => { let mut s = String::new(); crate::json::num(*x, &mut s); Ok(s) }
-        x => hard("TYPE", pos, format!("{} takes a number or text, not {}", what, x.kind())),
+        Val::Int(i) => Ok(i.to_string()),
+        Val::Float(x) => Ok(float_text(*x)),
+        x => hard("TYPE", pos, format!("{} takes an int, a float or a string, not {}", what, x.kind())),
     }
 }
 
-/// A whole number from Floor, Ceil, Round or Int: fails when it is too large to hold exactly.
+/// An int from Floor, Ceil, Round or Int: fails when the float isn't a number or is past 64 bits.
 fn whole(r: f64, pos: Pos) -> R<Val> {
-    if r.abs() > MAX_WHOLE { return soft("NUMBER", pos, "too large to be a whole number exactly".into()); }
-    Ok(Val::Num(if r == 0.0 { 0.0 } else { r }))
+    // 2^63 is the first float past i64
+    if !r.is_finite() || r >= 9_223_372_036_854_775_808.0 || r < -9_223_372_036_854_775_808.0 { return soft("NUMBER", pos, "too large to be an int".into()); }
+    Ok(Val::Int(r as i64))
 }
 
 fn builtin(name: &str, a: Vec<Val>, pos: Pos) -> R<Val> {
-    let n = |i: usize| num1(name, &a[i], pos);
-    match name {
-        "Min" => Ok(Val::Num(n(0)?.min(n(1)?))),
-        "Max" => Ok(Val::Num(n(0)?.max(n(1)?))),
-        "Abs" => Ok(Val::Num(n(0)?.abs())),
-        "Clamp01" => Ok(Val::Num(n(0)?.clamp(0.0, 1.0))),
-        "Floor" => whole(n(0)?.floor(), pos),
-        "Ceil" => whole(n(0)?.ceil(), pos),
-        "Round" => whole(n(0)?.round_ties_even(), pos),
-        "Int" => whole(n(0)?.trunc(), pos),
-        "Keys" => match &a[0] { Val::Rec(r) => Ok(Val::List(r.iter().map(|(k, _)| Val::Str(k.clone())).collect())), x => hard("TYPE", pos, format!("Keys needs a record, not {}", x.kind())) },
-        "Sum" => match &a[0] {
-            Val::List(l) => {
+    let wrong = || hard("TYPE", pos, format!("{} can't take {}", name, a.iter().map(|x| x.kind()).collect::<Vec<_>>().join(" and ")));
+    match (name, a.as_slice()) {
+        ("Min", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(*x.min(y))),
+        ("Max", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(*x.max(y))),
+        ("Min", [Val::Float(x), Val::Float(y)]) => Ok(Val::Float(x.min(*y))),
+        ("Max", [Val::Float(x), Val::Float(y)]) => Ok(Val::Float(x.max(*y))),
+        ("Abs", [Val::Int(x)]) => x.checked_abs().map(Val::Int).map_or_else(|| over(pos), Ok),
+        ("Abs", [Val::Float(x)]) => Ok(Val::Float(x.abs())),
+        ("Clamp01", [Val::Float(x)]) => Ok(Val::Float(x.clamp(0.0, 1.0))),
+        ("Floor", [Val::Float(x)]) => whole(x.floor(), pos),
+        ("Ceil", [Val::Float(x)]) => whole(x.ceil(), pos),
+        ("Floor", [Val::Rat(n, d)]) => Ok(Val::Int((*n as i128).div_euclid(*d as i128) as i64)),
+        ("Ceil", [Val::Rat(n, d)]) => Ok(Val::Int((-(-(*n as i128)).div_euclid(*d as i128)) as i64)),
+        ("Round", [Val::Float(x)]) => whole(x.round_ties_even(), pos),
+        ("Int", [Val::Float(x)]) => whole(x.trunc(), pos),
+        ("Keys", [Val::Rec(r)]) => Ok(Val::List(r.iter().map(|(k, _)| Val::Str(k.clone())).collect())),
+        ("Sum", [Val::List(l)]) => {
+            if l.iter().all(|x| matches!(x, Val::Int(_))) {
+                let mut t: i64 = 0;
+                for x in l { if let Val::Int(i) = x { t = match t.checked_add(*i) { Some(n) => n, None => return over(pos) }; } }
+                Ok(Val::Int(t))
+            } else if l.iter().all(|x| matches!(x, Val::Float(_))) {
                 let mut t = 0.0;
-                for x in l { t += num1("Sum", x, pos)?; }
-                if t.is_finite() { Ok(Val::Num(t)) } else { soft("NUMBER", pos, "the result is too large".into()) }
-            }
-            x => hard("TYPE", pos, format!("Sum needs a list, not {}", x.kind())),
-        },
-        "ToString" => Ok(Val::Str(to_text(&a[0], "ToString", pos)?)),
-        "AsNumber" => match &a[0] { Val::Num(x) => Ok(Val::Num(*x)), x => soft("NOT_NUMBER", pos, format!("it is {}", x.kind())) },
-        "AsString" => match &a[0] { Val::Str(x) => Ok(Val::Str(x.clone())), x => soft("NOT_TEXT", pos, format!("it is {}", x.kind())) },
-        "AsArray" => match &a[0] { Val::List(x) => Ok(Val::List(x.clone())), x => soft("NOT_LIST", pos, format!("it is {}", x.kind())) },
-        _ => hard("UNKNOWN_FUNCTION", pos, name.to_string()),
+                for x in l { if let Val::Float(f) = x { t += f; } }
+                float(t, pos)
+            } else { wrong() }
+        }
+        ("ToString", [x]) => Ok(Val::Str(to_text(x, "ToString", pos)?)),
+        _ => wrong(),
     }
 }

@@ -166,9 +166,9 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   removed, and makes, loads and checks its atlas through the opened app. `run.mjs`'s loader takes `{ patch }` for that.
   `layer1-static.mjs` lints `design-app` with the other design scripts; `layer2-screens.mjs` expects a route Budget does
   not have to fail with `APP_INVALID`.
-- `layer-lang.mjs` (1.8.97, version 2 in 1.8.125, version 3 in 1.8.126, version 4 in 1.8.127): the Exp7 circuit language
+- `layer-lang.mjs` (1.8.97, version 2 in 1.8.125, version 3 in 1.8.126, version 4 in 1.8.127, version 5 in 1.8.128): the Exp7 circuit language
   (`docs/circuit-language.md` in exp7-platform; source and Rust tests in `rust/lang`). Its circuits are written in Verse's
-  surface syntax (phase V1), Verse's declarations (phase V2) and Verse's state (phase V3: `Atlas` and `set`). Six checks run V1 through the module the lean carries: an
+  surface syntax (phase V1), Verse's declarations (phase V2) Verse's state (phase V3: `Atlas` and `set`) and Verse's types (phase V4: typed functions and vars, structs, enums and the Atlas's shape). Six checks run V1 through the module the lean carries: an
   old spelling just failing with no hint, text with `{X}`, `array{}` with `<>` and `for (I -> X : L)`, `first(...)` and its
   failing when no item passes, `Round[]` ties to even. Nine run V2: the old `score` and `on` failing with no hint; a function
   with no effect, a `<computes>` one reading the atlas, a named argument not given and a handler that isn't `<transacts>`
@@ -178,7 +178,11 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   left out with no hint; a `var` summed with `set +=` in a `for`; a failed `if` condition putting its var back;
   `option{}` and `?`, with nothing filled in for what isn't there; a `for` over a `map{}` and a tuple's item; a handler's
   `set`s on the Atlas proposing `delta`, `add` and `set` ops that apply; and one that adds an item already in the list
-  failing alone, with nothing it did applied. The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts at version 4;
+  failing alone, with nothing it did applied. Nine run V4: mixing int and float, a struct with a field not given, an
+  untyped var and a removed built-in each left out with no hint; `check`'s listing of structs and enums; a struct built
+  from an enum argument; arguments not of their declared type failing with `ARG_TYPE`; `Floor[]` of an int division; an
+  Atlas value of the wrong type failing with `SHAPE` (not a fault); a handler writing an int, and one whose int is past
+  2^53 failing as a fault with the Atlas kept. The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts at version 5;
   the host has no throw, no `||` default and one try, around the WebAssembly calls only. The doc's handlers (paid, pick,
   tick) do what they say, and one whose `if` decides no works and proposes nothing, with nothing recorded and no `skipped`.
   Strict fail and carry on at every level: a declaration that doesn't parse is left out with what calls it
@@ -186,7 +190,7 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   other handlers apply; a missing value stays missing; a score fails as a `<decides>` call does, recorded in the context
   around it; a failable step outside a context is refused at load; a handler's ops are dropped when an outer `Exp7Fail`
   context fails and applied when it works; a handler context can be forced to fail; an op whose place an earlier op
-  replaced is left out alone; a call past the bound and a wrong type are faults that fail their handler alone; a page with
+  replaced is left out alone; a call past the bound and an int past 64 bits are faults that fail their handler alone; a page with
   no `circuit-wasm` still loads and each call fails alone; a trap at the boundary fails one call and a fresh instance serves
   the next; a request over 64 MiB fails alone. A 20,000-item atlas is timed (printed as info).
 - `testpage.mjs` (2026-11-22): the test page (`testpage/index.html`) loads a lean's shared blocks as the lean does.
