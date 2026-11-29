@@ -9,7 +9,8 @@
 `sync`, `race`, `rush`, `branch`) in 1.8.130 (2026-11-29); Verse's modules and access specifiers (phase V7:
 `M<public> := module:`, `<public>` and `<internal>`, `M.F`, `using { /circuit/M }`) in 1.8.131 (2026-11-29); one owner
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
-`Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29). Language version 9, `Exp7Lang` in the lean,
+`Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
+(2026-11-29). Language version 9, `Exp7Lang` in the lean,
 `circuit_version() = 9`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -436,8 +437,9 @@ Finished.Subscribe(Finish)
 ## Apps in the atlas
 
 `Exp7AtlasApps` (the lean's `atlas-apps` script, 1.8.132) checks apps kept as data and loads their circuits. A person's
-own apps live in their atlas repo; the built-in apps ship from the platform repo in the same format. Nothing on screen uses
-it yet: phase A2 loads the records from the repos.
+own apps live in their atlas repo; the built-in apps ship from the platform repo in the same format. Since 1.8.133 (phase
+A2) the shell reads them from the repos and loads them; nothing on screen runs an app yet (the composer, phase A3, is the
+first).
 
 ```js
 const got = Exp7AtlasApps.load({ builtIn: [...], atlas: [...] });  // { apps: { id: app }, owners: { part: id } }
@@ -472,6 +474,31 @@ one, `apps:ID:owns:PART`, `apps:ID:using:APP`, `apps:ID:uses:FUNCTION`):
 - A `uses` entry that isn't a `<transacts>` function of an app it is using is left out alone, and the language then
   refuses the call (`UNLISTED`).
 - Inside an app, each declaration of its circuit fails alone (`CIRCUIT_INVALID`), as for any circuit.
+
+### Where the apps are read from (1.8.133, phase A2)
+
+- **Built-in apps** are the lean's `builtin-apps` block, `{"format": "exp7-builtin-apps/1", "apps": [...]}`, records in
+  the format above. They ship with the lean, so they come from the platform repo with each release. The list is empty
+  until the composer (phase A3) and Budget (phase A7) join it.
+- **A person's own apps** are the files `apps/ID.json` in their data repo (the one the account panel connects, by
+  default `exp7-app-data`), each holding one record whose `id` is the file's name. Each file is its own fail point,
+  recorded as `APP_INVALID` in the context `apps:file:NAME`: an entry that isn't a file, isn't named `ID.json` (an id,
+  not a keyword) or is over 2 MiB, a file that can't be read or isn't JSON, or one that holds another app, is left out
+  alone. At most 64 files are read, in name order; each one past that is left out alone.
+- The shell (it holds the GitHub key) reads the folder on every sync, every 8 seconds while GitHub is connected, and
+  reads again only the files that changed. It hands what it read to `Exp7AtlasApps.listing(entries)` and
+  `Exp7AtlasApps.fromFiles(files)`, then loads the built-ins and the person's apps together with `load`. The account
+  panel says which of the person's apps loaded and which were left out, and why; `window.__exp7Apps()` gives the
+  result.
+- No `apps` folder means no apps of the person's own. A read that fails (offline, a GitHub error) changes nothing: the
+  apps loaded last stay as they were, because no new version was read, and the failure is shown. Signing out clears
+  them. Nothing here writes to the repo.
+
+```js
+Exp7AtlasApps.listing(entries)  // GitHub's folder entries { name, type, size } -> the file names to read
+Exp7AtlasApps.fromFiles(files)  // [{ name, value, why }], value the file's JSON or why a string -> the records
+Exp7AtlasApps.FOLDER            // 'apps'; MAX_FILE 2 MiB; MAX_APPS 64
+```
 
 ## Loading: each declaration fails alone
 
@@ -679,3 +706,13 @@ chore done through it, and without the listing its caller was left out with `UNL
 version 8, `ledger`'s claim on the built-in's `chores`, its listing of `Tasks.Count` (not a shared write function) and the
 two uses that made `r1` and `r2` a ring. The loaded `ledger` app's circuit marked the built-in's chore done. The test
 page's storage was cleared after.
+
+Apps read from the repos (1.8.133, phase A2): checked in Chrome 158 on Matthew's Mac (2026-11-29, the lean by its sha at
+cd285f7, which matches release.json, made-up data only, GitHub's answers made up in the page so nothing reached a repo).
+The page loaded with no page error and no failure recorded, `Exp7Lang` started at version 9, the `builtin-apps` block read
+as an empty list and the account panel had its apps line. With an `apps` folder holding `ledger.json` (a good app),
+`broken.json` (not JSON), `old.json` (written for language version 8) and `readme.md`, the line read "Your apps: Test
+ledger. Left out: apps/readme.md is not named ID.json; apps/broken.json is not JSON; old (written for language version 8;
+the language is version 9)." and only `ledger` loaded. A second sync with nothing changed read no file again. A failed read
+kept `ledger` and said "The apps loaded last keep running."; no folder gave "No apps of your own yet"; signing out
+cleared the apps and the line. The test page's storage was cleared after.
