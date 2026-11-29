@@ -166,19 +166,25 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   removed, and makes, loads and checks its atlas through the opened app. `run.mjs`'s loader takes `{ patch }` for that.
   `layer1-static.mjs` lints `design-app` with the other design scripts; `layer2-screens.mjs` expects a route Budget does
   not have to fail with `APP_INVALID`.
-- `layer-lang.mjs` (1.8.97, version 2 in 1.8.125): the Exp7 circuit language (`docs/circuit-language.md` in exp7-platform;
-  source and Rust tests in `rust/lang`). Its circuits are written in Verse's surface syntax (phase V1), and six checks run V1
-  through the module the lean carries: an old spelling just failing with no hint, text with `{X}`, `array{}` with `<>` and
-  `for (I -> X : L)`, `first(...)` and its failing when no item passes, `Round[]` ties to even. The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts; the host has no throw,
-  no `||` default and one try, around the WebAssembly calls only. The doc's rules (paid, pick, tick) do what they say, and
-  a `when` that fails skips with nothing recorded. Strict fail and carry on at every level: a declaration that doesn't parse
-  is left out with what calls it (`CIRCUIT_INVALID`) and the rest of the circuit works; a rule that fails after writing
-  proposes nothing while the other rules apply; a missing value stays missing; a score fails as a `<decides>` call does,
-  recorded in the context around it; a failable step outside a context is refused at load; a rule's ops are dropped when an
-  outer `Exp7Fail` context fails and applied when it works; a rule context can be forced to fail; an op whose place an
-  earlier op replaced is left out alone; a call past the bound and a wrong type are faults that fail their rule alone; a
-  page with no `circuit-wasm` still loads and each call fails alone; a trap at the boundary fails one call and a fresh
-  instance serves the next; a request over 64 MiB fails alone. A 20,000-item atlas is timed (printed as info).
+- `layer-lang.mjs` (1.8.97, version 2 in 1.8.125, version 3 in 1.8.126): the Exp7 circuit language
+  (`docs/circuit-language.md` in exp7-platform; source and Rust tests in `rust/lang`). Its circuits are written in Verse's
+  surface syntax (phase V1) and Verse's declarations (phase V2). Six checks run V1 through the module the lean carries: an
+  old spelling just failing with no hint, text with `{X}`, `array{}` with `<>` and `for (I -> X : L)`, `first(...)` and its
+  failing when no item passes, `Round[]` ties to even. Nine run V2: the old `score` and `on` failing with no hint; a function
+  with no effect, a `<computes>` one reading the atlas, a named argument not given and a handler that isn't `<transacts>`
+  each left out and recorded; `check`'s listing of functions (effects, named parameters) and subscriptions; a named
+  argument at a call and from a score's arguments, missing ones failing; a `<transacts>` function refused as a score; a
+  subscribed handler running. The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts at version 3;
+  the host has no throw, no `||` default and one try, around the WebAssembly calls only. The doc's handlers (paid, pick,
+  tick) do what they say, and one whose `if` decides no works and proposes nothing, with nothing recorded and no `skipped`.
+  Strict fail and carry on at every level: a declaration that doesn't parse is left out with what calls it
+  (`CIRCUIT_INVALID`) and the rest of the circuit works; a handler that fails after writing proposes nothing while the
+  other handlers apply; a missing value stays missing; a score fails as a `<decides>` call does, recorded in the context
+  around it; a failable step outside a context is refused at load; a handler's ops are dropped when an outer `Exp7Fail`
+  context fails and applied when it works; a handler context can be forced to fail; an op whose place an earlier op
+  replaced is left out alone; a call past the bound and a wrong type are faults that fail their handler alone; a page with
+  no `circuit-wasm` still loads and each call fails alone; a trap at the boundary fails one call and a fresh instance serves
+  the next; a request over 64 MiB fails alone. A 20,000-item atlas is timed (printed as info).
 - `testpage.mjs` (2026-11-22): the test page (`testpage/index.html`) loads a lean's shared blocks as the lean does.
   `testpage/shared.js` plans each block: a block with no type runs (jrender and jrender-images from `src/`), a data block
   (`type="text/plain"`: the art packs and `circuit-wasm`) goes in as the same tag with its own attributes and text and is

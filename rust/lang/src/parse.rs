@@ -1,6 +1,9 @@
-//! Parser. A circuit file is a list of declarations, each starting at the first column of a line with `score`, `fn` or
-//! `on`; its other lines are indented (a closing `}` may sit in the first column). Each declaration is cut out and
-//! parsed on its own, so a mistake in one is reported for that one and the rest of the file still loads.
+//! Parser. A circuit file is a list of declarations, each starting at the first column of a line; its other lines are
+//! indented (a closing `}` may sit in the first column). Each declaration is cut out and parsed on its own, so a mistake
+//! in one is reported for that one and the rest of the file still loads. A declaration is one of:
+//!
+//! - a function, Verse-shaped: `Name(X, Y, ?Named)<effect><effect> = Body` (types come in a later phase);
+//! - a subscription: `Event.Subscribe(Handler)`, which runs `Handler` when the platform fires `Event`.
 //!
 //! Operator precedence follows Verse, tightest first: `.` `[ ]` `?` (postfix); `-` and `not` (prefix); `*` `/`;
 //! `+` `-`; comparisons `=` `<>` `<` `<=` `>` `>=` (one at a time); `and`; `or`. So `not A = B` is `(not A) = B`, which
@@ -48,8 +51,9 @@ pub enum Expr {
     And(Box<Expr>, Box<Expr>),
     Or(Box<Expr>, Box<Expr>, Pos),
     Not(Box<Expr>, Pos),
-    /// `f(a)` (brackets false) or `f[a]` (brackets true): a call, or for `x[i]` on a local, an index
-    Call(String, Vec<Expr>, bool, Pos),
+    /// `f(a, ?N := b)` (brackets false) or `f[a]` (brackets true): a call, or for `x[i]` on a local, an index.
+    /// Positional arguments, then named ones.
+    Call(String, Vec<Expr>, Vec<(String, Expr)>, bool, Pos),
     /// `array{A, B}`
     List(Vec<Expr>),
     /// `X.Length`: how many items a list or record holds, or characters a text holds
@@ -83,15 +87,16 @@ pub enum Stmt {
 
 #[derive(Clone, Debug)]
 pub enum Decl {
-    Score { name: String, params: Vec<String>, body: Expr, pos: Pos },
-    Fn { name: String, params: Vec<String>, decides: bool, body: Expr, pos: Pos },
-    Rule { event: String, params: Vec<String>, when: Vec<Stmt>, body: Vec<Stmt>, pos: Pos },
+    /// `Name(params, ?named)<effects> = body`; the effects are checked by the checker (`check::effects`)
+    Func { name: String, params: Vec<String>, named: Vec<String>, effects: Vec<(String, Pos)>, body: Expr, pos: Pos },
+    /// `Event.Subscribe(Handler)`
+    Subscribe { event: String, handler: String, pos: Pos, hpos: Pos },
 }
 
 impl Decl {
-    pub fn kind(&self) -> &'static str { match self { Decl::Score { .. } => "score", Decl::Fn { .. } => "fn", Decl::Rule { .. } => "on" } }
-    pub fn name(&self) -> &str { match self { Decl::Score { name, .. } | Decl::Fn { name, .. } => name, Decl::Rule { event, .. } => event } }
-    pub fn pos(&self) -> Pos { match self { Decl::Score { pos, .. } | Decl::Fn { pos, .. } | Decl::Rule { pos, .. } => *pos } }
+    pub fn kind(&self) -> &'static str { match self { Decl::Func { .. } => "function", Decl::Subscribe { .. } => "subscribe" } }
+    pub fn name(&self) -> &str { match self { Decl::Func { name, .. } => name, Decl::Subscribe { event, .. } => event } }
+    pub fn pos(&self) -> Pos { match self { Decl::Func { pos, .. } | Decl::Subscribe { pos, .. } => *pos } }
 }
 
 /// A declaration left out: where, why, and what it was if that much could be read.
@@ -118,7 +123,7 @@ pub fn parse_file(src: &str) -> (Vec<Decl>, Vec<Invalid>) {
             while j < lines.len() && !starts(lines[j]) { j += 1; }
             let col = (l.len() - l.trim_start().len() + 1) as u32;
             bad.push(Invalid { code: "PARSE", pos: Pos { line: i as u32 + 1, col }, kind: String::new(), name: String::new(),
-                detail: if first == Some(b'}') { "a } with no declaration above it".into() } else { "a declaration starts in the first column with score, fn or on".into() } });
+                detail: if first == Some(b'}') { "a } with no declaration above it".into() } else { "an indented line with no declaration above it".into() } });
             i = j; continue;
         }
         let mut j = i + 1;
@@ -140,13 +145,14 @@ pub fn parse_file(src: &str) -> (Vec<Decl>, Vec<Invalid>) {
 
 /// What a declaration's first line says it is, for a report about one that didn't parse.
 fn head(l: &str) -> (String, String) {
-    let mut w = l.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).filter(|s| !s.is_empty());
-    let k = w.next().unwrap_or("").to_string();
-    let n = w.next().unwrap_or("").to_string();
-    if k == "score" || k == "fn" || k == "on" { (k, n) } else { (String::new(), String::new()) }
+    let n: String = l.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+    let rest = &l[n.len()..];
+    if rest.starts_with(".Subscribe(") { ("subscribe".into(), n) } else if rest.starts_with('(') { ("function".into(), n) } else { (String::new(), String::new()) }
 }
 
 type R<X> = Result<X, (Pos, String)>;
+/// A call's positional and named arguments.
+type Args = (Vec<Expr>, Vec<(String, Expr)>);
 
 struct P { t: Vec<T>, i: usize, depth: u32 }
 
@@ -186,43 +192,47 @@ impl P {
         if self.depth > MAX_NEST { Err((self.pos(), format!("nested more than {} deep", MAX_NEST))) } else { Ok(()) }
     }
 
-    fn params(&mut self) -> R<Vec<String>> {
-        let mut v = Vec::new();
-        if !self.is_p("(") { return Ok(v); }
-        self.nx();
-        if !self.is_p(")") { loop { v.push(self.name()?); if self.is_p(",") { self.nx(); } else { break; } } }
+    /// `(X, Y, ?N)`: positional parameters, then named ones. A named parameter has no default value.
+    fn params(&mut self) -> R<(Vec<String>, Vec<String>)> {
+        let (mut v, mut named) = (Vec::new(), Vec::new());
+        self.eat_p("(")?;
+        if !self.is_p(")") {
+            loop {
+                if self.is_p("?") { self.nx(); named.push(self.name()?); }
+                else if named.is_empty() { v.push(self.name()?); }
+                else { return self.err("\"?\""); }
+                if self.is_p(",") { self.nx(); } else { break; }
+            }
+        }
         self.eat_p(")")?;
-        Ok(v)
+        Ok((v, named))
     }
 
     fn decl(&mut self) -> R<Decl> {
         let pos = self.pos();
-        let d = match self.pk().clone() {
-            Tok::Kw("score") => {
-                self.nx(); let name = self.name()?; let params = self.params()?; self.eat_p("=")?; self.skip_nl();
-                let body = self.expr()?; Decl::Score { name, params, body, pos }
+        let name = self.name()?;
+        let d = if self.is_p(".") {
+            self.nx();
+            if !matches!(self.pk(), Tok::Name(n) if n == "Subscribe") { return self.err("Subscribe"); }
+            self.nx();
+            self.eat_p("(")?;
+            let hpos = self.pos();
+            let handler = self.name()?;
+            self.eat_p(")")?;
+            Decl::Subscribe { event: name, handler, pos, hpos }
+        } else {
+            let (params, named) = self.params()?;
+            let mut effects = Vec::new();
+            while self.is_p("<") {
+                self.nx();
+                let p = self.pos();
+                let e = self.name()?;
+                self.eat_p(">")?;
+                effects.push((e, p));
             }
-            Tok::Kw("fn") => {
-                self.nx(); let name = self.name()?;
-                if !self.is_p("(") { return self.err("\"(\" after the function's name"); }
-                let params = self.params()?;
-                let mut decides = false;
-                if self.is_p("<") {
-                    self.nx();
-                    match self.nx() { Tok::Name(n) if n == "decides" => {} _ => { self.i -= 1; return self.err("\"decides\""); } }
-                    self.eat_p(">")?; decides = true;
-                }
-                self.eat_p("=")?; self.skip_nl();
-                let body = self.expr()?; Decl::Fn { name, params, decides, body, pos }
-            }
-            Tok::Kw("on") => {
-                self.nx(); let event = self.name()?; let params = self.params()?;
-                let mut when = Vec::new();
-                if self.is_kw("when") { self.nx(); when = self.conds("{")?; }
-                let body = self.block()?;
-                Decl::Rule { event, params, when, body, pos }
-            }
-            _ => return self.err("score, fn or on"),
+            self.eat_p("=")?; self.skip_nl();
+            let body = self.expr()?;
+            Decl::Func { name, params, named, effects, body, pos }
         };
         self.skip_nl();
         if !matches!(self.pk(), Tok::Eof) { return self.err("the end of the declaration"); }
@@ -325,11 +335,19 @@ impl P {
         if self.is_kw("not") { let pos = self.pos(); self.nx(); self.nest()?; let e = self.unary()?; self.depth -= 1; return Ok(Expr::Not(Box::new(e), pos)); }
         self.postfix()
     }
-    fn args(&mut self, close: &'static str) -> R<Vec<Expr>> {
-        let mut v = Vec::new();
-        if !self.is_p(close) { loop { v.push(self.expr()?); if self.is_p(",") { self.nx(); } else { break; } } }
+    /// A call's arguments: positional ones, then named ones (`?N := value`).
+    fn args(&mut self, close: &'static str) -> R<Args> {
+        let (mut v, mut named) = (Vec::new(), Vec::new());
+        if !self.is_p(close) {
+            loop {
+                if self.is_p("?") { self.nx(); let n = self.name()?; self.eat_p(":=")?; named.push((n, self.expr()?)); }
+                else if named.is_empty() { v.push(self.expr()?); }
+                else { return self.err("\"?\""); }
+                if self.is_p(",") { self.nx(); } else { break; }
+            }
+        }
         self.eat_p(close)?;
-        Ok(v)
+        Ok((v, named))
     }
     fn postfix(&mut self) -> R<Expr> {
         let mut e = self.atom()?;
@@ -415,8 +433,8 @@ impl P {
             Tok::P("@") => { self.nx(); let r = self.key()?; Ok(Expr::At(r, Vec::new(), pos)) }
             Tok::Name(n) => {
                 self.nx();
-                if self.is_p("(") { self.nx(); let a = self.args(")")?; return Ok(Expr::Call(n, a, false, pos)); }
-                if self.is_p("[") { self.nx(); let a = self.args("]")?; return Ok(Expr::Call(n, a, true, pos)); }
+                if self.is_p("(") { self.nx(); let (a, k) = self.args(")")?; return Ok(Expr::Call(n, a, k, false, pos)); }
+                if self.is_p("[") { self.nx(); let (a, k) = self.args("]")?; return Ok(Expr::Call(n, a, k, true, pos)); }
                 Ok(Expr::Name(n, pos))
             }
             Tok::Kw("if") => {

@@ -1,13 +1,14 @@
-//! Exp7 circuit language, version 2 (phase V1 of matching real Verse: Verse's surface syntax, `=` `<>`, `not` as a
-//! prefix, `<# #>` comments, `array{}`, `.Length`, `for (I -> X : L)`, `for (I := A..B)`, `first(...)`, text with `{X}`,
-//! Verse's built-in names). Exp7 is stricter than official Verse about failing first and carrying on: see
-//! docs/circuit-language.md in exp7-platform.
+//! Exp7 circuit language, version 3. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
+//! as a prefix, `<# #>` comments, `array{}`, `.Length`, `for (I -> X : L)`, `for (I := A..B)`, `first(...)`, text with
+//! `{X}`, Verse's built-in names). Phase V2 gives it Verse's declarations: functions `Name(X, ?N)<effects> = Body` with
+//! effects checked at load, named parameters, and `Event.Subscribe(Handler)` in place of rules. Exp7 is stricter than
+//! official Verse about failing first and carrying on: see docs/circuit-language.md in exp7-platform.
 //!
 //! - Failable expressions: reading the atlas or a field that isn't there, a comparison that is false, `x?` on false,
-//!   dividing by zero and calling a `<decides>` function or a score fail instead of giving a value.
+//!   dividing by zero and calling a `<decides>` function fail instead of giving a value.
 //! - Failure contexts: a failable step may only be used inside one (checked when the circuit loads). A failure ends its
 //!   context and goes no further.
-//! - Rollback: what a context wrote is dropped when it fails; a rule's ops are proposed only when its whole body works.
+//! - Rollback: what a context wrote is dropped when it fails; a handler's ops are proposed only when its whole body works.
 //!
 //! The platform talks to it through one request in and one answer out, both JSON (see `handle`). In WebAssembly:
 //! `circuit_input(n)` gives a buffer of n bytes to write the request into, `circuit_run()` answers and returns the
@@ -26,7 +27,7 @@ use parse::{Decl, Invalid};
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 pub struct Circuit { pub decls: Vec<Decl>, pub invalid: Vec<Invalid> }
 
@@ -37,16 +38,24 @@ pub fn load(src: &str) -> Circuit {
     Circuit { decls, invalid }
 }
 
-/// Runs every rule for `event`, each alone, against the same atlas snapshot.
+/// Runs every handler subscribed to `event`, in file order, each alone, against the same atlas snapshot. The line is
+/// the subscription's.
 pub fn fire(c: &Circuit, event: &str, args: &Val, atlas: &Val) -> Vec<(u32, RuleOut)> {
-    c.decls.iter().filter(|d| matches!(d, Decl::Rule { event: e, .. } if e == event))
-        .map(|d| (d.pos().line, Ev::new(&c.decls, atlas).rule(d, args))).collect()
+    c.decls.iter().filter_map(|d| match d {
+        Decl::Subscribe { event: e, handler, pos, hpos } if e == event => Some((pos.line, Ev::new(&c.decls, atlas).handler(handler, args, *hpos))),
+        _ => None,
+    }).collect()
 }
 
+/// Runs a `<computes>` or `<reads>` function as a score.
 pub fn score(c: &Circuit, name: &str, args: &Val, atlas: &Val) -> Result<Val, Fail> {
-    match c.decls.iter().find(|d| matches!(d, Decl::Score { name: n, .. } if n == name)) {
-        Some(d) => Ev::new(&c.decls, atlas).score(d, args),
-        None => Err(Fail { code: "UNKNOWN_SCORE", pos: lex::Pos::default(), detail: format!("the circuit has no score {}", name), hard: true }),
+    let no = |detail: String| Err(Fail { code: "UNKNOWN_SCORE", pos: lex::Pos::default(), detail, hard: true });
+    match c.decls.iter().find(|d| matches!(d, Decl::Func { name: n, .. } if n == name)) {
+        Some(Decl::Func { effects, pos, .. }) => match check::effects(name, effects, *pos) {
+            Ok((check::Heap::Transacts, _)) => no(format!("{} is <transacts>", name)),
+            _ => Ev::new(&c.decls, atlas).score(name, args),
+        },
+        _ => no(format!("the circuit has no function {}", name)),
     }
 }
 
@@ -100,10 +109,12 @@ fn refused(detail: &str) -> String {
 }
 
 /// One request, one answer. Requests:
-/// - `{"op":"check","src"}` -> `{"result":"done","decls":[{kind,name,line,params,decides}],"invalid":[...]}`
+/// - `{"op":"check","src"}` -> `{"result":"done","decls":[...],"invalid":[...]}`, where a declaration is
+///   `{kind:"function",name,line,params,named,effects,decides}` or `{kind:"subscribe",name,line,event,handler}`
 /// - `{"op":"fire","src","event","args","atlas"}` -> `{"result":"done","invalid":[...],"rules":[{line,result,ops|failure}]}`
-///   where a rule's result is `done` (its ops), `skipped` (its `when` failed) or `failed` (its body failed; nothing kept)
-/// - `{"op":"score","src","name","args","atlas"}` -> `{"result":"done","value"}` or `{"result":"failed","failure"}`
+///   with one entry per subscription to the event: `done` (its handler's ops) or `failed` (nothing kept)
+/// - `{"op":"score","src","name","args","atlas"}` -> `{"result":"done","value"}` or `{"result":"failed","failure"}`;
+///   the function is `<computes>` or `<reads>`, and its parameters (named ones too) come by name from `args`
 pub fn handle(req: &str) -> String {
     let r = match json::parse(req) { Some(v @ Val::Rec(_)) => v, _ => return refused("the request isn't a JSON object") };
     let text = |k: &str| match r.get(k) { Some(Val::Str(s)) => Some(s.clone()), _ => None };
@@ -117,13 +128,25 @@ pub fn handle(req: &str) -> String {
             out.push_str("{\"result\":\"done\",\"decls\":[");
             for (i, d) in c.decls.iter().enumerate() {
                 if i > 0 { out.push(','); }
-                let (params, decides) = match d { Decl::Score { params, .. } => (params, true), Decl::Fn { params, decides, .. } => (params, *decides), Decl::Rule { params, .. } => (params, true) };
+                let names = |l: &[String]| Val::List(l.iter().map(|p| Val::Str(p.clone())).collect());
                 out.push('{');
                 kv(&mut out, "kind"); json::string(d.kind(), &mut out); out.push(',');
                 kv(&mut out, "name"); json::string(d.name(), &mut out); out.push(',');
                 kv(&mut out, "line"); json::num(d.pos().line as f64, &mut out); out.push(',');
-                kv(&mut out, "params"); json::write(&Val::List(params.iter().map(|p| Val::Str(p.clone())).collect()), &mut out); out.push(',');
-                kv(&mut out, "decides"); out.push_str(if decides { "true" } else { "false" });
+                match d {
+                    Decl::Func { name, params, named, effects, pos, .. } => {
+                        let decides = matches!(check::effects(name, effects, *pos), Ok((_, true)));
+                        let eff: Vec<String> = effects.iter().map(|e| e.0.clone()).collect();
+                        kv(&mut out, "params"); json::write(&names(params), &mut out); out.push(',');
+                        kv(&mut out, "named"); json::write(&names(named), &mut out); out.push(',');
+                        kv(&mut out, "effects"); json::write(&names(&eff), &mut out); out.push(',');
+                        kv(&mut out, "decides"); out.push_str(if decides { "true" } else { "false" });
+                    }
+                    Decl::Subscribe { event, handler, .. } => {
+                        kv(&mut out, "event"); json::string(event, &mut out); out.push(',');
+                        kv(&mut out, "handler"); json::string(handler, &mut out);
+                    }
+                }
                 out.push('}');
             }
             out.push_str("],\"invalid\":"); invalid_json(&c.invalid, &mut out); out.push('}');
@@ -138,7 +161,6 @@ pub fn handle(req: &str) -> String {
                 out.push('{'); kv(&mut out, "line"); json::num(*line as f64, &mut out); out.push(',');
                 match ro {
                     RuleOut::Done(ops) => { out.push_str("\"result\":\"done\",\"ops\":"); ops_json(ops, &mut out); }
-                    RuleOut::Skipped(f) => { out.push_str("\"result\":\"skipped\",\"failure\":"); fail_json(f, &mut out); }
                     RuleOut::Failed(f) => { out.push_str("\"result\":\"failed\",\"failure\":"); fail_json(f, &mut out); }
                 }
                 out.push('}');

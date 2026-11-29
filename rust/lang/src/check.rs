@@ -1,10 +1,19 @@
 //! Checker. Runs when a circuit loads, declaration by declaration; a declaration that fails a check is left out and
-//! the rest load. The central check is Verse's: a step that can fail may only be used inside a failure context, so a
-//! failure never travels out of a place that isn't marked as able to fail.
+//! the rest load. It checks, as Verse does:
 //!
-//! Failure contexts: a rule's `when` and body, a score's body, a `<decides>` function's body, an `if (...)` condition,
-//! a `for (...)` filter, the operand of `not` and the left side of `or`. Everything nested in a context is inside it.
-//! A plain `fn` (no `<decides>`) is not a context: it can't fail on data, so its callers rely on its value.
+//! - Effects. Every function says what it may do to the atlas with exactly one of `<computes>` (it doesn't touch the
+//!   atlas), `<reads>` (it reads `@` paths) or `<transacts>` (it reads and writes them with ops), and `<decides>` when it
+//!   can fail. Exp7 has no implied effect: a function with none of the three is left out. A function may only call
+//!   functions whose effect is the same as its own or smaller (computes < reads < transacts).
+//! - Failure. A step that can fail may only be used inside a failure context, so a failure never travels out of a place
+//!   that isn't marked as able to fail. Failure contexts: a `<decides>` function's body, an `if (...)` condition, a
+//!   `for (...)` or `first (...)` filter, the operand of `not` and the left side of `or`. Everything nested in a
+//!   context is inside it. A function without `<decides>` is not a context: it can't fail on data.
+//! - Named parameters (`?N`). Every one is given at every call, once, after the positional arguments; none has a
+//!   default value.
+//! - Subscriptions (`Event.Subscribe(Handler)`). The handler is a `<transacts>` function in this circuit.
+//!
+//! Messages say what is wrong and nothing more.
 
 use crate::lex::{Pos, KEYWORDS};
 use crate::parse::{Bin, Decl, Expr, Gen, Invalid, IPart, Seg, Stmt};
@@ -19,55 +28,100 @@ pub const BUILTINS: &[(&str, usize, bool)] = &[
     ("AsNumber", 1, true), ("AsString", 1, true), ("AsArray", 1, true),
 ];
 
+/// What a function may do to the atlas, smallest first.
+#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
+pub enum Heap { Computes, Reads, Transacts }
+
+impl Heap {
+    pub fn name(self) -> &'static str { match self { Heap::Computes => "computes", Heap::Reads => "reads", Heap::Transacts => "transacts" } }
+}
+
+/// Effects Verse has that Exp7 doesn't allow.
+const REFUSED_EFFECTS: &[&str] = &["writes", "allocates", "suspends", "converges", "predicts"];
+
+/// A function's effects: its heap effect and whether it can fail; or why they are refused.
+pub fn effects(name: &str, l: &[(String, Pos)], at: Pos) -> Result<(Heap, bool), (Pos, String)> {
+    let mut heap: Option<(Heap, Pos)> = None;
+    let mut decides = false;
+    for (i, (e, p)) in l.iter().enumerate() {
+        if l[..i].iter().any(|(x, _)| x == e) { return Err((*p, format!("<{}> is given twice", e))); }
+        let h = match e.as_str() {
+            "computes" => Heap::Computes, "reads" => Heap::Reads, "transacts" => Heap::Transacts,
+            "decides" => { decides = true; continue; }
+            x if REFUSED_EFFECTS.contains(&x) => return Err((*p, format!("<{}> isn't an Exp7 effect", x))),
+            x => return Err((*p, format!("there is no effect <{}>", x))),
+        };
+        if let Some((o, _)) = heap { return Err((*p, format!("{} is <{}> and <{}>", name, o.name(), h.name()))); }
+        heap = Some((h, *p));
+    }
+    match heap { Some((h, _)) => Ok((h, decides)), None => Err((at, format!("{} has no <computes>, <reads> or <transacts>", name))) }
+}
+
 #[derive(Clone, Debug)]
-pub struct FnSig { pub name: String, pub params: usize, pub fails: bool }
+pub struct FnSig { pub name: String, pub params: usize, pub named: Vec<String>, pub fails: bool, pub heap: Heap }
 
 pub fn builtin(name: &str) -> Option<(usize, bool)> { BUILTINS.iter().find(|b| b.0 == name).map(|b| (b.1, b.2)) }
 
+fn invalid(d: &Decl, code: &'static str, pos: Pos, detail: String) -> Invalid { Invalid { code, pos, detail, kind: d.kind().into(), name: d.name().into() } }
+
 /// Checks every declaration. Returns the ones that pass, in file order, and adds the rest to `bad`.
 pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>) -> Vec<Decl> {
-    // 1. names: a function or score name is used once, and never a built-in's or a keyword's
+    // 1. names and effects: a function name is used once and never a built-in's; its effects are valid; an event has
+    //    each handler once
     let mut sigs: Vec<FnSig> = Vec::new();
-    let mut named: Vec<Option<Invalid>> = Vec::new();
+    // functions that didn't parse or whose effects are refused: calling one is CALLS_LEFT_OUT
+    let mut left: Vec<String> = bad.iter().filter(|b| b.kind == "function" && !b.name.is_empty()).map(|b| b.name.clone()).collect();
+    let mut first: Vec<Option<Invalid>> = Vec::new();
+    let mut subs: Vec<(&str, &str)> = Vec::new();
     for d in &decls {
-        let mut why: Option<String> = None;
-        if let Decl::Score { name, params, .. } | Decl::Fn { name, params, .. } = d {
-            if builtin(name).is_some() { why = Some(format!("{} is a built-in function's name", name)); }
-            else if sigs.iter().any(|s| s.name == *name) { why = Some(format!("{} is declared twice; the first one is kept", name)); }
-            else { sigs.push(FnSig { name: name.clone(), params: params.len(), fails: matches!(d, Decl::Score { .. } | Decl::Fn { decides: true, .. }) }); }
+        let mut why: Option<Invalid> = None;
+        match d {
+            Decl::Func { name, params, named, effects: eff, pos, .. } => {
+                let all: Vec<&String> = params.iter().chain(named.iter()).collect();
+                if builtin(name).is_some() { why = Some(invalid(d, "NAME_TAKEN", *pos, format!("{} is a built-in function's name", name))); }
+                else if sigs.iter().any(|s| s.name == *name) { why = Some(invalid(d, "NAME_TAKEN", *pos, format!("{} is declared twice; the first one is kept", name))); }
+                else if let Some(p) = all.iter().enumerate().find(|(i, p)| all[..*i].contains(p)).map(|x| x.1) {
+                    why = Some(invalid(d, "NAME_TAKEN", *pos, format!("parameter {} is named twice", p)));
+                } else {
+                    match effects(name, eff, *pos) {
+                        Ok((heap, fails)) => sigs.push(FnSig { name: name.clone(), params: params.len(), named: named.clone(), fails, heap }),
+                        Err((p, w)) => { why = Some(invalid(d, "EFFECT", p, w)); left.push(name.clone()); }
+                    }
+                }
+            }
+            Decl::Subscribe { event, handler, pos, .. } => {
+                if subs.contains(&(event.as_str(), handler.as_str())) { why = Some(invalid(d, "NAME_TAKEN", *pos, format!("{} already subscribes to {}", handler, event))); }
+                else { subs.push((event, handler)); }
+            }
         }
-        if why.is_none() {
-            let ps = match d { Decl::Score { params, .. } | Decl::Fn { params, .. } | Decl::Rule { params, .. } => params };
-            for (i, p) in ps.iter().enumerate() { if ps[..i].contains(p) { why = Some(format!("parameter {} is named twice", p)); break; } }
-        }
-        named.push(why.map(|w| Invalid { code: "NAME_TAKEN", pos: d.pos(), detail: w, kind: d.kind().into(), name: d.name().into() }));
+        first.push(why);
     }
-    // 2. bodies. A declaration that calls a function left out is left out as well (fail first: found at load, not later).
-    let mut ok: Vec<bool> = named.iter().map(|n| n.is_none()).collect();
-    let mut found: Vec<Option<Invalid>> = named;
-    // a declaration that didn't parse is left out too: calling it is CALLS_LEFT_OUT, not an unknown function
-    let unparsed: Vec<String> = bad.iter().filter(|b| (b.kind == "score" || b.kind == "fn") && !b.name.is_empty() && !sigs.iter().any(|s| s.name == b.name))
-        .map(|b| b.name.clone()).collect();
+    left.retain(|n| !sigs.iter().any(|s| s.name == *n));
+    // 2. bodies and handlers. A declaration that calls a function left out is left out as well (fail first: found at
+    //    load, not later).
+    let mut ok: Vec<bool> = first.iter().map(|n| n.is_none()).collect();
+    let mut found: Vec<Option<Invalid>> = first;
     for (i, d) in decls.iter().enumerate() {
         if !ok[i] { continue; }
-        if let Some((callee, pos)) = calls_any(d, &unparsed) {
+        if let Some((callee, pos)) = calls_any(d, &left) {
             ok[i] = false;
-            found[i] = Some(Invalid { code: "CALLS_LEFT_OUT", pos, detail: format!("calls {}, which was left out", callee), kind: d.kind().into(), name: d.name().into() });
+            found[i] = Some(invalid(d, "CALLS_LEFT_OUT", pos, format!("calls {}, which was left out", callee)));
             continue;
         }
-        let mut c = Ck { sigs: &sigs, scope: Vec::new(), err: None };
+        let mut c = Ck { sigs: &sigs, scope: Vec::new(), err: None, name: d.name(), heap: Heap::Computes };
         c.decl(d);
-        if let Some((code, pos, detail)) = c.err { ok[i] = false; found[i] = Some(Invalid { code, pos, detail, kind: d.kind().into(), name: d.name().into() }); }
+        if let Some((code, pos, detail)) = c.err { ok[i] = false; found[i] = Some(invalid(d, code, pos, detail)); }
     }
     loop {
-        let kept: Vec<&str> = decls.iter().zip(ok.iter()).filter(|(d, k)| **k && !matches!(d, Decl::Rule { .. })).map(|(d, _)| d.name()).collect();
-        let gone: Vec<String> = decls.iter().zip(ok.iter()).filter(|(d, k)| !**k && !matches!(d, Decl::Rule { .. }) && !kept.contains(&d.name())).map(|(d, _)| d.name().to_string()).collect();
+        let is_fn = |d: &Decl| matches!(d, Decl::Func { .. });
+        let kept: Vec<&str> = decls.iter().zip(ok.iter()).filter(|(d, k)| **k && is_fn(d)).map(|(d, _)| d.name()).collect();
+        let gone: Vec<String> = decls.iter().zip(ok.iter()).filter(|(d, k)| !**k && is_fn(d) && !kept.contains(&d.name())).map(|(d, _)| d.name().to_string()).collect();
         let mut changed = false;
         for (i, d) in decls.iter().enumerate() {
             if !ok[i] { continue; }
             if let Some((callee, pos)) = calls_any(d, &gone) {
                 ok[i] = false; changed = true;
-                found[i] = Some(Invalid { code: "CALLS_LEFT_OUT", pos, detail: format!("calls {}, which was left out", callee), kind: d.kind().into(), name: d.name().into() });
+                found[i] = Some(invalid(d, "CALLS_LEFT_OUT", pos, format!("calls {}, which was left out", callee)));
             }
         }
         if !changed { break; }
@@ -83,7 +137,7 @@ pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>) -> Vec<Decl> {
 fn calls_any(d: &Decl, gone: &[String]) -> Option<(String, Pos)> {
     fn e(x: &Expr, g: &[String]) -> Option<(String, Pos)> {
         match x {
-            Expr::Call(n, a, _, p) => { if g.contains(n) { return Some((n.clone(), *p)); } a.iter().find_map(|y| e(y, g)) }
+            Expr::Call(n, a, k, _, p) => { if g.contains(n) { return Some((n.clone(), *p)); } a.iter().chain(k.iter().map(|x| &x.1)).find_map(|y| e(y, g)) }
             Expr::At(_, s, _) => s.iter().find_map(|z| if let Seg::Ex(y) = z { e(y, g) } else { None }),
             Expr::Field(a, _, _) | Expr::Query(a, _) | Expr::Neg(a, _) | Expr::Not(a, _) => e(a, g),
             Expr::Index(a, b, _) | Expr::Bin(_, a, b, _) | Expr::Cmp(_, a, b, _) | Expr::And(a, b) | Expr::Or(a, b, _) => e(a, g).or_else(|| e(b, g)),
@@ -103,22 +157,26 @@ fn calls_any(d: &Decl, gone: &[String]) -> Option<(String, Pos)> {
         l.iter().find_map(|s| match s { Stmt::Bind(_, x, _) | Stmt::Ex(x) => e(x, g), Stmt::Op(_, t, _, v, _) => e(t, g).or_else(|| e(v, g)) })
     }
     match d {
-        Decl::Score { body, .. } | Decl::Fn { body, .. } => e(body, gone),
-        Decl::Rule { when, body, .. } => ss(when, gone).or_else(|| ss(body, gone)),
+        Decl::Func { body, .. } => e(body, gone),
+        Decl::Subscribe { handler, hpos, .. } => if gone.contains(handler) { Some((handler.clone(), *hpos)) } else { None },
     }
 }
 
-struct Ck<'a> { sigs: &'a [FnSig], scope: Vec<String>, err: Option<(&'static str, Pos, String)> }
+struct Ck<'a> { sigs: &'a [FnSig], scope: Vec<String>, err: Option<(&'static str, Pos, String)>, name: &'a str, heap: Heap }
 
 impl<'a> Ck<'a> {
     fn fail(&mut self, code: &'static str, pos: Pos, detail: String) { if self.err.is_none() { self.err = Some((code, pos, detail)); } }
     fn outside(&mut self, ctx: bool, pos: Pos, what: &str) {
-        if !ctx { self.fail("FAILABLE_OUTSIDE", pos, format!("{} can fail, so it belongs inside a failure context (if, for, when, a rule, a score or a <decides> function)", what)); }
+        if !ctx { self.fail("FAILABLE_OUTSIDE", pos, format!("{} can fail outside a failure context", what)); }
+    }
+    /// A step that needs `need`: refused when this function's effect is smaller.
+    fn needs(&mut self, need: Heap, pos: Pos, what: &str) {
+        if self.heap < need { let w = format!("{} is <{}> and {}", self.name, self.heap.name(), what); self.fail("EFFECT", pos, w); }
     }
     /// `not` binds tighter than comparisons and arithmetic (as in Verse), so `not A = B` is `(not A) = B`: refused at load.
     fn not_operand(&mut self, e: &Expr, pos: Pos) {
         if let Expr::Not(..) = e {
-            self.fail("NOT_OPERAND", pos, "not binds tighter than comparisons and arithmetic, so its value can't be used here".into());
+            self.fail("NOT_OPERAND", pos, "the value of not is used in a comparison or arithmetic".into());
         }
     }
     fn bind(&mut self, n: &str, pos: Pos) {
@@ -128,14 +186,17 @@ impl<'a> Ck<'a> {
     }
     fn decl(&mut self, d: &Decl) {
         match d {
-            Decl::Score { params, body, .. } => { for p in params { self.bind(p, d.pos()); } self.expr(body, true, false); }
-            Decl::Fn { params, body, decides, .. } => { for p in params { self.bind(p, d.pos()); } self.expr(body, *decides, false); }
-            Decl::Rule { params, when, body, .. } => {
-                for p in params { self.bind(p, d.pos()); }
-                for s in when { if let Stmt::Op(_, _, _, _, pos) = s { self.fail("OP_IN_WHEN", *pos, "when only decides whether the rule runs; ops go in its body".into()); } }
-                self.stmts(when, true, true);
-                let n = self.scope.len(); self.stmts(body, true, true); self.scope.truncate(n);
+            Decl::Func { name, params, named, body, pos, .. } => {
+                let sig = match self.sigs.iter().find(|s| s.name == *name) { Some(s) => s.clone(), None => return };
+                self.heap = sig.heap;
+                for p in params.iter().chain(named.iter()) { self.bind(p, *pos); }
+                self.expr(body, sig.fails, sig.heap == Heap::Transacts);
             }
+            Decl::Subscribe { handler, hpos, .. } => match self.sigs.iter().find(|s| s.name == *handler) {
+                None => self.fail("UNKNOWN_FUNCTION", *hpos, format!("there is no function {}", handler)),
+                Some(s) if s.heap != Heap::Transacts => { let w = format!("{} is <{}>, not <transacts>", handler, s.heap.name()); self.fail("EFFECT", *hpos, w); }
+                Some(_) => {}
+            },
         }
     }
     /// statements in their own scope (bindings end with the block)
@@ -145,7 +206,7 @@ impl<'a> Ck<'a> {
             Stmt::Bind(n, e, pos) => { self.expr(e, ctx, ops); self.bind(n, *pos); }
             Stmt::Ex(e) => self.expr(e, ctx, ops),
             Stmt::Op(k, t, _, v, pos) => {
-                if !ops { self.fail("OP_OUTSIDE", *pos, format!("{} writes the atlas, which only a rule (on ...) may do", k.name())); }
+                if !ops { self.needs(Heap::Transacts, *pos, &format!("writes the atlas with {}", k.name())); }
                 self.outside(ctx, *pos, k.name());
                 self.expr(t, true, ops); self.expr(v, ctx, ops);
             }
@@ -158,6 +219,7 @@ impl<'a> Ck<'a> {
             Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => {}
             Expr::Name(n, pos) => { if !self.scope.iter().any(|s| s == n) { self.fail("UNKNOWN_NAME", *pos, format!("{} isn't a parameter or a name bound with :=", n)); } }
             Expr::At(_, segs, pos) => {
+                self.needs(Heap::Reads, *pos, "reads the atlas");
                 self.outside(ctx, *pos, "reading the atlas (@)");
                 for s in segs { if let Seg::Ex(x) = s { self.expr(x, ctx, ops); } }
             }
@@ -174,22 +236,30 @@ impl<'a> Ck<'a> {
             Expr::And(a, b) => { self.expr(a, ctx, ops); self.expr(b, ctx, ops); }
             Expr::Or(a, b, _) => { self.expr(a, true, ops); self.expr(b, ctx, ops); }
             Expr::Not(a, pos) => { self.expr(a, true, ops); self.outside(ctx, *pos, "not"); }
-            Expr::Call(n, args, brackets, pos) => {
-                for a in args { self.expr(a, ctx, ops); }
+            Expr::Call(n, args, named, brackets, pos) => {
+                for a in args.iter().chain(named.iter().map(|x| &x.1)) { self.expr(a, ctx, ops); }
                 if self.scope.iter().any(|s| s == n) {
                     // x[i] on a local is an index
-                    if !*brackets || args.len() != 1 { self.fail("NOT_A_FUNCTION", *pos, format!("{} is a value, not a function", n)); return; }
+                    if !*brackets || args.len() != 1 || !named.is_empty() { self.fail("NOT_A_FUNCTION", *pos, format!("{} is a value, not a function", n)); return; }
                     self.outside(ctx, *pos, "indexing");
                     return;
                 }
-                let sig = match builtin(n) { Some((p, f)) => Some((p, f)), None => self.sigs.iter().find(|s| s.name == *n).map(|s| (s.params, s.fails)) };
-                let (np, fails) = match sig {
-                    Some(x) => x,
-                    None => { self.fail("UNKNOWN_FUNCTION", *pos, format!("there is no function {}", n)); return; }
+                let (np, want, fails, heap) = match builtin(n) {
+                    Some((p, f)) => (p, Vec::new(), f, Heap::Computes),
+                    None => match self.sigs.iter().find(|s| s.name == *n) {
+                        Some(s) => (s.params, s.named.clone(), s.fails, s.heap),
+                        None => { self.fail("UNKNOWN_FUNCTION", *pos, format!("there is no function {}", n)); return; }
+                    },
                 };
                 if np != args.len() { self.fail("ARITY", *pos, format!("{} takes {} argument(s), given {}", n, np, args.len())); return; }
-                if fails && !*brackets { self.fail("CALL_BRACKETS", *pos, format!("{} can fail, so it is called with brackets: {}[...]", n, n)); return; }
-                if !fails && *brackets { self.fail("CALL_BRACKETS", *pos, format!("{} can't fail, so it is called with parentheses: {}(...)", n, n)); return; }
+                for (i, (k, _)) in named.iter().enumerate() {
+                    if !want.contains(k) { self.fail("ARITY", *pos, format!("{} has no ?{}", n, k)); return; }
+                    if named[..i].iter().any(|x| x.0 == *k) { self.fail("ARITY", *pos, format!("?{} is given twice", k)); return; }
+                }
+                if let Some(k) = want.iter().find(|k| !named.iter().any(|x| x.0 == **k)) { self.fail("ARITY", *pos, format!("?{} isn't given", k)); return; }
+                if fails && !*brackets { self.fail("CALL_BRACKETS", *pos, format!("{} can fail and is called with parentheses", n)); return; }
+                if !fails && *brackets { self.fail("CALL_BRACKETS", *pos, format!("{} can't fail and is called with brackets", n)); return; }
+                if heap > self.heap { self.needs(heap, *pos, &format!("calls {}, which is <{}>", n, heap.name())); return; }
                 if fails { self.outside(ctx, *pos, &format!("calling {}", n)); }
             }
             Expr::List(l) => for x in l { self.expr(x, ctx, ops); },
@@ -217,7 +287,7 @@ impl<'a> Ck<'a> {
                     Gen::Range { var, from, to } => { self.expr(from, ctx, ops); self.expr(to, ctx, ops); self.bind(var, *pos); }
                 }
                 let what = if first { "first" } else { "for" };
-                for s in filters { if let Stmt::Op(_, _, _, _, p) = s { self.fail("OP_IN_FILTER", *p, format!("a {} filter only picks items; ops go in its body", what)); } }
+                for s in filters { if let Stmt::Op(_, _, _, _, p) = s { self.fail("OP_IN_FILTER", *p, format!("an op in a {} filter", what)); } }
                 self.stmts(filters, true, ops);
                 self.block(body, ctx, ops);
                 self.scope.truncate(n);

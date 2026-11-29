@@ -3,9 +3,9 @@
 //! Two kinds of failure:
 //! - a *decision* (soft): data that isn't there, a comparison that is false, a `<decides>` call that fails. A failure
 //!   context catches it, rolls back what it did and carries on (an `if` takes its next branch, a `for` skips the item,
-//!   `or` tries its right side, a rule doesn't run or proposes nothing).
+//!   `or` tries its right side, a `<decides>` handler proposes nothing).
 //! - a *fault* (hard): a value of the wrong kind, an argument not given, a bound reached. No context inside the
-//!   declaration catches it; the whole rule or score fails, alone, and nothing it did is kept.
+//!   declaration catches it; the whole handler or score fails, alone, and nothing it did is kept.
 //!
 //! Rollback: everything a context writes is held in its journal (`Tx`). Reads see the journal over the atlas
 //! snapshot. When a context fails, its journal goes back to how it was when the context began.
@@ -46,7 +46,7 @@ pub struct Ev<'a> {
 }
 
 #[derive(Debug, PartialEq)]
-pub enum RuleOut { Skipped(Fail), Done(Vec<OutOp>), Failed(Fail) }
+pub enum RuleOut { Done(Vec<OutOp>), Failed(Fail) }
 
 fn walk<'v>(v: &'v Val, path: &[String]) -> Option<&'v Val> {
     let mut cur = v;
@@ -224,14 +224,16 @@ impl<'a> Ev<'a> {
                 self.tx = saved; self.locals.truncate(n);
                 match r { Ok(_) => soft("NOT", *pos, "what follows not succeeded".into()), Err(f) if f.hard => Err(f), Err(_) => Ok(Val::Unit) }
             }
-            Expr::Call(n, args, brackets, pos) => {
+            Expr::Call(n, args, named, brackets, pos) => {
                 if let Some(v) = self.local(n).cloned() {
-                    if *brackets && args.len() == 1 { let i = self.expr(&args[0])?; return self.index(&v, &i, *pos); }
+                    if *brackets && args.len() == 1 && named.is_empty() { let i = self.expr(&args[0])?; return self.index(&v, &i, *pos); }
                     return hard("TYPE", *pos, format!("{} is a value, not a function", n));
                 }
                 let mut vals = Vec::with_capacity(args.len());
                 for a in args { vals.push(self.expr(a)?); }
-                self.call(n, vals, *pos)
+                let mut nv = Vec::with_capacity(named.len());
+                for (k, a) in named { nv.push((k.clone(), self.expr(a)?)); }
+                self.call(n, vals, nv, *pos)
             }
             Expr::List(l) => { let mut v = Vec::with_capacity(l.len()); for x in l { v.push(self.expr(x)?); } Ok(Val::List(v)) }
             Expr::Length(a, pos) => match self.expr(a)? {
@@ -343,25 +345,34 @@ impl<'a> Ev<'a> {
         match got { Some(Val::Null) | None => soft("MISSING", pos, "no entry there".into()), Some(x) => Ok(x.clone()) }
     }
 
-    fn call(&mut self, name: &str, args: Vec<Val>, pos: Pos) -> R<Val> {
-        if crate::check::builtin(name).is_some() { return builtin(name, args, pos); }
-        let d = match self.decls.iter().find(|d| matches!(d, Decl::Fn { .. } | Decl::Score { .. }) && d.name() == name) {
-            Some(d) => d, None => return hard("UNKNOWN_FUNCTION", pos, format!("there is no function {}", name)),
+    fn call(&mut self, name: &str, args: Vec<Val>, named: Vec<(String, Val)>, pos: Pos) -> R<Val> {
+        if crate::check::builtin(name).is_some() {
+            if !named.is_empty() { return hard("ARITY", pos, format!("{} has no named parameters", name)); }
+            return builtin(name, args, pos);
+        }
+        let (params, want, body) = match self.decls.iter().find(|d| matches!(d, Decl::Func { name: n, .. } if n == name)) {
+            Some(Decl::Func { params, named, body, .. }) => (params, named, body),
+            _ => return hard("UNKNOWN_FUNCTION", pos, format!("there is no function {}", name)),
         };
-        let (params, body) = match d { Decl::Fn { params, body, .. } | Decl::Score { params, body, .. } => (params, body), Decl::Rule { .. } => return hard("UNKNOWN_FUNCTION", pos, name.to_string()) };
         if params.len() != args.len() { return hard("ARITY", pos, format!("{} takes {} argument(s)", name, params.len())); }
+        if want.len() != named.len() || want.iter().any(|k| !named.iter().any(|x| x.0 == *k)) {
+            return hard("ARITY", pos, format!("{} takes the named arguments {}", name, want.iter().map(|k| format!("?{}", k)).collect::<Vec<_>>().join(", ")));
+        }
         if self.depth >= MAX_DEPTH { return hard("LIMIT", pos, format!("calls nested more than {} deep", MAX_DEPTH)); }
         self.depth += 1;
         let (base, n) = (self.base, self.locals.len());
         self.base = n;
         for (p, a) in params.iter().zip(args) { self.locals.push((p.clone(), a)); }
+        self.locals.extend(named);
         let r = self.expr(body);
         self.locals.truncate(n); self.base = base; self.depth -= 1;
         r
     }
 
     // ---------- running a declaration ----------
+    /// Binds a function's parameters, positional and named, by name from the request's arguments record.
     fn bind_args(&mut self, params: &[String], args: &Val, pos: Pos) -> R<()> {
+        if !matches!(args, Val::Rec(_)) { return hard("ARG_MISSING", pos, "the arguments are a record".into()); }
         for p in params {
             match args.get(p) {
                 Some(Val::Null) | None => return hard("ARG_MISSING", pos, format!("no value given for {}", p)),
@@ -371,35 +382,36 @@ impl<'a> Ev<'a> {
         Ok(())
     }
 
-    /// One rule, as its own failure context: `when` decides whether it runs; its body either does everything or nothing.
-    pub fn rule(mut self, d: &Decl, args: &Val) -> RuleOut {
-        let (params, when, body, pos) = match d { Decl::Rule { params, when, body, pos, .. } => (params, when, body, *pos), _ => return RuleOut::Failed(Fail { code: "TYPE", pos: d.pos(), detail: "not a rule".into(), hard: true }) };
-        if !matches!(args, Val::Rec(_)) { return RuleOut::Failed(Fail { code: "ARG_MISSING", pos, detail: "the event's arguments are a record".into(), hard: true }); }
-        if let Err(f) = self.bind_args(params, args, pos) { return RuleOut::Failed(f); }
-        match self.stmts(when) {
-            Ok(_) => {}
-            Err(f) if f.hard => return RuleOut::Failed(f),
-            Err(f) => return RuleOut::Skipped(f),
-        }
-        match self.stmts(body) {
+    /// The function `name`, with its parameters (positional, then named) and body.
+    fn func(&self, name: &str) -> Option<(Vec<String>, &'a Expr, Pos)> {
+        self.decls.iter().find_map(|d| match d {
+            Decl::Func { name: n, params, named, body, pos, .. } if n == name => Some((params.iter().chain(named.iter()).cloned().collect(), body, *pos)),
+            _ => None,
+        })
+    }
+
+    /// One subscription's handler, as its own failure context: it does everything or nothing.
+    pub fn handler(mut self, name: &str, args: &Val, at: Pos) -> RuleOut {
+        let (params, body, _) = match self.func(name) { Some(x) => x, None => return RuleOut::Failed(Fail { code: "UNKNOWN_FUNCTION", pos: at, detail: format!("there is no function {}", name), hard: true }) };
+        if let Err(f) = self.bind_args(&params, args, at) { return RuleOut::Failed(f); }
+        match self.expr(body) {
             Ok(_) => RuleOut::Done(self.tx.ops),
             Err(f) => RuleOut::Failed(f),
         }
     }
 
-    /// One score, as its own failure context: it gives its value or fails.
-    pub fn score(mut self, d: &Decl, args: &Val) -> R<Val> {
-        let (params, body, pos) = match d { Decl::Score { params, body, pos, .. } => (params, body, *pos), _ => return hard("TYPE", d.pos(), "not a score".into()) };
-        if !matches!(args, Val::Rec(_)) { return hard("ARG_MISSING", pos, "the score's arguments are a record".into()); }
-        self.bind_args(params, args, pos)?;
-        match self.expr(body)? { Val::Unit => hard("TYPE", pos, "a score gives a value".into()), v => Ok(v) }
+    /// One function run as a score: it gives its value or fails.
+    pub fn score(mut self, name: &str, args: &Val) -> R<Val> {
+        let (params, body, pos) = match self.func(name) { Some(x) => x, None => return hard("UNKNOWN_SCORE", Pos::default(), format!("there is no function {}", name)) };
+        self.bind_args(&params, args, pos)?;
+        match self.expr(body)? { Val::Unit => hard("TYPE", pos, format!("{} gives no value", name)), v => Ok(v) }
     }
 }
 
 pub fn pos_of(e: &Expr) -> Pos {
     match e {
         Expr::Name(_, p) | Expr::At(_, _, p) | Expr::Field(_, _, p) | Expr::Index(_, _, p) | Expr::Query(_, p) | Expr::Neg(_, p)
-        | Expr::Bin(_, _, _, p) | Expr::Cmp(_, _, _, p) | Expr::Or(_, _, p) | Expr::Not(_, p) | Expr::Call(_, _, _, p) | Expr::If(_, _, p)
+        | Expr::Bin(_, _, _, p) | Expr::Cmp(_, _, _, p) | Expr::Or(_, _, p) | Expr::Not(_, p) | Expr::Call(_, _, _, _, p) | Expr::If(_, _, p)
         | Expr::For(_, _, _, p) | Expr::First(_, _, _, p) | Expr::Length(_, p) | Expr::Interp(_, p) => *p,
         Expr::And(a, _) => pos_of(a),
         Expr::List(l) => l.first().map(pos_of).unwrap_or_default(),
