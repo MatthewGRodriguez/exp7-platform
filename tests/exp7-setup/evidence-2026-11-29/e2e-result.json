@@ -1,0 +1,250 @@
+{
+ "checks": [
+  {
+   "name": "page: no #plGates, no approve / changes buttons, no gate cards anywhere",
+   "pass": true
+  },
+  {
+   "name": "page: the Gates section only points at the composer and offers Open the composer",
+   "pass": true
+  },
+  {
+   "name": "page: Open the composer hides once the composer is mounted",
+   "pass": true
+  },
+  {
+   "name": "composer: a real click on a Layers row's prompt button opens the prompt window",
+   "pass": true
+  },
+  {
+   "name": "bridge: gates 1, 2 and 3 opened (test bridge)",
+   "pass": true
+  },
+  {
+   "name": "chain: every gate row is inside the run's own item (between its head and its end)",
+   "pass": true
+  },
+  {
+   "name": "chain: the item holds gates 1, 2 and 3 once each, with the buttons of each",
+   "pass": true
+  },
+  {
+   "name": "page: still no approve control outside after gates are open (no duplicate)",
+   "pass": true
+  },
+  {
+   "name": "painted: Approve buttons for the visible pending gates are the accent colour (not white, not ink)",
+   "pass": true
+  },
+  {
+   "name": "painted: Request changes buttons are paper-white inside their border",
+   "pass": true
+  },
+  {
+   "name": "stills: the images are laid over the window's list area only (clipped), taking no pointer events",
+   "pass": true
+  },
+  {
+   "name": "stills: made-up still-a/b/c are there for gate 1 (and still-a for gate 2), each inside the list and decoded",
+   "pass": true
+  },
+  {
+   "name": "stills: each image decodes to its fixture colour",
+   "pass": true
+  },
+  {
+   "name": "painted (screenshot): at the still-a / b / c slots the page shows the fixture colours, over the canvas",
+   "pass": true
+  },
+  {
+   "name": "click: a scripted (untrusted) pointerdown on Approve does nothing: gate 2 stays pending, the window says so",
+   "pass": true
+  },
+  {
+   "name": "chain: Request changes of gate 1 is reachable by scrolling the window",
+   "pass": true
+  },
+  {
+   "name": "click: a real click on Request changes with no note is refused (needs a note), nothing sent",
+   "pass": true
+  },
+  {
+   "name": "chain: Approve of gate 1 is reachable",
+   "pass": true
+  },
+  {
+   "name": "click: a real (trusted) click on Approve inside the chain approves gate 1 through the page",
+   "pass": true
+  },
+  {
+   "name": "run: the composer's ticker ran stage 1 by itself after the click (stage 1 PASS)",
+   "pass": true
+  },
+  {
+   "name": "chain: gate 1 now reads approved by you, folded, with no buttons; the other gates keep theirs",
+   "pass": true
+  },
+  {
+   "name": "chain: gate 3 lists its exact script with SHA-256",
+   "pass": true
+  },
+  {
+   "name": "chain: the script row is reachable",
+   "pass": true
+  },
+  {
+   "name": "click: a real click on the script row shows the exact script text inside the item",
+   "pass": true
+  },
+  {
+   "name": "chain: gate 2's note box is on screen with its buttons",
+   "pass": true
+  },
+  {
+   "name": "note: the real click focuses gate 2's note box and typing reaches it (no programmatic focus)",
+   "pass": true
+  },
+  {
+   "name": "click: Request changes with that note sets gate 2 to changes with the note; gate 3 stays pending",
+   "pass": true
+  },
+  {
+   "name": "no page errors",
+   "pass": true
+  }
+ ],
+ "errors": [],
+ "paint": {
+  "buttons": [
+   {
+    "stage": 1,
+    "state": "approved",
+    "rect": {
+     "x": 64,
+     "y": 636,
+     "w": 152,
+     "h": 32
+    },
+    "tl": [
+     125,
+     116,
+     168
+    ],
+    "inner": [
+     125,
+     116,
+     168
+    ],
+    "right": [
+     125,
+     116,
+     168
+    ]
+   },
+   {
+    "stage": 1,
+    "state": "changes",
+    "rect": {
+     "x": 228,
+     "y": 636,
+     "w": 152,
+     "h": 32
+    },
+    "tl": [
+     255,
+     255,
+     255
+    ],
+    "inner": [
+     255,
+     255,
+     255
+    ],
+    "right": [
+     255,
+     255,
+     255
+    ]
+   }
+  ],
+  "accent": null,
+  "list": {
+   "y0": 370,
+   "y1": 892
+  },
+  "dpr": 1
+ },
+ "stills": {
+  "box": {
+   "x": 700,
+   "y": 370,
+   "w": 560,
+   "h": 522
+  },
+  "imgs": [
+   {
+    "name": "still-a.png",
+    "x": 765,
+    "y": 523,
+    "w": 116,
+    "h": 86,
+    "nat": 96,
+    "rgb": [
+     200,
+     40,
+     40
+    ]
+   },
+   {
+    "name": "still-b.png",
+    "x": 891,
+    "y": 523,
+    "w": 116,
+    "h": 86,
+    "nat": 96,
+    "rgb": [
+     40,
+     160,
+     60
+    ]
+   },
+   {
+    "name": "still-c.png",
+    "x": 1017,
+    "y": 523,
+    "w": 116,
+    "h": 86,
+    "nat": 96,
+    "rgb": [
+     50,
+     70,
+     210
+    ]
+   },
+   {
+    "name": "still-a.png",
+    "x": 765,
+    "y": 797,
+    "w": 116,
+    "h": 86,
+    "nat": 96,
+    "rgb": [
+     200,
+     40,
+     40
+    ]
+   }
+  ],
+  "PW": {
+   "x": 700,
+   "y": 52,
+   "w": 560,
+   "h": 876
+  },
+  "PWL": {
+   "y": 318,
+   "h": 522
+  },
+  "pe": "none"
+ }
+}

@@ -656,9 +656,14 @@ t("every inline script in the page parses (no raw </script> inside script string
   const auto = html.indexOf("function autorun()");
   const proofBranch = html.indexOf('q.get("composer-proof") === "1"', auto);
   const proofReturn = html.indexOf("return;", proofBranch);
-  const autoConnect = html.indexOf("connectBridge()", auto);
-  assert.ok(auto >= 0 && proofBranch > auto && proofReturn > proofBranch && autoConnect > proofReturn,
-    "composer-proof=1 must return from autorun before any connectBridge() so it does not take over the WS");
+  const proofBody = html.slice(proofBranch, proofReturn);
+  // the only connectBridge() inside the proof branch is the explicit opt-in ?connect=1 (a test host that cannot click); a plain ?composer-proof=1 never connects
+  const inProof = proofBody.match(/connectBridge\(\)/g) || [];
+  assert.ok(auto >= 0 && proofBranch > auto && proofReturn > proofBranch, "composer-proof=1 returns from autorun");
+  assert.ok(inProof.length === 0 || (inProof.length === 1 && /q\.get\("connect"\) === "1" \? connectBridge\(\)/.test(proofBody)),
+    "composer-proof=1 must not connectBridge() unless ?connect=1 is given, so it does not take over the WS");
+  const autoConnect = html.indexOf("connectBridge()", proofReturn);
+  assert.ok(autoConnect > proofReturn, "the autorun=1 branch still connects after the proof branch has returned");
   // composer-webkit-probe.html is Safari-supporting evidence only; Shortcuts WKWebView is the acceptance host.
   const probe = readFileSync(new URL("./exp7-composer/composer-webkit-probe.html", import.meta.url), "utf8");
   assert.match(probe, /composer\/composer-embed\.js/);
