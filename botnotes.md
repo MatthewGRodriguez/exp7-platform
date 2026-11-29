@@ -244,6 +244,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Claude's defaults, open to Matthew:** Verse's modules are left out until two apps share circuit code; a loop gives nothing (Verse gives `true`); `break` can't leave a `for` body inside a loop.
   - **Ash:** new load codes `BREAK`, `RETURN`, `UNREACHABLE`, `NO_EXIT`, `DEFER`, `CASE`; 1.8.129 is taken by this release.
 
+- **Matthew (2026-11-29), his words:** "do concurrency".
+- **Claude (2026-11-29): phase V6 built (Exp7 1.8.130, circuit language version 7), Chrome check on his Mac passed; PRs exp7-jrender #59 then exp7-platform #161 for Matthew to merge.**
+  - **In:** `<suspends>` functions, `Sleep(Seconds)`, `spawn{ F(X) }` giving a `task(t)` and `T.Await()`, `sync` (a tuple of its arms), `race` (the first arm to end, the rest cancelled), `rush` (the first arm, the rest running until the call ends) and `branch` (beside the call, cancelled when it ends). A request runs on a clock of its own from 0 seconds, one task at a time in a fixed order, so a run is the same every time.
+  - **Stricter than official Verse:** a task that faults fails alone and the rest carry on (listed in `failed_tasks`, recorded as `CIRCUIT_FAILED`, what it changed stays), and whoever needs its value faults; a step suspends only where a whole value stands, never inside a larger expression, a failure context or a `defer` (`SUSPENDS`); `race`, `sync` and `rush` need two arms (`ARMS`); arms get their own copies of names and can't `set` an outer one (`ARM_SET`); `spawn` takes one call (`SPAWN`); `<suspends>` with `<decides>` is refused; at most 1,024 tasks and a day of clock per run, and a negative `Sleep` is a fault.
+  - **Claude's defaults, open to Matthew:** spawned and branch tasks start when the starter next waits or ends (Verse starts them at once); the run waits for every spawned task; the wasm grew from 258 KB to 325 KB. Modules stay held back.
+  - **Ash:** new load codes `SUSPENDS`, `ARMS`, `ARM_SET`, `SPAWN`; `fire` answers carry `tasks` (how many failed alone); 1.8.130 is taken by this release.
+
 ### Idea 2: building the apps' control as part of Exp7
 
 - **Matthew (2026-11-22 16:17 CT), his words:** "maybe considering building the apps control as part of the exp7"
@@ -484,6 +491,10 @@ node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=proc
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-29, Claude (V6)
+
+- Matthew: "do concurrency". Built phase V6 of matching real Verse (Exp7 1.8.130, circuit language version 7): `<suspends>`, `Sleep`, `spawn`/`Await`, `sync`, `race`, `rush` and `branch` on a per-request clock, with a task that faults failing alone; details under Idea 1. No app uses the language yet, so nothing on screen changes. Chrome check on Matthew's Mac passed (lean sha matched release.json, Exp7Lang version 7, every form ran in clock order, a failing task failed alone, the clock bound held, storage cleared). PRs for Matthew to merge: exp7-jrender #59 first, then exp7-platform #161.
 
 ### 2026-11-29, Claude (V5)
 
