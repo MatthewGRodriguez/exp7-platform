@@ -14,8 +14,90 @@ const bridge = block(/^<script type="text\/plain" data-exp7-bridge>\n([\s\S]*?)^
 const decodePng = new Function("zlib", "Buffer", bridge.match(/function decodePng[\s\S]*?\n}\n/)[0] + "; return decodePng;")(zlib, Buffer);
 const ex = JSON.parse(readFileSync(new URL("./exp7-d20-example-spec.json", import.meta.url), "utf8"));
 const clone = () => JSON.parse(JSON.stringify(ex));
-let n = 0; const t = (name, f) => { f(); n++; console.log("ok", name); };
+let n = 0; const t = (name, f) => { if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return; f(); n++; console.log("ok", name); }; // ONLY=<regexp> runs the matching checks
 const g = P.icosa(ex.object.edgeMm), nums = P.numbering(g);
+
+/* ---- shadow-catcher fixtures, and a painter for the draw plan (pixels, not shape counts) ---- */
+const LINv = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const UNLINv = (v) => 255 * (v <= 0.0031308 ? Math.max(0, v) * 12.92 : 1.055 * Math.min(1, v) ** (1 / 2.4) - 0.055);
+const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lumOfEnc = (c) => 0.2126 * LINv(c[0]) + 0.7152 * LINv(c[1]) + 0.0722 * LINv(c[2]);
+// a soft shadow on a 230-grey ground: a box-shaped shadow, a logistic edge, shifted along the light by the model's px/mm times the lift
+// (times o.gain: a finite light shifts a bit more than a distant one), wider and a little lighter the higher the lift
+function softCatchers(L, S, o = {}) {
+  const W = S.cam.renderW, H = S.cam.renderH, sc = L.render.scale, pr = P.object.shadowModel(L, S).offsetPerMm, out = {};
+  const xa = W * 0.3, xb = W * 0.7, ya = H * 0.5, yb = H * 0.8, g = LINv(230);
+  S.P.forEach((p) => {
+    if (p.hidden) return;
+    const lift = p.liftMm || 0, k = (o.sign == null ? 1 : o.sign) * (o.gain == null ? 1.15 : o.gain) * (o.shift ? o.shift(lift) : lift) * sc, dx = pr[0] * k, dy = pr[1] * k;
+    const sig = o.sigma ? o.sigma(lift) : 5 + 4 * lift, peak = o.peak ? o.peak(lift) : 0.5 - 0.02 * lift, d = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dd = Math.min(x + 0.5 - (xa + dx), xb + dx - x - 0.5, y + 0.5 - (ya + dy), yb + dy - y - 0.5), sh = o.none ? 0 : peak / (1 + Math.exp(-dd / sig)), v = Math.round(UNLINv(g * (1 - sh))), q = (y * W + x) * 4;
+      d[q] = d[q + 1] = d[q + 2] = v; d[q + 3] = 255;
+    }
+    out[p.name] = { w: W, h: H, data: d };
+  });
+  return out;
+}
+// shapes (plan form: anchors/holes of {p}, fill hex, alpha, gradient with stops 0..100) -> polygons with a colour, painted over bg in encoded space
+function planToPaint(shapes) {
+  return shapes.map((s) => ({ polys: [s.anchors.map((a) => a.p)].concat((s.holes || []).map((h) => h.map((a) => a.p))), fill: s.fill ? hexToRgb(s.fill) : null, alpha: s.alpha == null ? 1 : s.alpha,
+    gradient: s.gradient ? { from: s.gradient.from, to: s.gradient.to, stops: s.gradient.stops.map((t) => ({ at: t.location / 100, c: hexToRgb(t.color), a: t.opacity / 100 })) } : null }));
+}
+function paintShapes(items, W, H, sc, bg) {
+  const rgb = new Float32Array(W * H * 3); for (let q = 0; q < W * H; q++) { rgb[q * 3] = bg[0]; rgb[q * 3 + 1] = bg[1]; rgb[q * 3 + 2] = bg[2]; }
+  items.forEach((it) => {
+    const E = []; let y0 = 1e9, y1 = -1e9;
+    it.polys.forEach((P2) => P2.forEach((a, i) => { const b = P2[(i + 1) % P2.length]; E.push([a[0] * sc, a[1] * sc, b[0] * sc, b[1] * sc]); y0 = Math.min(y0, a[1] * sc); y1 = Math.max(y1, a[1] * sc); }));
+    for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(H - 1, Math.ceil(y1)); y++) {
+      const yc = y + 0.5, xs = [];
+      E.forEach((e) => { if ((e[1] <= yc) !== (e[3] <= yc)) xs.push(e[0] + (yc - e[1]) * (e[2] - e[0]) / (e[3] - e[1])); });
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.max(0, Math.ceil(xs[i] - 0.5)); x <= Math.min(W - 1, Math.ceil(xs[i + 1] - 0.5) - 1); x++) {
+        let c = it.fill, a = it.alpha;
+        if (it.gradient) {
+          const gd = it.gradient, vx = (gd.to[0] - gd.from[0]) * sc, vy = (gd.to[1] - gd.from[1]) * sc, t = Math.max(0, Math.min(1, ((x + 0.5 - gd.from[0] * sc) * vx + (yc - gd.from[1] * sc) * vy) / Math.max(1e-9, vx * vx + vy * vy)));
+          let k = 0; while (k < gd.stops.length - 2 && t > gd.stops[k + 1].at) k++;
+          const s0 = gd.stops[k], s1 = gd.stops[k + 1], u = Math.max(0, Math.min(1, (t - s0.at) / Math.max(1e-9, s1.at - s0.at)));
+          c = [0, 1, 2].map((j) => s0.c[j] + (s1.c[j] - s0.c[j]) * u); a = s0.a + (s1.a - s0.a) * u;
+        }
+        const q = (y * W + x) * 3; for (let j = 0; j < 3; j++) rgb[q + j] = rgb[q + j] * (1 - a) + c[j] * a;
+      }
+    }
+  });
+  return { w: W, h: H, rgb };
+}
+const greyOf = (img, q) => UNLINv(lumOfEnc([img.rgb[q * 3], img.rgb[q * 3 + 1], img.rgb[q * 3 + 2]]));
+// what DesignCraft keeps for a drawing run through dcSteps, then read back by dcToArtSvg (the compiler's subset): returns the SVG's paint items
+function viaDesignCraft(drawing, w, h) {
+  const st = P.dcSteps({ w, h, drawings: [drawing] }), rgb01 = (hex) => { const c = hexToRgb(hex); return { model: "rgb", r: c[0] / 255, g: c[1] / 255, b: c[2] / 255 }; };
+  const swatches = [{ name: "[None]", value: { kind: "none" } }].concat(st.swatches.map((s) => ({ name: s.params.name, value: { kind: "color", color: rgb01(s.params.color) } }))), items = [];
+  let gn = 0;
+  st.roles.forEach((role, ri) => {
+    let cur = null;
+    st.batches[role].forEach((step) => {
+      const q = step.params;
+      if (step.command === "path.create") { cur = { id: items.length + 1, layer: ri + 1, shape: "path", path: { subpaths: [{ anchors: q.anchors, closed: true }] }, fill: { swatch: "[None]" }, stroke: { swatch: "[None]" }, opacity: 1 }; items.push(cur); }
+      else if (step.command === P.DC_COMPOUND) { cur = { id: items.length + 1, layer: ri + 1, shape: "path", path: { subpaths: q.paths.map((A) => ({ anchors: A, closed: true })) }, fill: { swatch: "[None]" }, stroke: { swatch: "[None]" }, opacity: 1 }; items.push(cur); }
+      else if (step.command === "object.fill") cur.fill = q.swatch === "[None]" ? { swatch: "[None]" } : { swatch: q.swatch, tint: 1 };
+      else if (step.command === "object.stroke") cur.stroke = q.swatch === "[None]" ? { swatch: "[None]" } : { swatch: q.swatch, weight: q.weight, align: "center" };
+      else if (step.command === "object.opacity") cur.opacity = q.opacity;
+      else if (step.command === "object.gradient") { const name = "G" + (++gn); swatches.push({ name, value: { kind: "gradient", gradient: { kind: "Linear", stops: q.stops.map((t) => ({ offset: t.location / 100, color: rgb01(t.color), opacity: t.opacity / 100, midpoint: 0.5 })) } } }); cur.fill = { swatch: name, tint: 1, gradientVector: [q.from[0], q.from[1], q.to[0], q.to[1]] }; }
+      else throw new Error("unmocked DesignCraft step " + step.command);
+    });
+  });
+  const doc = { swatches, layers: P.ROLES.map((r, i) => ({ id: i + 1, name: r })), spreads: [{ pages: [{ width: w, height: h, x: 0, y: 0 }], items }] };
+  const svg = P.dcToArtSvg(doc, ["x"]).svg, grads = {};
+  [...svg.matchAll(/<linearGradient id="(g\d+)" gradientUnits="userSpaceOnUse" x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)">(.*?)<\/linearGradient>/g)].forEach((m) => {
+    grads[m[1]] = { from: [+m[2], +m[3]], to: [+m[4], +m[5]], stops: [...m[6].matchAll(/<stop offset="([-\d.]+)" stop-color="#([0-9A-F]{6})" stop-opacity="([-\d.]+)"\/>/g)].map((t) => ({ at: +t[1], c: hexToRgb("#" + t[2]), a: +t[3] })) };
+  });
+  return [...svg.matchAll(/<path d="([^"]*)" fill="([^"]*)"\/>/g)].map((m) => {
+    const polys = m[1].split("M").slice(1).map((sub) => [...sub.matchAll(/([-\d.]+) ([-\d.]+)/g)].map((v) => [+v[1], +v[2]]));
+    if (/\sC/.test(m[1])) throw new Error("curves are not painted by this test painter");
+    const f = m[2]; if (f.startsWith("url(#")) return { polys, fill: null, alpha: 1, gradient: grads[f.slice(5, -1)] };
+    return { polys, fill: hexToRgb(f), alpha: f.length === 9 ? parseInt(f.slice(7, 9), 16) / 255 : 1, gradient: null };
+  });
+}
 
 t("example spec is valid", () => { const r = P.validate(ex); assert.deepEqual(JSON.parse(JSON.stringify(r.errors || [])), []); assert.ok(r.ok); });
 t("spec: unknown key fails; press over 120 ms fails", () => { const s = clone(); s.extra = 1; assert.match(P.validate(s).errors.join(), /extra/); const u = clone(); u.timing.pressMs = 200; assert.match(P.validate(u).errors.join(), /pressMs/); });
@@ -253,7 +335,7 @@ t("mask trace: synthetic renders give per-part silhouettes, tone bands with grad
     images[p.name] = mk((x, y) => lever(x, y, lift) ? [120 + (x - 240) / 2, 100 + (x - 240) / 2, 200] : plate(x, y) ? (x < 240 ? [150, 200, 170] : [190, 240, 210]) : (x > 280 + lift && x < 330 + lift && y > 300 && y < 480 ? [150, 150, 150] : [230, 230, 230]));
     ids[p.name] = mk((x, y) => lever(x, y, lift) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]);
   });
-  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, ids))), idle = f.poses.idle;
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, ids, softCatchers(L, S)))), idle = f.poses.idle;
   assert.equal(f.mode, "masks"); assert.deepEqual(idle.order.slice().sort(), ["Lever", "Plate"]);
   const pl = idle.parts.find((x) => x.part === "Plate"), lv = idle.parts.find((x) => x.part === "Lever");
   assert.ok(pl.bands >= 2, "plate has two tones"); assert.ok(lv.layers.some((l) => l.gradient), "the lever's ramp becomes a gradient");
@@ -263,7 +345,7 @@ t("mask trace: synthetic renders give per-part silhouettes, tone bands with grad
   assert.deepEqual(idle.holes, []);
   // a through-hole in the plate is drawn as a cut-out of the plate's silhouette, named for the plate whichever part is painted first
   const idsH = Object.assign({}, ids); idsH.idle = mk((x, y) => (x >= 225 && x < 235 && y >= 400 && y < 420) ? [0, 0, 0] : lever(x, y, 0) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]);
-  const fH = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, idsH))), iH = fH.poses.idle;
+  const fH = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, idsH, softCatchers(L, S)))), iH = fH.poses.idle;
   assert.deepEqual(iH.holes.map((x) => [x.part, x.px]), [["Plate", 200]]);
   assert.ok(fH.notes.some((x) => /idle: the background shows through 1 hole\(s\), drawn as cut-outs: Plate 200 px/.test(x)), fH.notes.join("; "));
   const first = iH.parts[0], sil = first.layers[0];
@@ -275,7 +357,7 @@ t("mask trace: synthetic renders give per-part silhouettes, tone bands with grad
   assert.ok(bodyH.length >= 1 && bodyH.every((x) => x.holes.every((hh) => hh.every((a) => Array.isArray(a.p)))));
   // negative: a 2 x 2 px gap (under 6 px) is noise, not a hole
   const idsS = Object.assign({}, ids); idsS.idle = mk((x, y) => (x >= 225 && x < 227 && y >= 400 && y < 402) ? [0, 0, 0] : lever(x, y, 0) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]);
-  const iS = P.object.maskTrace(L, {}, images, idsS).poses.idle; assert.equal(iS.holes.length, 0); assert.ok(iS.parts.every((pp) => pp.layers.every((l) => (l.holes || []).every((hs) => hs.length === 0))));
+  const iS = P.object.maskTrace(L, {}, images, idsS, softCatchers(L, S)).poses.idle; assert.equal(iS.holes.length, 0); assert.ok(iS.parts.every((pp) => pp.layers.every((l) => (l.holes || []).every((hs) => hs.length === 0))));
 });
 t("holes: a pivot ring with a cross (4 background quadrants) traces to one compound silhouette and one DesignCraft compound path", () => {
   const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8")), S = P.object.setup(L), sc = L.render.scale;
@@ -286,7 +368,7 @@ t("holes: a pivot ring with a cross (4 background quadrants) traces to one compo
   const pivot = (x, y) => ring(x, y) || cross(x, y), lever = (x, y) => x >= 320 && x < 470 && y >= 250 && y < 280;
   const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
   S.P.forEach((p) => { if (p.hidden) return; images[p.name] = mk((x, y) => lever(x, y) ? [150, 120, 200] : pivot(x, y) ? [60, 60, 70] : [230, 230, 230]); ids[p.name] = mk((x, y) => lever(x, y) ? codes[2] : pivot(x, y) ? codes[1] : [0, 0, 0]); });
-  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, ids))), idle = f.poses.idle;
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, ids, softCatchers(L, S)))), idle = f.poses.idle;
   assert.equal(idle.holes.length, 4); assert.ok(idle.holes.every((x) => x.part === "Plate" && x.px > 850 && x.px < 910), JSON.stringify(idle.holes));
   const pv = idle.parts.find((x) => x.part === "Plate"), sil = pv.layers[0];
   assert.equal(sil.loops.length, 1); assert.equal(sil.holes[0].length, 4);
@@ -329,73 +411,12 @@ t("holes: negative cases (a hole outside every outer, a part ringing an earlier 
   for (const [ringId, islandId] of [[1, 2], [2, 1]]) {
     const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
     S.P.forEach((p) => { if (p.hidden) return; images[p.name] = mk((x, y) => inner(x, y) ? [150, 120, 200] : outer(x, y) ? [60, 60, 70] : [230, 230, 230]); ids[p.name] = mk((x, y) => inner(x, y) ? codes[islandId] : outer(x, y) ? codes[ringId] : [0, 0, 0]); });
-    const idle = P.object.maskTrace(L, {}, images, ids).poses.idle, names = ["Plate", "Lever"];
+    const idle = P.object.maskTrace(L, {}, images, ids, softCatchers(L, S)).poses.idle, names = ["Plate", "Lever"];
     assert.equal(idle.holes.length, 0); assert.deepEqual([...idle.order], [names[ringId - 1], names[islandId - 1]]);
   }
 });
 
-t("draw plan: one tight shadow per part, light-model offset, no hull slab, no hover tint", () => {
-  const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8")), S = P.object.setup(L), sc = L.render.scale;
-  const W = S.cam.renderW, H = S.cam.renderH, codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)];
-  const mk = (fill) => { const d = new Uint8Array(W * H * 4); for (let q = 0; q < W * H; q++) { const c = fill(q % W, Math.floor(q / W)); d[q * 4] = c[0]; d[q * 4 + 1] = c[1]; d[q * 4 + 2] = c[2]; d[q * 4 + 3] = 255; } return { w: W, h: H, data: d }; };
-  const plate = (x, y) => x >= 200 && x < 280 && y >= 200 && y < 480, lever = (x, y, lift) => x >= 240 && x < 470 && y >= 250 - lift && y < 280 - lift;
-  const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
-  S.P.forEach((p) => { if (p.hidden) return; const lift = Math.round((p.liftMm || 0) * 2); images[p.name] = mk((x, y) => lever(x, y, lift) ? [120, 100, 200] : plate(x, y) ? [150, 200, 170] : [230, 230, 230]); ids[p.name] = mk((x, y) => lever(x, y, lift) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]); });
-  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, ids)));
-  const inLoop = (Lp, x, y) => { let c = false; for (let i = 0, j = Lp.length - 1; i < Lp.length; j = i++) { const a = Lp[i], b = Lp[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-  const inShape = (s, x, y) => inLoop(s.anchors.map((a) => a.p), x, y) && !(s.holes || []).some((H) => inLoop(H.map((a) => a.p), x, y));
-  const mid = (s) => { const P = s.anchors.map((a) => a.p); return [P.reduce((a, p) => a + p[0], 0) / P.length, P.reduce((a, p) => a + p[1], 0) / P.length]; };
-  const plan = P.object.drawPlan(L, f), idle = plan.object.drawings.find((d) => d.id === "idle"), hover = plan.object.drawings.find((d) => d.id === "hover");
-  const shI = idle.shapes.filter((s) => s.role === "shadow"), shH = hover.shapes.filter((s) => s.role === "shadow");
-  const parts = [...new Set(f.poses.idle.parts.map((p) => p.part))];
-  assert.deepEqual([...new Set(shI.map((s) => s.part))].sort(), parts.slice().sort());
-  assert.ok(shI.length >= parts.length, "at least one shadow per part");
-  // ink, same alpha on idle and hover (the old hull used the hover pose's darker measured peak)
-  assert.ok(shI.every((s) => s.fill === L.palette.ink && shH.some((h) => h.part === s.part && h.fill === s.fill && h.alpha === s.alpha)));
-  const pr = P.object.shadowModel(L, S).offsetPerMm, idleP = S.P.find((p) => p.name === "idle"), hoverP = S.P.find((p) => p.name === "hover");
-  parts.forEach((name) => {
-    const a = shI.find((s) => s.part === name), b = shH.find((s) => s.part === name);
-    const hi = P.object.partHeightMm(S, idleP, name), hh = P.object.partHeightMm(S, hoverP, name);
-    const ownOf = (pose, part) => f.poses[pose].parts.find((p) => p.part === part).own.loops[0];
-    const cen = (Lp) => [Lp.reduce((s, q) => s + q[0], 0) / Lp.length, Lp.reduce((s, q) => s + q[1], 0) / Lp.length];
-    const ci = mid(a), ch = mid(b), coI = cen(ownOf("idle", name)), coH = cen(ownOf("hover", name));
-    assert.ok(Math.hypot(ci[0] - (coI[0] + pr[0] * hi), ci[1] - (coI[1] + pr[1] * hi)) < 1e-6, name + " idle offset follows the light model");
-    assert.ok(Math.hypot(ch[0] - (coH[0] + pr[0] * hh), ch[1] - (coH[1] + pr[1] * hh)) < 1e-6, name + " hover offset follows the light model at the lifted height");
-    assert.ok(hh - hi > 0.4, name + " hover is lifted");
-  });
-  // a point in the gap below the lever and to the right of the plate: the all-parts hull covers it; per-part shadows do not
-  const gap = [400 / sc, 400 / sc];
-  const hull = { anchors: P.object.shadowHull(L, S, idleP).map((q) => ({ p: q })) };
-  assert.ok(inShape(hull, gap[0], gap[1]), "the old hull slab filled the gap");
-  assert.ok(shI.every((s) => !inShape(s, gap[0], gap[1])), "tight shadows leave the gap");
-  // a through-hole in the plate is a hole in that part's own shadow, not only in the extended body silhouette
-  const idsH = Object.assign({}, ids); idsH.idle = mk((x, y) => (x >= 225 && x < 235 && y >= 400 && y < 420) ? [0, 0, 0] : lever(x, y, 0) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]);
-  const fH = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, idsH)));
-  const plSh = P.object.drawPlan(L, fH).object.drawings.find((d) => d.id === "idle").shapes.filter((s) => s.role === "shadow" && s.part === "Plate");
-  assert.ok(plSh.some((s) => (s.holes || []).length >= 1));
-  assert.ok(plSh.every((s) => !inShape(s, 230 / sc, 410 / sc)), "the plate's shadow is see-through at the hole");
-});
-t("draw plan: a pivot ring+cross casts a see-through shadow (4 holes), not a solid disc", () => {
-  const L = JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8")), S = P.object.setup(L), sc = L.render.scale;
-  const W = S.cam.renderW, H = S.cam.renderH, codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)];
-  const mk = (fill) => { const d = new Uint8Array(W * H * 4); for (let q = 0; q < W * H; q++) { const c = fill(q % W, Math.floor(q / W)); d[q * 4] = c[0]; d[q * 4 + 1] = c[1]; d[q * 4 + 2] = c[2]; d[q * 4 + 3] = 255; } return { w: W, h: H, data: d }; };
-  const cx = 240, cy = 340, ring = (x, y) => { const r = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); return r >= 40 && r < 52; }, cross = (x, y) => (Math.abs(x + 0.5 - cx) < 5 && Math.abs(y + 0.5 - cy) < 52) || (Math.abs(y + 0.5 - cy) < 5 && Math.abs(x + 0.5 - cx) < 52);
-  const pivot = (x, y) => ring(x, y) || cross(x, y), lever = (x, y) => x >= 320 && x < 470 && y >= 250 && y < 280;
-  const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
-  S.P.forEach((p) => { if (p.hidden) return; images[p.name] = mk((x, y) => lever(x, y) ? [150, 120, 200] : pivot(x, y) ? [60, 60, 70] : [230, 230, 230]); ids[p.name] = mk((x, y) => lever(x, y) ? codes[2] : pivot(x, y) ? codes[1] : [0, 0, 0]); });
-  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, images, ids)));
-  const sh = P.object.drawPlan(L, f).object.drawings.find((d) => d.id === "idle").shapes.filter((s) => s.role === "shadow" && s.part === "Plate");
-  assert.ok(sh.some((s) => (s.holes || []).length === 4), JSON.stringify(sh.map((s) => (s.holes || []).length)));
-  const inLoop = (Lp, x, y) => { let c = false; for (let i = 0, j = Lp.length - 1; i < Lp.length; j = i++) { const a = Lp[i], b = Lp[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-  const inShape = (s, x, y) => inLoop(s.anchors.map((a) => a.p), x, y) && !(s.holes || []).some((H) => inLoop(H.map((a) => a.p), x, y));
-  const pr = P.object.shadowModel(L, S).offsetPerMm, h = P.object.partHeightMm(S, S.P.find((p) => p.name === "idle"), "Plate");
-  // a quadrant centre (near 240-25, 340-25) plus the model offset is outside the shadow
-  const qx = (cx - 25) / sc + pr[0] * h, qy = (cy - 25) / sc + pr[1] * h;
-  assert.ok(sh.every((s) => !inShape(s, qx, qy)), "pivot shadow is see-through in a quadrant");
-  const rx = (cx + 46) / sc + pr[0] * h, ry = cy / sc + pr[1] * h;
-  assert.ok(sh.some((s) => inShape(s, rx, ry)), "the ring itself still casts a shadow");
-});
-
+/* the per-part ghost shadow tests (a flat copy of each part's outline shifted by the light model) are gone: the drawn shadow now comes only from the shadow-catcher renders; see "shadow catcher" tests below */
 t("cursor hits: handle=scale-nwse, pivot (holes are move), rotate-ne, object box=move; missing part fails", () => {
   const sq = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
   const part = (name, loops, holes) => ({ part: name, own: { loops, holes: holes || loops.map(() => []) } });
@@ -518,7 +539,11 @@ t("stage 11 is a gated composer on the official pipeline (0..11)", () => {
   assert.match(bridge, /function serveComposer/);
   assert.match(bridge, /function loadGates/);
   assert.match(bridge, /exp7-bridge-gates\/1/);
-  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.4"/);
+  assert.match(bridge, /BRIDGE_VERSION = "0\.9\.6"/);
+  assert.match(bridge, /readBody\(req, 400e6\); \} catch \(e\) \{ reject\(res, 413, "view-store too large"/);
+  assert.match(bridge, /readBody\(req, 400e6\); \} catch \(e\) \{ reject\(res, 413, "view-art too large"/);
+  assert.match(bridge, /st\.size > 400e6/);
+  assert.match(bridge, /timeoutMs: 21600000/);
   assert.match(bridge, /pathName === "\/view-store"/);
   assert.match(bridge, /exp7-view-store\/1/);
   assert.match(bridge, /pathName === "\/view-art"/);
@@ -672,6 +697,136 @@ t("Safari-supporting only: shared embed still builds srcdoc HTML with pack param
   assert.match(out, /from ["']blob:null\/lib["']/);
   assert.match(out, /from ["']blob:null\/fx["']/);
   assert.ok(out.indexOf("<head>") >= 0 && out.indexOf("window.__COMPOSER_PACK__") > out.indexOf("<head>"));
+});
+
+/* ---- shadow catcher, per-pose opacity (fade), strict failures, painted-pixel checks ---- */
+const leverSpec = () => JSON.parse(readFileSync(new URL("./exp7-object-specs/lever.json", import.meta.url), "utf8"));
+const fadeSpec = () => { const s = leverSpec(); s.motions.push({ id: "veil", trigger: "press", part: "Lever", kind: "fade", from: 0, to: 1, durationMs: 220, easing: "easeOut", release: { durationMs: 380, easing: "easeOut" } }); return s; };
+// synthetic renders of the two lever parts (flat id masks, a ramp on the lever) + the soft catchers; the lever is fixed at 240..470 x 250..280
+function synthRenders(L, S, o = {}) {
+  const W = S.cam.renderW, H = S.cam.renderH, codes = [[0, 0, 0], P.object.idColor(1), P.object.idColor(2)];
+  const mk = (fill) => { const d = new Uint8Array(W * H * 4); for (let q = 0; q < W * H; q++) { const c = fill(q % W, Math.floor(q / W)); d[q * 4] = c[0]; d[q * 4 + 1] = c[1]; d[q * 4 + 2] = c[2]; d[q * 4 + 3] = 255; } return { w: W, h: H, data: d }; };
+  const plate = (x, y) => x >= 200 && x < 280 && y >= 200 && y < 480, lever = (x, y) => x >= 240 && x < 470 && y >= 250 && y < 280, ramp = (x) => [120 + (x - 240) / 2, 100 + (x - 240) / 2, 200];
+  const images = { ground: mk(() => [230, 230, 230]) }, ids = {};
+  S.P.forEach((p) => { if (p.hidden) return; images[p.name] = mk((x, y) => lever(x, y) ? ramp(x) : plate(x, y) ? [150, 200, 170] : [230, 230, 230]); ids[p.name] = mk((x, y) => lever(x, y) ? codes[2] : plate(x, y) ? codes[1] : [0, 0, 0]); });
+  return { images, ids, shadows: softCatchers(L, S, o), W, H };
+}
+const darkness = (img, q, bg) => UNLINv(lumOfEnc(bg)) - greyOf(img, q);
+t("shadow catcher: the traced rings are a soft gradient that the painted pixels reproduce, shifted along the light, not a ghost silhouette", () => {
+  const L = leverSpec(), S = P.object.setup(L), sc = L.render.scale, R = synthRenders(L, S), paper = hexToRgb(L.palette.paper);
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, R.images, R.ids, R.shadows)));
+  assert.equal(f.fits.source, "shadow-catcher render"); assert.ok(f.fits.linearity > 0.999 && f.fits.measuredAgrees > 0.999, JSON.stringify(f.fits));
+  assert.ok(Math.abs(f.fits.ratioToModel - 1.15) < 0.03, "the fit recovers the catcher's own 1.15 x drift: " + f.fits.ratioToModel); assert.ok(f.fits.sigmaPerMm > 1.5 && f.fits.peakPerMm < 0);
+  const plan = P.object.drawPlan(L, f), idle = plan.object.drawings.find((d) => d.id === "idle"), hover = plan.object.drawings.find((d) => d.id === "hover");
+  const sh = idle.shapes.filter((s) => s.role === "shadow");
+  assert.ok(sh.length >= 10 && sh.every((s) => s.part === undefined && s.fill === L.palette.ink && s.alpha > 0 && s.alpha < 0.5), "ring shapes of the ink, none per part: " + sh.length);
+  assert.ok(new Set(sh.map((s) => s.alpha)).size >= 10, "at least ten different ring alphas");
+  assert.ok(idle.shapes.every((s) => s.role !== "shadow" || s.part === undefined) && !idle.shapes.some((s) => s.role === "shadow" && JSON.stringify(s.anchors) === JSON.stringify(idle.shapes.find((b) => b.role === "body").anchors)), "no ghost copy of a part's outline");
+  const W = R.W, H = R.H, paintOf = (d, roles) => paintShapes(planToPaint(d.shapes.filter((s) => roles.includes(s.role))), W, H, sc, paper);
+  // 1. the painted shadow is the catcher's shadow: expected grey = unlin(paperLin (1 - S)) where S = 1 - lum(catcher) / lum(ground)
+  const gLin = LINv(230), paperLin = lumOfEnc(paper), errs = [];
+  [["idle", idle], ["hover", hover]].forEach(([name, d]) => {
+    const img = paintOf(d, ["shadow"]), cat = R.shadows[name]; errs.length = 0; let dark = 0;
+    for (let q = 0; q < W * H; q++) { const Sx = Math.max(0, 1 - LINv(cat.data[q * 4]) / gLin), want = UNLINv(paperLin * (1 - (Sx < 0.03 ? 0 : Sx))); errs.push(Math.abs(greyOf(img, q) - want)); if (Sx > 0.1) dark++; }
+    const e = errs.slice().sort((a, b) => a - b), mean = errs.reduce((a, v) => a + v, 0) / errs.length;
+    assert.ok(dark > 2000, name + ": a real shadow"); assert.ok(mean < 1.2 && e[Math.floor(e.length * 0.999)] < 9, name + ": painted shadow vs catcher: mean abs grey error " + mean.toFixed(3) + ", 99.9th " + e[Math.floor(e.length * 0.999)].toFixed(2));
+  });
+  // 2. soft: across the shadow's edge the painted grey steps through many levels, monotonically (a ghost silhouette is one flat step)
+  const imI = paintOf(idle, ["shadow"]), row = Math.floor(H * 0.65), vals = []; for (let x = Math.floor(R.W * 0.3) - 60; x < Math.floor(R.W * 0.3) + 60; x++) vals.push(Math.round(greyOf(imI, row * W + x) * 4) / 4);
+  assert.ok(new Set(vals).size >= 8, "levels across the edge: " + new Set(vals).size); for (let i = 1; i < vals.length; i++) assert.ok(vals[i] <= vals[i - 1] + 0.5, "monotone into the shadow at " + i);
+  const cen = (img) => { let m = 0, cx = 0, cy = 0; const bgG = UNLINv(paperLin); for (let q = 0; q < W * H; q++) { const dk = Math.max(0, bgG - greyOf(img, q)); m += dk; cx += dk * ((q % W) + 0.5); cy += dk * (Math.floor(q / W) + 0.5); } return [cx / m, cy / m, m]; };
+  const cI = cen(imI), cH = cen(paintOf(hover, ["shadow"])), pr = P.object.shadowModel(L, S).offsetPerMm, d = [cH[0] - cI[0], cH[1] - cI[1]], dl = Math.hypot(d[0], d[1]);
+  const cosv = (d[0] * pr[0] + d[1] * pr[1]) / (dl * Math.hypot(pr[0], pr[1]));
+  assert.ok(cosv > 0.99, "the lifted shadow moves along the light (cos " + cosv.toFixed(4) + ")"); assert.ok(Math.abs(dl / (Math.hypot(pr[0], pr[1]) * 5 * sc * 1.15) - 1) < 0.08, "by the lift's amount: " + (dl / sc).toFixed(3) + " page px");
+  // 3. not a ghost: a good share of the shadow's footprint sits at partial darkness (a flat ghost has none)
+  let foot = 0, mid = 0, mx = 0; const bgG = UNLINv(paperLin); for (let q = 0; q < W * H; q++) mx = Math.max(mx, bgG - greyOf(imI, q));
+  for (let q = 0; q < W * H; q++) { const dk = bgG - greyOf(imI, q); if (dk > 0.05 * mx) { foot++; if (dk < 0.85 * mx) mid++; } }
+  assert.ok(mid / foot > 0.25, "partial-darkness share of the footprint " + (mid / foot).toFixed(2));
+  // 4. through DesignCraft's steps and the art SVG reader: the same pixels
+  const via = paintShapes(viaDesignCraft({ id: "idle", shapes: idle.shapes.filter((s) => s.role === "shadow") }, plan.object.w, plan.object.h), W, H, sc, paper); let worst = 0;
+  const direct = paintOf(idle, ["shadow"]); for (let q = 0; q < W * H; q++) worst = Math.max(worst, Math.abs(greyOf(via, q) - greyOf(direct, q)));
+  assert.ok(worst < 2.5, "DesignCraft round trip repaints the plan within 2.5 grey levels (ring alphas are 8-bit in the art SVG): " + worst.toFixed(2));
+});
+t("shadow catcher: strict, no fallback (missing pass, no shadow, wrong direction, no drift, non-linear drift, no softening, plan without rings)", () => {
+  const L = leverSpec(), S = P.object.setup(L), R = synthRenders(L, S), tr = (shadows, imgs = R) => P.object.maskTrace(L, {}, imgs.images, imgs.ids, shadows);
+  assert.throws(() => P.object.maskTrace(L, {}, R.images, R.ids), /no shadow-catcher render for pose idle/);
+  const miss = Object.assign({}, R.shadows); delete miss.hover; assert.throws(() => tr(miss), /no shadow-catcher render for pose hover .*no light-model shadow to fall back on/);
+  const small = Object.assign({}, R.shadows, { idle: { w: 8, h: 8, data: new Uint8Array(256) } }); assert.throws(() => tr(small), /differs from the ground render/);
+  assert.throws(() => tr(softCatchers(L, S, { none: true })), /shows no shadow/);
+  assert.throws(() => tr(softCatchers(L, S, { sign: -1 })), /off the light's direction/);
+  assert.throws(() => tr(softCatchers(L, S, { gain: 0.1 })), / x what the light's geometry gives/);
+  assert.throws(() => tr(softCatchers(L, S, { gain: 1, shift: (l) => l * l / 15 })), /not linear in the lift/);
+  assert.throws(() => tr(softCatchers(L, S, { sigma: (l) => 40 - 2 * l })), /penumbra does not widen/);
+  const f = JSON.parse(JSON.stringify(tr(R.shadows))); delete f.poses.idle.shadow.levels;
+  assert.throws(() => P.object.drawPlan(L, f), /no shadow-catcher rings in the fits/);
+  const g = JSON.parse(JSON.stringify(tr(R.shadows))); g.poses.hover.shadow = { found: false }; assert.throws(() => P.object.drawPlan(L, g), /drawn from the catcher pass or not at all/);
+  const h = JSON.parse(JSON.stringify(tr(R.shadows))); h.poses.idle.shadow.source = "light model"; assert.throws(() => P.object.drawPlan(L, h), /no light-model fallback/);
+  // a bridge run that never made the catcher renders is refused by stage 3's check (page code)
+  assert.match(html, /no shadow-catcher pass for: /); assert.match(html, /the Blender report does not say the shadow catcher ran/); assert.match(html, /no per-pose opacity recorded for the fading part/);
+});
+t("fade motion: validated (0..1, no axis, authored path only), eased like any motion, poses carry the opacity, geometry unchanged", () => {
+  const ok = fadeSpec(), r = P.validate(ok); assert.deepEqual(JSON.parse(JSON.stringify(r.errors || [])), []); assert.ok(r.ok);
+  const bad = (f, spec = fadeSpec) => { const c = spec(); f(c.motions.find((m) => m.id === "veil") || c.motions[0], c); return P.validate(c).errors.join(" | "); };
+  assert.match(bad((m) => { m.axis = [0, 0, 1]; }), /a fade has no axis/);
+  assert.match(bad((m) => { m.to = 1.5; }), /opacity 0\.\.1 for a fade/);
+  assert.match(bad((m) => { m.from = -0.2; }), /opacity 0\.\.1 for a fade/);
+  assert.match(bad((m) => { m.overshoot = 0.2; }), /none on a fade/);
+  assert.match(bad((m) => { m.kind = "wobble"; }), /rotate, translate or fade/);
+  assert.match(bad((m) => { m.to = 0; }), /must move/);
+  assert.match(bad((m, c) => { delete c.authoring; }), /fade needs the authored path/);
+  assert.match(bad((m) => { delete m.axis; m.kind = "rotate"; }), /axis: a non-zero/);
+  const M = P.object.compile(ok), poses = P.object.poses(M), by = Object.fromEntries(poses.map((p) => [p.name, p]));
+  assert.deepEqual(JSON.parse(JSON.stringify(P.object.fadeParts(M))), ["Lever"]); assert.equal(M.motions.find((m) => m.id === "veil").axis, null);
+  const op = (n) => P.object.opacity(M, "Lever", by[n]); assert.equal(op("idle"), 0); assert.equal(op("hover"), 0); assert.equal(op("end"), 1); assert.equal(P.object.opacity(M, "Plate", by.end), 1);
+  const up = poses.filter((p) => /^play-/.test(p.name)).map((p) => op(p.name)), down = poses.filter((p) => /^back-/.test(p.name)).map((p) => op(p.name));
+  assert.equal(up.length, 8); assert.ok(up.every((v, i) => v > 0 && v < 1 && (i === 0 || v > up[i - 1])), "play frames fade in: " + up.map((v) => v.toFixed(3)).join(" "));
+  assert.ok(down.every((v, i) => v > 0 && v < 1 && (i === 0 || v < down[i - 1])) && down[0] < 1, "back frames fade out: " + down.map((v) => v.toFixed(3)).join(" "));
+  // a parent's fade carries to its children
+  const kid = fadeSpec(); kid.object.parts.find((p) => p.name === "Lever").parent = "Plate"; kid.motions.find((m) => m.id === "veil").part = "Plate";
+  const Mk = P.object.compile(kid); assert.deepEqual(JSON.parse(JSON.stringify(P.object.fadeParts(Mk))).sort(), ["Lever", "Plate"]); assert.equal(P.object.opacity(Mk, "Lever", P.object.poses(Mk).find((p) => p.name === "end")), 1);
+  // params: fadeParts, the catcher switch, an opacity per pose, and matrices as without the fade motion
+  const prm = P.object.params(ok), plain = P.object.params(leverSpec());
+  assert.deepEqual(JSON.parse(JSON.stringify(prm.geometry.fadeParts)), ["Lever"]); assert.equal(prm.render.catcher, true); assert.equal(plain.geometry.fadeParts, undefined);
+  assert.ok(prm.poses.every((p) => typeof p.opacity.Lever === "number")); assert.equal(prm.poses.find((p) => p.name === "play-3").opacity.Lever, Math.round(op("play-3") * 1e6) / 1e6);
+  assert.deepEqual(JSON.parse(JSON.stringify(prm.poses.map((p) => p.matrices))), JSON.parse(JSON.stringify(plain.poses.map((p) => p.matrices)))); assert.match(JSON.stringify(P.object.stateTable(ok).json), /veil: press fade Lever 0->1 opacity over 220 ms/);
+  assert.ok(prm.poses.every((p) => p.values.veil != null));
+});
+t("fade: the part is drawn as exclusive tone regions at the pose's alpha, gone at alpha 0; painted pixels ramp with the alpha, through DesignCraft too", () => {
+  const L = fadeSpec(), S = P.object.setup(L), sc = L.render.scale, R = synthRenders(L, S), paper = hexToRgb(L.palette.paper), M = P.object.compile(L), by = Object.fromEntries(P.object.poses(M).map((p) => [p.name, p]));
+  const f = JSON.parse(JSON.stringify(P.object.maskTrace(L, {}, R.images, R.ids, R.shadows))), plan = P.object.drawPlan(L, f), W = R.W, H = R.H, k = f.calibration.exposureK;
+  const idle = f.poses.idle.parts.find((p) => p.part === "Lever"); assert.equal(idle.alpha, 0); assert.deepEqual(idle.layers, []); assert.equal(f.poses.idle.opacity.Lever, 0);
+  assert.ok(!plan.object.drawings.find((d) => d.id === "idle").shapes.some((s) => s.role === "body" && s.part === "Lever"), "nothing of the lever is drawn at alpha 0");
+  assert.ok(plan.object.drawings.find((d) => d.id === "idle").shapes.some((s) => s.role === "body" && s.part === "Plate"), "the plate still is");
+  const end = f.poses.end.parts.find((p) => p.part === "Lever"); assert.equal(end.alpha, 1); assert.equal(end.exclusive, false); assert.equal(end.layers[0].band, 0, "full opacity keeps the nested bands");
+  const lever = (d) => d.shapes.filter((s) => s.role === "body" && s.part === "Lever"), dark = [], dk = [];
+  const probe = []; for (let y = 256; y < 275; y += 2) for (let x = 300; x < 450; x += 2) probe.push(y * W + x);
+  for (let i = 0; i < 8; i++) {
+    const name = "play-" + i, pp = f.poses[name].parts.find((p) => p.part === "Lever"), a = P.object.opacity(M, "Lever", by[name]), d = plan.object.drawings.find((x) => x.id === name), ls = lever(d);
+    assert.ok(pp.exclusive && Math.abs(pp.alpha - a) < 1e-9, name + " exclusive at its alpha"); assert.ok(pp.layers.length >= 2 && pp.layers.every((ly) => ly.what.startsWith("exclusive tone region")), "no nested silhouette");
+    assert.ok(ls.every((s) => s.gradient ? s.alpha === 1 && s.gradient.stops.every((t) => Math.abs(t.opacity - a * 100) < 0.01) : Math.abs(s.alpha - Math.round(a * 1000) / 1000) < 1e-9), name + " every shape at the pose's alpha");
+    // exclusive: no two lever shapes of one pose overlap (so alphas never stack): the regions are disjoint pixel sets
+    const direct = paintShapes(planToPaint(ls), W, H, sc, paper), via = paintShapes(viaDesignCraft({ id: name, shapes: ls }, plan.object.w, plan.object.h), W, H, sc, paper);
+    let err = 0, sum = 0, worst = 0, n = 0; probe.forEach((q) => { const src = [R.images[name].data[q * 4], R.images[name].data[q * 4 + 1], R.images[name].data[q * 4 + 2]].map((c) => UNLINv(LINv(c) * k)), want = UNLINv(lumOfEnc([0, 1, 2].map((j) => paper[j] * (1 - a) + src[j] * a)));
+      err += Math.abs(greyOf(direct, q) - want); sum += UNLINv(lumOfEnc(paper)) - greyOf(direct, q); worst = Math.max(worst, Math.abs(greyOf(via, q) - greyOf(direct, q))); n++; });
+    assert.ok(err / n < 6, name + ": painted lever vs paper (1 - a) + traced colour x a, mean abs grey error " + (err / n).toFixed(2) + " at alpha " + a.toFixed(3)); assert.ok(worst < 1.5, name + ": DesignCraft round trip " + worst.toFixed(2));
+    dk.push(sum / n); dark.push(a);
+  }
+  assert.ok(dk.every((v, i) => i === 0 || v > dk[i - 1]), "painted darkness ramps up over the play frames: " + dk.map((v) => v.toFixed(1)).join(" "));
+  const ratios = dk.map((v, i) => v / dark[i]); assert.ok(Math.max(...ratios) / Math.min(...ratios) < 1.25, "painted darkness is proportional to alpha: " + ratios.map((v) => v.toFixed(1)).join(" "));
+  const back = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const d = plan.object.drawings.find((x) => x.id === "back-" + i), im = paintShapes(planToPaint(lever(d)), W, H, sc, paper); return probe.reduce((a, q) => a + UNLINv(lumOfEnc(paper)) - greyOf(im, q), 0) / probe.length; });
+  assert.ok(back.every((v, i) => i === 0 || v < back[i - 1]) && back[0] < Math.max(...dk) * 1.5, "painted darkness ramps down over the release frames: " + back.map((v) => v.toFixed(1)).join(" "));
+  const endImg = paintShapes(planToPaint(lever(plan.object.drawings.find((x) => x.id === "end"))), W, H, sc, paper), idleImg = paintShapes(planToPaint(lever(plan.object.drawings.find((x) => x.id === "idle"))), W, H, sc, paper);
+  assert.ok(probe.every((q) => greyOf(idleImg, q) === greyOf({ rgb: Float32Array.from(paper.concat(paper)) }, 0)), "alpha 0 paints nothing"); assert.ok(probe.reduce((a, q) => a + UNLINv(lumOfEnc(paper)) - greyOf(endImg, q), 0) / probe.length > Math.max(...dk), "full opacity is the darkest");
+});
+t("blender job: shadow-catcher render, fading materials, resume; Python parses; caps and timeouts raised", () => {
+  const job = new Function("return " + bridge.match(/^const BLENDER_JOB_PY = (".*");$/m)[1])();
+  for (const needle of ["CATCHER = bool(R.get(\"catcher\"))", "o.visible_camera = False", "o.visible_camera = True", ".shadow.png", "\"shadowPng\"", "Is Shadow Ray", "ShaderNodeBsdfTransparent", "ShaderNodeMixShader", "1.0 - min(1.0, max(0.0, float(opac[pid])))", "m0.copy()", "hide_render = hide", ".rec.json", ".job-key", "hashlib.sha256", "report[\"resumed\"]", "has no opacity for the fading part", "fade: part %s has no rendered object to fade"]) assert.ok(job.includes(needle), "job has " + needle);
+  const free = job.slice(job.indexOf("def run_free()")), iBeauty = free.indexOf("bpy.ops.render.render(write_still=True)"), iCat = free.indexOf("o.visible_camera = False"), iId = free.indexOf("rec[\"idPng\"] = ");
+  assert.ok(iBeauty > 0 && iCat > iBeauty && iId > iCat, "beauty, then the catcher, then the id pass");
+  assert.ok(free.indexOf("o.visible_camera = True") > iCat && free.indexOf("o.visible_camera = True") < iId, "camera visibility restored before the id pass");
+  const py = spawnSync("python3", ["-c", "import ast,sys; ast.parse(sys.stdin.read())"], { input: job, encoding: "utf8" }); if (py.error) console.log("  (python3 not found: job syntax not checked)"); else assert.equal(py.status, 0, py.stderr);
+  assert.match(bridge, /\/\/ \S|\/\*/); assert.match(html, /"pipeline\.blender_script" : "pipeline\.blender_job", dir: PL\.dir \}, 21660000\)/);
+  assert.match(bridge, /composer-result too large/); assert.match(bridge, /readBody\(req, 400e6\)/);
 });
 
 console.log(n + " checks passed");

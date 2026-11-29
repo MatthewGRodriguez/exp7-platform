@@ -1,0 +1,490 @@
+{
+ "fits": {
+  "offsetPerMm": [
+   0.25342180608231335,
+   -0.6067421567962327
+  ],
+  "predicted": {
+   "offsetPerMm": [
+    0.21378794479798557,
+    -0.43203321863944666
+   ],
+   "penumbraPerMmPx": 0.6042745831140093
+  },
+  "cos": 0.9979615672366429,
+  "ratio": 1.3640907890430718,
+  "r2": 0.999737677555827,
+  "sigma0": 2.259570792362924,
+  "sigmaPerMm": 0.26418005853950366,
+  "peak0": 1.0042653501033783,
+  "peakPerMm": -0.005079332419804164
+ },
+ "shadows": {
+  "idle": {
+   "rings": 36,
+   "distinctAlphas": 36,
+   "meanAbsGrey": 0.4347096154782144,
+   "p99": 3.308598462135592,
+   "p999": 41.512608282717,
+   "darkPx": 46903,
+   "partialShare": 0.26539122417333727,
+   "centroid": [
+    154.312973405807,
+    220.64437178675516
+   ],
+   "peakDarkness": 215.86720523827805
+  },
+  "hover": {
+   "rings": 36,
+   "distinctAlphas": 36,
+   "meanAbsGrey": 0.34088816851931214,
+   "p99": 4.3763683155099,
+   "p999": 13.147113424395627,
+   "darkPx": 47848,
+   "partialShare": 0.3976873626486475,
+   "centroid": [
+    155.01107285206552,
+    218.7848325824935
+   ],
+   "peakDarkness": 215.42993758622472
+  },
+  "play-3": {
+   "rings": 40,
+   "distinctAlphas": 35,
+   "meanAbsGrey": 0.22080346478856355,
+   "p99": 2.925227811458967,
+   "p999": 5.94058217592098,
+   "darkPx": 57396,
+   "partialShare": 0.6389596887785901,
+   "centroid": [
+    160.53738798747287,
+    213.67483635932567
+   ],
+   "peakDarkness": 199.22163328378232
+  },
+  "end": {
+   "rings": 38,
+   "distinctAlphas": 36,
+   "meanAbsGrey": 0.18410285921620495,
+   "p99": 2.8519572832733218,
+   "p999": 5.896734902681544,
+   "darkPx": 49587,
+   "partialShare": 0.5921024211125729,
+   "centroid": [
+    156.251739736328,
+    215.66963940128457
+   ],
+   "peakDarkness": 199.0182203311408
+  }
+ },
+ "hoverIdleShift": [
+  0.6980994462585102,
+  -1.8595392042616652
+ ],
+ "cos": 0.9949664021007152,
+ "puffs": [
+  {
+   "pid": "Puff1",
+   "series": [
+    {
+     "name": "idle",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-0",
+     "a": 0.529492,
+     "drawn": false
+    },
+    {
+     "name": "play-1",
+     "a": 0.977376,
+     "drawn": true,
+     "px": 389,
+     "meanErr": 4.525200733898748,
+     "darkness": 30.991621240640573
+    },
+    {
+     "name": "play-2",
+     "a": 1,
+     "drawn": true,
+     "px": 390,
+     "meanErr": 4.132960518991677,
+     "darkness": 31.396385622782876
+    },
+    {
+     "name": "play-3",
+     "a": 1,
+     "drawn": true,
+     "px": 390,
+     "meanErr": 4.419757558180151,
+     "darkness": 31.44797180283775
+    },
+    {
+     "name": "play-4",
+     "a": 0.971012,
+     "drawn": true,
+     "px": 390,
+     "meanErr": 4.1168321059474176,
+     "darkness": 29.40320146111662
+    },
+    {
+     "name": "play-5",
+     "a": 0.752976,
+     "drawn": true,
+     "px": 388,
+     "meanErr": 2.9648960369403548,
+     "darkness": 22.95380762624874
+    },
+    {
+     "name": "play-6",
+     "a": 0.148804,
+     "drawn": true,
+     "px": 387,
+     "meanErr": 0.6519428639437325,
+     "darkness": 4.386567195599528
+    },
+    {
+     "name": "play-7",
+     "a": 0,
+     "drawn": true,
+     "shapes": 0
+    },
+    {
+     "name": "end",
+     "a": 0,
+     "drawn": true,
+     "shapes": 0
+    },
+    {
+     "name": "back-0",
+     "a": 0.209062,
+     "drawn": true,
+     "px": 387,
+     "meanErr": 1.0745837003979097,
+     "darkness": 6.5995999757987125
+    },
+    {
+     "name": "back-1",
+     "a": 0.24913,
+     "drawn": true,
+     "px": 348,
+     "meanErr": 1.3055914620472744,
+     "darkness": 7.5180512997471105
+    },
+    {
+     "name": "back-2",
+     "a": 0.208505,
+     "drawn": true,
+     "px": 173,
+     "meanErr": 1.0849702337806457,
+     "darkness": 7.457323924345427
+    },
+    {
+     "name": "back-3",
+     "a": 0.142067,
+     "drawn": false
+    },
+    {
+     "name": "back-4",
+     "a": 0.080084,
+     "drawn": false
+    },
+    {
+     "name": "back-5",
+     "a": 0.035665,
+     "drawn": false
+    },
+    {
+     "name": "back-6",
+     "a": 0.010854,
+     "drawn": false
+    },
+    {
+     "name": "back-7",
+     "a": 0.00137,
+     "drawn": false
+    }
+   ]
+  },
+  {
+   "pid": "Puff2",
+   "series": [
+    {
+     "name": "idle",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-0",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-1",
+     "a": 0.599075,
+     "drawn": true,
+     "px": 183,
+     "meanErr": 3.279152212967691,
+     "darkness": 22.71821863334929
+    },
+    {
+     "name": "play-2",
+     "a": 0.985753,
+     "drawn": true,
+     "px": 577,
+     "meanErr": 4.41052250672,
+     "darkness": 22.369261837438664
+    },
+    {
+     "name": "play-3",
+     "a": 1,
+     "drawn": true,
+     "px": 582,
+     "meanErr": 3.9395796944118806,
+     "darkness": 22.22585707737454
+    },
+    {
+     "name": "play-4",
+     "a": 0.999998,
+     "drawn": true,
+     "px": 589,
+     "meanErr": 3.637700949464213,
+     "darkness": 22.039197843220947
+    },
+    {
+     "name": "play-5",
+     "a": 0.962963,
+     "drawn": true,
+     "px": 588,
+     "meanErr": 3.5740373550795734,
+     "darkness": 20.297447229020616
+    },
+    {
+     "name": "play-6",
+     "a": 0.720793,
+     "drawn": true,
+     "px": 590,
+     "meanErr": 2.842191368415832,
+     "darkness": 15.157365366514837
+    },
+    {
+     "name": "play-7",
+     "a": 0.076399,
+     "drawn": true,
+     "px": 592,
+     "meanErr": 0.3132167127475272,
+     "darkness": 1.6438750573029264
+    },
+    {
+     "name": "end",
+     "a": 0,
+     "drawn": true,
+     "shapes": 0
+    },
+    {
+     "name": "back-0",
+     "a": 0.209062,
+     "drawn": true,
+     "px": 578,
+     "meanErr": 0.8386544726701488,
+     "darkness": 4.79415305097168
+    },
+    {
+     "name": "back-1",
+     "a": 0.24913,
+     "drawn": true,
+     "px": 560,
+     "meanErr": 1.0994933895962054,
+     "darkness": 5.967842856217549
+    },
+    {
+     "name": "back-2",
+     "a": 0.208505,
+     "drawn": true,
+     "px": 378,
+     "meanErr": 1.1081646135599783,
+     "darkness": 5.4698700147856885
+    },
+    {
+     "name": "back-3",
+     "a": 0.142067,
+     "drawn": true,
+     "px": 66,
+     "meanErr": 1.1562661918614687,
+     "darkness": 7.384308947950295
+    },
+    {
+     "name": "back-4",
+     "a": 0.080084,
+     "drawn": false
+    },
+    {
+     "name": "back-5",
+     "a": 0.035665,
+     "drawn": false
+    },
+    {
+     "name": "back-6",
+     "a": 0.010854,
+     "drawn": false
+    },
+    {
+     "name": "back-7",
+     "a": 0.00137,
+     "drawn": false
+    }
+   ]
+  },
+  {
+   "pid": "Puff3",
+   "series": [
+    {
+     "name": "idle",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-0",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-1",
+     "a": 0,
+     "drawn": false
+    },
+    {
+     "name": "play-2",
+     "a": 0.661435,
+     "drawn": true,
+     "px": 72,
+     "meanErr": 3.8685332482157913,
+     "darkness": 10.281035847222821
+    },
+    {
+     "name": "play-3",
+     "a": 0.991755,
+     "drawn": true,
+     "px": 283,
+     "meanErr": 5.443756455931646,
+     "darkness": 39.134515784085366
+    },
+    {
+     "name": "play-4",
+     "a": 1,
+     "drawn": true,
+     "px": 286,
+     "meanErr": 4.288243317488405,
+     "darkness": 35.52551763521371
+    },
+    {
+     "name": "play-5",
+     "a": 0.99994,
+     "drawn": true,
+     "px": 286,
+     "meanErr": 4.669221229760271,
+     "darkness": 34.53683633474258
+    },
+    {
+     "name": "play-6",
+     "a": 0.953547,
+     "drawn": true,
+     "px": 288,
+     "meanErr": 4.072824060708949,
+     "darkness": 32.20631088722067
+    },
+    {
+     "name": "play-7",
+     "a": 0.685931,
+     "drawn": true,
+     "px": 284,
+     "meanErr": 2.6756034273993543,
+     "darkness": 22.975949333789757
+    },
+    {
+     "name": "end",
+     "a": 0,
+     "drawn": true,
+     "shapes": 0
+    },
+    {
+     "name": "back-0",
+     "a": 0.209062,
+     "drawn": true,
+     "px": 287,
+     "meanErr": 0.9803000150639084,
+     "darkness": 7.850094176987425
+    },
+    {
+     "name": "back-1",
+     "a": 0.24913,
+     "drawn": true,
+     "px": 266,
+     "meanErr": 1.6090273876177519,
+     "darkness": 8.80884975882126
+    },
+    {
+     "name": "back-2",
+     "a": 0.208505,
+     "drawn": true,
+     "px": 117,
+     "meanErr": 1.0374875688037464,
+     "darkness": 3.3526272458754365
+    },
+    {
+     "name": "back-3",
+     "a": 0.142067,
+     "drawn": false
+    },
+    {
+     "name": "back-4",
+     "a": 0.080084,
+     "drawn": false
+    },
+    {
+     "name": "back-5",
+     "a": 0.035665,
+     "drawn": false
+    },
+    {
+     "name": "back-6",
+     "a": 0.010854,
+     "drawn": false
+    },
+    {
+     "name": "back-7",
+     "a": 0.00137,
+     "drawn": false
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "idle: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px",
+  "hover: the background shows through 1 hole(s), drawn as cut-outs: Handle 192 px",
+  "play-0: the background shows through 1 hole(s), drawn as cut-outs: Handle 208 px",
+  "play-1: paint order moved 2 time(s) so no part covers an earlier one",
+  "play-1: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-2: paint order moved 4 time(s) so no part covers an earlier one",
+  "play-2: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-3: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-4: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-5: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-6: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "play-7: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "end: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "back-0: the background shows through 1 hole(s), drawn as cut-outs: Handle 201 px",
+  "back-1: the background shows through 1 hole(s), drawn as cut-outs: Handle 193 px",
+  "back-2: the background shows through 1 hole(s), drawn as cut-outs: Handle 186 px",
+  "back-3: paint order moved 2 time(s) so no part covers an earlier one",
+  "back-3: the background shows through 1 hole(s), drawn as cut-outs: Handle 182 px",
+  "back-4: the background shows through 1 hole(s), drawn as cut-outs: Handle 178 px",
+  "back-5: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px",
+  "back-6: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px",
+  "back-7: the background shows through 1 hole(s), drawn as cut-outs: Handle 177 px",
+  "lift-4.67: the background shows through 1 hole(s), drawn as cut-outs: Handle 202 px",
+  "lift-7: the background shows through 1 hole(s), drawn as cut-outs: Handle 214 px",
+  "lift fit from the shadow-catcher renders: drift 0.253,-0.607 px/mm (light geometry 0.214,-0.432), linearity R^2 0.9997, penumbra sigma 2.26 px + 0.264 px/mm, peak 1.004 - 0.0051/mm"
+ ]
+}
