@@ -426,6 +426,10 @@ Matthew wants to talk through some big ideas before building any of them, and as
 - **Claude (2026-11-29 16:12 CT):** Discussion only, nothing to build.
   - **Decided:** no publish step. A view goes into the atlas repo automatically once it's done with all stages and is an established view.
   - **Open question to Matthew:** when an established view is edited, does the old one keep running in every app until the new version passes all stages and replaces it, or does each app pin a view version and move up only when told? Claude suggested the old one runs until replaced.
+- **Matthew (2026-11-29 16:13 CT), his words:** "old runs until the new one is released, I want it where versions are always the latest, and the fail first / carry on philosophy applies to the new / old" (answering: when an established view is edited, does the old one run until the new one replaces it, or does each app pin a version?)
+- **Claude (2026-11-29 16:14 CT):** Discussion only, nothing to build.
+  - **Decided:** the old view runs until the new one is released. Apps always get the latest version; no app pins an older one. Fail first and carry on applies to both: a new version that fails in some app fails there, and that app carries on, with no fallback to the old version.
+  - **Open question to Matthew** (from the workflow review's open items): does the local bridge's code ship in the platform repo with the composer, running only on the person's own computer, or is it its own small tool they install? Claude suggested with the composer.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Idea 4: MCP, skills and the single HTML file
@@ -545,7 +549,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ### 2026-11-29 14:56 CT, Claude
 
-- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. 16:00 CT: one owner app per part of the atlas. 16:02 CT: non-owner apps change owned data only through a public `<transacts>` function the owner shares. 16:03 CT: apps list the shared functions they use; no one-time allow. 16:04 CT: built-in apps use the same app format as user apps. 16:05 CT: built-in apps ship from the platform repo; atlas repos hold only user-made apps. 16:10 CT (composer): views save locally while being built, then go straight into the person's atlas repo. 16:11 CT: no publish step; a view goes to the repo automatically once it's done with all stages. Open question to Matthew: when an established view is edited, does the old one run until the new one replaces it, or do apps pin a view version? Nothing built.
+- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. 16:00 CT: one owner app per part of the atlas. 16:02 CT: non-owner apps change owned data only through a public `<transacts>` function the owner shares. 16:03 CT: apps list the shared functions they use; no one-time allow. 16:04 CT: built-in apps use the same app format as user apps. 16:05 CT: built-in apps ship from the platform repo; atlas repos hold only user-made apps. 16:10 CT (composer): views save locally while being built, then go straight into the person's atlas repo. 16:11 CT: no publish step; a view goes to the repo automatically once it's done with all stages. 16:13 CT: the old view runs until the new one is released; versions are always the latest, and a failing new version fails alone with no fallback to the old. Open question to Matthew: does the bridge ship in the platform repo with the composer, or as its own tool? Nothing built.
 
 ### 2026-11-29, Claude (V7)
 
