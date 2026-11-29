@@ -4,7 +4,13 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 
 ## How to use this file
 
-- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-29 06:10 CT, Ash
+- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-29 06:20 CT, Ash
+
+- Pushed to origin main (normal push, no force): 8765d52..ddf6d0f (4 commits: 699ec35, c9e9016, 8073a96, ddf6d0f).
+- Deployed the single-file page as the live page: backup ~/Downloads/exp7-workflow/bridge-backup-pre-standalone-0616/ (old exp7-workflow.html md5 b0f12ca2..., and the whole composer/ folder); new ~/Downloads/exp7-workflow/exp7-workflow.html md5 e56cec24327803f517e72a96df898c77 (3,730,469 B), swapped in with a temp file and mv. The bridge was NOT restarted (bridge source SHA-256 b837676c... is identical; PID 45459 still up, 0.9.8, 109 tools, pageConnected true). The pack folder was left as is: its purge.json is the deployed one that lists leaked entry #2 (the embedded copy is the generic empty one), so `health` reports exactly that one difference (purge.json); the other 47 pack files serve byte-identical to the embedded SHA-256s. `verify` on the live html: all checks passed.
+- Matthew's open page is still the old 0.9.8 page in memory. He needs to RELOAD it (the reload loads the new html and applies the entry #2 purge); the WebSocket reconnects then (press Connect if the page does not). Gate 21 (house, stage 1) is still pending and untouched. Entry #2 was still in persist main.json at 06:16 CT (read-only check).
+
+### 2026-11-29 06:10 CT, Ash
 
 - Matthew (t433u, then t434u/t435u): the single file must carry the WHOLE system, so an agent that only reads tests/exp7-workflow.html can set up the bridge, the composer pack, the page and the gates. Done in tests/exp7-workflow.html: manifest (`data-exp7-manifest`), setup tool (`data-exp7-setup`: verify | pack | health), 48 composer pack blocks (`data-exp7-pack`, gzip+base64, SHA-256 each, plus composer.html, purge.json (generic, empty), fixtures-art, renderer REVISION), agent steps (`data-skill="exp7-setup"`) and a visible "Set up everything from this one file" section. File 1,307,595 B -> 3,730,299 B (md5 e56cec24...).
 - The bridge block is UNCHANGED: bridge 0.9.8, source SHA-256 b837676c99d7de141d7aba83714b3e10b99a02bfbb361c28f20e20e93ee07f26, the same bytes the live bridge (PID 45459, 8978) loaded (the live html md5 b0f12ca2 has the same block). build-embed.mjs refuses to run if that SHA changes; setup.test.mjs pins it.
