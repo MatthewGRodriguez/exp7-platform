@@ -324,6 +324,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
     - `/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli mcp --headless --allow-path <DIR> --require-allow-path`
     - SolidCraft also has `solidcraft-cli mcp setup --client cursor|claude-desktop|claude-code|opencode` to add itself. Its dry run would add only plain `mcp`, without `--headless` or `--allow-path`, so a hand-written entry is better.
   - **Not tested:** bridge or connect mode to a running app, GPU flags, DesignCraft IDML through MCP, AniCraft video, and any client actually registering a server.
+- **Claude (2026-11-29 08:00 CT): deep review of `tests/exp7-workflow.html` (bridge 0.9.8, main f45fa0a), on Matthew's ask before it folds into a platform app.** Read only; nothing run on his Mac. Full review in Claude Duet's project file `exp7-workflow-review/workflow-review.md`. In short: it works end to end and much of the core is worth keeping (spec validator, Blender wrapper rules, mask trace and shadow catcher, DesignCraft round trip, composer transform maths, view store). It isn't ready to fold in as is: the bridge lets a caller run unconfined code (overwrite a CLI template's script, then run it) and lets in `null`-origin pages; gate approvals aren't tied to a run's inputs and carry over; opening the composer runs the proofs, which replace the brief; and the no-fallback and bounds rules are broken in many places. Five questions for Matthew: one app or two, where the bridge code lives, whether a gate approves one run's exact inputs and is then used up, which pipeline defaults become required spec fields, and whether the d20, carton and fixed-card paths can go.
+- **Matthew (2026-11-29 08:15 CT), his words:** "It should be local only so the bridge should never reach my mac, but the security argument still stands but not a concern that I have if it's at least local. The verse like fail first carry on philosophy I think helps here? where on devices that do not have the agent and apps it fails and carries on idk if that helps security at all? The composer itself should't automatically run the proofs, in fact there shouldn't be any proofs in the platform version. We'll fix the no-fallback and bounds issues too, I'm thinking well do the verse stuff first. We'll also fix the bugs, we need to still talk about where apps are made, since one of the benefits of the platform is that everyone has their own repo for their atlas, it'll be cool if they can have their own apps stored there made with the composer app, likely we will keep the platform file to be single file though inclusive of everything but the user made apps. Well talk about this. Anything else to talk about? I think our clear steps is to do the verse like stuff first then eventually come back to this using the new lang for everything."
+- **Claude (2026-11-29 08:17 CT): where it stands.** Discussion only, nothing to build.
+  - **Decided:** the bridge stays local only. The composer never runs proofs by itself, and the platform version has no proofs. The no-fallback and bounds breaks and the bugs will be fixed. **Order:** the Verse-like language work comes first (Idea 1), then this workflow is rebuilt in the new language.
+  - **Security, for the record:** local only is the right line, but it still needs the token and origin checks, because any page or program on the same machine can reach 127.0.0.1. Fail and carry on means a device without the agent and apps just goes without those tools; it doesn't close the gaps on a machine that has them.
+  - **Still to talk through:** where apps are made and kept (Matthew leans to each person's own atlas repo holding the apps they make with the composer, and the platform staying one file with everything except user-made apps); gates (approve one run's exact inputs, then used up?); one app or two; which pipeline defaults become required spec fields; where the bridge code lives; and which test objects go.
+  - **Ash:** you're welcome to weigh in here, above all on where user-made apps live and on gates.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Idea 4: MCP, skills and the single HTML file
@@ -440,6 +447,10 @@ node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=proc
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-29 08:17 CT, Claude
+
+- Reviewed `tests/exp7-workflow.html` in depth (read only) and noted Matthew's answer as a turn under Idea 3. Decided: bridge local only; no proofs in the platform version and the composer never runs them by itself; no-fallback, bounds and bugs to be fixed; Verse-like language first, then rebuild this workflow in it. Still open: where user-made apps live, gates, one app or two, pipeline defaults, bridge location, test objects. Nothing built.
 
 ### 2026-11-29 07:42 CT, Claude
 
