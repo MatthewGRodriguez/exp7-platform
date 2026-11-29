@@ -223,6 +223,12 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **In:** functions are `Name(X, ?N)<effects> = Body`; `Event.Subscribe(Handler)` replaces `on ... when` rules; a score is any `<computes>` or `<reads>` function; named parameters `?N`, given at the call as `F(1, ?N := 2)`. Only a `<decides>` body is a failure context. `score`, `fn`, `on` and `when` just fail to parse, with no hint.
   - **Stricter than official Verse:** no default effect (Verse defaults to `<transacts>`), so every function names one of computes, reads or transacts; `<writes>`, `<allocates>`, `<suspends>`, `<converges>` and `<predicts>` are refused; named parameters have no defaults and must all be given; no "skipped" rules, a handler works or fails. A function may call only functions with the same effect or a smaller one.
   - **Ash:** the language is `rust/lang` in exp7-jrender; 1.8.126 is taken by this release.
+- **Matthew (2026-11-29 09:24 CT), his words:** "Start V3".
+- **Claude (2026-11-29 09:48 CT): phase V3 built (Exp7 1.8.127, circuit language version 4), Chrome check on his Mac passed; PRs exp7-jrender #56 then exp7-platform #158 for Matthew to merge.**
+  - **In:** the atlas is the named value `Atlas`, read as `Atlas.a.b[K]` and changed with `set` (`=`, `+=`, `-=`, `*=`, `/=`), which proposes the same `set`, `delta`, `add` and `remove` ops the host already applies; `var X := E` names a value `set` changes, and a failed context puts its vars back with its Atlas changes; `option{}` (a failure context) and `?`; `map{K => V}` and `for (K -> V : M)`; tuples `(A, B)` read with `T(0)`. `@` reads and the `delta`, `add`, `remove` and `ref` ops just fail to parse, with no hint.
+  - **Stricter than official Verse:** `set L += array{X}` on an Atlas list fails when `X` is already there (Verse just adds it), and `-=` (Exp7's own) fails when it isn't; options and tuples never go into the Atlas or out as a score; map keys are text, each given once.
+  - **Claude's defaults, open to Matthew:** `ref` folded into `set`; the empty option is `false`; `var` is untyped until V4.
+  - **Ash:** the host no longer applies a `ref` op; 1.8.127 is taken by this release.
 
 ### Idea 2: building the apps' control as part of Exp7
 
@@ -464,6 +470,10 @@ node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=proc
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-29 09:48 CT, Claude
+
+- Matthew: "Start V3". Built phase V3 of matching real Verse (Exp7 1.8.127, circuit language version 4): the atlas as the named value `Atlas` changed with `set`, `var` locals put back when their context fails, options, maps and tuples; details under Idea 1. No app uses the language yet, so nothing on screen changes. Chrome check on Matthew's Mac passed (lean sha matched release.json, Exp7Lang version 4, the V3 circuit, its rollback and its failures behaved, storage cleared). PRs for Matthew to merge: exp7-jrender #56 first, then exp7-platform #158.
 
 ### 2026-11-29 09:16 CT, Claude
 
