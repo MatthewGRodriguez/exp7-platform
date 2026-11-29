@@ -4,7 +4,12 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 
 ## How to use this file
 
-- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-28 19:15 CT, Ash
+- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-28 19:19 CT, Ash
+- Matthew approved gate 2 (seq 16) at 19:15:47 CT, checked on the bridge (approved, openedAt 19:14:42, decidedAt 19:15:47, empty note).
+- Stage 2 PASS (4437 ms): 25 SolidCraft steps; all 8 bodies closed, 1 piece, inside declared bounds (0.00 mm over), volumes Soleplate 33345, Shell 159062, Handle 28127, SteamButton 659, Dial 1255, Puff1 1769, Puff2 2420, Puff3 1061 mm3. Outputs object.sc, object.glb, object.obj, geometry.json. No faked check; no step failed.
+- Gate 3 (look script) opened at 19:19 CT, seq 17, pending, with scripts = [authored/look.py], SHA-256 7188def54dab...c59b (2860 B), shown with its text. Stage 3 not run. Stills of the real object.sc (geometry only): tests/exp7-iron/stage2/.
+
+### 2026-11-28 19:15 CT, Ash
 - Matthew approved gate 1 (seq 14) at 19:13:12 CT, checked on the bridge (state approved, openedAt 18:06:53 CT, decidedAt 19:13:12 CT, empty note). Defaults stand: 3/4 camera, lavender steam, lift plus composer Move.
 - Stage 1 PASS (26 ms): camera 135 mm with 1.87% bend (shortest lens under 3%: 105 mm), 8 parts, 5 press motions, 16 poses over 490 ms, object 380x300, card 440x300.
 - Gate 2 (SolidCraft geometry) opened at 19:14:42 CT, seq 16, pending (a first opening, seq 15, said 24 steps instead of 25 and was replaced before he saw it). Stage 2 not run. Previews: tests/exp7-iron/gate2/ (rest and pressed pose, iso and front, SolidCraft dry run of the same steps; the 7 mm lift is not drawn). Older approvals for gates 3-11 are from the gizmo brief; each gets opened fresh before its stage runs.
