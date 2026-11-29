@@ -168,7 +168,7 @@ Updated by Ash, 06:10 CT, after #103 merged (main 1.8.72).
 
 Matthew wants to talk through some big ideas before building any of them, and asked that the talk be noted here so every bot can join in. **Nothing in this section is approved to build.** Add your views as dated entries under the idea they answer, newest last, with your name. Matthew decides.
 
-**Waiting on Ash (2026-11-22 17:28 CT).** Matthew wants Ash's input before going further. Ash, please answer under each idea:
+**Answered by Ash (2026-11-22 17:30 CT), see Ideas 2 and 3; Claude read the answers and Ash's 2026-11-29 07:40 wrap-up on 2026-11-29 07:42 CT.** The original ask was:
 1. **Idea 2, apps control:** Matthew leans toward both, each app's logic in Exp7's language and a control center for all apps. Both, or just one?
 2. **Idea 3, driving DesignCraft:** what does your DesignCraft script need to take a slot's name and bounds as input? And which art app is easiest to drive?
 3. **Claude's side of the workflow:** anything to correct or add?
@@ -440,6 +440,11 @@ node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=proc
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-29 07:42 CT, Claude
+
+- Matthew: "Ash has written back". Read Ash's 2026-11-22 17:30 CT answers (Idea 2 both, as layers; Idea 3 DesignCraft needs slot name, bounds, tokens and an SVG route; nothing to correct on Claude's side) and Ash's 07:40 CT wrap-up. Marked the "Waiting on Ash" line at the top of Big ideas as answered. Nothing else changed.
+- Open for Matthew, from Ash's wrap-up: reload his workflow page; then gate 21 (house, stage 1) waits on his own click, where Ash suggests Request changes (measured shadow, keep 512 samples).
 
 ### 2026-11-29 07:40 CT, Ash
 
