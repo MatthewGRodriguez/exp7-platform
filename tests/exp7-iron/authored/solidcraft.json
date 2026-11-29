@@ -1,0 +1,447 @@
+{
+ "note": "Exp7 clothing iron (brief bmx12pebvyg), 1 mm = 1 px, tip toward +X, Z up. Soleplate: a pointed 4 mm plate (the teardrop outline, three rounded corners). Shell: the tapered body on top of it (extruded with a 7 degree inward taper). Handle: an arch over the rear half with a rounded top bar. SteamButton: a small domed cap on the handle. Dial: the temperature dial on the shell. Puff1..3: steam clouds, each two joined spheres, resting inside the shell and carried out by the press motions.",
+ "steps": [
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.create",
+    "params": {
+     "plane": "XY",
+     "offset": 0,
+     "name": "SoleOutline"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.line",
+    "params": {
+     "points": [
+      [
+       -74,
+       -32
+      ],
+      [
+       18,
+       -34
+      ],
+      [
+       60,
+       -14
+      ],
+      [
+       80,
+       0
+      ],
+      [
+       60,
+       14
+      ],
+      [
+       18,
+       34
+      ],
+      [
+       -74,
+       32
+      ]
+     ],
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.finish",
+    "params": {}
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.extrude",
+    "params": {
+     "sketch": "SoleOutline",
+     "distance": 4,
+     "body_name": "Soleplate"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Soleplate",
+     "edges": [
+      [
+       -74,
+       -32,
+       2
+      ]
+     ],
+     "radius": 7
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Soleplate",
+     "edges": [
+      [
+       -74,
+       32,
+       2
+      ]
+     ],
+     "radius": 7
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Soleplate",
+     "edges": [
+      [
+       80,
+       0,
+       2
+      ]
+     ],
+     "radius": 5
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.create",
+    "params": {
+     "plane": "XY",
+     "offset": 4,
+     "name": "ShellOutline"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.line",
+    "params": {
+     "points": [
+      [
+       -68,
+       -28
+      ],
+      [
+       16,
+       -30
+      ],
+      [
+       54,
+       -12
+      ],
+      [
+       70,
+       0
+      ],
+      [
+       54,
+       12
+      ],
+      [
+       16,
+       30
+      ],
+      [
+       -68,
+       28
+      ]
+     ],
+     "closed": true
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "sketch.finish",
+    "params": {}
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.extrude",
+    "params": {
+     "sketch": "ShellOutline",
+     "distance": 26,
+     "taper": -7,
+     "body_name": "Shell"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.box",
+    "params": {
+     "length": 56,
+     "width": 18,
+     "height": 14,
+     "corner": [
+      -62,
+      -9,
+      58
+     ],
+     "body_name": "Handle"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.box",
+    "params": {
+     "length": 14,
+     "width": 18,
+     "height": 30,
+     "corner": [
+      -62,
+      -9,
+      29
+     ],
+     "operation": "join",
+     "targets": [
+      "Handle"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.box",
+    "params": {
+     "length": 14,
+     "width": 18,
+     "height": 30,
+     "corner": [
+      -20,
+      -9,
+      29
+     ],
+     "operation": "join",
+     "targets": [
+      "Handle"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Handle",
+     "edges": [
+      [
+       -34,
+       9,
+       72
+      ],
+      [
+       -34,
+       -9,
+       72
+      ]
+     ],
+     "radius": 5
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      -34,
+      0,
+      72
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "radius": 6,
+     "height": 6,
+     "body_name": "SteamButton"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "SteamButton",
+     "edges": [
+      [
+       -28,
+       0,
+       78
+      ]
+     ],
+     "radius": 1.6
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.cylinder",
+    "params": {
+     "base": [
+      40,
+      0,
+      29
+     ],
+     "axis": [
+      0,
+      0,
+      1
+     ],
+     "radius": 9,
+     "height": 5,
+     "body_name": "Dial"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.fillet",
+    "params": {
+     "body": "Dial",
+     "edges": [
+      [
+       49,
+       0,
+       34
+      ]
+     ],
+     "radius": 1.2
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.sphere",
+    "params": {
+     "center": [
+      48,
+      0,
+      16
+     ],
+     "radius": 7,
+     "body_name": "Puff1"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.sphere",
+    "params": {
+     "center": [
+      54,
+      3,
+      14
+     ],
+     "radius": 5,
+     "operation": "join",
+     "targets": [
+      "Puff1"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.sphere",
+    "params": {
+     "center": [
+      34,
+      -6,
+      14
+     ],
+     "radius": 8,
+     "body_name": "Puff2"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.sphere",
+    "params": {
+     "center": [
+      40,
+      -3,
+      17
+     ],
+     "radius": 5,
+     "operation": "join",
+     "targets": [
+      "Puff2"
+     ]
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.sphere",
+    "params": {
+     "center": [
+      28,
+      6,
+      18
+     ],
+     "radius": 6,
+     "body_name": "Puff3"
+    }
+   }
+  },
+  {
+   "tool": "execute",
+   "arguments": {
+    "command": "solid.sphere",
+    "params": {
+     "center": [
+      33,
+      8,
+      16
+     ],
+     "radius": 4,
+     "operation": "join",
+     "targets": [
+      "Puff3"
+     ]
+    }
+   }
+  }
+ ]
+}

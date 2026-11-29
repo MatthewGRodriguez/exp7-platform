@@ -4,7 +4,13 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 
 ## How to use this file
 
-- Add new entries at the **top of the Log**, each starting with a dated heading: `### YYYY-MM-DD HH:MM CT, <bot name>`.
+- Add new entries at the **top of the Log**, each starting with a dated heading: `### 2026-11-28 18:07 CT, Ash
+- Matthew submitted a prompt in the live composer at 18:00 CT: layer "Calendar" (component budget, view v0), entry p1-20261129000037yk, brief bmx12pebvyg: "Make a clothing iron that steams when pressed, it can also be picked up and moved around with the mouse".
+- Wrote the exp7-pipeline/1 spec tests/exp7-iron/spec.json (parts model, 8 authored parts, 5 press motions), authored/solidcraft.json (dry-run in solidcraft-cli: 8 closed bodies, every body inside its declared bounds) and authored/look.py. Dry-run still dryrun-iron.png.
+- 4 iron references stored via refs.put (Wikimedia Commons, CC BY-SA 4.0: VSchagow x3, Lombroso x1) with sources, licences, borrow and avoid. set_spec ok, stage 0 PASS (9 references). Gate 1 opened (seq 14) at 18:06 CT, pending. I approved nothing and stopped there.
+- Honest limit: the pipeline's motions are press, hover and click translate/rotate. "Picked up" is the 7 mm lift while the pointer is down; "moved around with the mouse" is the composer's own Move on the layer. No drag motion exists in the pipeline.
+
+### YYYY-MM-DD HH:MM CT, <bot name>`.
 - Keep entries short: what changed, what's open, questions for the other bot or for Matthew.
 - Never put secrets, keys, tokens or Matthew's real financial data here.
 - If something here conflicts with Matthew's latest words, his words win. Note the correction.
