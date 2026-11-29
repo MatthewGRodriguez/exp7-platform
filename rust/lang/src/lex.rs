@@ -5,7 +5,10 @@
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Tok {
-    Num(f64),
+    /// a whole number with no `.`: an int (64 bits)
+    Int(i64),
+    /// a number with a `.`: a float
+    Float(f64),
     /// text with nothing to put in
     Str(String),
     /// text with `{Expr}` parts
@@ -27,7 +30,8 @@ pub struct Pos { pub line: u32, pub col: u32 }
 #[derive(Clone, Debug)]
 pub struct T { pub t: Tok, pub pos: Pos }
 
-pub const KEYWORDS: &[&str] = &["if", "else", "for", "first", "array", "map", "option", "var", "set", "Atlas", "and", "or", "not", "true", "false"];
+pub const KEYWORDS: &[&str] = &["if", "else", "for", "first", "array", "map", "option", "var", "set", "Atlas", "and", "or", "not", "true", "false",
+    "struct", "enum"];
 /// longest first, so `<>` is read before `<` and `..` before `.`
 const PUNCT: &[&str] = &[":=", "+=", "-=", "*=", "/=", "=>", "<=", ">=", "<>", "->", "..", "+", "-", "*", "/", "(", ")", "[", "]", "{", "}", ",", ";", ":", "=", "<", ">", "@", ".", "?"];
 
@@ -128,8 +132,14 @@ pub fn lex_at(src: &str, at: Pos) -> Vec<T> {
         if c.is_ascii_digit() {
             let s = i;
             while i < b.len() && b[i].is_ascii_digit() { i += 1; }
-            if i + 1 < b.len() && b[i] == b'.' && b[i + 1].is_ascii_digit() { i += 1; while i < b.len() && b[i].is_ascii_digit() { i += 1; } }
-            let t = match src[s..i].parse::<f64>() { Ok(n) if n.is_finite() => Tok::Num(n), _ => Tok::Bad(format!("number {} is too large", &src[s..i])) };
+            let float = i + 1 < b.len() && b[i] == b'.' && b[i + 1].is_ascii_digit();
+            if float { i += 1; while i < b.len() && b[i].is_ascii_digit() { i += 1; } }
+            let w = &src[s..i];
+            let t = if float {
+                match w.parse::<f64>() { Ok(n) if n.is_finite() => Tok::Float(n), _ => Tok::Bad(format!("number {} is too large", w)) }
+            } else {
+                match w.parse::<i64>() { Ok(n) => Tok::Int(n), _ => Tok::Bad(format!("number {} is too large for an int", w)) }
+            };
             out.push(T { t, pos }); continue;
         }
         if c.is_ascii_alphabetic() || c == b'_' {

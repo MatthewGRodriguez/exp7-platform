@@ -1,11 +1,14 @@
-//! Exp7 circuit language, version 4. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
+//! Exp7 circuit language, version 5. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
 //! as a prefix, `<# #>` comments, `array{}`, `.Length`, `for (I -> X : L)`, `for (I := A..B)`, `first(...)`, text with
 //! `{X}`, Verse's built-in names). Phase V2 gives it Verse's declarations: functions `Name(X, ?N)<effects> = Body` with
 //! effects checked at load, named parameters, and `Event.Subscribe(Handler)` in place of rules. Phase V3 gives it Verse's
 //! state: the atlas is the named value `Atlas`, read with `Atlas.a[K]` and changed with `set` (`=`, `+=`, `-=`, `*=`,
 //! `/=`), `var` names that `set` changes and a failed context puts back, options (`option{}`, `x?`), `map{}`, tuples,
-//! and `for` over a map. Exp7 is stricter than official Verse about failing first and carrying on: see
-//! docs/circuit-language.md in exp7-platform.
+//! and `for` over a map. Phase V4 gives it Verse's types (see `types`): every parameter, result and `var` is typed
+//! (`Name(X:int)<computes>:int`, `var X:float = E`), `int` (64 bits) and `float` are kept apart, int division gives a
+//! `rational`, lists, maps and options are typed, circuits declare structs and enums, and the Atlas has the shape of the
+//! struct named `atlas`, so most mistakes are refused at load. Exp7 is stricter than official Verse about failing first
+//! and carrying on: see docs/circuit-language.md in exp7-platform.
 //!
 //! - Failable expressions: reading the atlas or a field that isn't there, a comparison that is false, `x?` on false,
 //!   dividing by zero and calling a `<decides>` function fail instead of giving a value.
@@ -23,15 +26,17 @@ pub mod eval;
 pub mod json;
 pub mod lex;
 pub mod parse;
+pub mod types;
 
 use eval::{Ev, Fail, OutOp, RuleOut};
 use json::Val;
 use parse::{Decl, Invalid};
+use types::Ty;
 
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 4;
+pub const VERSION: u32 = 5;
 
 pub struct Circuit { pub decls: Vec<Decl>, pub invalid: Vec<Invalid> }
 
@@ -114,7 +119,9 @@ fn refused(detail: &str) -> String {
 
 /// One request, one answer. Requests:
 /// - `{"op":"check","src"}` -> `{"result":"done","decls":[...],"invalid":[...]}`, where a declaration is
-///   `{kind:"function",name,line,params,named,effects,decides}` or `{kind:"subscribe",name,line,event,handler}`
+///   `{kind:"function",name,line,params,types,named,named_types,result,effects,decides}`,
+///   `{kind:"subscribe",name,line,event,handler}`, `{kind:"struct",name,line,fields:["F:t"]}` or
+///   `{kind:"enum",name,line,values}`
 /// - `{"op":"fire","src","event","args","atlas"}` -> `{"result":"done","invalid":[...],"rules":[{line,result,ops|failure}]}`
 ///   with one entry per subscription to the event: `done` (its handler's ops) or `failed` (nothing kept)
 /// - `{"op":"score","src","name","args","atlas"}` -> `{"result":"done","value"}` or `{"result":"failed","failure"}`;
@@ -138,13 +145,26 @@ pub fn handle(req: &str) -> String {
                 kv(&mut out, "name"); json::string(d.name(), &mut out); out.push(',');
                 kv(&mut out, "line"); json::num(d.pos().line as f64, &mut out); out.push(',');
                 match d {
-                    Decl::Func { name, params, named, effects, pos, .. } => {
+                    Decl::Func { name, params, named, effects, result, pos, .. } => {
                         let decides = matches!(check::effects(name, effects, *pos), Ok((_, true)));
                         let eff: Vec<String> = effects.iter().map(|e| e.0.clone()).collect();
-                        kv(&mut out, "params"); json::write(&names(params), &mut out); out.push(',');
-                        kv(&mut out, "named"); json::write(&names(named), &mut out); out.push(',');
+                        let first = |l: &[(String, Ty)]| l.iter().map(|p| p.0.clone()).collect::<Vec<_>>();
+                        let shown = |l: &[(String, Ty)]| l.iter().map(|p| p.1.show()).collect::<Vec<_>>();
+                        kv(&mut out, "params"); json::write(&names(&first(params)), &mut out); out.push(',');
+                        kv(&mut out, "types"); json::write(&names(&shown(params)), &mut out); out.push(',');
+                        kv(&mut out, "named"); json::write(&names(&first(named)), &mut out); out.push(',');
+                        kv(&mut out, "named_types"); json::write(&names(&shown(named)), &mut out); out.push(',');
+                        kv(&mut out, "result"); json::string(&result.show(), &mut out); out.push(',');
                         kv(&mut out, "effects"); json::write(&names(&eff), &mut out); out.push(',');
                         kv(&mut out, "decides"); out.push_str(if decides { "true" } else { "false" });
+                    }
+                    Decl::Struct { fields, .. } => {
+                        let f: Vec<String> = fields.iter().map(|x| format!("{}:{}", x.0, x.1.show())).collect();
+                        kv(&mut out, "fields"); json::write(&names(&f), &mut out);
+                    }
+                    Decl::Enum { values, .. } => {
+                        let v: Vec<String> = values.iter().map(|x| x.0.clone()).collect();
+                        kv(&mut out, "values"); json::write(&names(&v), &mut out);
                     }
                     Decl::Subscribe { event, handler, .. } => {
                         kv(&mut out, "event"); json::string(event, &mut out); out.push(',');

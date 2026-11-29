@@ -1,6 +1,7 @@
 /* Layer lang: the Exp7 circuit language (exp7-platform docs/circuit-language.md), with failure built in as in Verse's <decides>,
- * version 4: Verse's surface syntax (phase V1), Verse's declarations, effects and Event.Subscribe (phase V2) and Verse's state:
- * Atlas, var, set, options, map{} and tuples (phase V3), with Exp7 stricter than official Verse about failing first and carrying on.
+ * version 5: Verse's surface syntax (phase V1), Verse's declarations, effects and Event.Subscribe (phase V2), Verse's state:
+ * Atlas, var, set, options, map{} and tuples (phase V3) and Verse's types: int and float apart, typed lists, maps and options,
+ * structs and enums, the Atlas's shape (phase V4), with Exp7 stricter than official Verse about failing first and carrying on.
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -14,29 +15,39 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WASM = path.resolve(HERE, '../rust/web/circuit.wasm');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 
-const DOC = `PayBill(Bill, Amount)<transacts><decides> = {
+/* the Atlas's shape: every circuit that reads or changes the Atlas declares the struct named atlas (phase V4) */
+const SHAPE = `joy := struct{value:int}
+item := struct{name:string, notes:[]string}
+opt := struct{unavail:logic}
+alt := struct{pick:string, opts:[string]opt}
+clock := struct{on:logic, paused:logic, joy:string}
+atlas := struct{joys:[string]joy, items:[string]item, alts:[string]alt, clock:clock}
+`;
+const DOC = `PayBill(Bill:string, Amount:int)<transacts><decides>:void = {
   if (Amount > 0) {
-    set Atlas.joys.cash.value -= Amount
+    set Atlas.joys["cash"].value -= Amount
     set Atlas.items[Bill].notes += array{"paid"}
   }
 }
 Paid.Subscribe(PayBill)
-PickOption(Alt, Opt)<transacts><decides> = {
+PickOption(Alt:string, Opt:string)<transacts><decides>:void = {
   Atlas.alts[Alt].opts[Opt]
   not Atlas.alts[Alt].opts[Opt].unavail?
   set Atlas.alts[Alt].pick = Opt
 }
 Pick.Subscribe(PickOption)
-CountTick()<transacts><decides> = {
+CountTick()<transacts><decides>:void = {
   if (Atlas.clock.on?, not Atlas.clock.paused?) {
     J := Atlas.clock.joy
     set Atlas.joys[J].value += 1
   }
 }
 Tick.Subscribe(CountTick)
-`;
+` + SHAPE;
 const atlasOf = () => ({ joys: { cash: { value: 100 }, fun: { value: 3 } }, items: { i7: { notes: [] } },
   alts: { a1: { opts: { o1: { unavail: false }, o2: { unavail: true } } } }, clock: { on: true, paused: false, joy: 'fun' } });
+/* functions and subscriptions, leaving out the declared types */
+const acts = c => c.decls.filter(d => d.kind === 'function' || d.kind === 'subscribe');
 
 export async function layerLang(load) {
   const C = Checks('lang');
@@ -46,7 +57,7 @@ export async function layerLang(load) {
   const blk = W.__blocks.find(b => b.id === 'circuit-wasm'), host = (W.__blocks.find(b => b.key === 'circuit-lang') || {}).code || '';
   C.ok('the lean embeds circuit-wasm', !!blk && blk.enc === 'b91');
   C.ok('the embedded module is rust/web/circuit.wasm', !!blk && sha(W.JRender.b91ToBytes(blk.code)) === sha(fs.readFileSync(WASM)), blk && sha(W.JRender.b91ToBytes(blk.code)));
-  C.ok('Exp7Lang starts (language version 4, phase V3 of matching Verse)', (await L.ready) === true && L.status() === 'ready' && L.version() === 4, L.status());
+  C.ok('Exp7Lang starts (language version 5, phase V4 of matching Verse)', (await L.ready) === true && L.status() === 'ready' && L.version() === 5, L.status());
   C.ok('Exp7Fail knows CIRCUIT_INVALID and CIRCUIT_FAILED', F.CODES.indexOf('CIRCUIT_INVALID') >= 0 && F.CODES.indexOf('CIRCUIT_FAILED') >= 0);
   C.ok('circuit-lang: no throw', !/\bthrow\b/.test(host));
   C.ok('circuit-lang: one try, around the WebAssembly calls only', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var p = x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
@@ -55,7 +66,7 @@ export async function layerLang(load) {
   /* the doc's three handlers and their subscriptions */
   F.clear();
   const c = L.load('doc', DOC), a = atlasOf();
-  C.ok('the doc circuit loads whole', c !== F.FAIL && c.invalid.length === 0 && c.decls.length === 6 && F.records().length === 0, JSON.stringify(c.invalid));
+  C.ok('the doc circuit loads whole', c !== F.FAIL && c.invalid.length === 0 && acts(c).length === 6 && c.decls.length === 12 && F.records().length === 0, JSON.stringify(c.invalid));
   let n = L.fire(c, 'Paid', { Bill: 'i7', Amount: 12 }, a, L.apply(a));
   C.ok('paid: cash goes down and the note is added', n.done === 1 && a.joys.cash.value === 88 && a.items.i7.notes.join() === 'paid', JSON.stringify(a));
   n = L.fire(c, 'Paid', { Bill: 'i7', Amount: 0 }, a, L.apply(a));
@@ -76,14 +87,15 @@ export async function layerLang(load) {
 
   /* a wrong declaration is left out alone; what calls it is left out too; the rest carries on */
   F.clear();
-  const c2 = L.load('mixed', `Bonus(X)<computes><decides> = X > 10
-Broken()<reads><decides> = Atlas.a +
-Twice(X)<computes><decides> = Bonus[X] * 2
-Uses()<reads><decides> = Broken[] + 1
-SetOut()<transacts><decides> = { set Atlas.out = Twice[20] }
-Count()<transacts><decides> = { set Atlas.n += 1 }
+  const c2 = L.load('mixed', `Bonus(X:int)<computes><decides>:int = X > 10
+Broken()<reads><decides>:int = Atlas.a +
+Twice(X:int)<computes><decides>:int = Bonus[X] * 2
+Uses()<reads><decides>:int = Broken[] + 1
+SetOut()<transacts><decides>:void = { set Atlas.out = Twice[20] }
+Count()<transacts><decides>:void = { set Atlas.n += 1 }
 Go.Subscribe(SetOut)
 Go.Subscribe(Count)
+atlas := struct{a:int, out:int, n:int}
 `);
   const codes = c2.invalid.map(b => b.name + ':' + b.code).sort().join(' ');
   C.ok('a declaration that does not parse is left out, with what calls it', codes === 'Broken:PARSE Uses:CALLS_LEFT_OUT', codes);
@@ -96,12 +108,12 @@ Go.Subscribe(Count)
   C.ok('a score that works gives its value', attempt(W, 'test:score', () => L.score(c2, 'Twice', { X: 30 }, {})).value === 60);
 
   /* load-time checks: failable steps only inside failure contexts */
-  const k = L.check('F(X)<reads> = Atlas.a.b\nG(X)<reads> = Bonus[X]\nS()<reads> = Atlas.a / 0\nH()<transacts><decides> = { if (Atlas.a.b > 1) { set Atlas.c = 1 } }\nE.Subscribe(H)\nOk(X)<computes> = X + 1\n');
+  const k = L.check('F(X:int)<reads>:int = Atlas.a.b\nG(X:int)<reads>:int = Bonus[X]\nS()<reads>:rational = Atlas.a.b / 0\nH()<transacts><decides>:void = { if (Atlas.a.b > 1) { set Atlas.c = 1 } }\nE.Subscribe(H)\nOk(X:int)<computes>:int = X + 1\ninner := struct{b:int}\natlas := struct{a:inner, c:int}\n');
   const kc = k.invalid.map(b => b.name + ':' + b.code).sort().join(' ');
   C.ok('a failable read or call outside a failure context is refused when the circuit loads', /F:FAILABLE_OUTSIDE/.test(kc) && /G:UNKNOWN_FUNCTION/.test(kc) && k.decls.some(d => d.name === 'Ok'), kc);
 
   /* rollback inside a handler: what the body wrote before it failed is dropped; ops staged only on success */
-  const c3 = L.load('rb', 'A()<transacts><decides> = {\n  set Atlas.a = 5\n  set Atlas.b += Atlas.a\n  Atlas.missing\n}\nB()<transacts><decides> = { set Atlas.c = 1 }\nE.Subscribe(A)\nE.Subscribe(B)\n');
+  const c3 = L.load('rb', 'A()<transacts><decides>:void = {\n  set Atlas.a = 5\n  set Atlas.b += Atlas.a\n  Atlas.missing\n}\nB()<transacts><decides>:void = { set Atlas.c = 1 }\nE.Subscribe(A)\nE.Subscribe(B)\natlas := struct{a:int, b:int, c:int, missing:int}\n');
   const a3 = { a: 1, b: 1 }; F.clear(); n = L.fire(c3, 'E', {}, a3, L.apply(a3));
   C.ok('a handler that fails after writing proposes nothing; the other handler still applies', n.failed === 1 && n.done === 1 && a3.a === 1 && a3.b === 1 && a3.c === 1, JSON.stringify(a3));
 
@@ -115,27 +127,28 @@ Go.Subscribe(Count)
   C.ok('a handler context can be forced to fail by a test, and fails alone', n.failed === 1 && a4.joys.cash.value === 93 && F.records()[0].code === 'FORCED');
 
   /* an op that no longer fits when it is applied is left out alone */
-  const c5 = L.load('apply', 'A()<transacts><decides> = { set Atlas.a = 1 }\nB()<transacts><decides> = { set Atlas.a.b = 2 }\nZ()<transacts><decides> = { set Atlas.z = 3 }\nE.Subscribe(A)\nE.Subscribe(B)\nE.Subscribe(Z)\n'), a5 = { a: { b: 0 } }; F.clear();
+  const c5 = L.load('apply', 'A()<transacts><decides>:void = { set Atlas.a = map{} }\nB()<transacts><decides>:void = { set Atlas.a["k"].b = 2 }\nZ()<transacts><decides>:void = { set Atlas.z = 3 }\nE.Subscribe(A)\nE.Subscribe(B)\nE.Subscribe(Z)\nw := struct{b:int}\natlas := struct{a:[string]w, z:int}\n'), a5 = { a: { k: { b: 0 } } }; F.clear();
   L.fire(c5, 'E', {}, a5, L.apply(a5));
-  C.ok('an op whose place an earlier op replaced is left out; the others apply', a5.a === 1 && a5.z === 3 && F.records().length === 1 && F.records()[0].context === 'circuit:apply', JSON.stringify([a5, F.records()]));
+  C.ok('an op whose place an earlier op replaced is left out; the others apply', JSON.stringify(a5.a) === '{}' && a5.z === 3 && F.records().length === 1 && F.records()[0].context === 'circuit:apply', JSON.stringify([a5, F.records()]));
 
-  /* faults (a wrong type, a bound) fail their handler alone and say so */
-  const c6 = L.load('fault', 'Deep(N)<computes><decides> = Deep[N + 1]\nA()<transacts><decides> = { set Atlas.a = Deep[0] }\nT()<transacts><decides> = { set Atlas.t += "x" }\nOk()<transacts><decides> = { set Atlas.ok = 1 }\nE.Subscribe(A)\nE.Subscribe(T)\nE.Subscribe(Ok)\n'), a6 = { t: 1 }; F.clear();
+  /* faults (an int past 64 bits, a bound) fail their handler alone and say so */
+  const c6 = L.load('fault', 'Deep(N:int)<computes><decides>:int = Deep[N + 1]\nA()<transacts><decides>:void = { set Atlas.a = Deep[0] }\nT()<transacts><decides>:void = { set Atlas.t = Atlas.t * 9223372036854775807 }\nOk()<transacts><decides>:void = { set Atlas.ok = 1 }\nE.Subscribe(A)\nE.Subscribe(T)\nE.Subscribe(Ok)\natlas := struct{a:int, t:int, ok:int}\n'), a6 = { t: 2 }; F.clear();
   n = L.fire(c6, 'E', {}, a6, L.apply(a6));
   const det = F.records().map(r => r.detail).join(' | ');
-  C.ok('a call nested past the bound and a wrong type each fail their handler as a fault; the rest carries on', n.failed === 2 && a6.ok === 1 && /fault at .*LIMIT/.test(det) && /fault at .*TYPE/.test(det), det);
+  C.ok('a call nested past the bound and an int past 64 bits each fail their handler as a fault; the rest carries on', n.failed === 2 && a6.ok === 1 && a6.t === 2 && /fault at .*LIMIT/.test(det) && /fault at .*OVERFLOW/.test(det), det);
 
   /* V1, Verse's surface syntax, through the module the lean carries (its full tests are in rust/lang/tests) */
   F.clear();
   const c8 = L.load('v1', `<# made-up data #>
-Label(N)<computes><decides> = "Total: {N * 2} \\{ok\\}"
-Firsts()<computes><decides> = for (I -> X : array{3, 9, 4}, X <> 9) { I }
-Big()<reads><decides> = first(X : Atlas.list, X > 2) { X }
-Rounded()<computes><decides> = for (X := 0..3) { Round[X + 0.5] }
-Old()<reads><decides> = len(Atlas.list) == 3
+Label(N:int)<computes><decides>:string = "Total: {N * 2} \\{ok\\}"
+Firsts()<computes><decides>:[]int = for (I -> X : array{3, 9, 4}, X <> 9) { I }
+Big()<reads><decides>:int = first(X : Atlas.list, X > 2) { X }
+Rounded()<computes><decides>:[]int = for (X := 0..3) { Round[X * 1.0 + 0.5] }
+Old()<reads><decides>:int = len(Atlas.list) == 3
+atlas := struct{list:[]int}
 `);
   const inv8 = c8.invalid.map(b => b.name + ':' + b.code).join(' ');
-  C.ok('V1: the old spelling just fails, with no hint, and the V1 declarations load', inv8 === 'Old:PARSE' && !/written|write|Length/.test(c8.invalid[0].detail) && c8.decls.length === 4, inv8 + ' ' + (c8.invalid[0] || {}).detail);
+  C.ok('V1: the old spelling just fails, with no hint, and the V1 declarations load', inv8 === 'Old:PARSE' && !/written|write|Length/.test(c8.invalid[0].detail) && acts(c8).length === 4, inv8 + ' ' + (c8.invalid[0] || {}).detail);
   const at8 = { list: [1, 2, 5, 7] }, sc = (nm, args) => attempt(W, 'test:v1', () => L.score(c8, nm, args || {}, at8));
   C.ok('V1: text with {X} in it', sc('Label', { N: 21 }).value === 'Total: 42 {ok}', JSON.stringify(sc('Label', { N: 21 })));
   C.ok('V1: array{}, <> and for (I -> X : L)', JSON.stringify(sc('Firsts').value) === '[0,2]');
@@ -146,23 +159,23 @@ Old()<reads><decides> = len(Atlas.list) == 3
 
   /* V2, Verse's declarations: effects checked at load, named parameters with no defaults, Event.Subscribe in place of rules */
   F.clear();
-  const c9 = L.load('v2', `Scale(X, ?By)<computes> = X * By
-Doubled()<computes> = Scale(4, ?By := 2)
-Total()<reads><decides> = Atlas.joys.cash.value
-Pay(Amount)<transacts><decides> = { set Atlas.joys.cash.value -= Amount }
+  const c9 = L.load('v2', `Scale(X:int, ?By:int)<computes>:int = X * By
+Doubled()<computes>:int = Scale(4, ?By := 2)
+Total()<reads><decides>:int = Atlas.joys["cash"].value
+Pay(Amount:int)<transacts><decides>:void = { set Atlas.joys["cash"].value -= Amount }
 Paid.Subscribe(Pay)
 score Old = 1
 on Paid(X) { set Atlas.a = X }
-NoEffect(X) = X
-Peek()<computes><decides> = Atlas.joys.cash.value
-Missing()<computes> = Scale(1)
+NoEffect(X:int):int = X
+Peek()<computes><decides>:int = Atlas.joys["cash"].value
+Missing()<computes>:int = Scale(1)
 Paid.Subscribe(Total)
-`);
+` + SHAPE);
   const inv9 = c9.invalid.map(b => b.name + ':' + b.code).join(' ');
   C.ok('V2: the old score and on just fail, with no hint', c9.invalid.length === 6 && c9.invalid.slice(0, 2).every(b => b.code === 'PARSE' && b.kind === '' && !/Subscribe|<|function|effect|write/.test(b.detail)), inv9 + ' ' + JSON.stringify(c9.invalid.slice(0, 2)));
   C.ok('V2: a function with no effect, one that reads the atlas as <computes>, a named parameter not given and a handler that is not <transacts> are each left out', inv9 === ':PARSE :PARSE NoEffect:EFFECT Peek:EFFECT Missing:ARITY Paid:EFFECT', inv9);
   C.ok('V2: each is recorded as CIRCUIT_INVALID, saying what it is', F.records().length === 6 && F.records().some(r => r.id === 'Peek' && /^function line 9, col \d+: EFFECT, Peek is <computes> and reads the Atlas$/.test(r.detail)), JSON.stringify(F.records().map(r => r.detail)));
-  C.ok('V2: check lists functions with their effects and named parameters, and subscriptions', JSON.stringify(c9.decls.map(d => d.kind === 'subscribe' ? d.event + '.Subscribe(' + d.handler + ')' : d.name + ':' + d.effects.join('+') + ':' + d.named.join())) === '["Scale:computes:By","Doubled:computes:","Total:reads+decides:","Pay:transacts+decides:","Paid.Subscribe(Pay)"]', JSON.stringify(c9.decls));
+  C.ok('V2: check lists functions with their effects and named parameters, and subscriptions', JSON.stringify(acts(c9).map(d => d.kind === 'subscribe' ? d.event + '.Subscribe(' + d.handler + ')' : d.name + ':' + d.effects.join('+') + ':' + d.named.join())) === '["Scale:computes:By","Doubled:computes:","Total:reads+decides:","Pay:transacts+decides:","Paid.Subscribe(Pay)"]', JSON.stringify(c9.decls));
   const at9 = atlasOf(), sc9 = (nm, args) => attempt(W, 'test:v2', () => L.score(c9, nm, args, at9));
   C.ok('V2: a named argument is given at the call', sc9('Doubled', {}).value === 8);
   C.ok('V2: run as a score, named parameters come by name from the arguments', sc9('Scale', { X: 3, By: 5 }).value === 15);
@@ -175,21 +188,21 @@ Paid.Subscribe(Total)
 
   /* V3, Verse's state: Atlas read and changed with set, var, rollback of vars, options, map{} and tuples */
   F.clear();
-  const c10 = L.load('v3', `Total(L)<computes> = { var T := 0; for (X : L) { set T += X }; T }
-Back()<computes> = { var X := 1; if (set X = 5, X > 10) { 0 } else { X } }
-Name(Id)<reads> = { O := option{Atlas.items[Id].name}; if (N := O?) { N } else { "none" } }
-Pairs()<computes> = for (K -> V : map{"x" => 1, "y" => 2}) { "{K}={V}" }
-Second()<computes> = { T := (3, "b"); T(1) }
-Spend(Amount, Note)<transacts><decides> = {
-  set Atlas.joys.cash.value -= Amount
-  set Atlas.items.i7.notes += array{Note}
-  set Atlas.alts.a1.pick = "o1"
+  const c10 = L.load('v3', `Total(L:[]float)<computes>:float = { var T:float = 0.0; for (X : L) { set T += X }; T }
+Back()<computes>:int = { var X:int = 1; if (set X = 5, X > 10) { 0 } else { X } }
+Name(Id:string)<reads>:string = { O := option{Atlas.items[Id].name}; if (N := O?) { N } else { "none" } }
+Pairs()<computes>:[]string = for (K -> V : map{"x" => 1, "y" => 2}) { "{K}={V}" }
+Second()<computes>:string = { T := (3, "b"); T(1) }
+Spend(Amount:int, Note:string)<transacts><decides>:void = {
+  set Atlas.joys["cash"].value -= Amount
+  set Atlas.items["i7"].notes += array{Note}
+  set Atlas.alts["a1"].pick = "o1"
 }
 Spent.Subscribe(Spend)
-OldRead()<reads><decides> = @joys.cash.value
-OldOp()<transacts><decides> = { delta Atlas.joys.cash.value += 1 }
-NotVar(X)<computes> = { set X = 1; X }
-`);
+OldRead()<reads><decides>:int = @joys.cash.value
+OldOp()<transacts><decides>:void = { delta Atlas.joys["cash"].value += 1 }
+NotVar(X:int)<computes>:int = { set X = 1; X }
+` + SHAPE);
   const inv10 = c10.invalid.map(b => b.name + ':' + b.code).join(' ');
   C.ok('V3: the old @ read and the old ops just fail, with no hint; set on a name that is not a var is refused', inv10 === 'OldRead:PARSE OldOp:PARSE NotVar:NOT_VAR' && c10.invalid.slice(0, 2).every(b => !/Atlas|set |instead|use /.test(b.detail.replace('found Atlas', ''))), inv10 + ' ' + JSON.stringify(c10.invalid.map(b => b.detail)));
   const at10 = atlasOf(); at10.items.i7.name = 'Rent';
@@ -203,9 +216,40 @@ NotVar(X)<computes> = { set X = 1; X }
   n = L.fire(c10, 'Spent', { Amount: 15, Note: 'lunch' }, at10, L.apply(at10));
   C.ok('V3: adding an item already in the list fails the handler, and nothing it did is applied', n.failed === 1 && at10.joys.cash.value === 85 && at10.items.i7.notes.join() === 'lunch' && F.records().some(r => /IN_LIST/.test(r.detail)), JSON.stringify([at10, F.records().map(r => r.detail)]));
 
+  /* V4, Verse's types: int and float apart, structs and enums with no defaults, and the Atlas read as its declared shape */
+  F.clear();
+  const c11 = L.load('v4', `size := enum{small, large}
+point := struct{x:float, y:float}
+Make(X:float, S:size)<computes>:point = point{x := X, y := if (S = size.large) { 10.0 } else { 1.0 }}
+Half(N:int)<computes><decides>:int = Floor[N / 2]
+Price()<reads><decides>:int = Atlas.price
+Store(N:int)<transacts><decides>:void = { set Atlas.price = N * 2 }
+Saved.Subscribe(Store)
+Mixed()<computes>:int = 1 + 1.0
+NoDefault()<computes>:point = point{x := 1.0}
+OldVar()<computes>:int = { var V := 1; V }
+AsNum(X:int)<computes>:int = AsNumber(X)
+atlas := struct{price:int}
+`);
+  const inv11 = c11.invalid.map(b => b.name + ':' + b.code).join(' ');
+  C.ok('V4: mixing int and float, a struct with a field not given, an untyped var and a removed built-in are each left out, with no hint', inv11 === 'Mixed:TYPE NoDefault:FIELDS OldVar:PARSE AsNum:UNKNOWN_FUNCTION' && c11.invalid[0].detail === "+ can't take int and float" && c11.invalid[1].detail === "y isn't given", inv11 + ' ' + JSON.stringify(c11.invalid.map(b => b.detail)));
+  C.ok('V4: check lists a struct with its typed fields and an enum with its values', JSON.stringify(c11.decls.filter(d => d.kind !== 'function' && d.kind !== 'subscribe').map(d => d.name + ':' + (d.fields || d.values).join())) === '["size:small,large","point:x:float,y:float","atlas:price:int"]', JSON.stringify(c11.decls));
+  const at11 = { price: 12 }, sc11 = (nm, args) => attempt(W, 'test:v4', () => L.score(c11, nm, args || {}, at11));
+  C.ok('V4: a struct is built from an enum argument, and crosses JSON as a record', JSON.stringify(sc11('Make', { X: 2, S: 'large' }).value) === '{"x":2,"y":10}', JSON.stringify(sc11('Make', { X: 2, S: 'large' })));
+  const bad11 = [sc11('Make', { X: 2, S: 'huge' }), sc11('Make', { X: '2', S: 'small' }), sc11('Half', { N: 2.5 })];
+  C.ok('V4: an argument that is not its declared type fails its call, and nothing converts it', bad11.every(v => v.failed && /ARG_TYPE/.test(v.records[0].detail)), JSON.stringify(bad11.map(v => v.records)));
+  C.ok('V4: dividing ints gives a rational, and Floor[] turns it into an int', sc11('Half', { N: 7 }).value === 3 && sc11('Half', { N: -7 }).value === -4);
+  C.ok('V4: an Atlas value of the declared type is read', sc11('Price').value === 12);
+  at11.price = 'lots'; const vs = sc11('Price');
+  C.ok('V4: an Atlas value that does not fit its declared type is not there: the read fails (not a fault) and nothing converts it', vs.failed && /SHAPE/.test(vs.records[0].detail) && !/fault at/.test(vs.records[0].detail), JSON.stringify(vs.records));
+  at11.price = 1; F.clear(); n = L.fire(c11, 'Saved', { N: 5 }, at11, L.apply(at11));
+  C.ok('V4: a handler writes an int', n.done === 1 && at11.price === 10);
+  F.clear(); n = L.fire(c11, 'Saved', { N: 4503599627370496 }, at11, L.apply(at11));
+  C.ok('V4: an int past 2^53 is not written to the Atlas: the handler fails as a fault and the Atlas keeps its value', n.failed === 1 && at11.price === 10 && /fault at .*NUMBER/.test(F.records()[0].detail), JSON.stringify(F.records().map(r => r.detail)));
+
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
-  const c7 = L.load('big', 'Total()<reads><decides> = Sum(for (X : Keys(Atlas.items)) { Atlas.items[X].amount })\nPayOne(I)<transacts><decides> = { set Atlas.items[I].amount -= 2 }\nPay.Subscribe(PayOne)\n');
+  const c7 = L.load('big', 'Total()<reads><decides>:int = Sum(for (X : Keys(Atlas.items)) { Atlas.items[X].amount })\nPayOne(I:string)<transacts><decides>:void = { set Atlas.items[I].amount -= 2 }\nPay.Subscribe(PayOne)\nit := struct{amount:int, notes:[]string}\natlas := struct{items:[string]it}\n');
   let t0 = performance.now(); const tot = attempt(W, 'test:big', () => L.score(c7, 'Total', {}, big)).value, t1 = performance.now();
   n = L.fire(c7, 'Pay', { I: 'i5' }, big, L.apply(big)); const t2 = performance.now();
   C.ok('a 20,000-item atlas: a score over all of it and a handler on one item', tot === 199990000 && big.items.i5.amount === 3 && n.done === 1, tot);
@@ -214,16 +258,16 @@ NotVar(X)<computes> = { set X = 1; X }
   /* the module fails alone: a page with no circuit-wasm still loads; Exp7Lang fails each call */
   const Wn = await load({ patch: s => s.replace(/<script type="text\/plain" id="circuit-wasm"[^>]*>[\s\S]*?<\/script>\n/, '') }), Ln = Wn.Exp7Lang;
   C.ok('with no circuit-wasm, the rest of the page loads and Exp7Lang reports failed', (await Ln.ready) === false && Ln.status() === 'failed' && !!Wn.Exp7Fail && !!Wn.JRViews && Wn.Exp7Fail.records().some(r => r.code === 'CIRCUIT_FAILED'));
-  const vn = attempt(Wn, 'test:none', () => Ln.load('x', 'S()<computes> = 1\n'));
+  const vn = attempt(Wn, 'test:none', () => Ln.load('x', 'S()<computes>:int = 1\n'));
   C.ok('and each call fails alone, recorded in its context', vn.failed && vn.records[0].code === 'CIRCUIT_FAILED' && /failed/.test(vn.records[0].detail));
 
   /* a trap at the WebAssembly boundary fails that one call; a fresh instance serves the next */
   const Wt = await load({ patch: s => s.replace('var n = x.circuit_run();', 'var n = root.__trap ? x.circuit_trap() : x.circuit_run();') }), Lt = Wt.Exp7Lang;
   await Lt.ready; Wt.__trap = true;
-  const vt = attempt(Wt, 'test:trap', () => Lt.check('S()<computes> = 1\n'));
+  const vt = attempt(Wt, 'test:trap', () => Lt.check('S()<computes>:int = 1\n'));
   C.ok('a trap fails its call, recorded, and nothing throws', vt.failed && /trapped/.test(vt.records[0].detail) && Lt.status() === 'loading');
   Wt.__trap = false; await new Promise(r => setTimeout(r, 50));
-  C.ok('the next call is served by a fresh instance', Lt.status() === 'ready' && attempt(Wt, 'test:trap', () => Lt.check('S()<computes> = 1\n')).value.decls.length === 1);
+  C.ok('the next call is served by a fresh instance', Lt.status() === 'ready' && attempt(Wt, 'test:trap', () => Lt.check('S()<computes>:int = 1\n')).value.decls.length === 1);
 
   /* a request over the bound fails alone */
   const huge = 'x'.repeat(65 << 20), vh = attempt(W, 'test:huge', () => L.score(c, 'none', { s: huge }, {}));

@@ -31,7 +31,12 @@ pub enum Val {
     Unit,
     Null,
     Bool(bool),
-    Num(f64),
+    /// an int (64 bits); written out only while it is within 2^53, which a JSON reader holds exactly
+    Int(i64),
+    /// a float; every number read from JSON is one, until it is read as its declared type
+    Float(f64),
+    /// a rational (numerator, denominator > 0, lowest terms): what dividing two ints gives. Never written out.
+    Rat(i64, i64),
     Str(String),
     List(Vec<Val>),
     Rec(Rec),
@@ -48,7 +53,9 @@ impl Val {
             Val::Unit => "nothing",
             Val::Null => "null",
             Val::Bool(_) => "logic",
-            Val::Num(_) => "number",
+            Val::Int(_) => "int",
+            Val::Float(_) => "float",
+            Val::Rat(..) => "rational",
             Val::Str(_) => "text",
             Val::List(_) => "list",
             Val::Rec(_) => "record",
@@ -139,7 +146,7 @@ impl<'a> Reader<'a> {
         }
         let t = core::str::from_utf8(&self.b[s..self.i]).ok()?;
         let n: f64 = t.parse().ok()?;
-        if n.is_finite() { Some(Val::Num(n)) } else { None }
+        if n.is_finite() { Some(Val::Float(n)) } else { None }
     }
     fn hex4(&mut self) -> Option<u32> {
         if self.i + 4 > self.b.len() { return None; }
@@ -180,12 +187,13 @@ pub fn write(v: &Val, out: &mut String) {
     match v {
         Val::Unit | Val::Null => out.push_str("null"),
         Val::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
-        Val::Num(n) => num(*n, out),
+        Val::Int(i) => { use core::fmt::Write; let _ = write!(out, "{}", i); }
+        Val::Float(n) => num(*n, out),
         Val::Str(s) => string(s, out),
         Val::List(l) => { out.push('['); for (i, x) in l.iter().enumerate() { if i > 0 { out.push(','); } write(x, out); } out.push(']'); }
         Val::Rec(r) => { out.push('{'); for (i, (k, x)) in r.iter().enumerate() { if i > 0 { out.push(','); } string(k, out); out.push(':'); write(x, out); } out.push('}'); }
-        // the evaluator checks every value it writes out (`eval::saved`), so these never get here
-        Val::Opt(_) | Val::Tuple(_) => unreachable!("an option or a tuple written out"),
+        // the evaluator checks every value it writes out (`eval::unsaved`), so these never get here
+        Val::Opt(_) | Val::Tuple(_) | Val::Rat(..) => unreachable!("an option, a tuple or a rational written out"),
     }
 }
 
