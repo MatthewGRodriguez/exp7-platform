@@ -267,3 +267,13 @@ lists and an old lowercase name were each left out, as was `not` as an operand o
 The test page's storage was cleared after. Checked again the same day after old spellings lost their hints (the lean at
 696f07d, matching release.json): `==`, `!=`, `[1, 2]`, `len`, `min` and `first[...]` each failed to load with an error that
 names no new spelling, the rest of the circuit did what it says, nothing else was recorded and the page had no error.
+
+Version 3 (1.8.126, Verse's declarations): checked in Chrome on Matthew's Mac (2026-11-29, the lean by its sha at
+3506653, which matches release.json, made-up data only). The platform booted with no failure recorded and no page error,
+and `Exp7Lang` started at version 3 with WebGPU present. A circuit in V2 syntax did what it says: a named argument given at
+the call (`Scale(4, ?By := 2)` gave 8) and taken by name as a score (15), a missing one failing with `ARG_MISSING`, a
+`<reads><decides>` score reading the atlas, a `<transacts>` function refused as a score, and the subscribed `PayBill`
+applying its ops, proposing nothing when its `if` decided no, and failing alone with nothing applied when the bill was
+missing. The old `score` and `on`, a function with no effect, a `<computes>` one reading the atlas, a named argument not
+given and a `<reads>` handler were each left out with a plain message, and the rest of the circuit worked. The test page's
+storage was cleared after.
