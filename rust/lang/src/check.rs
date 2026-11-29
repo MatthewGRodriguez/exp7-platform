@@ -1,9 +1,9 @@
 //! Checker. Runs when a circuit loads, declaration by declaration; a declaration that fails a check is left out and
 //! the rest load. It checks, as Verse does:
 //!
-//! - Effects. Every function says what it may do to the atlas with exactly one of `<computes>` (it doesn't touch the
-//!   atlas), `<reads>` (it reads `@` paths) or `<transacts>` (it reads and writes them with ops), and `<decides>` when it
-//!   can fail. Exp7 has no implied effect: a function with none of the three is left out. A function may only call
+//! - Effects. Every function says what it may do to the Atlas with exactly one of `<computes>` (it doesn't touch the
+//!   Atlas), `<reads>` (it reads `Atlas` paths) or `<transacts>` (it reads them and changes them with `set`), and
+//!   `<decides>` when it can fail. A var of the function's own may be changed with `set` whatever its effect. Exp7 has no implied effect: a function with none of the three is left out. A function may only call
 //!   functions whose effect is the same as its own or smaller (computes < reads < transacts).
 //! - Failure. A step that can fail may only be used inside a failure context, so a failure never travels out of a place
 //!   that isn't marked as able to fail. Failure contexts: a `<decides>` function's body, an `if (...)` condition, a
@@ -12,11 +12,14 @@
 //! - Named parameters (`?N`). Every one is given at every call, once, after the positional arguments; none has a
 //!   default value.
 //! - Subscriptions (`Event.Subscribe(Handler)`). The handler is a `<transacts>` function in this circuit.
+//! - State. `set` changes a name bound with `var`, a part of one, or a place in the Atlas; never a parameter or a name
+//!   bound with `:=`. Changing a part (`set X[K] = V`) and anything in the Atlas can fail. `option{}` is a failure
+//!   context.
 //!
 //! Messages say what is wrong and nothing more.
 
 use crate::lex::{Pos, KEYWORDS};
-use crate::parse::{Bin, Decl, Expr, Gen, Invalid, IPart, Seg, Stmt};
+use crate::parse::{Bin, Decl, Expr, Gen, Invalid, IPart, Root, Seg, SetOp, Stmt};
 
 /// Built-in functions: name, number of arguments, whether it can fail (called with brackets). Verse's own names where
 /// Verse has the function (`Min`, `Max`, `Abs`, `Floor`, `Ceil`, `Round`, `Int`, `ToString`); Exp7's library
@@ -149,12 +152,18 @@ fn calls_any(d: &Decl, gone: &[String]) -> Option<(String, Pos)> {
                 let from = match gen { Gen::Each { list, .. } => e(list, g), Gen::Range { from, to, .. } => e(from, g).or_else(|| e(to, g)) };
                 from.or_else(|| ss(f, g)).or_else(|| ss(b, g))
             }
-            Expr::Block(b) => ss(b, g),
+            Expr::Block(b) | Expr::Opt(b, _) => ss(b, g),
+            Expr::Map(kv, _) => kv.iter().find_map(|(k, v)| e(k, g).or_else(|| e(v, g))),
+            Expr::Tuple(l, _) => l.iter().find_map(|y| e(y, g)),
+            Expr::TupleGet(a, _, _) => e(a, g),
             Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) => None,
         }
     }
     fn ss(l: &[Stmt], g: &[String]) -> Option<(String, Pos)> {
-        l.iter().find_map(|s| match s { Stmt::Bind(_, x, _) | Stmt::Ex(x) => e(x, g), Stmt::Op(_, t, _, v, _) => e(t, g).or_else(|| e(v, g)) })
+        l.iter().find_map(|s| match s {
+            Stmt::Bind(_, x, _, _) | Stmt::Ex(x) => e(x, g),
+            Stmt::Set(_, segs, _, v, _) => segs.iter().find_map(|z| if let Seg::Ex(y) = z { e(y, g) } else { None }).or_else(|| e(v, g)),
+        })
     }
     match d {
         Decl::Func { body, .. } => e(body, gone),
@@ -162,7 +171,8 @@ fn calls_any(d: &Decl, gone: &[String]) -> Option<(String, Pos)> {
     }
 }
 
-struct Ck<'a> { sigs: &'a [FnSig], scope: Vec<String>, err: Option<(&'static str, Pos, String)>, name: &'a str, heap: Heap }
+/// A name in scope: its name and whether it is a var.
+struct Ck<'a> { sigs: &'a [FnSig], scope: Vec<(String, bool)>, err: Option<(&'static str, Pos, String)>, name: &'a str, heap: Heap }
 
 impl<'a> Ck<'a> {
     fn fail(&mut self, code: &'static str, pos: Pos, detail: String) { if self.err.is_none() { self.err = Some((code, pos, detail)); } }
@@ -179,18 +189,19 @@ impl<'a> Ck<'a> {
             self.fail("NOT_OPERAND", pos, "the value of not is used in a comparison or arithmetic".into());
         }
     }
-    fn bind(&mut self, n: &str, pos: Pos) {
+    fn has(&self, n: &str) -> Option<bool> { self.scope.iter().rev().find(|s| s.0 == n).map(|s| s.1) }
+    fn bind(&mut self, n: &str, var: bool, pos: Pos) {
         if KEYWORDS.contains(&n) { self.fail("NAME_TAKEN", pos, format!("{} is a keyword", n)); }
-        else if self.scope.iter().any(|s| s == n) { self.fail("NAME_TAKEN", pos, format!("{} is already a name here", n)); }
-        else { self.scope.push(n.to_string()); }
+        else if self.has(n).is_some() { self.fail("NAME_TAKEN", pos, format!("{} is already a name here", n)); }
+        else { self.scope.push((n.to_string(), var)); }
     }
     fn decl(&mut self, d: &Decl) {
         match d {
             Decl::Func { name, params, named, body, pos, .. } => {
                 let sig = match self.sigs.iter().find(|s| s.name == *name) { Some(s) => s.clone(), None => return };
                 self.heap = sig.heap;
-                for p in params.iter().chain(named.iter()) { self.bind(p, *pos); }
-                self.expr(body, sig.fails, sig.heap == Heap::Transacts);
+                for p in params.iter().chain(named.iter()) { self.bind(p, false, *pos); }
+                self.expr(body, sig.fails);
             }
             Decl::Subscribe { handler, hpos, .. } => match self.sigs.iter().find(|s| s.name == *handler) {
                 None => self.fail("UNKNOWN_FUNCTION", *hpos, format!("there is no function {}", handler)),
@@ -200,48 +211,62 @@ impl<'a> Ck<'a> {
         }
     }
     /// statements in their own scope (bindings end with the block)
-    fn stmts(&mut self, l: &[Stmt], ctx: bool, ops: bool) { for s in l { self.stmt(s, ctx, ops); } }
-    fn stmt(&mut self, s: &Stmt, ctx: bool, ops: bool) {
+    fn stmts(&mut self, l: &[Stmt], ctx: bool) { for s in l { self.stmt(s, ctx); } }
+    fn stmt(&mut self, s: &Stmt, ctx: bool) {
         match s {
-            Stmt::Bind(n, e, pos) => { self.expr(e, ctx, ops); self.bind(n, *pos); }
-            Stmt::Ex(e) => self.expr(e, ctx, ops),
-            Stmt::Op(k, t, _, v, pos) => {
-                if !ops { self.needs(Heap::Transacts, *pos, &format!("writes the atlas with {}", k.name())); }
-                self.outside(ctx, *pos, k.name());
-                self.expr(t, true, ops); self.expr(v, ctx, ops);
+            Stmt::Bind(n, e, var, pos) => { self.expr(e, ctx); self.bind(n, *var, *pos); }
+            Stmt::Ex(e) => self.expr(e, ctx),
+            Stmt::Set(root, segs, op, v, pos) => {
+                for z in segs { if let Seg::Ex(x) = z { self.expr(x, ctx); } }
+                self.expr(v, ctx);
+                match root {
+                    Root::Atlas => {
+                        self.needs(Heap::Transacts, *pos, "changes the Atlas with set");
+                        self.outside(ctx, *pos, "set on the Atlas");
+                    }
+                    Root::Local(n) => match self.has(n) {
+                        None => self.fail("UNKNOWN_NAME", *pos, format!("{} isn't a parameter or a name bound with := or var", n)),
+                        Some(false) => self.fail("NOT_VAR", *pos, format!("{} isn't a var", n)),
+                        Some(true) => {
+                            if !segs.is_empty() { self.outside(ctx, *pos, &format!("set on a part of {}", n)); }
+                            if *op == SetOp::Div && !matches!(v, Expr::Num(x) if *x != 0.0) { self.outside(ctx, *pos, "dividing (by zero fails)"); }
+                        }
+                    },
+                }
             }
         }
     }
-    fn block(&mut self, l: &[Stmt], ctx: bool, ops: bool) { let n = self.scope.len(); self.stmts(l, ctx, ops); self.scope.truncate(n); }
-    fn expr(&mut self, e: &Expr, ctx: bool, ops: bool) {
+    fn block(&mut self, l: &[Stmt], ctx: bool) { let n = self.scope.len(); self.stmts(l, ctx); self.scope.truncate(n); }
+    fn expr(&mut self, e: &Expr, ctx: bool) {
         if self.err.is_some() { return; }
         match e {
             Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => {}
-            Expr::Name(n, pos) => { if !self.scope.iter().any(|s| s == n) { self.fail("UNKNOWN_NAME", *pos, format!("{} isn't a parameter or a name bound with :=", n)); } }
+            Expr::Name(n, pos) => { if self.has(n).is_none() { self.fail("UNKNOWN_NAME", *pos, format!("{} isn't a parameter or a name bound with := or var", n)); } }
             Expr::At(_, segs, pos) => {
-                self.needs(Heap::Reads, *pos, "reads the atlas");
-                self.outside(ctx, *pos, "reading the atlas (@)");
-                for s in segs { if let Seg::Ex(x) = s { self.expr(x, ctx, ops); } }
+                self.needs(Heap::Reads, *pos, "reads the Atlas");
+                self.outside(ctx, *pos, "reading the Atlas");
+                for s in segs { if let Seg::Ex(x) = s { self.expr(x, ctx); } }
             }
-            Expr::Field(a, f, pos) => { self.expr(a, ctx, ops); self.outside(ctx, *pos, &format!("reading .{}", f)); }
-            Expr::Index(a, i, pos) => { self.expr(a, ctx, ops); self.expr(i, ctx, ops); self.outside(ctx, *pos, "indexing"); }
-            Expr::Query(a, pos) => { self.expr(a, ctx, ops); self.outside(ctx, *pos, "?"); }
-            Expr::Neg(a, pos) => { self.not_operand(a, *pos); self.expr(a, ctx, ops) }
+            Expr::Field(a, f, pos) => { self.expr(a, ctx); self.outside(ctx, *pos, &format!("reading .{}", f)); }
+            Expr::Index(a, i, pos) => { self.expr(a, ctx); self.expr(i, ctx); self.outside(ctx, *pos, "indexing"); }
+            Expr::Query(a, pos) => { self.expr(a, ctx); self.outside(ctx, *pos, "?"); }
+            Expr::Neg(a, pos) => { self.not_operand(a, *pos); self.expr(a, ctx) }
             Expr::Bin(op, a, b, pos) => {
                 self.not_operand(a, *pos); self.not_operand(b, *pos);
-                self.expr(a, ctx, ops); self.expr(b, ctx, ops);
+                self.expr(a, ctx); self.expr(b, ctx);
                 if *op == Bin::Div && !matches!(**b, Expr::Num(n) if n != 0.0) { self.outside(ctx, *pos, "dividing (by zero fails)"); }
             }
-            Expr::Cmp(_, a, b, pos) => { self.not_operand(a, *pos); self.not_operand(b, *pos); self.expr(a, ctx, ops); self.expr(b, ctx, ops); self.outside(ctx, *pos, "a comparison"); }
-            Expr::And(a, b) => { self.expr(a, ctx, ops); self.expr(b, ctx, ops); }
-            Expr::Or(a, b, _) => { self.expr(a, true, ops); self.expr(b, ctx, ops); }
-            Expr::Not(a, pos) => { self.expr(a, true, ops); self.outside(ctx, *pos, "not"); }
+            Expr::Cmp(_, a, b, pos) => { self.not_operand(a, *pos); self.not_operand(b, *pos); self.expr(a, ctx); self.expr(b, ctx); self.outside(ctx, *pos, "a comparison"); }
+            Expr::And(a, b) => { self.expr(a, ctx); self.expr(b, ctx); }
+            Expr::Or(a, b, _) => { self.expr(a, true); self.expr(b, ctx); }
+            Expr::Not(a, pos) => { self.expr(a, true); self.outside(ctx, *pos, "not"); }
             Expr::Call(n, args, named, brackets, pos) => {
-                for a in args.iter().chain(named.iter().map(|x| &x.1)) { self.expr(a, ctx, ops); }
-                if self.scope.iter().any(|s| s == n) {
-                    // x[i] on a local is an index
-                    if !*brackets || args.len() != 1 || !named.is_empty() { self.fail("NOT_A_FUNCTION", *pos, format!("{} is a value, not a function", n)); return; }
-                    self.outside(ctx, *pos, "indexing");
+                for a in args.iter().chain(named.iter().map(|x| &x.1)) { self.expr(a, ctx); }
+                if self.has(n).is_some() {
+                    // x[i] on a local is an index; x(0) is a tuple's item
+                    if *brackets && args.len() == 1 && named.is_empty() { self.outside(ctx, *pos, "indexing"); return; }
+                    if !*brackets && named.is_empty() && matches!(args.as_slice(), [Expr::Num(i)] if *i >= 0.0 && i.fract() == 0.0 && *i < 1e9) { return; }
+                    self.fail("NOT_A_FUNCTION", *pos, format!("{} is a value, not a function", n));
                     return;
                 }
                 let (np, want, fails, heap) = match builtin(n) {
@@ -262,17 +287,19 @@ impl<'a> Ck<'a> {
                 if heap > self.heap { self.needs(heap, *pos, &format!("calls {}, which is <{}>", n, heap.name())); return; }
                 if fails { self.outside(ctx, *pos, &format!("calling {}", n)); }
             }
-            Expr::List(l) => for x in l { self.expr(x, ctx, ops); },
-            Expr::Length(a, _) => self.expr(a, ctx, ops),
-            Expr::Interp(parts, _) => for p in parts { if let IPart::Ex(x) = p { self.expr(x, ctx, ops); } },
+            Expr::List(l) | Expr::Tuple(l, _) => for x in l { self.expr(x, ctx); },
+            Expr::Map(kv, _) => for (k, v) in kv { self.expr(k, ctx); self.expr(v, ctx); },
+            Expr::TupleGet(a, _, _) => self.expr(a, ctx),
+            Expr::Length(a, _) => self.expr(a, ctx),
+            Expr::Interp(parts, _) => for p in parts { if let IPart::Ex(x) = p { self.expr(x, ctx); } },
             Expr::If(arms, els, _) => {
                 for (c, b) in arms {
                     let n = self.scope.len();
-                    self.stmts(c, true, ops);
-                    self.block(b, ctx, ops);
+                    self.stmts(c, true);
+                    self.block(b, ctx);
                     self.scope.truncate(n);
                 }
-                if let Some(b) = els { self.block(b, ctx, ops); }
+                if let Some(b) = els { self.block(b, ctx); }
             }
             Expr::For(gen, filters, body, pos) | Expr::First(gen, filters, body, pos) => {
                 let first = matches!(e, Expr::First(..));
@@ -280,19 +307,20 @@ impl<'a> Ck<'a> {
                 let n = self.scope.len();
                 match gen {
                     Gen::Each { index, var, list } => {
-                        self.expr(list, ctx, ops);
-                        if let Some(i) = index { self.bind(i, *pos); }
-                        self.bind(var, *pos);
+                        self.expr(list, ctx);
+                        if let Some(i) = index { self.bind(i, false, *pos); }
+                        self.bind(var, false, *pos);
                     }
-                    Gen::Range { var, from, to } => { self.expr(from, ctx, ops); self.expr(to, ctx, ops); self.bind(var, *pos); }
+                    Gen::Range { var, from, to } => { self.expr(from, ctx); self.expr(to, ctx); self.bind(var, false, *pos); }
                 }
                 let what = if first { "first" } else { "for" };
-                for s in filters { if let Stmt::Op(_, _, _, _, p) = s { self.fail("OP_IN_FILTER", *p, format!("an op in a {} filter", what)); } }
-                self.stmts(filters, true, ops);
-                self.block(body, ctx, ops);
+                for s in filters { if let Stmt::Set(_, _, _, _, p) = s { self.fail("SET_IN_FILTER", *p, format!("a set in a {} filter", what)); } }
+                self.stmts(filters, true);
+                self.block(body, ctx);
                 self.scope.truncate(n);
             }
-            Expr::Block(b) => self.block(b, ctx, ops),
+            Expr::Block(b) => self.block(b, ctx),
+            Expr::Opt(b, _) => self.block(b, true),
         }
     }
 }

@@ -35,6 +35,11 @@ pub enum Val {
     Str(String),
     List(Vec<Val>),
     Rec(Rec),
+    /// an option holding a value (`option{5}`); the empty option is `false`. Only the language makes one; the atlas
+    /// can't hold it.
+    Opt(Box<Val>),
+    /// `(A, B)`; only the language makes one; the atlas can't hold it.
+    Tuple(Vec<Val>),
 }
 
 impl Val {
@@ -47,6 +52,8 @@ impl Val {
             Val::Str(_) => "text",
             Val::List(_) => "list",
             Val::Rec(_) => "record",
+            Val::Opt(_) => "option",
+            Val::Tuple(_) => "tuple",
         }
     }
     pub fn get(&self, key: &str) -> Option<&Val> {
@@ -177,6 +184,8 @@ pub fn write(v: &Val, out: &mut String) {
         Val::Str(s) => string(s, out),
         Val::List(l) => { out.push('['); for (i, x) in l.iter().enumerate() { if i > 0 { out.push(','); } write(x, out); } out.push(']'); }
         Val::Rec(r) => { out.push('{'); for (i, (k, x)) in r.iter().enumerate() { if i > 0 { out.push(','); } string(k, out); out.push(':'); write(x, out); } out.push('}'); }
+        // the evaluator checks every value it writes out (`eval::saved`), so these never get here
+        Val::Opt(_) | Val::Tuple(_) => unreachable!("an option or a tuple written out"),
     }
 }
 

@@ -27,9 +27,9 @@ pub struct Pos { pub line: u32, pub col: u32 }
 #[derive(Clone, Debug)]
 pub struct T { pub t: Tok, pub pos: Pos }
 
-pub const KEYWORDS: &[&str] = &["if", "else", "for", "first", "array", "set", "ref", "delta", "add", "remove", "and", "or", "not", "true", "false"];
+pub const KEYWORDS: &[&str] = &["if", "else", "for", "first", "array", "map", "option", "var", "set", "Atlas", "and", "or", "not", "true", "false"];
 /// longest first, so `<>` is read before `<` and `..` before `.`
-const PUNCT: &[&str] = &[":=", "+=", "-=", "<=", ">=", "<>", "->", "..", "+", "-", "*", "/", "(", ")", "[", "]", "{", "}", ",", ";", ":", "=", "<", ">", "@", ".", "?"];
+const PUNCT: &[&str] = &[":=", "+=", "-=", "*=", "/=", "=>", "<=", ">=", "<>", "->", "..", "+", "-", "*", "/", "(", ")", "[", "]", "{", "}", ",", ";", ":", "=", "<", ">", "@", ".", "?"];
 
 /// Text nested inside `{...}` inside text is bounded like every other nesting.
 const MAX_TEXT_NEST: u32 = 16;

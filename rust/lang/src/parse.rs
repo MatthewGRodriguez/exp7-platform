@@ -5,6 +5,9 @@
 //! - a function, Verse-shaped: `Name(X, Y, ?Named)<effect><effect> = Body` (types come in a later phase);
 //! - a subscription: `Event.Subscribe(Handler)`, which runs `Handler` when the platform fires `Event`.
 //!
+//! State is Verse's: `Atlas.a.b[K]` reads the app's atlas, `var X := E` names a value that can change, and
+//! `set Target = E` (or `+=`, `-=`, `*=`, `/=`) changes a var, a part of one, or a place in the Atlas.
+//!
 //! Operator precedence follows Verse, tightest first: `.` `[ ]` `?` (postfix); `-` and `not` (prefix); `*` `/`;
 //! `+` `-`; comparisons `=` `<>` `<` `<=` `>` `>=` (one at a time); `and`; `or`. So `not A = B` is `(not A) = B`, which
 //! the checker refuses; write `not (A = B)`.
@@ -39,7 +42,7 @@ pub enum Expr {
     Str(String),
     Bool(bool),
     Name(String, Pos),
-    /// `@root.a[b]`: a read of the atlas at a path
+    /// `Atlas.root.a[b]`: a read of the atlas at a path
     At(String, Vec<Seg>, Pos),
     Field(Box<Expr>, String, Pos),
     Index(Box<Expr>, Box<Expr>, Pos),
@@ -66,22 +69,34 @@ pub enum Expr {
     /// `first(...) { body }`: the body's value for the first item whose filters pass; fails when none does
     First(Gen, Vec<Stmt>, Vec<Stmt>, Pos),
     Block(Vec<Stmt>),
+    /// `option{ Body }`: an option holding the body's value, or the empty option (`false`) when the body fails
+    Opt(Vec<Stmt>, Pos),
+    /// `map{K => V, ...}`
+    Map(Vec<(Expr, Expr)>, Pos),
+    /// `(A, B)`
+    Tuple(Vec<Expr>, Pos),
+    /// `T(0)`: a tuple's item, by a whole number written in the code
+    TupleGet(Box<Expr>, usize, Pos),
 }
 
+/// How `set` changes its target: `=`, `+=`, `-=`, `*=`, `/=`.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum OpKind { Set, Ref, Delta, Add, Remove }
+pub enum SetOp { Eq, Add, Sub, Mul, Div }
 
-impl OpKind {
-    pub fn name(self) -> &'static str {
-        match self { OpKind::Set => "set", OpKind::Ref => "ref", OpKind::Delta => "delta", OpKind::Add => "add", OpKind::Remove => "remove" }
-    }
+impl SetOp {
+    pub fn text(self) -> &'static str { match self { SetOp::Eq => "=", SetOp::Add => "+=", SetOp::Sub => "-=", SetOp::Mul => "*=", SetOp::Div => "/=" } }
 }
+
+/// What `set` changes: a place in the Atlas (its path starts with the root key) or a var named in the function.
+#[derive(Clone, Debug)]
+pub enum Root { Atlas, Local(String) }
 
 #[derive(Clone, Debug)]
 pub enum Stmt {
-    Bind(String, Expr, Pos),
-    /// kind, target (an `At` expression), minus (delta -=), value
-    Op(OpKind, Expr, bool, Expr, Pos),
+    /// `X := E`, or `var X := E` (var true): a var can be changed with `set`
+    Bind(String, Expr, bool, Pos),
+    /// `set Target op E`: root, path below it, op, value
+    Set(Root, Vec<Seg>, SetOp, Expr, Pos),
     Ex(Expr),
 }
 
@@ -184,7 +199,7 @@ impl P {
     fn is_kw(&self, k: &str) -> bool { matches!(self.pk(), Tok::Kw(x) if *x == k) }
     fn eat_p(&mut self, p: &'static str) -> R<()> { if self.is_p(p) { self.nx(); Ok(()) } else { self.err(&format!("\"{}\"", p)) } }
     fn name(&mut self) -> R<String> { match self.pk().clone() { Tok::Name(n) => { self.nx(); Ok(n) } _ => self.err("a name") } }
-    /// a field or atlas key: any name, keywords included (@clock.on)
+    /// a field or atlas key: any name, keywords included (Atlas.clock.on)
     fn key(&mut self) -> R<String> { match self.pk().clone() { Tok::Name(n) => { self.nx(); Ok(n) } Tok::Kw(k) => { self.nx(); Ok(k.to_string()) } _ => self.err("a name") } }
     fn skip_nl(&mut self) { while matches!(self.pk(), Tok::Nl) { self.nx(); } }
     fn nest(&mut self) -> R<()> {
@@ -266,28 +281,30 @@ impl P {
 
     fn stmt(&mut self) -> R<Stmt> {
         let pos = self.pos();
+        if self.is_kw("var") {
+            self.nx();
+            let n = self.name()?;
+            self.eat_p(":=")?;
+            let e = self.expr()?;
+            return Ok(Stmt::Bind(n, e, true, pos));
+        }
         if let Tok::Name(n) = self.pk().clone() {
             if matches!(self.t.get(self.i + 1).map(|t| &t.t), Some(Tok::P(":="))) {
-                self.nx(); self.nx(); let e = self.expr()?; return Ok(Stmt::Bind(n, e, pos));
+                self.nx(); self.nx(); let e = self.expr()?; return Ok(Stmt::Bind(n, e, false, pos));
             }
         }
-        let kind = match self.pk() {
-            Tok::Kw("set") => Some(crate::parse::OpKind::Set), Tok::Kw("ref") => Some(OpKind::Ref), Tok::Kw("delta") => Some(OpKind::Delta),
-            Tok::Kw("add") => Some(OpKind::Add), Tok::Kw("remove") => Some(OpKind::Remove), _ => None,
-        };
-        if let Some(k) = kind {
+        if self.is_kw("set") {
             self.nx();
-            if !self.is_p("@") { return self.err("\"@\" and the atlas path the op writes"); }
+            let tpos = self.pos();
             let target = self.postfix()?;
-            if !matches!(target, Expr::At(..)) { return Err((pos, "an op writes an atlas path such as @items[id].name".into())); }
-            let mut minus = false;
-            match k {
-                OpKind::Set | OpKind::Ref => self.eat_p("=")?,
-                OpKind::Delta => { if self.is_p("+=") { self.nx(); } else if self.is_p("-=") { self.nx(); minus = true; } else { return self.err("\"+=\" or \"-=\""); } }
-                OpKind::Add | OpKind::Remove => {}
-            }
+            let (root, segs) = match lpath(target) { Some(x) => x, None => return Err((tpos, "set changes a var, a part of one, or a place in the Atlas".into())) };
+            let op = match self.pk() {
+                Tok::P("=") => SetOp::Eq, Tok::P("+=") => SetOp::Add, Tok::P("-=") => SetOp::Sub, Tok::P("*=") => SetOp::Mul, Tok::P("/=") => SetOp::Div,
+                _ => return self.err("\"=\", \"+=\", \"-=\", \"*=\" or \"/=\""),
+            };
+            self.nx();
             let v = self.expr()?;
-            return Ok(Stmt::Op(k, target, minus, v, pos));
+            return Ok(Stmt::Set(root, segs, op, v, pos));
         }
         Ok(Stmt::Ex(self.expr()?))
     }
@@ -365,6 +382,13 @@ impl P {
                 e = match e { Expr::At(r, mut s, p) => { s.push(Seg::Ex(i)); Expr::At(r, s, p) } x => Expr::Index(Box::new(x), Box::new(i), pos) };
             } else if self.is_p("?") {
                 self.nx(); e = Expr::Query(Box::new(e), pos);
+            } else if self.is_p("(") {
+                // `f(...)` straight after a name is a call; after anything else it reads a tuple's item
+                if let Expr::Name(..) = e { break; }
+                self.nx();
+                let i = match self.pk() { Tok::Num(n) if *n >= 0.0 && n.fract() == 0.0 && *n < 1e9 => *n as usize, _ => return self.err("a whole number") };
+                self.nx(); self.eat_p(")")?;
+                e = Expr::TupleGet(Box::new(e), i, pos);
             } else { break; }
         }
         Ok(e)
@@ -416,7 +440,35 @@ impl P {
             Tok::Tmpl(parts) => { self.nx(); self.interp(parts, pos) }
             Tok::Kw("true") => { self.nx(); Ok(Expr::Bool(true)) }
             Tok::Kw("false") => { self.nx(); Ok(Expr::Bool(false)) }
-            Tok::P("(") => { self.nx(); let e = self.expr()?; self.eat_p(")")?; Ok(e) }
+            Tok::P("(") => {
+                self.nx();
+                let e = self.expr()?;
+                if !self.is_p(",") { self.eat_p(")")?; return Ok(e); }
+                let mut v = vec![e];
+                while self.is_p(",") { self.nx(); v.push(self.expr()?); }
+                self.eat_p(")")?;
+                Ok(Expr::Tuple(v, pos))
+            }
+            Tok::Kw("option") => {
+                self.nx();
+                if !self.is_p("{") { return self.err("\"{\" after option"); }
+                Ok(Expr::Opt(self.block()?, pos))
+            }
+            Tok::Kw("map") => {
+                self.nx();
+                if !self.is_p("{") { return self.err("\"{\" after map"); }
+                self.nx(); self.skip_nl();
+                let mut v = Vec::new();
+                while !self.is_p("}") {
+                    let k = self.expr()?;
+                    self.eat_p("=>")?;
+                    let x = self.expr()?; self.skip_nl();
+                    v.push((k, x));
+                    if self.is_p(",") { self.nx(); self.skip_nl(); } else if !self.is_p("}") { return self.err("\",\" or \"}\""); }
+                }
+                self.nx();
+                Ok(Expr::Map(v, pos))
+            }
             Tok::Kw("array") => {
                 self.nx();
                 if !self.is_p("{") { return self.err("\"{\" after array"); }
@@ -430,7 +482,7 @@ impl P {
                 Ok(Expr::List(v))
             }
             Tok::P("{") => Ok(Expr::Block(self.block()?)),
-            Tok::P("@") => { self.nx(); let r = self.key()?; Ok(Expr::At(r, Vec::new(), pos)) }
+            Tok::Kw("Atlas") => { self.nx(); self.eat_p(".")?; let r = self.key()?; Ok(Expr::At(r, Vec::new(), pos)) }
             Tok::Name(n) => {
                 self.nx();
                 if self.is_p("(") { self.nx(); let (a, k) = self.args(")")?; return Ok(Expr::Call(n, a, k, false, pos)); }
@@ -465,5 +517,18 @@ impl P {
             }
             _ => self.err("a value"),
         }
+    }
+}
+
+/// What a `set` changes, read from its target: `Atlas.a.b[K]`, or a var `X` with `.field` and `[index]` parts.
+fn lpath(e: Expr) -> Option<(Root, Vec<Seg>)> {
+    match e {
+        Expr::At(r, mut s, _) => { s.insert(0, Seg::Lit(r)); Some((Root::Atlas, s)) }
+        Expr::Name(n, _) => Some((Root::Local(n), Vec::new())),
+        // `X[I]` on a name parses as a bracket call
+        Expr::Call(n, mut a, k, true, _) if a.len() == 1 && k.is_empty() => Some((Root::Local(n), vec![Seg::Ex(a.remove(0))])),
+        Expr::Field(a, f, _) => { let (r, mut s) = lpath(*a)?; if matches!(r, Root::Atlas) { return None; } s.push(Seg::Lit(f)); Some((r, s)) }
+        Expr::Index(a, i, _) => { let (r, mut s) = lpath(*a)?; if matches!(r, Root::Atlas) { return None; } s.push(Seg::Ex(*i)); Some((r, s)) }
+        _ => None,
     }
 }

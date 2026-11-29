@@ -1,9 +1,9 @@
 # exp7-circuit: the Exp7 circuit language
 
-The Exp7 circuit language, version 3 (exp7-platform `docs/circuit-language.md`): a Verse-like text language for functions and
+The Exp7 circuit language, version 4 (exp7-platform `docs/circuit-language.md`): a Verse-like text language for functions and
 event handlers over an app's atlas, with failure built in as Verse's `<decides>` is, written in Verse's surface syntax
-(phase V1 of matching real Verse, Exp7 1.8.125) and Verse's declarations, effects and `Event.Subscribe` (phase V2, Exp7
-1.8.126), and stricter than official Verse about failing first and carrying on. Parser, checker and evaluator, no dependencies, compiled to
+(phase V1 of matching real Verse, Exp7 1.8.125), Verse's declarations, effects and `Event.Subscribe` (phase V2, Exp7
+1.8.126) and Verse's state: `Atlas`, `var`, `set`, options, `map{}` and tuples (phase V3, Exp7 1.8.127), and stricter than official Verse about failing first and carrying on. Parser, checker and evaluator, no dependencies, compiled to
 WebAssembly with no imports. The platform's host, `Exp7Lang` in the lean's `circuit-lang` script, sends one JSON request and
 reads one JSON answer (`handle` in `src/lib.rs`).
 
@@ -12,8 +12,9 @@ reads one JSON answer (`handle` in `src/lib.rs`).
   and parsed where it sits.
 - `src/check.rs`: load-time checks, declaration by declaration: effects (exactly one of computes, reads, transacts, no
   default, and no call to a larger effect), a failable step only inside a failure context (a `<decides>` body), named
-  arguments all given once, and a subscription's handler a `<transacts>` function.
-- `src/eval.rs`: the evaluator, with a write journal for rollback and the bounds (steps, call depth).
+  arguments all given once, a subscription's handler a `<transacts>` function, and `set` only on a `var` or the Atlas.
+- `src/eval.rs`: the evaluator, with a write journal and an undo log for vars, for rollback, and the bounds (steps, call
+  depth).
 - `src/json.rs`: values and a bounded JSON reader and writer.
 - `tests/lang.rs`: `cargo test`. Exp7's own tests; none are copied from Verse's.
 
