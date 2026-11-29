@@ -69,7 +69,7 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | a function with no effect specifier | `<transacts>`, the default | no default: every function says `<computes>`, `<reads>` or `<transacts>`, and one with none is left out (`EFFECT`) |
 | `<writes>`, `<allocates>`, `<converges>`, `<predicts>` | allowed | refused at load (`EFFECT`); a `var` lives only for one call and changing it needs no effect, the Atlas is changed only by `<transacts>`, and there is no client prediction |
 | time in a `<suspends>` function | real time, across frames, with no end | a clock of the request's own, from 0 seconds; nothing waits for real time, a run ends when every task has ended, and the clock stops at a day (86,400 seconds, a `LIMIT` fault past it) |
-| a task that faults (an arm, a branch, a spawned call) | n/a | fails alone: it is listed in the answer's `failed_tasks` and recorded, what it already changed in the Atlas stays, and the other tasks and the handler carry on; whoever needs its value faults with `TASK` (`sync` when an arm faults, `race` and `rush` when every arm has, `Await` on it) |
+| a task that faults (an arm, a branch, a spawned call) | n/a | fails alone: it is listed in the answer's `failed_tasks` and recorded, what it changed in the Atlas is rolled back (and any change that needed it is left out, `UNDONE`), and the other tasks and the handler carry on; whoever needs its value faults with `TASK` (`sync` when an arm faults, `race` and `rush` when every arm has, `Await` on it) |
 | how many tasks | no bound | 1,024 a run (a `LIMIT` fault past it); every step of every task counts toward the one bound on steps |
 | a step that suspends inside a larger expression (`F() + 1`) | allowed | refused at load (`SUSPENDS`): it suspends only where a whole value stands, so a half-worked expression never waits while other tasks change what it read |
 | `set` in an arm or a branch on a name from outside it | allowed | refused at load (`ARM_SET`): an arm sees the names as they are when it starts, as its own copies |
@@ -93,7 +93,7 @@ The language is Rust compiled to WebAssembly: parser, checker and evaluator, wit
 and WebGPU, so there is no JavaScript copy of it and nothing stands in when it can't run.
 
 - Source and tests: `exp7-jrender/rust/lang` (`cargo test`), built by `exp7-jrender/rust/tools/build_lang.sh` to
-  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 325 KB.
+  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 328 KB.
 - In the lean: `<script type="text/plain" id="circuit-wasm" data-enc="b91">`, written by
   `exp7-jrender/tools/embed_lang.py`, and the host `<script data-exp7-shared="circuit-lang">`, which defines `Exp7Lang`.
 - Tests of the module the lean carries and of the host: `exp7-jrender/tests/layer-lang.mjs` (`node tests/run.mjs lang`).
@@ -350,8 +350,11 @@ fault fails the whole handler or score it is in, past any `or` or `if`, and the 
 the other handlers carry on (Verse would end the program here; Exp7 is stricter about carrying on).
 
 **Tasks fail alone.** A fault in a task the handler or score started (an arm, a branch, a spawned call) fails that task
-alone: it is listed in the answer's `failed_tasks`, what it already changed in the Atlas stays (other tasks may have read
-it), and the rest carry on. Whoever needs its value faults with `TASK`: `sync` when an arm faults ("an arm of sync failed:
+alone: it is listed in the answer's `failed_tasks`, what it changed in the Atlas is rolled back (Matthew, 2026-11-29: "Roll
+back failed tasks"), and the rest carry on. Rolling back takes the task's own changes out and makes everyone else's again
+in the order they were made; a change that can't be made without the rolled-back one (removing an item only the failed
+task added, say) is left out too, listed in `failed_tasks` as an `UNDONE` fault where it was made. A change that only
+read a value the failed task wrote stays as it was made. Whoever needs its value faults with `TASK`: `sync` when an arm faults ("an arm of sync failed:
 OVERFLOW at 15:3"), `race` and `rush` when every arm has, and `Await` on a task that faulted. `Sleep` with seconds below 0
 or not a number is a `TIME` fault. A fault in the handler's own body still fails the handler, with nothing kept, and a bound
 reached in any task (`LIMIT`) fails the whole handler.
@@ -433,7 +436,8 @@ Exp7Lang.check(src);                     // { decls, invalid }, recording nothin
   when its context and every context around it succeed.
   Called inside a larger context that then fails, the ops are dropped with it.
 - A task that failed alone in a handler that worked is recorded as `CIRCUIT_FAILED` under the handler's context name
-  ("a task failed alone, fault at line L, col C: CODE, ..."), and `tasks` counts them; the handler's ops still apply. In a
+  ("a task failed alone and was rolled back, fault at line L, col C: CODE, ..."), and `tasks` counts them; a change left
+  out with it is recorded the same way ("a change was left out when a task was rolled back, at line L, col C: UNDONE, ..."); the handler's ops still apply. In a
   score, each is recorded under `circuit:NAME:FUNCTION` and the score gives its value.
 - An op is `{ op, path, value }` with `op` one of `set`, `delta`, `add`, `remove` and `path` as `a/b/c`; `delta` carries
   the signed amount, and `add` and `remove` one item each. `Exp7Lang.apply(atlas)`
