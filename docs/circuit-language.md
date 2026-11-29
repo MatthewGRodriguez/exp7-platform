@@ -32,11 +32,11 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | `{}` empty in text | ignored | refused at load |
 | `<# ... #>` inside text | silently taken out of the text as a comment | refused at load; write `\<#` to keep it as text |
 | text over several lines with `{` `}` | allowed | text stays on one line |
-| `not A = B` | a type error | refused at load (`NOT_OPERAND`), with what to write instead |
+| `not A = B` | a type error | refused at load (`NOT_OPERAND`) |
 | loops and ranges | unbounded | every `for`, `first` and range counts steps (200,000 at most); a range longer than that is refused before it starts |
 | default values for parameters | allowed | none, and a missing value stays missing |
 | `X? or Default` to fill in what is missing | a common idiom | `or` is there, as Verse has it, but Exp7 apps don't use it to fill in missing data |
-| the old spellings (`==`, `!=`, `[a, b]`, `len`, lowercase built-ins) | n/a | gone, with no second spelling: a declaration that uses one fails to load and says what is written now |
+| the old spellings (`==`, `!=`, `[a, b]`, `len`, lowercase built-ins) | n/a | gone, with no second spelling and no hint (Matthew, 2026-11-29: "the will fail no hint (strict fail and carry on)"): a declaration that uses one fails to load like any other mistake, and the error doesn't name the new spelling |
 
 The atlas evaluator's five kept fallbacks (Matthew's choice, 2026-11-21) are a separate thing and stay as they are.
 
@@ -46,7 +46,7 @@ The language is Rust compiled to WebAssembly: parser, checker and evaluator, wit
 and WebGPU, so there is no JavaScript copy of it and nothing stands in when it can't run.
 
 - Source and tests: `exp7-jrender/rust/lang` (`cargo test`), built by `exp7-jrender/rust/tools/build_lang.sh` to
-  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 165 KB.
+  `rust/web/circuit.wasm` (cargo at opt-level z, then `wasm-opt -Oz`), about 163 KB.
 - In the lean: `<script type="text/plain" id="circuit-wasm" data-enc="b91">`, written by
   `exp7-jrender/tools/embed_lang.py`, and the host `<script data-exp7-shared="circuit-lang">`, which defines `Exp7Lang`.
 - Tests of the module the lean carries and of the host: `exp7-jrender/tests/layer-lang.mjs` (`node tests/run.mjs lang`).
@@ -155,7 +155,7 @@ out, with its line, column and code, and the rest of the circuit loads:
 | `NAME_TAKEN` | a name declared twice (the first is kept), a built-in's name, a parameter named twice |
 | `FAILABLE_OUTSIDE` | a failable step outside a failure context, such as `fn F(X) = @a.b` or `fn G(L) = first(X : L) { X }` |
 | `OP_OUTSIDE`, `OP_IN_WHEN`, `OP_IN_FILTER` | an op outside a rule's body, or in its `when` or a `for` or `first` filter |
-| `UNKNOWN_NAME`, `UNKNOWN_FUNCTION`, `NOT_A_FUNCTION`, `ARITY` | a name with no value, a call to nothing (an old built-in name says what it is written as now), a wrong count of arguments |
+| `UNKNOWN_NAME`, `UNKNOWN_FUNCTION`, `NOT_A_FUNCTION`, `ARITY` | a name with no value, a call to nothing (an old built-in name is just unknown), a wrong count of arguments |
 | `NOT_OPERAND` | `not` used as a value in a comparison or arithmetic (`not A = B`); write `not (A = B)` |
 | `CALL_BRACKETS` | a failable call written with `( )`, or a pure one with `[ ]` |
 | `CALLS_LEFT_OUT` | it calls a declaration that was left out, so it is left out too, found at load |
