@@ -45,6 +45,8 @@ pub enum Val {
     Opt(Box<Val>),
     /// `(A, B)`; only the language makes one; the atlas can't hold it.
     Tuple(Vec<Val>),
+    /// a task `spawn` started, by its number in the run; only the language makes one; the atlas can't hold it.
+    Task(u32),
 }
 
 impl Val {
@@ -61,6 +63,7 @@ impl Val {
             Val::Rec(_) => "record",
             Val::Opt(_) => "option",
             Val::Tuple(_) => "tuple",
+            Val::Task(_) => "task",
         }
     }
     pub fn get(&self, key: &str) -> Option<&Val> {
@@ -193,7 +196,7 @@ pub fn write(v: &Val, out: &mut String) {
         Val::List(l) => { out.push('['); for (i, x) in l.iter().enumerate() { if i > 0 { out.push(','); } write(x, out); } out.push(']'); }
         Val::Rec(r) => { out.push('{'); for (i, (k, x)) in r.iter().enumerate() { if i > 0 { out.push(','); } string(k, out); out.push(':'); write(x, out); } out.push('}'); }
         // the evaluator checks every value it writes out (`eval::unsaved`), so these never get here
-        Val::Opt(_) | Val::Tuple(_) | Val::Rat(..) => unreachable!("an option, a tuple or a rational written out"),
+        Val::Opt(_) | Val::Tuple(_) | Val::Rat(..) | Val::Task(_) => unreachable!("an option, a tuple, a rational or a task written out"),
     }
 }
 

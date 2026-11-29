@@ -166,9 +166,9 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   removed, and makes, loads and checks its atlas through the opened app. `run.mjs`'s loader takes `{ patch }` for that.
   `layer1-static.mjs` lints `design-app` with the other design scripts; `layer2-screens.mjs` expects a route Budget does
   not have to fail with `APP_INVALID`.
-- `layer-lang.mjs` (1.8.97, version 2 in 1.8.125, version 3 in 1.8.126, version 4 in 1.8.127, version 5 in 1.8.128, version 6 in 1.8.129): the Exp7 circuit language
+- `layer-lang.mjs` (1.8.97, version 2 in 1.8.125, version 3 in 1.8.126, version 4 in 1.8.127, version 5 in 1.8.128, version 6 in 1.8.129, version 7 in 1.8.130): the Exp7 circuit language
   (`docs/circuit-language.md` in exp7-platform; source and Rust tests in `rust/lang`). Its circuits are written in Verse's
-  surface syntax (phase V1), Verse's declarations (phase V2) Verse's state (phase V3: `Atlas` and `set`) and Verse's types (phase V4: typed functions and vars, structs, enums and the Atlas's shape) and the rest of Verse's control flow (phase V5: indented blocks, `case`, `loop`, `break`, `return`, `defer`). Six checks run V1 through the module the lean carries: an
+  surface syntax (phase V1), Verse's declarations (phase V2) Verse's state (phase V3: `Atlas` and `set`) and Verse's types (phase V4: typed functions and vars, structs, enums and the Atlas's shape) and the rest of Verse's control flow (phase V5: indented blocks, `case`, `loop`, `break`, `return`, `defer`) and Verse's concurrency (phase V6: `<suspends>`, `Sleep`, `spawn`, `sync`, `race`, `rush`, `branch`). Six checks run V1 through the module the lean carries: an
   old spelling just failing with no hint, text with `{X}`, `array{}` with `<>` and `for (I -> X : L)`, `first(...)` and its
   failing when no item passes, `Round[]` ties to even. Nine run V2: the old `score` and `on` failing with no hint; a function
   with no effect, a `<computes>` one reading the atlas, a named argument not given and a handler that isn't `<transacts>`
@@ -186,7 +186,11 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   that can fail, a `case` that can fail outside a failure context, an `_` never reached and a tab in an indent each left
   out with no hint; `case` picking its arm and failing with `NO_MATCH` (not a fault) when nothing matches; `loop` and
   `break`, `return` out of a `for`; defers last first; a loop that never breaks ended by the step bound as a fault; a
-  `return` ending a handler early with nothing proposed. The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts at version 6;
+  `return` ending a handler early with nothing proposed. Six run V6: a function that suspends without `<suspends>`, a step
+  that suspends inside a larger expression, a race with one arm and `<suspends>` with `<decides>` each left out with no
+  hint; spawned tasks waking in clock order; `race` giving the first arm and cancelling the rest; a spawned task that
+  faults failing alone, recorded in its handler's context, with what it changed kept and the handler carrying on; a score
+  that suspends; the clock's bound failing a handler as a fault with nothing kept. The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts at version 7;
   the host has no throw, no `||` default and one try, around the WebAssembly calls only. The doc's handlers (paid, pick,
   tick) do what they say, and one whose `if` decides no works and proposes nothing, with nothing recorded and no `skipped`.
   Strict fail and carry on at every level: a declaration that doesn't parse is left out with what calls it

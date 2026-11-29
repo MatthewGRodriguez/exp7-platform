@@ -3,7 +3,8 @@
 //! - `int` (64 bits; going past it is a fault), `float`, `rational` (what dividing two ints gives), `logic`, `string`;
 //! - `[]t` a list, `[string]t` a map (text keys only), `?t` an option, `tuple(a, b)` a tuple;
 //! - a struct (`name := struct{F:t, ...}`) or an enum (`name := enum{A, B}`) declared in the circuit;
-//! - `void`, the result of a function that gives nothing (a handler).
+//! - `void`, the result of a function that gives nothing (a handler);
+//! - `task(t)`, a task `spawn` started, whose `Await()` gives a `t` (phase V6).
 //!
 //! The Atlas has the shape of the struct named `atlas`. Values cross the JSON boundary (the Atlas, a request's arguments)
 //! only as their declared type: `from_json` reads JSON as a type, and a value that doesn't fit isn't there.
@@ -25,6 +26,8 @@ pub enum Ty {
     Tuple(Vec<Ty>),
     /// a struct or an enum declared in the circuit
     Named(String),
+    /// `task(t)`: what `spawn` gives
+    Task(Box<Ty>),
     /// the item type of `array{}` and the value type of `map{}`: fits every type
     Empty,
     /// the type of `false`: fits `logic` and every option (`false` is the empty option)
@@ -32,7 +35,7 @@ pub enum Ty {
 }
 
 /// Built-in type names; a struct or enum can't take one.
-pub const TYPE_NAMES: &[&str] = &["int", "float", "rational", "logic", "string", "void", "tuple", "char", "any", "comparable", "type"];
+pub const TYPE_NAMES: &[&str] = &["int", "float", "rational", "logic", "string", "void", "tuple", "task", "char", "any", "comparable", "type"];
 
 impl Ty {
     pub fn show(&self) -> String {
@@ -44,6 +47,7 @@ impl Ty {
             Ty::Opt(t) => format!("?{}", t.show()),
             Ty::Tuple(l) => format!("tuple({})", l.iter().map(|t| t.show()).collect::<Vec<_>>().join(", ")),
             Ty::Named(n) => n.clone(),
+            Ty::Task(t) => format!("task({})", t.show()),
             Ty::Empty => "an empty value".into(),
             Ty::False => "false".into(),
         }
@@ -55,7 +59,7 @@ pub fn fits(a: &Ty, b: &Ty) -> bool {
     match (a, b) {
         (Ty::Empty, _) => true,
         (Ty::False, Ty::Logic) | (Ty::False, Ty::Opt(_)) | (Ty::False, Ty::False) => true,
-        (Ty::List(x), Ty::List(y)) | (Ty::Map(x), Ty::Map(y)) | (Ty::Opt(x), Ty::Opt(y)) => fits(x, y),
+        (Ty::List(x), Ty::List(y)) | (Ty::Map(x), Ty::Map(y)) | (Ty::Opt(x), Ty::Opt(y)) | (Ty::Task(x), Ty::Task(y)) => fits(x, y),
         (Ty::Tuple(x), Ty::Tuple(y)) => x.len() == y.len() && x.iter().zip(y).all(|(p, q)| fits(p, q)),
         _ => a == b,
     }
@@ -90,7 +94,7 @@ impl Types {
     pub fn unsaved(&self, t: &Ty, depth: u32) -> Option<String> {
         if depth > 64 { return Some("a type nested too deep".into()); }
         match t {
-            Ty::Rat | Ty::Opt(_) | Ty::Tuple(_) | Ty::Void | Ty::Empty | Ty::False => Some(t.show()),
+            Ty::Rat | Ty::Opt(_) | Ty::Tuple(_) | Ty::Void | Ty::Empty | Ty::False | Ty::Task(_) => Some(t.show()),
             Ty::List(x) | Ty::Map(x) => self.unsaved(x, depth + 1),
             Ty::Named(n) => match self.fields(n) {
                 Some(f) => f.iter().find_map(|(_, x)| self.unsaved(x, depth + 1)),

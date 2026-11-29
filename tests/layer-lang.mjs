@@ -1,8 +1,9 @@
 /* Layer lang: the Exp7 circuit language (exp7-platform docs/circuit-language.md), with failure built in as in Verse's <decides>,
- * version 6: Verse's surface syntax (phase V1), Verse's declarations, effects and Event.Subscribe (phase V2), Verse's state:
+ * version 7: Verse's surface syntax (phase V1), Verse's declarations, effects and Event.Subscribe (phase V2), Verse's state:
  * Atlas, var, set, options, map{} and tuples (phase V3), Verse's types: int and float apart, typed lists, maps and options,
  * structs and enums, the Atlas's shape (phase V4) and the rest of Verse's control flow: indented and one-line blocks, case,
- * loop, break, return and defer (phase V5), with Exp7 stricter than official Verse about failing first and carrying on.
+ * loop, break, return and defer (phase V5) and Verse's concurrency: <suspends>, Sleep, spawn and Await, sync, race, rush and
+ * branch on a clock of the request's own (phase V6), with Exp7 stricter than official Verse about failing first and carrying on.
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -58,7 +59,7 @@ export async function layerLang(load) {
   const blk = W.__blocks.find(b => b.id === 'circuit-wasm'), host = (W.__blocks.find(b => b.key === 'circuit-lang') || {}).code || '';
   C.ok('the lean embeds circuit-wasm', !!blk && blk.enc === 'b91');
   C.ok('the embedded module is rust/web/circuit.wasm', !!blk && sha(W.JRender.b91ToBytes(blk.code)) === sha(fs.readFileSync(WASM)), blk && sha(W.JRender.b91ToBytes(blk.code)));
-  C.ok('Exp7Lang starts (language version 6, phase V5 of matching Verse)', (await L.ready) === true && L.status() === 'ready' && L.version() === 6, L.status());
+  C.ok('Exp7Lang starts (language version 7, phase V6 of matching Verse)', (await L.ready) === true && L.status() === 'ready' && L.version() === 7, L.status());
   C.ok('Exp7Fail knows CIRCUIT_INVALID and CIRCUIT_FAILED', F.CODES.indexOf('CIRCUIT_INVALID') >= 0 && F.CODES.indexOf('CIRCUIT_FAILED') >= 0);
   C.ok('circuit-lang: no throw', !/\bthrow\b/.test(host));
   C.ok('circuit-lang: one try, around the WebAssembly calls only', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var p = x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
@@ -304,6 +305,70 @@ atlas := struct{price:int}
   C.ok('V5: a return ends a handler early, and it is done with nothing proposed', n.done === 1 && at12.price === 1, JSON.stringify(n));
   F.clear(); n = L.fire(c12, 'Saved', { N: 6 }, at12, L.apply(at12));
   C.ok('V5: a handler that carries on past its if writes', n.done === 1 && at12.price === 6);
+
+  /* V6, Verse's concurrency, on a clock of the request's own; a task that faults fails alone */
+  F.clear();
+  const c13 = L.load('v6', `Put(N:int)<transacts><decides>:void =
+  set Atlas.list += array{N}
+After(S:float, N:int)<transacts><suspends>:int =
+  Sleep(S)
+  if (Put[N]) {}
+  N
+W(S:float, N:int)<computes><suspends>:int =
+  Sleep(S)
+  N
+Boom(S:float)<transacts><suspends>:int =
+  Sleep(S)
+  if (Put[99]) {}
+  Abs(-9223372036854775807 - 1)
+Order()<transacts><suspends>:void =
+  spawn{ After(2.0, 20) }
+  spawn{ After(1.0, 10) }
+  After(3.0, 30)
+Go.Subscribe(Order)
+Race()<transacts><suspends>:void =
+  V := race:
+    After(2.0, 20)
+    After(1.0, 10)
+  Sleep(5.0)
+  if (Put[V + 1]) {}
+Won.Subscribe(Race)
+Fault()<transacts><suspends>:void =
+  spawn{ Boom(1.0) }
+  After(2.0, 20)
+Alone.Subscribe(Fault)
+First()<computes><suspends>:int =
+  race:
+    W(2.0, 2)
+    W(1.0, 1)
+Clock()<transacts><suspends>:void =
+  Sleep(86400.5)
+Late.Subscribe(Clock)
+NotSusp()<computes>:int =
+  Sleep(1.0)
+  1
+Larger()<computes><suspends>:int =
+  W(1.0, 1) + 1
+OneArm()<computes><suspends>:int =
+  race:
+    W(1.0, 1)
+Both2()<computes><suspends><decides>:int = 1
+atlas := struct{list:[]int}
+`);
+  const inv13 = c13.invalid.map(b => b.name + ':' + b.code).join(' ');
+  C.ok('V6: a function that suspends without <suspends>, a step that suspends inside a larger expression, a race with one arm and <suspends> with <decides> are each left out, with no hint', inv13 === 'NotSusp:EFFECT Larger:SUSPENDS OneArm:ARMS Both2:EFFECT', inv13 + ' ' + JSON.stringify(c13.invalid.map(b => b.detail)));
+  let at13 = { list: [] };
+  F.clear(); n = L.fire(c13, 'Go', {}, at13, L.apply(at13));
+  C.ok('V6: spawned tasks run beside the handler, each waking when the clock reaches it', n.done === 1 && n.tasks === 0 && at13.list.join() === '10,20,30', JSON.stringify(at13));
+  at13 = { list: [] }; F.clear(); n = L.fire(c13, 'Won', {}, at13, L.apply(at13));
+  C.ok('V6: race gives the first arm to end and cancels the rest', n.done === 1 && at13.list.join() === '10,11', JSON.stringify(at13));
+  at13 = { list: [] }; F.clear(); n = L.fire(c13, 'Alone', {}, at13, L.apply(at13));
+  C.ok('V6: a spawned task that faults fails alone: recorded in its handler\'s context, what it changed stays, the handler carries on', n.done === 1 && n.failed === 0 && n.tasks === 1 && at13.list.join() === '99,20'
+    && F.records().length === 1 && F.records()[0].code === 'CIRCUIT_FAILED' && /^circuit:v6:Alone:\d+$/.test(F.records()[0].context) && /^a task failed alone, fault at line \d+, col 3: OVERFLOW/.test(F.records()[0].detail), JSON.stringify(F.records()));
+  const sc13 = nm => attempt(W, 'test:v6', () => L.score(c13, nm, {}, { list: [] }));
+  C.ok('V6: a score may suspend; race gives the arm that ends first', sc13('First').value === 1);
+  at13 = { list: [] }; F.clear(); n = L.fire(c13, 'Late', {}, at13, L.apply(at13));
+  C.ok('V6: the clock is bounded: past a day the handler fails as a fault and nothing is kept', n.failed === 1 && at13.list.length === 0 && /fault at .*LIMIT/.test(F.records()[0].detail), JSON.stringify(F.records()));
 
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };

@@ -1,4 +1,4 @@
-//! Exp7 circuit language, version 6. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
+//! Exp7 circuit language, version 7. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
 //! as a prefix, `<# #>` comments, `array{}`, `.Length`, `for (I -> X : L)`, `for (I := A..B)`, `first(...)`, text with
 //! `{X}`, Verse's built-in names). Phase V2 gives it Verse's declarations: functions `Name(X, ?N)<effects> = Body` with
 //! effects checked at load, named parameters, and `Event.Subscribe(Handler)` in place of rules. Phase V3 gives it Verse's
@@ -10,7 +10,8 @@
 //! struct named `atlas`, so most mistakes are refused at load. Phase V5 gives it the rest of Verse's control flow: a
 //! body may be braces, a `:` and indented lines, or a `.` and one statement; `if (C) then A else B` and the `if:`,
 //! `for:` and `then:`/`do:` forms; `case`; `loop` with `break`; `return`; `defer`; and `struct:`/`enum:` with a member on
-//! each line. Exp7 is stricter than official Verse about failing first
+//! each line. Phase V6 gives it Verse's concurrency (see `task`): `<suspends>` functions, `Sleep`, `spawn` and `Await`,
+//! `sync`, `race`, `rush` and `branch`, run on a clock of the request's own. Exp7 is stricter than official Verse about failing first
 //! and carrying on: see docs/circuit-language.md in exp7-platform.
 //!
 //! - Failable expressions: reading the atlas or a field that isn't there, a comparison that is false, `x?` on false,
@@ -29,9 +30,10 @@ pub mod eval;
 pub mod json;
 pub mod lex;
 pub mod parse;
+pub mod task;
 pub mod types;
 
-use eval::{Ev, Fail, OutOp, RuleOut};
+use eval::{Fail, OutOp, RuleOut};
 use json::Val;
 use parse::{Decl, Invalid};
 use types::Ty;
@@ -39,7 +41,7 @@ use types::Ty;
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 6;
+pub const VERSION: u32 = 7;
 
 pub struct Circuit { pub decls: Vec<Decl>, pub invalid: Vec<Invalid> }
 
@@ -54,21 +56,30 @@ pub fn load(src: &str) -> Circuit {
 /// the subscription's.
 pub fn fire(c: &Circuit, event: &str, args: &Val, atlas: &Val) -> Vec<(u32, RuleOut)> {
     c.decls.iter().filter_map(|d| match d {
-        Decl::Subscribe { event: e, handler, pos, hpos } if e == event => Some((pos.line, Ev::new(&c.decls, atlas).handler(handler, args, *hpos))),
+        Decl::Subscribe { event: e, handler, pos, hpos } if e == event => Some((pos.line, task::handler(&c.decls, atlas, handler, args, *hpos))),
         _ => None,
     }).collect()
 }
 
 /// Runs a `<computes>` or `<reads>` function as a score.
-pub fn score(c: &Circuit, name: &str, args: &Val, atlas: &Val) -> Result<Val, Fail> {
-    let no = |detail: String| Err(Fail { code: "UNKNOWN_SCORE", pos: lex::Pos::default(), detail, hard: true });
+pub fn score(c: &Circuit, name: &str, args: &Val, atlas: &Val) -> Result<Val, Fail> { score_tasks(c, name, args, atlas).0 }
+
+/// A score, with the tasks that failed alone while it ran.
+pub fn score_tasks(c: &Circuit, name: &str, args: &Val, atlas: &Val) -> (Result<Val, Fail>, Vec<Fail>) {
+    let no = |detail: String| (Err(Fail { code: "UNKNOWN_SCORE", pos: lex::Pos::default(), detail, hard: true }), Vec::new());
     match c.decls.iter().find(|d| matches!(d, Decl::Func { name: n, .. } if n == name)) {
         Some(Decl::Func { effects, pos, .. }) => match check::effects(name, effects, *pos) {
             Ok((check::Heap::Transacts, _)) => no(format!("{} is <transacts>", name)),
-            _ => Ev::new(&c.decls, atlas).score(name, args),
+            _ => task::score(&c.decls, atlas, name, args),
         },
         _ => no(format!("the circuit has no function {}", name)),
     }
+}
+
+fn fails_json(l: &[Fail], out: &mut String) {
+    out.push('[');
+    for (i, f) in l.iter().enumerate() { if i > 0 { out.push(','); } fail_json(f, out); }
+    out.push(']');
 }
 
 // ---------- JSON answers ----------
@@ -125,9 +136,10 @@ fn refused(detail: &str) -> String {
 ///   `{kind:"function",name,line,params,types,named,named_types,result,effects,decides}`,
 ///   `{kind:"subscribe",name,line,event,handler}`, `{kind:"struct",name,line,fields:["F:t"]}` or
 ///   `{kind:"enum",name,line,values}`
-/// - `{"op":"fire","src","event","args","atlas"}` -> `{"result":"done","invalid":[...],"rules":[{line,result,ops|failure}]}`
-///   with one entry per subscription to the event: `done` (its handler's ops) or `failed` (nothing kept)
-/// - `{"op":"score","src","name","args","atlas"}` -> `{"result":"done","value"}` or `{"result":"failed","failure"}`;
+/// - `{"op":"fire","src","event","args","atlas"}` -> `{"result":"done","invalid":[...],"rules":[{line,result,ops,failed_tasks|failure}]}`
+///   with one entry per subscription to the event: `done` (its handler's ops, and the tasks that failed alone, each a
+///   failure as below) or `failed` (nothing kept)
+/// - `{"op":"score","src","name","args","atlas"}` -> `{"result":"done","value","failed_tasks"}` or `{"result":"failed","failure"}`;
 ///   the function is `<computes>` or `<reads>`, and its parameters (named ones too) come by name from `args`
 pub fn handle(req: &str) -> String {
     let r = match json::parse(req) { Some(v @ Val::Rec(_)) => v, _ => return refused("the request isn't a JSON object") };
@@ -187,7 +199,10 @@ pub fn handle(req: &str) -> String {
                 if i > 0 { out.push(','); }
                 out.push('{'); kv(&mut out, "line"); json::num(*line as f64, &mut out); out.push(',');
                 match ro {
-                    RuleOut::Done(ops) => { out.push_str("\"result\":\"done\",\"ops\":"); ops_json(ops, &mut out); }
+                    RuleOut::Done(ops, failed) => {
+                        out.push_str("\"result\":\"done\",\"ops\":"); ops_json(ops, &mut out);
+                        out.push_str(",\"failed_tasks\":"); fails_json(failed, &mut out);
+                    }
                     RuleOut::Failed(f) => { out.push_str("\"result\":\"failed\",\"failure\":"); fail_json(f, &mut out); }
                 }
                 out.push('}');
@@ -197,9 +212,12 @@ pub fn handle(req: &str) -> String {
         "score" => {
             let name = match text("name") { Some(s) => s, None => return refused("score needs a name") };
             let (args, atlas) = match (r.get("args"), r.get("atlas")) { (Some(a), Some(b)) => (a, b), _ => return refused("score needs args and atlas") };
-            match score(&c, &name, args, atlas) {
-                Ok(v) => { out.push_str("{\"result\":\"done\",\"value\":"); json::write(&v, &mut out); out.push('}'); }
-                Err(f) => { out.push_str("{\"result\":\"failed\",\"failure\":"); fail_json(&f, &mut out); out.push('}'); }
+            match score_tasks(&c, &name, args, atlas) {
+                (Ok(v), failed) => {
+                    out.push_str("{\"result\":\"done\",\"value\":"); json::write(&v, &mut out);
+                    out.push_str(",\"failed_tasks\":"); fails_json(&failed, &mut out); out.push('}');
+                }
+                (Err(f), _) => { out.push_str("{\"result\":\"failed\",\"failure\":"); fail_json(&f, &mut out); out.push('}'); }
             }
         }
         _ => return refused("op is check, fire or score"),
