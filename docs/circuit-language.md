@@ -667,3 +667,15 @@ calling `Money.Secret` had that function left out with `ACCESS` (`/shared/Money.
 function loaded. The same app loaded with no uses left out both its using and the function that needed it with
 `NO_MODULE`. Uses that weren't a list, or held something that isn't a loaded circuit, failed the load with `CIRCUIT_FAILED`.
 The test page's storage was cleared after.
+
+Version 9 (1.8.132, owners and shared write functions, with `Exp7AtlasApps`): checked in Chrome 158 on Matthew's Mac
+(2026-11-29, the lean by its sha at 5bdd1f3, which matches release.json, made-up data only). The page loaded with no page
+error and no failure recorded, Budget's calendar drew, and `Exp7Lang` started at version 9 with `Exp7AtlasApps` present. A
+circuit owning `ledger` had its `set` on `Atlas.chores` left out with `OWNER` ("changes Atlas.chores, which this circuit
+doesn't own"). A circuit owning `chores` shared `Tasks.Done`; a `ledger` circuit listing `/chores/Tasks.Done` marked a
+chore done through it, and without the listing its caller was left out with `UNLISTED` and its subscription with
+`CALLS_LEFT_OUT`. `Exp7AtlasApps.load` with a built-in `chores` app and four of a person's apps loaded `chores`, `ledger`,
+`r1` and `r2` with owners `chores` and `ledger`; it recorded and left out, each alone, an app written for language
+version 8, `ledger`'s claim on the built-in's `chores`, its listing of `Tasks.Count` (not a shared write function) and the
+two uses that made `r1` and `r2` a ring. The loaded `ledger` app's circuit marked the built-in's chore done. The test
+page's storage was cleared after.
