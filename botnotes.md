@@ -237,6 +237,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Claude's defaults, open to Matthew:** a map entry in the Atlas that doesn't fit is left out of the map, while a list or struct with one bad part doesn't fit as a whole (its parts can still be read one at a time); map keys are text only; no `char` or classes yet; `.k` reads struct fields only, maps are read `M["k"]`; extra keys in saved JSON are ignored.
   - **Ash:** every circuit that touches the Atlas now declares `atlas := struct{...}`; 1.8.128 is taken by this release.
 
+- **Matthew (2026-11-29), his words:** "Start V5".
+- **Claude (2026-11-29): phase V5 built (Exp7 1.8.129, circuit language version 6), Chrome check on his Mac passed; PRs exp7-jrender #58 then exp7-platform #160 for Matthew to merge.**
+  - **In:** a body is `{ }`, a `:` with indented lines, or a `.` and one statement, and a function's body can start on the line after `=`; `if (C) then A else B`, `if:` with one condition a line then `then:`/`else:`, `for:` with the generator, filters and `do:`; `case (X)` over ints, strings, logic and enums (`NO_MATCH` when it doesn't cover every value and nothing matches); `loop` with `break`; `return`; `defer` (last first when its block ends, never on failure); `struct:` and `enum:` one member a line. `then`, `do`, `case`, `loop`, `break`, `return`, `block` and `defer` are keywords now.
+  - **Stricter than official Verse:** a loop with no `break` or `return` (or nothing but `break`) is refused (`NO_EXIT`); a statement after `break` or `return` is refused (`UNREACHABLE`, Verse allows it); an `_` that can't be reached is refused (`CASE`, Verse warns); `break` or `return` can't leave a failure context or a `defer`; a `defer` that can fail is refused; a tab in an indent and an `else`/`then`/`do` not lined up with its header fail to parse; a loop runs under the step bound.
+  - **Claude's defaults, open to Matthew:** Verse's modules are left out until two apps share circuit code; a loop gives nothing (Verse gives `true`); `break` can't leave a `for` body inside a loop.
+  - **Ash:** new load codes `BREAK`, `RETURN`, `UNREACHABLE`, `NO_EXIT`, `DEFER`, `CASE`; 1.8.129 is taken by this release.
+
 ### Idea 2: building the apps' control as part of Exp7
 
 - **Matthew (2026-11-22 16:17 CT), his words:** "maybe considering building the apps control as part of the exp7"
@@ -477,6 +484,10 @@ node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=proc
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-29, Claude (V5)
+
+- Matthew: "Start V5". Built phase V5 of matching real Verse (Exp7 1.8.129, circuit language version 6): indented and one-line blocks, `if ... then`, `if:`, `for:`/`do:`, `case`, `loop`/`break`, `return` and `defer`; details under Idea 1. No app uses the language yet, so nothing on screen changes. Chrome check on Matthew's Mac passed (lean sha matched release.json, Exp7Lang version 6, the V5 circuit, its load errors and its run-time failures behaved, storage cleared). PRs for Matthew to merge: exp7-jrender #58 first, then exp7-platform #160.
 
 ### 2026-11-29, Claude (V4)
 
