@@ -1,4 +1,7 @@
-//! Exp7 circuit language, v1: a Verse-like text language with failure built in.
+//! Exp7 circuit language, version 2 (phase V1 of matching real Verse: Verse's surface syntax, `=` `<>`, `not` as a
+//! prefix, `<# #>` comments, `array{}`, `.Length`, `for (I -> X : L)`, `for (I := A..B)`, `first(...)`, text with `{X}`,
+//! Verse's built-in names). Exp7 is stricter than official Verse about failing first and carrying on: see
+//! docs/circuit-language.md in exp7-platform.
 //!
 //! - Failable expressions: reading the atlas or a field that isn't there, a comparison that is false, `x?` on false,
 //!   dividing by zero and calling a `<decides>` function or a score fail instead of giving a value.
@@ -23,7 +26,7 @@ use parse::{Decl, Invalid};
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 pub struct Circuit { pub decls: Vec<Decl>, pub invalid: Vec<Invalid> }
 

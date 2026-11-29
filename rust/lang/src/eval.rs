@@ -12,11 +12,14 @@
 
 use crate::json::{index_of, Val};
 use crate::lex::Pos;
-use crate::parse::{Bin, Cmp, Decl, Expr, OpKind, Seg, Stmt};
+use crate::parse::{Bin, Cmp, Decl, Expr, Gen, IPart, OpKind, Seg, Stmt};
 
 /// Bounds: every evaluation is bounded in steps and call depth, so it always ends.
 pub const MAX_STEPS: u32 = 200_000;
 pub const MAX_DEPTH: u32 = 64;
+/// The largest whole number a number holds exactly (2^53 - 1). Floor, Ceil, Round and Int fail beyond it, and a range's
+/// ends stay within it.
+pub const MAX_WHOLE: f64 = 9_007_199_254_740_991.0;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fail { pub code: &'static str, pub pos: Pos, pub detail: String, pub hard: bool }
@@ -231,6 +234,22 @@ impl<'a> Ev<'a> {
                 self.call(n, vals, *pos)
             }
             Expr::List(l) => { let mut v = Vec::with_capacity(l.len()); for x in l { v.push(self.expr(x)?); } Ok(Val::List(v)) }
+            Expr::Length(a, pos) => match self.expr(a)? {
+                Val::List(l) => Ok(Val::Num(l.len() as f64)),
+                Val::Rec(r) => Ok(Val::Num(r.len() as f64)),
+                Val::Str(t) => Ok(Val::Num(t.chars().count() as f64)),
+                x => hard("TYPE", *pos, format!(".Length needs a list, record or text, not {}", x.kind())),
+            },
+            Expr::Interp(parts, pos) => {
+                let mut out = String::new();
+                for p in parts {
+                    match p {
+                        IPart::Lit(t) => out.push_str(t),
+                        IPart::Ex(x) => { let v = self.expr(x)?; out.push_str(&to_text(&v, "{} in text", *pos)?); }
+                    }
+                }
+                Ok(Val::Str(out))
+            }
             Expr::If(arms, els, _) => {
                 for (conds, body) in arms {
                     let n = self.locals.len();
@@ -242,12 +261,13 @@ impl<'a> Ev<'a> {
                 }
                 match els { Some(b) => self.block(b), None => Ok(Val::Unit) }
             }
-            Expr::For(var, it, filters, body, pos) => {
-                let items = match self.expr(it)? { Val::List(l) => l, x => return hard("TYPE", *pos, format!("for goes through a list, not {}", x.kind())) };
+            Expr::For(gen, filters, body, pos) => {
+                let items = self.items(gen, "for", *pos)?;
                 let mut out = Vec::new();
                 for item in items {
+                    self.tick(*pos)?;
                     let n = self.locals.len();
-                    self.locals.push((var.clone(), item));
+                    self.locals.extend(item);
                     match self.context(|s| s.stmts(filters)) {
                         Ok(_) => {
                             let r = self.block(body);
@@ -261,7 +281,49 @@ impl<'a> Ev<'a> {
                 }
                 Ok(Val::List(out))
             }
+            Expr::First(gen, filters, body, pos) => {
+                let items = self.items(gen, "first", *pos)?;
+                for item in items {
+                    self.tick(*pos)?;
+                    let n = self.locals.len();
+                    self.locals.extend(item);
+                    match self.context(|s| s.stmts(filters)) {
+                        Ok(_) => { let r = self.block(body); self.locals.truncate(n); return r; }
+                        Err(f) if f.hard => { self.locals.truncate(n); return Err(f); }
+                        Err(_) => self.locals.truncate(n),
+                    }
+                }
+                soft("NONE", *pos, "no item passed first's filters".into())
+            }
             Expr::Block(b) => self.block(b),
+        }
+    }
+
+    /// The names each pass of a `for` or `first` binds, in order.
+    fn items(&mut self, g: &Gen, what: &str, pos: Pos) -> R<Vec<Vec<(String, Val)>>> {
+        match g {
+            Gen::Each { index, var, list } => {
+                let l = match self.expr(list)? { Val::List(l) => l, x => return hard("TYPE", pos, format!("{} goes through a list, not {}", what, x.kind())) };
+                Ok(l.into_iter().enumerate().map(|(i, x)| {
+                    let mut b = Vec::with_capacity(2);
+                    if let Some(n) = index { b.push((n.clone(), Val::Num(i as f64))); }
+                    b.push((var.clone(), x));
+                    b
+                }).collect())
+            }
+            Gen::Range { var, from, to } => {
+                let a = self.expr(from)?; let b = self.expr(to)?;
+                let (a, b) = match (&a, &b) {
+                    (Val::Num(a), Val::Num(b)) if a.fract() == 0.0 && b.fract() == 0.0 && a.abs() <= MAX_WHOLE && b.abs() <= MAX_WHOLE => (*a, *b),
+                    _ => return hard("TYPE", pos, format!("a range runs between whole numbers, not {} and {}", show_kind(&a), show_kind(&b))),
+                };
+                if b < a { return Ok(Vec::new()); }
+                if b - a + 1.0 > MAX_STEPS as f64 { return hard("LIMIT", pos, format!("a range of more than {} numbers", MAX_STEPS)); }
+                let mut v = Vec::new();
+                let mut x = a;
+                while x <= b { v.push(vec![(var.clone(), Val::Num(x))]); x += 1.0; }
+                Ok(v)
+            }
         }
     }
 
@@ -337,7 +399,8 @@ impl<'a> Ev<'a> {
 pub fn pos_of(e: &Expr) -> Pos {
     match e {
         Expr::Name(_, p) | Expr::At(_, _, p) | Expr::Field(_, _, p) | Expr::Index(_, _, p) | Expr::Query(_, p) | Expr::Neg(_, p)
-        | Expr::Bin(_, _, _, p) | Expr::Cmp(_, _, _, p) | Expr::Or(_, _, p) | Expr::Not(_, p) | Expr::Call(_, _, _, p) | Expr::If(_, _, p) | Expr::For(_, _, _, _, p) => *p,
+        | Expr::Bin(_, _, _, p) | Expr::Cmp(_, _, _, p) | Expr::Or(_, _, p) | Expr::Not(_, p) | Expr::Call(_, _, _, p) | Expr::If(_, _, p)
+        | Expr::For(_, _, _, p) | Expr::First(_, _, _, p) | Expr::Length(_, p) | Expr::Interp(_, p) => *p,
         Expr::And(a, _) => pos_of(a),
         Expr::List(l) => l.first().map(pos_of).unwrap_or_default(),
         Expr::Block(_) | Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => Pos::default(),
@@ -347,6 +410,7 @@ pub fn pos_of(e: &Expr) -> Pos {
 fn arith(op: Bin, x: Val, y: Val, pos: Pos) -> R<Val> {
     let r = match (op, &x, &y) {
         (Bin::Add, Val::Str(a), Val::Str(b)) => return Ok(Val::Str(format!("{}{}", a, b))),
+        (Bin::Add, Val::List(a), Val::List(b)) => { let mut l = a.clone(); l.extend(b.iter().cloned()); return Ok(Val::List(l)); }
         (Bin::Add, Val::Num(a), Val::Num(b)) => a + b,
         (Bin::Sub, Val::Num(a), Val::Num(b)) => a - b,
         (Bin::Mul, Val::Num(a), Val::Num(b)) => a * b,
@@ -386,43 +450,47 @@ fn num1(name: &str, v: &Val, pos: Pos) -> R<f64> {
     match v { Val::Num(n) => Ok(*n), x => hard("TYPE", pos, format!("{} needs a number, not {}", name, x.kind())) }
 }
 
+fn show_kind(v: &Val) -> String { if let Val::Num(_) = v { "a number with a fraction or out of range".into() } else { v.kind().to_string() } }
+
+/// Text for a value put into text: a number or text, as Verse's ToString takes (not a logic value, list or record).
+fn to_text(v: &Val, what: &str, pos: Pos) -> R<String> {
+    match v {
+        Val::Str(s) => Ok(s.clone()),
+        Val::Num(x) => { let mut s = String::new(); crate::json::num(*x, &mut s); Ok(s) }
+        x => hard("TYPE", pos, format!("{} takes a number or text, not {}", what, x.kind())),
+    }
+}
+
+/// A whole number from Floor, Ceil, Round or Int: fails when it is too large to hold exactly.
+fn whole(r: f64, pos: Pos) -> R<Val> {
+    if r.abs() > MAX_WHOLE { return soft("NUMBER", pos, "too large to be a whole number exactly".into()); }
+    Ok(Val::Num(if r == 0.0 { 0.0 } else { r }))
+}
+
 fn builtin(name: &str, a: Vec<Val>, pos: Pos) -> R<Val> {
     let n = |i: usize| num1(name, &a[i], pos);
     match name {
-        "min" => Ok(Val::Num(n(0)?.min(n(1)?))),
-        "max" => Ok(Val::Num(n(0)?.max(n(1)?))),
-        "clamp01" => Ok(Val::Num(n(0)?.clamp(0.0, 1.0))),
-        "abs" => Ok(Val::Num(n(0)?.abs())),
-        "floor" => Ok(Val::Num(n(0)?.floor())),
-        "ceil" => Ok(Val::Num(n(0)?.ceil())),
-        "round" => Ok(Val::Num(n(0)?.round())),
-        "len" => match &a[0] {
-            Val::List(l) => Ok(Val::Num(l.len() as f64)),
-            Val::Rec(r) => Ok(Val::Num(r.len() as f64)),
-            Val::Str(s) => Ok(Val::Num(s.chars().count() as f64)),
-            x => hard("TYPE", pos, format!("len needs a list, record or text, not {}", x.kind())),
-        },
-        "keys" => match &a[0] { Val::Rec(r) => Ok(Val::List(r.iter().map(|(k, _)| Val::Str(k.clone())).collect())), x => hard("TYPE", pos, format!("keys needs a record, not {}", x.kind())) },
-        "sum" => match &a[0] {
+        "Min" => Ok(Val::Num(n(0)?.min(n(1)?))),
+        "Max" => Ok(Val::Num(n(0)?.max(n(1)?))),
+        "Abs" => Ok(Val::Num(n(0)?.abs())),
+        "Clamp01" => Ok(Val::Num(n(0)?.clamp(0.0, 1.0))),
+        "Floor" => whole(n(0)?.floor(), pos),
+        "Ceil" => whole(n(0)?.ceil(), pos),
+        "Round" => whole(n(0)?.round_ties_even(), pos),
+        "Int" => whole(n(0)?.trunc(), pos),
+        "Keys" => match &a[0] { Val::Rec(r) => Ok(Val::List(r.iter().map(|(k, _)| Val::Str(k.clone())).collect())), x => hard("TYPE", pos, format!("Keys needs a record, not {}", x.kind())) },
+        "Sum" => match &a[0] {
             Val::List(l) => {
                 let mut t = 0.0;
-                for x in l { t += num1("sum", x, pos)?; }
+                for x in l { t += num1("Sum", x, pos)?; }
                 if t.is_finite() { Ok(Val::Num(t)) } else { soft("NUMBER", pos, "the result is too large".into()) }
             }
-            x => hard("TYPE", pos, format!("sum needs a list, not {}", x.kind())),
+            x => hard("TYPE", pos, format!("Sum needs a list, not {}", x.kind())),
         },
-        "text" => match &a[0] {
-            Val::Str(s) => Ok(Val::Str(s.clone())),
-            Val::Num(x) => { let mut s = String::new(); crate::json::num(*x, &mut s); Ok(Val::Str(s)) }
-            Val::Bool(b) => Ok(Val::Str(if *b { "true".into() } else { "false".into() })),
-            x => hard("TYPE", pos, format!("text needs a number, text or logic value, not {}", x.kind())),
-        },
-        "num" => match &a[0] { Val::Num(x) => Ok(Val::Num(*x)), x => soft("NOT_NUMBER", pos, format!("it is {}", x.kind())) },
-        "str" => match &a[0] { Val::Str(x) => Ok(Val::Str(x.clone())), x => soft("NOT_TEXT", pos, format!("it is {}", x.kind())) },
-        "list" => match &a[0] { Val::List(x) => Ok(Val::List(x.clone())), x => soft("NOT_LIST", pos, format!("it is {}", x.kind())) },
-        "int" => match &a[0] { Val::Num(x) if x.fract() == 0.0 => Ok(Val::Num(*x)), x => soft("NOT_WHOLE", pos, format!("it is {}", if let Val::Num(_) = x { "a number with a fraction" } else { x.kind() })) },
-        "first" => match &a[0] { Val::List(l) => match l.first() { Some(x) => Ok(x.clone()), None => soft("EMPTY", pos, "the list is empty".into()) }, x => hard("TYPE", pos, format!("first needs a list, not {}", x.kind())) },
-        "last" => match &a[0] { Val::List(l) => match l.last() { Some(x) => Ok(x.clone()), None => soft("EMPTY", pos, "the list is empty".into()) }, x => hard("TYPE", pos, format!("last needs a list, not {}", x.kind())) },
+        "ToString" => Ok(Val::Str(to_text(&a[0], "ToString", pos)?)),
+        "AsNumber" => match &a[0] { Val::Num(x) => Ok(Val::Num(*x)), x => soft("NOT_NUMBER", pos, format!("it is {}", x.kind())) },
+        "AsString" => match &a[0] { Val::Str(x) => Ok(Val::Str(x.clone())), x => soft("NOT_TEXT", pos, format!("it is {}", x.kind())) },
+        "AsArray" => match &a[0] { Val::List(x) => Ok(Val::List(x.clone())), x => soft("NOT_LIST", pos, format!("it is {}", x.kind())) },
         _ => hard("UNKNOWN_FUNCTION", pos, name.to_string()),
     }
 }

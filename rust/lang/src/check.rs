@@ -7,13 +7,16 @@
 //! A plain `fn` (no `<decides>`) is not a context: it can't fail on data, so its callers rely on its value.
 
 use crate::lex::{Pos, KEYWORDS};
-use crate::parse::{Bin, Decl, Expr, Invalid, Seg, Stmt};
+use crate::parse::{Bin, Decl, Expr, Gen, Invalid, IPart, Seg, Stmt};
 
-/// Built-in functions: name, number of arguments, whether it can fail (called with brackets).
+/// Built-in functions: name, number of arguments, whether it can fail (called with brackets). Verse's own names where
+/// Verse has the function (`Min`, `Max`, `Abs`, `Floor`, `Ceil`, `Round`, `Int`, `ToString`); Exp7's library
+/// functions are named the Verse way (`Clamp01`, `Sum`, `Keys`, `AsNumber`, `AsString`, `AsArray`).
 pub const BUILTINS: &[(&str, usize, bool)] = &[
-    ("min", 2, false), ("max", 2, false), ("clamp01", 1, false), ("abs", 1, false), ("floor", 1, false), ("ceil", 1, false),
-    ("round", 1, false), ("len", 1, false), ("keys", 1, false), ("sum", 1, false), ("text", 1, false),
-    ("num", 1, true), ("str", 1, true), ("list", 1, true), ("int", 1, true), ("first", 1, true), ("last", 1, true),
+    ("Min", 2, false), ("Max", 2, false), ("Abs", 1, false), ("Clamp01", 1, false), ("Sum", 1, false), ("Keys", 1, false),
+    ("ToString", 1, false),
+    ("Floor", 1, true), ("Ceil", 1, true), ("Round", 1, true), ("Int", 1, true),
+    ("AsNumber", 1, true), ("AsString", 1, true), ("AsArray", 1, true),
 ];
 
 #[derive(Clone, Debug)]
@@ -85,8 +88,13 @@ fn calls_any(d: &Decl, gone: &[String]) -> Option<(String, Pos)> {
             Expr::Field(a, _, _) | Expr::Query(a, _) | Expr::Neg(a, _) | Expr::Not(a, _) => e(a, g),
             Expr::Index(a, b, _) | Expr::Bin(_, a, b, _) | Expr::Cmp(_, a, b, _) | Expr::And(a, b) | Expr::Or(a, b, _) => e(a, g).or_else(|| e(b, g)),
             Expr::List(l) => l.iter().find_map(|y| e(y, g)),
+            Expr::Length(a, _) => e(a, g),
+            Expr::Interp(parts, _) => parts.iter().find_map(|p| if let IPart::Ex(y) = p { e(y, g) } else { None }),
             Expr::If(arms, els, _) => arms.iter().find_map(|(c, b)| ss(c, g).or_else(|| ss(b, g))).or_else(|| els.as_ref().and_then(|b| ss(b, g))),
-            Expr::For(_, it, f, b, _) => e(it, g).or_else(|| ss(f, g)).or_else(|| ss(b, g)),
+            Expr::For(gen, f, b, _) | Expr::First(gen, f, b, _) => {
+                let from = match gen { Gen::Each { list, .. } => e(list, g), Gen::Range { from, to, .. } => e(from, g).or_else(|| e(to, g)) };
+                from.or_else(|| ss(f, g)).or_else(|| ss(b, g))
+            }
             Expr::Block(b) => ss(b, g),
             Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) => None,
         }
@@ -106,6 +114,12 @@ impl<'a> Ck<'a> {
     fn fail(&mut self, code: &'static str, pos: Pos, detail: String) { if self.err.is_none() { self.err = Some((code, pos, detail)); } }
     fn outside(&mut self, ctx: bool, pos: Pos, what: &str) {
         if !ctx { self.fail("FAILABLE_OUTSIDE", pos, format!("{} can fail, so it belongs inside a failure context (if, for, when, a rule, a score or a <decides> function)", what)); }
+    }
+    /// `not` binds tighter than comparisons and arithmetic (as in Verse), so `not A = B` is `(not A) = B`: refused at load.
+    fn not_operand(&mut self, e: &Expr, pos: Pos) {
+        if let Expr::Not(..) = e {
+            self.fail("NOT_OPERAND", pos, "not binds tighter than comparisons and arithmetic, so its value can't be used here".into());
+        }
     }
     fn bind(&mut self, n: &str, pos: Pos) {
         if KEYWORDS.contains(&n) { self.fail("NAME_TAKEN", pos, format!("{} is a keyword", n)); }
@@ -150,12 +164,13 @@ impl<'a> Ck<'a> {
             Expr::Field(a, f, pos) => { self.expr(a, ctx, ops); self.outside(ctx, *pos, &format!("reading .{}", f)); }
             Expr::Index(a, i, pos) => { self.expr(a, ctx, ops); self.expr(i, ctx, ops); self.outside(ctx, *pos, "indexing"); }
             Expr::Query(a, pos) => { self.expr(a, ctx, ops); self.outside(ctx, *pos, "?"); }
-            Expr::Neg(a, _) => self.expr(a, ctx, ops),
+            Expr::Neg(a, pos) => { self.not_operand(a, *pos); self.expr(a, ctx, ops) }
             Expr::Bin(op, a, b, pos) => {
+                self.not_operand(a, *pos); self.not_operand(b, *pos);
                 self.expr(a, ctx, ops); self.expr(b, ctx, ops);
                 if *op == Bin::Div && !matches!(**b, Expr::Num(n) if n != 0.0) { self.outside(ctx, *pos, "dividing (by zero fails)"); }
             }
-            Expr::Cmp(_, a, b, pos) => { self.expr(a, ctx, ops); self.expr(b, ctx, ops); self.outside(ctx, *pos, "a comparison"); }
+            Expr::Cmp(_, a, b, pos) => { self.not_operand(a, *pos); self.not_operand(b, *pos); self.expr(a, ctx, ops); self.expr(b, ctx, ops); self.outside(ctx, *pos, "a comparison"); }
             Expr::And(a, b) => { self.expr(a, ctx, ops); self.expr(b, ctx, ops); }
             Expr::Or(a, b, _) => { self.expr(a, true, ops); self.expr(b, ctx, ops); }
             Expr::Not(a, pos) => { self.expr(a, true, ops); self.outside(ctx, *pos, "not"); }
@@ -168,13 +183,18 @@ impl<'a> Ck<'a> {
                     return;
                 }
                 let sig = match builtin(n) { Some((p, f)) => Some((p, f)), None => self.sigs.iter().find(|s| s.name == *n).map(|s| (s.params, s.fails)) };
-                let (np, fails) = match sig { Some(x) => x, None => { self.fail("UNKNOWN_FUNCTION", *pos, format!("there is no function {}", n)); return; } };
+                let (np, fails) = match sig {
+                    Some(x) => x,
+                    None => { self.fail("UNKNOWN_FUNCTION", *pos, format!("there is no function {}", n)); return; }
+                };
                 if np != args.len() { self.fail("ARITY", *pos, format!("{} takes {} argument(s), given {}", n, np, args.len())); return; }
                 if fails && !*brackets { self.fail("CALL_BRACKETS", *pos, format!("{} can fail, so it is called with brackets: {}[...]", n, n)); return; }
                 if !fails && *brackets { self.fail("CALL_BRACKETS", *pos, format!("{} can't fail, so it is called with parentheses: {}(...)", n, n)); return; }
                 if fails { self.outside(ctx, *pos, &format!("calling {}", n)); }
             }
             Expr::List(l) => for x in l { self.expr(x, ctx, ops); },
+            Expr::Length(a, _) => self.expr(a, ctx, ops),
+            Expr::Interp(parts, _) => for p in parts { if let IPart::Ex(x) = p { self.expr(x, ctx, ops); } },
             Expr::If(arms, els, _) => {
                 for (c, b) in arms {
                     let n = self.scope.len();
@@ -184,11 +204,20 @@ impl<'a> Ck<'a> {
                 }
                 if let Some(b) = els { self.block(b, ctx, ops); }
             }
-            Expr::For(v, it, filters, body, pos) => {
-                self.expr(it, ctx, ops);
+            Expr::For(gen, filters, body, pos) | Expr::First(gen, filters, body, pos) => {
+                let first = matches!(e, Expr::First(..));
+                if first { self.outside(ctx, *pos, "first (it fails when no item passes)"); }
                 let n = self.scope.len();
-                self.bind(v, *pos);
-                for s in filters { if let Stmt::Op(_, _, _, _, p) = s { self.fail("OP_IN_FILTER", *p, "a for filter only picks items; ops go in its body".into()); } }
+                match gen {
+                    Gen::Each { index, var, list } => {
+                        self.expr(list, ctx, ops);
+                        if let Some(i) = index { self.bind(i, *pos); }
+                        self.bind(var, *pos);
+                    }
+                    Gen::Range { var, from, to } => { self.expr(from, ctx, ops); self.expr(to, ctx, ops); self.bind(var, *pos); }
+                }
+                let what = if first { "first" } else { "for" };
+                for s in filters { if let Stmt::Op(_, _, _, _, p) = s { self.fail("OP_IN_FILTER", *p, format!("a {} filter only picks items; ops go in its body", what)); } }
                 self.stmts(filters, true, ops);
                 self.block(body, ctx, ops);
                 self.scope.truncate(n);

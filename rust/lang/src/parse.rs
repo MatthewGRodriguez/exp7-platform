@@ -1,11 +1,28 @@
 //! Parser. A circuit file is a list of declarations, each starting at the first column of a line with `score`, `fn` or
 //! `on`; its other lines are indented (a closing `}` may sit in the first column). Each declaration is cut out and
 //! parsed on its own, so a mistake in one is reported for that one and the rest of the file still loads.
+//!
+//! Operator precedence follows Verse, tightest first: `.` `[ ]` `?` (postfix); `-` and `not` (prefix); `*` `/`;
+//! `+` `-`; comparisons `=` `<>` `<` `<=` `>` `>=` (one at a time); `and`; `or`. So `not A = B` is `(not A) = B`, which
+//! the checker refuses; write `not (A = B)`.
 
-use crate::lex::{lex, Pos, Tok, T};
+use crate::lex::{blank_comments, lex, lex_at, Pos, TPart, Tok, T};
 
 #[derive(Clone, Debug)]
 pub enum Seg { Lit(String), Ex(Expr) }
+
+/// A part of text with `{...}` in it.
+#[derive(Clone, Debug)]
+pub enum IPart { Lit(String), Ex(Expr) }
+
+/// What a `for` or `first` goes through.
+#[derive(Clone, Debug)]
+pub enum Gen {
+    /// `X : List` or `I -> X : List`
+    Each { index: Option<String>, var: String, list: Box<Expr> },
+    /// `I := From..To`, whole numbers, both ends included
+    Range { var: String, from: Box<Expr>, to: Box<Expr> },
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Bin { Add, Sub, Mul, Div }
@@ -33,9 +50,17 @@ pub enum Expr {
     Not(Box<Expr>, Pos),
     /// `f(a)` (brackets false) or `f[a]` (brackets true): a call, or for `x[i]` on a local, an index
     Call(String, Vec<Expr>, bool, Pos),
+    /// `array{A, B}`
     List(Vec<Expr>),
+    /// `X.Length`: how many items a list or record holds, or characters a text holds
+    Length(Box<Expr>, Pos),
+    /// `"Score: {X}"`
+    Interp(Vec<IPart>, Pos),
     If(Vec<(Vec<Stmt>, Vec<Stmt>)>, Option<Vec<Stmt>>, Pos),
-    For(String, Box<Expr>, Vec<Stmt>, Vec<Stmt>, Pos),
+    /// generator, filters, body
+    For(Gen, Vec<Stmt>, Vec<Stmt>, Pos),
+    /// `first(...) { body }`: the body's value for the first item whose filters pass; fails when none does
+    First(Gen, Vec<Stmt>, Vec<Stmt>, Pos),
     Block(Vec<Stmt>),
 }
 
@@ -77,6 +102,7 @@ pub const MAX_NEST: u32 = 64;
 
 /// Splits the file into declarations and parses each one alone.
 pub fn parse_file(src: &str) -> (Vec<Decl>, Vec<Invalid>) {
+    let src = blank_comments(src);
     let mut decls = Vec::new();
     let mut bad = Vec::new();
     let lines: Vec<&str> = src.split('\n').collect();
@@ -128,6 +154,7 @@ fn show(t: &Tok) -> String {
     match t {
         Tok::Num(n) => { let mut s = String::new(); crate::json::num(*n, &mut s); s }
         Tok::Str(s) => format!("{:?}", s),
+        Tok::Tmpl(_) => "text".into(),
         Tok::Name(n) => n.clone(),
         Tok::Kw(k) => (*k).to_string(),
         Tok::P(p) => (*p).to_string(),
@@ -263,23 +290,20 @@ impl P {
         Ok(a)
     }
     fn and(&mut self) -> R<Expr> {
-        let mut a = self.not()?;
-        while self.is_kw("and") { self.nx(); self.skip_nl(); let b = self.not()?; a = Expr::And(Box::new(a), Box::new(b)); }
+        let mut a = self.cmp()?;
+        while self.is_kw("and") { self.nx(); self.skip_nl(); let b = self.cmp()?; a = Expr::And(Box::new(a), Box::new(b)); }
         Ok(a)
-    }
-    fn not(&mut self) -> R<Expr> {
-        if self.is_kw("not") { let pos = self.pos(); self.nx(); self.nest()?; let e = self.not()?; self.depth -= 1; return Ok(Expr::Not(Box::new(e), pos)); }
-        self.cmp()
     }
     fn cmp(&mut self) -> R<Expr> {
         let a = self.sum()?;
         let op = match self.pk() {
-            Tok::P("==") => Cmp::Eq, Tok::P("!=") => Cmp::Ne, Tok::P("<") => Cmp::Lt, Tok::P("<=") => Cmp::Le, Tok::P(">") => Cmp::Gt, Tok::P(">=") => Cmp::Ge,
+            Tok::P("=") => Cmp::Eq, Tok::P("<>") => Cmp::Ne, Tok::P("<") => Cmp::Lt, Tok::P("<=") => Cmp::Le, Tok::P(">") => Cmp::Gt, Tok::P(">=") => Cmp::Ge,
             _ => return Ok(a),
         };
         let pos = self.pos(); self.nx();
         let b = self.sum()?;
-        if matches!(self.pk(), Tok::P("==" | "!=" | "<" | "<=" | ">" | ">=")) { return self.err("one comparison at a time (use and)"); }
+        // Verse chains comparisons; Exp7 asks for one at a time, joined with and
+        if matches!(self.pk(), Tok::P("=" | "<>" | "<" | "<=" | ">" | ">=")) { return self.err("one comparison at a time (join them with and)"); }
         Ok(Expr::Cmp(op, Box::new(a), Box::new(b), pos))
     }
     fn sum(&mut self) -> R<Expr> {
@@ -298,6 +322,7 @@ impl P {
     }
     fn unary(&mut self) -> R<Expr> {
         if self.is_p("-") { let pos = self.pos(); self.nx(); self.nest()?; let e = self.unary()?; self.depth -= 1; return Ok(Expr::Neg(Box::new(e), pos)); }
+        if self.is_kw("not") { let pos = self.pos(); self.nx(); self.nest()?; let e = self.unary()?; self.depth -= 1; return Ok(Expr::Not(Box::new(e), pos)); }
         self.postfix()
     }
     fn args(&mut self, close: &'static str) -> R<Vec<Expr>> {
@@ -312,6 +337,8 @@ impl P {
             let pos = self.pos();
             if self.is_p(".") {
                 self.nx(); let n = self.key()?;
+                // .Length is always the length; a field named Length is read with ["Length"]
+                if n == "Length" { e = Expr::Length(Box::new(e), pos); continue; }
                 e = match e { Expr::At(r, mut s, p) => { s.push(Seg::Lit(n)); Expr::At(r, s, p) } x => Expr::Field(Box::new(x), n, pos) };
             } else if self.is_p("[") {
                 // `f[...]` straight after a name is a call; after anything else it is an index
@@ -324,15 +351,66 @@ impl P {
         }
         Ok(e)
     }
+    /// `X : List`, `I -> X : List` or `I := From..To`
+    fn generator(&mut self) -> R<Gen> {
+        let a = self.name()?;
+        if self.is_p("->") {
+            self.nx(); let var = self.name()?; self.eat_p(":")?; let list = self.expr()?;
+            return Ok(Gen::Each { index: Some(a), var, list: Box::new(list) });
+        }
+        if self.is_p(":=") {
+            self.nx(); let from = self.sum()?;
+            if !self.is_p("..") { return self.err("\"..\""); }
+            self.nx(); let to = self.sum()?;
+            return Ok(Gen::Range { var: a, from: Box::new(from), to: Box::new(to) });
+        }
+        if !self.is_p(":") { return self.err("\":\", \"->\" or \":=\""); }
+        self.nx();
+        let list = self.expr()?;
+        Ok(Gen::Each { index: None, var: a, list: Box::new(list) })
+    }
+
+    /// Text with `{...}` parts: each part is lexed and parsed where it sits in the line.
+    fn interp(&mut self, parts: Vec<TPart>, pos: Pos) -> R<Expr> {
+        self.nest()?;
+        let mut v = Vec::new();
+        for p in parts {
+            match p {
+                TPart::Lit(s) => v.push(IPart::Lit(s)),
+                TPart::Code(code, at) => {
+                    let mut q = P { t: lex_at(&code, at), i: 0, depth: self.depth };
+                    let e = q.expr()?;
+                    q.skip_nl();
+                    if !matches!(q.pk(), Tok::Eof) { return q.err("\"}\" after the value put into text"); }
+                    v.push(IPart::Ex(e));
+                }
+            }
+        }
+        self.depth -= 1;
+        Ok(Expr::Interp(v, pos))
+    }
+
     fn atom(&mut self) -> R<Expr> {
         let pos = self.pos();
         match self.pk().clone() {
             Tok::Num(n) => { self.nx(); Ok(Expr::Num(n)) }
             Tok::Str(s) => { self.nx(); Ok(Expr::Str(s)) }
+            Tok::Tmpl(parts) => { self.nx(); self.interp(parts, pos) }
             Tok::Kw("true") => { self.nx(); Ok(Expr::Bool(true)) }
             Tok::Kw("false") => { self.nx(); Ok(Expr::Bool(false)) }
             Tok::P("(") => { self.nx(); let e = self.expr()?; self.eat_p(")")?; Ok(e) }
-            Tok::P("[") => { self.nx(); Ok(Expr::List(self.args("]")?)) }
+            Tok::Kw("array") => {
+                self.nx();
+                if !self.is_p("{") { return self.err("\"{\" after array"); }
+                self.nx(); self.skip_nl();
+                let mut v = Vec::new();
+                while !self.is_p("}") {
+                    v.push(self.expr()?); self.skip_nl();
+                    if self.is_p(",") { self.nx(); self.skip_nl(); } else if !self.is_p("}") { return self.err("\",\" or \"}\""); }
+                }
+                self.nx();
+                Ok(Expr::List(v))
+            }
             Tok::P("{") => Ok(Expr::Block(self.block()?)),
             Tok::P("@") => { self.nx(); let r = self.key()?; Ok(Expr::At(r, Vec::new(), pos)) }
             Tok::Name(n) => {
@@ -355,14 +433,17 @@ impl P {
                 }
                 Ok(Expr::If(arms, els, pos))
             }
-            Tok::Kw("for") => {
-                self.nx(); self.eat_p("(")?;
-                let v = self.name()?; self.eat_p(":")?; let it = self.expr()?;
+            Tok::Kw("for") | Tok::Kw("first") => {
+                let first = self.is_kw("first");
+                self.nx();
+                if !self.is_p("(") { return self.err("\"(\""); }
+                self.nx();
+                let g = self.generator()?;
                 let mut filters = Vec::new();
-                if self.is_p(",") { self.nx(); filters = self.conds(")")?; }
+                if self.is_p(",") { self.nx(); self.skip_nl(); filters = self.conds(")")?; }
                 self.eat_p(")")?;
                 let body = self.block()?;
-                Ok(Expr::For(v, Box::new(it), filters, body, pos))
+                Ok(if first { Expr::First(g, filters, body, pos) } else { Expr::For(g, filters, body, pos) })
             }
             _ => self.err("a value"),
         }
