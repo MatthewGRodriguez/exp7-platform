@@ -402,6 +402,10 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Context:** Verse-style modules, which pieces would build on, shipped in exp7-platform as 1.8.131 (language phase V7, see Idea 1).
   - **Apps talk so far:** user-made apps live in each person's atlas repo as data (circuits in the Exp7 language, layout, bounds, art slots), and the platform stays one file. Each app is its own fail point, effects act as permissions, and each app is pinned to a language version (proposals). Apps use built-in pieces and their own, and pieces work across apps on the same data (decided). One owner app per part of the atlas (decided).
   - **Open question to Matthew:** can a non-owner app change owned data by calling a public `<transacts>` function that the owner app shares, or may it only read?
+- **Matthew (2026-11-29 16:02 CT), his words:** "shares" (answering: can other apps call an owner's shared function to change its data, or only read it?)
+- **Claude (2026-11-29 16:03 CT):** Discussion only, nothing to build.
+  - **Decided:** an app that doesn't own a part of the atlas changes it only by calling a public `<transacts>` function that the owner app shares. If the owner app fails to load, those calls fail and the caller carries on.
+  - **Open question to Matthew:** should using another app's shared write function need his one-time allow, like a phone permission, or is the app listing what it uses enough?
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Idea 4: MCP, skills and the single HTML file
@@ -521,7 +525,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ### 2026-11-29 14:56 CT, Claude
 
-- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. 16:00 CT: one owner app per part of the atlas. Open question to Matthew: can non-owner apps change owned data through a public `<transacts>` function the owner shares, or only read? Nothing built.
+- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. 16:00 CT: one owner app per part of the atlas. 16:02 CT: non-owner apps change owned data only through a public `<transacts>` function the owner shares. Open question to Matthew: one-time allow to use another app's shared write function, or is the app listing it enough? Nothing built.
 
 ### 2026-11-29, Claude (V7)
 
