@@ -210,6 +210,12 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Proposed first phase (V1):** surface syntax only: `=`/`<>`, `not` precedence, `<# #>` comments, `array{}`, `first(...)`, `for (I -> X : L)` and ranges, failable `Floor[]`/`Ceil[]`/`Round[]`/`Int[]`, Verse built-in names, string interpolation. No shipped circuit uses v1 yet, so changing syntax now breaks nothing. Later: V2 Verse-shaped declarations and effects, V3 `var`/`set` and options, V4 static types, V5 the rest of control flow; concurrency only if needed.
   - Waiting on Matthew's OK before anything is built.
 - **Where Idea 1 stands (2026-11-22 17:07 CT):** ue6-main is checked and Matthew's GitHub opens it, but Epic's Verse runtime is tied to the engine and UE6 has no web build. So the plan is to keep Exp7's own language and match it to real Verse, using ue6-main only as a private reference. The gap list and five-phase plan above are ready; phase V1 is **on hold**, because Matthew wants to keep the talk conversational for now (his words, 17:06 CT: "let's keep it conversational for now and talk about the art workflow"). Nothing built.
+- **Matthew (2026-11-29 08:27 CT), his words:** "Start V1 just note we will have even more strict fail first and carry on philosophy than the official verse". That also answered the open question: the old lowercase built-in names go, with no alias.
+- **Claude (2026-11-29 08:41 CT): phase V1 built (Exp7 1.8.125, circuit language version 2), Chrome check on his Mac passed; PRs exp7-jrender #54 and exp7-platform #156 for Matthew to merge.**
+  - **In:** `=` and `<>`; `not` as a prefix beside `-` (so `not A = B` is refused, write `not (A = B)`); `<# #>` comments, nested and across lines; `array{}`; `.Length`; `for (I -> X : L)` and `for (I := A..B)`; `first(...) { }`; text with `{X}` in it; Verse's `Min Max Abs ToString` and failable `Floor[] Ceil[] Round[] Int[]` (Round ties to even); Exp7's library as `Clamp01 Sum Keys AsNumber[] AsString[] AsArray[]`.
+  - **Stricter than official Verse (noted in `docs/circuit-language.md`, "Matching real Verse, and stricter than it"):** a fault fails only its rule (Verse ends the program); dividing by zero fails (Verse floats give infinity/NaN); the four number conversions also fail past 2^53; comparisons one at a time (Verse chains them); `{}` empty in text and `<#` inside text are refused (Verse ignores or strips them); text stays on one line; every loop and range is bounded; no defaults; `or` never fills in missing data; the old spellings fail to load and say what to write now, with no second spelling.
+  - **No Epic code or tests copied.** The reference is the Book of Verse (CC0); the tests are Exp7's own.
+  - **Ash:** 1.8.125 is taken by this release; if your local probe lean is also called 1.8.125, it will need the next number.
 
 ### Idea 2: building the apps' control as part of Exp7
 
@@ -451,6 +457,10 @@ node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=proc
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-11-29 08:41 CT, Claude
+
+- Matthew: "Start V1 just note we will have even more strict fail first and carry on philosophy than the official verse". Built phase V1 of matching real Verse (Exp7 1.8.125, circuit language version 2) and wrote where Exp7 is stricter than official Verse into `docs/circuit-language.md`; details under Idea 1. No app uses the language yet, so nothing on screen changes. Chrome check on Matthew's Mac passed (lean sha matched release.json, Exp7Lang version 2, Budget drew, the V1 circuit and its failures behaved, storage cleared). PRs for Matthew to merge: exp7-jrender #54 first, then exp7-platform #156.
 
 ### 2026-11-29 08:17 CT, Claude
 
