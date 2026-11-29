@@ -422,6 +422,10 @@ Matthew wants to talk through some big ideas before building any of them, and as
 - **Claude (2026-11-29 16:11 CT): the composer.** Discussion only, nothing to build.
   - **Decided:** the composer is a built-in app and ships from the platform repo. While a view is being built, it saves locally on the machine of whoever runs an agent and the composer, not only Matthew's Mac. Once it's done, it goes straight into that person's atlas repo.
   - **Open question to Matthew:** what moves a view from building to the repo: a publish step he presses after it passes every check (loads, bounds, types), or automatic once it passes? Claude suggested checks, then publish; a view that fails a check can't be published and stays local.
+- **Matthew (2026-11-29 16:11 CT), his words:** "auto once it's done with all stages and is finally a established view." (answering: a publish step he presses after a view passes every check, or automatic once it passes?)
+- **Claude (2026-11-29 16:12 CT):** Discussion only, nothing to build.
+  - **Decided:** no publish step. A view goes into the atlas repo automatically once it's done with all stages and is an established view.
+  - **Open question to Matthew:** when an established view is edited, does the old one keep running in every app until the new version passes all stages and replaces it, or does each app pin a view version and move up only when told? Claude suggested the old one runs until replaced.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Idea 4: MCP, skills and the single HTML file
@@ -541,7 +545,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ### 2026-11-29 14:56 CT, Claude
 
-- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. 16:00 CT: one owner app per part of the atlas. 16:02 CT: non-owner apps change owned data only through a public `<transacts>` function the owner shares. 16:03 CT: apps list the shared functions they use; no one-time allow. 16:04 CT: built-in apps use the same app format as user apps. 16:05 CT: built-in apps ship from the platform repo; atlas repos hold only user-made apps. 16:10 CT (composer): views save locally while being built, then go straight into the person's atlas repo. Open question to Matthew: a publish step after checks, or automatic once checks pass? Nothing built.
+- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. 16:00 CT: one owner app per part of the atlas. 16:02 CT: non-owner apps change owned data only through a public `<transacts>` function the owner shares. 16:03 CT: apps list the shared functions they use; no one-time allow. 16:04 CT: built-in apps use the same app format as user apps. 16:05 CT: built-in apps ship from the platform repo; atlas repos hold only user-made apps. 16:10 CT (composer): views save locally while being built, then go straight into the person's atlas repo. 16:11 CT: no publish step; a view goes to the repo automatically once it's done with all stages. Open question to Matthew: when an established view is edited, does the old one run until the new one replaces it, or do apps pin a view version? Nothing built.
 
 ### 2026-11-29, Claude (V7)
 
