@@ -53,7 +53,12 @@ pub fn is_jump(f: &Fail) -> bool { f.code == "BREAK" || f.code == "RETURN" || f.
 pub struct OutOp { pub op: &'static str, pub path: Vec<String>, pub value: Val }
 
 #[derive(Clone, Default)]
-pub(crate) struct Tx { pub(crate) writes: Vec<(Vec<String>, Val)>, pub(crate) ops: Vec<OutOp> }
+pub(crate) struct Tx {
+    pub(crate) writes: Vec<(Vec<String>, Val)>,
+    pub(crate) ops: Vec<OutOp>,
+    /// for each op, the task that made it and where, so a task that fails can be rolled back (see `task`)
+    pub(crate) by: Vec<(u32, Pos)>,
+}
 
 /// What a task runs (see `task`): an arm of `sync`, `race` or `rush`, a `branch`'s body, or the call a `spawn` starts.
 pub(crate) enum Start<'a> { Arm(&'a Expr), Body(&'a [Stmt]), Call(String, Vec<Val>, Vec<(String, Val)>, Pos) }
@@ -93,6 +98,8 @@ pub struct Ev<'a> {
     pub(crate) starts: Vec<(u32, Start<'a>, Frame)>,
     /// the number the next task gets (the run's main task is 0)
     pub(crate) next_task: u32,
+    /// the task running now
+    pub(crate) task: u32,
 }
 
 #[derive(Debug, PartialEq)]
@@ -120,7 +127,7 @@ fn put(root: &mut Val, rel: &[String], val: Val) -> bool {
 impl<'a> Ev<'a> {
     pub fn new(decls: &'a [Decl], atlas: &'a Val) -> Self {
         Ev { decls, types: types_of(decls), atlas, tx: Tx::default(), locals: Vec::new(), undo: Vec::new(), marks: Vec::new(), base: 0, steps: 0, depth: 0, ret: None,
-            owned: Vec::new(), starts: Vec::new(), next_task: 1 }
+            owned: Vec::new(), starts: Vec::new(), next_task: 1, task: 0 }
     }
 
     // ---------- tasks ----------
@@ -305,7 +312,7 @@ impl<'a> Ev<'a> {
         match op {
             SetOp::Eq => {
                 self.write(&path, val.clone(), pos)?;
-                self.tx.ops.push(OutOp { op: "set", path, value: val });
+                self.op(OutOp { op: "set", path, value: val }, pos);
             }
             SetOp::Add | SetOp::Sub => match (cur(self)?, val) {
                 (a @ (Val::Int(_) | Val::Float(_)), b @ (Val::Int(_) | Val::Float(_))) => {
@@ -314,7 +321,7 @@ impl<'a> Ev<'a> {
                     out_check(&n, pos)?;
                     out_check(&by, pos)?;
                     self.write(&path, n, pos)?;
-                    self.tx.ops.push(OutOp { op: "delta", path, value: by });
+                    self.op(OutOp { op: "delta", path, value: by }, pos);
                 }
                 (Val::List(mut l), Val::List(items)) => {
                     let mut ops = Vec::with_capacity(items.len());
@@ -329,12 +336,12 @@ impl<'a> Ev<'a> {
                         ops.push(OutOp { op: if op == SetOp::Add { "add" } else { "remove" }, path: path.clone(), value: x });
                     }
                     self.write(&path, Val::List(l), pos)?;
-                    self.tx.ops.extend(ops);
+                    for o in ops { self.op(o, pos); }
                 }
                 (Val::Str(a), Val::Str(b)) if op == SetOp::Add => {
                     let t = Val::Str(a + &b);
                     self.write(&path, t.clone(), pos)?;
-                    self.tx.ops.push(OutOp { op: "set", path, value: t });
+                    self.op(OutOp { op: "set", path, value: t }, pos);
                 }
                 (a, b) => return hard("TYPE", pos, format!("{} can't take {} and {}", op.text(), a.kind(), b.kind())),
             },
@@ -342,10 +349,50 @@ impl<'a> Ev<'a> {
                 let n = arith(if op == SetOp::Mul { Bin::Mul } else { Bin::Div }, cur(self)?, val, pos)?;
                 out_check(&n, pos)?;
                 self.write(&path, n.clone(), pos)?;
-                self.tx.ops.push(OutOp { op: "set", path, value: n });
+                self.op(OutOp { op: "set", path, value: n }, pos);
             }
         }
         Ok(())
+    }
+
+    fn op(&mut self, o: OutOp, pos: Pos) { self.tx.ops.push(o); self.tx.by.push((self.task, pos)); }
+
+    /// Rolls back what task `id` changed in the Atlas: its ops are taken out and the others are made again, in order,
+    /// on the Atlas as it was. An op that can't be made without what was rolled back is left out too; each such op
+    /// comes back as an `UNDONE` fault at the place it was made.
+    pub(crate) fn roll_back(&mut self, id: u32) -> Vec<Fail> {
+        if !self.tx.by.iter().any(|b| b.0 == id) { return Vec::new(); }
+        let old = std::mem::take(&mut self.tx);
+        let mut left = Vec::new();
+        for (o, (t, pos)) in old.ops.into_iter().zip(old.by) {
+            if t == id { continue; }
+            match self.redo(&o, pos) {
+                Ok(()) => { self.tx.ops.push(o); self.tx.by.push((t, pos)); }
+                Err(f) => left.push(Fail { code: "UNDONE", pos, detail: format!("a change left out: it needed what a failed task changed ({}, {})", f.code, f.detail), hard: true }),
+            }
+        }
+        left
+    }
+    /// Makes an op again on the Atlas as the journal has it.
+    fn redo(&mut self, o: &OutOp, pos: Pos) -> R<()> {
+        let p = &o.path;
+        match o.op {
+            "set" => self.write(p, o.value.clone(), pos),
+            "delta" => { let n = arith(Bin::Add, self.read_typed(p, pos)?, o.value.clone(), pos)?; out_check(&n, pos)?; self.write(p, n, pos) }
+            _ => match self.read_typed(p, pos)? {
+                Val::List(mut l) => {
+                    let at = l.iter().position(|y| *y == o.value);
+                    if o.op == "add" {
+                        if at.is_some() { return soft("IN_LIST", pos, format!("an item is already in {}", shown(p))); }
+                        l.push(o.value.clone());
+                    } else {
+                        match at { Some(i) => { l.remove(i); } None => return soft("MISSING", pos, format!("an item isn't in {}", shown(p))) }
+                    }
+                    self.write(p, Val::List(l), pos)
+                }
+                x => hard("TYPE", pos, format!("{} can't take {}", o.op, x.kind())),
+            },
+        }
     }
 
     /// Runs `f` as a failure context: when it fails (soft), the journal and the names go back to where they were.

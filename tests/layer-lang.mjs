@@ -344,6 +344,18 @@ First()<computes><suspends>:int =
 Clock()<transacts><suspends>:void =
   Sleep(86400.5)
 Late.Subscribe(Clock)
+Grow(S:float)<transacts><suspends>:int =
+  if (Put[5]) {}
+  Sleep(S)
+  Abs(-9223372036854775807 - 1)
+Take()<transacts><decides>:void =
+  set Atlas.list -= array{5}
+Undone()<transacts><suspends>:void =
+  spawn{ Grow(2.0) }
+  Sleep(1.0)
+  if (Take[]) {}
+  After(3.0, 30)
+Needed.Subscribe(Undone)
 NotSusp()<computes>:int =
   Sleep(1.0)
   1
@@ -363,8 +375,11 @@ atlas := struct{list:[]int}
   at13 = { list: [] }; F.clear(); n = L.fire(c13, 'Won', {}, at13, L.apply(at13));
   C.ok('V6: race gives the first arm to end and cancels the rest', n.done === 1 && at13.list.join() === '10,11', JSON.stringify(at13));
   at13 = { list: [] }; F.clear(); n = L.fire(c13, 'Alone', {}, at13, L.apply(at13));
-  C.ok('V6: a spawned task that faults fails alone: recorded in its handler\'s context, what it changed stays, the handler carries on', n.done === 1 && n.failed === 0 && n.tasks === 1 && at13.list.join() === '99,20'
-    && F.records().length === 1 && F.records()[0].code === 'CIRCUIT_FAILED' && /^circuit:v6:Alone:\d+$/.test(F.records()[0].context) && /^a task failed alone, fault at line \d+, col 3: OVERFLOW/.test(F.records()[0].detail), JSON.stringify(F.records()));
+  C.ok('V6: a spawned task that faults fails alone: recorded in its handler\'s context, what it changed is rolled back, the handler carries on', n.done === 1 && n.failed === 0 && n.tasks === 1 && at13.list.join() === '20'
+    && F.records().length === 1 && F.records()[0].code === 'CIRCUIT_FAILED' && /^circuit:v6:Alone:\d+$/.test(F.records()[0].context) && /^a task failed alone and was rolled back, fault at line \d+, col 3: OVERFLOW/.test(F.records()[0].detail), JSON.stringify(F.records()));
+  at13 = { list: [] }; F.clear(); n = L.fire(c13, 'Needed', {}, at13, L.apply(at13));
+  C.ok('V6: a change that needed what a failed task changed is left out too, recorded as UNDONE where it was made; the rest is kept', n.done === 1 && n.tasks === 1 && at13.list.join() === '30'
+    && F.records().length === 2 && /^a change was left out when a task was rolled back, at line \d+, col 3: UNDONE, a change left out: it needed what a failed task changed \(MISSING/.test(F.records()[1].detail), JSON.stringify(F.records()));
   const sc13 = nm => attempt(W, 'test:v6', () => L.score(c13, nm, {}, { list: [] }));
   C.ok('V6: a score may suspend; race gives the arm that ends first', sc13('First').value === 1);
   at13 = { list: [] }; F.clear(); n = L.fire(c13, 'Late', {}, at13, L.apply(at13));

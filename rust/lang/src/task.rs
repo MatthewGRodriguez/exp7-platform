@@ -9,9 +9,11 @@
 //!   order it went to sleep; `Sleep(0.0)` lets every ready task go first.
 //!
 //! A task that faults (see `eval`) fails alone: it is listed in the answer's `failed_tasks` and the rest carry on.
-//! What it already changed in the Atlas stays, because other tasks may have read it. Whoever needs its value faults in
-//! turn: `sync` when an arm faults, `race` and `rush` when every arm faults, `Await` on a task that faulted. When the
-//! handler's own body faults, the handler fails and nothing is kept, as before.
+//! What it changed in the Atlas is rolled back, as a failure rolls back everywhere else (its names were its own). A
+//! change another task made that can't be made without the rolled-back one is left out too, and listed in
+//! `failed_tasks` as `UNDONE` where it was made; a change that only read a rolled-back value stays as it was made.
+//! Whoever needs its value faults in turn: `sync` when an arm faults, `race` and `rush` when every arm faults, `Await`
+//! on a task that faulted. When the handler's own body faults, the handler fails and nothing is kept, as before.
 //!
 //! Cancelling: the arms that lose a `race`, and what a call started with `branch` (or left running with `rush`) when
 //! the call ends, are cancelled. A cancelled task stops where it waits, as if `return` were on its way up (`CANCEL`,
@@ -492,11 +494,19 @@ fn run<'a>(cx: Cx<'a>, main: &'a Expr) -> (R<Val>, Vec<Fail>, Ev<'a>) {
             let mut fut = match futs[id as usize].take() { Some(f) => f, None => continue };
             let mut frame = std::mem::take(&mut cx.s.borrow_mut().tasks[id as usize].frame);
             cx.ev.borrow_mut().swap_frame(&mut frame);
+            cx.ev.borrow_mut().task = id;
             let p = fut.as_mut().poll(&mut cxw);
             cx.ev.borrow_mut().swap_frame(&mut frame);
             cx.s.borrow_mut().tasks[id as usize].frame = frame;
             match p {
-                Poll::Ready(r) => cx.s.borrow_mut().end(id, r),
+                Poll::Ready(r) => {
+                    // a task that fails alone is rolled back, and so is any change that needed what it changed
+                    let alone = matches!(&r, Err(f) if id != 0 && !is_jump(f) && f.code != "LIMIT");
+                    let left = if alone { cx.ev.borrow_mut().roll_back(id) } else { Vec::new() };
+                    let mut s = cx.s.borrow_mut();
+                    s.end(id, r);
+                    s.failed.extend(left);
+                }
                 Poll::Pending => futs[id as usize] = Some(fut),
             }
         }

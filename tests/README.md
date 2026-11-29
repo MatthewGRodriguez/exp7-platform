@@ -186,10 +186,11 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   that can fail, a `case` that can fail outside a failure context, an `_` never reached and a tab in an indent each left
   out with no hint; `case` picking its arm and failing with `NO_MATCH` (not a fault) when nothing matches; `loop` and
   `break`, `return` out of a `for`; defers last first; a loop that never breaks ended by the step bound as a fault; a
-  `return` ending a handler early with nothing proposed. Six run V6: a function that suspends without `<suspends>`, a step
+  `return` ending a handler early with nothing proposed. Seven run V6: a function that suspends without `<suspends>`, a step
   that suspends inside a larger expression, a race with one arm and `<suspends>` with `<decides>` each left out with no
   hint; spawned tasks waking in clock order; `race` giving the first arm and cancelling the rest; a spawned task that
-  faults failing alone, recorded in its handler's context, with what it changed kept and the handler carrying on; a score
+  faults failing alone, recorded in its handler's context, with what it changed rolled back and the handler carrying on;
+  a change that needed what the failed task changed left out too and recorded as `UNDONE`; a score
   that suspends; the clock's bound failing a handler as a fault with nothing kept. The lean's `circuit-wasm` is exactly `rust/web/circuit.wasm`; `Exp7Lang` starts at version 7;
   the host has no throw, no `||` default and one try, around the WebAssembly calls only. The doc's handlers (paid, pick,
   tick) do what they say, and one whose `if` decides no works and proposes nothing, with nothing recorded and no `skipped`.

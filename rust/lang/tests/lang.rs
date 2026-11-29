@@ -1407,15 +1407,29 @@ E8.Subscribe(Many)
 LateLimit()<transacts>:void =
   spawn{ After(90000.0, 1) }
 E9.Subscribe(LateLimit)
+Grow(S:float)<transacts><suspends>:int =
+  if (Put[5]) {}
+  Sleep(S)
+  Abs(-9223372036854775807 - 1)
+Take()<transacts><decides>:void =
+  set Atlas.list -= array{5}
+Undone()<transacts><suspends>:void =
+  spawn{ Grow(2.0) }
+  Sleep(1.0)
+  if (Take[]) {}
+  After(3.0, 30)
+EA.Subscribe(Undone)
 "#);
-    // the spawned task faults alone: what it changed stays, the handler carries on and lists it
-    assert_eq!(run(&src, "E1", "{}"), vec!["add list 99; add list 20 | failed OVERFLOW@15"]);
+    // the spawned task faults alone: what it changed is rolled back, the handler carries on and lists it
+    assert_eq!(run(&src, "E1", "{}"), vec!["add list 20 | failed OVERFLOW@15"]);
+    // a change that needed what the failed task changed is left out too, listed as UNDONE where it was made
+    assert_eq!(run(&src, "EA", "{}"), vec!["add list 30 | failed OVERFLOW@56, UNDONE@58"]);
     // whoever needs a failed task's value faults: sync when an arm faults
     let c = ld(&src);
     let out = fire(&c, "E2", &j("{}"), &atlas());
     match &out[0].1 { RuleOut::Failed(f) => assert_eq!((f.code, f.detail.as_str()), ("TASK", "an arm of sync failed: OVERFLOW at 15:3")), r => panic!("{:?}", r) }
     // race carries on with the arms left
-    assert_eq!(run(&src, "E3", "{}"), vec!["add list 99; add list 20; add list 21 | failed OVERFLOW@15"]);
+    assert_eq!(run(&src, "E3", "{}"), vec!["add list 20; add list 21 | failed OVERFLOW@15"]);
     let out = fire(&c, "E4", &j("{}"), &atlas());
     match &out[0].1 { RuleOut::Failed(f) => assert_eq!(f.detail, "every arm of race failed, the first: OVERFLOW at 15:3"), r => panic!("{:?}", r) }
     let out = fire(&c, "E5", &j("{}"), &atlas());
