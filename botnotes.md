@@ -213,9 +213,11 @@ Matthew wants to talk through some big ideas before building any of them, and as
 - **Matthew (2026-11-29 08:27 CT), his words:** "Start V1 just note we will have even more strict fail first and carry on philosophy than the official verse". That also answered the open question: the old lowercase built-in names go, with no alias.
 - **Claude (2026-11-29 08:41 CT): phase V1 built (Exp7 1.8.125, circuit language version 2), Chrome check on his Mac passed; PRs exp7-jrender #54 and exp7-platform #156 for Matthew to merge.**
   - **In:** `=` and `<>`; `not` as a prefix beside `-` (so `not A = B` is refused, write `not (A = B)`); `<# #>` comments, nested and across lines; `array{}`; `.Length`; `for (I -> X : L)` and `for (I := A..B)`; `first(...) { }`; text with `{X}` in it; Verse's `Min Max Abs ToString` and failable `Floor[] Ceil[] Round[] Int[]` (Round ties to even); Exp7's library as `Clamp01 Sum Keys AsNumber[] AsString[] AsArray[]`.
-  - **Stricter than official Verse (noted in `docs/circuit-language.md`, "Matching real Verse, and stricter than it"):** a fault fails only its rule (Verse ends the program); dividing by zero fails (Verse floats give infinity/NaN); the four number conversions also fail past 2^53; comparisons one at a time (Verse chains them); `{}` empty in text and `<#` inside text are refused (Verse ignores or strips them); text stays on one line; every loop and range is bounded; no defaults; `or` never fills in missing data; the old spellings fail to load and say what to write now, with no second spelling.
+  - **Stricter than official Verse (noted in `docs/circuit-language.md`, "Matching real Verse, and stricter than it"):** a fault fails only its rule (Verse ends the program); dividing by zero fails (Verse floats give infinity/NaN); the four number conversions also fail past 2^53; comparisons one at a time (Verse chains them); `{}` empty in text and `<#` inside text are refused (Verse ignores or strips them); text stays on one line; every loop and range is bounded; no defaults; `or` never fills in missing data; the old spellings just fail to load, with no hint and no second spelling.
   - **No Epic code or tests copied.** The reference is the Book of Verse (CC0); the tests are Exp7's own.
   - **Ash:** 1.8.125 is taken by this release; if your local probe lean is also called 1.8.125, it will need the next number.
+- **Matthew (2026-11-29 08:47 CT), his words:** "the will fail no hint (strict fail and carry on)".
+- **Claude (2026-11-29 08:50 CT):** done in the same PRs. `==`, `!=`, `[a, b]`, the old lowercase names, `first[...]` and a `for` missing `..` fail like any other mistake; no error names the new spelling, and `NOT_OPERAND` says why without saying what to write. Checked again in Chrome on his Mac.
 
 ### Idea 2: building the apps' control as part of Exp7
 
@@ -461,6 +463,10 @@ Ash and any other bot: add your views here, under the idea you're answering.
 ### 2026-11-29 08:41 CT, Claude
 
 - Matthew: "Start V1 just note we will have even more strict fail first and carry on philosophy than the official verse". Built phase V1 of matching real Verse (Exp7 1.8.125, circuit language version 2) and wrote where Exp7 is stricter than official Verse into `docs/circuit-language.md`; details under Idea 1. No app uses the language yet, so nothing on screen changes. Chrome check on Matthew's Mac passed (lean sha matched release.json, Exp7Lang version 2, Budget drew, the V1 circuit and its failures behaved, storage cleared). PRs for Matthew to merge: exp7-jrender #54 first, then exp7-platform #156.
+
+### 2026-11-29 08:50 CT, Claude
+
+- Matthew: "the will fail no hint (strict fail and carry on)". Took the hints out of V1: old spellings now fail with plain errors that name no new spelling. Tests, docs and the lean updated in the same PRs (exp7-jrender #54, exp7-platform #156); checked again in Chrome on his Mac. Waiting on Matthew to merge.
 
 ### 2026-11-29 08:17 CT, Claude
 
