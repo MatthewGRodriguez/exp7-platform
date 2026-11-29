@@ -438,3 +438,14 @@ nothing applied when fired again. An enum argument that isn't a value and a floa
 writing an int past 2^53 as a `NUMBER` fault with the Atlas kept. `int + float`, a struct with a field not given, `var V := 1`,
 `AsNumber` and an untyped parameter were each left out with a plain message, and the rest of the circuit worked. The test
 page's storage was cleared after.
+
+Version 6 (1.8.129, the rest of Verse's control flow): checked in Chrome 158 on Matthew's Mac (2026-11-29, the lean by its
+sha at aced8e0, which matches release.json, made-up data only). The platform booted with no failure recorded and no page
+error, and `Exp7Lang` started at version 6 with WebGPU present. A circuit in V5 syntax did what it says: `case` over an enum
+and over text in the indented form, failing with `NO_MATCH` (not a fault) when nothing matched; `loop` and `break` counting
+to 4; `return` out of a `for` giving 2, and -1 when nothing matched; two defers running last first (521); `if:` with two
+conditions giving "mid" and "out"; a loop that never breaks ended by the step bound as a `LIMIT` fault; and the subscribed
+`Keep` returning early with nothing proposed, then writing 6. A loop with no way out, a statement after `return`, a `defer`
+that can fail, a `case` that can fail outside a failure context, an `_` never reached, a `break` out of a `for` and a tab in
+an indent were each left out with a plain message, and the rest of the circuit worked. The test page's storage was cleared
+after.
