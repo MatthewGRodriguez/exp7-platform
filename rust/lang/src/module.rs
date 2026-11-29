@@ -10,8 +10,9 @@
 //! - A module holds functions, structs and enums: no module, subscription or `using`.
 //! - A module's members see their own module, the modules the circuit names in `using`, and built-ins; not the rest of
 //!   the circuit, so a module means the same in every circuit that uses it.
-//! - A module's function is `<computes>` or `<reads>`, never `<transacts>`: shared pieces read the atlas, and only an
-//!   app's own handlers change it.
+//! - A module's function may be `<transacts>` (phase A1): a `<public>` one is a shared write function. It changes only
+//!   the Atlas parts its own circuit's app owns, and another circuit calls it only when that circuit's app lists it
+//!   (see `check::Grants`).
 //! - A name found in two places (the circuit or the module it is written in, and a module named in `using`) is refused
 //!   where it is written, as is a local named like a module.
 //!
@@ -108,12 +109,6 @@ pub fn link(file: File, libs: &[(String, File)]) -> Linked {
                 match access(&fname, &x.access, d.pos()) {
                     Ok(p) => public = p,
                     Err((p, w)) => { ok = false; out.push(Invalid { code: "ACCESS", pos: p, detail: w, kind: d.kind().into(), name: fname.clone() }); }
-                }
-                if let (true, Decl::Func { effects, .. }) = (ok, d) {
-                    if let Some((_, p)) = effects.iter().find(|e| e.0 == "transacts") {
-                        ok = false;
-                        out.push(Invalid { code: "EFFECT", pos: *p, detail: format!("{} is <transacts> in a module", fname), kind: "function".into(), name: fname.clone() });
-                    }
                 }
                 if ok && why.is_none() { l.decls.push((fname.clone(), u, Some(mi), d.clone())); }
                 if ok && !public && u == 0 { internal.push(fname); }

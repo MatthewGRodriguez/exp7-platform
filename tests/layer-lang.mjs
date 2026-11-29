@@ -4,7 +4,9 @@
  * structs and enums, the Atlas's shape (phase V4) and the rest of Verse's control flow: indented and one-line blocks, case,
  * loop, break, return and defer (phase V5), Verse's concurrency: <suspends>, Sleep, spawn and Await, sync, race, rush and
  * branch on a clock of the request's own (phase V6) and Verse's modules: M<public> := module:, <public> and <internal>, M.F
- * and using { /circuit/M } across circuits (phase V7), with Exp7 stricter than official Verse about failing first and carrying on.
+ * and using { /circuit/M } across circuits (phase V7), with Exp7 stricter than official Verse about failing first and carrying on;
+ * version 9: one owner for each part of the atlas, shared write functions that other circuits list (phase A1), and the
+ * platform's Exp7AtlasApps, which checks apps kept as data and loads their circuits.
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -51,16 +53,29 @@ const atlasOf = () => ({ joys: { cash: { value: 100 }, fun: { value: 3 } }, item
   alts: { a1: { opts: { o1: { unavail: false }, o2: { unavail: true } } } }, clock: { on: true, paused: false, joy: 'fun' } });
 /* functions and subscriptions, leaving out the declared types */
 const acts = c => c.decls.filter(d => d.kind === 'function' || d.kind === 'subscribe');
+/* the top-level parts of a circuit's own atlas struct: what a fixture's app owns, in the checks from before phase A1 */
+function ownParts(src) {
+  const m = /^atlas := struct\{(.*)\}$/m.exec(src); if (!m) return [];
+  const out = []; let depth = 0, cur = '';
+  for (const ch of m[1] + ',') {
+    if (ch === ',' && depth === 0) { out.push(cur.split(':')[0].trim()); cur = ''; continue; }
+    if ('[({'.includes(ch)) depth++; if ('])}'.includes(ch)) depth--; cur += ch;
+  }
+  return out.filter(x => x);
+}
 
 export async function layerLang(load) {
   const C = Checks('lang');
-  const W = await load(), L = W.Exp7Lang, F = W.Exp7Fail;
+  const W = await load(), L0 = W.Exp7Lang, F = W.Exp7Fail;
+  /* the checks from before phase A1: each fixture's app owns every part of its own atlas and lists no other circuit's
+   * write functions; the phase A1 checks below call Exp7Lang itself */
+  const L = Object.assign({}, L0, { load: (n, s, u) => L0.load(n, s, u, ownParts(s), []), check: (s, u) => L0.check(s, u, ownParts(s), []) });
 
   /* the module the lean carries is the one built from rust/lang */
   const blk = W.__blocks.find(b => b.id === 'circuit-wasm'), host = (W.__blocks.find(b => b.key === 'circuit-lang') || {}).code || '';
   C.ok('the lean embeds circuit-wasm', !!blk && blk.enc === 'b91');
   C.ok('the embedded module is rust/web/circuit.wasm', !!blk && sha(W.JRender.b91ToBytes(blk.code)) === sha(fs.readFileSync(WASM)), blk && sha(W.JRender.b91ToBytes(blk.code)));
-  C.ok('Exp7Lang starts (language version 8, phase V7 of matching Verse)', (await L.ready) === true && L.status() === 'ready' && L.version() === 8, L.status());
+  C.ok('Exp7Lang starts (language version 9, phase A1: owners and shared write functions)', (await L.ready) === true && L.status() === 'ready' && L.version() === 9, L.status());
   C.ok('Exp7Fail knows CIRCUIT_INVALID and CIRCUIT_FAILED', F.CODES.indexOf('CIRCUIT_INVALID') >= 0 && F.CODES.indexOf('CIRCUIT_FAILED') >= 0);
   C.ok('circuit-lang: no throw', !/\bthrow\b/.test(host));
   C.ok('circuit-lang: one try, around the WebAssembly calls only', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var p = x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
@@ -397,8 +412,8 @@ atlas := struct{list:[]int}
 Hidden<internal> := module:
     Secret<public>()<computes>:int = 7
 ` + SHAPE, []);
-  C.ok('V7: a module\'s member that is wrong (here <transacts>) is recorded and left out alone; the module\'s other members load as M.F', shared !== F.FAIL
-    && shared.invalid.map(b => b.name + ':' + b.code).join() === 'Money.Put:EFFECT' && acts(shared).map(d => d.name).join() === 'Money.Total,Money.Bump,Money.Signed,Money.Cash,Hidden.Secret', JSON.stringify(shared.invalid));
+  C.ok('V7: a module\'s members load as M.F (since phase A1 a <transacts> one too: a shared write function)', shared !== F.FAIL
+    && shared.invalid.length === 0 && acts(shared).map(d => d.name).join() === 'Money.Total,Money.Bump,Money.Signed,Money.Cash,Money.Put,Hidden.Secret', JSON.stringify(shared.invalid));
   F.clear();
   const app = L.load('app', `using { /shared/Money }
 Spend(L:[]int)<computes>:int = Total(L) + Money.Total(L)
@@ -410,7 +425,7 @@ Pay.Subscribe(Paid)
 ` + SHAPE, [shared]);
   C.ok('V7: a circuit uses another circuit\'s public module, by name or with using; an <internal> member is refused where it is written (ACCESS) and only that declaration is left out',
     app !== F.FAIL && app.invalid.map(b => b.name + ':' + b.code).join() === 'Peek:ACCESS' && F.records().length === 1 && F.records()[0].code === 'CIRCUIT_INVALID' && F.records()[0].context === 'circuit:app'
-    && app.libs.shared === shared.src && acts(app).some(d => d.name === '/shared/Money.Total') && !acts(app).some(d => d.name.startsWith('/shared/Hidden')), JSON.stringify(app.invalid));
+    && app.libs.shared.src === shared.src && acts(app).some(d => d.name === '/shared/Money.Total') && !acts(app).some(d => d.name.startsWith('/shared/Hidden')), JSON.stringify(app.invalid));
   const sc14 = (nm, args, at) => attempt(W, 'test:v7', () => L.score(app, nm, args, at || atlasOf()));
   C.ok('V7: scores and handlers run what the module gives', sc14('Spend', { L: [1, 2] }).value === 6 && sc14('Out', { X: 4 }).value === -4 && sc14('Have', {}).value === 100);
   const a14 = atlasOf(); F.clear(); n = L.fire(app, 'Pay', { Amount: 9 }, a14, L.apply(a14));
@@ -423,11 +438,76 @@ Pay.Subscribe(Paid)
     && acts(app2).length === 1, JSON.stringify(app2.invalid));
   const noUses = attempt(W, 'test:v7', () => L.load('x', 'A()<computes>:int = 1\n'));
   C.ok('V7: uses is never implied: a load without it fails, recorded', noUses.failed && /uses is not a list/.test(noUses.records[0].detail), JSON.stringify(noUses.records));
-  const clash = attempt(W, 'test:v7', () => L.load('x', 'A()<computes>:int = 1\n', [shared, { name: 'shared', src: 'B()<computes>:int = 2\n', libs: {}, decls: [], invalid: [] }]));
+  const clash = attempt(W, 'test:v7', () => L.load('x', 'A()<computes>:int = 1\n', [shared, { name: 'shared', src: 'B()<computes>:int = 2\n', owns: [], listed: [], libs: {}, decls: [], invalid: [] }]));
   C.ok('V7: two different circuits with one name fail the load', clash.failed && /two different circuits are named shared/.test(clash.records[0].detail));
   const user = L.load('user', 'using { /app/Wrap }\nWrap<public> := module:\n    X<public>()<computes>:int = 2\n', [app]);
-  C.ok('V7: a circuit also gets the circuits that the ones it uses use; a module one of them lacks is refused (NO_MODULE)', user.libs.shared === shared.src && user.libs.app === app.src
+  C.ok('V7: a circuit also gets the circuits that the ones it uses use; a module one of them lacks is refused (NO_MODULE)', user.libs.shared.src === shared.src && user.libs.app.src === app.src
     && user.invalid.map(b => b.code).join() === 'NO_MODULE', JSON.stringify(user.invalid));
+
+  /* phase A1: one owner for each part of the atlas, and shared write functions that other circuits list (made-up data) */
+  const SHAPE_A1 = 'chore := struct{done:logic}\nentry := struct{amount:int}\natlas := struct{chores:[string]chore, ledger:[string]entry}\n';
+  const CHORES = `Tasks<public> := module:
+    Done<public>(Name:string)<transacts><decides>:void = {
+        Atlas.chores[Name]
+        set Atlas.chores[Name].done = true
+    }
+    Count<public>()<reads><decides>:int = Atlas.chores.Length
+` + SHAPE_A1;
+  const a1 = () => ({ chores: { dishes: { done: false } }, ledger: { x: { amount: 0 } } });
+  const noOwns = attempt(W, 'test:a1', () => L0.load('x', 'A()<computes>:int = 1\n', []));
+  const noListed = attempt(W, 'test:a1', () => L0.load('x', 'A()<computes>:int = 1\n', [], []));
+  C.ok('A1: what a circuit owns and lists is never implied: a load without either fails, recorded', noOwns.failed && /owns is not a list/.test(noOwns.records[0].detail)
+    && noListed.failed && /listed is not a list/.test(noListed.records[0].detail), JSON.stringify([noOwns.records, noListed.records]));
+  F.clear();
+  const mine = L0.load('mine', 'Mine()<transacts><decides>:void = { set Atlas.ledger["x"].amount = 1 }\nTheirs()<transacts><decides>:void = { set Atlas.chores["dishes"].done = true }\nPeek()<reads><decides>:int = Atlas.chores.Length\n' + SHAPE_A1, [], ['ledger'], []);
+  C.ok('A1: a change to a part the circuit\'s app doesn\'t own is recorded and left out (OWNER); reading it still works', mine !== F.FAIL
+    && mine.invalid.map(b => b.name + ':' + b.code).join() === 'Theirs:OWNER' && F.records().length === 1 && F.records()[0].context === 'circuit:mine'
+    && acts(mine).map(d => d.name).join() === 'Mine,Peek' && attempt(W, 'test:a1', () => L0.score(mine, 'Peek', {}, a1())).value === 1, JSON.stringify(mine.invalid));
+  const chores = L0.load('chores', CHORES, [], ['chores'], []);
+  const fin = 'using { /chores/Tasks }\nFinish(N:string)<transacts><decides>:void = Done[N]\nE.Subscribe(Finish)\n' + SHAPE_A1;
+  const listed = L0.load('ledger', fin, [chores], ['ledger'], ['/chores/Tasks.Done']), at1 = a1(); F.clear(); n = L0.fire(listed, 'E', { N: 'dishes' }, at1, L0.apply(at1));
+  C.ok('A1: a circuit changes another app\'s part through that app\'s shared write function, when it lists it', chores.invalid.length === 0 && listed.invalid.length === 0
+    && n.done === 1 && at1.chores.dishes.done === true, JSON.stringify(listed.invalid));
+  F.clear(); const unlisted = L0.load('ledger', fin, [chores], ['ledger'], []);
+  C.ok('A1: a call to a shared write function the circuit doesn\'t list is recorded and left out with its users (UNLISTED)', unlisted.invalid.map(b => b.name + ':' + b.code).join() === 'Finish:UNLISTED,E:CALLS_LEFT_OUT'
+    && F.records().length === 2, JSON.stringify(unlisted.invalid));
+  const badList = attempt(W, 'test:a1', () => L0.load('x', 'A()<computes>:int = 1\n', [], ['a', 'a'], []));
+  C.ok('A1: owns that names a part twice fails the load', badList.failed && /twice/.test(badList.records[0].detail), JSON.stringify(badList.records));
+
+  /* Exp7AtlasApps: apps kept as data, each its own fail point (made-up data) */
+  const A = W.Exp7AtlasApps, appsHost = (W.__blocks.find(b => b.key === 'atlas-apps') || {}).code || '';
+  C.ok('atlas-apps: no throw, no try, no || defaults', appsHost.length > 0 && !/\bthrow\b/.test(appsHost) && !/\btry\s*\{/.test(appsHost)
+    && !/(?:[^=!<>]=|\breturn)\s[^;\n]*\|\|/.test(appsHost.replace(/\/\*[\s\S]*?\*\//g, '')));
+  const rec = (id, more) => Object.assign({ format: 'exp7-app/1', id: id, name: id, language: 9, owns: [], using: [], uses: [], circuit: 'A()<computes>:int = 1\n' }, more);
+  const choresApp = rec('chores', { name: 'Chores', owns: ['chores'], circuit: CHORES });
+  F.clear();
+  const got = A.load({ builtIn: [choresApp], atlas: [
+    rec('ledger', { owns: ['ledger', 'chores'], using: ['chores'], uses: ['/chores/Tasks.Done', '/chores/Tasks.Count', '/notes/Tasks.Done'], circuit: fin }),
+    rec('old', { language: 8 }), { format: 'exp7-app/1', id: 'half' }, rec('chores'), rec('extra', { more: 1 }),
+    rec('ring1', { using: ['ring2'] }), rec('ring2', { using: ['ring1'] }), rec('waits', { using: ['ring1', 'gone'] })] });
+  const ctx = F.records().map(r => r.context + ':' + r.code);
+  C.ok('apps: the good apps load, each with the parts it owns; a built-in\'s part stays the built-in\'s', got !== F.FAIL
+    && Object.keys(got.apps).sort().join() === 'chores,ledger,ring1,ring2,waits' && JSON.stringify(got.owners) === '{"chores":"chores","ledger":"ledger"}'
+    && got.apps.chores.builtIn === true && got.apps.ledger.owns.join() === 'ledger' && got.apps.ledger.circuit.owns.join() === 'ledger', JSON.stringify(got && got.owners));
+  C.ok('apps: a record that isn\'t one, a language that doesn\'t match and an id a built-in has each keep only that app out (APP_INVALID)',
+    ['apps:old:APP_INVALID', 'apps:half:APP_INVALID', 'apps:extra:APP_INVALID', 'apps:chores:APP_INVALID'].every(c => ctx.indexOf(c) >= 0)
+    && /written for language version 8; the language is version 9$/.test(F.records().find(r => r.context === 'apps:old').detail), JSON.stringify(ctx));
+  C.ok('apps: a claim on a built-in\'s part fails alone, and the app loads without it', ctx.indexOf('apps:ledger:owns:chores:APP_INVALID') >= 0);
+  C.ok('apps: a shared write function the app lists is kept only when it is a <transacts> function of an app it uses',
+    got.apps.ledger.uses.join() === '/chores/Tasks.Done' && ctx.indexOf('apps:ledger:uses:/chores/Tasks.Count:APP_INVALID') >= 0 && ctx.indexOf('apps:ledger:uses:/notes/Tasks.Done:APP_INVALID') >= 0, JSON.stringify(ctx));
+  C.ok('apps: two apps that use each other are each left without that use; one that only waits on them keeps its use', got.apps.ring1.using.length === 0 && got.apps.ring2.using.length === 0
+    && got.apps.waits.using.join() === 'ring1' && ctx.indexOf('apps:ring1:using:ring2:APP_INVALID') >= 0 && ctx.indexOf('apps:ring2:using:ring1:APP_INVALID') >= 0 && ctx.indexOf('apps:waits:using:gone:APP_INVALID') >= 0, JSON.stringify(ctx));
+  const at2 = a1(); F.clear(); n = L0.fire(got.apps.ledger.circuit, 'E', { N: 'dishes' }, at2, L0.apply(at2));
+  C.ok('apps: a loaded app\'s circuit runs, changing the built-in\'s part through its shared write function', n.done === 1 && at2.chores.dishes.done === true);
+  F.clear();
+  const twice = A.load({ builtIn: [], atlas: [rec('a', { owns: ['ledger'], circuit: 'Put()<transacts><decides>:void = { set Atlas.ledger["x"].amount = 1 }\n' + SHAPE_A1 }), rec('b', { owns: ['ledger'] })] });
+  C.ok('apps: a part two of a person\'s apps claim is owned by neither, and the sets on it are left out (OWNER)', JSON.stringify(twice.owners) === '{}'
+    && twice.apps.a.circuit.invalid.map(b => b.code).join() === 'OWNER' && F.records().filter(r => r.code === 'APP_INVALID').length === 2, JSON.stringify(F.records()));
+  F.clear();
+  const many = A.load({ builtIn: [], atlas: Array.from({ length: 66 }, (_, i) => rec('a' + i)) });
+  C.ok('apps: bounded at 64; each app past it is left out alone', Object.keys(many.apps).length === 64 && !many.apps.a64 && F.records().length === 2);
+  const notLists = attempt(W, 'test:apps', () => A.load({ builtIn: [] }));
+  C.ok('apps: load takes both lists; neither is implied', notLists.failed && /two lists/.test(notLists.records[0].detail));
 
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
@@ -440,16 +520,16 @@ Pay.Subscribe(Paid)
   /* the module fails alone: a page with no circuit-wasm still loads; Exp7Lang fails each call */
   const Wn = await load({ patch: s => s.replace(/<script type="text\/plain" id="circuit-wasm"[^>]*>[\s\S]*?<\/script>\n/, '') }), Ln = Wn.Exp7Lang;
   C.ok('with no circuit-wasm, the rest of the page loads and Exp7Lang reports failed', (await Ln.ready) === false && Ln.status() === 'failed' && !!Wn.Exp7Fail && !!Wn.JRViews && Wn.Exp7Fail.records().some(r => r.code === 'CIRCUIT_FAILED'));
-  const vn = attempt(Wn, 'test:none', () => Ln.load('x', 'S()<computes>:int = 1\n', []));
+  const vn = attempt(Wn, 'test:none', () => Ln.load('x', 'S()<computes>:int = 1\n', [], [], []));
   C.ok('and each call fails alone, recorded in its context', vn.failed && vn.records[0].code === 'CIRCUIT_FAILED' && /failed/.test(vn.records[0].detail));
 
   /* a trap at the WebAssembly boundary fails that one call; a fresh instance serves the next */
   const Wt = await load({ patch: s => s.replace('var n = x.circuit_run();', 'var n = root.__trap ? x.circuit_trap() : x.circuit_run();') }), Lt = Wt.Exp7Lang;
   await Lt.ready; Wt.__trap = true;
-  const vt = attempt(Wt, 'test:trap', () => Lt.check('S()<computes>:int = 1\n', []));
+  const vt = attempt(Wt, 'test:trap', () => Lt.check('S()<computes>:int = 1\n', [], [], []));
   C.ok('a trap fails its call, recorded, and nothing throws', vt.failed && /trapped/.test(vt.records[0].detail) && Lt.status() === 'loading');
   Wt.__trap = false; await new Promise(r => setTimeout(r, 50));
-  C.ok('the next call is served by a fresh instance', Lt.status() === 'ready' && attempt(Wt, 'test:trap', () => Lt.check('S()<computes>:int = 1\n', [])).value.decls.length === 1);
+  C.ok('the next call is served by a fresh instance', Lt.status() === 'ready' && attempt(Wt, 'test:trap', () => Lt.check('S()<computes>:int = 1\n', [], [], [])).value.decls.length === 1);
 
   /* a request over the bound fails alone */
   const huge = 'x'.repeat(65 << 20), vh = attempt(W, 'test:huge', () => L.score(c, 'none', { s: huge }, {}));
