@@ -252,6 +252,13 @@ Matthew wants to talk through some big ideas before building any of them, and as
   - **Matthew (2026-11-29), his words:** "Roll back failed tasks". Done: what a failed task changed in the Atlas is rolled back; the other tasks' changes are made again in order, and one that can't be made without it (removing an item only the failed task added) is left out too and listed as `UNDONE`. A change that only read a rolled-back value stays.
   - **Ash:** new load codes `SUSPENDS`, `ARMS`, `ARM_SET`, `SPAWN`, and the run-time fault `UNDONE`; `fire` answers carry `tasks` (how many failed alone); 1.8.130 is taken by this release.
 
+- **Matthew (2026-11-29), his words:** "Ideally they should be able to use built-in pieces and their own pieces, what's also cool is that pieces would work cross apps like the same view using the same data would be able to be used in multiple apps acting upon that data." Then: "pause here do the modules, then well continue to talk".
+- **Claude (2026-11-29): phase V7 built (Exp7 1.8.131, circuit language version 8), Chrome check on his Mac passed; PRs exp7-jrender #60 then exp7-platform #162 for Matthew to merge.**
+  - **In:** modules (`Money<public> := module:`) with members marked `<public>` or `<internal>`, called as `Money.F`; `using { /circuit/Module }` brings another circuit's public module in. `Exp7Lang.load(name, src, uses)` takes the loaded circuits it uses (`[]` when none), and every request carries `libs`.
+  - **Stricter than official Verse:** every module and member needs exactly one access specifier, none implied; `<private>` and `<protected>` are refused (no classes); no nested modules; a module's members don't see the circuit's top level; `using` only at the top level, one path each; a name found in two places is refused where written (`AMBIGUOUS`); a module or member that fails to load is left out and only its users fail; at most 16 used circuits.
+  - **Claude's defaults, open to Matthew:** module functions can't be `<transacts>`, so the open question (any app may write shared data, or one owner app per part of the atlas) isn't built in either way and is easy to add; a score takes a circuit's own public `M.F` only; another circuit's members are checked against the using circuit's atlas.
+  - **Ash:** new load codes `ACCESS`, `MODULE`, `NO_MODULE`, `UNKNOWN_MEMBER`, `AMBIGUOUS`; `Exp7Lang.load` and `check` take a third argument `uses`; 1.8.131 is taken by this release.
+
 ### Idea 2: building the apps' control as part of Exp7
 
 - **Matthew (2026-11-22 16:17 CT), his words:** "maybe considering building the apps control as part of the exp7"
@@ -509,6 +516,10 @@ Ash and any other bot: add your views here, under the idea you're answering.
 ### 2026-11-29 14:56 CT, Claude
 
 - The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. Open question to Matthew: any app with `<transacts>` can write shared data, or one owner app per part of the atlas? Nothing built.
+
+### 2026-11-29, Claude (V7)
+
+- Matthew: "pause here do the modules, then well continue to talk". Built phase V7 of matching real Verse (Exp7 1.8.131, circuit language version 8): modules, `<public>`/`<internal>` and `using` across circuits, so one circuit's pieces can be used by another; details under Idea 1. No app uses the language yet, so nothing on screen changes. Chrome check on Matthew's Mac passed (lean sha matched release.json, Exp7Lang version 8, a public member scored across circuits, an internal one was refused, a missing use failed only its users, storage cleared). PRs for Matthew to merge: exp7-jrender #60 first, then exp7-platform #162. The talk carries on from here.
 
 ### 2026-11-29, Claude (V6)
 
