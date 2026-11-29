@@ -3,7 +3,7 @@
 use exp7_circuit::eval::RuleOut;
 use exp7_circuit::json::{self, Val};
 use exp7_circuit::parse::Decl;
-use exp7_circuit::{fire, handle, load, load_with, score, Circuit};
+use exp7_circuit::{fire, handle, load, load_app, load_with, score, Circuit, Lib};
 
 fn j(s: &str) -> Val { json::parse(s).expect("fixture JSON") }
 fn atlas() -> Val {
@@ -31,7 +31,12 @@ atlas := struct{
   rate:float
 }
 ";
-fn ld(src: &str) -> Circuit { load(&format!("{}\n{}", src, SHAPE)) }
+/// The fixture atlas's parts, which the circuits in these tests own (phase A1).
+const PARTS: &[&str] = &["joys", "items", "alts", "clock", "list", "rate"];
+fn parts(l: &[&str]) -> Vec<String> { l.iter().map(|p| p.to_string()).collect() }
+fn ld(src: &str) -> Circuit { load_app(&format!("{}\n{}", src, SHAPE), &parts(PARTS), &[], &[]) }
+/// A circuit that owns these parts of the Atlas.
+fn own(src: &str, l: &[&str]) -> Circuit { load_app(src, &parts(l), &[], &[]) }
 /// The functions a circuit kept, in order.
 fn fns(c: &Circuit) -> Vec<&str> { c.decls.iter().filter(|d| matches!(d, Decl::Func { .. })).map(|d| d.name()).collect() }
 fn bad(c: &Circuit) -> Vec<(&str, &str)> { c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect() }
@@ -445,21 +450,21 @@ E()<reads><decides>:string = "{Atlas.items["i8"].amount}"
 
 #[test]
 fn json_requests() {
-    let a = handle(r#"{"op":"check","libs":{},"src":"S()<computes>:int = 1\nF(X:int, ?Y:[]string)<computes><decides>:int = X > Y.Length\nG(X:int)<computes>:int = X > 1\nE.Subscribe(H)\nH()<transacts>:void = {}\npt := struct{x:float, y:float}\nside := enum{left, right}\n"}"#);
+    let a = handle(r#"{"op":"check","owns":[],"listed":[],"libs":{},"src":"S()<computes>:int = 1\nF(X:int, ?Y:[]string)<computes><decides>:int = X > Y.Length\nG(X:int)<computes>:int = X > 1\nE.Subscribe(H)\nH()<transacts>:void = {}\npt := struct{x:float, y:float}\nside := enum{left, right}\n"}"#);
     assert_eq!(a, r#"{"result":"done","decls":[{"kind":"function","name":"S","line":1,"params":[],"types":[],"named":[],"named_types":[],"result":"int","effects":["computes"],"decides":false},{"kind":"function","name":"F","line":2,"params":["X"],"types":["int"],"named":["Y"],"named_types":["[]string"],"result":"int","effects":["computes","decides"],"decides":true},{"kind":"subscribe","name":"E","line":4,"event":"E","handler":"H"},{"kind":"function","name":"H","line":5,"params":[],"types":[],"named":[],"named_types":[],"result":"void","effects":["transacts"],"decides":false},{"kind":"struct","name":"pt","line":6,"fields":["x:float","y:float"]},{"kind":"enum","name":"side","line":7,"values":["left","right"]}],"invalid":[{"code":"FAILABLE_OUTSIDE","kind":"function","name":"G","line":3,"col":28,"detail":"a comparison can fail outside a failure context"}]}"#);
     let src = r#"H(X:int)<transacts><decides>:void = {\n  X > 1\n  set Atlas.a = X\n}\nE.Subscribe(H)\natlas := struct{a:int}\n"#;
-    let f = handle(&format!(r#"{{"op":"fire","libs":{{}},"src":"{}","event":"E","args":{{"X":2}},"atlas":{{"a":0}}}}"#, src));
+    let f = handle(&format!(r#"{{"op":"fire","owns":["a"],"listed":[],"libs":{{}},"src":"{}","event":"E","args":{{"X":2}},"atlas":{{"a":0}}}}"#, src));
     assert_eq!(f, r#"{"result":"done","invalid":[],"rules":[{"line":5,"result":"done","ops":[{"op":"set","path":"a","value":2}],"failed_tasks":[]}]}"#);
-    let f = handle(&format!(r#"{{"op":"fire","libs":{{}},"src":"{}","event":"E","args":{{"X":0}},"atlas":{{"a":0}}}}"#, src));
+    let f = handle(&format!(r#"{{"op":"fire","owns":["a"],"listed":[],"libs":{{}},"src":"{}","event":"E","args":{{"X":0}},"atlas":{{"a":0}}}}"#, src));
     assert!(f.contains(r#""result":"failed","failure":{"code":"FALSE""#) && !f.contains("skipped"), "{}", f);
-    let s = handle(r#"{"op":"score","libs":{},"src":"S(X:int)<reads><decides>:int = X * 2\n","name":"S","args":{"X":21},"atlas":{}}"#);
+    let s = handle(r#"{"op":"score","owns":[],"listed":[],"libs":{},"src":"S(X:int)<reads><decides>:int = X * 2\n","name":"S","args":{"X":21},"atlas":{}}"#);
     assert_eq!(s, r#"{"result":"done","value":42,"failed_tasks":[]}"#);
-    let s = handle(r#"{"op":"score","libs":{},"src":"S(X:float)<computes>:float = X * 2.0\n","name":"S","args":{"X":0.25},"atlas":{}}"#);
+    let s = handle(r#"{"op":"score","owns":[],"listed":[],"libs":{},"src":"S(X:float)<computes>:float = X * 2.0\n","name":"S","args":{"X":0.25},"atlas":{}}"#);
     assert_eq!(s, r#"{"result":"done","value":0.5,"failed_tasks":[]}"#);
-    let u = handle(r#"{"op":"score","libs":{},"src":"","name":"S","args":{},"atlas":{}}"#);
+    let u = handle(r#"{"op":"score","owns":[],"listed":[],"libs":{},"src":"","name":"S","args":{},"atlas":{}}"#);
     assert!(u.contains(r#""code":"UNKNOWN_SCORE""#), "{}", u);
     // a <transacts> function isn't run as a score
-    let t = handle(r#"{"op":"score","libs":{},"src":"T()<transacts>:int = 1\n","name":"T","args":{},"atlas":{}}"#);
+    let t = handle(r#"{"op":"score","owns":[],"listed":[],"libs":{},"src":"T()<transacts>:int = 1\n","name":"T","args":{},"atlas":{}}"#);
     assert!(t.contains(r#""code":"UNKNOWN_SCORE""#) && t.contains("T is <transacts>"), "{}", t);
     assert!(handle("[").contains(r#""code":"REQUEST""#));
     assert!(handle(r#"{"op":"run","src":""}"#).contains(r#""code":"REQUEST""#));
@@ -1440,7 +1445,7 @@ EA.Subscribe(Undone)
     assert_eq!(run(&src, "E8", "{}"), vec!["failed LIMIT"]);
     assert_eq!(run(&src, "E9", "{}"), vec!["failed LIMIT"]);
     // the answer lists the tasks that failed alone
-    let req = format!(r#"{{"op":"fire","libs":{{}},"src":{},"event":"E1","args":{{}},"atlas":{}}}"#, json::to_string(&Val::Str(format!("{}\n{}", src, SHAPE))), json::to_string(&atlas()));
+    let req = format!(r#"{{"op":"fire","owns":["joys","items","alts","clock","list","rate"],"listed":[],"libs":{{}},"src":{},"event":"E1","args":{{}},"atlas":{}}}"#, json::to_string(&Val::Str(format!("{}\n{}", src, SHAPE))), json::to_string(&atlas()));
     let a = handle(&req);
     assert!(a.contains(r#""failed_tasks":[{"code":"OVERFLOW","kind":"fault","line":15,"col":3"#), "{}", a);
 }
@@ -1633,7 +1638,6 @@ fn specifiers_are_stricter_than_verse() {
     C<private>()<computes>:int = 1
     D<protected>()<computes>:int = 1
     E<open>()<computes>:int = 1
-    F<public>()<transacts>:void = {}
     G<public>()<computes>:int = 1
 N := module:
     X<public>()<computes>:int = 1
@@ -1646,7 +1650,6 @@ T<public>()<computes>:int = 1
         ("M.C", "ACCESS", "<private> isn't an Exp7 specifier"),
         ("M.D", "ACCESS", "<protected> isn't an Exp7 specifier"),
         ("M.E", "ACCESS", "there is no specifier <open>"),
-        ("M.F", "EFFECT", "M.F is <transacts> in a module"),
         ("N", "ACCESS", "N has no <public> or <internal>"),
         ("T", "ACCESS", "T is outside a module and has an access specifier"),
     ]);
@@ -1717,13 +1720,24 @@ B()<computes>:int = M.Good()
 fn requests_carry_libs() {
     let src = json::to_string(&Val::Str("using { /shared/Money }\nS(L:[]int)<computes>:int = Total(L)\n".into()));
     let lib = json::to_string(&Val::Str(SHARED.into()));
-    let a = handle(&format!(r#"{{"op":"score","libs":{{"shared":{}}},"src":{},"name":"S","args":{{"L":[2,3]}},"atlas":{{}}}}"#, lib, src));
+    let a = handle(&format!(r#"{{"op":"score","owns":[],"listed":[],"libs":{{"shared":{{"src":{},"owns":[],"listed":[]}}}},"src":{},"name":"S","args":{{"L":[2,3]}},"atlas":{{}}}}"#, lib, src));
     assert!(a.contains(r#""value":5"#), "{}", a);
-    assert!(handle(r#"{"op":"check","src":""}"#).contains("the request has no libs"));
-    assert!(handle(r#"{"op":"check","libs":{"a-b":""},"src":""}"#).contains(r#""code":"REQUEST""#));
-    assert!(handle(r#"{"op":"check","libs":{"a":1},"src":""}"#).contains(r#""code":"REQUEST""#));
-    let many: Vec<String> = (0..17).map(|i| format!(r#""l{}":"""#, i)).collect();
-    assert!(handle(&format!(r#"{{"op":"check","libs":{{{}}},"src":""}}"#, many.join(","))).contains("more than 16"));
+    let req = |rest: &str| handle(&format!(r#"{{"op":"check","src":""{}}}"#, rest));
+    assert!(req(r#","owns":[],"listed":[]"#).contains("the request has no libs"));
+    assert!(req(r#","listed":[],"libs":{}"#).contains("the request has no owns"));
+    assert!(req(r#","owns":[],"libs":{}"#).contains("the request has no listed"));
+    assert!(req(r#","owns":["a","a"],"listed":[],"libs":{}"#).contains("owns names a twice"));
+    assert!(req(r#","owns":["a/b"],"listed":[],"libs":{}"#).contains("isn't a part's name"));
+    assert!(req(r#","owns":[],"listed":["M.F"],"libs":{}"#).contains("isn't /circuit/Module.Function"));
+    assert!(req(r#","owns":[],"listed":["/c/M"],"libs":{}"#).contains(r#""code":"REQUEST""#));
+    assert!(req(r#","owns":[],"listed":[],"libs":{"a-b":{"src":"","owns":[],"listed":[]}}"#).contains(r#""code":"REQUEST""#));
+    assert!(req(r#","owns":[],"listed":[],"libs":{"a":""}"#).contains("a lib is {src, owns, listed}"));
+    assert!(req(r#","owns":[],"listed":[],"libs":{"a":{"src":""}}"#).contains("the request has no lib a's owns"));
+    assert!(req(r#","owns":[],"listed":[],"libs":{"a":{"src":"","owns":[]}}"#).contains("the request has no lib a's listed"));
+    let many_parts: Vec<String> = (0..257).map(|i| format!(r#""p{}""#, i)).collect();
+    assert!(req(&format!(r#","owns":[{}],"listed":[],"libs":{{}}"#, many_parts.join(","))).contains("owns holds more than 256"));
+    let many: Vec<String> = (0..17).map(|i| format!(r#""l{}":{{"src":"","owns":[],"listed":[]}}"#, i)).collect();
+    assert!(req(&format!(r#","owns":[],"listed":[],"libs":{{{}}}"#, many.join(","))).contains("more than 16"));
 }
 
 #[test]
@@ -1731,4 +1745,74 @@ fn qualified_reads_keep_their_old_meaning() {
     // X.Y[i] and X.Y(0) on values are still an index and a tuple's item
     let c = ld("p := struct{L:[]int, T:tuple(int, int)}\nA(P:p)<computes><decides>:int = P.L[1] + P.T(0)\n");
     assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+}
+
+// ---------- phase A1: apps in the atlas, one owner per part ----------
+
+/// Made-up apps: "chores" owns the chores part and shares a write function and a reader; "ledger" owns its own part.
+const CHORES: &str = "Tasks<public> := module:
+    Done<public>(Name:string)<transacts><decides>:void = {
+        Atlas.chores[Name]
+        set Atlas.chores[Name].done = true
+    }
+    Count<public>()<reads><decides>:int = Atlas.chores.Length
+    Grab<public>()<transacts><decides>:void = {
+        set Atlas.ledger[\"x\"].amount = 1
+    }
+chore := struct{done:logic}
+entry := struct{amount:int}
+atlas := struct{chores:[string]chore, ledger:[string]entry}
+";
+const SHAPE_A1: &str = "chore := struct{done:logic}\nentry := struct{amount:int}\natlas := struct{chores:[string]chore, ledger:[string]entry}\n";
+fn a1_atlas() -> Val { j(r#"{"chores":{"dishes":{"done":false}},"ledger":{"x":{"amount":0}}}"#) }
+fn chores_lib(listed: &[&str]) -> Lib { Lib { name: "chores".into(), src: CHORES.into(), owns: parts(&["chores"]), listed: parts(listed) } }
+
+#[test]
+fn a_circuit_changes_only_the_parts_its_app_owns() {
+    let src = format!("Mine(X:int)<transacts><decides>:void = {{\n  set Atlas.ledger[\"x\"].amount = X\n}}\nTheirs()<transacts><decides>:void = {{\n  set Atlas.chores[\"dishes\"].done = true\n}}\nPeek()<reads><decides>:int = Atlas.chores.Length\n{}", SHAPE_A1);
+    let c = own(&src, &["ledger"]);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![("Theirs", "OWNER", "changes Atlas.chores, which this circuit doesn't own")]);
+    assert_eq!(fns(&c), vec!["Mine", "Peek"]);
+    // owning nothing: every set on the Atlas is refused, and reading still works
+    let c = own(&src, &[]);
+    assert_eq!(bad(&c), vec![("Mine", "OWNER"), ("Theirs", "OWNER")]);
+    assert_eq!(score(&c, "Peek", &j("{}"), &a1_atlas()).ok().map(|v| json::to_string(&v)), Some("1".into()));
+}
+
+#[test]
+fn a_module_shares_write_functions_that_others_list() {
+    // chores' Done changes chores; ledger calls it only when ledger lists it
+    let src = format!("using {{ /chores/Tasks }}\nFinish(N:string)<transacts><decides>:void = Done[N]\nE.Subscribe(Finish)\nHow()<reads><decides>:int = Count[]\n{}", SHAPE_A1);
+    let c = load_app(&src, &parts(&["ledger"]), &parts(&["/chores/Tasks.Done"]), &[chores_lib(&[])]);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    let out = fire(&c, "E", &j(r#"{"N":"dishes"}"#), &a1_atlas());
+    assert_eq!(ops(&out[0].1), "set chores/dishes/done true");
+    // not listed: the caller is left out, reading the shared reader still works
+    let c = load_app(&src, &parts(&["ledger"]), &[], &[chores_lib(&[])]);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![("Finish", "UNLISTED", "calls /chores/Tasks.Done, a shared write function this circuit doesn't list"), ("E", "CALLS_LEFT_OUT", "calls Finish, which was left out")]);
+    assert_eq!(fns(&c), vec!["How", "/chores/Tasks.Count", "/chores/Tasks.Done"]);
+    // a shared write function that changes a part its own app doesn't own is left out where it is written, with its users
+    let src = format!("using {{ /chores/Tasks }}\nTake()<transacts><decides>:void = Grab[]\n{}", SHAPE_A1);
+    let c = load_app(&src, &parts(&["ledger"]), &parts(&["/chores/Tasks.Grab"]), &[chores_lib(&[])]);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![("Take", "CALLS_LEFT_OUT", "calls /chores/Tasks.Grab, which was left out"), ("/chores/Tasks.Grab", "OWNER", "changes Atlas.ledger, which circuit chores doesn't own")]);
+    // a circuit's own shared write function needs no listing
+    let c = own(&format!("{}E.Subscribe(Fin)\nFin()<transacts><decides>:void = Tasks.Done[\"dishes\"]\n", CHORES), &["chores"]);
+    let got: Vec<(&str, &str)> = bad(&c);
+    assert_eq!(got, vec![("Tasks.Grab", "OWNER")]);
+    assert!(fns(&c).contains(&"Fin"));
+}
+
+#[test]
+fn a_request_carries_what_each_circuit_owns_and_lists() {
+    let src = format!("using {{ /chores/Tasks }}\nFinish(N:string)<transacts><decides>:void = Done[N]\nE.Subscribe(Finish)\n{}", SHAPE_A1);
+    let lib = |listed: &str| format!(r#"{{"chores":{{"src":{},"owns":["chores"],"listed":[{}]}}}}"#, json::to_string(&Val::Str(CHORES.into())), listed);
+    let req = |listed: &str| format!(r#"{{"op":"fire","owns":["ledger"],"listed":[{}],"libs":{},"src":{},"event":"E","args":{{"N":"dishes"}},"atlas":{}}}"#,
+        listed, lib(""), json::to_string(&Val::Str(src.clone())), json::to_string(&a1_atlas()));
+    let a = handle(&req(r#""/chores/Tasks.Done""#));
+    assert!(a.contains(r#""ops":[{"op":"set","path":"chores/dishes/done","value":true}]"#), "{}", a);
+    let a = handle(&req(""));
+    assert!(a.contains(r#""code":"UNLISTED""#) && a.contains(r#""rules":[]"#), "{}", a);
 }

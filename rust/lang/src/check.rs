@@ -163,8 +163,33 @@ fn holds(t: &Ty, out: &mut Vec<String>) {
     }
 }
 
+/// What each circuit may change and call (phase A1, apps in the atlas): the Atlas parts it owns, and the other circuits'
+/// shared write functions (`/circuit/M.F`, `<transacts>`) it lists. Nothing is implied: a circuit given no parts owns
+/// none, and one that lists nothing calls no other circuit's write function.
+#[derive(Clone, Debug, Default)]
+pub struct Grants {
+    /// this circuit's
+    pub owns: Vec<String>,
+    pub listed: Vec<String>,
+    /// each other circuit the request carries: name, the parts it owns, the write functions it lists
+    pub libs: Vec<(String, Vec<String>, Vec<String>)>,
+}
+
+impl Grants {
+    /// The circuit a final name was written in: "" for this circuit, `lib` for `/lib/M.F`.
+    pub fn unit(name: &str) -> &str { name.strip_prefix('/').and_then(|r| r.split_once('/')).map_or("", |x| x.0) }
+    fn of(&self, unit: &str) -> Option<(&[String], &[String])> {
+        if unit.is_empty() { return Some((&self.owns, &self.listed)); }
+        self.libs.iter().find(|l| l.0 == unit).map(|l| (l.1.as_slice(), l.2.as_slice()))
+    }
+    /// Whether the circuit `unit` owns Atlas part `part`.
+    pub fn owns(&self, unit: &str, part: &str) -> bool { self.of(unit).map_or(false, |g| g.0.iter().any(|p| p == part)) }
+    /// Whether the circuit `unit` lists the shared write function `f`.
+    pub fn lists(&self, unit: &str, f: &str) -> bool { self.of(unit).map_or(false, |g| g.1.iter().any(|x| x == f)) }
+}
+
 /// Checks every declaration. Returns the ones that pass, in file order, and adds the rest to `bad`.
-pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>) -> Vec<Decl> {
+pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>, grants: &Grants) -> Vec<Decl> {
     let mut first: Vec<Option<Invalid>> = vec![None; decls.len()];
     // names of declarations that didn't parse or are left out here: using one is CALLS_LEFT_OUT or USES_LEFT_OUT
     let mut left: Vec<String> = bad.iter().filter(|b| b.kind == "function" && !b.name.is_empty()).map(|b| b.name.clone()).collect();
@@ -293,7 +318,7 @@ pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>) -> Vec<Decl> {
         let mut c = Ck {
             here: Pos::default(), sigs: &sigs, types: &types, left_types: &left_types, scope: Vec::new(), err: None, name: d.name(), heap: Heap::Computes,
             result: Ty::Void, loops: 0, loop_wall: "", jump_wall: "", in_defer: false, breaks: Vec::new(), returns: 0,
-            suspends: false, spawning: false, arm_floor: 0, arm_what: "",
+            suspends: false, spawning: false, arm_floor: 0, arm_what: "", grants,
         };
         c.decl(d);
         if let Some((code, pos, detail)) = c.err { ok[i] = false; found[i] = Some(invalid(d, code, pos, detail)); }
@@ -397,9 +422,13 @@ struct Ck<'a> {
     /// them
     arm_floor: usize,
     arm_what: &'static str,
+    /// the parts each circuit owns and the write functions it lists
+    grants: &'a Grants,
 }
 
 impl<'a> Ck<'a> {
+    /// The circuit this declaration was written in, as a phrase.
+    fn whose(&self) -> String { match Grants::unit(self.name) { "" => "this circuit".into(), u => format!("circuit {}", u) } }
     /// A literal carries no place of its own; its fault is placed at the nearest expression that does.
     fn fail(&mut self, code: &'static str, pos: Pos, detail: String) {
         let pos = if pos.line == 0 { self.here } else { pos };
@@ -529,6 +558,13 @@ impl<'a> Ck<'a> {
                 let target = match root {
                     Root::Atlas => {
                         self.needs(Heap::Transacts, *pos, "changes the Atlas with set");
+                        // one owner per part of the Atlas: a circuit changes only the parts its app owns
+                        if let Some(Seg::Lit(part)) = segs.first() {
+                            if !self.grants.owns(Grants::unit(self.name), part) {
+                                let w = format!("changes Atlas.{}, which {} doesn't own", part, self.whose());
+                                self.fail("OWNER", *pos, w);
+                            }
+                        }
                         self.outside(ctx, *pos, "set on the Atlas");
                         self.atlas(segs, ctx, *pos)
                     }
@@ -1051,6 +1087,13 @@ impl<'a> Ck<'a> {
         if s.fails && !brackets { self.fail("CALL_BRACKETS", pos, format!("{} can fail and is called with parentheses", n)); return Ty::Empty; }
         if !s.fails && brackets { self.fail("CALL_BRACKETS", pos, format!("{} can't fail and is called with brackets", n)); return Ty::Empty; }
         if s.heap > self.heap { self.needs(s.heap, pos, &format!("calls {}, which is <{}>", n, s.heap.name())); return Ty::Empty; }
+        // another circuit's shared write function is called only when the caller's app lists it
+        let unit = Grants::unit(self.name);
+        if s.heap == Heap::Transacts && Grants::unit(n) != unit && !self.grants.lists(unit, n) {
+            let w = format!("calls {}, a shared write function {} doesn't list", n, self.whose());
+            self.fail("UNLISTED", pos, w);
+            return Ty::Empty;
+        }
         if s.suspends && !spawning { self.async_step(pos, &format!("calls {}, which is <suspends>", n)); }
         if s.fails { self.outside(ctx, pos, &format!("calling {}", n)); }
         s.result

@@ -1,4 +1,4 @@
-//! Exp7 circuit language, version 8. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
+//! Exp7 circuit language, version 9. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
 //! as a prefix, `<# #>` comments, `array{}`, `.Length`, `for (I -> X : L)`, `for (I := A..B)`, `first(...)`, text with
 //! `{X}`, Verse's built-in names). Phase V2 gives it Verse's declarations: functions `Name(X, ?N)<effects> = Body` with
 //! effects checked at load, named parameters, and `Event.Subscribe(Handler)` in place of rules. Phase V3 gives it Verse's
@@ -13,7 +13,10 @@
 //! each line. Phase V6 gives it Verse's concurrency (see `task`): `<suspends>` functions, `Sleep`, `spawn` and `Await`,
 //! `sync`, `race`, `rush` and `branch`, run on a clock of the request's own. Phase V7 gives it Verse's modules (see
 //! `module`): `M<public> := module:` holding functions, structs and enums that each say `<public>` or `<internal>`,
-//! `M.F`, and `using { M }` or `using { /circuit/M }` for another circuit's public module. Exp7 is stricter than official Verse about failing first
+//! `M.F`, and `using { M }` or `using { /circuit/M }` for another circuit's public module. Phase A1 (apps in the atlas)
+//! gives every circuit the Atlas parts its app owns and the other circuits' shared write functions its app lists: a `set`
+//! on a part it doesn't own is refused (`OWNER`), a module may share `<transacts>` functions, and a call to another
+//! circuit's one that isn't listed is refused (`UNLISTED`), both at load. Exp7 is stricter than official Verse about failing first
 //! and carrying on: see docs/circuit-language.md in exp7-platform.
 //!
 //! - Failable expressions: reading the atlas or a field that isn't there, a comparison that is false, `x?` on false,
@@ -44,22 +47,64 @@ use types::Ty;
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 8;
+pub const VERSION: u32 = 9;
+/// Bound on the Atlas parts a circuit owns and the shared write functions it lists.
+pub const MAX_GRANTS: usize = 256;
 
 /// A loaded circuit: what loads (its modules' members by their names `M.F`, and the other circuits' members it reaches,
 /// `/circuit/M.F`), what is left out, and its own `<internal>` members.
 pub struct Circuit { pub decls: Vec<Decl>, pub invalid: Vec<Invalid>, pub internal: Vec<String> }
 
-/// Loads a circuit that uses no other circuit's modules.
-pub fn load(src: &str) -> Circuit { load_with(src, &[]) }
+/// Another circuit a request carries: its name, its text, the Atlas parts its app owns and the shared write functions
+/// it lists.
+#[derive(Clone, Debug)]
+pub struct Lib { pub name: String, pub src: String, pub owns: Vec<String>, pub listed: Vec<String> }
 
-/// Loads a circuit with the circuits its `using { /circuit/Module }` lines name (by name): every declaration that parses,
-/// links and passes the checks; the rest are listed, and only they are left out.
+/// Loads a circuit that uses no other circuit's modules, owns no part of the Atlas and lists no write function.
+pub fn load(src: &str) -> Circuit { load_app(src, &[], &[], &[]) }
+
+/// Loads a circuit with the circuits its `using { /circuit/Module }` lines name, none of them owning a part of the Atlas
+/// or listing a write function.
 pub fn load_with(src: &str, libs: &[(String, String)]) -> Circuit {
-    let libs: Vec<(String, parse::File)> = libs.iter().map(|(n, s)| (n.clone(), parse::parse_file(s))).collect();
-    let module::Linked { decls, mut bad, internal } = module::link(parse::parse_file(src), &libs);
-    let decls = check::check(decls, &mut bad);
+    let libs: Vec<Lib> = libs.iter().map(|(n, s)| Lib { name: n.clone(), src: s.clone(), owns: Vec::new(), listed: Vec::new() }).collect();
+    load_app(src, &[], &[], &libs)
+}
+
+/// Loads a circuit (phase A1, apps in the atlas): `owns` the Atlas parts its app owns, `listed` the other circuits'
+/// shared write functions it may call, `libs` the circuits its `using { /circuit/Module }` lines name, each with its own
+/// parts and list. Every declaration that parses, links and passes the checks loads; the rest are listed, and only they
+/// are left out.
+pub fn load_app(src: &str, owns: &[String], listed: &[String], libs: &[Lib]) -> Circuit {
+    let files: Vec<(String, parse::File)> = libs.iter().map(|l| (l.name.clone(), parse::parse_file(&l.src))).collect();
+    let grants = check::Grants { owns: owns.to_vec(), listed: listed.to_vec(), libs: libs.iter().map(|l| (l.name.clone(), l.owns.clone(), l.listed.clone())).collect() };
+    let module::Linked { decls, mut bad, internal } = module::link(parse::parse_file(src), &files);
+    let decls = check::check(decls, &mut bad, &grants);
     Circuit { decls, invalid: bad, internal }
+}
+
+fn is_id(n: &str) -> bool {
+    n.as_bytes().first().map_or(false, |c| c.is_ascii_alphabetic()) && n.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_') && !lex::KEYWORDS.contains(&n)
+}
+/// `/circuit/M.F`: a write function another circuit shares, as a list names it.
+fn is_shared(n: &str) -> bool {
+    match n.strip_prefix('/').and_then(|r| r.split_once('/')) {
+        Some((c, mf)) => is_id(c) && matches!(mf.split_once('.'), Some((m, f)) if is_id(m) && is_id(f)),
+        None => false,
+    }
+}
+/// A request's list of parts or write functions: every item a text that `ok` accepts, at most `MAX_GRANTS`.
+fn grant_list(v: Option<&Val>, what: &str, ok: fn(&str) -> bool) -> Result<Vec<String>, String> {
+    let l = match v { Some(Val::List(l)) => l, _ => return Err(format!("the request has no {}", what)) };
+    if l.len() > MAX_GRANTS { return Err(format!("{} holds more than {}", what, MAX_GRANTS)); }
+    let mut out: Vec<String> = Vec::new();
+    for x in l {
+        match x {
+            Val::Str(s) if ok(s) && !out.contains(s) => out.push(s.clone()),
+            Val::Str(s) if ok(s) => return Err(format!("{} names {} twice", what, s)),
+            _ => return Err(format!("{} holds something that isn't {}", what, if what.ends_with("owns") { "a part's name" } else { "/circuit/Module.Function" })),
+        }
+    }
+    Ok(out)
 }
 
 /// Runs every handler subscribed to `event`, in file order, each alone, against the same atlas snapshot. The line is
@@ -143,8 +188,10 @@ fn refused(detail: &str) -> String {
     out
 }
 
-/// One request, one answer. Every request carries `src` and `libs`, the other circuits its `using` lines may name
-/// (`{"name": src}`, at most 16, each at most 1 MiB; `{}` when it uses none). Requests:
+/// One request, one answer. Every request carries `src`; `owns`, the Atlas parts its app owns (`[]` for none); `listed`,
+/// the other circuits' shared write functions it may call, as `/circuit/Module.Function` (`[]` for none), each at most
+/// 256 and none twice; and `libs`, the other circuits its `using` lines may name (`{"name": {"src", "owns", "listed"}}`,
+/// at most 16, each at most 1 MiB; `{}` when it uses none). Requests:
 /// - `{"op":"check","src"}` -> `{"result":"done","decls":[...],"invalid":[...]}`, where a declaration is
 ///   `{kind:"function",name,line,params,types,named,named_types,result,effects,decides}`,
 ///   `{kind:"subscribe",name,line,event,handler}`, `{kind:"struct",name,line,fields:["F:t"]}` or
@@ -160,15 +207,20 @@ pub fn handle(req: &str) -> String {
     let op = match text("op") { Some(s) => s, None => return refused("the request has no op") };
     let src = match text("src") { Some(s) => s, None => return refused("the request has no src") };
     if src.len() > MAX_SRC { return refused("the circuit is larger than 1 MiB"); }
+    let owns = match grant_list(r.get("owns"), "owns", is_id) { Ok(l) => l, Err(w) => return refused(&w) };
+    let listed = match grant_list(r.get("listed"), "listed", is_shared) { Ok(l) => l, Err(w) => return refused(&w) };
     let libs = match r.get("libs") { Some(Val::Rec(l)) => l, _ => return refused("the request has no libs") };
     if libs.len() > module::MAX_LIBS { return refused("the request carries more than 16 libs"); }
-    let mut lv: Vec<(String, String)> = Vec::new();
+    let mut lv: Vec<Lib> = Vec::new();
     for (n, v) in libs.iter() {
-        let id = n.as_bytes().first().map_or(false, |c| c.is_ascii_alphabetic()) && n.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_');
-        if !id || lex::KEYWORDS.contains(&n.as_str()) { return refused("a lib's name is a letter, then letters, digits and _"); }
-        match v { Val::Str(s) if s.len() <= MAX_SRC => lv.push((n.clone(), s.clone())), Val::Str(_) => return refused("a lib is larger than 1 MiB"), _ => return refused("a lib is a circuit's text") }
+        if !is_id(n) { return refused("a lib's name is a letter, then letters, digits and _"); }
+        if !matches!(v, Val::Rec(_)) { return refused("a lib is {src, owns, listed}"); }
+        let src = match v.get("src") { Some(Val::Str(s)) if s.len() <= MAX_SRC => s.clone(), Some(Val::Str(_)) => return refused("a lib is larger than 1 MiB"), _ => return refused("a lib has no src") };
+        let o = match grant_list(v.get("owns"), &format!("lib {}'s owns", n), is_id) { Ok(l) => l, Err(w) => return refused(&w) };
+        let l = match grant_list(v.get("listed"), &format!("lib {}'s listed", n), is_shared) { Ok(l) => l, Err(w) => return refused(&w) };
+        lv.push(Lib { name: n.clone(), src, owns: o, listed: l });
     }
-    let c = load_with(&src, &lv);
+    let c = load_app(&src, &owns, &listed, &lv);
     let mut out = String::new();
     match op.as_str() {
         "check" => {
