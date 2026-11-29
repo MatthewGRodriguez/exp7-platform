@@ -757,3 +757,13 @@ ledger. Left out: apps/readme.md is not named ID.json; apps/broken.json is not J
 the language is version 9)." and only `ledger` loaded. A second sync with nothing changed read no file again. A failed read
 kept `ledger` and said "The apps loaded last keep running."; no folder gave "No apps of your own yet"; signing out
 cleared the apps and the line. The test page's storage was cleared after.
+
+The composer (1.8.134, phase A3): checked in Chrome 158 on Matthew's Mac (2026-11-29, the lean by its sha at 4fcdb5d,
+which matches release.json, made-up data only). The page loaded with no failure recorded and the Apps picker listed
+Budget, the Exp7 demo and the composer. Opening the composer showed the agent setup prompt, drawn on canvas in the
+platform's look; Dismiss left the layers view. A view "Home" got three layers, each new one on top (House, Hills, Sky);
+Up on the top layer and an empty layer name were each refused alone with their note and nothing changed (recorded as
+`CIRCUIT_FAILED`); Down, Open, Back and Remove did what they say; the top layer's Up and the bottom layer's Down were
+drawn disabled. A name typed into the live field and Add layer clicked put "Trees" on top and cleared the field. Agent
+setup brought the prompt back and Copy prompt copied it ("Copied. Paste it into your agent."). Budget then opened as
+before with the composer's slot hidden. The test page's storage was cleared after.
