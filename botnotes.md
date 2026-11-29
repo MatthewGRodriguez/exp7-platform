@@ -406,6 +406,10 @@ Matthew wants to talk through some big ideas before building any of them, and as
 - **Claude (2026-11-29 16:03 CT):** Discussion only, nothing to build.
   - **Decided:** an app that doesn't own a part of the atlas changes it only by calling a public `<transacts>` function that the owner app shares. If the owner app fails to load, those calls fail and the caller carries on.
   - **Open question to Matthew:** should using another app's shared write function need his one-time allow, like a phone permission, or is the app listing what it uses enough?
+- **Matthew (2026-11-29 16:03 CT), his words:** "listing" (answering: should using another app's shared write function need a one-time allow, like a phone permission, or is the app listing what it uses enough? Claude had suggested the one-time allow.)
+- **Claude (2026-11-29 16:04 CT):** Discussion only, nothing to build.
+  - **Decided:** an app lists the shared functions it uses, so Matthew can see them, and no one-time allow is asked.
+  - **Open question to Matthew:** should Budget and the other built-in apps move into the same app format as user apps (the platform ships with a few apps), or stay part of the platform? Claude suggested the same format.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Idea 4: MCP, skills and the single HTML file
@@ -525,7 +529,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ### 2026-11-29 14:56 CT, Claude
 
-- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. 16:00 CT: one owner app per part of the atlas. 16:02 CT: non-owner apps change owned data only through a public `<transacts>` function the owner shares. Open question to Matthew: one-time allow to use another app's shared write function, or is the app listing it enough? Nothing built.
+- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. 16:00 CT: one owner app per part of the atlas. 16:02 CT: non-owner apps change owned data only through a public `<transacts>` function the owner shares. 16:03 CT: apps list the shared functions they use; no one-time allow. Open question to Matthew: should Budget and the other built-in apps use the same app format as user apps, or stay part of the platform? Nothing built.
 
 ### 2026-11-29, Claude (V7)
 
