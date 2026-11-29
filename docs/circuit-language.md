@@ -7,8 +7,10 @@
 (2026-11-29); the rest of Verse's control flow (phase V5: indented and one-line blocks, `case`, `loop`, `break`,
 `return`, `defer`) in 1.8.129 (2026-11-29); Verse's concurrency (phase V6: `<suspends>`, `Sleep`, `spawn` and `Await`,
 `sync`, `race`, `rush`, `branch`) in 1.8.130 (2026-11-29); Verse's modules and access specifiers (phase V7:
-`M<public> := module:`, `<public>` and `<internal>`, `M.F`, `using { /circuit/M }`) in 1.8.131 (2026-11-29). Language
-version 8, `Exp7Lang` in the lean, `circuit_version() = 8`.
+`M<public> := module:`, `<public>` and `<internal>`, `M.F`, `using { /circuit/M }`) in 1.8.131 (2026-11-29); one owner
+for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
+`Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29). Language version 9, `Exp7Lang` in the lean,
+`circuit_version() = 9`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
 `<decides>` is, so strict fail and carry on (Rule 1 of `design-system.md`, Matthew's rule of 2026-11-16) is how every
@@ -332,8 +334,8 @@ Money<public> := module:
 - Inside a module, a member sees its own module, the modules named in `using` and built-ins; not the rest of its
   circuit.
 - A module holds functions, structs and enums, never a module, a subscription or a `using`. Its functions are
-  `<computes>` or `<reads>`; only an app's own `<transacts>` handlers change the Atlas. A `<reads>` member reads the Atlas
-  through the shape (the `atlas` struct) of the circuit that uses it.
+  `<computes>`, `<reads>` or (since phase A1) `<transacts>`: a `<public>` `<transacts>` member is a shared write function,
+  below. A member that reads the Atlas reads it through the shape (the `atlas` struct) of the circuit that uses it.
 - A loaded circuit names a member `M.F`, and another circuit's member it reaches `/circuit/M.F`. Only the members it
   reaches are brought in, checked against this circuit and reported here. A score runs a top-level function or a
   `<public>` member of the circuit's own module (`M.F`).
@@ -402,6 +404,75 @@ reached in any task (`LIMIT`) fails the whole handler.
 **Missing stays missing.** Nothing fills in a value that isn't there; there is no default. A handler or score that needs
 it fails, and so does one whose argument (a named one too) isn't given.
 
+## Owners and shared write functions
+
+Phase A1 of the apps platform (1.8.132, the apps talk with Matthew and Ash, 2026-11-29): each part of the atlas (a
+top-level `Atlas` field) has one owner, the app whose circuit may change it. In Matthew's words, apps "be able to use
+built-in pieces and their own pieces... pieces would work cross apps".
+
+- Every request says what the circuit's app owns (`owns`, a list of parts) and which other circuits' shared write
+  functions it lists (`listed`, each `/circuit/Module.Function`). Neither is implied: `[]` owns or lists nothing, and a
+  request without them is refused. Each circuit a request carries in `libs` says the same for itself.
+- A `set` on a part the circuit's app doesn't own is refused where it is written (`OWNER`, "changes Atlas.chores, which
+  this circuit doesn't own") and that declaration is left out, with its users. Reading any part still works.
+- A shared write function is a `<public>` `<transacts>` member of a module. It changes only parts its own circuit's app
+  owns, checked against that circuit's `owns`, so a non-owner changes owned data only through the owner's function.
+- A circuit calls another circuit's shared write function only when it lists it (`UNLISTED`, "calls /chores/Tasks.Done,
+  a shared write function this circuit doesn't list", the caller left out with its users). The list is what Matthew sees;
+  no allow is asked. A circuit's own shared write functions need no listing.
+
+```
+Tasks<public> := module:                                  # circuit chores, owns [chores]
+    Done<public>(Name:string)<transacts><decides>:void = {
+        Atlas.chores[Name]
+        set Atlas.chores[Name].done = true
+    }
+
+using { /chores/Tasks }                                   # circuit ledger, owns [ledger], lists [/chores/Tasks.Done]
+Finish(N:string)<transacts><decides>:void = Done[N]
+Finished.Subscribe(Finish)
+```
+
+## Apps in the atlas
+
+`Exp7AtlasApps` (the lean's `atlas-apps` script, 1.8.132) checks apps kept as data and loads their circuits. A person's
+own apps live in their atlas repo; the built-in apps ship from the platform repo in the same format. Nothing on screen uses
+it yet: phase A2 loads the records from the repos.
+
+```js
+const got = Exp7AtlasApps.load({ builtIn: [...], atlas: [...] });  // { apps: { id: app }, owners: { part: id } }
+// an app: { id, name, builtIn, language, owns, using, uses, circuit }, circuit being the loaded Exp7Lang circuit
+```
+
+A record has exactly these keys, none implied:
+
+| Key | What |
+|---|---|
+| `format` | `exp7-app/1` |
+| `id` | a letter, then letters, digits and `_`, at most 40, not a keyword; the circuit loads under it, so other apps reach its public modules as `/id/Module` |
+| `name` | what the app is called, 1 to 60 characters |
+| `language` | the language version it was written for; it must be the running one (no upgrade, no hint) |
+| `owns` | the parts of the atlas it owns |
+| `using` | the apps whose `<public>` modules its circuit names in `using { /app/Module }` |
+| `uses` | the other apps' shared write functions it calls, as `/app/Module.Function` |
+| `circuit` | its circuit's text |
+
+Strict fail and carry on, each app its own fail point, recorded as `APP_INVALID` in the context `apps:ID` (or a narrower
+one, `apps:ID:owns:PART`, `apps:ID:using:APP`, `apps:ID:uses:FUNCTION`):
+
+- A record that isn't one, a language that doesn't match, an id another app has (a built-in's id stays the built-in's;
+  an id two of a person's apps give is neither's) or a circuit the language can't load keeps that app out. Every other
+  app loads as if it were never there.
+- A part has one owner. A built-in's part stays the built-in's: a person's app that claims it is refused that claim. A
+  part two of a person's apps claim is owned by neither. A claim that fails is left out alone, the app loads without it,
+  and its sets on that part are left out at load (`OWNER`).
+- A `using` entry that isn't a loaded app is left out alone, and its `using` lines then fail at load (`NO_MODULE`). Apps
+  load after the apps they use; apps that use each other in a ring are each left without the use that closes the ring,
+  and an app that only waits on the ring keeps its use.
+- A `uses` entry that isn't a `<transacts>` function of an app it is using is left out alone, and the language then
+  refuses the call (`UNLISTED`).
+- Inside an app, each declaration of its circuit fails alone (`CIRCUIT_INVALID`), as for any circuit.
+
 ## Loading: each declaration fails alone
 
 When a circuit loads, each declaration is parsed and checked on its own. One that doesn't parse or fails a check is left
@@ -414,7 +485,7 @@ out, with its line, column and code, and the rest of the circuit loads:
 | `UNKNOWN_TYPE`, `UNKNOWN_FIELD`, `FIELDS` | a type name that isn't declared; a field or enum value that isn't there; a field not given or given twice when a struct is made |
 | `NO_ATLAS` | it reads or changes the Atlas and the circuit declares no `atlas` struct |
 | `USES_LEFT_OUT` | it uses a struct, enum or module that was left out, so it is left out too |
-| `EFFECT` | effects that aren't one of computes, reads or transacts (none, two, or one Exp7 refuses), `<suspends>` with `<decides>`, a module's `<transacts>` function, a `<computes>` function that reads the Atlas, a `set` on the Atlas in a function that isn't `<transacts>`, a call to a function with a larger effect, a step that suspends in a function that isn't `<suspends>`, a handler that isn't `<transacts>` |
+| `EFFECT` | effects that aren't one of computes, reads or transacts (none, two, or one Exp7 refuses), `<suspends>` with `<decides>`, a `<computes>` function that reads the Atlas, a `set` on the Atlas in a function that isn't `<transacts>`, a call to a function with a larger effect, a step that suspends in a function that isn't `<suspends>`, a handler that isn't `<transacts>` |
 | `NAME_TAKEN` | a name declared twice (the first is kept), a built-in's or a type's name, a module named like another name, a local named like a module, a `using` given twice or of another circuit's module named like one here, a parameter, field or enum value named twice, an enum with no values, a handler subscribed to the same event twice |
 | `FAILABLE_OUTSIDE` | a failable step outside a failure context, such as `F(Id:string)<reads>:int = Atlas.items[Id].amount`, `set Atlas.a = 1` outside one, `H(X:int)<computes>:rational = X / 2`, or `G(L:[]int)<computes>:int = first(X : L) { X }` |
 | `SET_IN_FILTER` | a `set` in a `for` or `first` filter |
@@ -437,6 +508,8 @@ out, with its line, column and code, and the rest of the circuit loads:
 | `NO_MODULE` | `M.F` where M isn't a module here; a `using` of a module that isn't there, or of a circuit the request doesn't carry |
 | `UNKNOWN_MEMBER` | `M.F` where M has no F |
 | `AMBIGUOUS` | a name written alone that is in two places (this circuit or the module it is written in, and a module named in `using`) |
+| `OWNER` | a `set` on a part of the atlas the circuit's app doesn't own (phase A1) |
+| `UNLISTED` | a call to another circuit's shared write function the circuit doesn't list (phase A1) |
 | `CALLS_LEFT_OUT` | it calls (or subscribes) a function that was left out, so it is left out too, found at load |
 
 A failure's message says what is wrong and nothing more: "Peek is <computes> and reads the Atlas", "T isn't a var", "?By isn't given",
@@ -460,6 +533,8 @@ handler or score alone.
 | circuit text | 1 MiB |
 | other circuits one request carries (`libs`), each 1 MiB at most | 16 |
 | modules inside a module | none |
+| parts a circuit owns, shared write functions it lists | 256 each, none twice |
+| apps `Exp7AtlasApps` loads | 64 (each past it left out alone) |
 | one request (circuit, atlas and arguments) | 64 MiB |
 | WebAssembly stack | 8 MiB |
 | tasks in one handler or score | 1,024 |
@@ -472,11 +547,11 @@ passing the atlas in as JSON.
 
 ```js
 await Exp7Lang.ready;                    // true, or false when the module did not start (recorded, CIRCUIT_FAILED)
-const s = Exp7Lang.load('shared', lib, []);    // a circuit that uses no other circuit's modules: uses is [], never implied
-const c = Exp7Lang.load('budget', src, [s]);   // a circuit whose using lines name /shared/M; each bad declaration recorded as CIRCUIT_INVALID and left out
+const s = Exp7Lang.load('shared', lib, [], ['chores'], []);  // uses no other circuit's modules, owns chores, lists nothing: never implied
+const c = Exp7Lang.load('budget', src, [s], ['joys'], ['/shared/Tasks.Done']);  // using lines name /shared/M; each bad declaration recorded as CIRCUIT_INVALID and left out
 const n = Exp7Lang.fire(c, 'Paid', { Bill: 'i7', Amount: 12 }, atlas, Exp7Lang.apply(atlas)); // { done, failed, tasks }
 const v = Exp7Lang.score(c, 'Left', { Joy: 'fun' }, atlas);  // a <computes> or <reads> function's value, or Exp7Fail.FAIL
-Exp7Lang.check(src, [s]);                // { decls, invalid, libs }, recording nothing
+Exp7Lang.check(src, [s], ['joys'], []);  // { decls, invalid, libs, owns, listed }, recording nothing
 ```
 
 - Each handler subscribed to the event runs in its own `Exp7Fail` context, named `circuit:NAME:EVENT:LINE` with the
@@ -493,9 +568,10 @@ Exp7Lang.check(src, [s]);                // { decls, invalid, libs }, recording 
   is recorded and left out alone.
 - `check`, `load`, `fire` and `score` are failable steps: they return `Exp7Fail.FAIL` when the language can't answer (the
   module did not start, a request over 64 MiB), recorded in the context around the call. `check` and `load` also fail when
-  `uses` is not a list of loaded circuits or two different circuits in it share a name.
+  `uses` is not a list of loaded circuits, two different circuits in it share a name, or `owns` or `listed` is not a list
+  of names (a part given twice, or past 256, fails in the language).
 - `uses` lists the loaded circuits whose modules a circuit's `using { /circuit/M }` lines may name; a circuit records them
-  and the circuits they use in turn as `libs` (`{ name: src }`) and every request carries them, at most 16.
+  and the circuits they use in turn as `libs` (`{ name: { src, owns, listed } }`) and every request carries them, at most 16.
 - `check` lists each declaration: `{ kind: 'function', name, line, params, types, named, named_types, result, effects,
   decides }` (types written as in the circuit, `[]string`), `{ kind: 'struct', name, line, fields }` (each `F:t`),
   `{ kind: 'enum', name, line, values }` or `{ kind: 'subscribe', name, line, event, handler }` (`name` is the event).
