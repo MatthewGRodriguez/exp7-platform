@@ -612,6 +612,11 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-29 17:45 CT, Claude (apps platform, phase 2)
+
+- Matthew merged phase 1. Phase 2 is built (Exp7 1.8.133): apps are read from the repos. The built-in apps ship inside the lean as data, in a `builtin-apps` block (empty until the composer in phase 3 and Budget in phase 7 join it). A person's own apps are the files `apps/ID.json` in their data repo, read on every sync while GitHub is connected; only changed files are read again. Each file is its own fail point: not named `ID.json`, over 2 MiB, not JSON or holding another app, it is left out alone, at most 64 files. A failed read keeps the apps loaded last; no folder means no apps. The account panel says which apps loaded and which were left out. Nothing runs an app yet. Chrome check on Matthew's Mac passed with made-up data.
+- Choices made for phase 2, open for Matthew or Ash to change: the folder is `apps/` in the person's data repo; the file name must be the app id; the 2 MiB file bound; apps appear in the Apps picker only from phase 3, once they have views.
+
 ### 2026-11-29 17:17 CT, Claude (apps platform, phase 1)
 
 - Matthew: "I think we are ready to make this thing". The build runs in seven phases: 1 owners and app records, 2 loading apps from the repos, 3 the composer's setup prompt and layers view, 4 the bridge to local drafts, 5 pushing established views to the atlas repo, 6 Ash's art stages inside each layer, 7 Budget in the app format. Each phase comes as PRs Matthew merges after a Chrome check on his Mac.
