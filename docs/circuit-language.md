@@ -706,3 +706,13 @@ chore done through it, and without the listing its caller was left out with `UNL
 version 8, `ledger`'s claim on the built-in's `chores`, its listing of `Tasks.Count` (not a shared write function) and the
 two uses that made `r1` and `r2` a ring. The loaded `ledger` app's circuit marked the built-in's chore done. The test
 page's storage was cleared after.
+
+Apps read from the repos (1.8.133, phase A2): checked in Chrome 158 on Matthew's Mac (2026-11-29, the lean by its sha at
+cd285f7, which matches release.json, made-up data only, GitHub's answers made up in the page so nothing reached a repo).
+The page loaded with no page error and no failure recorded, `Exp7Lang` started at version 9, the `builtin-apps` block read
+as an empty list and the account panel had its apps line. With an `apps` folder holding `ledger.json` (a good app),
+`broken.json` (not JSON), `old.json` (written for language version 8) and `readme.md`, the line read "Your apps: Test
+ledger. Left out: apps/readme.md is not named ID.json; apps/broken.json is not JSON; old (written for language version 8;
+the language is version 9)." and only `ledger` loaded. A second sync with nothing changed read no file again. A failed read
+kept `ledger` and said "The apps loaded last keep running."; no folder gave "No apps of your own yet"; signing out
+cleared the apps and the line. The test page's storage was cleared after.
