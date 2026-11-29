@@ -3,7 +3,7 @@
 use exp7_circuit::eval::RuleOut;
 use exp7_circuit::json::{self, Val};
 use exp7_circuit::parse::Decl;
-use exp7_circuit::{fire, handle, load, score, Circuit};
+use exp7_circuit::{fire, handle, load, load_with, score, Circuit};
 
 fn j(s: &str) -> Val { json::parse(s).expect("fixture JSON") }
 fn atlas() -> Val {
@@ -445,21 +445,21 @@ E()<reads><decides>:string = "{Atlas.items["i8"].amount}"
 
 #[test]
 fn json_requests() {
-    let a = handle(r#"{"op":"check","src":"S()<computes>:int = 1\nF(X:int, ?Y:[]string)<computes><decides>:int = X > Y.Length\nG(X:int)<computes>:int = X > 1\nE.Subscribe(H)\nH()<transacts>:void = {}\npt := struct{x:float, y:float}\nside := enum{left, right}\n"}"#);
+    let a = handle(r#"{"op":"check","libs":{},"src":"S()<computes>:int = 1\nF(X:int, ?Y:[]string)<computes><decides>:int = X > Y.Length\nG(X:int)<computes>:int = X > 1\nE.Subscribe(H)\nH()<transacts>:void = {}\npt := struct{x:float, y:float}\nside := enum{left, right}\n"}"#);
     assert_eq!(a, r#"{"result":"done","decls":[{"kind":"function","name":"S","line":1,"params":[],"types":[],"named":[],"named_types":[],"result":"int","effects":["computes"],"decides":false},{"kind":"function","name":"F","line":2,"params":["X"],"types":["int"],"named":["Y"],"named_types":["[]string"],"result":"int","effects":["computes","decides"],"decides":true},{"kind":"subscribe","name":"E","line":4,"event":"E","handler":"H"},{"kind":"function","name":"H","line":5,"params":[],"types":[],"named":[],"named_types":[],"result":"void","effects":["transacts"],"decides":false},{"kind":"struct","name":"pt","line":6,"fields":["x:float","y:float"]},{"kind":"enum","name":"side","line":7,"values":["left","right"]}],"invalid":[{"code":"FAILABLE_OUTSIDE","kind":"function","name":"G","line":3,"col":28,"detail":"a comparison can fail outside a failure context"}]}"#);
     let src = r#"H(X:int)<transacts><decides>:void = {\n  X > 1\n  set Atlas.a = X\n}\nE.Subscribe(H)\natlas := struct{a:int}\n"#;
-    let f = handle(&format!(r#"{{"op":"fire","src":"{}","event":"E","args":{{"X":2}},"atlas":{{"a":0}}}}"#, src));
+    let f = handle(&format!(r#"{{"op":"fire","libs":{{}},"src":"{}","event":"E","args":{{"X":2}},"atlas":{{"a":0}}}}"#, src));
     assert_eq!(f, r#"{"result":"done","invalid":[],"rules":[{"line":5,"result":"done","ops":[{"op":"set","path":"a","value":2}],"failed_tasks":[]}]}"#);
-    let f = handle(&format!(r#"{{"op":"fire","src":"{}","event":"E","args":{{"X":0}},"atlas":{{"a":0}}}}"#, src));
+    let f = handle(&format!(r#"{{"op":"fire","libs":{{}},"src":"{}","event":"E","args":{{"X":0}},"atlas":{{"a":0}}}}"#, src));
     assert!(f.contains(r#""result":"failed","failure":{"code":"FALSE""#) && !f.contains("skipped"), "{}", f);
-    let s = handle(r#"{"op":"score","src":"S(X:int)<reads><decides>:int = X * 2\n","name":"S","args":{"X":21},"atlas":{}}"#);
+    let s = handle(r#"{"op":"score","libs":{},"src":"S(X:int)<reads><decides>:int = X * 2\n","name":"S","args":{"X":21},"atlas":{}}"#);
     assert_eq!(s, r#"{"result":"done","value":42,"failed_tasks":[]}"#);
-    let s = handle(r#"{"op":"score","src":"S(X:float)<computes>:float = X * 2.0\n","name":"S","args":{"X":0.25},"atlas":{}}"#);
+    let s = handle(r#"{"op":"score","libs":{},"src":"S(X:float)<computes>:float = X * 2.0\n","name":"S","args":{"X":0.25},"atlas":{}}"#);
     assert_eq!(s, r#"{"result":"done","value":0.5,"failed_tasks":[]}"#);
-    let u = handle(r#"{"op":"score","src":"","name":"S","args":{},"atlas":{}}"#);
+    let u = handle(r#"{"op":"score","libs":{},"src":"","name":"S","args":{},"atlas":{}}"#);
     assert!(u.contains(r#""code":"UNKNOWN_SCORE""#), "{}", u);
     // a <transacts> function isn't run as a score
-    let t = handle(r#"{"op":"score","src":"T()<transacts>:int = 1\n","name":"T","args":{},"atlas":{}}"#);
+    let t = handle(r#"{"op":"score","libs":{},"src":"T()<transacts>:int = 1\n","name":"T","args":{},"atlas":{}}"#);
     assert!(t.contains(r#""code":"UNKNOWN_SCORE""#) && t.contains("T is <transacts>"), "{}", t);
     assert!(handle("[").contains(r#""code":"REQUEST""#));
     assert!(handle(r#"{"op":"run","src":""}"#).contains(r#""code":"REQUEST""#));
@@ -1440,7 +1440,7 @@ EA.Subscribe(Undone)
     assert_eq!(run(&src, "E8", "{}"), vec!["failed LIMIT"]);
     assert_eq!(run(&src, "E9", "{}"), vec!["failed LIMIT"]);
     // the answer lists the tasks that failed alone
-    let req = format!(r#"{{"op":"fire","src":{},"event":"E1","args":{{}},"atlas":{}}}"#, json::to_string(&Val::Str(format!("{}\n{}", src, SHAPE))), json::to_string(&atlas()));
+    let req = format!(r#"{{"op":"fire","libs":{{}},"src":{},"event":"E1","args":{{}},"atlas":{}}}"#, json::to_string(&Val::Str(format!("{}\n{}", src, SHAPE))), json::to_string(&atlas()));
     let a = handle(&req);
     assert!(a.contains(r#""failed_tasks":[{"code":"OVERFLOW","kind":"fault","line":15,"col":3"#), "{}", a);
 }
@@ -1536,4 +1536,199 @@ E.Subscribe(Given)
     assert_eq!(fns(&c), vec!["W", "FromPlain", "Given"]);
     let c = load("atlas := struct{t:task(int)}\n");
     assert_eq!(c.invalid.iter().map(|b| (b.code, b.detail.as_str())).collect::<Vec<_>>(), vec![("TYPE", "the Atlas can't hold task(int)")]);
+}
+
+// ---------- phase V7: modules and access specifiers ----------
+
+/// A circuit another app shares: made-up pieces, a public module and an internal one.
+const SHARED: &str = "Money<public> := module:
+    cents<public> := struct{Whole:int, Part:int}
+    side<public> := enum{In, Out}
+    Total<public>(L:[]int)<computes>:int = Sum(L) + Bump(0)
+    Bump<internal>(X:int)<computes>:int = X
+    Signed<public>(X:int, S:side)<computes>:int = case (S) { side.In => X, side.Out => -X }
+    Cash<public>()<reads><decides>:int = Atlas.joys[\"cash\"].value
+    Make<public>(W:int)<computes>:cents = cents{Whole := W, Part := 0}
+Hidden<internal> := module:
+    Secret<public>()<computes>:int = 7
+Top()<computes>:int = 1
+";
+fn lw(src: &str) -> Circuit { load_with(&format!("{}\n{}", src, SHAPE), &[("shared".into(), SHARED.into())]) }
+
+#[test]
+fn modules_in_one_circuit() {
+    let c = ld("Geo<public> := module:
+    pt<public> := struct{X:int, Y:int}
+    dir<public> := enum{Up, Down}
+    Add<public>(A:pt, B:pt)<computes>:pt = pt{X := A.X + B.X, Y := A.Y + B.Y}
+    Twice<public>(X:int)<computes><decides>:int = Half(X) * 4 > 0
+    Half<internal>(X:int)<computes>:int = X
+    Pick<public>(D:dir)<computes>:int =
+        case (D):
+            dir.Up => 1
+            dir.Down => 2
+Far()<computes>:int = Geo.Add(Geo.pt{X := 1, Y := 2}, Geo.pt{X := 3, Y := 4}).X
+Up()<computes><decides>:int = Geo.Pick(Geo.dir.Up) + Geo.Twice[5]
+Kind(D:Geo.dir)<computes>:int = case (D) { Geo.dir.Up => 10, Geo.dir.Down => 20 }
+");
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    assert_eq!(fns(&c), vec!["Geo.Add", "Geo.Twice", "Geo.Half", "Geo.Pick", "Far", "Up", "Kind"]);
+    assert_eq!(score(&c, "Far", &j("{}"), &atlas()).map(|v| json::to_string(&v)).ok(), Some("4".into()));
+    assert_eq!(score(&c, "Up", &j("{}"), &atlas()).map(|v| json::to_string(&v)).ok(), Some("21".into()));
+    assert_eq!(score(&c, "Kind", &j(r#"{"D":"Down"}"#), &atlas()).map(|v| json::to_string(&v)).ok(), Some("20".into()));
+    // a public member scores by its name; an internal one doesn't
+    assert_eq!(score(&c, "Geo.Twice", &j(r#"{"X":2}"#), &atlas()).map(|v| json::to_string(&v)).ok(), Some("8".into()));
+    assert_eq!(score(&c, "Geo.Half", &j(r#"{"X":2}"#), &atlas()).map_err(|f| f.code).err(), Some("UNKNOWN_SCORE"));
+}
+
+#[test]
+fn using_brings_in_a_module() {
+    // its own module, and another circuit's public module
+    let c = lw("using { /shared/Money }
+Spend(L:[]int)<computes>:int = Total(L) + Money.Total(L)
+Out(X:int)<computes>:int = Signed(X, side.Out)
+Have()<reads><decides>:int = Cash[]
+Whole()<computes>:int = Make(3).Whole
+mine := struct{C:Money.cents}
+");
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    let sc = |n: &str, a: &str| score(&c, n, &j(a), &atlas()).map(|v| json::to_string(&v)).map_err(|f| f.code);
+    assert_eq!(sc("Spend", r#"{"L":[1,2]}"#), Ok("6".into()));
+    assert_eq!(sc("Out", r#"{"X":4}"#), Ok("-4".into()));
+    assert_eq!(sc("Have", "{}"), Ok("100".into()));
+    assert_eq!(sc("Whole", "{}"), Ok("3".into()));
+    // only what it reaches is brought in: Hidden, Top and Money's unused members are not
+    let names: Vec<&str> = c.decls.iter().map(|d| d.name()).filter(|n| n.starts_with('/')).collect();
+    assert_eq!(names, vec!["/shared/Money.cents", "/shared/Money.Make", "/shared/Money.Cash", "/shared/Money.side", "/shared/Money.Signed", "/shared/Money.Total", "/shared/Money.Bump"]);
+    // another circuit's members don't score from here
+    assert_eq!(sc("/shared/Money.Total", r#"{"L":[1]}"#), Err("UNKNOWN_SCORE"));
+}
+
+#[test]
+fn access_is_checked_where_a_name_is_written() {
+    // an internal member, an internal module of another circuit, a module that isn't there, a lib not carried
+    let c = lw("using { /shared/Money }
+A()<computes>:int = Money.Bump(1)
+B()<computes>:int = Bump(1)
+C()<computes>:int = 2
+");
+    assert_eq!(bad(&c), vec![("A", "ACCESS"), ("B", "ACCESS")]);
+    let c = lw("using { /shared/Hidden }\nusing { /shared/Nope }\nusing { /other/Money }\nusing { Nope }\nA()<computes>:int = 1\n");
+    assert_eq!(bad(&c), vec![("/shared/Hidden", "ACCESS"), ("/shared/Nope", "NO_MODULE"), ("/other/Money", "NO_MODULE"), ("Nope", "NO_MODULE")]);
+    assert_eq!(fns(&c), vec!["A"]);
+    // without using, another circuit's module isn't a name here
+    let c = lw("A()<computes>:int = Money.Total(array{1})\n");
+    assert_eq!(bad(&c), vec![("A", "NO_MODULE")]);
+    // internal is reachable only inside its own module, even in the same circuit
+    let c = ld("M<public> := module:\n    In<internal>()<computes>:int = 1\n    Ok<public>()<computes>:int = In()\nA()<computes>:int = M.In()\nB()<computes>:int = M.Ok()\n");
+    assert_eq!(bad(&c), vec![("A", "ACCESS")]);
+    assert_eq!(fns(&c), vec!["M.In", "M.Ok", "B"]);
+}
+
+#[test]
+fn specifiers_are_stricter_than_verse() {
+    let c = ld("M<public> := module:
+    A()<computes>:int = 1
+    B<public><internal>()<computes>:int = 1
+    C<private>()<computes>:int = 1
+    D<protected>()<computes>:int = 1
+    E<open>()<computes>:int = 1
+    F<public>()<transacts>:void = {}
+    G<public>()<computes>:int = 1
+N := module:
+    X<public>()<computes>:int = 1
+T<public>()<computes>:int = 1
+");
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("M.A", "ACCESS", "M.A has no <public> or <internal>"),
+        ("M.B", "ACCESS", "M.B has two access specifiers"),
+        ("M.C", "ACCESS", "<private> isn't an Exp7 specifier"),
+        ("M.D", "ACCESS", "<protected> isn't an Exp7 specifier"),
+        ("M.E", "ACCESS", "there is no specifier <open>"),
+        ("M.F", "EFFECT", "M.F is <transacts> in a module"),
+        ("N", "ACCESS", "N has no <public> or <internal>"),
+        ("T", "ACCESS", "T is outside a module and has an access specifier"),
+    ]);
+    assert_eq!(fns(&c), vec!["M.G"]);
+}
+
+#[test]
+fn what_a_module_holds() {
+    let c = ld("M<public> := module:
+    N<public> := module:
+        X<public>()<computes>:int = 1
+    E.Subscribe(H)
+    using { M }
+    Y<public>()<computes>:int = 2
+  Z<public>()<computes>:int = 3
+");
+    let got: Vec<(&str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code)).collect();
+    assert_eq!(got, vec![("M.N", "MODULE"), ("M.E", "MODULE"), ("", "MODULE"), ("", "PARSE")]);
+    assert_eq!(fns(&c), vec!["M.Y"]);
+    // a module's members don't see the rest of their circuit
+    let c = ld("Helper()<computes>:int = 1\nM<public> := module:\n    A<public>()<computes>:int = Helper()\n");
+    assert_eq!(bad(&c), vec![("M.A", "UNKNOWN_NAME")]);
+    // a module with nothing in it, a module named twice or like a function
+    let c = ld("M<public> := module:\nF()<computes>:int = 1\nF<public> := module:\n    A<public>()<computes>:int = 1\nG<public> := module:\n    A<public>()<computes>:int = 1\nG<public> := module:\n    B<public>()<computes>:int = 1\n");
+    assert_eq!(bad(&c), vec![("M", "PARSE"), ("F", "NAME_TAKEN"), ("G", "NAME_TAKEN")]);
+    assert_eq!(fns(&c), vec!["F", "G.A"]);
+}
+
+#[test]
+fn names_found_twice_are_refused_where_written() {
+    let c = lw("using { /shared/Money }
+using { Local }
+Local<public> := module:
+    Total<public>(L:[]int)<computes>:int = 0
+Total(L:[]int)<computes>:int = 1
+A()<computes>:int = Total(array{1})
+B()<computes>:int = Money.Total(array{1}) + Local.Total(array{1})
+C(Money:int)<computes>:int = Money
+");
+    assert_eq!(bad(&c), vec![("A", "AMBIGUOUS"), ("C", "NAME_TAKEN")]);
+    assert_eq!(c.invalid[0].detail, "Total is in this circuit and Money and Local");
+    // a module of another circuit named like one here
+    let c = lw("using { /shared/Money }\nMoney<public> := module:\n    A<public>()<computes>:int = 1\n");
+    assert_eq!(bad(&c), vec![("/shared/Money", "NAME_TAKEN")]);
+}
+
+#[test]
+fn a_module_left_out_fails_only_its_users() {
+    // a member that is wrong leaves out its users; the rest of the circuit carries on
+    let c = ld("M<public> := module:
+    Bad<public>()<computes>:int = Nope()
+    Good<public>()<computes>:int = 2
+A()<computes>:int = M.Bad()
+B()<computes>:int = M.Good()
+");
+    assert_eq!(bad(&c), vec![("M.Bad", "UNKNOWN_FUNCTION"), ("A", "CALLS_LEFT_OUT")]);
+    assert_eq!(fns(&c), vec!["M.Good", "B"]);
+    // another circuit's member that doesn't fit this circuit's atlas is reported here, with its users
+    let c = load_with("using { /shared/Money }\nA()<reads><decides>:int = Cash[]\nB()<computes>:int = Total(array{1})\natlas := struct{z:int}\n", &[("shared".into(), SHARED.into())]);
+    assert_eq!(bad(&c), vec![("A", "CALLS_LEFT_OUT"), ("/shared/Money.Cash", "UNKNOWN_FIELD")]);
+    assert_eq!(fns(&c), vec!["B", "/shared/Money.Total", "/shared/Money.Bump"]);
+    // a whole module left out
+    let c = ld("M := module:\n    A<public>()<computes>:int = 1\nB()<computes>:int = M.A()\nC()<computes>:int = 1\n");
+    assert_eq!(bad(&c), vec![("M", "ACCESS"), ("B", "USES_LEFT_OUT")]);
+}
+
+#[test]
+fn requests_carry_libs() {
+    let src = json::to_string(&Val::Str("using { /shared/Money }\nS(L:[]int)<computes>:int = Total(L)\n".into()));
+    let lib = json::to_string(&Val::Str(SHARED.into()));
+    let a = handle(&format!(r#"{{"op":"score","libs":{{"shared":{}}},"src":{},"name":"S","args":{{"L":[2,3]}},"atlas":{{}}}}"#, lib, src));
+    assert!(a.contains(r#""value":5"#), "{}", a);
+    assert!(handle(r#"{"op":"check","src":""}"#).contains("the request has no libs"));
+    assert!(handle(r#"{"op":"check","libs":{"a-b":""},"src":""}"#).contains(r#""code":"REQUEST""#));
+    assert!(handle(r#"{"op":"check","libs":{"a":1},"src":""}"#).contains(r#""code":"REQUEST""#));
+    let many: Vec<String> = (0..17).map(|i| format!(r#""l{}":"""#, i)).collect();
+    assert!(handle(&format!(r#"{{"op":"check","libs":{{{}}},"src":""}}"#, many.join(","))).contains("more than 16"));
+}
+
+#[test]
+fn qualified_reads_keep_their_old_meaning() {
+    // X.Y[i] and X.Y(0) on values are still an index and a tuple's item
+    let c = ld("p := struct{L:[]int, T:tuple(int, int)}\nA(P:p)<computes><decides>:int = P.L[1] + P.T(0)\n");
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
 }

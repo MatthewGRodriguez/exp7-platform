@@ -31,7 +31,8 @@ pub struct Pos { pub line: u32, pub col: u32 }
 pub struct T { pub t: Tok, pub pos: Pos }
 
 pub const KEYWORDS: &[&str] = &["if", "else", "for", "first", "array", "map", "option", "var", "set", "Atlas", "and", "or", "not", "true", "false",
-    "struct", "enum", "then", "do", "case", "loop", "break", "return", "block", "defer", "spawn", "sync", "race", "rush", "branch"];
+    "struct", "enum", "then", "do", "case", "loop", "break", "return", "block", "defer", "spawn", "sync", "race", "rush", "branch",
+    "module", "using"];
 /// longest first, so `<>` is read before `<` and `..` before `.`
 const PUNCT: &[&str] = &[":=", "+=", "-=", "*=", "/=", "=>", "<=", ">=", "<>", "->", "..", "+", "-", "*", "/", "(", ")", "[", "]", "{", "}", ",", ";", ":", "=", "<", ">", "@", ".", "?"];
 

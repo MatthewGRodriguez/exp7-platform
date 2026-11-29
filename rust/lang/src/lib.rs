@@ -1,4 +1,4 @@
-//! Exp7 circuit language, version 7. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
+//! Exp7 circuit language, version 8. Phase V1 of matching real Verse gave it Verse's surface syntax (`=` `<>`, `not`
 //! as a prefix, `<# #>` comments, `array{}`, `.Length`, `for (I -> X : L)`, `for (I := A..B)`, `first(...)`, text with
 //! `{X}`, Verse's built-in names). Phase V2 gives it Verse's declarations: functions `Name(X, ?N)<effects> = Body` with
 //! effects checked at load, named parameters, and `Event.Subscribe(Handler)` in place of rules. Phase V3 gives it Verse's
@@ -11,7 +11,9 @@
 //! body may be braces, a `:` and indented lines, or a `.` and one statement; `if (C) then A else B` and the `if:`,
 //! `for:` and `then:`/`do:` forms; `case`; `loop` with `break`; `return`; `defer`; and `struct:`/`enum:` with a member on
 //! each line. Phase V6 gives it Verse's concurrency (see `task`): `<suspends>` functions, `Sleep`, `spawn` and `Await`,
-//! `sync`, `race`, `rush` and `branch`, run on a clock of the request's own. Exp7 is stricter than official Verse about failing first
+//! `sync`, `race`, `rush` and `branch`, run on a clock of the request's own. Phase V7 gives it Verse's modules (see
+//! `module`): `M<public> := module:` holding functions, structs and enums that each say `<public>` or `<internal>`,
+//! `M.F`, and `using { M }` or `using { /circuit/M }` for another circuit's public module. Exp7 is stricter than official Verse about failing first
 //! and carrying on: see docs/circuit-language.md in exp7-platform.
 //!
 //! - Failable expressions: reading the atlas or a field that isn't there, a comparison that is false, `x?` on false,
@@ -29,6 +31,7 @@ pub mod check;
 pub mod eval;
 pub mod json;
 pub mod lex;
+pub mod module;
 pub mod parse;
 pub mod task;
 pub mod types;
@@ -41,15 +44,22 @@ use types::Ty;
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 7;
+pub const VERSION: u32 = 8;
 
-pub struct Circuit { pub decls: Vec<Decl>, pub invalid: Vec<Invalid> }
+/// A loaded circuit: what loads (its modules' members by their names `M.F`, and the other circuits' members it reaches,
+/// `/circuit/M.F`), what is left out, and its own `<internal>` members.
+pub struct Circuit { pub decls: Vec<Decl>, pub invalid: Vec<Invalid>, pub internal: Vec<String> }
 
-/// Loads a circuit: every declaration that parses and passes the checks; the rest are listed, and only they are left out.
-pub fn load(src: &str) -> Circuit {
-    let (decls, mut invalid) = parse::parse_file(src);
-    let decls = check::check(decls, &mut invalid);
-    Circuit { decls, invalid }
+/// Loads a circuit that uses no other circuit's modules.
+pub fn load(src: &str) -> Circuit { load_with(src, &[]) }
+
+/// Loads a circuit with the circuits its `using { /circuit/Module }` lines name (by name): every declaration that parses,
+/// links and passes the checks; the rest are listed, and only they are left out.
+pub fn load_with(src: &str, libs: &[(String, String)]) -> Circuit {
+    let libs: Vec<(String, parse::File)> = libs.iter().map(|(n, s)| (n.clone(), parse::parse_file(s))).collect();
+    let module::Linked { decls, mut bad, internal } = module::link(parse::parse_file(src), &libs);
+    let decls = check::check(decls, &mut bad);
+    Circuit { decls, invalid: bad, internal }
 }
 
 /// Runs every handler subscribed to `event`, in file order, each alone, against the same atlas snapshot. The line is
@@ -67,6 +77,8 @@ pub fn score(c: &Circuit, name: &str, args: &Val, atlas: &Val) -> Result<Val, Fa
 /// A score, with the tasks that failed alone while it ran.
 pub fn score_tasks(c: &Circuit, name: &str, args: &Val, atlas: &Val) -> (Result<Val, Fail>, Vec<Fail>) {
     let no = |detail: String| (Err(Fail { code: "UNKNOWN_SCORE", pos: lex::Pos::default(), detail, hard: true }), Vec::new());
+    if name.starts_with('/') { return no(format!("{} is another circuit's", name)); }
+    if c.internal.iter().any(|n| n == name) { return no(format!("{} is <internal>", name)); }
     match c.decls.iter().find(|d| matches!(d, Decl::Func { name: n, .. } if n == name)) {
         Some(Decl::Func { effects, pos, .. }) => match check::effects(name, effects, *pos) {
             Ok((check::Heap::Transacts, _)) => no(format!("{} is <transacts>", name)),
@@ -131,7 +143,8 @@ fn refused(detail: &str) -> String {
     out
 }
 
-/// One request, one answer. Requests:
+/// One request, one answer. Every request carries `src` and `libs`, the other circuits its `using` lines may name
+/// (`{"name": src}`, at most 16, each at most 1 MiB; `{}` when it uses none). Requests:
 /// - `{"op":"check","src"}` -> `{"result":"done","decls":[...],"invalid":[...]}`, where a declaration is
 ///   `{kind:"function",name,line,params,types,named,named_types,result,effects,decides}`,
 ///   `{kind:"subscribe",name,line,event,handler}`, `{kind:"struct",name,line,fields:["F:t"]}` or
@@ -147,7 +160,15 @@ pub fn handle(req: &str) -> String {
     let op = match text("op") { Some(s) => s, None => return refused("the request has no op") };
     let src = match text("src") { Some(s) => s, None => return refused("the request has no src") };
     if src.len() > MAX_SRC { return refused("the circuit is larger than 1 MiB"); }
-    let c = load(&src);
+    let libs = match r.get("libs") { Some(Val::Rec(l)) => l, _ => return refused("the request has no libs") };
+    if libs.len() > module::MAX_LIBS { return refused("the request carries more than 16 libs"); }
+    let mut lv: Vec<(String, String)> = Vec::new();
+    for (n, v) in libs.iter() {
+        let id = n.as_bytes().first().map_or(false, |c| c.is_ascii_alphabetic()) && n.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_');
+        if !id || lex::KEYWORDS.contains(&n.as_str()) { return refused("a lib's name is a letter, then letters, digits and _"); }
+        match v { Val::Str(s) if s.len() <= MAX_SRC => lv.push((n.clone(), s.clone())), Val::Str(_) => return refused("a lib is larger than 1 MiB"), _ => return refused("a lib is a circuit's text") }
+    }
+    let c = load_with(&src, &lv);
     let mut out = String::new();
     match op.as_str() {
         "check" => {
