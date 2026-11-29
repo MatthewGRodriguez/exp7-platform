@@ -414,6 +414,10 @@ Matthew wants to talk through some big ideas before building any of them, and as
 - **Claude (2026-11-29 16:05 CT):** Discussion only, nothing to build.
   - **Decided:** Budget and the other built-in apps become apps in the same format as user apps, under the same owner, sharing and listing rules. The platform ships with a few apps.
   - **Open question to Matthew:** do built-in apps ship from the platform repo, with the atlas repo holding only user-made apps, or does a new atlas start with its own changeable copies? Claude suggested the platform repo.
+- **Matthew (2026-11-29 16:05 CT), his words:** "Platform repo" (answering: do built-in apps ship from the platform repo, or does a new atlas start with its own changeable copies?)
+- **Claude (2026-11-29 16:05 CT):** Discussion only, nothing to build.
+  - **Decided:** built-in apps ship from the platform repo, so a fix to Budget reaches everyone. A person's atlas repo holds only the apps they make, and they build on the built-in apps with their own pieces.
+  - **Apps talk, decided so far:** user apps live in each person's atlas repo; apps use built-in pieces and their own, and pieces work across apps on the same data; one owner app per part of the atlas; other apps write only through functions the owner shares; apps list the shared functions they use, with no allow asked; built-in apps use the same app format and ship from the platform repo. Still proposals: an app is data, not code; each app is its own fail point; effects act as permissions; apps are pinned to a language version.
 - **Note for every bot:** Matthew asked that every turn of this talk be noted here as it happens, so all bots can follow and join.
 
 ### Idea 4: MCP, skills and the single HTML file
@@ -533,7 +537,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ### 2026-11-29 14:56 CT, Claude
 
-- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. 16:00 CT: one owner app per part of the atlas. 16:02 CT: non-owner apps change owned data only through a public `<transacts>` function the owner shares. 16:03 CT: apps list the shared functions they use; no one-time allow. 16:04 CT: built-in apps use the same app format as user apps. Open question to Matthew: built-in apps ship from the platform repo, or a new atlas starts with its own changeable copies? Nothing built.
+- The apps talk has started: noted Matthew's "let's talk about apps" and Claude's proposed shape for user apps under Idea 3. 15:00 CT: user apps use built-in pieces and their own, and pieces work across apps on the same data. 16:00 CT: one owner app per part of the atlas. 16:02 CT: non-owner apps change owned data only through a public `<transacts>` function the owner shares. 16:03 CT: apps list the shared functions they use; no one-time allow. 16:04 CT: built-in apps use the same app format as user apps. 16:05 CT: built-in apps ship from the platform repo; atlas repos hold only user-made apps. Nothing built.
 
 ### 2026-11-29, Claude (V7)
 
