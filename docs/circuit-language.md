@@ -11,8 +11,8 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30). Language version 9, `Exp7Lang` in the lean,
-`circuit_version() = 9`.
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30). Language version 10, `Exp7Lang` in the lean,
+`circuit_version() = 10`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
 `<decides>` is, so strict fail and carry on (Rule 1 of `design-system.md`, Matthew's rule of 2026-11-16) is how every
@@ -85,7 +85,8 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | `Sleep` with seconds below 0 or not a number | n/a | a `TIME` fault |
 | `set L += array{X}` on a list | adds `X` even when it is there already | in the Atlas, fails (`IN_LIST`) when `X` is already in the list, and nothing is added |
 | `set L -= array{X}` on a list | n/a (Exp7's own) | takes `X` out of an Atlas list, and fails (`MISSING`) when it isn't there |
-| options, tuples and rationals | values like any other | never go into the Atlas, a request or out as a score (the Atlas's shape and a handler's parameters can't name one, refused at load; a score that gives one is a `TYPE` fault); they live inside one call |
+| options, tuples and rationals | values like any other | never go into the Atlas, a request or out as a score (the Atlas's shape and a handler's parameters can't name one, refused at load; a score that gives one is a `TYPE` fault); they live inside one call. Since 1.8.140 (phase O1) one exception: a struct's own field may be an option, saved as its value or, when empty, as a missing key |
+| an option field (`F:?t`) | may have a default (`F:?t = false`) and be left out when the struct is made | has no default: it is given when the struct is made, `F := false` for empty. Saved, an empty one is a missing key, never `null`; a key that is there and doesn't fit `t` (`null` included) doesn't fit, so the record doesn't either. A list, a map or an option can't hold an option when saved |
 | map keys | any comparable type | `string` only, each key given once (`KEY_TWICE` otherwise) |
 | a failure inside an event handler | depends on the handler | a `<transacts><decides>` handler that fails proposes nothing (rollback), and the other handlers subscribed to the event carry on |
 | `when` on a rule, and a rule "skipped" | n/a (Exp7's own) | gone with the rules: a handler tests with `if`, and runs or fails |
@@ -182,12 +183,20 @@ Tick.Subscribe(CountTick)
   - `name := struct{F:t, G:t}` declares a struct (fields on one line with commas, or one a line); it is made with
     `name{F := E, G := E}`, every field given once, none with a default, and read with `.F`. A struct can't hold itself
     except through a list or a map.
+  - A field may be an option, `F:?t` (an option field, since 1.8.140, phase O1). It is given like any field, `F := false`
+    when empty and `F := option{E}` when full, and read with `?`: `Atlas.acts[A].at?` gives the value, and fails
+    (`FALSE`) when the field is empty. In the Atlas, a request or a score, an empty option field is a missing key and a
+    full one is its value: `{"name":"Swim"}` and `{"name":"Run","at":7}` for `act := struct{name:string, at:?int}`.
+    `set Atlas.acts[A].at = false` empties it, and the op that goes out is `drop`, which takes the key out of its record;
+    the record must be there (`MISSING` otherwise), and a key already gone stays gone. A key that is there and doesn't
+    fit (`null` included) doesn't fit, as any field: no upgrade, no default.
   - `name := enum{A, B}` declares an enum; its values are `name.A`, compared with `=` and `<>`, and cross JSON as the text
     `"A"`.
   - `1` is an int and `1.0` a float. They are kept apart: `int + float` is refused at load. Only `*` takes one of each and
     gives a float, so `X * 1.0` turns an int into a float; `Floor[]`, `Ceil[]`, `Round[]` and `Int[]` turn a float back.
 - The Atlas has the shape of the struct named `atlas`. A circuit that reads or changes the Atlas declares it (`NO_ATLAS`
-  otherwise); it holds only what JSON carries (no option, tuple or rational).
+  otherwise); it holds only what JSON carries (no tuple or rational, and an option only as a struct's own field: a list,
+  a map or an option of options can't be saved, `TYPE` at load).
 - Effects, in any order, each once:
   - exactly one of `<computes>` (it doesn't touch the Atlas), `<reads>` (it reads the Atlas) and `<transacts>` (it reads
     it and changes it with `set`). There is no default: a function with none of the three is left out.
@@ -771,8 +780,8 @@ record is the second in the `builtin-apps` block, after the composer's:
   ```
 
 - **Budget's own screens** still make their changes as before. Moving those changes into Budget's circuit is the next
-  step: some of Budget's records have fields that are there only sometimes (an activity's time, a repeat's days), and
-  the language can't write a record like that yet.
+  step: some of Budget's records have fields that are there only sometimes (an activity's time, a repeat's days), which
+  needed option fields (1.8.140, phase O1); the move goes one flow at a time.
 
 ## Loading: each declaration fails alone
 
@@ -864,7 +873,8 @@ Exp7Lang.check(src, [s], ['joys'], []);  // { decls, invalid, libs, owns, listed
   out with it is recorded the same way ("a change was left out when a task was rolled back, at line L, col C: UNDONE, ..."); the handler's ops still apply. In a
   score, each is recorded under `circuit:NAME:FUNCTION` and the score gives its value.
 - An op is `{ op, path, value }` with `op` one of `set`, `delta`, `add`, `remove` and `path` as `a/b/c`; `delta` carries
-  the signed amount, and `add` and `remove` one item each. `Exp7Lang.apply(atlas)`
+  the signed amount, and `add` and `remove` one item each. Since 1.8.140 an emptied option field is `{ op: 'drop', path }`
+  with no value: its key leaves its record. `Exp7Lang.apply(atlas)`
   applies ops to a plain JSON atlas. An op that no longer fits when it is applied (an earlier handler's op replaced its place)
   is recorded and left out alone.
 - `check`, `load`, `fire` and `score` are failable steps: they return `Exp7Fail.FAIL` when the language can't answer (the
@@ -1068,3 +1078,11 @@ beside the composer's `views`. A made-up app listing Budget's three functions lo
 item (its amount kept), showed it on the calendar and hid another; an empty name failed alone and changed nothing. A
 made-up app claiming `items` was refused that claim and its set was left out (`OWNER`). Budget opened and drew its
 calendar as before, and the composer made a view and a layer through its circuit. The test page's storage was cleared after.
+
+1.8.140 (option fields) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean loaded from the branch with its
+sha256 matching `release.json`: no page errors, the language at version 10, and both built-in apps (language 10) loading
+with the same owners as before. A made-up circuit with `act := struct{name:string, at:?int}` loaded with nothing left out.
+On a made-up atlas a full `at` read as 7, an empty one (no key) failed alone, and a `null` failed; a whole record came
+back as `{"name":"Swim"}`. Setting `at` wrote `"at":5`, emptying it took the key out and kept the record, and emptying it
+on a record that wasn't there failed alone and changed nothing. Budget opened and drew its calendar, and the composer made
+a view and a layer through its circuit. The test page's storage was cleared after.
