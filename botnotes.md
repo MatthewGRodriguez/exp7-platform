@@ -612,6 +612,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-30 02:54 CT, Claude (Budget's first own flow through its circuit, phase B1)
+
+- Matthew merged option fields (O1) and the next step he said yes to is moving Budget's own saving into Budget's circuit, one flow at a time ("Yes, add them next"). Built as Exp7 1.8.141, language 11. The first flow is the Add cash screen (cash on hand or something owned).
+- How a moved flow works: the screen fires an event of Budget's circuit on the saved atlas (`NewAsset` here), the circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as before. Nothing on the screen makes up or fixes part of the change. A refused change saves nothing, the screen says "Save was not accepted.", and the reason is recorded in the `budget:NewAsset` context.
+- Budget's circuit gains a shared write function, `/budget/Budget.AddAsset(Item, Name, Kind, Amount, When)`: a new item with `values {type: "asset", assetKind, amount, asOf, date}`, put on the asset board and the calendar the atlas names (`meta.boardIds.asset`, `meta.calId`) with `Budget.Show`. It fails alone on an empty name or one over 60 characters, a kind other than cash or owned, an amount below 0, a day that isn't 10 characters, a taken id, or an atlas with no asset board or calendar list.
+- Behaviour changes for that screen, from fail first: an atlas that doesn't name its asset board now fails the save as a whole (before, the item was saved off the board), and a name over 60 characters fails. The new record has only what the circuit writes, so no `state`, `jreq`, `alts` or `blueprint` keys; Budget's code already reads each as missing.
+- Language 11 adds one rule: a `set` doesn't write over what the circuit can't read. Setting a whole map entry that is there and doesn't fit the declared type fails (`SHAPE`) and writes nothing; setting one field inside such an entry still writes that field. Without it, a record that doesn't fit is left out of what the circuit reads, so `not option{Atlas.items[Item]}?` would pass for it and the set would write over it.
+- `Exp7Lang.propose(circuit, event, args, atlas)` is new: it runs the handlers as `fire` does and gives back their ops instead of applying them, so an app whose own store saves its changes (Budget) can save them.
+- Tests in exp7-jrender `tests/layer-lang.mjs` (144 checks, fifteen new, made-up data) and one new Rust test. The other Budget screens save as before; the next flows go one at a time.
+
 ### 2026-11-29 20:47 CT, Claude (option fields in the language, phase O1)
 
 - Matthew merged phase 7 and said yes to option fields next ("Yes, add them next"). Built as Exp7 1.8.140, language 10.
