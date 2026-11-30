@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30). Language version 9, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30). Language version 9, `Exp7Lang` in the lean,
 `circuit_version() = 9`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -583,6 +583,57 @@ Exp7Composer.BRIDGE              // { format: 'exp7-bridge/1', draft: 'exp7-view
 Exp7Composer.link(st, hello)     // true or FAIL: the bridge's version
 Exp7Composer.take(st, got, gone) // { taken, left }: drafts read, ids whose files are gone
 Exp7Composer.draft(st, id)       // the view as its draft file holds it; fromDraft(id, value) the other way
+```
+
+### The atlas repo (1.8.136, phase A5)
+
+From the apps talk: there is no publish step; a view goes to the person's atlas repo by itself once it is done with all its
+stages and is an established view. The platform pushes it, not the bridge, and views stay on the computer until then. The
+old version runs until the new one is released, versions are always the latest, and fail first and carry on holds for
+both. On a merge conflict the platform takes the repo's changes that don't clash with this computer's, keeps this
+computer's, and tries once more; any other problem keeps the local view. When the second try fails, the repo's version
+stands and the local edit stays a draft that goes through its stages again. Removing or moving a layer on an established
+view goes live at once.
+
+- **Where.** Each view is the file `views/ID.json` in the atlas repo, `exp7-view/1`, exactly `{ format, id, name, layers }`
+  with the same keys and bounds as a draft (layers top first, each `{ id, name }`, at most 64, names 1 to 60). At most 64
+  views and 1 MiB a file are read; a file not named `ID.json`, past the 64, over 1 MiB, not JSON or not an `exp7-view/1`
+  for its own id is left out alone (`composer:repo:ID`) and the composer says which and why.
+- **Reading.** Each time the shell syncs with GitHub (every 8 seconds once linked) it lists `views/` and reads again only
+  the files whose sha changed. A view the repo holds and this computer doesn't comes in, also with no bridge, so
+  established views show on any computer. A view both hold takes the repo's changes since it was last read. A view gone
+  from the repo stays here as a draft whose stages have to pass again; nothing brings it back to the repo by itself.
+- **Established.** A layer counts as having passed its stages once `Exp7Composer.pass` marks it (the art stages, phase 6,
+  call it) or once it is in the repo. A view not in the repo is established once it has layers and all of them have
+  passed. A view in the repo sends its passed layers in this computer's order, so a layer removed or moved is gone or
+  moved at once and a new layer joins once it has passed. Until phase 6 brings the stages, only views already in the repo
+  change there; nothing new is sent. Whether a layer has passed is kept while the page is open (phase 6 keeps it with
+  the drafts).
+- **Pushing.** After each act, after the bridge's drafts are read and after each read of the repo, the shell writes each
+  view whose established form differs from the repo's, with the sha it last read. A write that conflicts (409 or 422)
+  reads the repo's file again, joins it (`merge`: changes on one side only are taken, where both changed the same thing
+  this computer's change is kept, a layer the repo removed goes unless this computer changed it, a layer the repo added
+  comes in below the layer above it there, the order is this computer's unless only the repo reordered, more than 64
+  layers fails) and writes once more. When that fails too, `hold`: the repo's version stands, the composer says "Your
+  atlas repo's version of NAME stands. Your edit stays here as a draft and goes through its stages again.", and the view
+  sends nothing until every layer has passed again. Any other failed write keeps the local view, is said, and is tried
+  again only once the view changes; a write with no answer (offline) waits for the next sync.
+- **On screen.** The layers view says where the view stands ("Established: in your atlas repo. Removing or moving a layer
+  goes live at once; a new layer joins once it passes its stages." or "Not established yet: it goes to your atlas repo once
+  every layer has passed its stages."), each layer row says "Passed its stages" or "In its stages", and with no bridge the
+  view says "No bridge: drafts last until the page reloads. Established views still go to your atlas repo."
+
+```js
+Exp7Composer.REPO                    // { folder: 'views', format: 'exp7-view/1', MAX_FILE }
+Exp7Composer.repo(st, list)          // { taken, left }: the views folder as read, [{ id, value }] or [{ id, why }]
+Exp7Composer.toPush(st)              // [{ id, file }]: views whose established form differs from the repo's
+Exp7Composer.established(st, vid)    // { name, layers } or null
+Exp7Composer.merge(base, local, remote) // { name, layers } or FAIL
+Exp7Composer.pushed(st, id, file)    // the repo now holds file
+Exp7Composer.rebase(st, id, value)   // the file to write again, null, or FAIL, after a conflict
+Exp7Composer.hold(st, id, value)     // the second try failed: the repo's version stands
+Exp7Composer.pass(st, vid, lid)      // true or FAIL: the layer passed its last stage
+Exp7Composer.fromRepo(id, value)     // the view a repo file holds, or FAIL; file(id, v) the other way
 ```
 
 ## Loading: each declaration fails alone
