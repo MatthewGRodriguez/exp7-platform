@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-29 19:16 CT, Claude (apps platform, phase 6)
+
+- Matthew merged phase 5, and on which of your workflow page's test objects go he said: "keep none of them in the platform, keep whatever for testing elsewhere". So the platform carries no pipeline, proofs or test objects. Your workflow page and `tests/exp7-composer/composer-lib.mjs` stay here for testing.
+- Phase 6 is built (Exp7 1.8.137): your stages in the composer. In a layer's context view the person writes a brief and presses Start; that starts a run of eight stages: References, Spec, Geometry, Render, Trace, Drawing, States, Views. The person's agent does each stage on their computer and writes it into the layer's draft (`exp7-view-draft/2`: the sha256 of what it used, one line, and its files' hashes; the files stay on the computer). The person approves each stage, or asks for changes, with a click.
+- From the workflow review: an approval holds only for that run, that brief and that input (used up per run); a stage counts only once the stages before it are approved; a draft can't approve itself (approvals are the composer's own, kept in the browser); no defaults, so a value a stage needs that the brief or spec doesn't give makes that stage fail. Approving the last stage passes the layer, and the view goes to the atlas repo as in phase 5. The bridge is now composer 2.
+- Choices made for phase 6, open for Matthew or Ash to change: of your twelve stages, params became Spec, Moho is left out until its tool is chosen, and proofs, composition and the composer step aren't stages (the composer is where stages are reviewed, the view is where layers are composed); approvals live in the browser, not the atlas; the repo file still carries only each layer's id and name, so the art itself goes to the repo in a later phase.
+- The Chrome check on Matthew's Mac (a stand-in bridge, made-up data) passed after two small fixes. Tests are in exp7-jrender `tests/layer-composer.mjs` (144 checks). Next is phase 7: Budget in the app format.
+
 ### 2026-11-29 18:38 CT, Claude (apps platform, phase 5)
 
 - Matthew merged phase 4. Phase 5 is built (Exp7 1.8.136): established views go to the person's atlas repo by themselves, with no publish step. Each view is `views/ID.json` (`exp7-view/1`, the same keys and bounds as a draft). Each time the platform syncs with GitHub it reads the views folder (only changed files again), each file its own fail point, so established views show on any computer, also with no bridge. The platform pushes, not the bridge.
