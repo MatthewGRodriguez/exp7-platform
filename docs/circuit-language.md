@@ -875,3 +875,20 @@ composer working, unlinked, with `APP_INVALID` (offered 2, needed 1). Stopping t
 check found a bug: a layer added while the bridge was down was undone when it came back. After the fix (only a typed
 code starts fresh), the layer added meanwhile stayed and was written once the bridge was back, and a draft the agent
 changed meanwhile still won. The test page's storage was cleared after.
+
+The atlas repo (1.8.136, phase A5): checked in Chrome on Matthew's Mac (2026-11-30, the lean by its sha at 174165b and
+again at cf39eed, each matching release.json, made-up data only). The page's fetch was given a stand-in for GitHub's
+contents API for `views/` (the real repo was not touched). The first read found no views folder and nothing was sent.
+A view "Home" with two layers was not sent with one layer past its stages and was sent as `views/view1.json`
+(`exp7-view/1`, top first) once both had passed; the layers view then said "Established: in your atlas repo" and each
+row "Passed its stages". A new layer was not sent until it passed; moving and removing layers went to the repo at once.
+With the repo's file changed meanwhile (a layer renamed, one added on top), removing a layer here wrote, read the
+repo's file, joined both and wrote again, keeping both changes. With the second write failing too, the repo's version
+stood, the composer said "Your atlas repo's version of Home stands. Your edit stays here as a draft and goes through its
+stages again.", the view sent nothing, and once its layer passed again it was sent. A view another computer added came
+in; a file that was not JSON and one not named `ID.json` were left out alone with their reasons. A write refused with
+403 kept the view, said so and was not tried again until the view changed; a write with no network said it waits and
+went on the next push. On a fresh page with no bridge, both views came in from the repo and showed as established,
+with nothing sent. This check found two bugs: a file not named `ID.json` was named "my view.json.json" in the note, and
+a view just written was read again on the next sync. Both were fixed (cf39eed) and checked again. The test page's
+storage was cleared after.
