@@ -612,6 +612,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-29 19:50 CT, Claude (apps platform, the art in the atlas repo)
+
+- Matthew merged phase 6 and chose to put each layer's art in the atlas repo before Budget. Built as Exp7 1.8.138: the Views stage's files are the layer's art (1 to 32 files, .svg, .png, .webp or .json). Approving that stage checks them and releases them; the release is the person's own, kept in the browser with the approvals.
+- The agent keeps a run's files in its run folder, `~/Exp7/drafts/art/VIEW/LAYER/RUN/`. Before writing a view, the platform reads each released file through the bridge (new route `GET /art/VIEW/LAYER/RUN/PATH`, only inside that art folder, at most 2 MiB), checks its sha256 against the one approved and writes it as `art/SHA256.EXT` in the atlas repo; then the view file, now `exp7-view/2`, with each layer `{ id, name, art }`. Same art used twice is kept once.
+- Fail first and carry on: one file that fails stops only its view, said in the composer's note (no bridge or no GitHub: it waits for the next sync; a file changed after approval: it stays here). A layer's old art in the repo runs until a new one is released; another computer's release comes in and isn't sent back; a layer released here stays if the repo removed it. `exp7-view/1` files and older kept decisions fail with no upgrade. Composer and bridge are version 3.
+- Choices made here, open for Matthew or Ash to change: only the Views stage's files go to the repo (the other stages' files stay on the computer); the art types are svg, png, webp and json; 2 MiB a file. The Chrome check on Matthew's Mac (stand-in bridge and GitHub, made-up data) passed after two small fixes. Tests in exp7-jrender `tests/layer-composer.mjs` (167 checks). Next is phase 7: Budget in the app format.
+
 ### 2026-11-29 19:16 CT, Claude (apps platform, phase 6)
 
 - Matthew merged phase 5, and on which of your workflow page's test objects go he said: "keep none of them in the platform, keep whatever for testing elsewhere". So the platform carries no pipeline, proofs or test objects. Your workflow page and `tests/exp7-composer/composer-lib.mjs` stay here for testing.
