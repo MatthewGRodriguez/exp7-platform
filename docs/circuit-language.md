@@ -690,6 +690,53 @@ Exp7Composer.restore(st, kept)          // true, or FAIL (composer:decisions)
 Exp7Composer.act(st, 'composer:brief' | 'composer:approve:K' | 'composer:changes:K')
 ```
 
+### The art in the atlas repo (1.8.138)
+
+Matthew chose this before Budget (2026-11-29): each layer's art goes to the atlas repo with its view, so another computer
+gets the view and its art. Composer 3; the bridge must be composer 3 too (a bridge for composer 2 fails, and the composer
+runs without saving on this computer).
+
+- **What the art is.** The Views stage's files (the last stage) are the layer's art: 1 to 32 files, each `.svg`, `.png`,
+  `.webp` or `.json`, no name twice. Approving that stage checks them first: no files, or a file of another type, and the
+  approval fails with a note that names the file, and nothing changes (`composer:approve`).
+- **Where the agent keeps it.** A run's files are in its run folder on the person's computer,
+  `~/Exp7/drafts/art/VIEW/LAYER/RUN/` (the view's, the layer's and the run's ids), each listed by its path there. The
+  copied prompt says so, and that an art file is at most 2 MiB and is never changed after it is listed.
+- **A release.** Approving the Views stage releases its files (`pass(st, vid, lid, { run, files })`): the release is the
+  person's own, kept in the browser with the approvals (`exp7-composer-decisions/2`, now `{ format, approved, asks,
+  released }`). Kept decisions of `exp7-composer-decisions/1` are not read: the composer says to approve each stage again.
+- **The repo file** is `exp7-view/2`: each layer exactly `{ id, name, art }`, `art` the layer's files as `{ name, sha256 }`
+  under the same rules as a release. A repo file of `exp7-view/1`, or a layer whose art is not whole, is left out alone
+  (no upgrade). The art files themselves are `art/SHA256.EXT` at the top of the atlas repo, one file for each hash, so the
+  same art used twice is kept once.
+- **What goes.** A layer released here goes with its release. A layer the repo holds and this computer has not released
+  keeps the repo's art: its old version runs until a new one is released (before this, a layer whose run started again was
+  dropped from the repo until it passed; now it stays as it was). A layer neither released nor in the repo waits for its
+  stages. A view not in the repo goes once every layer is released. Once the repo holds a release it is done here, so
+  another computer's later release of that layer comes in and is not sent back; where both released the same layer, this
+  computer's is kept, and a layer released here stays when the repo removed it (`merge`'s fourth argument, `keep`).
+- **How it is sent.** `toPush` gives each view with `send`, the art files released here that its file names: `{ name,
+  sha256, path, from }`. Before writing the view file the shell lists the repo's `art/` folder once, and for each file not
+  there reads it from the bridge (`GET /art/VIEW/LAYER/RUN/PATH`), checks its sha256 against the one approved and writes
+  it as `art/SHA256.EXT`. A file the repo already holds (an answer other than a write, then found on reading it) counts as
+  there. One file that fails stops its view alone: with no bridge on this computer, or GitHub out of reach, the view waits
+  and goes on the next sync; a file whose hash is not the one approved, one over 2 MiB or one GitHub refuses leaves the view
+  here, said in the note, until what it sends changes. The view file is written only after all its art is in the repo.
+- **The bridge** (composer 3) gives a run's art files with its code: `GET /art/VIEW/LAYER/RUN/PATH`, the ids as for a
+  draft and each part of the path letters, digits, `_`, `.` and `-` (never `.` or `..`), only inside its drafts folder's
+  `art` folder (a link out of it is refused) and at most 2 MiB (413). It prints where the art goes when it starts.
+- **On screen.** A layer's context view lists its art under "Its art goes to your atlas repo with the view" (released
+  here) or "Its art in your atlas repo", each file by its name and the start of its hash.
+
+```js
+Exp7Composer.REPO                       // { folder: 'views', art: 'art', format: 'exp7-view/2', MAX_FILE, MAX_ART, TYPES }
+Exp7Composer.artWhy(files)              // null when files can be a layer's art, or what is wrong
+Exp7Composer.artPath(file)              // 'art/SHA256.EXT'
+Exp7Composer.pass(st, vid, lid, art)    // art = { run, files }: true, or FAIL
+Exp7Composer.toPush(st)                 // [{ id, file, send: [{ name, sha256, path, from }] }]
+Exp7Composer.merge(base, local, remote, keep)
+```
+
 ## Loading: each declaration fails alone
 
 When a circuit loads, each declaration is parsed and checked on its own. One that doesn't parse or fails a check is left

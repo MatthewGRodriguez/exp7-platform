@@ -13502,8 +13502,9 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 </script>
 <script type="text/plain" id="composer-bridge" data-exp7-shared="composer-bridge">
 #!/usr/bin/env python3
-# Exp7 bridge for composer 2 (exp7-bridge/1). It links the Exp7 composer, open in a browser on this computer, to the
-# view drafts kept in a folder on this computer. It never reads or writes the atlas repo, and listens only on this
+# Exp7 bridge for composer 3 (exp7-bridge/1). It links the Exp7 composer, open in a browser on this computer, to the
+# view drafts kept in a folder on this computer, and gives the composer the art files the agent made there (FOLDER/art/
+# VIEW/LAYER/RUN/...) to send with a view. It never reads or writes the atlas repo, and listens only on this
 # computer (127.0.0.1). Python 3.8 or later, standard library only. Strict fail and carry on: a request that is wrong
 # fails alone and the bridge keeps serving; a bridge that can't start (the port is taken, the folder can't be made, the
 # code file is not one) stops with a line saying why.
@@ -13511,11 +13512,13 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 import argparse, hashlib, hmac, json, os, re, secrets, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-COMPOSER = 2                     # the composer version this bridge is for; the composer refuses any other
+COMPOSER = 3                     # the composer version this bridge is for; the composer refuses any other
 PORT = 47807
 MAX_FILE = 1024 * 1024           # a draft is at most 1 MiB
 MAX_DRAFTS = 64                  # at most 64 drafts are listed, in name order
+MAX_ART = 2 * 1024 * 1024        # an art file is at most 2 MiB
 ID = re.compile(r'^[A-Za-z][A-Za-z0-9_]{0,39}$')
+PART = re.compile(r'^[A-Za-z0-9_][A-Za-z0-9_.\-]{0,199}$')   # one part of an art file's path: never . or ..
 CODE = re.compile(r'^[0-9A-F]{4}-[0-9A-F]{4}$')
 HOSTS = ('127.0.0.1:%d' % PORT, 'localhost:%d' % PORT)
 
@@ -13583,6 +13586,20 @@ def handler(folder, code):
                 return None
             return m.group(1), os.path.join(folder, m.group(1) + '.json')
 
+        def art(self):
+            """GET /art/VIEW/LAYER/RUN/PATH: an art file the agent made for a layer's run, as bytes; only inside FOLDER/art."""
+            parts = self.path[len('/art/'):].split('/')
+            if len(self.path) > 600 or len(parts) < 4 or not all(ID.match(p) for p in parts[:3]) or not all(PART.match(p) for p in parts[3:]):
+                return self.reply(404, {'error': 'no such art file'})
+            base = os.path.realpath(os.path.join(folder, 'art'))
+            path = os.path.realpath(os.path.join(base, *parts))
+            if not path.startswith(base + os.sep) or not os.path.isfile(path):
+                return self.reply(404, {'error': 'no such art file'})
+            if os.path.getsize(path) > MAX_ART:
+                return self.reply(413, {'error': 'an art file is at most 2 MiB'})
+            with open(path, 'rb') as f:
+                return self.reply(200, f.read(), 'application/octet-stream')
+
         def do_OPTIONS(self):
             if self.headers.get('Host') not in HOSTS:
                 return self.reply(403, {'error': 'host'})
@@ -13607,6 +13624,8 @@ def handler(folder, code):
                     with open(os.path.join(folder, n), 'rb') as f:
                         out.append({'id': n[:-5], 'sha': hashlib.sha256(f.read()).hexdigest()})
                 return self.reply(200, {'drafts': out, 'left': len(names) - len(out)})
+            if self.path.startswith('/art/'):
+                return self.art()
             got = self.draft_path()
             if got is None:
                 return
@@ -13664,6 +13683,7 @@ def main():
         stop('port %d on 127.0.0.1 is not free (%s); is a bridge already running?' % (PORT, e.strerror))
     print('Exp7 bridge for composer %d' % COMPOSER)
     print('Drafts: ' + folder)
+    print('Art: ' + os.path.join(folder, 'art', 'VIEW', 'LAYER', 'RUN'))
     print('Bridge code: ' + code)
     print('Listening on http://127.0.0.1:%d (stop with Ctrl-C)' % PORT, flush=True)
     try:
@@ -13709,14 +13729,19 @@ if __name__ == '__main__':
  *   never taken from a draft) and holds only for that run, that brief and that input: a new brief, or a stage made again from
  *   other input, needs a fresh click. A stage counts only once every stage before it is approved. When the last is approved
  *   the layer has passed its stages (pass()). The platform carries no pipeline and no test objects: the work is the agent's.
+ * - the art (1.8.138): the Views stage's files are the layer's art. Approving that stage releases them: the layer's art goes to
+ *   the atlas repo with its view (exp7-view/2, each layer { id, name, art }), each file as art/SHA256.EXT, read from the agent's
+ *   run folder through the bridge and checked against the hash that was approved. Until a release is in the repo, the repo's
+ *   art for that layer runs (another computer's release comes in unless this computer released the layer too). A release is the
+ *   person's own, kept in the browser with their approvals.
  * No throw, no try/catch, no || defaults. */
 (function (root) {
   'use strict';
   var F = root.Exp7Fail, FAIL = F.FAIL, X = root.Exp7VM;
-  var ID = 'composer', VERSION = 2, MAX = 64, NAME = 60, BRIEF = 2000, TEXT = 2000, FILES = 32;
+  var ID = 'composer', VERSION = 3, MAX = 64, NAME = 60, BRIEF = 2000, TEXT = 2000, FILES = 32;
   var ROUTES = ['setup', 'layers', 'layer'];
   var BRIDGE = Object.freeze({ format: 'exp7-bridge/1', draft: 'exp7-view-draft/2', url: 'http://127.0.0.1:47807', MAX_FILE: 1048576 });
-  var REPO = Object.freeze({ folder: 'views', format: 'exp7-view/1', MAX_FILE: 1048576 });
+  var REPO = Object.freeze({ folder: 'views', art: 'art', format: 'exp7-view/2', MAX_FILE: 1048576, MAX_ART: 2097152, TYPES: Object.freeze(['svg', 'png', 'webp', 'json']) });
   var IDS = /^[A-Za-z][A-Za-z0-9_]{0,39}$/, CODE = /^[0-9A-F]{4}-[0-9A-F]{4}$/, HASH = /^[0-9a-f]{64}$/, PATH = /^[A-Za-z0-9_][A-Za-z0-9_.\-]*(\/[A-Za-z0-9_][A-Za-z0-9_.\-]*)*$/;
   /* the art stages, in order (phase 6): what the agent makes at each, for the person to approve */
   var STAGES = Object.freeze([
@@ -13759,8 +13784,9 @@ if __name__ == '__main__':
    * held marks the views whose edit the repo refused twice ({ VIEW: true }): drafts again, until their stages pass again.
    * runs holds each layer's run as its draft has it ({ VIEW: { LAYER: { id, brief, stages } } }); approved holds the person's
    * approvals ({ VIEW: { LAYER: { run, brief, inputs: [input or null] } } }) and asks the changes they asked for ({ VIEW:
-   * { LAYER: { run, brief, stage, input, text } } }): these two are the composer's own, kept in the browser by the shell. */
-  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, fields: { view: '', layer: '', code: '', brief: '', ask: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {} }; }
+   * { LAYER: { run, brief, stage, input, text } } }), and released the art released by approving a layer's last stage and not
+   * in the repo yet ({ VIEW: { LAYER: { run, files } } }): these three are the composer's own, kept in the browser by the shell. */
+  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, fields: { view: '', layer: '', code: '', brief: '', ask: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {} }; }
   function viewOf(st, id) { return typeof id === 'string' && own(st.atlas.views, id) ? st.atlas.views[id] : null; }
   function layerOf(st, id) { var v = viewOf(st, st.view); return v ? v.layers.filter(function (l) { return l.id === id; })[0] : undefined; }
   /* fresh(taken, stem) -> stem1, stem2, ...: the first that is not taken */
@@ -13768,8 +13794,9 @@ if __name__ == '__main__':
   /* slot(map, vid) -> map[vid], made empty when it is not there yet */
   function slot(map, vid) { if (!own(map, vid)) map[vid] = {}; return map[vid]; }
   function runOf(st, vid, lid) { return own(st.runs, vid) && own(st.runs[vid], lid) ? st.runs[vid][lid] : null; }
-  /* forget(st, vid, lid): a removed layer takes its run, approvals and asks with it */
-  function forget(st, vid, lid) { [st.runs, st.approved, st.asks, st.done].forEach(function (m) { if (own(m, vid)) delete m[vid][lid]; }); }
+  function releasedOf(st, vid, lid) { return own(st.released, vid) && own(st.released[vid], lid) ? st.released[vid][lid] : null; }
+  /* forget(st, vid, lid): a removed layer takes its run, approvals, asks and release with it */
+  function forget(st, vid, lid) { [st.runs, st.approved, st.asks, st.done, st.released].forEach(function (m) { if (own(m, vid)) delete m[vid][lid]; }); }
   /* approvedTo(st, vid, lid, k) -> true when stages 0 to k all hold the person's approval for this run, this brief and the
    * input the agent wrote: an approval for another run, brief or input does not count (it was used up) */
   function approvedTo(st, vid, lid, k) {
@@ -13834,12 +13861,14 @@ if __name__ == '__main__':
           if (!t.length || t.length > TEXT) return F.with('DATA_MISSING', { app: ID, detail: 'say what to change, in 1 to ' + TEXT + ' characters' });
           tx.stage(function () { slot(st.asks, vid1)[lid1] = { run: r1.id, brief: r1.brief, stage: k, input: input, text: t }; st.fields.ask = ''; });
         } else {
+          var last = k === STAGES.length - 1, why = last ? artWhy(r1.stages[k].result.files) : null;
+          if (why !== null) return F.with('DATA_MISSING', { app: ID, detail: why });
           tx.stage(function () {
             var ap = slot(st.approved, vid1), cur = ap[lid1];
             if (!cur || cur.run !== r1.id || cur.brief !== r1.brief) cur = ap[lid1] = { run: r1.id, brief: r1.brief, inputs: STAGES.map(function () { return null; }) };
             cur.inputs[k] = input;
             var ask = slot(st.asks, vid1)[lid1]; if (ask && ask.stage === k) delete st.asks[vid1][lid1];
-            if (k === STAGES.length - 1) pass(st, vid1, lid1);
+            if (last) pass(st, vid1, lid1, { run: r1.id, files: r1.stages[k].result.files });
           });
         } }
       else return bad('no composer act ' + a);
@@ -13887,7 +13916,28 @@ if __name__ == '__main__':
         asked: q && stageState(st, id, l.id, q.stage) === 'changes' ? { stage: q.stage, text: q.text } : null } };
     }) };
   }
-  function copyStage(g) { return g === null ? null : { input: g.input, result: { text: g.result.text, files: g.result.files.map(function (f) { return { name: f.name, sha256: f.sha256 }; }) } }; }
+  function copyStage(g) { return g === null ? null : { input: g.input, result: { text: g.result.text, files: copyFiles(g.result.files) } }; }
+  function copyFiles(files) { return files.map(function (f) { return { name: f.name, sha256: f.sha256 }; }); }
+  /* fileWhy(f) -> null when f is exactly { name, sha256 }, name a relative path (no .., no leading /), or what is wrong */
+  function fileWhy(f) {
+    if (f === null || typeof f !== 'object' || Array.isArray(f) || !keys(f, ['name', 'sha256'])) return 'a file is exactly { name, sha256 }';
+    if (typeof f.name !== 'string' || f.name.length > 200 || !PATH.test(f.name) || f.name.split('/').indexOf('..') >= 0) return 'a file\'s name is a relative path';
+    if (typeof f.sha256 !== 'string' || !HASH.test(f.sha256)) return 'a file\'s sha256 is 64 lower-case hex digits';
+    return null;
+  }
+  function typeOf(name) { var m = /\.([a-z0-9]+)$/.exec(name); return m ? m[1] : ''; }
+  /* artWhy(files) -> null when files can be a layer's art, or what is wrong: 1 to 32 files, each { name, sha256 }, each .svg,
+   * .png, .webp or .json, no name twice */
+  function artWhy(files) {
+    var say = 'the Views stage\'s files are the layer\'s art: 1 to ' + FILES + ' files, each .' + REPO.TYPES.join(', .').replace(/, \.([a-z]+)$/, ' or .$1');
+    if (!Array.isArray(files) || !files.length || files.length > FILES) return say;
+    for (var i = 0; i < files.length; i++) {
+      var w = fileWhy(files[i]); if (w !== null) return w;
+      if (REPO.TYPES.indexOf(typeOf(files[i].name)) < 0) return say + ' (' + files[i].name + ' is not)';
+      for (var j = 0; j < i; j++) if (files[j].name === files[i].name) return 'the layer\'s art names ' + files[i].name + ' twice';
+    }
+    return null;
+  }
   /* fromRun(value) -> { id, brief, stages }, or FAIL: a layer's run in a draft, exactly { id, brief, stages, approved, asked }.
    * stages has one entry for each stage, null or exactly { input, result }: input a sha256 (64 lower-case hex digits), result
    * exactly { text, files }, text 0 to 2000 characters, files at most 32, each exactly { name, sha256 }, name a relative path
@@ -13909,21 +13959,18 @@ if __name__ == '__main__':
       if (res === null || typeof res !== 'object' || Array.isArray(res) || !keys(res, ['text', 'files'])) return bad('stage ' + (k + 1) + '\'s result is exactly { text, files }');
       if (typeof res.text !== 'string' || res.text.length > TEXT) return bad('stage ' + (k + 1) + '\'s text is at most ' + TEXT + ' characters');
       if (!Array.isArray(res.files) || res.files.length > FILES) return bad('stage ' + (k + 1) + ' lists at most ' + FILES + ' files');
-      for (var i = 0; i < res.files.length; i++) {
-        var f = res.files[i];
-        if (f === null || typeof f !== 'object' || Array.isArray(f) || !keys(f, ['name', 'sha256'])) return bad('a file is exactly { name, sha256 }');
-        if (typeof f.name !== 'string' || f.name.length > 200 || !PATH.test(f.name) || f.name.split('/').indexOf('..') >= 0) return bad('a file\'s name is a relative path');
-        if (typeof f.sha256 !== 'string' || !HASH.test(f.sha256)) return bad('a file\'s sha256 is 64 lower-case hex digits');
-      }
+      for (var i = 0; i < res.files.length; i++) { var fw = fileWhy(res.files[i]); if (fw !== null) return bad(fw); }
       stages.push(copyStage(g));
     }
     return { id: r.id, brief: r.brief, stages: stages };
   }
   /* fromDraft(id, value) -> the view a draft file holds, or FAIL. Exactly these keys, none implied: format, id (the file's
    * name), name (1 to 60 characters), layers (at most 64, top first, each exactly { id, name }, no id twice). */
-  function fromDraft(id, value) { return parse(id, value, BRIDGE.draft, 'a draft', true); }
-  /* parse(id, value, format, what) -> { name, layers }, or FAIL: a draft or a repo view, exactly as fromDraft says */
-  function parse(id, value, format, what, runs) {
+  function fromDraft(id, value) { return parse(id, value, BRIDGE.draft, 'a draft', 'draft'); }
+  /* parse(id, value, format, what, kind) -> { name, layers }, or FAIL: a draft (kind draft: also its runs) or a repo view (kind
+   * repo: each layer exactly { id, name, art }, art as artWhy says), exactly as fromDraft says */
+  function parse(id, value, format, what, kind) {
+    var runs = kind === 'draft';
     var d = value;
     if (d === null || typeof d !== 'object' || Array.isArray(d) || !keys(d, ['format', 'id', 'name', 'layers'])) return bad(what + ' is exactly { format, id, name, layers }');
     if (d.format !== format) return bad(what + ' is ' + format);
@@ -13933,11 +13980,12 @@ if __name__ == '__main__':
     var seen = {}, layers = [], got = {};
     for (var i = 0; i < d.layers.length; i++) {
       var l = d.layers[i], withRun = runs === true && l !== null && typeof l === 'object' && own(l, 'run');
-      if (l === null || typeof l !== 'object' || Array.isArray(l) || !keys(l, withRun ? ['id', 'name', 'run'] : ['id', 'name'])) return bad(runs === true ? 'a layer is exactly { id, name } or { id, name, run }' : 'a layer is exactly { id, name }');
+      if (l === null || typeof l !== 'object' || Array.isArray(l) || !keys(l, withRun ? ['id', 'name', 'run'] : runs ? ['id', 'name'] : ['id', 'name', 'art'])) return bad(runs === true ? 'a layer is exactly { id, name } or { id, name, run }' : 'a layer is exactly { id, name, art }');
       if (typeof l.id !== 'string' || !IDS.test(l.id) || own(seen, l.id)) return bad('layer ' + i + ' has no id of its own');
       if (!named(l.name)) return bad('a layer\'s name is 1 to ' + NAME + ' characters');
       if (withRun) { var r = fromRun(l.run); if (r === FAIL) return FAIL; got[l.id] = r; }
-      seen[l.id] = true; layers.push({ id: l.id, name: l.name });
+      if (!runs) { var aw = artWhy(l.art); if (aw !== null) return bad('layer ' + l.id + ': ' + aw); }
+      seen[l.id] = true; layers.push(runs ? { id: l.id, name: l.name } : { id: l.id, name: l.name, art: copyFiles(l.art) });
     }
     return runs === true ? { name: d.name, layers: layers, runs: got } : { name: d.name, layers: layers };
   }
@@ -13964,44 +14012,66 @@ if __name__ == '__main__':
   }
   /* ---------------- the atlas repo ---------------- */
   function copyView(v) { return { name: v.name, layers: v.layers.map(function (l) { return { id: l.id, name: l.name }; }) }; }
+  /* repoView(v) -> a copy of a view as the repo holds it, each layer with its art */
+  function repoView(v) { return { name: v.name, layers: v.layers.map(function (l) { return { id: l.id, name: l.name, art: copyFiles(l.art) }; }) }; }
+  /* artPath(f) -> where an art file is kept in the atlas repo: art/SHA256.EXT */
+  function artPath(f) { return REPO.art + '/' + f.sha256 + '.' + typeOf(f.name); }
+  /* pending(st, vid) -> the layers of a view whose release is not in the repo yet: this computer changed them */
+  function pending(st, vid) { return own(st.released, vid) ? Object.keys(st.released[vid]) : []; }
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   function ids(v) { return v.layers.map(function (l) { return l.id; }); }
   /* isDone: a layer has passed its stages when pass() marked it, or when the person's kept approvals cover every stage of its
    * run (so a layer passes again when its draft is read back after a reload) */
   function isDone(st, vid, lid) { return (own(st.done, vid) && own(st.done[vid], lid)) || approvedTo(st, vid, lid, STAGES.length - 1); }
   function inRepo(st, vid) { return st.repo !== null && own(st.repo.views, vid); }
-  /* fromRepo(id, value) -> the view a repo file holds, or FAIL: exp7-view/1, the same keys and bounds as a draft */
-  function fromRepo(id, value) { return parse(id, value, REPO.format, 'a repo view'); }
-  /* file(id, v) -> the repo file for view v: { format: exp7-view/1, id, name, layers } */
-  function file(id, v) { var c = copyView(v); return { format: REPO.format, id: id, name: c.name, layers: c.layers }; }
-  /* established(st, vid) -> the view as the repo should hold it ({ name, layers }), or null when it has nothing to send. A view
-   * not in the repo is established once it has layers and every one has passed its stages. A view in the repo sends its layers
-   * that have passed their stages, in this computer's order: one removed or moved is gone or moved at once, a new one joins
-   * once it has passed. A held view sends nothing. */
+  /* fromRepo(id, value) -> the view a repo file holds, or FAIL: exp7-view/2, the same keys and bounds as a draft, each layer
+   * exactly { id, name, art } */
+  function fromRepo(id, value) { return parse(id, value, REPO.format, 'a repo view', 'repo'); }
+  /* file(id, v) -> the repo file for view v: { format: exp7-view/2, id, name, layers } */
+  function file(id, v) { var c = repoView(v); return { format: REPO.format, id: id, name: c.name, layers: c.layers }; }
+  /* established(st, vid) -> the view as the repo should hold it ({ name, layers }, each layer with its art), or null when it has
+   * nothing to send. A layer released here goes with the art it released; a layer the repo holds and this computer has not
+   * released keeps the repo's art (its old version runs until a new one is released); a layer neither released nor in the
+   * repo is left out until it passes its stages. A view not in the repo is established once it has layers and every one is
+   * released. In this computer's order: a layer removed or moved is gone or moved at once. A held view sends nothing. */
   function established(st, vid) {
     var v = viewOf(st, vid); if (!v || own(st.held, vid)) return null;
-    var done = v.layers.filter(function (l) { return isDone(st, vid, l.id); });
-    if (!inRepo(st, vid) && (!v.layers.length || done.length !== v.layers.length)) return null;
-    return copyView({ name: v.name, layers: done });
+    var rv = inRepo(st, vid) ? st.repo.views[vid] : null, out = [];
+    v.layers.forEach(function (l) {
+      var rel = releasedOf(st, vid, l.id), there = rv ? rv.layers.filter(function (x) { return x.id === l.id; })[0] : undefined;
+      if (rel) out.push({ id: l.id, name: l.name, art: copyFiles(rel.files) });
+      else if (there) out.push({ id: l.id, name: l.name, art: copyFiles(there.art) });
+    });
+    if (!rv && (!v.layers.length || out.length !== v.layers.length)) return null;
+    return { name: v.name, layers: out };
   }
-  /* toPush(st) -> [{ id, file }]: each view whose established form differs from what the repo holds; none until the repo has
-   * been read (whether a view is in it is not known before) */
+  /* toPush(st) -> [{ id, file, send }]: each view whose established form differs from what the repo holds; none until the repo
+   * has been read (whether a view is in it is not known before). send lists the art files released here that the file names:
+   * [{ name, sha256, path (in the repo), from (the bridge's path to the file in the agent's run folder) }], each once. */
   function toPush(st) {
     if (st.repo === null) return [];
     return Object.keys(st.atlas.views).map(function (id) {
       var e = established(st, id);
-      return e === null || (inRepo(st, id) && same(e, st.repo.views[id])) ? null : { id: id, file: file(id, e) };
+      if (e === null || (inRepo(st, id) && same(e, st.repo.views[id]))) return null;
+      var send = [], seen = {};
+      e.layers.forEach(function (l) {
+        var lid = l.id, rel = releasedOf(st, id, lid); if (!rel) return;
+        rel.files.forEach(function (f) { var p = artPath(f); if (own(seen, p)) return; seen[p] = true;
+          send.push({ name: f.name, sha256: f.sha256, path: p, from: '/art/' + id + '/' + lid + '/' + rel.run + '/' + f.name }); });
+      });
+      return { id: id, file: file(id, e), send: send };
     }).filter(function (x) { return x !== null; });
   }
-  /* merge(base, local, remote) -> { name, layers }, or FAIL: what both sides made of base (the repo's version last read).
-   * Changes on one side only are taken; where both changed the same thing, this computer's (local) change is kept. A layer the
-   * repo removed goes unless this computer changed it; a layer the repo added comes in below the layer above it there (on top
-   * when none is here). The order is this computer's, unless only the repo reordered. More than 64 layers fails. */
-  function merge(base, local, remote) {
+  /* merge(base, local, remote, keep) -> { name, layers }, or FAIL: what both sides made of base (the repo's version last read).
+   * Changes on one side only are taken; where both changed the same thing, this computer's (local) change is kept. keep lists
+   * the layers this computer changed besides their names (their art, released here). A layer the repo removed goes unless this
+   * computer changed it; a layer the repo added comes in below the layer above it there (on top when none is here). The order
+   * is this computer's, unless only the repo reordered. More than 64 layers fails. */
+  function merge(base, local, remote, keep) {
     function by(v) { var m = {}; v.layers.forEach(function (l) { m[l.id] = l; }); return m; }
     var B = by(base), Lm = by(local), R = by(remote), out = [];
     local.layers.forEach(function (l) {
-      var inB = own(B, l.id), inR = own(R, l.id), mine = !inB || B[l.id].name !== l.name;
+      var inB = own(B, l.id), inR = own(R, l.id), mine = !inB || B[l.id].name !== l.name || keep.indexOf(l.id) >= 0;
       if (inB && !inR && !mine) return;
       out.push({ id: l.id, name: !mine && inR ? R[l.id].name : l.name });
     });
@@ -14041,7 +14111,7 @@ if __name__ == '__main__':
         var r = fromRepo(g.id, g.value); if (r === FAIL) return FAIL;
         var v = viewOf(st, g.id);
         if (!v && Object.keys(st.atlas.views).length >= MAX) return bad('the composer holds at most ' + MAX + ' views');
-        var m = v ? merge(own(was, g.id) ? was[g.id] : r, v, r) : copyView(r); if (m === FAIL) return FAIL;
+        var m = v ? merge(own(was, g.id) ? was[g.id] : r, v, r, pending(st, g.id)) : copyView(r); if (m === FAIL) return FAIL;
         tx.stage(function () { now[g.id] = r; st.atlas.views[g.id] = m; st.done[g.id] = marks(st, g.id, m, r); out.taken.push(g.id); });
         return true;
       }, function (f) { if (own(was, g.id)) now[g.id] = was[g.id]; out.left.push({ id: g.id, file: typeof g.file === 'string' ? g.file : g.id + '.json', why: f.detail }); });
@@ -14052,8 +14122,11 @@ if __name__ == '__main__':
     if (out.left.length) st.note = { text: 'Left out from your atlas repo: ' + out.left.map(function (l) { return REPO.folder + '/' + l.file + ' (' + l.why + ')'; }).join('; ') + '.', bad: true };
     return out;
   }
-  /* pushed(st, id, f): the repo now holds file f for view id */
-  function pushed(st, id, f) { if (st.repo !== null) st.repo.views[id] = copyView(f); }
+  /* pushed(st, id, f): the repo now holds file f for view id: a release it holds is done */
+  function pushed(st, id, f) {
+    if (st.repo !== null) st.repo.views[id] = repoView(f);
+    f.layers.forEach(function (l) { var rel = releasedOf(st, id, l.id); if (rel && same(rel.files, l.art)) delete st.released[id][l.id]; });
+  }
   /* rebase(st, id, value) -> the file to write again, or null when the view has nothing to send now, or FAIL: the push of view
    * id found the repo changed meanwhile; value is the repo's file now (null when it is gone). This computer's view takes the
    * repo's changes (merge, with the version last read as the base) and the second try sends what results. */
@@ -14063,7 +14136,7 @@ if __name__ == '__main__':
       if (value === null) { tx.stage(function () { delete st.repo.views[id]; }); }
       else {
         var r = fromRepo(id, value); if (r === FAIL) return FAIL;
-        var m = merge(inRepo(st, id) ? st.repo.views[id] : r, v, r); if (m === FAIL) return FAIL;
+        var m = merge(inRepo(st, id) ? st.repo.views[id] : r, v, r, pending(st, id)); if (m === FAIL) return FAIL;
         tx.stage(function () { st.repo.views[id] = r; st.atlas.views[id] = m; st.done[id] = marks(st, id, m, r); });
       }
       return true;
@@ -14077,32 +14150,37 @@ if __name__ == '__main__':
   function hold(st, id, value) {
     var r = value === null ? FAIL : F.context('composer:push:' + id, function () { return fromRepo(id, value); }, function () {});
     if (st.repo !== null) { if (r !== FAIL) st.repo.views[id] = r; }
-    st.held[id] = true; st.done[id] = {}; delete st.approved[id];
+    st.held[id] = true; st.done[id] = {}; delete st.approved[id]; delete st.released[id];
     var v = viewOf(st, id);
     st.note = { text: 'Your atlas repo\'s version of ' + (v ? v.name : id) + ' stands. Your edit stays here as a draft and goes through its stages again.', bad: true };
   }
-  /* pass(st, vid, lid) -> true or FAIL: layer lid of view vid has passed its last stage (the art stages, phase 6, call this). A
-   * held view whose layers have all passed again is no longer held. */
-  function pass(st, vid, lid) {
+  /* pass(st, vid, lid, art) -> true or FAIL: layer lid of view vid has passed its last stage (approving it calls this), and art
+   * ({ run, files }: the run and its Views stage's files) is released, to go to the repo with the view. A held view whose
+   * layers have all passed again is no longer held. */
+  function pass(st, vid, lid, art) {
     var v = viewOf(st, vid); if (!v || !v.layers.some(function (l) { return l.id === lid; })) return bad('no layer ' + lid + ' in view ' + vid);
+    if (art === null || typeof art !== 'object' || typeof art.run !== 'string' || !IDS.test(art.run)) return bad('a release names its run');
+    var why = artWhy(art.files); if (why !== null) return bad(why);
     if (!own(st.done, vid)) st.done[vid] = {};
-    st.done[vid][lid] = true;
+    st.done[vid][lid] = true; slot(st.released, vid)[lid] = { run: art.run, files: copyFiles(art.files) };
     if (own(st.held, vid) && v.layers.every(function (l) { return isDone(st, vid, l.id); })) delete st.held[vid];
     return true;
   }
-  /* decisions(st) -> { format, approved, asks }: the person's approvals and asks, for the shell to keep in the browser */
-  function decisions(st) { return { format: 'exp7-composer-decisions/1', approved: JSON.parse(JSON.stringify(st.approved)), asks: JSON.parse(JSON.stringify(st.asks)) }; }
+  /* decisions(st) -> { format, approved, asks, released }: the person's approvals, asks and releases, for the shell to keep in
+   * the browser */
+  function decisions(st) { var c = function (o) { return JSON.parse(JSON.stringify(o)); }; return { format: 'exp7-composer-decisions/2', approved: c(st.approved), asks: c(st.asks), released: c(st.released) }; }
   /* restore(st, saved) -> true or FAIL (composer:decisions): what decisions() gave, as the shell kept it. Each entry must have
    * its shape; a record that does not is left out whole (no approval is guessed), and the composer says so. */
   function restore(st, saved) {
     return F.context('composer:decisions', function (tx) {
       var d = saved;
-      if (d === null || typeof d !== 'object' || Array.isArray(d) || !keys(d, ['format', 'approved', 'asks']) || d.format !== 'exp7-composer-decisions/1') return bad('the kept decisions are not exp7-composer-decisions/1');
+      if (d === null || typeof d !== 'object' || Array.isArray(d) || !keys(d, ['format', 'approved', 'asks', 'released']) || d.format !== 'exp7-composer-decisions/2') return bad('the kept decisions are not exp7-composer-decisions/2');
       function each(m, ok) { return m !== null && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).every(function (v) { var x = m[v]; return IDS.test(v) && x !== null && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).every(function (l) { return IDS.test(l) && ok(x[l]); }); }); }
       var okA = each(d.approved, function (a) { return a !== null && typeof a === 'object' && keys(a, ['run', 'brief', 'inputs']) && typeof a.run === 'string' && typeof a.brief === 'string' && Array.isArray(a.inputs) && a.inputs.length === STAGES.length && a.inputs.every(function (x) { return x === null || (typeof x === 'string' && HASH.test(x)); }); });
       var okQ = each(d.asks, function (q) { return q !== null && typeof q === 'object' && keys(q, ['run', 'brief', 'stage', 'input', 'text']) && typeof q.run === 'string' && typeof q.brief === 'string' && Number.isInteger(q.stage) && q.stage >= 0 && q.stage < STAGES.length && typeof q.input === 'string' && HASH.test(q.input) && typeof q.text === 'string' && q.text.length > 0 && q.text.length <= TEXT; });
-      if (!okA || !okQ) return bad('a kept approval or ask is not whole');
-      tx.stage(function () { st.approved = JSON.parse(JSON.stringify(d.approved)); st.asks = JSON.parse(JSON.stringify(d.asks)); });
+      var okR = each(d.released, function (r) { return r !== null && typeof r === 'object' && keys(r, ['run', 'files']) && typeof r.run === 'string' && IDS.test(r.run) && artWhy(r.files) === null; });
+      if (!okA || !okQ || !okR) return bad('a kept approval, ask or release is not whole');
+      tx.stage(function () { st.approved = JSON.parse(JSON.stringify(d.approved)); st.asks = JSON.parse(JSON.stringify(d.asks)); st.released = JSON.parse(JSON.stringify(d.released)); });
       return true;
     }, function () { st.note = { text: 'Your approvals kept in this browser could not be read, so none are counted: approve each stage again.', bad: true }; });
   }
@@ -14142,10 +14220,14 @@ if __name__ == '__main__':
       '   Work only on the first stage whose approved entry is null. When it is done, set that stage to { input, result }: input is',
       '   the sha256 (64 lower-case hex digits) of everything you used for it (the brief, earlier stages\' files, scripts, settings),',
       '   result is { text, files }: one plain line on what you made, and each file you made as { name, sha256 }, its path relative',
-      '   to the run\'s folder. Keep the files on this computer; never put secrets in a draft. Then wait: the person approves the',
+      '   to the run\'s folder, ~/Exp7/drafts/art/VIEW/LAYER/RUN (the view\'s, the layer\'s and the run\'s ids). Keep the files there,',
+      '   on this computer; never put secrets in a draft or a file. Then wait: the person approves the',
       '   stage, or asks for changes, in the composer. Their approvals show in approved, and a change they ask for in asked. Never',
       '   write approved or asked yourself, and never run a stage before the one before it is approved. Nothing is assumed: a',
-      '   value a stage needs that the brief or spec does not give makes that stage fail; say so in its text.'].join('\n');
+      '   value a stage needs that the brief or spec does not give makes that stage fail; say so in its text.',
+      '6. The art. The ' + STAGES[STAGES.length - 1].name + ' stage\'s files are the layer\'s art: 1 to ' + FILES + ' files, each .' + REPO.TYPES.join(', .') + ', at most',
+      '   2 MiB, kept in the run\'s folder. When the person approves that stage, the platform reads them through the bridge,',
+      '   checks each against its sha256 and sends them to the atlas repo with the view. Never change a file after it is listed.'].join('\n');
   }
   /* prompt() -> the whole text the person copies: the steps and the bridge script, or FAIL when the script is missing */
   function prompt() { var s = script(); return s === FAIL ? FAIL : steps() + '\n\nThe bridge script (exp7-bridge.py):\n\n' + s; }
@@ -14209,9 +14291,16 @@ if __name__ == '__main__':
       X.text('where', 'In ' + v.name + ', layer ' + (v.layers.indexOf(l) + 1) + ' of ' + v.layers.length + ' from the top.', 'muted'),
       X.col('context', v.layers.map(function (o) { return X.text('l:' + o.id, o.name, o.id === l.id ? 'h' : 'muted'); }), { role: 'section' }),
       X.text('stages', 'Stages', 'h')].concat(stagesOf(st, v, l), [
-      X.text('repo', isDone(st, st.view, l.id) ? (inRepo(st, st.view) ? 'It has passed its stages and is in your atlas repo.' : 'It has passed its stages. The view goes to your atlas repo once every layer has.') : 'It goes to your atlas repo once it passes its stages.', 'muted'),
+      X.text('repo', isDone(st, st.view, l.id) ? (inRepo(st, st.view) ? 'It has passed its stages and is in your atlas repo.' : 'It has passed its stages. The view goes to your atlas repo once every layer has.') : 'It goes to your atlas repo once it passes its stages.', 'muted')].concat(artOf(st, st.view, l.id), [
       X.row('do', [X.btn('remove', 'Remove layer', 'composer:remove:' + l.id)]),
-      note(st)]), { role: 'view' })];
+      note(st)])), { role: 'view' })];
+  }
+  /* artOf(st, vid, lid) -> the layer's art: released here and on its way to the repo, or as the repo holds it */
+  function artOf(st, vid, lid) {
+    var rel = releasedOf(st, vid, lid), rv = inRepo(st, vid) ? st.repo.views[vid].layers.filter(function (x) { return x.id === lid; })[0] : undefined;
+    var files = rel ? rel.files : rv ? rv.art : null; if (files === null) return [];
+    return [X.col('art', [X.text('h', rel ? 'Its art goes to your atlas repo with the view' : 'Its art in your atlas repo', 'h')].concat(
+      files.map(function (f, i) { return X.text('a' + i, f.name + '  ' + f.sha256.slice(0, 12), 'code'); })), { role: 'section' })];
   }
   var SAYS = { later: 'Waits for the stage before it.', agent: 'Waiting on your agent.', changes: 'You asked for changes; waiting on your agent.', review: 'Waiting for your review.', approved: 'Approved.' };
   /* stagesOf(st, v, l) -> the brief and the stages of a layer's run, each with what the agent made and, on the stage waiting
@@ -14267,7 +14356,7 @@ if __name__ == '__main__':
   root.Exp7Composer = Object.freeze({ ID: ID, VERSION: VERSION, MAX: MAX, NAME: NAME, BRIEF: BRIEF, TEXT: TEXT, FILES: FILES, ROUTES: ROUTES,
     BRIDGE: BRIDGE, record: record, circuit: circuit, start: start, act: act, model: model, prompt: prompt, steps: steps, script: script,
     code: code, link: link, unlink: unlink, draft: draft, fromDraft: fromDraft, take: take,
-    REPO: REPO, fromRepo: fromRepo, file: file, established: established, toPush: toPush, merge: merge, repo: repo,
+    REPO: REPO, fromRepo: fromRepo, file: file, established: established, toPush: toPush, merge: merge, repo: repo, artPath: artPath, artWhy: artWhy,
     pushed: pushed, rebase: rebase, hold: hold, pass: pass,
     STAGES: STAGES, fromRun: fromRun, stageState: stageState, approvedTo: approvedTo, decisions: decisions, restore: restore });
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -15125,6 +15214,7 @@ async function composerMount(){const t0=performance.now();clearSlot("composer");
  CM.repoGen=-1;await composerRepo();
  /* the person's approvals and asks, kept in this browser; read after the bridge so its note does not hide this one */
  const kept=await kvGet("global|composerDecisions").then(v=>v,()=>undefined);if(kept!==undefined&&kept!==null&&window.Exp7Composer.restore(CM.st,kept)===window.Exp7Fail.FAIL)rec("composer_decisions","fail",{why:"not whole"});
+ await composerPush();
  if(!(await composerDraw()))return fail("its screen did not draw (see the failure records)");
  composerTick();
  UI.slots.composer.ready=true;M.appMount.renderReady=true;M.appMount.readyMs=Math.round(performance.now()-t0);
@@ -15163,6 +15253,13 @@ async function bridgeAsk(path,method,body){const C=window.Exp7Composer,init={met
  let v=null;const parsed=window.Exp7Fail.context("composer:bridge:json",()=>{v=JSON.parse(t);return true},()=>{});
  if(!r.ok)return{ok:false,status:r.status,why:parsed===true&&v&&typeof v.error==="string"?"the bridge said "+r.status+": "+v.error:"the bridge said "+r.status};
  return parsed===true?{ok:true,value:v}:{ok:false,why:"the bridge's answer is not JSON"}}
+/* bridgeBytes(path): one art file from the bridge, as { ok, bytes } or { ok:false, why, wait } (wait: no bridge answered, so try
+   again on the next sync); it never throws */
+async function bridgeBytes(path){const C=window.Exp7Composer;
+ const r=await fetch(C.BRIDGE.url+path,{headers:{"X-Exp7-Bridge":CB.code},cache:"no-store",signal:AbortSignal.timeout(15000)}).then(x=>x,e=>({why:"no bridge answered ("+(e&&e.name?e.name:"error")+")"}));
+ if(r.why)return{ok:false,wait:true,why:r.why};if(!r.ok)return{ok:false,why:"the bridge said "+r.status};
+ const b=await r.arrayBuffer().then(x=>x,()=>null);if(b===null)return{ok:false,wait:true,why:"its answer could not be read"};
+ return b.byteLength>C.REPO.MAX_ART?{ok:false,why:"it is over 2 MiB"}:{ok:true,bytes:new Uint8Array(b)}}
 /* composerLink(code, typed): ask the bridge who it is with this code; linked, keep the code and read the drafts. A typed code starts
    fresh (every draft is read and wins); linking again by itself keeps what was last read and sent, so a draft the agent left alone
    does not undo what was made here while the bridge was away, and what was made here is written after the pull */
@@ -15229,10 +15326,32 @@ async function viewPut(L,id,f,sha){const body={message:"exp7 view "+id,content:b
  return gh("/repos/"+L.owner+"/"+L.repo+"/contents/"+window.Exp7Composer.REPO.folder+"/"+id+".json",{method:"PUT",tok:L.tok,body})}
 function viewWrote(id,f,w){const C=window.Exp7Composer;C.pushed(CM.st,id,f);RV.shas[id]=w.data&&w.data.content?w.data.content.sha:null;delete RV.failed[id];if(RV.shas[id])RV.files[id+".json"]={sha:RV.shas[id],item:{id,value:f}};
  const i=RV.list.findIndex(x=>x.id===id),item={id,value:f};if(i>=0)RV.list[i]=item;else RV.list.push(item);rec("composer_push","pass",{view:id})}
-/* write each established view the repo does not hold yet; each view fails alone */
+/* composerArt(L, p, have): send the art files view p names that the repo does not hold yet (have: the names in the repo's art
+   folder, read once per push). Each is read from the bridge, checked against the sha256 that was approved and written as
+   art/SHA256.EXT. -> { ok } or { ok:false, why, wait } (wait: try again on the next sync). One file that fails stops this view. */
+async function composerArt(L,p,have){const C=window.Exp7Composer,dir="/repos/"+L.owner+"/"+L.repo+"/contents/"+C.REPO.art,ref="?ref="+encodeURIComponent(L.branch);
+ if(!p.send.length)return{ok:true};
+ if(!CM.st.bridge)return{ok:false,wait:true,why:"its art is on the computer where it was made, and no bridge is connected here"};
+ if(have.names===null){const ls=await gh(dir+ref,{tok:L.tok});if(S.cfg!==L)return{ok:false,wait:true,why:"the atlas repo changed"};
+  if(ls.status===404)have.names={};else if(ls.ok&&Array.isArray(ls.data)){have.names={};ls.data.forEach(e=>{if(e&&e.type==="file")have.names[e.name]=true})}
+  else return{ok:false,wait:ls.status===0,why:"your atlas repo's art folder could not be read ("+ls.cat+")"}}
+ for(const a of p.send){const name=a.path.slice(C.REPO.art.length+1);if(have.names[name])continue;
+  const b=await bridgeBytes(a.from);if(!b.ok)return{ok:false,wait:b.wait,why:a.name+" could not be read through the bridge ("+b.why+")"};
+  const d=await crypto.subtle.digest("SHA-256",b.bytes),got=Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("");
+  if(got!==a.sha256)return{ok:false,why:a.name+" is not the file that was approved (its sha256 differs)"};
+  const w=await gh(dir+"/"+name,{method:"PUT",tok:L.tok,body:{message:"exp7 art "+name,content:u8b64(b.bytes),branch:L.branch}});if(S.cfg!==L)return{ok:false,wait:true,why:"the atlas repo changed"};
+  if(!w.ok&&w.status!==0){const now=await gh(dir+"/"+name+ref,{tok:L.tok});if(now.ok){have.names[name]=true;continue}}
+  if(!w.ok)return{ok:false,wait:w.status===0,why:a.name+" was not sent ("+w.cat+")"};
+  have.names[name]=true;rec("composer_art","pass",{file:name})}
+ return{ok:true}}
+/* write each established view the repo does not hold yet, its art first; each view fails alone */
 async function composerPush(){const C=window.Exp7Composer,F=window.Exp7Fail,L=S.cfg;if(!CM.st||!L||RV.busy||RV.list===null)return;RV.busy=true;
  try{const notes=[];
+  const have={names:null};
   for(const p of C.toPush(CM.st)){const said=JSON.stringify(p.file);if(RV.failed[p.id]===said)continue;
+   const art=await composerArt(L,p,have);if(S.cfg!==L)return;
+   if(!art.ok&&art.wait){notes.push(p.file.name+" waits here: "+art.why+"; it goes on the next sync");continue}
+   if(!art.ok){RV.failed[p.id]=said;rec("composer_art","fail",{view:p.id,why:art.why});notes.push(p.file.name+" was not sent: "+art.why+". It stays here");continue}
    const w=await viewPut(L,p.id,p.file,RV.shas[p.id]);if(S.cfg!==L)return;
    if(w.ok){viewWrote(p.id,p.file,w);continue}
    if(w.status===0){notes.push(p.file.name+" waits here: GitHub could not be reached; it goes on the next sync");continue}
@@ -15421,7 +15540,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.137",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.138",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
