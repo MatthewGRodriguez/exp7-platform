@@ -1201,3 +1201,11 @@ Budget's add pay screen a made-up pay entry (a payee, gross 1,500.00, every 14 d
 deduction without its amount, was on the income board and the calendar, and showed on the day's schedule; nothing was
 recorded as failed. The same page error as for 1.8.142 showed while moving the pointer (`fillState`, in code this change
 doesn't touch). The test page's storage was cleared after.
+
+1.8.144 (Budget's fourth own flow, a debt) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean loaded from the
+branch with its sha256 matching `release.json` and the language at version 12. On Budget's add debt screen a made-up debt
+(a creditor and purpose, balance 2,400.00, APR 9.5%, 12 payments 30 days apart, payment 210.30 as the screen worked it
+out) saved through Budget's circuit: the item, named for what it is for and who it is owed to, had its balance, APR,
+payments and level payment, was on the debt board and the calendar, and showed on the day's schedule; nothing was
+recorded as failed. The same page error as for 1.8.142 showed while moving the pointer (`fillState`, in code this change
+doesn't touch). The test page's storage was cleared after.
