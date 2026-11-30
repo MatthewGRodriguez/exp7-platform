@@ -185,6 +185,11 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — the art stages in the composer, phase A6 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.137)
+
+- Matthew, on the test objects: "keep none of them in the platform, keep whatever for testing elsewhere". The composer now holds Ash's stages as a list (References, Spec, Geometry, Render, Trace, Drawing, States, Views) with the person's approvals; the pipeline, proofs and test objects stay out of the platform, and the workflow page and its lib stay in exp7-budget-studies for testing.
+- `tests/layer-composer.mjs`: composer and bridge version 2, `exp7-view-draft/2`; 37 new checks: the stage list, a brief starting a run, the context view at 390 and 760 wide, approve and ask for changes needing review, a draft unable to approve itself, an approval used up by a new input, a new brief and a held view, the last approval passing the layer, kept approvals read back after a reload and broken ones counting for nothing, each malformed run failing its draft, a repo view never carrying a run, and the prompt's stage steps. The real bridge now reads an oversize write before answering 413 (it was flaky: the connection could drop first). 144 checks. No Rust change.
+
 ## 2026-11-30 — established views in the atlas repo, phase A5 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.136)
 
 - Each view is `views/ID.json` (`exp7-view/1`) in the person's atlas repo. `Exp7Composer` reads the folder (`repo`, each file its own fail point `composer:repo:ID`), works out what is established (`established`, `toPush`: a view once every layer has passed its stages, a view already there with its passed layers in this computer's order), joins both sides' changes on a conflict (`merge`, `rebase`) and lets the repo's version stand when the second try fails (`hold`); `pass` marks a layer passed (phase 6 calls it). The shell reads `views/` on each GitHub sync and writes each view whose established form changed.

@@ -20,6 +20,10 @@
  *   fail point; another computer's changes come in; merge keeps both sides' changes and this computer's where they clash;
  *   a conflicting push is joined and tried once more, and if that fails the repo's version stands and the view is held as a
  *   draft until its stages pass again.
+ * - the art stages (phase 6, 1.8.137): a brief starts a run of Ash's eight stages; the agent writes each stage into the draft
+ *   and the person approves or asks for changes with a click; an approval is the composer's own (a draft cannot approve
+ *   itself), kept in the browser, and used up by a new run, brief or input; the last approval passes the layer; each run in a
+ *   draft is its own fail point; nothing of a pipeline is in the platform.
  * Made-up data only. */
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
@@ -70,7 +74,7 @@ export async function layerComposer(load) {
   for (const w of [390, 760]) { const s0 = await lay(st, w);
     C.ok('the setup screen lays out at ' + w + ' with Copy prompt and Dismiss', !s0.failed && s0.records.length === 0 && ['composer:copy', 'composer:dismiss'].every(a => s0.hits.includes(a)), JSON.stringify(s0.records)); }
   const p = CO.prompt();
-  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 1') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 1);
+  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 2') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 2);
   C.ok('Dismiss leaves the layers view; Agent setup brings the prompt back', CO.act(st, 'composer:dismiss') === true && st.route === 'layers'
     && CO.act(st, 'composer:setup') === true && st.route === 'setup' && CO.act(st, 'composer:dismiss') === true);
 
@@ -131,7 +135,7 @@ export async function layerComposer(load) {
   C.ok('a person\'s app that claims views is refused the claim: the composer owns it', grab !== F.FAIL && grab.owners.views === 'composer' && F.records().some(x => x.context === 'apps:grabber:owns:views'), JSON.stringify(F.records()));
   /* the bridge (phase 4) */
   const bsrc = (W.__blocks.find(b => b.key === 'composer-bridge') || {}).code || '';
-  C.ok('the bridge script is in the lean: Python, for composer 1, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 1 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
+  C.ok('the bridge script is in the lean: Python, for composer 2, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 2 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
     && CO.BRIDGE.url === 'http://127.0.0.1:47807' && /never reads or writes the atlas repo/.test(bsrc));
   const pr = CO.prompt();
   C.ok('Copy prompt copies the steps and the whole bridge script', pr.startsWith(CO.steps()) && pr.endsWith(CO.script()) && CO.script().trim() === bsrc.trim() && /python3 ~\/Exp7\/exp7-bridge\.py/.test(pr));
@@ -142,17 +146,17 @@ export async function layerComposer(load) {
   C.ok('a bridge code is XXXX-XXXX, typed in any case; anything else fails', F.context('t', () => CO.code(' a76c-c98f '), () => {}) === 'A76C-C98F'
     && ['', 'A76CC98F', 'A76C-C98G', 'A76C-C98F1'].every(t => F.context('t', () => CO.code(t), () => {}) === F.FAIL));
   const b1 = CO.start();
-  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 1 }) === true && b1.bridge === true && b1.route === 'layers');
+  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 2 }) === true && b1.bridge === true && b1.route === 'layers');
   const b2 = CO.start(); F.clear();
-  C.ok('a bridge for another composer version fails, and the composer runs without saving on this computer', CO.link(b2, { format: 'exp7-bridge/1', composer: 2 }) === F.FAIL
-    && b2.bridge === false && b2.route === 'setup' && /composer 2/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 2));
+  C.ok('a bridge for another composer version fails, and the composer runs without saving on this computer', CO.link(b2, { format: 'exp7-bridge/1', composer: 1 }) === F.FAIL
+    && b2.bridge === false && b2.route === 'setup' && /composer 1/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 1));
   const b3 = CO.start();
-  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 1 }, { composer: 1 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
-  const good = { format: 'exp7-view-draft/1', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky' }, { id: 'hills', name: 'Hills' }] };
+  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 2 }, { composer: 2 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
+  const good = { format: 'exp7-view-draft/2', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky' }, { id: 'hills', name: 'Hills' }] };
   const with_ = o => Object.assign({}, good, o);
   F.clear();
-  C.ok('a draft is read as its view, layers top first', JSON.stringify(attempt(W, 'd', () => CO.fromDraft('home', good)).value) === '{"name":"Home","layers":[{"id":"sky","name":"Sky"},{"id":"hills","name":"Hills"}]}');
-  const bads = { 'a key more': with_({ extra: 1 }), 'a key less': { format: good.format, id: 'home', name: 'Home' }, 'another format': with_({ format: 'exp7-view-draft/2' }),
+  C.ok('a draft is read as its view, layers top first', JSON.stringify(attempt(W, 'd', () => CO.fromDraft('home', good)).value) === '{"name":"Home","layers":[{"id":"sky","name":"Sky"},{"id":"hills","name":"Hills"}],"runs":{}}');
+  const bads = { 'a key more': with_({ extra: 1 }), 'a key less': { format: good.format, id: 'home', name: 'Home' }, 'another format': with_({ format: 'exp7-view-draft/1' }),
     'an id that is not its file\'s': with_({ id: 'away' }), 'no name': with_({ name: '' }), 'a name of 61': with_({ name: 'x'.repeat(61) }),
     '65 layers': with_({ layers: Array.from({ length: 65 }, (_, i) => ({ id: 'l' + i, name: 'L' })) }), 'a layer id twice': with_({ layers: [{ id: 'a', name: 'A' }, { id: 'a', name: 'B' }] }),
     'a layer with a key more': with_({ layers: [{ id: 'a', name: 'A', z: 1 }] }), 'a layer with no name': with_({ layers: [{ id: 'a', name: '' }] }), 'not an object': [good] };
@@ -163,7 +167,7 @@ export async function layerComposer(load) {
   C.ok('each draft is its own fail point: good ones are taken, a bad one is left out alone and the composer says so', out1.taken.join() === 'home,view1' && out1.left.map(l => l.id).join() === 'broken,gone'
     && Object.keys(t1.atlas.views).sort().join() === 'home,view1' && /broken\.json/.test(t1.note.text) && F.records().filter(x => /^composer:draft:/.test(x.context)).length === 2);
   C.ok('a draft wins over the view on screen: the file is what is saved', t1.atlas.views.view1.name === 'From disk');
-  C.ok('a view\'s draft is what take reads back', JSON.stringify(attempt(W, 'r', () => CO.fromDraft('home', CO.draft(t1, 'home'))).value) === JSON.stringify(t1.atlas.views.home));
+  C.ok('a view\'s draft is what take reads back', JSON.stringify(attempt(W, 'r', () => CO.fromDraft('home', CO.draft(t1, 'home'))).value) === JSON.stringify(Object.assign({}, t1.atlas.views.home, { runs: {} })));
   t1.view = 'home'; CO.act(t1, 'composer:open:sky');
   CO.take(t1, [], ['home']);
   C.ok('a draft whose file is gone takes its view away, and the composer leaves that view\'s layer', !('home' in t1.atlas.views) && t1.view === null && t1.layer === null && t1.route === 'layers');
@@ -246,7 +250,7 @@ export async function layerComposer(load) {
   C.ok('hold: the second try failed: the repo\'s version stands, the edit is a draft here, nothing is sent, and the note says so', r3.held.home === true && names(r3.repo.views.home) === 'n,a,b,x' && names(r3.atlas.views.home) === 'n,b'
     && CO.toPush(r3).length === 0 && /stands\. Your edit stays here as a draft/.test(r3.note.text));
   const s8 = await lay(r3, 390);
-  C.ok('the layers view says a held view\'s repo version stands', !s8.failed && texts(s8.L).some(t => /^Your atlas repo's version stands/.test(t)) && texts(s8.L).includes('In its stages'));
+  C.ok('the layers view says a held view\'s repo version stands', !s8.failed && texts(s8.L).some(t => /^Your atlas repo's version stands/.test(t)) && texts(s8.L).includes('No brief yet'));
   CO.pass(r3, 'home', 'n');
   C.ok('a held view is held until every layer has passed its stages again', r3.held.home === true && CO.toPush(r3).length === 0);
   CO.pass(r3, 'home', 'b');
@@ -255,6 +259,80 @@ export async function layerComposer(load) {
   C.ok('a repo file that is not exp7-view/1 is refused', CO.fromRepo('home', { format: 'exp7-view-draft/1', id: 'home', name: 'Home', layers: [] }) === F.FAIL && CO.fromRepo('away', vf('home', 'Home', [])) === F.FAIL
     && JSON.stringify(attempt(W, 'r', () => CO.fromRepo('home', vf('home', 'Home', [['a', 'A']]))).value) === '{"name":"Home","layers":[{"id":"a","name":"A"}]}');
   C.ok('pass() refuses a layer that is not there', CO.pass(r3, 'home', 'nope') === F.FAIL && CO.pass(r3, 'nope', 'a') === F.FAIL);
+
+  /* the art stages (phase 6, 1.8.137) */
+  const H = c => c.repeat(64), stg = (c, text, files) => ({ input: H(c), result: { text, files: files || [] } });
+  C.ok('the stages are Ash\'s eight, in order, and nothing of a pipeline is in the platform', CO.STAGES.map(g => g.id).join() === 'references,spec,geometry,render,trace,drawing,states,views'
+    && CO.STAGES.every(g => g.name.length && g.what.length) && Object.isFrozen(CO.STAGES) && !/\b(tone ?band|shadow level|SolidCraft|Moho)\b/i.test(src.replace(/\/\*[\s\S]*?\*\//g, '')));
+  const a1 = CO.start(); CO.act(a1, 'composer:dismiss'); a1.fields.view = 'Home'; CO.act(a1, 'composer:newview'); a1.fields.layer = 'Sky'; CO.act(a1, 'composer:add');
+  CO.act(a1, 'composer:open:layer1');
+  C.ok('a layer with no brief: every stage is none, and its row says so', [0, 7].every(k => CO.stageState(a1, 'view1', 'layer1', k) === 'none'));
+  F.clear(); a1.fields.brief = '   ';
+  C.ok('an empty brief fails, and changes nothing but the note', CO.act(a1, 'composer:brief') === F.FAIL && !a1.runs.view1 && /brief/.test(a1.note.text));
+  a1.fields.brief = 'x'.repeat(2001);
+  C.ok('a brief over 2000 characters fails', CO.act(a1, 'composer:brief') === F.FAIL);
+  a1.fields.brief = 'A pale morning sky, soft clouds';
+  C.ok('a brief starts run1: eight stages, none done, the agent\'s turn on stage 1, the rest wait', CO.act(a1, 'composer:brief') === true && a1.runs.view1.layer1.id === 'run1'
+    && a1.runs.view1.layer1.stages.length === 8 && a1.runs.view1.layer1.stages.every(g => g === null) && CO.stageState(a1, 'view1', 'layer1', 0) === 'agent'
+    && CO.stageState(a1, 'view1', 'layer1', 1) === 'later' && a1.fields.brief === '');
+  for (const w of [390, 760]) { const g7 = await lay(a1, w);
+    C.ok('the layer\'s context view lays out at ' + w + ' with its brief and its eight stages', !g7.failed && g7.records.length === 0 && texts(g7.L).includes('A pale morning sky, soft clouds')
+      && CO.STAGES.every((g, k) => texts(g7.L).includes((k + 1) + '. ' + g.name)) && texts(g7.L).filter(t => t === 'Waiting on your agent.').length === 1 && !g7.hits.some(h => /approve/.test(h)), JSON.stringify(g7.records)); }
+  F.clear();
+  C.ok('no approval before the agent has written the stage', CO.act(a1, 'composer:approve:0') === F.FAIL && /not waiting for your review/.test(a1.note.text));
+  /* the agent writes stage 1 into the draft; the composer takes it */
+  const d1 = CO.draft(a1, 'view1'); d1.layers[0].run.stages[0] = stg('a', 'Three reference photos', [{ name: 'refs/sky1.png', sha256: H('b') }]);
+  C.ok('the draft carries the run: approved null for each stage, asked null', d1.format === 'exp7-view-draft/2' && d1.layers[0].run.approved.every(x => x === null) && d1.layers[0].run.asked === null);
+  CO.take(a1, [{ id: 'view1', value: d1 }], []);
+  C.ok('what the agent wrote comes in: stage 1 waits for review, stage 2 waits', CO.stageState(a1, 'view1', 'layer1', 0) === 'review' && CO.stageState(a1, 'view1', 'layer1', 1) === 'later');
+  const g8 = await lay(a1, 390);
+  C.ok('stage 1 shows what was made, with Approve and Ask for changes', !g8.failed && texts(g8.L).includes('Three reference photos') && g8.hits.includes('composer:approve:0') && g8.hits.includes('composer:changes:0')
+    && g8.L.nodes.some(n => n.tf === 'ask') && !g8.hits.includes('composer:approve:1'), JSON.stringify(g8.records));
+  F.clear(); a1.fields.ask = '';
+  C.ok('asking for changes needs words', CO.act(a1, 'composer:changes:0') === F.FAIL);
+  a1.fields.ask = 'Warmer light please';
+  C.ok('asking for changes: the stage goes back to the agent, and the draft says what was asked', CO.act(a1, 'composer:changes:0') === true && CO.stageState(a1, 'view1', 'layer1', 0) === 'changes'
+    && JSON.stringify(CO.draft(a1, 'view1').layers[0].run.asked) === '{"stage":0,"text":"Warmer light please"}');
+  const d2 = CO.draft(a1, 'view1'); d2.layers[0].run.stages[0] = stg('c', 'Warmer references'); CO.take(a1, [{ id: 'view1', value: d2 }], []);
+  C.ok('a new input from the agent answers the ask: the stage waits for review again', CO.stageState(a1, 'view1', 'layer1', 0) === 'review' && CO.draft(a1, 'view1').layers[0].run.asked === null);
+  C.ok('approving stage 1 opens stage 2 for the agent', CO.act(a1, 'composer:approve:0') === true && CO.stageState(a1, 'view1', 'layer1', 0) === 'approved' && CO.stageState(a1, 'view1', 'layer1', 1) === 'agent'
+    && CO.draft(a1, 'view1').layers[0].run.approved[0] === H('c'));
+  /* a draft cannot approve itself */
+  const d3 = CO.draft(a1, 'view1'); d3.layers[0].run.stages[1] = stg('d', 'Spec'); d3.layers[0].run.approved[1] = H('d'); CO.take(a1, [{ id: 'view1', value: d3 }], []);
+  C.ok('an approval written into a draft is not taken: only the person\'s click counts', CO.stageState(a1, 'view1', 'layer1', 1) === 'review' && CO.draft(a1, 'view1').layers[0].run.approved[1] === null);
+  const d4 = CO.draft(a1, 'view1'); d4.layers[0].run.stages[0] = stg('e', 'Changed after approval'); CO.take(a1, [{ id: 'view1', value: d4 }], []);
+  C.ok('an approval is used up: when the agent changes an approved stage, it waits for review again and the later stages wait', CO.stageState(a1, 'view1', 'layer1', 0) === 'review' && CO.stageState(a1, 'view1', 'layer1', 1) === 'later');
+  CO.act(a1, 'composer:approve:0');
+  for (let k = 1; k < 8; k++) { const d = CO.draft(a1, 'view1'); d.layers[0].run.stages[k] = stg((k + 1).toString(16), 'Stage ' + (k + 1)); CO.take(a1, [{ id: 'view1', value: d }], []);
+    if (k < 7) CO.act(a1, 'composer:approve:' + k); }
+  C.ok('the last stage is not passed until the person approves it', CO.stageState(a1, 'view1', 'layer1', 7) === 'review' && !(a1.done.view1 && a1.done.view1.layer1));
+  CO.repo(a1, []);
+  C.ok('approving the last stage passes the layer: the view is established and sent', CO.act(a1, 'composer:approve:7') === true && a1.done.view1.layer1 === true && CO.toPush(a1).length === 1);
+  const kept = JSON.parse(JSON.stringify(CO.decisions(a1)));
+  const a2 = CO.start(); a2.atlas = JSON.parse(JSON.stringify(a1.atlas)); a2.runs = JSON.parse(JSON.stringify(a1.runs));
+  C.ok('the approvals are kept in the browser and read back as they were', kept.format === 'exp7-composer-decisions/1' && CO.restore(a2, kept) === true && CO.approvedTo(a2, 'view1', 'layer1', 7));
+  CO.repo(a2, []);
+  C.ok('after a reload, a layer whose stages the kept approvals cover has passed again, and its view is sent', CO.toPush(a2).length === 1);
+  const a4 = CO.start(); a4.atlas = JSON.parse(JSON.stringify(a1.atlas)); a4.runs = JSON.parse(JSON.stringify(a1.runs)); CO.restore(a4, kept); CO.repo(a4, []);
+  CO.hold(a4, 'view1', vf('view1', 'Home', [['layer1', 'Sky']]));
+  C.ok('a held view\'s approvals are used up: its layers go through their stages again', !a4.approved.view1 && CO.stageState(a4, 'view1', 'layer1', 0) === 'review' && CO.toPush(a4).length === 0);
+  const a3 = CO.start(); F.clear();
+  C.ok('kept approvals that are not whole count for nothing, and the composer says so', CO.restore(a3, { format: 'exp7-composer-decisions/1', approved: { view1: { layer1: { run: 'run1', brief: 'b', inputs: [H('a')] } } }, asks: {} }) === F.FAIL
+    && Object.keys(a3.approved).length === 0 && /approve each stage again/.test(a3.note.text) && CO.restore(a3, null) === F.FAIL);
+  a1.layer = 'layer1'; a1.view = 'view1'; a1.fields.brief = 'A night sky instead';
+  C.ok('a new brief starts run2: every approval is used up and the layer has to pass again', CO.act(a1, 'composer:brief') === true && a1.runs.view1.layer1.id === 'run2'
+    && [0, 1].map(k => CO.stageState(a1, 'view1', 'layer1', k)).join() === 'agent,later' && !a1.done.view1.layer1 && !a1.approved.view1.layer1);
+  C.ok('removing a layer takes its run and approvals with it', CO.act(a1, 'composer:remove:layer1') === true && !a1.runs.view1.layer1 && !a1.approved.view1.layer1);
+  const rb = { id: 'run1', brief: 'b', stages: Array(8).fill(null), approved: Array(8).fill(null), asked: null }, rw = o => Object.assign({}, rb, o);
+  const runBads = { 'a key more': rw({ x: 1 }), 'seven stages': rw({ stages: Array(7).fill(null) }), 'an empty brief': rw({ brief: ' ' }), 'a stage with no input': rw({ stages: [{ result: { text: '', files: [] } }].concat(Array(7).fill(null)) }),
+    'an input that is not a sha256': rw({ stages: [stg('A', '')].concat(Array(7).fill(null)) }), 'a file outside the run': rw({ stages: [stg('a', '', [{ name: '../x.png', sha256: H('a') }])].concat(Array(7).fill(null)) }),
+    'a file with an absolute path': rw({ stages: [stg('a', '', [{ name: '/x.png', sha256: H('a') }])].concat(Array(7).fill(null)) }), '33 files': rw({ stages: [stg('a', '', Array.from({ length: 33 }, (_, i) => ({ name: 'f' + i, sha256: H('a') })))].concat(Array(7).fill(null)) }),
+    'a text of 2001': rw({ stages: [stg('a', 'x'.repeat(2001))].concat(Array(7).fill(null)) }) };
+  for (const [what, r] of Object.entries(runBads)) C.ok('a run with ' + what + ' fails', F.context('t', () => CO.fromRun(r), () => {}) === F.FAIL);
+  const dl = { format: 'exp7-view-draft/2', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', run: rw({ id: 'bad id!' }) }, { id: 'sea', name: 'Sea' }] };
+  C.ok('a draft whose run is broken is left out whole', F.context('t', () => CO.fromDraft('home', dl), () => {}) === F.FAIL);
+  C.ok('a repo view never carries a run', CO.fromRepo('home', { format: 'exp7-view/1', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', run: rb }] }) === F.FAIL);
+  C.ok('the prompt tells the agent the stages, the draft shape and that only the person approves', /exp7-view-draft\/2/.test(CO.steps()) && CO.STAGES.every(g => CO.steps().includes(g.name)) && /Never\s+write approved or asked yourself/.test(CO.steps().replace(/\s+/g, ' ')));
 
   /* the real bridge script, on a made-up folder */
   const dir = mkdtempSync(join(tmpdir(), 'exp7-bridge-')), py = join(dir, 'exp7-bridge.py'), drafts = join(dir, 'drafts');
@@ -270,7 +348,7 @@ export async function layerComposer(load) {
     r => { let b = ''; r.on('data', d => { b += d; }); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: b })); });
     rq.on('error', e => res({ status: 0, body: String(e) })); if (o.body !== undefined) rq.write(o.body); rq.end(); });
   const hello = await ask('/bridge');
-  C.ok('it says who it is: exp7-bridge/1 for composer 1, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
+  C.ok('it says who it is: exp7-bridge/1 for composer 2, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
   C.ok('without its code it refuses', (await ask('/bridge', { code: false })).status === 403 && (await ask('/drafts', { headers: { 'X-Exp7-Bridge': 'AAAA-AAAA' } })).status === 403);
   C.ok('it answers only to this computer\'s own names (no other site pointed here)', (await ask('/bridge', { headers: { Host: 'example.com:47807' } })).status === 403);
   const pre = await ask('/drafts', { method: 'OPTIONS', code: false, headers: { Origin: 'null', 'Access-Control-Request-Private-Network': 'true' } });
@@ -279,7 +357,7 @@ export async function layerComposer(load) {
   const put = await ask('/drafts/home', { method: 'PUT', body, headers: { 'Content-Type': 'application/json' } });
   const list = await ask('/drafts'), back = await ask('/drafts/home');
   C.ok('it keeps what the composer writes, lists it by sha and gives it back as the same view', put.status === 200 && JSON.parse(list.body).drafts.length === 1 && JSON.parse(list.body).drafts[0].sha === JSON.parse(put.body).sha
-    && back.body === body && existsSync(join(drafts, 'home.json')) && JSON.stringify(attempt(W, 'b', () => CO.fromDraft('home', JSON.parse(back.body))).value) === '{"name":"Home","layers":[{"id":"sky","name":"Sky"}]}', put.body + list.body);
+    && back.body === body && existsSync(join(drafts, 'home.json')) && JSON.stringify(attempt(W, 'b', () => CO.fromDraft('home', JSON.parse(back.body))).value) === '{"name":"Home","layers":[{"id":"sky","name":"Sky"}],"runs":{}}', put.body + list.body);
   C.ok('it refuses a write that is not a draft for that id, one over 1 MiB, and a name that is not an id', (await ask('/drafts/away', { method: 'PUT', body })).status === 400
     && (await ask('/drafts/big', { method: 'PUT', body: 'x'.repeat(1048577) })).status === 413 && (await ask('/drafts/..%2Fx', { method: 'PUT', body })).status === 404 && (await ask('/drafts/nope')).status === 404);
   const again = spawn('python3', [py, '--dir', drafts]); let said2 = ''; again.stderr.on('data', d => { said2 += d; });
