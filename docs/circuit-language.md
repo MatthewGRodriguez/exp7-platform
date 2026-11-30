@@ -10,7 +10,7 @@
 `M<public> := module:`, `<public>` and `<internal>`, `M.F`, `using { /circuit/M }`) in 1.8.131 (2026-11-29); one owner
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
-(2026-11-29). Language version 9, `Exp7Lang` in the lean,
+(2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29). Language version 9, `Exp7Lang` in the lean,
 `circuit_version() = 9`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -438,8 +438,7 @@ Finished.Subscribe(Finish)
 
 `Exp7AtlasApps` (the lean's `atlas-apps` script, 1.8.132) checks apps kept as data and loads their circuits. A person's
 own apps live in their atlas repo; the built-in apps ship from the platform repo in the same format. Since 1.8.133 (phase
-A2) the shell reads them from the repos and loads them; nothing on screen runs an app yet (the composer, phase A3, is the
-first).
+A2) the shell reads them from the repos and loads them; since 1.8.134 (phase A3) the composer is the first app that runs.
 
 ```js
 const got = Exp7AtlasApps.load({ builtIn: [...], atlas: [...] });  // { apps: { id: app }, owners: { part: id } }
@@ -478,8 +477,8 @@ one, `apps:ID:owns:PART`, `apps:ID:using:APP`, `apps:ID:uses:FUNCTION`):
 ### Where the apps are read from (1.8.133, phase A2)
 
 - **Built-in apps** are the lean's `builtin-apps` block, `{"format": "exp7-builtin-apps/1", "apps": [...]}`, records in
-  the format above. They ship with the lean, so they come from the platform repo with each release. The list is empty
-  until the composer (phase A3) and Budget (phase A7) join it.
+  the format above. They ship with the lean, so they come from the platform repo with each release. Since 1.8.134 it
+  holds the composer; Budget joins it in phase A7. The block is `text/plain`, so nothing runs it as script.
 - **A person's own apps** are the files `apps/ID.json` in their data repo (the one the account panel connects, by
   default `exp7-app-data`), each holding one record whose `id` is the file's name. Each file is its own fail point,
   recorded as `APP_INVALID` in the context `apps:file:NAME`: an entry that isn't a file, isn't named `ID.json` (an id,
@@ -499,6 +498,48 @@ Exp7AtlasApps.listing(entries)  // GitHub's folder entries { name, type, size } 
 Exp7AtlasApps.fromFiles(files)  // [{ name, value, why }], value the file's JSON or why a string -> the records
 Exp7AtlasApps.FOLDER            // 'apps'; MAX_FILE 2 MiB; MAX_APPS 64
 ```
+
+### The composer (1.8.134, phase A3)
+
+The composer is the platform's built-in app for making views, from the apps talk (Matthew, 2026-11-29). It is an app like
+any other: its record (`id` `composer`, language 9) is in the `builtin-apps` block, it owns the atlas part `views`, and
+every change to a view is one of its circuit's shared write functions, fired as an event when a button is pressed. The
+lean's `composer` script (`Exp7Composer`) holds its screens and acts; the shell mounts it in `#appSlot-composer` and lists
+it in the Apps picker. No launcher serves it yet.
+
+```verse
+atlas := struct{views:[string]Layers.view}
+Layers<public> := module:
+    layer<public> := struct{id:string, name:string}
+    view<public> := struct{name:string, layers:[]layer}
+    AddView<public>(View:string, Name:string)<transacts><decides>:void = ...
+    Add<public>(View:string, Id:string, Name:string)<transacts><decides>:void = ...   # on top
+    Remove<public>(View:string, Id:string)<transacts><decides>:void = ...
+    Up<public>(View:string, Id:string)<transacts><decides>:void = ...
+    Down<public>(View:string, Id:string)<transacts><decides>:void = ...
+NewView.Subscribe(MakeView)   # and NewLayer, Remove, Up, Down
+```
+
+- **Views and layers.** A view is `{ name, layers }`, its layers top first: higher in the list is higher on screen, and a
+  new layer goes on top. A name is 1 to 60 characters; at most 64 views, and 64 layers in a view. The circuit decides all
+  of this: a change it refuses fails alone (`CIRCUIT_FAILED` in `composer:VERB`), nothing changes, and the composer says
+  why under the buttons. Ids are made by the composer (`view1`, `layer1`, ...), never typed.
+- **A person's apps** can list `/composer/Layers.Add` and the rest in `uses`, put `composer` in `using`, and change views
+  the same way. Their circuit declares `atlas := struct{views:[string]view}` with the `view` that `Layers` brings in. An app
+  that claims `views` is refused that claim: the part stays the composer's.
+- **Screens** (`Exp7Apps` routes): `setup`, the agent setup prompt, shown each time the composer opens until a bridge
+  connects, with Copy prompt and Dismiss (dismissing it leaves the layers view; Agent setup brings it back); `layers`, the
+  views and the chosen view's layers with Add, Up, Down, Remove and Open; `layer`, one layer's context view: the view's
+  layers around it and its stages. The stages are Ash's art stages (phase A6), each approved by the person; until then the
+  section says the layer has none.
+- **The prompt** names the composer's version (1), which the bridge must match, and says the bridge links the agent only to
+  drafts on this computer and never reads or writes the atlas repo. The bridge script joins it in phase A4.
+- **Its look** is the platform's view components and tokens (the `exp7-views` pack), opened as the app `composer`, so its
+  art is swappable like any app's. Each screen is built in its own failure context (`composer.screen:ROUTE`): a screen
+  that fails is left out alone and the rest of the platform carries on. Copy fails alone (no clipboard, or one that
+  refuses) and says so.
+- **Nothing is saved yet.** A view lasts until the page reloads. The bridge (phase A4) keeps drafts on the person's
+  computer; the platform pushes established views to the atlas repo in phase A5.
 
 ## Loading: each declaration fails alone
 
@@ -716,3 +757,13 @@ ledger. Left out: apps/readme.md is not named ID.json; apps/broken.json is not J
 the language is version 9)." and only `ledger` loaded. A second sync with nothing changed read no file again. A failed read
 kept `ledger` and said "The apps loaded last keep running."; no folder gave "No apps of your own yet"; signing out
 cleared the apps and the line. The test page's storage was cleared after.
+
+The composer (1.8.134, phase A3): checked in Chrome 158 on Matthew's Mac (2026-11-29, the lean by its sha at 4fcdb5d,
+which matches release.json, made-up data only). The page loaded with no failure recorded and the Apps picker listed
+Budget, the Exp7 demo and the composer. Opening the composer showed the agent setup prompt, drawn on canvas in the
+platform's look; Dismiss left the layers view. A view "Home" got three layers, each new one on top (House, Hills, Sky);
+Up on the top layer and an empty layer name were each refused alone with their note and nothing changed (recorded as
+`CIRCUIT_FAILED`); Down, Open, Back and Remove did what they say; the top layer's Up and the bottom layer's Down were
+drawn disabled. A name typed into the live field and Add layer clicked put "Trees" on top and cleared the field. Agent
+setup brought the prompt back and Copy prompt copied it ("Copied. Paste it into your agent."). Budget then opened as
+before with the composer's slot hidden. The test page's storage was cleared after.
