@@ -7,6 +7,8 @@
  * and using { /circuit/M } across circuits (phase V7), with Exp7 stricter than official Verse about failing first and carrying on;
  * version 9: one owner for each part of the atlas, shared write functions that other circuits list (phase A1), and the
  * platform's Exp7AtlasApps, which checks apps kept as data and loads their circuits.
+ * version 10: option fields, as Verse has them (phase O1); version 11: a set doesn't write over a map entry the circuit can't
+ * read, Exp7Lang.propose, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -15,6 +17,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Checks, attempt } from './lib/check.mjs';
+import { homeOn } from './lib/home.mjs';
+import { SCREEN_CASES } from './fixtures/screens.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WASM = path.resolve(HERE, '../rust/web/circuit.wasm');
@@ -75,7 +79,7 @@ export async function layerLang(load) {
   const blk = W.__blocks.find(b => b.id === 'circuit-wasm'), host = (W.__blocks.find(b => b.key === 'circuit-lang') || {}).code || '';
   C.ok('the lean embeds circuit-wasm', !!blk && blk.enc === 'b91');
   C.ok('the embedded module is rust/web/circuit.wasm', !!blk && sha(W.JRender.b91ToBytes(blk.code)) === sha(fs.readFileSync(WASM)), blk && sha(W.JRender.b91ToBytes(blk.code)));
-  C.ok('Exp7Lang starts (language version 10, phase O1: option fields)', (await L.ready) === true && L.status() === 'ready' && L.version() === 10, L.status());
+  C.ok('Exp7Lang starts (language version 11: a set doesn\'t write over what it can\'t read)', (await L.ready) === true && L.status() === 'ready' && L.version() === 11, L.status());
   C.ok('Exp7Fail knows CIRCUIT_INVALID and CIRCUIT_FAILED', F.CODES.indexOf('CIRCUIT_INVALID') >= 0 && F.CODES.indexOf('CIRCUIT_FAILED') >= 0);
   C.ok('circuit-lang: no throw', !/\bthrow\b/.test(host));
   C.ok('circuit-lang: one try, around the WebAssembly calls only', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var p = x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
@@ -478,12 +482,12 @@ Pay.Subscribe(Paid)
   const A = W.Exp7AtlasApps, appsHost = (W.__blocks.find(b => b.key === 'atlas-apps') || {}).code || '';
   C.ok('atlas-apps: no throw, no try, no || defaults', appsHost.length > 0 && !/\bthrow\b/.test(appsHost) && !/\btry\s*\{/.test(appsHost)
     && !/(?:[^=!<>]=|\breturn)\s[^;\n]*\|\|/.test(appsHost.replace(/\/\*[\s\S]*?\*\//g, '')));
-  const rec = (id, more) => Object.assign({ format: 'exp7-app/1', id: id, name: id, language: 10, owns: [], using: [], uses: [], circuit: 'A()<computes>:int = 1\n' }, more);
+  const rec = (id, more) => Object.assign({ format: 'exp7-app/1', id: id, name: id, language: 11, owns: [], using: [], uses: [], circuit: 'A()<computes>:int = 1\n' }, more);
   const choresApp = rec('chores', { name: 'Chores', owns: ['chores'], circuit: CHORES });
   F.clear();
   const got = A.load({ builtIn: [choresApp], atlas: [
     rec('ledger', { owns: ['ledger', 'chores'], using: ['chores'], uses: ['/chores/Tasks.Done', '/chores/Tasks.Count', '/notes/Tasks.Done'], circuit: fin }),
-    rec('old', { language: 9 }), { format: 'exp7-app/1', id: 'half' }, rec('chores'), rec('extra', { more: 1 }),
+    rec('old', { language: 10 }), { format: 'exp7-app/1', id: 'half' }, rec('chores'), rec('extra', { more: 1 }),
     rec('ring1', { using: ['ring2'] }), rec('ring2', { using: ['ring1'] }), rec('waits', { using: ['ring1', 'gone'] })] });
   const ctx = F.records().map(r => r.context + ':' + r.code);
   C.ok('apps: the good apps load, each with the parts it owns; a built-in\'s part stays the built-in\'s', got !== F.FAIL
@@ -491,7 +495,7 @@ Pay.Subscribe(Paid)
     && got.apps.chores.builtIn === true && got.apps.ledger.owns.join() === 'ledger' && got.apps.ledger.circuit.owns.join() === 'ledger', JSON.stringify(got && got.owners));
   C.ok('apps: a record that isn\'t one, a language that doesn\'t match and an id a built-in has each keep only that app out (APP_INVALID)',
     ['apps:old:APP_INVALID', 'apps:half:APP_INVALID', 'apps:extra:APP_INVALID', 'apps:chores:APP_INVALID'].every(c => ctx.indexOf(c) >= 0)
-    && /written for language version 9; the language is version 10$/.test(F.records().find(r => r.context === 'apps:old').detail), JSON.stringify(ctx));
+    && /written for language version 10; the language is version 11$/.test(F.records().find(r => r.context === 'apps:old').detail), JSON.stringify(ctx));
   C.ok('apps: a claim on a built-in\'s part fails alone, and the app loads without it', ctx.indexOf('apps:ledger:owns:chores:APP_INVALID') >= 0);
   C.ok('apps: a shared write function the app lists is kept only when it is a <transacts> function of an app it uses',
     got.apps.ledger.uses.join() === '/chores/Tasks.Done' && ctx.indexOf('apps:ledger:uses:/chores/Tasks.Count:APP_INVALID') >= 0 && ctx.indexOf('apps:ledger:uses:/notes/Tasks.Done:APP_INVALID') >= 0, JSON.stringify(ctx));
@@ -600,6 +604,49 @@ Pay.Subscribe(Paid)
   C.ok('O1: emptying the field of a record that isn\'t there fails alone and changes nothing', n.failed === 1 && JSON.stringify(wo) === JSON.stringify(ao()), JSON.stringify(n));
   const nested = attempt(W, 'test:o1', () => L.check('atlas := struct{a:[]?int}\n', []));
   C.ok('O1: a list of options can\'t be saved: the Atlas refuses it at load', !nested.failed && nested.value.invalid.some(b => b.name === 'atlas' && b.code === 'TYPE' && /\?int/.test(b.detail)), JSON.stringify(nested.value && nested.value.invalid));
+
+  /* phase B1 (Exp7 1.8.141, language 11): Budget's own saving moves into its circuit, one flow at a time; the first is a
+   * cash or owned entry (NewAsset, which calls the shared Budget.AddAsset). Exp7Lang.propose gives a handler's ops without
+   * applying them; a set doesn't write over a map entry the circuit can't read. Made-up data only. */
+  const pr = L.load('prop', 'atlas := struct{n:[string]int}\nPut(K:string)<transacts><decides>:void =\n  set Atlas.n[K] = 1\nP.Subscribe(Put)\n', []);
+  const pw = { n: { a: 2 } }; F.clear(); const pp = L.propose(pr, 'P', { K: 'b' }, pw);
+  C.ok('B1: Exp7Lang.propose gives the ops a handler makes and applies none of them', pp !== F.FAIL && pp.done === 1 && pp.failed === 0
+    && JSON.stringify(pp.ops) === '[{"op":"set","path":"n/b","value":1}]' && JSON.stringify(pw) === '{"n":{"a":2}}', JSON.stringify(pp));
+  const gd = L.load('guard', 'it := struct{name:string}\natlas := struct{items:[string]it}\nPut(I:string)<transacts><decides>:void =\n  set Atlas.items[I] = it{name := "x"}\nNm(I:string)<transacts><decides>:void =\n  set Atlas.items[I].name = "y"\nP.Subscribe(Put)\nN.Subscribe(Nm)\n', []);
+  const gw = () => ({ items: { odd: { name: 5 }, ok: { name: 'Ok' } } });
+  let gwo = gw(); F.clear(); const g1 = L.fire(gd, 'P', { I: 'odd' }, gwo, L.apply(gwo)), g1r = F.records().map(r => r.code + ':' + r.detail).join();
+  C.ok('B1: a set of a whole map entry that is there and doesn\'t fit fails alone (SHAPE) and writes nothing', g1.failed === 1 && JSON.stringify(gwo) === JSON.stringify(gw()) && /SHAPE/.test(g1r), g1r);
+  gwo = gw(); F.clear(); const g2 = L.fire(gd, 'P', { I: 'ok' }, gwo, L.apply(gwo)), g3 = L.fire(gd, 'N', { I: 'odd' }, gwo, L.apply(gwo));
+  C.ok('B1: a set over an entry that fits, or of one field inside an entry that doesn\'t, still writes', g2.done === 1 && g3.done === 1 && gwo.items.ok.name === 'x' && gwo.items.odd.name === 'y', JSON.stringify(gwo));
+  const JB = W.Exp7Journal, ba = () => ({ items: { rent: { name: 'Rent', values: { amount: -900 } }, odd: { name: 7 } }, joys: {},
+    components: { assets: { items: [] }, cal: { items: ['item:rent'] } }, meta: { calId: 'cal', boardIds: { asset: 'assets' } } });
+  const bArgs = (o) => Object.assign({ Item: 'n1', Name: 'Bicycle', Kind: 'owned', Amount: 640, When: '2026-11-14' }, o || {});
+  C.ok('B1: Budget\'s circuit shares Budget.AddAsset and handles NewAsset', /Budget\.AddAsset!/.test(pub) && !!bud && bud.circuit.decls.some(d => d.kind === 'subscribe' && /NewAsset/.test(d.name + (d.event || ''))), pub);
+  F.clear(); const bwa = ba(), bm = JB.budgetChange(bwa, 'NewAsset', bArgs());
+  C.ok('B1: a new owned item from Budget\'s circuit: the item, on the asset board and the calendar the atlas names; the atlas is not changed',
+    bm !== F.FAIL && JSON.stringify(bm) === JSON.stringify([
+      { path: 'items/n1', op: 'set', value: { name: 'Bicycle', id: 'n1', values: { type: 'asset', assetKind: 'owned', amount: 640, asOf: '2026-11-14', date: '2026-11-14' } } },
+      { path: 'components/assets/items', op: 'add', value: 'item:n1' }, { path: 'components/cal/items', op: 'add', value: 'item:n1' }])
+    && JSON.stringify(bwa) === JSON.stringify(ba()) && F.records().length === 0, JSON.stringify(bm) + JSON.stringify(F.records()));
+  const refused = [['an empty name', bArgs({ Name: '' }), ba()], ['a name over 60 characters', bArgs({ Name: 'x'.repeat(61) }), ba()],
+    ['a kind that is not cash or owned', bArgs({ Kind: 'debt' }), ba()], ['a negative amount', bArgs({ Amount: -1 }), ba()],
+    ['a day that is not YYYY-MM-DD', bArgs({ When: '2026-11' }), ba()], ['an id that is taken', bArgs({ Item: 'rent' }), ba()],
+    ['an id whose entry is there and doesn\'t fit', bArgs({ Item: 'odd' }), ba()],
+    ['an atlas that names no asset board', bArgs(), Object.assign(ba(), { meta: { calId: 'cal' } })],
+    ['a calendar with no item list', bArgs(), Object.assign(ba(), { components: { assets: { items: [] }, cal: {} } })]];
+  refused.forEach(([why, args, atl]) => { F.clear(); const r = JB.budgetChange(atl, 'NewAsset', args), rr = F.records();
+    C.ok('B1: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:NewAsset, nothing saved',
+      r === F.FAIL && rr.length >= 1 && rr.every(x => /(^|:)budget:NewAsset(:|$)/.test(x.context)) && /refused NewAsset/.test(rr[rr.length - 1].detail), JSON.stringify(r) + JSON.stringify(rr)); });
+  {
+    const c = SCREEN_CASES.find(x => x.name === 'add owned, named'), H = await homeOn(load, 'base', c, 390), HW = H.W, h = H.h, got = [];
+    h.context = { id: 'b1test' }; HW.__exp7ViewsPropose = { b1test: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve(null); } };
+    HW.Exp7Fail.clear(); await h.saveJournal();
+    const sv = got[0], it = sv ? sv.ops.find(o => /^items\//.test(o.path)) : null, A0 = H.A;
+    C.ok('B1: saving an owned item on Budget\'s screen saves the change Budget\'s circuit made, through the views host',
+      got.length === 1 && sv.src === 'journal:save' && !!it && it.op === 'set' && it.value.name === 'Bicycle' && it.value.values.assetKind === 'owned' && it.value.values.amount === 640
+      && sv.ops.some(o => o.path === 'components/' + A0.meta.boardIds.asset + '/items' && o.value === 'item:' + it.value.id)
+      && sv.ops.some(o => o.path === 'components/' + A0.meta.calId + '/items' && o.value === 'item:' + it.value.id), JSON.stringify(got).slice(0, 600) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
+  }
 
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };

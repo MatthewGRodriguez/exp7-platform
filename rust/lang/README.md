@@ -1,9 +1,9 @@
 # exp7-circuit: the Exp7 circuit language
 
-The Exp7 circuit language, version 10 (exp7-platform `docs/circuit-language.md`): a Verse-like text language for functions and
+The Exp7 circuit language, version 11 (exp7-platform `docs/circuit-language.md`): a Verse-like text language for functions and
 event handlers over an app's atlas, with failure built in as Verse's `<decides>` is, written in Verse's surface syntax
 (phase V1 of matching real Verse, Exp7 1.8.125), Verse's declarations, effects and `Event.Subscribe` (phase V2, Exp7
-1.8.126) and Verse's state: `Atlas`, `var`, `set`, options, `map{}` and tuples (phase V3, Exp7 1.8.127), through Verse's option fields, saved as their value or as a missing key (phase O1, Exp7 1.8.140), and stricter than official Verse about failing first and carrying on. Parser, checker and evaluator, no dependencies, compiled to
+1.8.126) and Verse's state: `Atlas`, `var`, `set`, options, `map{}` and tuples (phase V3, Exp7 1.8.127), through Verse's option fields, saved as their value or as a missing key (phase O1, Exp7 1.8.140), a `set` that doesn't write over a map entry the circuit can't read (Exp7 1.8.141), and stricter than official Verse about failing first and carrying on. Parser, checker and evaluator, no dependencies, compiled to
 WebAssembly with no imports. The platform's host, `Exp7Lang` in the lean's `circuit-lang` script, sends one JSON request and
 reads one JSON answer (`handle` in `src/lib.rs`).
 

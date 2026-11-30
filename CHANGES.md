@@ -185,6 +185,22 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — Budget's first own flow through its circuit, phase B1 (branch `claude/project-thread-18ld30`, Exp7 1.8.141, language 11)
+
+- Matthew: "Yes, add them next": Budget's own saving moves into its circuit, one flow at a time. The first is a cash or owned entry.
+- `rust/lang`: a `set` doesn't write over what the circuit can't read. A set of a whole map entry that is there and doesn't
+  fit the declared type fails (`SHAPE`) and writes nothing; a set of one field inside such an entry still writes that field
+  alone. `circuit_version()` is 11. One new test (`a_set_does_not_write_over_what_it_cannot_read`, made-up data); 59 in all.
+- `rust/web/circuit.wasm` rebuilt (379,128 bytes, sha256 `f128578ed21c1e0cf8048cdc772ad1ab8e530f6055ef268537834746fde630cb`, rustc 1.97.0,
+  wasm-opt 123) and embedded into the lean.
+- `tests/layer-lang.mjs`: language 11. Fifteen new B1 checks: `Exp7Lang.propose` giving a handler's ops without applying
+  them; the guard refusing a set over an unfit entry and still writing over one that fits or one field inside an unfit one;
+  Budget's circuit sharing `Budget.AddAsset` and handling `NewAsset`; `Exp7Journal.budgetChange` giving the item, its place
+  on the asset board and on the calendar; nine refusals each failing alone in `budget:NewAsset` (empty name, name over 60
+  characters, kind, negative amount, day, a taken id, an unfit entry, no asset board, a calendar with no item list); and
+  Budget's screen saving an owned item through the views host with the circuit's ops. 144 checks.
+- `tests/layer-composer.mjs`: language 11. 167 checks.
+
 ## 2026-11-30 — option fields in the language, phase O1 (branch `claude/project-thread-18ld30`, Exp7 1.8.140, language 10)
 
 - `rust/lang`: a struct's field may be an option, `F:?t`, as in Verse. `Types::from_json` reads a missing key as the empty

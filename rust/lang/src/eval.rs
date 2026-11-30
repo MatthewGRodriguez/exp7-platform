@@ -311,6 +311,7 @@ impl<'a> Ev<'a> {
     }
 
     fn set_atlas(&mut self, path: Vec<String>, op: SetOp, val: Val, pos: Pos) -> R<()> {
+        self.guard(&path, pos)?;
         // the value as JSON carries it: option fields become their values, or no key (phase O1)
         let ty = self.types.path_ty(&path);
         if let (Some(Ty::Opt(inner)), SetOp::Eq) = (&ty, op) {
@@ -379,6 +380,21 @@ impl<'a> Ev<'a> {
 
     /// Empties the option field at `path`: its key leaves its record, which must be there (MISSING otherwise). A key
     /// already gone stays gone.
+    /// A set doesn't write over what the circuit can't read (language 11). A map read leaves out an entry that doesn't fit
+    /// its type, so an entry can look missing and still hold what the person saved: a set of a whole map entry that is
+    /// there and doesn't fit fails (`SHAPE`), and nothing is written. A set of one field inside such an entry still writes
+    /// that field alone.
+    fn guard(&self, path: &[String], pos: Pos) -> R<()> {
+        let parent = match path.split_last() { Some((_, p)) => p, None => return Ok(()) };
+        if !matches!(self.types.path_ty(parent), Some(Ty::Map(_))) { return Ok(()); }
+        if let (Some(t), Some(raw)) = (self.types.path_ty(path), self.read(path)) {
+            if self.types.from_json(&raw, &t, 0).is_none() {
+                return hard("SHAPE", pos, format!("{} holds what isn't {}; a set doesn't write over it", shown(path), t.show()));
+            }
+        }
+        Ok(())
+    }
+
     fn drop_key(&mut self, path: &[String], pos: Pos) -> R<()> {
         let (k, parent) = match path.split_last() { Some(x) => x, None => return hard("TYPE", pos, "the Atlas itself isn't an option".into()) };
         let mut r = match self.read(parent) { Some(Val::Rec(r)) => r, _ => return soft("MISSING", pos, format!("{} isn't in the Atlas", shown(parent))) };
