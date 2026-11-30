@@ -890,5 +890,5 @@ in; a file that was not JSON and one not named `ID.json` were left out alone wit
 403 kept the view, said so and was not tried again until the view changed; a write with no network said it waits and
 went on the next push. On a fresh page with no bridge, both views came in from the repo and showed as established,
 with nothing sent. This check found two bugs: a file not named `ID.json` was named "my view.json.json" in the note, and
-a view just written was read again on the next sync. Both were fixed (cf39eed) and checked again. The test page's
+a view just written was read again on the next sync. Both were fixed (cf39eed), and the note was checked again on the new lean. The test page's
 storage was cleared after.
