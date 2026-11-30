@@ -220,13 +220,18 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   replaced is left out alone; a call past the bound and an int past 64 bits are faults that fail their handler alone; a page with
   no `circuit-wasm` still loads and each call fails alone; a trap at the boundary fails one call and a fresh instance serves
   the next; a request over 64 MiB fails alone. A 20,000-item atlas is timed (printed as info).
-- `layer-composer.mjs` (1.8.134, phase A3 of the apps platform): the composer, the first built-in app (`docs/circuit-language.md`
+- `layer-composer.mjs` (1.8.134, phase A3 of the apps platform; the bridge, phase A4, in 1.8.135): the composer, the first built-in app (`docs/circuit-language.md`
   "The composer" in exp7-platform). Its record in the `builtin-apps` block and its circuit (owning `views`, its `Layers`
   module's shared write functions); the `composer` script's parts (`Exp7Apps` app, routes, tokens, pack); each screen
   (setup, layers, a layer) laid out on canvas at 390 and 760 wide without a GPU, every button a hit and a disabled one not;
   every act (dismiss, setup, a new view, a new layer on top, up, down, remove, open, back), each refused one failing alone
   with its note and the state as it was; the bounds (64 views, 64 layers, names of 1 to 60); a person's app changing views
-  through `/composer/Layers.Add` and one claiming `views` refused. 42 checks.
+  through `/composer/Layers.Add` and one claiming `views` refused. Since 1.8.135 (phase A4) the bridge too: the copied
+  prompt holds the steps and the `composer-bridge` script, the bridge code, a bridge for another composer version failing,
+  each draft its own fail point, a draft winning over the view on screen, a gone file taking its view away, the 64-view
+  bound; and the real bridge script run with `python3` on a made-up temporary folder on 127.0.0.1:47807 (code, host names,
+  preflight, keeping and giving back a draft, refusing bad writes, a second bridge stopping). Needs `python3` and the port
+  free. 75 checks.
 - `testpage.mjs` (2026-11-22): the test page (`testpage/index.html`) loads a lean's shared blocks as the lean does.
   `testpage/shared.js` plans each block: a block with no type runs (jrender and jrender-images from `src/`), a data block
   (`type="text/plain"`: the art packs and `circuit-wasm`) goes in as the same tag with its own attributes and text and is
