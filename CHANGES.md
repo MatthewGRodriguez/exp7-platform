@@ -185,6 +185,19 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — a debt through Budget's circuit, phase B4 (branch `claude/project-thread-18ld30`, Exp7 1.8.144, language 12)
+
+- The fourth of Budget's own flows moves into its circuit: a debt, with its balance, APR, number of payments, days between
+  them and level payment (`NewDebt`, which calls the shared `Budget.AddDebt`). The screen still works out the payment with
+  `BudgetRules.debtSchedule`; the circuit works it out again by Budget's debt rule (`Level`, a loop over the payments) and
+  takes a payment less than a cent from it. No Rust change; `rust/web/circuit.wasm` is unchanged.
+- `tests/layer-lang.mjs`: 23 new B4 checks: Budget's circuit sharing `Budget.AddDebt` and handling `NewDebt`;
+  `Exp7Journal.budgetChange` giving the item named for what it is for and who it is owed to, its place on the debt board
+  and on the calendar, at 19.9% over 36 payments, with no interest and in one payment; every level payment
+  `BudgetRules.debtSchedule` works out for 123 balance, APR, payments and days combinations accepted; sixteen refusals each
+  failing alone in `budget:NewDebt`; pay still saving with no debt board; and Budget's screen saving a debt through the
+  views host with the circuit's ops. 214 checks.
+
 ## 2026-11-30 — pay through Budget's circuit, phase B3 (branch `claude/project-thread-18ld30`, Exp7 1.8.143, language 12)
 
 - The third of Budget's own flows moves into its circuit: pay, with its deductions, repeat and time (`NewPay`, which calls
