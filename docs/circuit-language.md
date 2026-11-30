@@ -1476,3 +1476,12 @@ the activity) and a requirement written on the review (9.00, once) made for the 
 calendar and the plan, and the alternative kept as the one it took over from. A switch with a requirement whose date
 isn't a day was refused whole: nothing was saved, not even its copy, and the journal said the switch was not accepted.
 Nothing else was recorded as failed. The test page's storage, its databases included, was cleared after.
+
+1.8.150 (a new alternative from the panel through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-11-30,
+the lean loaded from the branch with its sha256 matching `release.json`. With a made-up activity every 14 days (6.00) on
+the calendar, the plan and the expense board, a first alternative in the alternatives panel (a new category Exercise, the
+alternative 4.00 on the activity's schedule, marked preferred) went through Budget's circuit: Exercise took the
+activity's place on the calendar, the plan and the expense board, with the activity picked, the method best and the
+alternative preferred, and nothing was recorded as failed. A second alternative with a name of 61 characters saved
+nothing, and the form stayed open saying the alternative was not accepted; with the name Yoga (3.00, once) it joined
+Exercise's choices. The test page's storage, its databases included, was cleared after.
