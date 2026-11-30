@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30). Language version 11, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30). Language version 11, `Exp7Lang` in the lean,
 `circuit_version() = 11`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -784,7 +784,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -806,6 +806,23 @@ the item was saved off the board). A name over 60 characters now fails. The new 
 writes: no `state`, `jreq`, `alts` or `blueprint` keys (Budget's code reads each as missing). `Budget.values` names only
 the value fields Budget's circuit writes so far, each an option field, and `Budget.item` has an optional `id`; a
 record's other keys are kept and not read.
+
+The second flow is an **activity or cost** (the add an activity screen), with its repeat and time. Its event is
+`NewCost`, whose handler calls a new shared write function, `/budget/Budget.AddCost(Item, Name, Amount, When, Repeat, Every, Days, Time)`.
+The screen gives the repeat it read from the page: `Repeat` is `""` (none picked), `once`, `every` (with `Every`, the
+days apart) or `monthdays` (with `Days`, the days of the month); `Time` is `""` (all day) or `HH:MM`.
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.AddCost(Item, Name, Amount, When, Repeat, Every, Days, Time)` | a new item `Item` (an activity or cost of `Amount` on the day `When`), with `values` `{type: "expense", flow: "out", consume: true, charge: "per", amount: -Amount, date, repeat, every, on, time, allDay}` (each repeat field only when it is given, `allDay` true when there is no time), added to the expense board and the calendar the atlas names (`meta.boardIds.expense` and `meta.calId`) | the name is empty or over 60 characters, `Amount` is below 0, `When` isn't 10 characters, `Repeat` isn't one of the four, `Every` is given without `every` or is below 1 with it, `Days` is given without `monthdays` or is empty with it, a day is outside 1 to 31 or given twice, `Time` isn't `""` or 5 characters, `Item` is taken (or there and unfit, `SHAPE`), the atlas names no expense board or calendar, or either has no `items` list (or holds 1000) |
+
+What changed for that screen, as for the first: the atlas must name its expense board and calendar, or the save fails as
+a whole (before, the item was saved off the board), and a name over 60 characters fails. `Budget.values` now names the
+repeat fields too, and `on` is a list of days of the month (`?[]int`). An item whose `on` holds anything else, such as an
+item that repeats on listed dates (`repeat: "dates"`), doesn't fit, so it is left out of what Budget's circuit reads:
+renaming it or showing it through Budget's shared write functions fails alone (fail first and carry on; Budget's own
+screens still read and change it as before). `meta.boardIds` now names the asset and expense boards, each an option, so a
+cash or owned entry still saves in an atlas with no expense board.
 
 ## Loading: each declaration fails alone
 
@@ -1123,3 +1140,13 @@ unfit entry (`SHAPE`) and an atlas with no asset board each failed alone. `Exp7L
 nothing. Budget opened and drew its calendar, and on its Add cash screen a made-up owned item (a name, 640, Owned) saved
 through Budget's circuit: the item was on the asset board and the calendar and showed under Owned on the cash list. The
 test page's storage was cleared after.
+
+1.8.142 (Budget's second own flow, an activity or cost) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean
+loaded from the branch with its sha256 matching `release.json` and the language at version 11. On a made-up atlas
+`Exp7Journal.budgetChange` gave a new cost on days 1 and 15 of the month at 23:45, its place on the expense board and its
+place on the calendar, and left the atlas as it was; an empty name, a negative amount, every 0 days, day 32, the same day
+twice, a time that isn't HH:MM, a taken id, an unfit entry (`SHAPE`) and an atlas with no expense board each failed alone.
+On Budget's add an activity screen a made-up activity (a name, 07:30, every 14 days, 3.50) saved through Budget's circuit:
+the item had its repeat and time, was on the expense board and the calendar, and showed at 07:30 on the day's schedule.
+One page error showed while moving the pointer between screens (`fillState` reading a layout that is gone, in code this
+change doesn't touch). The test page's storage was cleared after.
