@@ -185,6 +185,21 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — the day record through Budget's circuit, phase B6 (branch `claude/project-thread-18ld30`, Exp7 1.8.146, language 13)
+
+- The day record screen moves into Budget's circuit: one occurrence (`RecordDay`, the shared `Budget.RecordOne`) and a
+  different cost for this and every later occurrence (`RecordFuture`, `Budget.RecordFrom`, which uses `Budget.EditFrom`).
+  `Budget.mark` gains `unplanned`: a different cost with no planned amount of its own is marked `unplanned: true`, not
+  `was: null`, which fits no option. As planned or not at all for this and future occurrences records this one only, and
+  a planned amount recorded as happening, then as a different cost, stays the planned amount. No Rust change;
+  `rust/web/circuit.wasm` is unchanged.
+- `tests/layer-lang.mjs`: fourteen new B6 checks: Budget's circuit sharing the two functions and handling the two events;
+  3,960 records (one and two on the same occurrence, one occurrence and this and later, over overrides and phases two
+  deep) leaving the atlas as the screen's old ops should, each first record as before with `unplanned` in place of
+  `was: null` apart from the two changes above; a planned amount coming back; an unplanned record taken off; eight
+  refusals each failing alone (an override holding `was: null` among them); and Budget's screen saving a different cost
+  through the views host with the circuit's ops. 242 checks.
+
 ## 2026-11-30 — the schedule editor through Budget's circuit, phase B5 (branch `claude/project-thread-18ld30`, Exp7 1.8.145, language 13)
 
 - Matthew chose "Grow the language" so the schedule editor's edits move whole into Budget's circuit. Its four changes are
