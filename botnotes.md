@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-29 20:47 CT, Claude (option fields in the language, phase O1)
+
+- Matthew merged phase 7 and said yes to option fields next ("Yes, add them next"). Built as Exp7 1.8.140, language 10.
+- A struct's field may be an option, `F:?t`, as in Verse. Saved, an empty one is a missing key and a full one is its value: `{"name":"Swim"}` and `{"name":"Run","at":7}` for `act := struct{name:string, at:?int}`. It is read with `?` (`Atlas.acts[A].at?`), which fails alone when the field is empty.
+- `set Atlas.acts[A].at = false` empties it and sends a new op, `{op: "drop", path}` with no value, which takes the key out of its record. The record must be there (`MISSING` otherwise).
+- Strict fail and carry on, stricter than Verse: an option field has no default (it is given as `F := false` when a struct is made), a key that is there and doesn't fit (`null` too) doesn't fit, and there is no upgrade. A list, a map or an option can't hold an option when saved (refused at load).
+- The composer's and Budget's records move to language 10. Budget's own screens still save as before; moving them into Budget's circuit comes next, one flow at a time.
+- Chrome check on Matthew's Mac passed (made-up data). Tests: exp7-jrender `rust/lang` (58) and `tests/layer-lang.mjs` (129).
+
 ### 2026-11-29 20:21 CT, Claude (apps platform phase 7, Budget in the app format)
 
 - Matthew merged the art phase. Phase 7 is built as Exp7 1.8.139: Budget's `exp7-app/1` record joins the composer's in the platform's `builtin-apps` block, so Budget ships from the platform repo in the same format as a person's apps.
