@@ -612,6 +612,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-30 06:43 CT, Claude (the day record through Budget's circuit, phase B6)
+
+- Matthew merged B5 (1.8.145). The day record screen ("Record what happened": as planned, a different cost, did not happen) now records through Budget's circuit. Built as Exp7 1.8.146, language 13, no Rust change.
+- Two events: one occurrence (`RecordDay`, shared `Budget.RecordOne`) and a different cost for this and every later occurrence (`RecordFuture`, `Budget.RecordFrom`, which uses `Budget.EditFrom`). A refused record saves nothing and the screen says "Save was not accepted."
+- `was: null` is gone from new records: a different cost with no planned amount of its own is marked `unplanned: true` (`Budget.mark` gains `unplanned`). Strict fail and carry on: an override already saved with `was: null` still doesn't read, so recording or changing that one occurrence fails alone; the rest of the item carries on. No migration.
+- Two behaviour fixes: as planned or did not happen with "This and future" records this occurrence only (before, it made a phase that changed nothing, and did not happen didn't skip the occurrence); a planned amount recorded as happening, then as a different cost, stays the planned amount (before, it was lost).
+- Compared with the screen's old ops on made-up items: 3,960 records, the same apart from those two fixes.
+- Tests: exp7-jrender `tests/layer-lang.mjs` 14 new B6 checks, 242 in all. Checked in Chrome on Matthew's Mac with a made-up activity every 14 days: a different cost on its first day (this occurrence only) saved with `unplanned: true`, then recording the same day as planned took it off, each through the circuit with nothing failed.
+- Next flow: alternatives.
+
 ### 2026-11-30 06:02 CT, Claude (the whole schedule editor through Budget's circuit, phase B5, language 13)
 
 - Matthew merged B4 and chose "Grow the language" so the schedule editor's edits could move whole into Budget's circuit. Built as Exp7 1.8.145, language 13.
