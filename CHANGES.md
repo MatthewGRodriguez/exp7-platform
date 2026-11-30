@@ -199,6 +199,8 @@
   atlas as the screens' old ops should, with a dropped key in place of `null`; a preferred choice in use marked
   unavailable; eleven refusals each failing alone (a `null` mark among them); and Budget's screen saving a new
   alternative through the circuit. 258 checks.
+- `tests/layer1-static.mjs`: the check that an alternative copies the type of the item it replaces only when that has one
+  now reads Budget's circuit in the `builtin-apps` block, where that rule moved.
 
 ## 2026-11-30 — the day record through Budget's circuit, phase B6 (branch `claude/project-thread-18ld30`, Exp7 1.8.146, language 13)
 
