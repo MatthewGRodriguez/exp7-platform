@@ -15183,8 +15183,9 @@ async function composerPull(){const C=window.Exp7Composer;if(!CM.st.bridge)retur
  gone.forEach(id=>{delete CB.shas[id];delete CB.sent[id]});
  if(!got.length&&!gone.length)return;
  const out=C.take(CM.st,got,gone);got.forEach(g=>{CB.shas[g.id]=g.sha});
- out.taken.forEach(id=>{const d=C.draft(CM.st,id);CB.sent[id]=JSON.stringify(d)});
- if(out.left.length)rec("composer_draft","fail",{left:out.left});await composerPush();composerDraw()}
+ /* what the bridge holds is the file as read; where the composer's draft of it differs (approvals and asks are the composer's), it is written back */
+ out.taken.forEach(id=>{const g=got.find(x=>x.id===id);CB.sent[id]=JSON.stringify(g.value)});
+ if(out.left.length)rec("composer_draft","fail",{left:out.left});await composerSave();await composerPush();composerDraw()}
 /* write each view whose draft is not what the bridge holds; one that fails fails alone and is tried again after the next act */
 async function composerSave(){const C=window.Exp7Composer;if(!CM.st.bridge)return;const bad=[];
  for(const id of Object.keys(CM.st.atlas.views)){const s=JSON.stringify(C.draft(CM.st,id));if(CB.sent[id]===s)continue;
