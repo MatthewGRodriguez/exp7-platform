@@ -573,7 +573,9 @@ the rest carries on.
   is left out alone, said, and tried again after the next act.
 - **Fail and carry on.** A bridge for another composer version (`APP_INVALID` in `composer:bridge`) or no bridge at all
   leaves the composer working without saving on this computer, and the setup prompt keeps showing each time it opens. A
-  bridge that stops answering unlinks it; with a code kept, the shell asks again every 5 seconds. Linked, the layers view
+  bridge that stops answering unlinks it; with a code kept, the shell asks again every 5 seconds. Linking again keeps
+  what was last read and written, so only drafts the agent changed meanwhile win, and what was made while the bridge was
+  away is written once it is back (a typed code starts fresh: every draft is read and wins). Linked, the layers view
   says "Saved on this computer as drafts through the bridge."
 
 ```js

@@ -14819,14 +14819,16 @@ async function bridgeAsk(path,method,body){const C=window.Exp7Composer,init={met
  let v=null;const parsed=window.Exp7Fail.context("composer:bridge:json",()=>{v=JSON.parse(t);return true},()=>{});
  if(!r.ok)return{ok:false,status:r.status,why:parsed===true&&v&&typeof v.error==="string"?"the bridge said "+r.status+": "+v.error:"the bridge said "+r.status};
  return parsed===true?{ok:true,value:v}:{ok:false,why:"the bridge's answer is not JSON"}}
-/* composerLink(code, typed): ask the bridge who it is with this code; linked, keep the code and read the drafts */
+/* composerLink(code, typed): ask the bridge who it is with this code; linked, keep the code and read the drafts. A typed code starts
+   fresh (every draft is read and wins); linking again by itself keeps what was last read and sent, so a draft the agent left alone
+   does not undo what was made here while the bridge was away, and what was made here is written after the pull */
 async function composerLink(code,typed){const C=window.Exp7Composer,F=window.Exp7Fail;CB.code=code;
  const h=await bridgeAsk("/bridge","GET");
  if(!h.ok){C.unlink(CM.st,h.status===403?"The bridge refused that code. Type the code your agent's bridge printed.":"No bridge answered on this computer, so nothing is saved here. Ask your agent to start it ("+h.why+").");
   rec("composer_bridge","fail",{why:h.why});if(h.status===403&&!typed)CB.code=null;return false}
  if(C.link(CM.st,h.value)===F.FAIL){rec("composer_bridge","fail",{why:"version"});return false}
  if(typed)await kvPut("global|composerBridge",code).then(()=>1,()=>composerNote("The bridge is connected, but this browser did not keep its code: type it again next time.",true));
- rec("composer_bridge","pass",{});CB.shas={};CB.sent={};await composerPull();await composerSave();return true}
+ rec("composer_bridge","pass",{});if(typed){CB.shas={};CB.sent={}}await composerPull();await composerSave();return true}
 /* read the drafts list; read again only the drafts whose sha changed; hand them and the ids that are gone to Exp7Composer.take */
 async function composerPull(){const C=window.Exp7Composer;if(!CM.st.bridge)return;
  const l=await bridgeAsk("/drafts","GET");if(!l.ok)return composerLost(l.why);
