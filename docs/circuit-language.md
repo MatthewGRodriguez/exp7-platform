@@ -11,8 +11,8 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30). Language version 13, `Exp7Lang` in the lean,
-`circuit_version() = 13`.
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30). Language version 14, `Exp7Lang` in the lean,
+`circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
 `<decides>` is, so strict fail and carry on (Rule 1 of `design-system.md`, Matthew's rule of 2026-11-16) is how every
@@ -85,6 +85,7 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | `Sleep` with seconds below 0 or not a number | n/a | a `TIME` fault |
 | `set L += array{X}` on a list | adds `X` even when it is there already | in the Atlas, fails (`IN_LIST`) when `X` is already in the list, and nothing is added |
 | `set L -= array{X}` on a list | n/a (Exp7's own) | takes `X` out of an Atlas list, and fails (`MISSING`) when it isn't there |
+| `set M -= array{K}` on a map | n/a (Exp7's own) | from language 14, takes the entry `K` out of an Atlas map (a `drop`), and fails (`MISSING`) when it isn't there or (`SHAPE`) when it doesn't read as the map's type |
 | `set M[K] = E` on an Atlas map whose entry `K` is there and doesn't fit the map's type | n/a (Exp7's own) | since 1.8.141 (language 11), fails (`SHAPE`) and writes nothing: a set doesn't write over what the circuit can't read. A set of one field inside that entry (`set M[K].F = E`) still writes that field alone. From language 13 the same holds for a `set` or a drop of a whole struct, list or map (or an option holding one) anywhere in the Atlas: what is there must read in full as the place's type, with no key the type doesn't name and no map entry that doesn't fit, so a set never drops saved data the circuit couldn't read |
 | `set X?.F = E`, `set X?[K] = E` | n/a: Verse sets a field of an option's value by binding it first | from language 13, a set place goes on into a full option, in the Atlas and on a local `var`; an empty option fails alone (`MISSING`), and a place can't end with `?` (`PARSE`) |
 | options, tuples and rationals | values like any other | never go into the Atlas, a request or out as a score (the Atlas's shape and a handler's parameters can't name one, refused at load; a score that gives one is a `TYPE` fault); they live inside one call. Since 1.8.140 (phase O1) one exception: a struct's own field may be an option, saved as its value or, when empty, as a missing key |
@@ -220,6 +221,7 @@ Tick.Subscribe(CountTick)
   |---|---|---|---|
   | `= E` | `set` | `set` | `set` |
   | `+= E`, `-= E` | `delta` by `E` or `-E` | `+= array{...}`: an `add` per item, failing (`IN_LIST`) when one is there; `-= array{...}`: a `remove` per item, failing (`MISSING`) when one isn't | `+=` joins the texts (`set`) |
+  | `-= array{K, ...}` at a map (language 14) | refused at load | a `drop` per key, failing (`MISSING`) when the entry isn't there and (`SHAPE`) when it doesn't read as the map's type; only on the Atlas | refused at load |
   | `*= E`, `/= E` | `set` with the result (`/=` only on a float; by zero fails `DIV_ZERO`) | refused at load | refused at load |
 
   `E` must be the place's type (`TYPE` at load otherwise). The place's parent must be in the Atlas (`MISSING` otherwise).
@@ -371,6 +373,7 @@ Money<public> := module:
 | calling a `<decides>` function | whatever failed inside it |
 | a `set` whose place isn't in the Atlas, or a part of a var that isn't there | `MISSING` |
 | `set ... += array{X}` on an Atlas list that already holds `X`; `-=` when it doesn't | `IN_LIST`, `MISSING` |
+| `set M -= array{K}` on an Atlas map with no entry `K`; or whose entry `K` doesn't read as the map's type | `MISSING`, `SHAPE` |
 
 A failable call is written with brackets, `Over[X, 10]`, and a call that cannot fail with parentheses, `Min(A, B)`, as in
 Verse; the checker refuses the wrong one (`CALL_BRACKETS`).
@@ -785,7 +788,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -965,6 +968,52 @@ What changed for those screens:
 - **A choice marked unavailable can't be marked preferred.** The day item page and the panel never offered it; the
   circuit refuses it too.
 - **Taking a mark off drops its key** instead of saving `null`, so the choices still read afterwards.
+
+The eighth flow is **requirements**: adding a requirement to a choice in the alternatives panel, removing one there,
+and answering reuse on the requirements review, which copies one choice's requirement for the choice it would switch
+to. Each is an event with a new shared write function. The panel still works out the repeat as before; the circuit
+makes the change. The language grows to version 14: `set Atlas.<map> -= array{K, ...}` takes entries out of a map on
+the Atlas by their keys, saved as `drop` ops. A key that isn't there fails the handler (`DATA_MISSING`), and so does an
+entry that doesn't read as the map's type (`DATA_SHAPE`), so nothing is taken out that the circuit can't read.
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.AddRequirement(Item, For, Name, Amount, When, Repeat, Every, Days, Until, Replaces)` (`NewRequirement`) | a new item `Item`, an expense for the choice `For` (`forAlt`): going out, consumed, charged each time, all day, `Amount` each time (0 when none) from `When`, with its repeat and the end date `Until` (`""` for none), `For`'s category, and the requirement it replaces (`replaces`) when `Replaces` names one; on the expense board, the calendar and the plan | the name is empty or over 60 characters, `Amount` is below 0, `When` or `Until` isn't a 10-character date, there is no repeat or the repeat is as `AddCost` refuses, a requirement that happens once has an end date, `Item` is taken, `For` isn't there, `Replaces` names an item that isn't there, or the expense board isn't named or isn't there |
+| `/budget/Budget.DropRequirement(Item)` (`RemoveRequirement`) | the requirement leaves every board and calendar that shows it, and the item is taken out of the atlas | `Item` isn't there, has no values, or isn't a requirement (no `forAlt`) |
+| `/budget/Budget.CopyRequirement(Item, From, To, Name, When, KeepUntil, Drop)` (`ReuseRequirement`) | a new item `Item`, a copy of `From`'s values for the choice `To` (`copyOf` names `From`), without `From`'s own changes on a day (`ex`), its later phases (`then`) or what it replaced; it starts on `When` (`""` keeps `From`'s date) and keeps `From`'s end date when `KeepUntil`; on the calendar, the board for its type and the plan. `Drop` names an earlier copy taken away first, as `DropRequirement` does (`""` for none). `From` isn't touched | the name is empty or over 60 characters, `When` is neither `""` nor a 10-character date, `Drop` can't be taken away, `Item` is taken, or `From`, its values or `To` aren't there |
+
+The circuit's changes were compared with the panel's old ops put through `syncCalPlanOps`, as the old save was, on
+made-up items: 320 new requirements (with or without a category or a requirement it replaces; each repeat, end date and
+cost), 10 removals (on none, some or all of the boards) and 270 reuses (each repeat, date and end date, with or without
+changes on a day, later phases, what it replaced, and an earlier copy to take away). Each was the same.
+
+What changed for those screens:
+
+- **A requirement saved from the panel is on the expense board.** Before, it went to a board named `null`, which the
+  store made as a new component; the stray `null` component already in an atlas stays (no migration).
+- **A requirement the circuit refuses saves nothing and the form stays open.** Before, the panel saved what it had.
+- **Removing takes the item out only when it is a requirement.** Before, any item could be removed this way.
+
+1.8.148 also puts right two things B2, B3 and B7 left out when their saves moved into the circuit.
+
+- **New items join their board and the plan again.** The old saves went through `syncCalPlanOps`, which put a new item
+  the save added to the calendar on its type's board and on the plan the atlas names (`meta.planId`). The circuit's
+  saves skipped it, so since 1.8.142 activities, pay and alternatives saved through Budget's circuit were on no plan, and
+  new alternatives were on no board. A new internal function, `Place(Item, T)`, now does what `syncCalPlanOps` did: the
+  item joins the board for its type when it isn't on it, and the plan the atlas names unless the atlas keeps its own
+  plan (`meta.planOwn`), the item goes on the asset or debt board, or the plan's component isn't there. `AddCost`, `AddPay`,
+  `AddAlternative`, `AddRequirement`, `CopyRequirement` and the schedule editor's first join to the calendar call it.
+  Compared with the old saves on made-up atlases (1,920 saves: each flow, with a plan, no plan or a plan named but not
+  there, its own or not, each type), each was the same except where the plan is named but its component isn't there:
+  the old save made the plan up, and the circuit leaves the item off it (fail first). Items saved since 1.8.142 stay off
+  the plan (no migration).
+- **A saved `null` keeps failing (Matthew's choice, 2026-11-30).** Since 1.8.147 `Budget.item` names `alts` and `state`
+  as options, and `null` fits no option, so an item saved with `alts: null` (as the screens saved every new item
+  before), or with a preferred or picked choice saved as `null`, doesn't read: Budget's circuit leaves it out, and any
+  change to it through the circuit (a rename, the schedule editor, a day record, an alternative or a requirement for it)
+  fails alone and saves nothing. It stays that way: no migration, and `null` isn't read as missing. No screen writes
+  `null` now: a new item leaves out `alts`, `jreq` and `blueprint` when it has none, and taking off a mark preferred or
+  picked, on the board, the day item page or the panel, drops its key.
 
 ## Loading: each declaration fails alone
 
