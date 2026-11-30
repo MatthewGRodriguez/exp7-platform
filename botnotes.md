@@ -619,6 +619,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 - `was: null` is gone from new records: a different cost with no planned amount of its own is marked `unplanned: true` (`Budget.mark` gains `unplanned`). Strict fail and carry on: an override already saved with `was: null` still doesn't read, so recording or changing that one occurrence fails alone; the rest of the item carries on. No migration.
 - Two behaviour fixes: as planned or did not happen with "This and future" records this occurrence only (before, it made a phase that changed nothing, and did not happen didn't skip the occurrence); a planned amount recorded as happening, then as a different cost, stays the planned amount (before, it was lost).
 - Compared with the screen's old ops on made-up items: 3,960 records, the same apart from those two fixes.
+- Tests: exp7-jrender `tests/layer-lang.mjs` 14 new B6 checks, 242 in all. Checked in Chrome on Matthew's Mac with a made-up activity every 14 days: a different cost on its first day (this occurrence only) saved with `unplanned: true`, then recording the same day as planned took it off, each through the circuit with nothing failed.
 - Next flow: alternatives.
 
 ### 2026-11-30 06:02 CT, Claude (the whole schedule editor through Budget's circuit, phase B5, language 13)
