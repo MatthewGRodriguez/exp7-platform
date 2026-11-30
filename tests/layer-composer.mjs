@@ -53,7 +53,7 @@ export async function layerComposer(load) {
 
   /* the record */
   const block = W.__blocks.find(b => b.key === 'builtin-apps'), built = block ? JSON.parse(block.code) : null;
-  C.ok('the builtin-apps block holds the composer, and only it', !!built && built.format === 'exp7-builtin-apps/1' && built.apps.length === 1 && built.apps[0].id === 'composer');
+  C.ok('the builtin-apps block holds the composer once, first (Budget follows it since 1.8.139)', !!built && built.format === 'exp7-builtin-apps/1' && built.apps[0].id === 'composer' && built.apps.filter(a => a.id === 'composer').length === 1);
   const r = built.apps[0];
   C.ok('its record: exp7-app/1, named Composer, for the running language, owning views, using and listing nothing',
     r.format === 'exp7-app/1' && r.name === 'Composer' && r.language === L.version() && r.owns.join() === 'views' && r.using.length === 0 && r.uses.length === 0, JSON.stringify(Object.assign({}, r, { circuit: r.circuit.length })));
