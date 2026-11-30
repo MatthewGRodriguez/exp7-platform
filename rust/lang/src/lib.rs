@@ -50,7 +50,7 @@ use types::Ty;
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 13;
+pub const VERSION: u32 = 14;
 /// Bound on the Atlas parts a circuit owns and the shared write functions it lists.
 pub const MAX_GRANTS: usize = 256;
 

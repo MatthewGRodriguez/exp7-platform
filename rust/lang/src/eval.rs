@@ -339,6 +339,25 @@ impl<'a> Ev<'a> {
                 x => hard("TYPE", pos, format!("{} takes an option, not {}", shown(&path), x.kind())),
             };
         }
+        // -= on a map takes entries out by their keys (language 14): each must be there (MISSING) and read as the map's
+        // type (SHAPE), so the circuit drops only what it can read; each goes out as a drop op
+        if let (Some(Ty::Map(inner)), SetOp::Sub) = (&ty, op) {
+            let keys = match val { Val::List(l) => l, x => return hard("TYPE", pos, format!("-= on {} takes a list of keys, not {}", shown(&path), x.kind())) };
+            for k in keys {
+                let k = match k { Val::Str(k) => k, x => return hard("TYPE", pos, format!("a key of {} is text, not {}", shown(&path), x.kind())) };
+                let mut at = path.clone();
+                at.push(k);
+                match self.read(&at) {
+                    None | Some(Val::Null) => return soft("MISSING", pos, format!("{} isn't in the Atlas", shown(&at))),
+                    Some(raw) => if self.types.from_json(&raw, inner, 0).is_none() {
+                        return hard("SHAPE", pos, format!("{} holds what isn't {}; -= doesn't take it out", shown(&at), inner.show()));
+                    },
+                }
+                self.drop_key(&at, pos)?;
+                self.op(OutOp { op: "drop", path: at, value: Val::Unit }, pos);
+            }
+            return Ok(());
+        }
         let val = match &ty { Some(t) => self.types.saved(&val, t, 0).unwrap_or(val), None => val };
         out_check(&val, pos)?;
         let cur = |s: &Self| s.read_typed(&path, pos);
