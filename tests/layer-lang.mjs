@@ -75,7 +75,7 @@ export async function layerLang(load) {
   const blk = W.__blocks.find(b => b.id === 'circuit-wasm'), host = (W.__blocks.find(b => b.key === 'circuit-lang') || {}).code || '';
   C.ok('the lean embeds circuit-wasm', !!blk && blk.enc === 'b91');
   C.ok('the embedded module is rust/web/circuit.wasm', !!blk && sha(W.JRender.b91ToBytes(blk.code)) === sha(fs.readFileSync(WASM)), blk && sha(W.JRender.b91ToBytes(blk.code)));
-  C.ok('Exp7Lang starts (language version 9, phase A1: owners and shared write functions)', (await L.ready) === true && L.status() === 'ready' && L.version() === 9, L.status());
+  C.ok('Exp7Lang starts (language version 10, phase O1: option fields)', (await L.ready) === true && L.status() === 'ready' && L.version() === 10, L.status());
   C.ok('Exp7Fail knows CIRCUIT_INVALID and CIRCUIT_FAILED', F.CODES.indexOf('CIRCUIT_INVALID') >= 0 && F.CODES.indexOf('CIRCUIT_FAILED') >= 0);
   C.ok('circuit-lang: no throw', !/\bthrow\b/.test(host));
   C.ok('circuit-lang: one try, around the WebAssembly calls only', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var p = x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
@@ -478,12 +478,12 @@ Pay.Subscribe(Paid)
   const A = W.Exp7AtlasApps, appsHost = (W.__blocks.find(b => b.key === 'atlas-apps') || {}).code || '';
   C.ok('atlas-apps: no throw, no try, no || defaults', appsHost.length > 0 && !/\bthrow\b/.test(appsHost) && !/\btry\s*\{/.test(appsHost)
     && !/(?:[^=!<>]=|\breturn)\s[^;\n]*\|\|/.test(appsHost.replace(/\/\*[\s\S]*?\*\//g, '')));
-  const rec = (id, more) => Object.assign({ format: 'exp7-app/1', id: id, name: id, language: 9, owns: [], using: [], uses: [], circuit: 'A()<computes>:int = 1\n' }, more);
+  const rec = (id, more) => Object.assign({ format: 'exp7-app/1', id: id, name: id, language: 10, owns: [], using: [], uses: [], circuit: 'A()<computes>:int = 1\n' }, more);
   const choresApp = rec('chores', { name: 'Chores', owns: ['chores'], circuit: CHORES });
   F.clear();
   const got = A.load({ builtIn: [choresApp], atlas: [
     rec('ledger', { owns: ['ledger', 'chores'], using: ['chores'], uses: ['/chores/Tasks.Done', '/chores/Tasks.Count', '/notes/Tasks.Done'], circuit: fin }),
-    rec('old', { language: 8 }), { format: 'exp7-app/1', id: 'half' }, rec('chores'), rec('extra', { more: 1 }),
+    rec('old', { language: 9 }), { format: 'exp7-app/1', id: 'half' }, rec('chores'), rec('extra', { more: 1 }),
     rec('ring1', { using: ['ring2'] }), rec('ring2', { using: ['ring1'] }), rec('waits', { using: ['ring1', 'gone'] })] });
   const ctx = F.records().map(r => r.context + ':' + r.code);
   C.ok('apps: the good apps load, each with the parts it owns; a built-in\'s part stays the built-in\'s', got !== F.FAIL
@@ -491,7 +491,7 @@ Pay.Subscribe(Paid)
     && got.apps.chores.builtIn === true && got.apps.ledger.owns.join() === 'ledger' && got.apps.ledger.circuit.owns.join() === 'ledger', JSON.stringify(got && got.owners));
   C.ok('apps: a record that isn\'t one, a language that doesn\'t match and an id a built-in has each keep only that app out (APP_INVALID)',
     ['apps:old:APP_INVALID', 'apps:half:APP_INVALID', 'apps:extra:APP_INVALID', 'apps:chores:APP_INVALID'].every(c => ctx.indexOf(c) >= 0)
-    && /written for language version 8; the language is version 9$/.test(F.records().find(r => r.context === 'apps:old').detail), JSON.stringify(ctx));
+    && /written for language version 9; the language is version 10$/.test(F.records().find(r => r.context === 'apps:old').detail), JSON.stringify(ctx));
   C.ok('apps: a claim on a built-in\'s part fails alone, and the app loads without it', ctx.indexOf('apps:ledger:owns:chores:APP_INVALID') >= 0);
   C.ok('apps: a shared write function the app lists is kept only when it is a <transacts> function of an app it uses',
     got.apps.ledger.uses.join() === '/chores/Tasks.Done' && ctx.indexOf('apps:ledger:uses:/chores/Tasks.Count:APP_INVALID') >= 0 && ctx.indexOf('apps:ledger:uses:/notes/Tasks.Done:APP_INVALID') >= 0, JSON.stringify(ctx));
@@ -574,6 +574,32 @@ Pay.Subscribe(Paid)
   const unlistedP = rec('sneak', { using: ['budget'], circuit: 'using { /budget/Budget }\natlas := struct{items:[string]Budget.item}\nN(I:string)<transacts><decides>:void = Rename[I, "x"]\nE.Subscribe(N)\n' });
   F.clear(); const ul = built ? A.load({ builtIn: built.apps, atlas: [unlistedP] }) : F.FAIL;
   C.ok('A7: an app that calls Budget.Rename without listing it has that call left out (UNLISTED)', ul !== F.FAIL && ul.apps.sneak.circuit.invalid.map(b => b.name + ':' + b.code).join() === 'N:UNLISTED,E:CALLS_LEFT_OUT', JSON.stringify(ul !== F.FAIL && ul.apps.sneak.circuit.invalid));
+
+  /* phase O1 (Exp7 1.8.140, language 10): option fields, as Verse has them. Saved, an empty option is a missing key and
+   * a full one is its value; a key that is there and doesn't fit (null too) doesn't fit. No default, no upgrade. */
+  const OPT = 'act := struct{name:string, at:?int}\natlas := struct{acts:[string]act}\n'
+    + 'At(A:string)<reads><decides>:int = Atlas.acts[A].at?\nNames()<reads><decides>:[]string = Keys(Atlas.acts)\n'
+    + 'Whole(A:string)<reads><decides>:act = Atlas.acts[A]\n'
+    + 'Time(A:string, T:int)<transacts><decides>:void =\n  set Atlas.acts[A].at = option{T}\nClear(A:string)<transacts><decides>:void =\n  set Atlas.acts[A].at = false\n'
+    + 'Add(A:string, N:string)<transacts><decides>:void =\n  set Atlas.acts[A] = act{name := N, at := false}\n'
+    + 'T.Subscribe(Time)\nC.Subscribe(Clear)\nN.Subscribe(Add)\n';
+  const co = L.load('opts', OPT, []);
+  C.ok('O1: a struct with an option field loads, and the Atlas may hold it', co !== F.FAIL && co.invalid.length === 0 && co.decls.some(d => d.kind === 'struct' && d.fields.join() === 'name:string,at:?int'), JSON.stringify(co && co.invalid));
+  const ao = () => ({ acts: { run: { name: 'Run', at: 7 }, swim: { name: 'Swim' }, odd: { name: 'Odd', at: null } } });
+  const so = (n, args) => attempt(W, 'test:o1', () => L.score(co, n, args, ao()));
+  C.ok('O1: a full option field reads as its value; an empty one (no key) fails alone', so('At', { A: 'run' }).value === 7 && so('At', { A: 'swim' }).failed);
+  C.ok('O1: a null in an option field doesn\'t fit: that record is left out of the map', so('At', { A: 'odd' }).failed && so('Names', {}).value.join() === 'run,swim', JSON.stringify(so('Names', {}).value));
+  C.ok('O1: a whole record comes back with its empty field as a missing key', JSON.stringify(so('Whole', { A: 'swim' }).value) === '{"name":"Swim"}', JSON.stringify(so('Whole', { A: 'swim' }).value));
+  let wo = ao(); F.clear(); n = L.fire(co, 'T', { A: 'swim', T: 5 }, wo, L.apply(wo));
+  C.ok('O1: setting an option field writes its value', n.done === 1 && wo.acts.swim.at === 5, JSON.stringify(wo.acts.swim));
+  wo = ao(); F.clear(); n = L.fire(co, 'C', { A: 'run' }, wo, L.apply(wo));
+  C.ok('O1: emptying an option field drops its key (op drop), and the record stays', n.done === 1 && !('at' in wo.acts.run) && wo.acts.run.name === 'Run', JSON.stringify(wo.acts.run));
+  wo = ao(); F.clear(); n = L.fire(co, 'N', { A: 'ski', N: 'Ski' }, wo, L.apply(wo));
+  C.ok('O1: a new record with an empty option field is saved without that key', n.done === 1 && JSON.stringify(wo.acts.ski) === '{"name":"Ski"}', JSON.stringify(wo.acts.ski));
+  wo = ao(); F.clear(); n = L.fire(co, 'C', { A: 'nope' }, wo, L.apply(wo));
+  C.ok('O1: emptying the field of a record that isn\'t there fails alone and changes nothing', n.failed === 1 && JSON.stringify(wo) === JSON.stringify(ao()), JSON.stringify(n));
+  const nested = attempt(W, 'test:o1', () => L.check('atlas := struct{a:[]?int}\n', []));
+  C.ok('O1: a list of options can\'t be saved: the Atlas refuses it at load', !nested.failed && nested.value.invalid.some(b => b.name === 'atlas' && b.code === 'TYPE' && /\?int/.test(b.detail)), JSON.stringify(nested.value && nested.value.invalid));
 
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };

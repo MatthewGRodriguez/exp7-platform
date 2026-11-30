@@ -47,7 +47,7 @@ use types::Ty;
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 9;
+pub const VERSION: u32 = 10;
 /// Bound on the Atlas parts a circuit owns and the shared write functions it lists.
 pub const MAX_GRANTS: usize = 256;
 
@@ -174,8 +174,9 @@ fn ops_json(ops: &[OutOp], out: &mut String) {
         if i > 0 { out.push(','); }
         out.push('{');
         kv(out, "op"); json::string(o.op, out); out.push(',');
-        kv(out, "path"); json::string(&o.path.join("/"), out); out.push(',');
-        kv(out, "value"); json::write(&o.value, out);
+        kv(out, "path"); json::string(&o.path.join("/"), out);
+        // a drop (an option field emptied, phase O1) carries no value
+        if o.op != "drop" { out.push(','); kv(out, "value"); json::write(&o.value, out); }
         out.push('}');
     }
     out.push(']');

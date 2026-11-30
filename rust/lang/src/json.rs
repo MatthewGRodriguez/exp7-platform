@@ -16,6 +16,13 @@ impl Rec {
     pub fn insert(&mut self, k: String, v: Val) {
         match self.idx.get(&k) { Some(i) => self.kv[*i].1 = v, None => { self.idx.insert(k.clone(), self.kv.len()); self.kv.push((k, v)); } }
     }
+    /// takes k out (an empty option field, phase O1); the others keep their order
+    pub fn remove(&mut self, k: &str) -> Option<Val> {
+        let i = self.idx.remove(k)?;
+        let (_, v) = self.kv.remove(i);
+        for j in self.idx.values_mut() { if *j > i { *j -= 1; } }
+        Some(v)
+    }
     pub fn len(&self) -> usize { self.kv.len() }
     pub fn is_empty(&self) -> bool { self.kv.is_empty() }
     pub fn iter(&self) -> impl Iterator<Item = &(String, Val)> { self.kv.iter() }
