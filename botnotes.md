@@ -612,6 +612,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-30 11:49 CT, Claude (requirements through Budget's circuit, phase B8)
+
+- Matthew merged B7 (1.8.147). Requirements now go through Budget's circuit: adding one in the alternatives panel (`NewRequirement`, shared `Budget.AddRequirement`), removing one (`RemoveRequirement`, `Budget.DropRequirement`) and answering reuse on the requirements review (`ReuseRequirement`, `Budget.CopyRequirement`). A refused change saves nothing.
+- Language 14: `set Atlas.<map> -= array{K}` takes entries out of a map on the Atlas (a `drop` per key), failing `MISSING` when the entry isn't there and `SHAPE` when it doesn't read as the map's type.
+- Two regressions found and fixed. Since 1.8.142 new activities, pay and alternatives saved through the circuit skipped the plan and board joins the old saves made; a new internal `Place` does them again (a plan named but not there isn't made up). Since 1.8.147 items saved with `alts: null` don't read in the circuit; Matthew chose to keep a saved null failing (no migration), and no screen writes null now.
+- The Chrome check found the panel's add alternative throwing since 1.8.96 (a local `rd` hid the `rd()` reader in `alt2Save`); fixed.
+- Compared with the panel's old ops on made-up items: 320 adds, 10 removals and 270 reuses, all the same; 180 new items from five flows on their board and the plan as before.
+- Tests: exp7-jrender `tests/layer-lang.mjs` 24 new checks, 282 in all; Rust 62. Checked in Chrome on Matthew's Mac with made-up data; storage cleared after.
+- Next flow: the plan switch.
+
 ### 2026-11-30 07:56 CT, Claude (alternatives through Budget's circuit, phase B7)
 
 - Matthew merged B6 (1.8.146). Alternatives now go through Budget's circuit: a new alternative (the new alternative screen) and the marks preferred and unavailable on a choice (the day item page and the alternatives panel). Built as Exp7 1.8.147, language 13, no Rust change.
