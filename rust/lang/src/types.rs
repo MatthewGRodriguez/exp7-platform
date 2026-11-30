@@ -8,6 +8,12 @@
 //!
 //! The Atlas has the shape of the struct named `atlas`. Values cross the JSON boundary (the Atlas, a request's arguments)
 //! only as their declared type: `from_json` reads JSON as a type, and a value that doesn't fit isn't there.
+//!
+//! Option fields (phase O1, language 10): a struct's field may be an option, `F:?t`, as in Verse. Saved, an empty option
+//! is a missing key and a full one is its value: `{}` and `{"F": 5}` for `struct{F:?int}`. A key that is there and
+//! doesn't fit `t` (null included) doesn't fit, as any field: there is no upgrade and no default. Only a struct's own
+//! field may be an option when saved: a list, a map or another option can't hold one, since JSON has no place for an
+//! empty item.
 
 use crate::json::Val;
 
@@ -97,7 +103,12 @@ impl Types {
             Ty::Rat | Ty::Opt(_) | Ty::Tuple(_) | Ty::Void | Ty::Empty | Ty::False | Ty::Task(_) => Some(t.show()),
             Ty::List(x) | Ty::Map(x) => self.unsaved(x, depth + 1),
             Ty::Named(n) => match self.fields(n) {
-                Some(f) => f.iter().find_map(|(_, x)| self.unsaved(x, depth + 1)),
+                // an option field is saved as its value, or as a missing key when empty
+                Some(f) => f.iter().find_map(|(_, x)| match x {
+                    Ty::Opt(y) if matches!(**y, Ty::Opt(_)) => Some(x.show()),
+                    Ty::Opt(y) => self.unsaved(y, depth + 1),
+                    _ => self.unsaved(x, depth + 1),
+                }),
                 None => None,
             },
             _ => None,
@@ -125,10 +136,51 @@ impl Types {
             (Ty::Named(n), Val::Rec(r)) => {
                 let fields = self.fields(n)?;
                 let mut out = crate::json::Rec::new();
-                for (f, x) in fields { out.insert(f.clone(), self.from_json(r.get(f)?, x, depth + 1)?); }
+                for (f, x) in fields {
+                    match (x, r.get(f)) {
+                        // an option field: a missing key is the empty option
+                        (Ty::Opt(_), None) => { out.insert(f.clone(), Val::Bool(false)); }
+                        (_, None) => return None,
+                        (_, Some(y)) => { out.insert(f.clone(), self.from_json(y, x, depth + 1)?); }
+                    }
+                }
                 Some(Val::Rec(out))
             }
+            // a full option field's value (an empty one is a missing key, which never gets here)
+            (Ty::Opt(x), y) => self.from_json(y, x, depth + 1).map(|z| Val::Opt(Box::new(z))),
             _ => None,
+        }
+    }
+
+    /// `saved`, or the value as it is when it doesn't fit (the caller's check then refuses it).
+    pub fn saved_or(&self, v: Val, t: &Ty) -> Val { self.saved(&v, t, 0).unwrap_or(v) }
+
+    /// A value as JSON carries it for type `t`: each option field of a struct becomes its value, or no key when it is
+    /// empty. None when the value doesn't fit `t`; the caller then writes nothing.
+    pub fn saved(&self, v: &Val, t: &Ty, depth: u32) -> Option<Val> {
+        if depth > 256 { return None; }
+        match (t, v) {
+            (Ty::List(x), Val::List(l)) => l.iter().map(|y| self.saved(y, x, depth + 1)).collect::<Option<Vec<_>>>().map(Val::List),
+            (Ty::Map(x), Val::Rec(r)) => {
+                let mut out = crate::json::Rec::new();
+                for (k, y) in r.iter() { out.insert(k.clone(), self.saved(y, x, depth + 1)?); }
+                Some(Val::Rec(out))
+            }
+            (Ty::Named(n), Val::Rec(r)) => {
+                let fields = self.fields(n)?;
+                let mut out = crate::json::Rec::new();
+                for (f, x) in fields {
+                    match (x, r.get(f)?) {
+                        (Ty::Opt(_), Val::Bool(false)) => {}
+                        (Ty::Opt(y), Val::Opt(z)) => { out.insert(f.clone(), self.saved(z, y, depth + 1)?); }
+                        (Ty::Opt(_), _) => return None,
+                        (_, z) => { out.insert(f.clone(), self.saved(z, x, depth + 1)?); }
+                    }
+                }
+                Some(Val::Rec(out))
+            }
+            (Ty::Opt(_), _) => None,
+            _ => Some(v.clone()),
         }
     }
 

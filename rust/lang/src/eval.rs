@@ -157,8 +157,12 @@ impl<'a> Ev<'a> {
     /// The place in the Atlas at `path`, read as its declared type: MISSING when it isn't there, SHAPE when it doesn't
     /// fit its type.
     pub(crate) fn read_typed(&self, path: &[String], pos: Pos) -> R<Val> {
-        let raw = match self.read(path) { Some(v) => v, None => return soft("MISSING", pos, format!("{} isn't in the Atlas", shown(path))) };
         let t = match self.types.path_ty(path) { Some(t) => t, None => return hard("TYPE", pos, format!("{} has no type", shown(path))) };
+        // an option field whose record is there and whose key isn't: the empty option (a null is there, and doesn't fit)
+        if let (Ty::Opt(_), Some((k, parent))) = (&t, path.split_last()) {
+            if let Some(Val::Rec(r)) = self.read(parent) { if r.get(k).is_none() { return Ok(Val::Bool(false)); } }
+        }
+        let raw = match self.read(path) { Some(v) => v, None => return soft("MISSING", pos, format!("{} isn't in the Atlas", shown(path))) };
         match self.types.from_json(&raw, &t, 0) { Some(v) => Ok(v), None => soft("SHAPE", pos, format!("{} isn't {}", shown(path), t.show())) }
     }
 
@@ -307,6 +311,22 @@ impl<'a> Ev<'a> {
     }
 
     fn set_atlas(&mut self, path: Vec<String>, op: SetOp, val: Val, pos: Pos) -> R<()> {
+        // the value as JSON carries it: option fields become their values, or no key (phase O1)
+        let ty = self.types.path_ty(&path);
+        if let (Some(Ty::Opt(inner)), SetOp::Eq) = (&ty, op) {
+            return match val {
+                Val::Bool(false) => { self.drop_key(&path, pos)?; self.op(OutOp { op: "drop", path, value: Val::Unit }, pos); Ok(()) }
+                Val::Opt(x) => {
+                    let v = self.types.saved(&x, inner, 0).unwrap_or(*x);
+                    out_check(&v, pos)?;
+                    self.write(&path, v.clone(), pos)?;
+                    self.op(OutOp { op: "set", path, value: v }, pos);
+                    Ok(())
+                }
+                x => hard("TYPE", pos, format!("{} takes an option, not {}", shown(&path), x.kind())),
+            };
+        }
+        let val = match &ty { Some(t) => self.types.saved(&val, t, 0).unwrap_or(val), None => val };
         out_check(&val, pos)?;
         let cur = |s: &Self| s.read_typed(&path, pos);
         match op {
@@ -357,6 +377,21 @@ impl<'a> Ev<'a> {
 
     fn op(&mut self, o: OutOp, pos: Pos) { self.tx.ops.push(o); self.tx.by.push((self.task, pos)); }
 
+    /// Empties the option field at `path`: its key leaves its record, which must be there (MISSING otherwise). A key
+    /// already gone stays gone.
+    fn drop_key(&mut self, path: &[String], pos: Pos) -> R<()> {
+        let (k, parent) = match path.split_last() { Some(x) => x, None => return hard("TYPE", pos, "the Atlas itself isn't an option".into()) };
+        let mut r = match self.read(parent) { Some(Val::Rec(r)) => r, _ => return soft("MISSING", pos, format!("{} isn't in the Atlas", shown(parent))) };
+        if r.remove(k).is_none() { return Ok(()); }
+        if parent.is_empty() {
+            // a top-level field: the whole Atlas as the journal has it, without the key
+            self.tx.writes.clear();
+            self.tx.writes.push((Vec::new(), Val::Rec(r)));
+            return Ok(());
+        }
+        self.write(parent, Val::Rec(r), pos)
+    }
+
     /// Rolls back what task `id` changed in the Atlas: its ops are taken out and the others are made again, in order,
     /// on the Atlas as it was. An op that can't be made without what was rolled back is left out too; each such op
     /// comes back as an `UNDONE` fault at the place it was made.
@@ -378,6 +413,7 @@ impl<'a> Ev<'a> {
         let p = &o.path;
         match o.op {
             "set" => self.write(p, o.value.clone(), pos),
+            "drop" => self.drop_key(p, pos),
             "delta" => { let n = arith(Bin::Add, self.read_typed(p, pos)?, o.value.clone(), pos)?; out_check(&n, pos)?; self.write(p, n, pos) }
             _ => match self.read_typed(p, pos)? {
                 Val::List(mut l) => {

@@ -548,7 +548,12 @@ pub fn score(decls: &[Decl], atlas: &Val, name: &str, args: &Val) -> (R<Val>, Ve
     let (r, failed, _) = run(c, body);
     let r = r.and_then(|v| match v {
         Val::Unit => hard("TYPE", pos, format!("{} gives no value", name)),
-        v => { out_check(&v, pos)?; Ok(v) }
+        v => {
+            // an option field in the value is saved as JSON carries it (phase O1)
+            let res = decls.iter().find_map(|d| match d { Decl::Func { name: n, result, .. } if n == name => Some(result.clone()), _ => None });
+            let v = match res { Some(t) => crate::eval::types_of(decls).saved_or(v, &t), None => v };
+            out_check(&v, pos)?; Ok(v)
+        }
     });
     (r, failed)
 }

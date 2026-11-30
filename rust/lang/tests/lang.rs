@@ -977,9 +977,12 @@ fn the_atlas_has_the_shape_of_the_atlas_struct() {
         ("B", "TYPE", "a map's key is string, not int"),
         ("C", "TYPE", "a list's index is int, not string"),
     ]);
-    // the atlas holds only what JSON carries
-    let c = load("atlas := struct{a:?int}\nF()<reads><decides>:int = Atlas.a?\n");
+    // the atlas holds only what JSON carries: an option only as a struct's own field (phase O1)
+    let c = load("atlas := struct{a:[]?int}\nF()<reads><decides>:int = Atlas.a[0]?\n");
     assert_eq!(bad(&c), vec![("atlas", "TYPE"), ("F", "USES_LEFT_OUT")]);
+    assert_eq!(c.invalid[0].detail, "the Atlas can't hold ?int");
+    let c = load("atlas := struct{a:??int}\n");
+    assert_eq!(c.invalid[0].detail, "the Atlas can't hold ??int");
     // what is in the Atlas is read as its declared type: a value that doesn't fit isn't there (SHAPE), a map entry
     // that doesn't fit is left out of the map, a list with an item that doesn't fit doesn't fit as a whole
     let src = r#"
@@ -1815,4 +1818,94 @@ fn a_request_carries_what_each_circuit_owns_and_lists() {
     assert!(a.contains(r#""ops":[{"op":"set","path":"chores/dishes/done","value":true}]"#), "{}", a);
     let a = handle(&req(""));
     assert!(a.contains(r#""code":"UNLISTED""#) && a.contains(r#""rules":[]"#), "{}", a);
+}
+
+#[test]
+fn option_fields_are_saved_as_their_value_or_no_key() {
+    // phase O1 (language 10): a struct's field may be an option. Saved, an empty option is a missing key and a full one
+    // is its value; a key that is there and doesn't fit (null included) doesn't fit, as any field. No default, no upgrade.
+    let shape = "
+act := struct{name:string, at:?int, place:?spot}
+spot := struct{city:string, note:?string}
+atlas := struct{acts:[string]act, top:?string}
+";
+    let src = format!("{}{}", shape, r#"
+At(A:string)<reads><decides>:int = Atlas.acts[A].at?
+HasAt(A:string)<reads><decides>:logic = if (Atlas.acts[A].at?) then true else false
+City(A:string)<reads><decides>:string = Atlas.acts[A].place?.city
+Whole(A:string)<reads><decides>:act = Atlas.acts[A]
+Names()<reads><decides>:[]string = Keys(Atlas.acts)
+Top()<reads><decides>:string = Atlas.top?
+Time(A:string, T:int)<transacts><decides>:void =
+  set Atlas.acts[A].at = option{T}
+Clear(A:string)<transacts><decides>:void =
+  set Atlas.acts[A].at = false
+Move(A:string, C:string)<transacts><decides>:void =
+  set Atlas.acts[A].place = option{spot{city := C, note := false}}
+New(A:string, N:string)<transacts><decides>:void =
+  set Atlas.acts[A] = act{name := N, at := false, place := option{spot{city := "Oslo", note := option{"by the sea"}}}}
+Untop()<transacts><decides>:void =
+  set Atlas.top = false
+ClearTwice(A:string)<transacts><decides>:void =
+  set Atlas.acts[A].at = false
+  set Atlas.acts[A].at = false
+  Atlas.acts[A].at? = 0
+SetThenRead(A:string)<transacts><decides>:void =
+  set Atlas.acts[A].at = option{9}
+  set Atlas.acts[A].name = "at {Atlas.acts[A].at?}"
+  set Atlas.acts[A].at = false
+  not Atlas.acts[A].at?
+E.Subscribe(Time)
+F.Subscribe(Clear)
+G.Subscribe(Move)
+H.Subscribe(New)
+I.Subscribe(Untop)
+J.Subscribe(ClearTwice)
+K.Subscribe(SetThenRead)
+Faulty(A:string)<transacts><suspends>:int =
+  if (Clear[A]) {}
+  Sleep(1.0)
+  Abs(-9223372036854775807 - 1)
+Both()<transacts><suspends>:void =
+  spawn{ Faulty("run") }
+  if (Untop[]) {}
+  Sleep(2.0)
+L.Subscribe(Both)
+"#);
+    let c = own(&src, &["acts", "top"]);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    let a = j(r#"{"acts":{"run":{"name":"Run","at":7},"swim":{"name":"Swim"},"bad":{"name":"Bad","at":null},
+        "odd":{"name":"Odd","at":"noon"},"trip":{"name":"Trip","place":{"city":"Rome"}}},"top":"hi"}"#);
+    let s = |n: &str, args: &str| score(&c, n, &j(args), &a).map(|v| json::to_string(&v)).map_err(|f| (f.code, f.hard));
+    // a full option is its value; an empty one (no key) fails the query alone
+    assert_eq!(s("At", r#"{"A":"run"}"#), Ok("7".into()));
+    assert_eq!(s("At", r#"{"A":"swim"}"#), Err(("FALSE", false)));
+    assert_eq!(s("HasAt", r#"{"A":"swim"}"#), Ok("false".into()));
+    // null and a wrong value don't fit: no upgrade, no default
+    assert!(s("At", r#"{"A":"bad"}"#).is_err());
+    assert_eq!(s("At", r#"{"A":"odd"}"#), Err(("SHAPE", false)));
+    // a record that isn't there stays missing
+    assert_eq!(s("At", r#"{"A":"nope"}"#), Err(("MISSING", false)));
+    assert_eq!(s("City", r#"{"A":"trip"}"#), Ok(r#""Rome""#.into()));
+    // a whole record comes back as JSON carries it: the empty fields are missing keys
+    assert_eq!(s("Whole", r#"{"A":"trip"}"#), Ok(r#"{"name":"Trip","place":{"city":"Rome"}}"#.into()));
+    assert_eq!(s("Whole", r#"{"A":"swim"}"#), Ok(r#"{"name":"Swim"}"#.into()));
+    // a map entry whose option field doesn't fit is left out of the map, the others stay
+    assert_eq!(s("Names", "{}"), Ok(r#"["run","swim","trip"]"#.into()));
+    assert_eq!(s("Top", "{}"), Ok(r#""hi""#.into()));
+    let f = |ev: &str, args: &str| fire(&c, ev, &j(args), &a).iter().map(|(_, r)| ops(r)).collect::<Vec<_>>();
+    // setting a full option writes its value; emptying it drops the key
+    assert_eq!(f("E", r#"{"A":"swim","T":5}"#), vec!["set acts/swim/at 5"]);
+    assert_eq!(f("F", r#"{"A":"run"}"#), vec!["drop acts/run/at null"]);
+    assert_eq!(f("G", r#"{"A":"run","C":"Oslo"}"#), vec![r#"set acts/run/place {"city":"Oslo"}"#]);
+    assert_eq!(f("H", r#"{"A":"ski","N":"Ski"}"#), vec![r#"set acts/ski {"name":"Ski","place":{"city":"Oslo","note":"by the sea"}}"#]);
+    assert_eq!(f("I", "{}"), vec!["drop top null"]);
+    // emptying an empty option keeps it empty; the read after it sees it empty and fails, so nothing is kept
+    assert_eq!(f("J", r#"{"A":"swim"}"#), vec!["failed FALSE"]);
+    // a drop on a record that isn't there is missing
+    assert_eq!(f("F", r#"{"A":"nope"}"#), vec!["failed MISSING"]);
+    // a read after a set sees the new value, and a read after a drop sees it empty
+    assert_eq!(f("K", r#"{"A":"swim"}"#), vec![r#"set acts/swim/at 9; set acts/swim/name "at 9"; drop acts/swim/at null"#]);
+    // a task that fails alone has its drop rolled back; the handler's own drop is made again and kept
+    assert_eq!(f("L", "{}"), vec!["drop top null | failed OVERFLOW@41"]);
 }

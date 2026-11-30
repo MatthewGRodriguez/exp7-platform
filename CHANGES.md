@@ -185,6 +185,22 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — option fields in the language, phase O1 (branch `claude/project-thread-18ld30`, Exp7 1.8.140, language 10)
+
+- `rust/lang`: a struct's field may be an option, `F:?t`, as in Verse. `Types::from_json` reads a missing key as the empty
+  option and a key that is there as the full one (a key that doesn't fit, `null` included, doesn't fit); `Types::saved`
+  writes a value as JSON carries it, with each empty option field left out. `set` of an empty option sends `drop` (no
+  value), which takes the key out of its record in the journal and on the atlas; a task rolled back makes its other
+  `drop`s again. The Atlas refuses a list, a map or an option of options (`TYPE`). A score's value is saved by its declared
+  type. `circuit_version()` is 10. One new test (`option_fields_are_saved_as_their_value_or_no_key`, made-up data); 58 in all.
+- `rust/web/circuit.wasm` rebuilt and embedded into the lean.
+- `tests/layer-lang.mjs`: language 10 throughout. Nine new O1 checks through the lean: an option field loading and being
+  allowed in the Atlas, a full one read as its value and an empty one failing alone, a `null` leaving its record out of
+  the map, a whole record coming back without its empty field, setting writing the value, emptying dropping the key and
+  keeping the record, a new record saved without its empty field, emptying on a record that isn't there failing alone, and
+  a list of options refused at load. 129 checks.
+- `tests/layer-composer.mjs`: language 10. 167 checks.
+
 ## 2026-11-30 — Budget in the app format, phase A7 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.139)
 
 - `tests/layer-lang.mjs`: the `builtin-apps` block now holds the composer then Budget. Eight new A7 checks (made-up data): the built-in apps load together with nothing left out and Budget owns `items`, `joys` and `components`; Budget's circuit shares `Budget.Rename`, `Show` and `Hide`; a person's app lists them, while one that claims Budget's `items` is refused that claim and its set is left out (`OWNER`); each function's work and its failures, each alone and changing nothing; an unlisted call is left out (`UNLISTED`). 120 checks.
