@@ -1114,3 +1114,12 @@ On a made-up atlas a full `at` read as 7, an empty one (no key) failed alone, an
 back as `{"name":"Swim"}`. Setting `at` wrote `"at":5`, emptying it took the key out and kept the record, and emptying it
 on a record that wasn't there failed alone and changed nothing. Budget opened and drew its calendar, and the composer made
 a view and a layer through its circuit. The test page's storage was cleared after.
+
+1.8.141 (Budget's first own flow through its circuit) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean loaded
+from the branch with its sha256 matching `release.json`: no page errors and the language at version 11. On a made-up atlas
+`Exp7Journal.budgetChange` gave the new owned item, its place on the asset board and its place on the calendar, and left
+the atlas as it was; an empty name, a name over 60 characters, another kind, a negative amount, a short day, a taken id, an
+unfit entry (`SHAPE`) and an atlas with no asset board each failed alone. `Exp7Lang.propose` gave a handler's op and applied
+nothing. Budget opened and drew its calendar, and on its Add cash screen a made-up owned item (a name, 640, Owned) saved
+through Budget's circuit: the item was on the asset board and the calendar and showed under Owned on the cash list. The
+test page's storage was cleared after.
