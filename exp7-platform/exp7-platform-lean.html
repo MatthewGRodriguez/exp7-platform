@@ -15347,13 +15347,13 @@ async function composerArt(L,p,have){const C=window.Exp7Composer,dir="/repos/"+L
 /* write each established view the repo does not hold yet, its art first; each view fails alone */
 async function composerPush(){const C=window.Exp7Composer,F=window.Exp7Fail,L=S.cfg;if(!CM.st||!L||RV.busy||RV.list===null)return;RV.busy=true;
  try{const notes=[];
-  const have={names:null};
+  const have={names:null},sent=[];
   for(const p of C.toPush(CM.st)){const said=JSON.stringify(p.file);if(RV.failed[p.id]===said)continue;
    const art=await composerArt(L,p,have);if(S.cfg!==L)return;
    if(!art.ok&&art.wait){notes.push(p.file.name+" waits here: "+art.why+"; it goes on the next sync");continue}
    if(!art.ok){RV.failed[p.id]=said;rec("composer_art","fail",{view:p.id,why:art.why});notes.push(p.file.name+" was not sent: "+art.why+". It stays here");continue}
    const w=await viewPut(L,p.id,p.file,RV.shas[p.id]);if(S.cfg!==L)return;
-   if(w.ok){viewWrote(p.id,p.file,w);continue}
+   if(w.ok){viewWrote(p.id,p.file,w);sent.push(p.file.name);continue}
    if(w.status===0){notes.push(p.file.name+" waits here: GitHub could not be reached; it goes on the next sync");continue}
    if(w.status!==409&&w.status!==422){RV.failed[p.id]=said;rec("composer_push","fail",{view:p.id,status:w.status});notes.push(p.file.name+" was not sent ("+w.cat+") and stays here");continue}
    /* the file changed meanwhile: join both sides and try once more */
@@ -15363,9 +15363,9 @@ async function composerPush(){const C=window.Exp7Composer,F=window.Exp7Fail,L=S.
    if(again===F.FAIL){RV.failed[p.id]=said;rec("composer_push","fail",{view:p.id,why:"rebase"});notes.push(p.file.name+" was not sent: it could not be joined with the repo's changes, and stays here");continue}
    RV.shas[p.id]=now.sha;if(again===null)continue;
    const w2=await viewPut(L,p.id,again,now.sha);if(S.cfg!==L)return;
-   if(w2.ok){viewWrote(p.id,again,w2);rec("composer_push","pass",{view:p.id,joined:true});continue}
+   if(w2.ok){viewWrote(p.id,again,w2);sent.push(again.name);rec("composer_push","pass",{view:p.id,joined:true});continue}
    C.hold(CM.st,p.id,now.value);rec("composer_push","fail",{view:p.id,status:w2.status,held:true})}
-  if(notes.length)composerNote(notes.join("; ")+".",true);
+  if(notes.length)composerNote(notes.join("; ")+".",true);else if(sent.length)composerNote(sent.join(", ")+" went to your atlas repo.",false);
   await composerSave()}
  finally{RV.busy=false}composerDraw()}
 /* every 2 seconds while the composer is open: the drafts, or, with a code and no bridge, every 5 seconds a new link */

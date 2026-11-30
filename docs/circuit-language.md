@@ -721,7 +721,8 @@ runs without saving on this computer).
   it as `art/SHA256.EXT`. A file the repo already holds (an answer other than a write, then found on reading it) counts as
   there. One file that fails stops its view alone: with no bridge on this computer, or GitHub out of reach, the view waits
   and goes on the next sync; a file whose hash is not the one approved, one over 2 MiB or one GitHub refuses leaves the view
-  here, said in the note, until what it sends changes. The view file is written only after all its art is in the repo.
+  here, said in the note, until what it sends changes. The view file is written only after all its art is in the repo,
+  and the note then says which views went.
 - **The bridge** (composer 3) gives a run's art files with its code: `GET /art/VIEW/LAYER/RUN/PATH`, the ids as for a
   draft and each part of the path letters, digits, `_`, `.` and `-` (never `.` or `..`), only inside its drafts folder's
   `art` folder (a link out of it is refused) and at most 2 MiB (413). It prints where the art goes when it starts.
