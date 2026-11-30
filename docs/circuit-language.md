@@ -1324,3 +1324,13 @@ override read `actual`, outcome `changed`, the new amount and `unplanned: true`,
 amount. Recording the same day as planned then took the amount and `unplanned` off and left outcome `done`; the item's
 own amount stayed 6.00. Both saved through Budget's circuit with nothing recorded as failed. The test page's storage was
 cleared after.
+
+1.8.147 (alternatives through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean loaded
+from the branch with its sha256 matching `release.json`. A first alternative was added to a made-up activity every 14 days
+(6.00, all day) through the screens (category Exercise, a made-up name, preferred): the new item took the activity's type,
+flow, amount and repeat, the activity's choices became the two of them under Exercise, and the new one was preferred.
+On the new one's day item page, taking the mark off dropped `pref`, marking it preferred set it again, marking it
+unavailable added it to `unavail` and dropped `pref`, and marking it available took it out. Each saved through Budget's
+circuit with nothing recorded as failed. Accept on the requirements review recorded `DATA_MISSING` (step) because the
+made-up activity is on no plan; that screen is unchanged in 1.8.147 and moves with the plan switch. The test page's
+storage, its databases included, was cleared after.
