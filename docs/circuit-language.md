@@ -10,7 +10,8 @@
 `M<public> := module:`, `<public>` and `<internal>`, `M.F`, `using { /circuit/M }`) in 1.8.131 (2026-11-29); one owner
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
-(2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29). Language version 9, `Exp7Lang` in the lean,
+(2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
+(phase A4) in 1.8.135 (2026-11-30). Language version 9, `Exp7Lang` in the lean,
 `circuit_version() = 9`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -533,13 +534,56 @@ NewView.Subscribe(MakeView)   # and NewLayer, Remove, Up, Down
   layers around it and its stages. The stages are Ash's art stages (phase A6), each approved by the person; until then the
   section says the layer has none.
 - **The prompt** names the composer's version (1), which the bridge must match, and says the bridge links the agent only to
-  drafts on this computer and never reads or writes the atlas repo. The bridge script joins it in phase A4.
+  drafts on this computer and never reads or writes the atlas repo. Since 1.8.135 Copy prompt copies the bridge script with
+  it (see "The bridge").
 - **Its look** is the platform's view components and tokens (the `exp7-views` pack), opened as the app `composer`, so its
   art is swappable like any app's. Each screen is built in its own failure context (`composer.screen:ROUTE`): a screen
   that fails is left out alone and the rest of the platform carries on. Copy fails alone (no clipboard, or one that
   refuses) and says so.
-- **Nothing is saved yet.** A view lasts until the page reloads. The bridge (phase A4) keeps drafts on the person's
-  computer; the platform pushes established views to the atlas repo in phase A5.
+- **Saving.** With no bridge a view lasts until the page reloads. The bridge (1.8.135, phase A4) keeps drafts on the
+  person's computer; the platform pushes established views to the atlas repo in phase A5.
+
+### The bridge (1.8.135, phase A4)
+
+From the apps talk: views are built on the computer of whoever runs an agent and the composer; the agent, which must be able
+to run commands, starts the bridge; the bridge only links the agent and the composer to local drafts and never touches the
+repo; a bridge of another version fails and the composer runs without local saves; with no bridge, what needs one fails and
+the rest carries on.
+
+- **The script** is the lean's `composer-bridge` block (`text/plain`), `exp7-bridge.py`: Python 3.8 or later, standard
+  library only, copied with the prompt. The agent saves it as `~/Exp7/exp7-bridge.py` and keeps it running
+  (`python3 ~/Exp7/exp7-bridge.py [--dir FOLDER]`). It listens only on `127.0.0.1:47807` and keeps the drafts in
+  `~/Exp7/drafts`. A bridge that can't start (the port is taken, the folder can't be made, its code file isn't one) stops
+  with one line saying why.
+- **The bridge code.** The first start makes a code, `XXXX-XXXX`, kept in `FOLDER/.exp7-bridge-code` (mode 600), and
+  prints it. The person types it once into the setup screen's Bridge code box; the shell keeps it in the browser's kv
+  store and links again by itself each time the composer opens. Every request carries it (`X-Exp7-Bridge`), and the
+  bridge answers only to the names `127.0.0.1:47807` and `localhost:47807`, so another site can't read or write the
+  drafts through the person's browser. A code the bridge refuses is not kept.
+- **Drafts.** Each view is the file `ID.json`, `exp7-view-draft/1`, exactly `{ format, id, name, layers }`, layers top
+  first, each exactly `{ id, name }`, the bounds of the composer (names 1 to 60, at most 64 layers, no layer id twice). The
+  agent may read and change them; the composer picks changes up.
+- **The protocol** (`exp7-bridge/1`): `GET /bridge` gives `{ format, composer }`; `GET /drafts` gives
+  `{ drafts: [{ id, sha }], left }`, at most 64 in name order; `GET /drafts/ID` gives the file; `PUT /drafts/ID` writes it
+  (a draft for that id, at most 1 MiB, at most 64 files) and gives its sha. Nothing deletes a draft; the agent can.
+- **In the composer**, every 2 seconds while it is open the shell reads the list and reads again only the drafts whose sha
+  changed; `Exp7Composer.take` checks each one alone (`composer:draft:ID`): one that fails is left out and the composer
+  says so, a good one wins over the view on screen (the file is what is saved), and a draft whose file is gone takes its
+  view away. After each act the shell writes each view whose draft differs from what the bridge holds; a write that fails
+  is left out alone, said, and tried again after the next act.
+- **Fail and carry on.** A bridge for another composer version (`APP_INVALID` in `composer:bridge`) or no bridge at all
+  leaves the composer working without saving on this computer, and the setup prompt keeps showing each time it opens. A
+  bridge that stops answering unlinks it; with a code kept, the shell asks again every 5 seconds. Linking again keeps
+  what was last read and written, so only drafts the agent changed meanwhile win, and what was made while the bridge was
+  away is written once it is back (a typed code starts fresh: every draft is read and wins). Linked, the layers view
+  says "Saved on this computer as drafts through the bridge."
+
+```js
+Exp7Composer.BRIDGE              // { format: 'exp7-bridge/1', draft: 'exp7-view-draft/1', url: 'http://127.0.0.1:47807', MAX_FILE }
+Exp7Composer.link(st, hello)     // true or FAIL: the bridge's version
+Exp7Composer.take(st, got, gone) // { taken, left }: drafts read, ids whose files are gone
+Exp7Composer.draft(st, id)       // the view as its draft file holds it; fromDraft(id, value) the other way
+```
 
 ## Loading: each declaration fails alone
 
@@ -767,3 +811,16 @@ Up on the top layer and an empty layer name were each refused alone with their n
 drawn disabled. A name typed into the live field and Add layer clicked put "Trees" on top and cleared the field. Agent
 setup brought the prompt back and Copy prompt copied it ("Copied. Paste it into your agent."). Budget then opened as
 before with the composer's slot hidden. The test page's storage was cleared after.
+
+The bridge (1.8.135, phase A4): checked in Chrome on Matthew's Mac (2026-11-30, the lean by its sha at 71fab93, which
+matches release.json, made-up data only). The real bridge can't run on his Mac from a cloud session, so the page's
+fetch was given a stand-in bridge that answers exp7-bridge/1 the same way (it is tested for real in jrender). Opening
+the composer showed the setup screen with the bridge code field. "zz" was refused with its note; a wrong code gave "The
+bridge refused that code"; the right code linked, kept the code in the browser and moved to the layers view, which said
+"Saved on this computer as drafts through the bridge." Of two drafts on disk, the good one loaded and the bad one was
+left out alone with its reason. A new view and a new layer were each written to the bridge after the act; a draft the
+agent changed showed within 2 seconds, and a draft the agent deleted took its view away. A bridge for composer 2 left the
+composer working, unlinked, with `APP_INVALID` (offered 2, needed 1). Stopping the bridge unlinked it with a note. This
+check found a bug: a layer added while the bridge was down was undone when it came back. After the fix (only a typed
+code starts fresh), the layer added meanwhile stayed and was written once the bridge was back, and a draft the agent
+changed meanwhile still won. The test page's storage was cleared after.
