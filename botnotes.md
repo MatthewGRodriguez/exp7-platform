@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-30 04:02 CT, Claude (Budget's third own flow through its circuit, phase B3)
+
+- Matthew merged B2. The third flow moved into Budget's circuit is the add pay screen: pay with its deductions, repeat and time. Built as Exp7 1.8.143, language 12.
+- The screen still works out take-home pay with `BudgetRules.takeHome` (each deduction a percent of gross or a fixed amount, each rounded to the cent on its own), then fires `NewPay` with gross pay, the take-home and each deduction with its amount. The handler calls a new shared write function, `/budget/Budget.AddPay(Item, Name, Gross, Net, Lines, When, Repeat, Every, Days, Time)`, which checks each deduction (name 1 to 60 characters, `percent` or `fixed`, value 0 or more, a percent at most 100, its amount less than a cent from what it says) and that gross less the amounts is the take-home to less than a cent. It writes `values {type: "income", flow: "in", charge: "per", amount: Net, date, repeat fields, gross, deductions}`, the deductions as `{name, kind, value}`, and shows the item on the income board and the calendar the atlas names.
+- It fails alone, saving nothing, on: an empty or too long name, gross not above 0, more than 32 deductions, a bad deduction, amounts over gross, a take-home that doesn't add up, the day, repeat or time wrong as for `AddCost`, a taken or unfit id, or an atlas with no income board or calendar list.
+- Behaviour changes for this screen: only the deductions `takeHome` counted are saved (before, one it left out for a missing field was saved as typed); the atlas must name its income board; a payee's or deduction's name over 60 characters fails; at most 32 deductions.
+- Language fix, found by pay with no deductions: `Sum` of an empty list gave the int `0`, because the evaluator only sees values, so `Sum(...) <= Gross` failed for a float list. The checker now marks each `Sum` of a `[]float` and the evaluator gives `0.0` for an empty one. That is language 12; the composer's and Budget's records move to 12.
+- Tests: exp7-jrender `rust/lang` 60 tests (one new) and `tests/layer-lang.mjs` 25 new B3 checks, 191 in all, including every take-home `takeHome` gives for 396 gross and percent pairs being accepted.
+
 ### 2026-11-30 03:23 CT, Claude (Budget's second own flow through its circuit, phase B2)
 
 - Matthew merged B1. The second flow moved into Budget's circuit is the add an activity screen (an activity or cost), with its repeat and time. Built as Exp7 1.8.142, still language 11, no Rust change.
