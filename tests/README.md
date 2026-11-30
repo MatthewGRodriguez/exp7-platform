@@ -239,7 +239,7 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   each malformed run failing its draft. Since 1.8.138 the art in the atlas repo: the Views stage's files as the layer's art
   (checked on approval, in `pass` and in each repo file), released and kept in the browser, sent with `exp7-view/2` and
   read from the run's folder (`send`), the repo's art running until a release, another computer's release not sent back,
-  and the real bridge giving a run's art files and nothing outside its art folder. 165 checks.
+  and the real bridge giving a run's art files and nothing outside its art folder. 167 checks.
 - `testpage.mjs` (2026-11-22): the test page (`testpage/index.html`) loads a lean's shared blocks as the lean does.
   `testpage/shared.js` plans each block: a block with no type runs (jrender and jrender-images from `src/`), a data block
   (`type="text/plain"`: the art packs and `circuit-wasm`) goes in as the same tag with its own attributes and text and is

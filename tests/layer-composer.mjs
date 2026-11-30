@@ -230,6 +230,12 @@ export async function layerComposer(load) {
   r1.layer = 'layer2'; const s7c = await lay(r1, 390);
   C.ok('...on the layer released here', !s7c.failed && texts(s7c.L).includes('Its art goes to your atlas repo with the view') && texts(s7c.L).includes('hill3.svg  ' + sha('hill3').slice(0, 12)));
   r1.layer = 'layer3';
+  /* a release kept in the browser after it went (the page reloaded before the decisions were kept again) */
+  const rs = CO.start(); CO.act(rs, 'composer:dismiss'); rs.released = { view1: { layer2: art('run1', 'hill2') } };
+  CO.repo(rs, [{ id: 'view1', value: rx }]);
+  C.ok('a kept release the repo already holds is done when the repo is read, so a later release from another computer is not undone', JSON.stringify(rs.released) === '{"view1":{}}' && CO.toPush(rs).length === 0);
+  const ry = JSON.parse(JSON.stringify(rx)); ry.layers[1].art = AR('hill9'); CO.repo(rs, [{ id: 'view1', value: ry }]);
+  C.ok('...and the other computer\'s next release comes in', CO.toPush(rs).length === 0 && rs.repo.views.view1.layers[1].art[0].name === 'hill9.svg');
 
   /* reading the repo */
   const r2 = CO.start(); CO.act(r2, 'composer:dismiss');
