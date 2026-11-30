@@ -2,7 +2,7 @@
   "format": "exp7-platform-release/1",
   "version": "1.8.137",
   "file": "exp7-platform/exp7-platform-lean.html",
-  "sha256": "d8017e08c74f19313777f2cc0e0836b25e03b15e984b535db23f03b4e6344e06",
+  "sha256": "5edb7bc29b946180dd6b378a16644805813da8653f4ccf25928046aa42dfc678",
   "minLauncherMajor": 1,
   "contains": {
     "1.8.137": "The apps platform's sixth phase (2026-11-30): Ash's art stages in the composer. In a layer's context view the person writes a brief and presses Start; that starts a run of eight stages (References, Spec, Geometry, Render, Trace, Drawing, States, Views). The person's agent does each stage on their computer and writes it into the layer's draft (exp7-view-draft/2: the hash of what it used and one line with its files' hashes); the person approves it, or asks for changes, with a click. An approval holds only for that run, brief and input, a stage counts only once the stages before it are approved, and approving the last stage passes the layer, so the view goes to the atlas repo. Approvals are the composer's own, kept in the browser and never taken from a draft. No pipeline, proofs or test objects are in the platform (Matthew: keep none of them in the platform). The bridge is composer 2 and answers an oversize write with 413. Budget does not change. SHELL_VERSION is 1.8.137.",

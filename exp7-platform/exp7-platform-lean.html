@@ -15120,10 +15120,11 @@ async function composerMount(){const t0=performance.now();clearSlot("composer");
  const fail=why=>{M.appMount.error=why;rec("app_mount","fail",{appId:"composer",error:why});setMountStatus("Composer: "+why)};
  if(!(await window.Exp7Lang.ready))return fail("the circuit language did not start");
  CM.st=window.Exp7Composer.start();CB.shas={};CB.sent={};
- const kept=await kvGet("global|composerDecisions").then(v=>v,()=>undefined);if(kept!==undefined&&kept!==null&&window.Exp7Composer.restore(CM.st,kept)===window.Exp7Fail.FAIL)rec("composer_decisions","fail",{why:"not whole"});
  CB.code=await kvGet("global|composerBridge").then(v=>typeof v==="string"?v:null,()=>null);
  if(CB.code)await composerLink(CB.code,false);
  CM.repoGen=-1;await composerRepo();
+ /* the person's approvals and asks, kept in this browser; read after the bridge so its note does not hide this one */
+ const kept=await kvGet("global|composerDecisions").then(v=>v,()=>undefined);if(kept!==undefined&&kept!==null&&window.Exp7Composer.restore(CM.st,kept)===window.Exp7Fail.FAIL)rec("composer_decisions","fail",{why:"not whole"});
  if(!(await composerDraw()))return fail("its screen did not draw (see the failure records)");
  composerTick();
  UI.slots.composer.ready=true;M.appMount.renderReady=true;M.appMount.readyMs=Math.round(performance.now()-t0);
