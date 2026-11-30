@@ -1909,3 +1909,15 @@ L.Subscribe(Both)
     // a task that fails alone has its drop rolled back; the handler's own drop is made again and kept
     assert_eq!(f("L", "{}"), vec!["drop top null | failed OVERFLOW@41"]);
 }
+
+#[test]
+fn a_set_does_not_write_over_what_it_cannot_read() {
+    // language 11: i8 has no amount, so it doesn't fit `item` and a read of the items map leaves it out. It is still the
+    // person's: a set of the whole entry fails (SHAPE) and writes nothing; a new entry, or one that fits, is written.
+    assert_eq!(run(&on_e("set Atlas.items[\"i8\"] = item{name := \"New\", amount := 1, notes := array{}}"), "E", "{}"), vec!["failed SHAPE"]);
+    assert_eq!(run(&on_e("not option{Atlas.items[\"i8\"]}?\nset Atlas.items[\"i8\"] = item{name := \"New\", amount := 1, notes := array{}}"), "E", "{}"), vec!["failed SHAPE"]);
+    assert_eq!(run(&on_e("set Atlas.items[\"i9\"] = item{name := \"New\", amount := 1, notes := array{}}"), "E", "{}"), vec![r#"set items/i9 {"name":"New","amount":1,"notes":[]}"#]);
+    assert_eq!(run(&on_e("set Atlas.items[\"i7\"] = item{name := \"New\", amount := 1, notes := array{}}"), "E", "{}"), vec![r#"set items/i7 {"name":"New","amount":1,"notes":[]}"#]);
+    // one field inside the entry is still written alone, as before
+    assert_eq!(run(&on_e("set Atlas.items[\"i8\"].name = \"x\""), "E", "{}"), vec![r#"set items/i8/name "x""#]);
+}
