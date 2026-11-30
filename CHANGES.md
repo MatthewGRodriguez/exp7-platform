@@ -185,6 +185,11 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — the bridge, phase A4 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.135)
+
+- The lean's new `composer-bridge` block is the bridge script (`exp7-bridge.py`, Python 3.8+ standard library) that the person's agent runs: drafts as `ID.json` (`exp7-view-draft/1`) in `~/Exp7/drafts`, `exp7-bridge/1` on 127.0.0.1:47807, answering only with its bridge code and only to this computer's own names. `Exp7Composer` checks the bridge's version (`link`), each draft (`fromDraft`, `take`) and writes views as drafts (`draft`); the shell talks to the bridge.
+- `tests/layer-composer.mjs`: 33 new checks (75 in all): the prompt holds the script, the bridge code, a bridge of another version failing, each draft its own fail point, a draft winning over the view on screen and a gone file taking its view away, the 64-view bound, and the real bridge script run with `python3` on a made-up temporary folder (its code, refusing without it or for another host name, its preflight, keeping and giving back a draft, refusing bad writes, a second bridge on the same port stopping). The layer needs `python3` and port 47807 free.
+
 ## 2026-11-29 — the composer, phase A3 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.134)
 
 - The composer is the first built-in app: its record is in the lean's `builtin-apps` block, it owns the atlas part `views`, and its `Layers` module's shared write functions (`AddView`, `Add` on top, `Remove`, `Up`, `Down`) change views; the lean's new `composer` script (`Exp7Composer`) draws its three screens (setup prompt, layers, a layer's context view) as an `Exp7Apps` app.

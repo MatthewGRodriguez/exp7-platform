@@ -8,10 +8,21 @@
  *   can't act have no hit), Remove takes one out; names are 1 to 60 characters, at most 64 views and 64 layers in a view;
  * - each act is its own fail point: one the circuit refuses changes nothing but the note, which says why;
  * - every screen lays out with no failure at phone and desktop widths;
- * - a person's app that lists the composer's shared write function adds a layer the same way the composer does.
+ * - a person's app that lists the composer's shared write function adds a layer the same way the composer does;
+ * - the bridge (phase 4, 1.8.135): the copied prompt holds the steps and the bridge script (the composer-bridge block); a bridge
+ *   code is XXXX-XXXX; a bridge for another composer version fails and the composer runs without saving; each draft is its own
+ *   fail point (exactly { format, id, name, layers }, names 1 to 60, at most 64 layers, no layer id twice); a draft wins over
+ *   the view on screen, a draft whose file is gone takes its view away, at most 64 views; and the real bridge script, run with
+ *   python3 on a made-up folder, answers only with its code and only to this computer's own names, keeps what the composer
+ *   writes and gives it back.
  * Made-up data only. */
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import http from 'node:http';
 
 export async function layerComposer(load) {
   const C = Checks('composer'), W = await load(), F = W.Exp7Fail, L = W.Exp7Lang, AP = W.Exp7Apps, A = W.Exp7AtlasApps, CO = W.Exp7Composer, T = W.Exp7Tokens;
@@ -113,5 +124,79 @@ export async function layerComposer(load) {
   const sets = { format: 'exp7-app/1', id: 'grabber', name: 'Grabber', language: 9, owns: ['views'], using: [], uses: [], circuit: 'atlas := struct{views:[string]int}\nWipe()<transacts><decides>:void = { set Atlas.views = map{} }\nW.Subscribe(Wipe)\n' };
   F.clear(); const grab = A.load({ builtIn: built.apps, atlas: [sets] });
   C.ok('a person\'s app that claims views is refused the claim: the composer owns it', grab !== F.FAIL && grab.owners.views === 'composer' && F.records().some(x => x.context === 'apps:grabber:owns:views'), JSON.stringify(F.records()));
+  /* the bridge (phase 4) */
+  const bsrc = (W.__blocks.find(b => b.key === 'composer-bridge') || {}).code || '';
+  C.ok('the bridge script is in the lean: Python, for composer 1, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 1 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
+    && CO.BRIDGE.url === 'http://127.0.0.1:47807' && /never reads or writes the atlas repo/.test(bsrc));
+  const pr = CO.prompt();
+  C.ok('Copy prompt copies the steps and the whole bridge script', pr.startsWith(CO.steps()) && pr.endsWith(CO.script()) && CO.script().trim() === bsrc.trim() && /python3 ~\/Exp7\/exp7-bridge\.py/.test(pr));
+  const s4 = await lay(CO.start(), 390);
+  C.ok('the setup screen has the Bridge code field and Connect, and shows the steps, not the script', !s4.failed && s4.hits.includes('composer:connect')
+    && s4.L.nodes.some(n => n.tf === 'code') && s4.L.nodes.some(n => n.vm && n.vm.t === 'text' && n.vm.text === CO.steps()) && !s4.L.nodes.some(n => n.vm && n.vm.t === 'text' && n.vm.text.includes('import argparse')), JSON.stringify(s4.records));
+  F.clear();
+  C.ok('a bridge code is XXXX-XXXX, typed in any case; anything else fails', F.context('t', () => CO.code(' a76c-c98f '), () => {}) === 'A76C-C98F'
+    && ['', 'A76CC98F', 'A76C-C98G', 'A76C-C98F1'].every(t => F.context('t', () => CO.code(t), () => {}) === F.FAIL));
+  const b1 = CO.start();
+  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 1 }) === true && b1.bridge === true && b1.route === 'layers');
+  const b2 = CO.start(); F.clear();
+  C.ok('a bridge for another composer version fails, and the composer runs without saving on this computer', CO.link(b2, { format: 'exp7-bridge/1', composer: 2 }) === F.FAIL
+    && b2.bridge === false && b2.route === 'setup' && /composer 2/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 2));
+  const b3 = CO.start();
+  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 1 }, { composer: 1 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
+  const good = { format: 'exp7-view-draft/1', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky' }, { id: 'hills', name: 'Hills' }] };
+  const with_ = o => Object.assign({}, good, o);
+  F.clear();
+  C.ok('a draft is read as its view, layers top first', JSON.stringify(attempt(W, 'd', () => CO.fromDraft('home', good)).value) === '{"name":"Home","layers":[{"id":"sky","name":"Sky"},{"id":"hills","name":"Hills"}]}');
+  const bads = { 'a key more': with_({ extra: 1 }), 'a key less': { format: good.format, id: 'home', name: 'Home' }, 'another format': with_({ format: 'exp7-view-draft/2' }),
+    'an id that is not its file\'s': with_({ id: 'away' }), 'no name': with_({ name: '' }), 'a name of 61': with_({ name: 'x'.repeat(61) }),
+    '65 layers': with_({ layers: Array.from({ length: 65 }, (_, i) => ({ id: 'l' + i, name: 'L' })) }), 'a layer id twice': with_({ layers: [{ id: 'a', name: 'A' }, { id: 'a', name: 'B' }] }),
+    'a layer with a key more': with_({ layers: [{ id: 'a', name: 'A', z: 1 }] }), 'a layer with no name': with_({ layers: [{ id: 'a', name: '' }] }), 'not an object': [good] };
+  for (const [what, d] of Object.entries(bads)) C.ok('a draft with ' + what + ' fails', F.context('t', () => CO.fromDraft('home', d), () => {}) === F.FAIL);
+  const t1 = CO.start(); CO.act(t1, 'composer:dismiss'); t1.fields.view = 'Mine'; CO.act(t1, 'composer:newview');
+  F.clear();
+  const out1 = CO.take(t1, [{ id: 'home', value: good }, { id: 'view1', value: with_({ id: 'view1', name: 'From disk' }) }, { id: 'broken', value: with_({ id: 'broken', extra: 1 }) }, { id: 'gone', why: 'the bridge said 404' }], []);
+  C.ok('each draft is its own fail point: good ones are taken, a bad one is left out alone and the composer says so', out1.taken.join() === 'home,view1' && out1.left.map(l => l.id).join() === 'broken,gone'
+    && Object.keys(t1.atlas.views).sort().join() === 'home,view1' && /broken\.json/.test(t1.note.text) && F.records().filter(x => /^composer:draft:/.test(x.context)).length === 2);
+  C.ok('a draft wins over the view on screen: the file is what is saved', t1.atlas.views.view1.name === 'From disk');
+  C.ok('a view\'s draft is what take reads back', JSON.stringify(attempt(W, 'r', () => CO.fromDraft('home', CO.draft(t1, 'home'))).value) === JSON.stringify(t1.atlas.views.home));
+  t1.view = 'home'; CO.act(t1, 'composer:open:sky');
+  CO.take(t1, [], ['home']);
+  C.ok('a draft whose file is gone takes its view away, and the composer leaves that view\'s layer', !('home' in t1.atlas.views) && t1.view === null && t1.layer === null && t1.route === 'layers');
+  const t2 = CO.start(); for (let i = 1; i <= 64; i++) t2.atlas.views['v' + i] = { name: 'V', layers: [] };
+  const out2 = CO.take(t2, [{ id: 'more', value: with_({ id: 'more' }) }], []);
+  C.ok('at most 64 views: a draft past that is left out alone', out2.left.length === 1 && !('more' in t2.atlas.views));
+  const s5 = await lay(Object.assign(CO.start(), { route: 'layers', bridge: true }), 390);
+  C.ok('the layers view says what is saved: drafts through the bridge, or nothing without one', !s5.failed && s5.L.nodes.some(n => n.vm && n.vm.t === 'text' && n.vm.text === 'Saved on this computer as drafts through the bridge.'));
+
+  /* the real bridge script, on a made-up folder */
+  const dir = mkdtempSync(join(tmpdir(), 'exp7-bridge-')), py = join(dir, 'exp7-bridge.py'), drafts = join(dir, 'drafts');
+  writeFileSync(py, CO.script());
+  const proc = spawn('python3', [py, '--dir', drafts], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let said = '';
+  proc.stdout.on('data', d => { said += d; }); proc.stderr.on('data', d => { said += d; });
+  const t0 = Date.now(); while (!/Listening on/.test(said) && proc.exitCode === null && Date.now() - t0 < 10000) await new Promise(r => setTimeout(r, 50));
+  const code = (/Bridge code: ([0-9A-F]{4}-[0-9A-F]{4})/.exec(said) || [])[1];
+  C.ok('the bridge starts with python3, prints its code and keeps it in the drafts folder', !!code && readFileSync(join(drafts, '.exp7-bridge-code'), 'utf8').trim() === code, said);
+  const ask = (path, o = {}) => new Promise(res => { const rq = http.request({ host: '127.0.0.1', port: 47807, path, method: o.method || 'GET',
+      headers: Object.assign({ Host: '127.0.0.1:47807' }, code && o.code !== false ? { 'X-Exp7-Bridge': code } : {}, o.body !== undefined ? { 'Content-Length': Buffer.byteLength(o.body) } : {}, o.headers || {}) },
+    r => { let b = ''; r.on('data', d => { b += d; }); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: b })); });
+    rq.on('error', e => res({ status: 0, body: String(e) })); if (o.body !== undefined) rq.write(o.body); rq.end(); });
+  const hello = await ask('/bridge');
+  C.ok('it says who it is: exp7-bridge/1 for composer 1, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
+  C.ok('without its code it refuses', (await ask('/bridge', { code: false })).status === 403 && (await ask('/drafts', { headers: { 'X-Exp7-Bridge': 'AAAA-AAAA' } })).status === 403);
+  C.ok('it answers only to this computer\'s own names (no other site pointed here)', (await ask('/bridge', { headers: { Host: 'example.com:47807' } })).status === 403);
+  const pre = await ask('/drafts', { method: 'OPTIONS', code: false, headers: { Origin: 'null', 'Access-Control-Request-Private-Network': 'true' } });
+  C.ok('its preflight lets the platform\'s page ask it, from this computer', pre.status === 204 && pre.headers['access-control-allow-private-network'] === 'true' && pre.headers['access-control-allow-headers'].includes('X-Exp7-Bridge'));
+  const body = JSON.stringify(CO.draft(Object.assign(CO.start(), { atlas: { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky' }] } } } }), 'home'));
+  const put = await ask('/drafts/home', { method: 'PUT', body, headers: { 'Content-Type': 'application/json' } });
+  const list = await ask('/drafts'), back = await ask('/drafts/home');
+  C.ok('it keeps what the composer writes, lists it by sha and gives it back as the same view', put.status === 200 && JSON.parse(list.body).drafts.length === 1 && JSON.parse(list.body).drafts[0].sha === JSON.parse(put.body).sha
+    && back.body === body && existsSync(join(drafts, 'home.json')) && JSON.stringify(attempt(W, 'b', () => CO.fromDraft('home', JSON.parse(back.body))).value) === '{"name":"Home","layers":[{"id":"sky","name":"Sky"}]}', put.body + list.body);
+  C.ok('it refuses a write that is not a draft for that id, one over 1 MiB, and a name that is not an id', (await ask('/drafts/away', { method: 'PUT', body })).status === 400
+    && (await ask('/drafts/big', { method: 'PUT', body: 'x'.repeat(1048577) })).status === 413 && (await ask('/drafts/..%2Fx', { method: 'PUT', body })).status === 404 && (await ask('/drafts/nope')).status === 404);
+  const again = spawn('python3', [py, '--dir', drafts]); let said2 = ''; again.stderr.on('data', d => { said2 += d; });
+  const ex = await new Promise(r => again.on('exit', r));
+  C.ok('a second bridge on the same port stops and says why', ex === 1 && /not free/.test(said2), said2);
+  proc.kill(); rmSync(dir, { recursive: true, force: true });
   return C;
 }
