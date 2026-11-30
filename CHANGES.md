@@ -185,6 +185,19 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — the plan switch through Budget's circuit, phase B9 (branch `claude/project-thread-18ld30`, Exp7 1.8.149, language 14)
+
+- No Rust change. Budget's circuit gains `state.prev`, `values.reqReview` (`review{d, ref}`), the structs `answer`,
+  `reuse` and `need`, the shared `Budget.Switch` and `Budget.SwitchReviewed`, and an internal `Need` that
+  `AddRequirement` now calls; the events `AcceptProposal` (the panel's Accept) and `AcceptSwitch` (the journal's Accept).
+- `tests/fixtures/budget-1.8.148-saves.js` keeps 1.8.148's requirement ops and switch, which the lean no longer has;
+  layer-lang puts them into the lean it loads to compare the circuit's saves with them. The B8 compare uses it too.
+- `tests/layer-lang.mjs`: eighteen new checks. 360 panel Accepts and 1,152 journal Accepts compared with the old saves
+  put through `syncCalPlanOps`: the same, apart from `prev` left out where nothing was in use (696, before `null`) and
+  the category a requirement written on the journal's review now takes. Thirteen refusals, a journal Accept that fails
+  on its last requirement saving nothing, one that saves its copy, requirement and switch, and the panel's own Accept
+  through a views host.
+
 ## 2026-11-30 — requirements through Budget's circuit, phase B8 (branch `claude/project-thread-18ld30`, Exp7 1.8.148, language 14)
 
 - Language 14 (`rust/lang`): `set Atlas.<map> -= array{K, ...}` takes entries out of a map on the Atlas by their keys,
