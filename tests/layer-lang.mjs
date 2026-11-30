@@ -8,7 +8,8 @@
  * version 9: one owner for each part of the atlas, shared write functions that other circuits list (phase A1), and the
  * platform's Exp7AtlasApps, which checks apps kept as data and loads their circuits.
  * version 10: option fields, as Verse has them (phase O1); version 11: a set doesn't write over a map entry the circuit can't
- * read, Exp7Lang.propose, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1).
+ * read, Exp7Lang.propose, and Budget's own flows saved through Budget's circuit: a cash or owned entry (phase B1), then an
+ * activity or cost with its repeat and time (phase B2).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -548,7 +549,7 @@ Pay.Subscribe(Paid)
     !!bud && bud.builtIn === true && bud.name === 'Budget' && bud.circuit.invalid.length === 0 && both.apps.composer.circuit.invalid.length === 0
     && JSON.stringify(both.owners) === '{"views":"composer","items":"budget","joys":"budget","components":"budget"}' && F.records().length === 0, JSON.stringify(F.records()));
   const pub = bud ? L0.check(bud.circuit.src !== undefined ? bud.circuit.src : built.apps[1].circuit, [], bud.owns, []).decls.filter(d => d.kind === 'function' && /^Budget\./.test(d.name)).map(d => d.name + (d.effects.indexOf('transacts') >= 0 ? '!' : '')).sort().join() : '';
-  C.ok('A7: Budget\'s shared write functions are Budget.Rename, Show and Hide', /Budget\.Hide!/.test(pub) && /Budget\.Rename!/.test(pub) && /Budget\.Show!/.test(pub), pub);
+  C.ok('A7: Budget\'s shared write functions include Budget.Rename, Show and Hide', /Budget\.Hide!/.test(pub) && /Budget\.Rename!/.test(pub) && /Budget\.Show!/.test(pub), pub);
   const planner = rec('planner', { name: 'Planner', owns: ['plans'], using: ['budget'], uses: ['/budget/Budget.Rename', '/budget/Budget.Show', '/budget/Budget.Hide'],
     circuit: 'using { /budget/Budget }\nplan := struct{n:int}\natlas := struct{plans:[string]plan, items:[string]Budget.item, components:[string]Budget.board}\nName(Item:string, Name:string)<transacts><decides>:void = Rename[Item, Name]\nOn(Board:string, Item:string)<transacts><decides>:void = Show[Board, Item]\nOff(Board:string, Item:string)<transacts><decides>:void = Hide[Board, Item]\nRenamed.Subscribe(Name)\nShown.Subscribe(On)\nHidden.Subscribe(Off)\n' });
   const thief = rec('thief', { owns: ['items'], circuit: 'it := struct{name:string}\natlas := struct{items:[string]it}\nGrab(I:string)<transacts><decides>:void = { set Atlas.items[I].name = "mine" }\nG.Subscribe(Grab)\n' });
@@ -645,6 +646,48 @@ Pay.Subscribe(Paid)
     C.ok('B1: saving an owned item on Budget\'s screen saves the change Budget\'s circuit made, through the views host',
       got.length === 1 && sv.src === 'journal:save' && !!it && it.op === 'set' && it.value.name === 'Bicycle' && it.value.values.assetKind === 'owned' && it.value.values.amount === 640
       && sv.ops.some(o => o.path === 'components/' + A0.meta.boardIds.asset + '/items' && o.value === 'item:' + it.value.id)
+      && sv.ops.some(o => o.path === 'components/' + A0.meta.calId + '/items' && o.value === 'item:' + it.value.id), JSON.stringify(got).slice(0, 600) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
+  }
+
+  /* phase B2 (Exp7 1.8.142): the second flow, an activity or cost (NewCost, which calls the shared Budget.AddCost), with
+   * its repeat (once, every N days, days of the month) and time. Made-up data only. */
+  const ca = () => ({ items: { rent: { name: 'Rent', values: { amount: -900 } }, odd: { name: 7 } }, joys: {},
+    components: { costs: { items: [] }, cal: { items: ['item:rent'] } }, meta: { calId: 'cal', boardIds: { expense: 'costs' } } });
+  const cArgs = (o) => Object.assign({ Item: 'n2', Name: 'Bus pass', Amount: 3.5, When: '2026-11-14', Repeat: '', Every: 0, Days: [], Time: '' }, o || {});
+  C.ok('B2: Budget\'s circuit shares Budget.AddCost and handles NewCost', /Budget\.AddCost!/.test(pub) && !!bud && bud.circuit.decls.some(d => d.kind === 'subscribe' && /NewCost/.test(d.name + (d.event || ''))), pub);
+  const costVals = (extra) => Object.assign({ type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -3.5, date: '2026-11-14' }, extra);
+  [['no repeat, all day', {}, { allDay: true }],
+   ['once, at a time', { Repeat: 'once', Time: '07:30' }, { repeat: 'once', time: '07:30', allDay: false }],
+   ['every 14 days', { Repeat: 'every', Every: 14 }, { repeat: 'every', every: 14, allDay: true }],
+   ['on days 1 and 15 of the month, at a time', { Repeat: 'monthdays', Days: [1, 15], Time: '23:45' }, { repeat: 'monthdays', on: [1, 15], time: '23:45', allDay: false }]
+  ].forEach(([why, o, extra]) => { F.clear(); const cw = ca(), cm = JB.budgetChange(cw, 'NewCost', cArgs(o));
+    C.ok('B2: a new cost from Budget\'s circuit, ' + why + ': the item, on the expense board and the calendar the atlas names; the atlas is not changed',
+      cm !== F.FAIL && JSON.stringify(cm) === JSON.stringify([
+        { path: 'items/n2', op: 'set', value: { name: 'Bus pass', id: 'n2', values: costVals(extra) } },
+        { path: 'components/costs/items', op: 'add', value: 'item:n2' }, { path: 'components/cal/items', op: 'add', value: 'item:n2' }])
+      && JSON.stringify(cw) === JSON.stringify(ca()) && F.records().length === 0, JSON.stringify(cm) + JSON.stringify(F.records())); });
+  const costRefused = [['an empty name', cArgs({ Name: '' }), ca()], ['a negative amount', cArgs({ Amount: -1 }), ca()],
+    ['a day that is not YYYY-MM-DD', cArgs({ When: '2026-11' }), ca()], ['a repeat it doesn\'t know', cArgs({ Repeat: 'dates' }), ca()],
+    ['every 0 days', cArgs({ Repeat: 'every', Every: 0 }), ca()], ['a count of days without every', cArgs({ Repeat: 'once', Every: 3 }), ca()],
+    ['days of the month with none given', cArgs({ Repeat: 'monthdays' }), ca()], ['day 0 of the month', cArgs({ Repeat: 'monthdays', Days: [0] }), ca()],
+    ['day 32 of the month', cArgs({ Repeat: 'monthdays', Days: [32] }), ca()], ['the same day twice', cArgs({ Repeat: 'monthdays', Days: [5, 5] }), ca()],
+    ['days without days of the month', cArgs({ Days: [5] }), ca()], ['a time that is not HH:MM', cArgs({ Time: '7:30' }), ca()],
+    ['an id that is taken', cArgs({ Item: 'rent' }), ca()], ['an id whose entry is there and doesn\'t fit', cArgs({ Item: 'odd' }), ca()],
+    ['an atlas that names no expense board', cArgs(), Object.assign(ca(), { meta: { calId: 'cal', boardIds: {} } })]];
+  costRefused.forEach(([why, args, atl]) => { F.clear(); const r = JB.budgetChange(atl, 'NewCost', args), rr = F.records();
+    C.ok('B2: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:NewCost, nothing saved',
+      r === F.FAIL && rr.length >= 1 && rr.every(x => /(^|:)budget:NewCost(:|$)/.test(x.context)) && /refused NewCost/.test(rr[rr.length - 1].detail), JSON.stringify(r) + JSON.stringify(rr)); });
+  F.clear(); const aw = Object.assign(ca(), { components: { assets: { items: [] }, cal: { items: [] } }, meta: { calId: 'cal', boardIds: { asset: 'assets' } } }), am = JB.budgetChange(aw, 'NewAsset', bArgs());
+  C.ok('B2: a cash or owned entry still saves when the atlas names no expense board', am !== F.FAIL && am.length === 3, JSON.stringify(am) + JSON.stringify(F.records()));
+  {
+    const c = SCREEN_CASES.find(x => x.name === 'add an activity, time picker at 23:45'), H = await homeOn(load, 'base', c, 390), HW = H.W, h = H.h, got = [];
+    h.context = { id: 'b2test' }; HW.__exp7ViewsPropose = { b2test: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve(null); } };
+    HW.Exp7Fail.clear(); await h.saveJournal();
+    const sv = got[0], it = sv ? sv.ops.find(o => /^items\//.test(o.path)) : null, A0 = H.A, v = it ? it.value.values : {};
+    C.ok('B2: saving an activity on Budget\'s screen saves the change Budget\'s circuit made, with its repeat and time, through the views host',
+      got.length === 1 && sv.src === 'journal:save' && !!it && it.op === 'set' && it.value.name === 'Night bus' && v.amount === -3.5 && v.repeat === 'monthdays'
+      && JSON.stringify(v.on) === '[14]' && v.time === '23:45' && v.allDay === false
+      && sv.ops.some(o => o.path === 'components/' + A0.meta.boardIds.expense + '/items' && o.value === 'item:' + it.value.id)
       && sv.ops.some(o => o.path === 'components/' + A0.meta.calId + '/items' && o.value === 'item:' + it.value.id), JSON.stringify(got).slice(0, 600) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
   }
 
