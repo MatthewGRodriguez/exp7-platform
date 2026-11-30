@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30). Language version 13, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30). Language version 13, `Exp7Lang` in the lean,
 `circuit_version() = 13`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -785,7 +785,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -892,7 +892,8 @@ listed dates (`repeat: "dates"`) doesn't fit, as since 1.8.142, so the schedule 
 that holds a key `Budget.mark` or `Budget.phase` doesn't name, or a value of another type, fails the edit alone (before,
 the screen copied it as it was). One case is common: the day record screen saves `was: null` in an override when an
 actual cost changed and nothing was planned, and `null` fits no option (language 10), so the schedule editor can't change
-that occurrence; the edit fails and saves nothing. The day record screen moves next.
+that occurrence; the edit fails and saves nothing. The day record screen moved next (1.8.146, below), and no longer saves
+`was: null`.
 
 Language 13 grew for this flow:
 
@@ -908,6 +909,31 @@ Language 13 grew for this flow:
 Wrapping a call that can fail in `option{...}` turns its failure into an empty option, as in Verse, and an empty option set
 into the Atlas drops the key. So bind a call that can fail first (`X := F[A]`, then `option{X}`), unless an empty option
 is what you want.
+
+The sixth flow is the **day record** screen (what happened to an occurrence: as planned, a different cost or not at
+all). It saves two kinds of record, each an event with a new shared write function: one occurrence (`RecordDay`) and a
+different cost for this and every later occurrence of a repeating item (`RecordFuture`). The screen still finds the
+occurrence; the circuit makes the record. No change to the language.
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.RecordOne(Target, Depth, Key, Outcome, Amount, At)` | the occurrence `Key` in the phase `Depth` steps down (0 is the values) of the item `Target` is recorded on the day `At`: `actual`, `outcome` (`"done"`, `"changed"` or `"skipped"`) and `at`; not at all also skips it (`skip`) and drops a day it moved to; a different cost sets its `amount` (`Amount`, signed by whether the item is pay or a cost) and, the first time, keeps the planned amount it replaces: `was`, when the occurrence had its own amount, or `unplanned: true`, when the schedule's amount was the planned one; as planned or not at all puts that amount back (`was`) or takes the amount off (`unplanned`) | `Key` or `At` isn't a day; the outcome is another word; `Amount` isn't 0 with as planned or not at all; the item, its values or the phase isn't there; the override already there doesn't read (`was: null`, or a key a `Budget.mark` doesn't name) |
+| `/budget/Budget.RecordFrom(Entry, Target, Depth, Key, Day, First, Later, KeepNext, Amount, At)` | `Budget.EditFrom` with `Amount` from the occurrence on, then the occurrence recorded as a different cost on the day `At`, in the phase that now holds it: its own override when it is the phase's first (`First`), or the new phase's override on `Day` | as `EditFrom`, or `At` isn't a day |
+
+`Budget.mark` gains `unplanned` (`?logic`). Before, the screen saved `was: null` for a different cost with no planned
+amount of its own, and `null` fits no option; such an override saved before still doesn't read (strict fail and carry
+on), so recording or changing that occurrence again fails alone and saves nothing, and the rest of the item carries on.
+The circuit's records were compared with the screen's old ops (`BudgetFlows.occOps`) on 3,960 records over made-up items
+(one record and two on the same occurrence, one occurrence and this and later, over overrides and phases two deep):
+each first record was as before with `unplanned` in place of `was: null`, apart from the two changes below.
+
+What changed for that screen:
+
+- **As planned or not at all, for this and future occurrences, records this occurrence only.** Before, it made a new
+  phase that changed nothing, and not at all didn't skip the occurrence. Only a different cost changes later
+  occurrences.
+- **A planned amount stays planned.** An occurrence with its own amount recorded as happening, then as a different cost,
+  keeps its own amount as `was`; before, it was lost, so as planned took the amount off.
 
 ## Loading: each declaration fails alone
 
@@ -1259,3 +1285,11 @@ with nothing recorded as failed: its first occurrence only (6.25 at 07:30, an ov
 later occurrence from two weeks on (5.50, a new phase cut on that day), and its own schedule with no repeat (the item's
 amount, day and repeat, its other values kept). The same page error as for 1.8.142 showed while moving the pointer
 (`fillState`, in code this change doesn't touch). The test page's storage was cleared after.
+
+1.8.146 (the day record screen through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean
+loaded from the branch with its sha256 matching `release.json` and the language at version 13. A made-up activity every
+14 days (6.00, all day) was added, then recorded on its first day as a different cost, this occurrence only: the day's
+override read `actual`, outcome `changed`, the new amount and `unplanned: true`, and the day's schedule showed the new
+amount. Recording the same day as planned then took the amount and `unplanned` off and left outcome `done`; the item's
+own amount stayed 6.00. Both saved through Budget's circuit with nothing recorded as failed. The test page's storage was
+cleared after.
