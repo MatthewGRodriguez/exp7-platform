@@ -15,7 +15,7 @@
  *   the view on screen, a draft whose file is gone takes its view away, at most 64 views; and the real bridge script, run with
  *   python3 on a made-up folder, answers only with its code and only to this computer's own names, keeps what the composer
  *   writes and gives it back.
- * - the atlas repo (phase 5, 1.8.136): a view is sent to the repo (exp7-view/1) once every layer has passed its stages; on an
+ * - the atlas repo (phase 5, 1.8.136): a view is sent to the repo (exp7-view/2 since 1.8.138) once every layer has passed its stages; on an
  *   established view a removed or moved layer goes live at once and a new one joins once it passes; each repo file is its own
  *   fail point; another computer's changes come in; merge keeps both sides' changes and this computer's where they clash;
  *   a conflicting push is joined and tried once more, and if that fails the repo's version stands and the view is held as a
@@ -24,14 +24,20 @@
  *   and the person approves or asks for changes with a click; an approval is the composer's own (a draft cannot approve
  *   itself), kept in the browser, and used up by a new run, brief or input; the last approval passes the layer; each run in a
  *   draft is its own fail point; nothing of a pipeline is in the platform.
+ * - the art (1.8.138): the Views stage's files are the layer's art (1 to 32, .svg, .png, .webp or .json), checked when that
+ *   stage is approved; approving it releases them, kept in the browser with the approvals; a repo view's layers carry their art
+ *   (exp7-view/2), each file sent as art/SHA256.EXT from the run's folder through the bridge; until a release is in the repo the
+ *   repo's art runs, and a layer released here is kept when the repo removed it; the real bridge gives a run's art files and
+ *   nothing outside its art folder.
  * Made-up data only. */
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, mkdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import http from 'node:http';
+import { createHash } from 'node:crypto';
 
 export async function layerComposer(load) {
   const C = Checks('composer'), W = await load(), F = W.Exp7Fail, L = W.Exp7Lang, AP = W.Exp7Apps, A = W.Exp7AtlasApps, CO = W.Exp7Composer, T = W.Exp7Tokens;
@@ -74,7 +80,7 @@ export async function layerComposer(load) {
   for (const w of [390, 760]) { const s0 = await lay(st, w);
     C.ok('the setup screen lays out at ' + w + ' with Copy prompt and Dismiss', !s0.failed && s0.records.length === 0 && ['composer:copy', 'composer:dismiss'].every(a => s0.hits.includes(a)), JSON.stringify(s0.records)); }
   const p = CO.prompt();
-  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 2') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 2);
+  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 3') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 3);
   C.ok('Dismiss leaves the layers view; Agent setup brings the prompt back', CO.act(st, 'composer:dismiss') === true && st.route === 'layers'
     && CO.act(st, 'composer:setup') === true && st.route === 'setup' && CO.act(st, 'composer:dismiss') === true);
 
@@ -135,7 +141,7 @@ export async function layerComposer(load) {
   C.ok('a person\'s app that claims views is refused the claim: the composer owns it', grab !== F.FAIL && grab.owners.views === 'composer' && F.records().some(x => x.context === 'apps:grabber:owns:views'), JSON.stringify(F.records()));
   /* the bridge (phase 4) */
   const bsrc = (W.__blocks.find(b => b.key === 'composer-bridge') || {}).code || '';
-  C.ok('the bridge script is in the lean: Python, for composer 2, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 2 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
+  C.ok('the bridge script is in the lean: Python, for composer 3, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 3 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
     && CO.BRIDGE.url === 'http://127.0.0.1:47807' && /never reads or writes the atlas repo/.test(bsrc));
   const pr = CO.prompt();
   C.ok('Copy prompt copies the steps and the whole bridge script', pr.startsWith(CO.steps()) && pr.endsWith(CO.script()) && CO.script().trim() === bsrc.trim() && /python3 ~\/Exp7\/exp7-bridge\.py/.test(pr));
@@ -146,12 +152,12 @@ export async function layerComposer(load) {
   C.ok('a bridge code is XXXX-XXXX, typed in any case; anything else fails', F.context('t', () => CO.code(' a76c-c98f '), () => {}) === 'A76C-C98F'
     && ['', 'A76CC98F', 'A76C-C98G', 'A76C-C98F1'].every(t => F.context('t', () => CO.code(t), () => {}) === F.FAIL));
   const b1 = CO.start();
-  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 2 }) === true && b1.bridge === true && b1.route === 'layers');
+  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 3 }) === true && b1.bridge === true && b1.route === 'layers');
   const b2 = CO.start(); F.clear();
-  C.ok('a bridge for another composer version fails, and the composer runs without saving on this computer', CO.link(b2, { format: 'exp7-bridge/1', composer: 1 }) === F.FAIL
-    && b2.bridge === false && b2.route === 'setup' && /composer 1/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 1));
+  C.ok('a bridge for another composer version fails, and the composer runs without saving on this computer', CO.link(b2, { format: 'exp7-bridge/1', composer: 2 }) === F.FAIL
+    && b2.bridge === false && b2.route === 'setup' && /composer 2 and this is composer 3/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 2));
   const b3 = CO.start();
-  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 2 }, { composer: 2 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
+  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 3 }, { composer: 3 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
   const good = { format: 'exp7-view-draft/2', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky' }, { id: 'hills', name: 'Hills' }] };
   const with_ = o => Object.assign({}, good, o);
   F.clear();
@@ -179,20 +185,23 @@ export async function layerComposer(load) {
 
   /* the atlas repo (phase 5, 1.8.136) */
   const texts = L0 => L0.nodes.filter(n => n.vm && n.vm.t === 'text').map(n => n.vm.text);
-  const vf = (id, name, ls) => ({ format: 'exp7-view/1', id, name, layers: ls.map(([i, n]) => ({ id: i, name: n })) });
+  const sha = t => createHash('sha256').update(t).digest('hex'), AR = i => [{ name: i + '.svg', sha256: sha(i) }], art = (run, i) => ({ run, files: AR(i) });
+  const vf = (id, name, ls) => ({ format: 'exp7-view/2', id, name, layers: ls.map(([i, n]) => ({ id: i, name: n, art: AR(i) })) });
   const names = v => v.layers.map(l => l.id).join(',');
   F.clear();
   const r1 = CO.start(); CO.act(r1, 'composer:dismiss'); r1.fields.view = 'Home'; CO.act(r1, 'composer:newview');
   for (const n of ['Sky', 'Hill']) { r1.fields.layer = n; CO.act(r1, 'composer:add'); }
   C.ok('before the atlas repo is read, nothing is sent', r1.repo === null && CO.toPush(r1).length === 0);
   C.ok('the repo read with no views folder: Home is not established, so nothing is sent', CO.repo(r1, []).left.length === 0 && JSON.stringify(r1.repo) === '{"views":{}}' && CO.toPush(r1).length === 0);
-  CO.pass(r1, 'view1', 'layer1');
+  CO.pass(r1, 'view1', 'layer1', art('run1', 'layer1'));
   C.ok('one layer of two past its stages: still not established', CO.toPush(r1).length === 0 && CO.established(r1, 'view1') === null);
-  CO.pass(r1, 'view1', 'layer2');
+  CO.pass(r1, 'view1', 'layer2', art('run1', 'layer2'));
   const p1 = CO.toPush(r1);
-  C.ok('every layer past its stages: established, and sent as exp7-view/1, top first', p1.length === 1 && p1[0].id === 'view1' && JSON.stringify(p1[0].file) === JSON.stringify(vf('view1', 'Home', [['layer2', 'Hill'], ['layer1', 'Sky']])), JSON.stringify(p1));
+  C.ok('every layer past its stages: established, and sent as exp7-view/2 with each layer\'s art, top first', p1.length === 1 && p1[0].id === 'view1' && JSON.stringify(p1[0].file) === JSON.stringify(vf('view1', 'Home', [['layer2', 'Hill'], ['layer1', 'Sky']])), JSON.stringify(p1));
+  C.ok('with it go the art files released here: each as art/SHA256.EXT, read from its run\'s folder through the bridge', JSON.stringify(p1[0].send) === JSON.stringify(['layer2', 'layer1'].map(i => ({ name: i + '.svg', sha256: sha(i), path: 'art/' + sha(i) + '.svg', from: '/art/view1/' + i + '/run1/' + i + '.svg' })))
+    && CO.artPath({ name: 'a/b.png', sha256: sha('x') }) === 'art/' + sha('x') + '.png', JSON.stringify(p1[0].send));
   CO.pushed(r1, 'view1', p1[0].file);
-  C.ok('once the repo holds it, nothing more is sent', CO.toPush(r1).length === 0);
+  C.ok('once the repo holds it, nothing more is sent, and its releases are done', CO.toPush(r1).length === 0 && Object.keys(r1.released.view1).length === 0);
   for (const w of [390, 760]) { const s6 = await lay(r1, w);
     C.ok('the layers view says where an established view stands at ' + w, !s6.failed && s6.records.length === 0 && texts(s6.L).some(t => /^Established: in your atlas repo/.test(t)) && texts(s6.L).includes('Passed its stages'), JSON.stringify(s6.records)); }
   r1.fields.layer = 'Sun'; CO.act(r1, 'composer:add');
@@ -203,16 +212,28 @@ export async function layerComposer(load) {
   CO.pushed(r1, 'view1', p2[0].file); CO.act(r1, 'composer:remove:layer1');
   const p3 = CO.toPush(r1);
   C.ok('removing a layer goes live at once', p3.length === 1 && names(p3[0].file) === 'layer2');
-  CO.pushed(r1, 'view1', p3[0].file); CO.pass(r1, 'view1', 'layer3');
+  CO.pushed(r1, 'view1', p3[0].file); CO.pass(r1, 'view1', 'layer3', art('run1', 'layer3'));
   const p4 = CO.toPush(r1);
-  C.ok('the new layer joins once it passes its stages', p4.length === 1 && names(p4[0].file) === 'layer3,layer2');
+  C.ok('the new layer joins once it passes its stages, and only its art is sent', p4.length === 1 && names(p4[0].file) === 'layer3,layer2' && p4[0].send.map(x => x.name).join() === 'layer3.svg');
   CO.pushed(r1, 'view1', p4[0].file);
   CO.act(r1, 'composer:open:layer3'); const s7 = await lay(r1, 390);
-  C.ok('the layer\'s context view says it is in the repo', !s7.failed && texts(s7.L).includes('It has passed its stages and is in your atlas repo.'));
+  C.ok('the layer\'s context view says it is in the repo, with its art there', !s7.failed && texts(s7.L).includes('It has passed its stages and is in your atlas repo.') && texts(s7.L).includes('Its art in your atlas repo')
+    && texts(s7.L).includes('layer3.svg  ' + sha('layer3').slice(0, 12)));
+  /* another computer released new art for a layer: it comes in, and nothing is sent back */
+  const rx = JSON.parse(JSON.stringify(vf('view1', 'Home', [['layer3', 'Sun'], ['layer2', 'Hill']]))); rx.layers[1].art = AR('hill2');
+  CO.repo(r1, [{ id: 'view1', value: rx }]);
+  C.ok('another computer\'s new art for a layer comes in, and this computer does not send its old art back', CO.toPush(r1).length === 0 && r1.repo.views.view1.layers[1].art[0].name === 'hill2.svg');
+  CO.pass(r1, 'view1', 'layer2', art('run2', 'hill3'));
+  C.ok('a release here then goes, with its own art', CO.toPush(r1).length === 1 && CO.toPush(r1)[0].file.layers[1].art[0].name === 'hill3.svg' && CO.toPush(r1)[0].send.map(x => x.from).join() === '/art/view1/layer2/run2/hill3.svg');
+  const s7b = await lay(r1, 390);
+  C.ok('the context view says the released art goes to the repo with the view', !s7b.failed && texts(s7b.L).includes('Its art in your atlas repo'));
+  r1.layer = 'layer2'; const s7c = await lay(r1, 390);
+  C.ok('...on the layer released here', !s7c.failed && texts(s7c.L).includes('Its art goes to your atlas repo with the view') && texts(s7c.L).includes('hill3.svg  ' + sha('hill3').slice(0, 12)));
+  r1.layer = 'layer3';
 
   /* reading the repo */
   const r2 = CO.start(); CO.act(r2, 'composer:dismiss');
-  const o2 = CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', value: { format: 'exp7-view/1', id: 'bad', name: 'Bad', layers: [{ id: 'x', name: 'X', more: 1 }] } }, { id: 'gone', why: 'could not be read (network/CORS failure)' }]);
+  const o2 = CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', value: { format: 'exp7-view/2', id: 'bad', name: 'Bad', layers: [{ id: 'x', name: 'X', art: AR('x'), more: 1 }] } }, { id: 'gone', why: 'could not be read (network/CORS failure)' }]);
   C.ok('each repo file is its own fail point: a good one comes in with its layers past their stages, the bad ones are left out and said', o2.taken.join() === 'home' && o2.left.map(l => l.id).join() === 'bad,gone'
     && names(r2.atlas.views.home) === 'sky,hill' && CO.established(r2, 'home') !== null && CO.toPush(r2).length === 0 && /Left out from your atlas repo: views\/bad\.json/.test(r2.note.text), JSON.stringify(o2));
   CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', why: 'is not JSON' }]);
@@ -226,19 +247,20 @@ export async function layerComposer(load) {
 
   /* merging both sides */
   const base = { name: 'Home', layers: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }] };
-  const mg = (local, remote) => attempt(W, 'm', () => CO.merge(base, local, remote)).value;
+  const mg = (local, remote, keep) => attempt(W, 'm', () => CO.merge(base, local, remote, keep || [])).value;
   const V = (name, ls) => ({ name, layers: ls.map(x => ({ id: x[0], name: x[1] || x[0].toUpperCase() })) });
   C.ok('merge: a layer the repo added comes in below its upper neighbour there', names(mg(V('Home', [['a'], ['b'], ['c']]), V('Home', [['a'], ['n'], ['b'], ['c']]))) === 'a,n,b,c');
   C.ok('merge: a layer the repo added at the top goes on top', names(mg(V('Home', [['a'], ['b'], ['c'], ['m']]), V('Home', [['n'], ['a'], ['b'], ['c']]))) === 'n,a,b,c,m');
   C.ok('merge: a layer the repo removed goes when this computer left it alone', names(mg(V('Home', [['a'], ['b'], ['c']]), V('Home', [['a'], ['c']]))) === 'a,c');
   C.ok('merge: where they clash, this computer\'s change is kept (renamed here, removed there)', names(mg(V('Home', [['a'], ['b', 'Bee'], ['c']]), V('Home', [['a'], ['c']]))) === 'a,b,c');
+  C.ok('merge: a layer released here is this computer\'s change: the repo removing it does not take it away', names(mg(V('Home', [['a'], ['b'], ['c']]), V('Home', [['a'], ['c']]), ['b'])) === 'a,b,c');
   const nm = mg(V('Home', [['a', 'Ay'], ['b'], ['c']]), V('Start', [['a', 'Aye'], ['b', 'Bee'], ['c']]));
   C.ok('merge: names: one side\'s rename is taken, a clash keeps this computer\'s, the view\'s rename comes in', nm.name === 'Start' && nm.layers.map(l => l.name).join() === 'Ay,Bee,C');
   C.ok('merge: only the repo reordered: its order is taken', names(mg(V('Home', [['a'], ['b'], ['c'], ['z']]), V('Home', [['c'], ['a'], ['b']]))) === 'c,a,b,z');
   C.ok('merge: both reordered: this computer\'s order is kept', names(mg(V('Home', [['b'], ['a'], ['c']]), V('Home', [['c'], ['a'], ['b']]))) === 'b,a,c');
   F.clear();
   const big = V('Home', Array.from({ length: 62 }, (_, i) => ['l' + i]).concat([['a'], ['b'], ['c']]).slice(0, 64));
-  C.ok('merge: more than 64 layers joined fails', CO.merge(base, big, V('Home', [['a'], ['b'], ['c'], ['x1'], ['x2']])) === F.FAIL && F.records().some(f => /at most 64/.test(f.detail)));
+  C.ok('merge: more than 64 layers joined fails', CO.merge(base, big, V('Home', [['a'], ['b'], ['c'], ['x1'], ['x2']]), []) === F.FAIL && F.records().some(f => /at most 64/.test(f.detail)));
 
   /* the push's second try, and its end */
   const r3 = CO.start(); CO.act(r3, 'composer:dismiss');
@@ -251,14 +273,20 @@ export async function layerComposer(load) {
     && CO.toPush(r3).length === 0 && /stands\. Your edit stays here as a draft/.test(r3.note.text));
   const s8 = await lay(r3, 390);
   C.ok('the layers view says a held view\'s repo version stands', !s8.failed && texts(s8.L).some(t => /^Your atlas repo's version stands/.test(t)) && texts(s8.L).includes('No brief yet'));
-  CO.pass(r3, 'home', 'n');
+  CO.pass(r3, 'home', 'n', art('run1', 'n'));
   C.ok('a held view is held until every layer has passed its stages again', r3.held.home === true && CO.toPush(r3).length === 0);
-  CO.pass(r3, 'home', 'b');
+  CO.pass(r3, 'home', 'b', art('run1', 'b'));
   C.ok('then it is sent again', !('home' in r3.held) && CO.toPush(r3).length === 1 && names(CO.toPush(r3)[0].file) === 'n,b');
   F.clear();
-  C.ok('a repo file that is not exp7-view/1 is refused', CO.fromRepo('home', { format: 'exp7-view-draft/1', id: 'home', name: 'Home', layers: [] }) === F.FAIL && CO.fromRepo('away', vf('home', 'Home', [])) === F.FAIL
-    && JSON.stringify(attempt(W, 'r', () => CO.fromRepo('home', vf('home', 'Home', [['a', 'A']]))).value) === '{"name":"Home","layers":[{"id":"a","name":"A"}]}');
-  C.ok('pass() refuses a layer that is not there', CO.pass(r3, 'home', 'nope') === F.FAIL && CO.pass(r3, 'nope', 'a') === F.FAIL);
+  C.ok('a repo file that is not exp7-view/2 is refused, exp7-view/1 too (no upgrade)', CO.fromRepo('home', { format: 'exp7-view-draft/1', id: 'home', name: 'Home', layers: [] }) === F.FAIL && CO.fromRepo('away', vf('home', 'Home', [])) === F.FAIL
+    && CO.fromRepo('home', { format: 'exp7-view/1', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A' }] }) === F.FAIL
+    && JSON.stringify(attempt(W, 'r', () => CO.fromRepo('home', vf('home', 'Home', [['a', 'A']]))).value) === JSON.stringify({ name: 'Home', layers: [{ id: 'a', name: 'A', art: AR('a') }] }));
+  const vx = arts => ({ format: 'exp7-view/2', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', art: arts }] });
+  const artBads = { 'no art': [], 'a .blend file': [{ name: 'a.blend', sha256: sha('a') }], 'a file outside its folder': [{ name: '../a.svg', sha256: sha('a') }], 'a name twice': AR('a').concat(AR('a')),
+    'a hash that is not a sha256': [{ name: 'a.svg', sha256: 'abc' }], '33 files': Array.from({ length: 33 }, (_, i) => ({ name: i + '.svg', sha256: sha('a') })), 'a key more': [{ name: 'a.svg', sha256: sha('a'), size: 1 }] };
+  for (const [what, a] of Object.entries(artBads)) C.ok('a repo layer with ' + what + ' as its art is refused', CO.fromRepo('home', vx(a)) === F.FAIL);
+  C.ok('pass() refuses a layer that is not there, and art that is not art', CO.pass(r3, 'home', 'nope', art('run1', 'x')) === F.FAIL && CO.pass(r3, 'nope', 'a', art('run1', 'x')) === F.FAIL
+    && CO.pass(r3, 'home', 'n', { run: 'run1', files: [] }) === F.FAIL && CO.pass(r3, 'home', 'n', { run: 'bad run', files: AR('n') }) === F.FAIL);
 
   /* the art stages (phase 6, 1.8.137) */
   const H = c => c.repeat(64), stg = (c, text, files) => ({ input: H(c), result: { text, files: files || [] } });
@@ -306,23 +334,34 @@ export async function layerComposer(load) {
   for (let k = 1; k < 8; k++) { const d = CO.draft(a1, 'view1'); d.layers[0].run.stages[k] = stg((k + 1).toString(16), 'Stage ' + (k + 1)); CO.take(a1, [{ id: 'view1', value: d }], []);
     if (k < 7) CO.act(a1, 'composer:approve:' + k); }
   C.ok('the last stage is not passed until the person approves it', CO.stageState(a1, 'view1', 'layer1', 7) === 'review' && !(a1.done.view1 && a1.done.view1.layer1));
-  CO.repo(a1, []);
+  CO.repo(a1, []); F.clear();
+  C.ok('the Views stage lists the layer\'s art: approving it with none fails and says what art is', CO.act(a1, 'composer:approve:7') === F.FAIL && /1 to 32 files, each \.svg, \.png, \.webp or \.json/.test(a1.note.text) && CO.toPush(a1).length === 0, a1.note.text);
+  const put7 = files => { const d = CO.draft(a1, 'view1'); d.layers[0].run.stages[7] = stg('8', 'Stage 8', files); CO.take(a1, [{ id: 'view1', value: d }], []); };
+  put7([{ name: 'art/sky.blend', sha256: H('f') }]);
+  C.ok('...and with a file that is not art it fails and names the file', CO.act(a1, 'composer:approve:7') === F.FAIL && /art\/sky\.blend is not/.test(a1.note.text), a1.note.text);
+  const art7 = [{ name: 'art/sky.svg', sha256: H('f') }, { name: 'art/sky2.png', sha256: H('e') }];
+  put7(art7);
   C.ok('approving the last stage passes the layer: the view is established and sent', CO.act(a1, 'composer:approve:7') === true && a1.done.view1.layer1 === true && CO.toPush(a1).length === 1);
+  C.ok('approving it releases the Views stage\'s files as the layer\'s art: the view carries them, each read from the run\'s folder', JSON.stringify(CO.toPush(a1)[0].file.layers[0].art) === JSON.stringify(art7)
+    && JSON.stringify(a1.released.view1.layer1) === JSON.stringify({ run: 'run1', files: art7 }) && CO.toPush(a1)[0].send.map(x => x.from + ' ' + x.path).join() === art7.map(f => '/art/view1/layer1/run1/' + f.name + ' art/' + f.sha256 + '.' + f.name.split('.').pop()).join());
   const kept = JSON.parse(JSON.stringify(CO.decisions(a1)));
   const a2 = CO.start(); a2.atlas = JSON.parse(JSON.stringify(a1.atlas)); a2.runs = JSON.parse(JSON.stringify(a1.runs));
-  C.ok('the approvals are kept in the browser and read back as they were', kept.format === 'exp7-composer-decisions/1' && CO.restore(a2, kept) === true && CO.approvedTo(a2, 'view1', 'layer1', 7));
+  C.ok('the approvals and the release are kept in the browser and read back as they were', kept.format === 'exp7-composer-decisions/2' && CO.restore(a2, kept) === true && CO.approvedTo(a2, 'view1', 'layer1', 7)
+    && JSON.stringify(a2.released) === JSON.stringify(a1.released));
   CO.repo(a2, []);
-  C.ok('after a reload, a layer whose stages the kept approvals cover has passed again, and its view is sent', CO.toPush(a2).length === 1);
+  C.ok('after a reload, a layer whose stages the kept approvals cover has passed again, and its view is sent with its art', CO.toPush(a2).length === 1 && CO.toPush(a2)[0].send.length === 2);
   const a4 = CO.start(); a4.atlas = JSON.parse(JSON.stringify(a1.atlas)); a4.runs = JSON.parse(JSON.stringify(a1.runs)); CO.restore(a4, kept); CO.repo(a4, []);
   CO.hold(a4, 'view1', vf('view1', 'Home', [['layer1', 'Sky']]));
-  C.ok('a held view\'s approvals are used up: its layers go through their stages again', !a4.approved.view1 && CO.stageState(a4, 'view1', 'layer1', 0) === 'review' && CO.toPush(a4).length === 0);
+  C.ok('a held view\'s approvals and releases are used up: its layers go through their stages again', !a4.approved.view1 && !a4.released.view1 && CO.stageState(a4, 'view1', 'layer1', 0) === 'review' && CO.toPush(a4).length === 0);
   const a3 = CO.start(); F.clear();
-  C.ok('kept approvals that are not whole count for nothing, and the composer says so', CO.restore(a3, { format: 'exp7-composer-decisions/1', approved: { view1: { layer1: { run: 'run1', brief: 'b', inputs: [H('a')] } } }, asks: {} }) === F.FAIL
+  C.ok('kept approvals that are not whole count for nothing, and the composer says so', CO.restore(a3, { format: 'exp7-composer-decisions/2', approved: { view1: { layer1: { run: 'run1', brief: 'b', inputs: [H('a')] } } }, asks: {}, released: {} }) === F.FAIL
     && Object.keys(a3.approved).length === 0 && /approve each stage again/.test(a3.note.text) && CO.restore(a3, null) === F.FAIL);
+  C.ok('a kept release that is not whole counts for nothing, and decisions kept before releases (exp7-composer-decisions/1) are not read', CO.restore(a3, Object.assign({}, kept, { released: { view1: { layer1: { run: 'run1', files: [] } } } })) === F.FAIL
+    && CO.restore(a3, { format: 'exp7-composer-decisions/1', approved: kept.approved, asks: kept.asks }) === F.FAIL && Object.keys(a3.released).length === 0);
   a1.layer = 'layer1'; a1.view = 'view1'; a1.fields.brief = 'A night sky instead';
   C.ok('a new brief starts run2: every approval is used up and the layer has to pass again', CO.act(a1, 'composer:brief') === true && a1.runs.view1.layer1.id === 'run2'
-    && [0, 1].map(k => CO.stageState(a1, 'view1', 'layer1', k)).join() === 'agent,later' && !a1.done.view1.layer1 && !a1.approved.view1.layer1);
-  C.ok('removing a layer takes its run and approvals with it', CO.act(a1, 'composer:remove:layer1') === true && !a1.runs.view1.layer1 && !a1.approved.view1.layer1);
+    && [0, 1].map(k => CO.stageState(a1, 'view1', 'layer1', k)).join() === 'agent,later' && !a1.done.view1.layer1 && !a1.approved.view1.layer1 && a1.released.view1.layer1.run === 'run1');
+  C.ok('removing a layer takes its run, approvals and release with it', CO.act(a1, 'composer:remove:layer1') === true && !a1.runs.view1.layer1 && !a1.approved.view1.layer1 && !a1.released.view1.layer1);
   const rb = { id: 'run1', brief: 'b', stages: Array(8).fill(null), approved: Array(8).fill(null), asked: null }, rw = o => Object.assign({}, rb, o);
   const runBads = { 'a key more': rw({ x: 1 }), 'seven stages': rw({ stages: Array(7).fill(null) }), 'an empty brief': rw({ brief: ' ' }), 'a stage with no input': rw({ stages: [{ result: { text: '', files: [] } }].concat(Array(7).fill(null)) }),
     'an input that is not a sha256': rw({ stages: [stg('A', '')].concat(Array(7).fill(null)) }), 'a file outside the run': rw({ stages: [stg('a', '', [{ name: '../x.png', sha256: H('a') }])].concat(Array(7).fill(null)) }),
@@ -331,8 +370,10 @@ export async function layerComposer(load) {
   for (const [what, r] of Object.entries(runBads)) C.ok('a run with ' + what + ' fails', F.context('t', () => CO.fromRun(r), () => {}) === F.FAIL);
   const dl = { format: 'exp7-view-draft/2', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', run: rw({ id: 'bad id!' }) }, { id: 'sea', name: 'Sea' }] };
   C.ok('a draft whose run is broken is left out whole', F.context('t', () => CO.fromDraft('home', dl), () => {}) === F.FAIL);
-  C.ok('a repo view never carries a run', CO.fromRepo('home', { format: 'exp7-view/1', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', run: rb }] }) === F.FAIL);
+  C.ok('a repo view never carries a run', CO.fromRepo('home', { format: 'exp7-view/2', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', run: rb }] }) === F.FAIL
+    && CO.fromRepo('home', { format: 'exp7-view/2', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', art: AR('sky'), run: rb }] }) === F.FAIL);
   C.ok('the prompt tells the agent the stages, the draft shape and that only the person approves', /exp7-view-draft\/2/.test(CO.steps()) && CO.STAGES.every(g => CO.steps().includes(g.name)) && /Never\s+write approved or asked yourself/.test(CO.steps().replace(/\s+/g, ' ')));
+  C.ok('the prompt tells the agent where a run\'s files go and what the layer\'s art is', CO.steps().includes('~/Exp7/drafts/art/VIEW/LAYER/RUN') && /Views stage's files are the layer's art: 1 to 32 files, each \.svg, \.png, \.webp, \.json, at most/.test(CO.steps()));
 
   /* the real bridge script, on a made-up folder */
   const dir = mkdtempSync(join(tmpdir(), 'exp7-bridge-')), py = join(dir, 'exp7-bridge.py'), drafts = join(dir, 'drafts');
@@ -348,7 +389,7 @@ export async function layerComposer(load) {
     r => { let b = ''; r.on('data', d => { b += d; }); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: b })); });
     rq.on('error', e => res({ status: 0, body: String(e) })); if (o.body !== undefined) rq.write(o.body); rq.end(); });
   const hello = await ask('/bridge');
-  C.ok('it says who it is: exp7-bridge/1 for composer 2, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
+  C.ok('it says who it is: exp7-bridge/1 for composer 3, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
   C.ok('without its code it refuses', (await ask('/bridge', { code: false })).status === 403 && (await ask('/drafts', { headers: { 'X-Exp7-Bridge': 'AAAA-AAAA' } })).status === 403);
   C.ok('it answers only to this computer\'s own names (no other site pointed here)', (await ask('/bridge', { headers: { Host: 'example.com:47807' } })).status === 403);
   const pre = await ask('/drafts', { method: 'OPTIONS', code: false, headers: { Origin: 'null', 'Access-Control-Request-Private-Network': 'true' } });
@@ -360,6 +401,17 @@ export async function layerComposer(load) {
     && back.body === body && existsSync(join(drafts, 'home.json')) && JSON.stringify(attempt(W, 'b', () => CO.fromDraft('home', JSON.parse(back.body))).value) === '{"name":"Home","layers":[{"id":"sky","name":"Sky"}],"runs":{}}', put.body + list.body);
   C.ok('it refuses a write that is not a draft for that id, one over 1 MiB, and a name that is not an id', (await ask('/drafts/away', { method: 'PUT', body })).status === 400
     && (await ask('/drafts/big', { method: 'PUT', body: 'x'.repeat(1048577) })).status === 413 && (await ask('/drafts/..%2Fx', { method: 'PUT', body })).status === 404 && (await ask('/drafts/nope')).status === 404);
+  /* the art the agent made, in a run's folder */
+  const runDir = join(drafts, 'art', 'home', 'sky', 'run1', 'art'); mkdirSync(runDir, { recursive: true });
+  writeFileSync(join(runDir, 'sky.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>'); writeFileSync(join(drafts, 'secret.txt'), 'not art');
+  writeFileSync(join(runDir, 'big.png'), Buffer.alloc(2 * 1048576 + 1)); symlinkSync(join(drafts, 'secret.txt'), join(runDir, 'out.svg'));
+  const a0 = await ask('/art/home/sky/run1/art/sky.svg');
+  C.ok('it gives a run\'s art file as it is, with its code only', a0.status === 200 && a0.body === '<svg xmlns="http://www.w3.org/2000/svg"/>' && a0.headers['content-type'] === 'application/octet-stream'
+    && (await ask('/art/home/sky/run1/art/sky.svg', { code: false })).status === 403, a0.status + a0.body);
+  const outs = ['/art/home/sky/run1/../../../../secret.txt', '/art/home/sky/run1/%2e%2e/secret.txt', '/art/home/sky/run1/art/out.svg', '/art/home/sky/run1/art/none.svg', '/art/home/sky/run1', '/art/ho%20me/sky/run1/a.svg', '/art/home/sky/run1/.hidden'];
+  const said3 = []; for (const o of outs) said3.push((await ask(o)).status);
+  C.ok('nothing outside the art folder: no .., no link out of it, no missing file, no bad id', said3.every(x => x === 404), said3.join());
+  C.ok('an art file over 2 MiB is refused', (await ask('/art/home/sky/run1/art/big.png')).status === 413);
   const again = spawn('python3', [py, '--dir', drafts]); let said2 = ''; again.stderr.on('data', d => { said2 += d; });
   const ex = await new Promise(r => again.on('exit', r));
   C.ok('a second bridge on the same port stops and says why', ex === 1 && /not free/.test(said2), said2);
