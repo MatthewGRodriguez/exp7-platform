@@ -2037,3 +2037,22 @@ D(I:string)<transacts>:void = { set Atlas.items[I].values?.name = "x" }
     assert_eq!(score_of(src, "F", r#"{"X":2,"Y":0}"#), Ok("0".into()));
     assert_eq!(score_of(src, "F", r#"{"X":0,"Y":2}"#), Ok("3".into()));
 }
+
+#[test]
+fn minus_on_a_map_takes_entries_out_by_key() {
+    // language 14: -= on a map of the Atlas drops each entry named; one not there fails (MISSING), one that doesn't read
+    // as the map's type fails (SHAPE), and nothing is written either way
+    assert_eq!(run(&on_e("set Atlas.items -= array{\"i7\"}"), "E", "{}"), vec!["drop items/i7 null"]);
+    assert_eq!(run(&on_e("set Atlas.alts[\"car\"].opts -= array{\"bike\", \"lease\"}"), "E", "{}"), vec!["drop alts/car/opts/bike null; drop alts/car/opts/lease null"]);
+    assert_eq!(run(&on_e("set Atlas.items -= array{\"nope\"}"), "E", "{}"), vec!["failed MISSING"]);
+    assert_eq!(run(&on_e("set Atlas.items -= array{\"i7\", \"i7\"}"), "E", "{}"), vec!["failed MISSING"]);
+    // i8 has no amount, so it doesn't read as item: the circuit doesn't take out what it can't read
+    assert_eq!(run(&on_e("set Atlas.items -= array{\"i8\"}"), "E", "{}"), vec!["failed SHAPE"]);
+    // a later read sees it gone
+    assert_eq!(run(&on_e("set Atlas.items -= array{\"i7\"}\nnot option{Atlas.items[\"i7\"]}?\nset Atlas.rate = 2.0"), "E", "{}"), vec!["drop items/i7 null; set rate 2"]);
+    // keys are text; += on a map isn't a thing
+    for body in ["set Atlas.items -= array{1}", "set Atlas.items -= \"i7\"", "set Atlas.items += array{\"i7\"}"] {
+        let c = ld(&on_e(body));
+        assert_eq!(bad(&c)[0], ("H", "TYPE"), "{}", body);
+    }
+}

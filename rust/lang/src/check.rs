@@ -651,6 +651,8 @@ impl<'a> Ck<'a> {
                     SetOp::Eq => fits(&val, &target),
                     // on the Atlas, -= takes items out of a list
                     SetOp::Sub if atlas && matches!(target, Ty::List(_)) => fits(&val, &target),
+                    // on the Atlas, -= takes entries out of a map by their keys (language 14)
+                    SetOp::Sub if atlas && matches!(target, Ty::Map(_)) => fits(&val, &Ty::List(Box::new(Ty::Str))),
                     _ => {
                         let b = match op { SetOp::Add => Bin::Add, SetOp::Sub => Bin::Sub, SetOp::Mul => Bin::Mul, _ => Bin::Div };
                         matches!(arith_ty(b, &target, &val), Some(r) if fits(&r, &target))

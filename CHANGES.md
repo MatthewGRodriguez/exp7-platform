@@ -185,6 +185,27 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — requirements through Budget's circuit, phase B8 (branch `claude/project-thread-18ld30`, Exp7 1.8.148, language 14)
+
+- Language 14 (`rust/lang`): `set Atlas.<map> -= array{K, ...}` takes entries out of a map on the Atlas by their keys,
+  each a `drop` op. It fails (`MISSING`) when an entry isn't there and (`SHAPE`) when the entry doesn't read as the map's
+  type, so nothing is taken out that the circuit can't read. `check.rs` allows `-=` on an Atlas map with a `[]string`
+  value; `eval.rs` makes the drops; `VERSION` is 14. New Rust test `minus_on_a_map_takes_entries_out_by_key`; 62 pass.
+  `rust/web/circuit.wasm` is rebuilt.
+- Requirements move into Budget's circuit: adding one in the alternatives panel (`NewRequirement`, the shared
+  `Budget.AddRequirement`), removing one (`RemoveRequirement`, `Budget.DropRequirement`, which takes the item out with
+  the new `-=`) and reusing one for another choice (`ReuseRequirement`, `Budget.CopyRequirement`).
+- New items join their board and the plan again: the circuit's saves since 1.8.142 had skipped `syncCalPlanOps`, so
+  activities, pay and alternatives saved through the circuit were on no plan and new alternatives on no board. A new
+  internal `Place` does it now. A saved `null` keeps failing (Matthew's choice); no screen writes `null` any more. The panel's add alternative, which
+  threw since 1.8.96 (a local `rd` hid `rd()` in `alt2Save`), works again.
+- `tests/layer-lang.mjs`: twenty-four new checks: the three functions and events; 600 requirement saves (320 adds, 10
+  removals, 270 reuses) leaving the atlas as the panel's old ops put through `syncCalPlanOps`; 180 new items from five
+  flows on their board and the plan as the old save put them (a plan named but not there isn't made up); a new
+  requirement's values and places; fourteen refusals each failing alone; `-=` on a map; and the alternatives panel's own
+  actions on a made-up activity (a first alternative, a requirement added and removed, reuse answered and taken back). The B7 compare now puts the
+  old ops through `syncCalPlanOps` as the old save did. Language 14 in `layer-lang.mjs` and `layer-composer.mjs`.
+
 ## 2026-11-30 — alternatives through Budget's circuit, phase B7 (branch `claude/project-thread-18ld30`, Exp7 1.8.147, language 13)
 
 - Alternatives move into Budget's circuit: a new alternative (`NewAlternative`, the shared `Budget.AddAlternative`) and
