@@ -612,6 +612,11 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-29 17:44 CT, Claude (apps platform, phase 3)
+
+- Matthew merged phase 2. Phase 3 is built (Exp7 1.8.134): the composer, the first built-in app, is in the Apps picker. Its record is the first in the `builtin-apps` block; it owns the atlas part `views`, and every change to a view (add a view, add a layer on top, move a layer up or down, remove it) is one of its `Layers` module's shared write functions, so a person's apps can list them and change views the same way. Three screens, drawn with the platform's view components so the art stays swappable: the agent setup prompt (shown each time the composer opens until a bridge connects; Dismiss leaves the layers view), the layers view (higher in the list is higher on screen) and a layer's context view, where your art stages go in phase 6. A change the circuit refuses fails alone and the composer says why. Chrome check on Matthew's Mac passed.
+- Choices made for phase 3, open for Matthew or Ash to change: the composer uses the platform look, not the journal look; nothing is saved until the bridge (phase 4) and the push (phase 5), so a view lasts until reload; dismissing the prompt lasts while the composer is open, and Agent setup brings it back; the composer's version is 1; ids are `view1`, `layer1` and so on; names are 1 to 60 characters, at most 64 views and 64 layers a view; the prompt says the bridge script comes in phase 4; the context view's stages section is a placeholder until phase 6.
+
 ### 2026-11-29 17:27 CT, Claude (apps platform, phase 2)
 
 - Matthew merged phase 1. Phase 2 is built (Exp7 1.8.133): apps are read from the repos. The built-in apps ship inside the lean as data, in a `builtin-apps` block (empty until the composer in phase 3 and Budget in phase 7 join it). A person's own apps are the files `apps/ID.json` in their data repo, read on every sync while GitHub is connected; only changed files are read again. Each file is its own fail point: not named `ID.json`, over 2 MiB, not JSON or holding another app, it is left out alone, at most 64 files. A failed read keeps the apps loaded last; no folder means no apps. The account panel says which apps loaded and which were left out. Nothing runs an app yet. Chrome check on Matthew's Mac passed with made-up data.
