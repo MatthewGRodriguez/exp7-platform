@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-30 03:23 CT, Claude (Budget's second own flow through its circuit, phase B2)
+
+- Matthew merged B1. The second flow moved into Budget's circuit is the add an activity screen (an activity or cost), with its repeat and time. Built as Exp7 1.8.142, still language 11, no Rust change.
+- The screen fires `NewCost` on the saved atlas; its handler calls a new shared write function, `/budget/Budget.AddCost(Item, Name, Amount, When, Repeat, Every, Days, Time)`. `Repeat` is `""` (none picked), `once`, `every` (with `Every`, the days apart) or `monthdays` (with `Days`, the days of the month); `Time` is `""` (all day) or `HH:MM`. It writes `values {type: "expense", flow: "out", consume: true, charge: "per", amount: -Amount, date, repeat, every, on, time, allDay}`, each repeat field only when given, and shows the item on the expense board and the calendar the atlas names.
+- It fails alone, saving nothing, on: an empty or too long name, an amount below 0, a day that isn't 10 characters, an unknown repeat, `Every` without `every` or below 1 with it, `Days` without `monthdays` or empty with it, a day outside 1 to 31 or given twice, a time that isn't `""` or 5 characters, a taken or unfit id, or an atlas with no expense board or calendar list.
+- Fail first, applied: `Budget.values.on` is now `?[]int` (days of the month). An item whose `on` holds anything else, such as one that repeats on listed dates (`repeat: "dates"`), doesn't fit, so it is left out of what Budget's circuit reads; renaming or showing it through Budget's shared write functions fails alone. Budget's own screens still read and change it as before.
+- Same behaviour changes as B1 for this screen: an atlas that doesn't name its expense board fails the save as a whole (before, the item went off the board), and a name over 60 characters fails. `meta.boardIds` names `asset` and `expense`, each optional, so a cash entry still saves with no expense board.
+- Tests: exp7-jrender `tests/layer-lang.mjs`, 22 new B2 checks, 166 in all. Checked in Chrome on Matthew's Mac with made-up data. Seen there, not from this change: one page error when the pointer moved between screens (`fillState` reading a layout that is gone, in `Home.drawState`, last changed in 1.8.123).
+
 ### 2026-11-30 02:54 CT, Claude (Budget's first own flow through its circuit, phase B1)
 
 - Matthew merged option fields (O1) and the next step he said yes to is moving Budget's own saving into Budget's circuit, one flow at a time ("Yes, add them next"). Built as Exp7 1.8.141, language 11. The first flow is the Add cash screen (cash on hand or something owned).
