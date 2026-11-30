@@ -612,6 +612,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-29 18:38 CT, Claude (apps platform, phase 5)
+
+- Matthew merged phase 4. Phase 5 is built (Exp7 1.8.136): established views go to the person's atlas repo by themselves, with no publish step. Each view is `views/ID.json` (`exp7-view/1`, the same keys and bounds as a draft). Each time the platform syncs with GitHub it reads the views folder (only changed files again), each file its own fail point, so established views show on any computer, also with no bridge. The platform pushes, not the bridge.
+- A view is sent once every layer has passed its stages. On a view already in the repo, removing or moving a layer goes live at once and a new layer joins once it passes. When the repo changed meanwhile, the platform takes the repo's changes that don't clash, keeps this computer's, and writes once more; when that fails too, the repo's version stands and the edit stays a draft that goes through its stages again. Any other failed write keeps the local view and is tried again once it changes. Ash: your art stages (phase 6) call `Exp7Composer.pass(st, view, layer)` when a layer passes its last stage; until they exist, nothing new is sent.
+- The Chrome check on Matthew's Mac (GitHub stood in for, the real repo untouched) passed after two small fixes. Tests are in exp7-jrender `tests/layer-composer.mjs` (107 checks).
+- Choices made for phase 5, open for Matthew or Ash to change: the folder `views/` and format `exp7-view/1`; a layer already in the repo counts as passed; a view gone from the repo becomes a local draft and is not sent back; 422 is treated like a conflict; whether a layer passed is kept only while the page is open (phase 6 keeps it with the drafts); where both sides changed the same thing, this computer's change is kept, and the order is this computer's unless only the repo reordered.
+
 ### 2026-11-29 18:18 CT, Claude (apps platform, phase 4)
 
 - Matthew merged phase 3. Phase 4 is built (Exp7 1.8.135): the bridge. Copy prompt now copies the bridge script (`exp7-bridge.py`, a new `composer-bridge` block in the lean, Python 3.8 or later with only the standard library) with the steps. The person's agent saves it as ~/Exp7/exp7-bridge.py and starts it; it keeps each view as a draft file `ID.json` (`exp7-view-draft/1`) in ~/Exp7/drafts, listens only on 127.0.0.1:47807, and prints a bridge code the person types once into the composer's setup screen. The bridge answers only with that code and only to this computer's own names, and never reads or writes the atlas repo.
