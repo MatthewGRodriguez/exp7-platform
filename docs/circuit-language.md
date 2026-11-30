@@ -11,8 +11,8 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30). Language version 12, `Exp7Lang` in the lean,
-`circuit_version() = 12`.
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30). Language version 13, `Exp7Lang` in the lean,
+`circuit_version() = 13`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
 `<decides>` is, so strict fail and carry on (Rule 1 of `design-system.md`, Matthew's rule of 2026-11-16) is how every
@@ -85,7 +85,8 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | `Sleep` with seconds below 0 or not a number | n/a | a `TIME` fault |
 | `set L += array{X}` on a list | adds `X` even when it is there already | in the Atlas, fails (`IN_LIST`) when `X` is already in the list, and nothing is added |
 | `set L -= array{X}` on a list | n/a (Exp7's own) | takes `X` out of an Atlas list, and fails (`MISSING`) when it isn't there |
-| `set M[K] = E` on an Atlas map whose entry `K` is there and doesn't fit the map's type | n/a (Exp7's own) | since 1.8.141 (language 11), fails (`SHAPE`) and writes nothing: a set doesn't write over what the circuit can't read. A set of one field inside that entry (`set M[K].F = E`) still writes that field alone |
+| `set M[K] = E` on an Atlas map whose entry `K` is there and doesn't fit the map's type | n/a (Exp7's own) | since 1.8.141 (language 11), fails (`SHAPE`) and writes nothing: a set doesn't write over what the circuit can't read. A set of one field inside that entry (`set M[K].F = E`) still writes that field alone. From language 13 the same holds for a `set` or a drop of a whole struct, list or map (or an option holding one) anywhere in the Atlas: what is there must read in full as the place's type, with no key the type doesn't name and no map entry that doesn't fit, so a set never drops saved data the circuit couldn't read |
+| `set X?.F = E`, `set X?[K] = E` | n/a: Verse sets a field of an option's value by binding it first | from language 13, a set place goes on into a full option, in the Atlas and on a local `var`; an empty option fails alone (`MISSING`), and a place can't end with `?` (`PARSE`) |
 | options, tuples and rationals | values like any other | never go into the Atlas, a request or out as a score (the Atlas's shape and a handler's parameters can't name one, refused at load; a score that gives one is a `TYPE` fault); they live inside one call. Since 1.8.140 (phase O1) one exception: a struct's own field may be an option, saved as its value or, when empty, as a missing key |
 | an option field (`F:?t`) | may have a default (`F:?t = false`) and be left out when the struct is made | has no default: it is given when the struct is made, `F := false` for empty. Saved, an empty one is a missing key, never `null`; a key that is there and doesn't fit `t` (`null` included) doesn't fit, so the record doesn't either. A list, a map or an option can't hold an option when saved |
 | map keys | any comparable type | `string` only, each key given once (`KEY_TWICE` otherwise) |
@@ -784,7 +785,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -867,6 +868,47 @@ payments was saved as typed and the schedule counted 36). `Budget.values` now na
 `terms` and `payment`, and `meta.boardIds` names the debt board, an option, so the other flows still save in an atlas
 with no debt board. No change to the language.
 
+The fifth flow is the **schedule editor**, whole (Matthew, 2026-11-30: "Grow the language"). It saves four kinds of
+change, each an event with a new shared write function: an item's own schedule (`EditSchedule`), one occurrence of a
+repeating item (`EditOccurrence`), this and every later occurrence (`EditFuture`), and, opened with no item, a new cost
+(`NewCost`, as the add an activity screen). A repeating item's occurrence changes live in its values as overrides
+(`ex`, a map from the occurrence's day to a `Budget.mark`) and phases (`then`, a `Budget.phase` that starts on a later
+day and may hold its own `then`), so `Budget.values` names `ex` and `then` too. The screen still finds the occurrence
+(`BudgetFlows.entryOn`) and works out what changed; the circuit makes the change.
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.EditItem(Item, Name, Amount, When, Repeat, Every, Days, Time)` | the item's name (when it differs), and its charge per occurrence (`Amount`, signed by whether the item is pay or a cost), first day, repeat and time, each field set on its own so the item's other values stay; an item with no values gets them whole; an item with a date that isn't on the calendar the atlas names joins it | the item isn't there, the name is empty or over 60 characters, `Amount` is below 0, `When` isn't a day, the repeat isn't one `AddCost` takes, or the time isn't `HH:MM` or `""` |
+| `/budget/Budget.EditOne(Entry, Name, Target, Depth, Key, C)` | the occurrence `Key` in the phase `Depth` steps down (0 is the values) of the item `Target` takes `C` (`Budget.change`: an amount, a time, a day it moves to); an override already there takes only those fields; `Entry` takes `Name` | `Key` or a day in `C` isn't a day, the time isn't `HH:MM` or `""`, the phase isn't there, or the override or phase it writes over doesn't read in full |
+| `/budget/Budget.EditFrom(Entry, Name, Target, Depth, Key, Day, First, Later, KeepNext, C)` | from the occurrence on: when it is the phase's first and doesn't move (`First`), the phase itself takes `C`; otherwise a new phase starts on the day it moves to (or `Day`), cut at `Key`, with `C`'s amount and time, and takes along the overrides of the days in `Later` and, when `KeepNext`, the phase that came next | as `EditOne`, or a day in `Later` has no override |
+
+The screen gives `Later` (the days of the phase's overrides after `Key`) and `KeepNext` (whether the next phase starts
+after the day the new one does) because the language has no order on text, as Verse has none. Before, the screen saved
+these changes as ops it built itself; the circuit's ops were compared with them on 240 occurrence edits and 40 schedule
+edits over made-up items, with no difference.
+
+What changed for that screen: an item that repeats on days of the month must name at least one; an item that repeats on
+listed dates (`repeat: "dates"`) doesn't fit, as since 1.8.142, so the schedule editor can't change it; an override or phase
+that holds a key `Budget.mark` or `Budget.phase` doesn't name, or a value of another type, fails the edit alone (before,
+the screen copied it as it was). One case is common: the day record screen saves `was: null` in an override when an
+actual cost changed and nothing was planned, and `null` fits no option (language 10), so the schedule editor can't change
+that occurrence; the edit fails and saves nothing. The day record screen moves next.
+
+Language 13 grew for this flow:
+
+- **A set goes into a full option.** `set Atlas.items[I].values?.amount = option{A}` sets one field of the option's
+  value, and `values?.ex?[K]` one entry of an option's map; an empty option fails alone (`MISSING`). The same works on a
+  local `var`. A set place can't end with `?` (`PARSE`): write the whole option, `set X = option{V}`.
+- **A struct holds itself through an option field**, so a phase holds its next phase (`then:?phase`). A struct that
+  holds itself any other way is still a `TYPE` error.
+- **A struct's field may be a kept word**, such as `then`. Kept words are still refused as other names.
+- **A whole struct, list or map isn't set over what doesn't read in full**, as for map entries since language 11.
+- **An `else` lined up with an outer `if`** goes to that `if`; before, it was a `PARSE` error.
+
+Wrapping a call that can fail in `option{...}` turns its failure into an empty option, as in Verse, and an empty option set
+into the Atlas drops the key. So bind a call that can fail first (`X := F[A]`, then `option{X}`), unless an empty option
+is what you want.
+
 ## Loading: each declaration fails alone
 
 When a circuit loads, each declaration is parsed and checked on its own. One that doesn't parse or fails a check is left
@@ -874,8 +916,8 @@ out, with its line, column and code, and the rest of the circuit loads:
 
 | Code | Why |
 |---|---|
-| `PARSE` | it doesn't parse, including an old spelling (`==`, `!=`, `[a, b]`, `first[l]`, `score`, `fn`, `on`, `when`, `@a`, `delta`, `add`, `remove`, `ref`, a parameter or result with no type, `var X := E`), a new keyword used as a name, a tab in an indent, a block's lines not lined up, an `else`, `then` or `do` not lined up with its header, a named parameter or struct field with a default, an int too large for 64 bits and a `<#` with no closing `#>` (which leaves out only the declaration it is in) |
-| `TYPE` | a value that isn't the type wanted: a result, an argument, a field, a `set`, an operator's operands (`int + float`), a comparison, text with `{X}` in it, a map's key or a list's index; `.k` on a map; a struct that holds itself; an `atlas` struct that holds an option, tuple, rational or task; a handler whose parameter a request can't give |
+| `PARSE` | it doesn't parse, including an old spelling (`==`, `!=`, `[a, b]`, `first[l]`, `score`, `fn`, `on`, `when`, `@a`, `delta`, `add`, `remove`, `ref`, a parameter or result with no type, `var X := E`), a new keyword used as a name (from language 13 a struct's field may be a kept word, as `then`), a tab in an indent, a block's lines not lined up, an `else`, `then` or `do` not lined up with its header, a named parameter or struct field with a default, an int too large for 64 bits and a `<#` with no closing `#>` (which leaves out only the declaration it is in) |
+| `TYPE` | a value that isn't the type wanted: a result, an argument, a field, a `set`, an operator's operands (`int + float`), a comparison, text with `{X}` in it, a map's key or a list's index; `.k` on a map; a struct that holds itself (from language 13, it may through an option field, as a phase that holds its next phase); an `atlas` struct that holds an option, tuple, rational or task; a handler whose parameter a request can't give |
 | `UNKNOWN_TYPE`, `UNKNOWN_FIELD`, `FIELDS` | a type name that isn't declared; a field or enum value that isn't there; a field not given or given twice when a struct is made |
 | `NO_ATLAS` | it reads or changes the Atlas and the circuit declares no `atlas` struct |
 | `USES_LEFT_OUT` | it uses a struct, enum or module that was left out, so it is left out too |
@@ -1209,3 +1251,11 @@ out) saved through Budget's circuit: the item, named for what it is for and who 
 payments and level payment, was on the debt board and the calendar, and showed on the day's schedule; nothing was
 recorded as failed. The same page error as for 1.8.142 showed while moving the pointer (`fillState`, in code this change
 doesn't touch). The test page's storage was cleared after.
+
+1.8.145 (the whole schedule editor through Budget's circuit, and language 13) was checked in Chrome on Matthew's Mac on
+2026-11-30, the lean loaded from the branch with its sha256 matching `release.json` and the language at version 13. A
+made-up weekly activity was added, then changed three ways in the schedule editor, each saved through Budget's circuit
+with nothing recorded as failed: its first occurrence only (6.25 at 07:30, an override on that day), this and every
+later occurrence from two weeks on (5.50, a new phase cut on that day), and its own schedule with no repeat (the item's
+amount, day and repeat, its other values kept). The same page error as for 1.8.142 showed while moving the pointer
+(`fillState`, in code this change doesn't touch). The test page's storage was cleared after.
