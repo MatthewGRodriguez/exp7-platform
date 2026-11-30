@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30). Language version 12, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30). Language version 12, `Exp7Lang` in the lean,
 `circuit_version() = 12`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -784,7 +784,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -846,6 +846,26 @@ Pay with no deductions found a fault in the language: `Sum` of an empty list gav
 sees values and an empty list has none, so `Sum(for (L : Lines) { L.amount }) <= Gross` failed for a `[]float` the
 checker had typed. From language 12 the checker marks each `Sum` of a `[]float`, and its sum is the float `0.0` when the
 list is empty. The built-in apps' records move to language 12.
+
+The fourth flow is a **debt** (the add debt screen): who it is owed to, what it is for, the balance as of a day, the APR,
+the number of payments left and the days between them. Its event is `NewDebt`, whose handler calls a new shared write
+function, `/budget/Budget.AddDebt(Item, Creditor, Purpose, Balance, AsOf, Apr, Terms, Every, Payment)`. The screen still
+works out the schedule with Budget's one debt rule (`BudgetRules.debtSchedule`: level payments, each period's interest
+the APR times the days between payments over 365 of what is still owed, the payment rounded to the cent) and asks for
+anything it can't work out before it saves. It gives the circuit the payment it worked out; the circuit works the level
+payment out again by the same rule (`Level`, an internal function that multiplies out the periods in a `loop`) and takes
+a payment less than a cent from it.
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.AddDebt(Item, Creditor, Purpose, Balance, AsOf, Apr, Terms, Every, Payment)` | a new item `Item` named `Purpose (Creditor)` (a debt of `Balance` as of the day `AsOf`), with `values` `{type: "debt", amount: Balance, asOf, date: AsOf, every, creditor, purpose, apr, terms, payment}`, added to the debt board and the calendar the atlas names (`meta.boardIds.debt` and `meta.calId`) | `Creditor` or `Purpose` is empty or over 60 characters, or the name they make is over 60, `Balance` isn't above 0, `AsOf` isn't 10 characters, `Apr` is below 0 or over 1000, `Terms` is below 1 or over 2400, `Every` is below 1 or over 3660, `Payment` is a cent or more from the level payment, `Item` is taken (or there and unfit, `SHAPE`), the atlas names no debt board or calendar, or either has no `items` list (or holds 1000) |
+
+What changed for that screen: the atlas must name its debt board and calendar, or the save fails as a whole (before, the
+debt was saved off the board); a name (what it is for and who it is owed to, together) over 60 characters fails; and the
+number of payments and the days between them must be whole numbers, since `Terms` and `Every` are ints (before, 36.5
+payments was saved as typed and the schedule counted 36). `Budget.values` now names `creditor`, `purpose`, `apr`,
+`terms` and `payment`, and `meta.boardIds` names the debt board, an option, so the other flows still save in an atlas
+with no debt board. No change to the language.
 
 ## Loading: each declaration fails alone
 
@@ -1179,5 +1199,13 @@ change doesn't touch). The test page's storage was cleared after.
 Budget's add pay screen a made-up pay entry (a payee, gross 1,500.00, every 14 days, one 12.5% deduction, take-home
 1,312.50 as the screen worked it out) saved through Budget's circuit: the item had its gross pay, its take-home and the
 deduction without its amount, was on the income board and the calendar, and showed on the day's schedule; nothing was
+recorded as failed. The same page error as for 1.8.142 showed while moving the pointer (`fillState`, in code this change
+doesn't touch). The test page's storage was cleared after.
+
+1.8.144 (Budget's fourth own flow, a debt) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean loaded from the
+branch with its sha256 matching `release.json` and the language at version 12. On Budget's add debt screen a made-up debt
+(a creditor and purpose, balance 2,400.00, APR 9.5%, 12 payments 30 days apart, payment 210.30 as the screen worked it
+out) saved through Budget's circuit: the item, named for what it is for and who it is owed to, had its balance, APR,
+payments and level payment, was on the debt board and the calendar, and showed on the day's schedule; nothing was
 recorded as failed. The same page error as for 1.8.142 showed while moving the pointer (`fillState`, in code this change
 doesn't touch). The test page's storage was cleared after.
