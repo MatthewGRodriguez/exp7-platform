@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-30 04:55 CT, Claude (Budget's fourth own flow through its circuit, phase B4)
+
+- Matthew merged B3. The fourth flow moved into Budget's circuit is the add debt screen. Built as Exp7 1.8.144, still language 12, no Rust change.
+- The screen still works out the schedule with `BudgetRules.debtSchedule` (level payments, each period's interest the APR times the days between payments over 365 of what is still owed, the payment rounded to the cent), then fires `NewDebt` with the creditor, what it is for, the balance, as-of day, APR, number of payments, days between them and the payment it worked out. The handler calls a new shared write function, `/budget/Budget.AddDebt(Item, Creditor, Purpose, Balance, AsOf, Apr, Terms, Every, Payment)`, which works the level payment out again by the same rule (an internal `Level`, multiplying out the periods in a `loop`) and takes a payment less than a cent from it. It writes the item named `Purpose (Creditor)` with `values {type: "debt", amount, asOf, date, every, creditor, purpose, apr, terms, payment}` and shows it on the debt board and the calendar the atlas names.
+- It fails alone, saving nothing, on: an empty creditor or purpose, a name over 60 characters, a balance not above 0, a bad as-of day, an APR below 0 or over 1000, payments outside 1 to 2400 or not whole, days between them outside 1 to 3660 or not whole, a payment a cent or more off, a taken or unfit id, or an atlas with no debt board or calendar list.
+- Behaviour changes for this screen: the atlas must name its debt board; a name over 60 characters fails; the number of payments and the days between them must be whole numbers (before, 36.5 payments was saved as typed and the schedule counted 36).
+- Tests: exp7-jrender `tests/layer-lang.mjs` 23 new B4 checks, 214 in all, including every payment `debtSchedule` gives for 123 balance, APR, payments and days combinations being accepted. Checked in Chrome on Matthew's Mac with made-up data (balance 2,400.00, APR 9.5%, 12 payments 30 days apart, payment 210.30, on the debt board and calendar). The same `fillState` pointer error from B2 still shows; this change doesn't touch it.
+
 ### 2026-11-30 04:02 CT, Claude (Budget's third own flow through its circuit, phase B3)
 
 - Matthew merged B2. The third flow moved into Budget's circuit is the add pay screen: pay with its deductions, repeat and time. Built as Exp7 1.8.143, language 12.
