@@ -185,6 +185,21 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — alternatives through Budget's circuit, phase B7 (branch `claude/project-thread-18ld30`, Exp7 1.8.147, language 13)
+
+- Alternatives move into Budget's circuit: a new alternative (`NewAlternative`, the shared `Budget.AddAlternative`) and
+  the marks preferred and unavailable on a choice (`PreferChoice`, `Budget.Prefer`; `ChoiceUnavailable`,
+  `Budget.Unavailable`). `Budget.item` gains `alts` and `state` (`Budget.alts`, `Budget.state`), each an option. A mark
+  taken off drops its key in place of `null`, which fits no option; an item saved with a `null` mark before doesn't read,
+  so a change to it through the circuit fails alone (no migration). An alternative needs the item it replaces with its
+  values, a first one needs its category named, and a choice marked unavailable can't be marked preferred. No Rust
+  change; `rust/web/circuit.wasm` is unchanged.
+- `tests/layer-lang.mjs`: sixteen new B7 checks: Budget's circuit sharing the three functions and handling the three
+  events; 5,832 new alternatives and 480 marks (on and off, over preferred, unavailable and picked choices) leaving the
+  atlas as the screens' old ops should, with a dropped key in place of `null`; a preferred choice in use marked
+  unavailable; eleven refusals each failing alone (a `null` mark among them); and Budget's screen saving a new
+  alternative through the circuit. 258 checks.
+
 ## 2026-11-30 — the day record through Budget's circuit, phase B6 (branch `claude/project-thread-18ld30`, Exp7 1.8.146, language 13)
 
 - The day record screen moves into Budget's circuit: one occurrence (`RecordDay`, the shared `Budget.RecordOne`) and a

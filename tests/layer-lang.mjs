@@ -11,7 +11,7 @@
  * read, Exp7Lang.propose, and Budget's own flows saved through Budget's circuit: a cash or owned entry (phase B1), then an
  * activity or cost with its repeat and time (phase B2); version 12: a Sum of a list of floats is a float even when the
  * list is empty, and a pay entry with its deductions (phase B3), then a debt with its level payment (phase B4), then the
- * whole schedule editor (phase B5, language 13), then the day record (phase B6).
+ * whole schedule editor (phase B5, language 13), then the day record (phase B6), then alternatives (phase B7).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -964,6 +964,83 @@ Pay.Subscribe(Paid)
       got.length === 1 && sv.src === 'journal:save' && sv.ops.every(o => /^items\/[^/]+\/values\//.test(o.path)) && !!mk && mk.actual === true && mk.outcome === 'changed' && mk.amount === -14.2
       && (mk.unplanned === true || typeof mk.was === 'number') && HW.Exp7Fail.records().length === 0,
       JSON.stringify(got).slice(0, 700) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
+  }
+  /* phase B7 (Exp7 1.8.147, language 13): alternatives. Adding one (NewAlternative, Budget.AddAlternative) and the marks
+   * preferred (PreferChoice, Budget.Prefer) and unavailable (ChoiceUnavailable, Budget.Unavailable), on the day item page
+   * and in the alternatives panel. The circuit's changes are compared with the screens' old ops: the add alternative
+   * save, the panel's preferred op and restrictOps. A mark the old ops took off by writing null is taken off by dropping
+   * the key, so null and no key read the same here. Made-up data only. */
+  C.ok('B7: Budget\'s circuit shares Budget.AddAlternative, Prefer and Unavailable and handles NewAlternative, PreferChoice and ChoiceUnavailable',
+    ['AddAlternative', 'Prefer', 'Unavailable'].every(f => new RegExp('Budget\\.' + f + '!').test(pub)) && !!bud
+    && ['NewAlternative', 'PreferChoice', 'ChoiceUnavailable'].every(e => bud.circuit.decls.some(d => d.kind === 'subscribe' && new RegExp(e).test(d.name + (d.event || '')))), pub);
+  {
+    const cl = x => JSON.parse(JSON.stringify(x)), canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    const on = (w, ops) => { const x = cl(w); JB.journalApplyOps(ops, x); return x; };
+    const norm = w => { w = cl(w); for (const it of Object.values(w.items)) { if (it.alts && it.alts.pref === null) delete it.alts.pref; if (it.state && it.state.userPick === null) delete it.state.userPick;
+      delete it.jreq; delete it.blueprint; if (it.state && !Object.keys(it.state).length) delete it.state; if (it.alts === null) delete it.alts; } return w; };
+    const aa = (sv, alts, state) => { const w = { meta: { calId: 'cal', boardIds: { expense: 'be' } }, joys: {}, components: { cal: { items: ['item:s', 'item:m1', 'item:m2'] }, be: { items: ['item:s'] } },
+      items: { s: { id: 's', name: 'Gas', values: sv }, m1: { id: 'm1', name: 'Bus', values: { flow: 'out', amount: -3 } }, m2: { id: 'm2', name: 'Bike', values: { flow: 'out', amount: 0 } } } };
+      if (alts) w.items.s.alts = alts; if (state) w.items.s.state = state; return w; };
+    const steps = [];
+    for (const flow of ['in', 'out', undefined]) for (const type of ['expense', '', undefined]) for (const consume of [true, false, undefined]) for (const charge of ['per', '', undefined]) {
+      const v = { amount: -10, date: '2026-11-02' }; if (flow !== undefined) v.flow = flow; if (type !== undefined) v.type = type; if (consume !== undefined) v.consume = consume; if (charge !== undefined) v.charge = charge; steps.push(v); }
+    const altsSets = [null, { name: 'Ways', members: ['item:s', 'item:m1'] }, { name: 'Ways', members: ['item:s', 'item:m1', 'item:m2'], pref: 'item:m1', unavail: ['item:m2'] }];
+    const drafts = [{}, { repeat: 'none' }, { repeat: 'every', every: 7 }, { repeat: 'mdays', mdays: '1, 15' }, { repeat: 'every', every: 3, time: '7:30 pm' }, { time: '07:05' }];
+    let n7 = 0; const bad7 = [];
+    for (const sv of steps) for (const A of altsSets) for (const d of drafts) for (const pref of [true, false]) for (const amount of [0, 12.5]) {
+      const w = aa(cl(sv), cl(A)), when = '2026-11-30', id = 'nX', name = 'Train', cname = A ? '' : 'Getting there';
+      /* the screen's old add alternative save */
+      const s2 = w.items.s.values, sIn = s2.flow === 'in', b = { flow: sIn ? 'in' : 'out', amount: (sIn ? 1 : -1) * amount, date: when };
+      if (s2.type) b.type = s2.type; if (s2.consume != null) b.consume = s2.consume; if (s2.charge) b.charge = s2.charge;
+      const ops = [{ path: 'items/' + id, op: 'add', value: { id, name, values: JB.journalRepeat(d, b, when), state: {}, alts: null, jreq: [], blueprint: null } }, { path: 'components/cal/items', op: 'add', value: 'item:' + id }];
+      if (!A) { const av = { name: cname, members: ['item:s', 'item:' + id] }; if (pref) av.pref = 'item:' + id; ops.push({ path: 'items/s/alts', op: 'set', value: av }); }
+      else { ops.push({ path: 'items/s/alts/members', op: 'set', value: A.members.concat(['item:' + id]) }); if (pref) ops.push({ path: 'items/s/alts/pref', op: 'ref', value: 'item:' + id }); }
+      const rv = JB.journalRepeat(d, {}, when); F.clear();
+      const got = JB.budgetChange(w, 'NewAlternative', { Item: id, Step: 's', Name: name, Category: cname, Preferred: pref, Amount: amount, When: when, Repeat: String(rv.repeat || ''), Every: rv.repeat === 'every' ? rv.every : 0, Days: rv.on || [], Time: String(rv.time || '') });
+      n7++; if (got === F.FAIL) { bad7.push(['refused', sv, A, d, F.records()]); continue; }
+      if (canon(norm(on(w, ops))) !== canon(norm(on(w, got)))) bad7.push(['differs', sv, A, d, pref, amount, got]); }
+    C.ok('B7: every new alternative (to an item coming in or going out, with or without a type, consume and charge; the first choice or a later one; preferred or not; each repeat and time) from Budget\'s circuit leaves the atlas as the screen\'s old save did',
+      n7 === 5832 && bad7.length === 0, n7 + ' ' + JSON.stringify(bad7.slice(0, 2)).slice(0, 800));
+    const prefs = [undefined, null, 'item:s', 'item:m1', 'item:m2'], unavs = [undefined, [], ['item:m2'], ['item:m1', 'item:m2']], picks = [undefined, { userPick: null }, { userPick: 'item:m1' }, { userPick: 'item:m2' }];
+    let nm = 0, offRefused = 0; const badm = [];
+    for (const pr of prefs) for (const un of unavs) for (const st of picks) for (const mid of ['s', 'm1', 'm2']) {
+      const A = { name: 'Ways', members: ['item:s', 'item:m1', 'item:m2'] }; if (pr !== undefined) A.pref = pr; if (un !== undefined) A.unavail = cl(un);
+      const w = aa({ flow: 'out', amount: -10 }, A, st && cl(st)), ref = 'item:' + mid, off = (un || []).includes(ref), was = A.pref === ref, nw = norm(w);
+      F.clear(); const p = JB.budgetChange(nw, 'PreferChoice', { Cat: 's', Member: mid }); nm++;
+      if (p === F.FAIL) { if (off && !was) offRefused++; else badm.push(['prefer refused', pr, un, mid]); }
+      else if (canon(norm(on(w, [{ path: 'items/s/alts/pref', op: 'ref', value: was ? null : ref }]))) !== canon(norm(on(nw, p)))) badm.push(['prefer differs', pr, un, mid]);
+      F.clear(); const u = JB.budgetChange(nw, 'ChoiceUnavailable', { Cat: 's', Member: mid }); nm++;
+      if (u === F.FAIL) badm.push(['unavailable refused', pr, un, st, mid]);
+      else if (canon(norm(on(w, W.restrictOps('s', cl(w.items.s), mid).ops))) !== canon(norm(on(nw, u)))) badm.push(['unavailable differs', pr, un, st, mid]); }
+    C.ok('B7: every mark preferred or unavailable (on or off, with or without a preferred, unavailable or picked choice) from Budget\'s circuit leaves the atlas as the old ops did, a mark taken off by dropping its key',
+      nm === 480 && badm.length === 0 && offRefused === 48, nm + ' ' + offRefused + ' ' + JSON.stringify(badm.slice(0, 3)));
+    { const w = aa({ flow: 'out', amount: -10 }, { name: 'Ways', members: ['item:s', 'item:m1', 'item:m2'], pref: 'item:m1' }, { userPick: 'item:m1', prev: 'item:s' });
+      const u = JB.budgetChange(w, 'ChoiceUnavailable', { Cat: 's', Member: 'm1' }), w2 = u === F.FAIL ? null : on(w, u);
+      C.ok('B7: a preferred choice in use marked unavailable loses the mark and stops being picked; the item\'s other state stays',
+        !!w2 && canon(w2.items.s.alts) === canon({ name: 'Ways', members: ['item:s', 'item:m1', 'item:m2'], unavail: ['item:m1'] }) && canon(w2.items.s.state) === canon({ prev: 'item:s' }) && u.every(o => o.op === 'set' || o.op === 'drop'),
+        JSON.stringify(u)); }
+    const w0 = () => aa({ flow: 'out', amount: -10 }, { name: 'Ways', members: ['item:s', 'item:m1'] }), alt = o => Object.assign({ Item: 'n1', Step: 's', Name: 'X', Category: '', Preferred: true, Amount: 1, When: '2026-11-30', Repeat: '', Every: 0, Days: [], Time: '' }, o);
+    const altBad = [['an empty name', 'NewAlternative', alt({ Name: '' })], ['an id that is taken', 'NewAlternative', alt({ Item: 'm1' })], ['an item to replace that is not there', 'NewAlternative', alt({ Step: 'nope' })],
+      ['an amount below 0', 'NewAlternative', alt({ Amount: -1 })], ['a first alternative with no category name', 'NewAlternative', alt({}), w => { delete w.items.s.alts; }],
+      ['an item to replace with no values', 'NewAlternative', alt({}), w => { delete w.items.s.values; }],
+      ['preferring an item that is not one of the choices', 'PreferChoice', { Cat: 's', Member: 'm2' }], ['preferring on an item with no choices', 'PreferChoice', { Cat: 'm1', Member: 'm1' }],
+      ['preferring a choice marked unavailable', 'PreferChoice', { Cat: 's', Member: 'm1' }, w => { w.items.s.alts.unavail = ['item:m1']; }],
+      ['marking unavailable an item that is not one of the choices', 'ChoiceUnavailable', { Cat: 's', Member: 'm2' }],
+      ['a mark on choices whose preferred was saved as null', 'PreferChoice', { Cat: 's', Member: 'm1' }, w => { w.items.s.alts.pref = null; }]];
+    altBad.forEach(([why, ev, a, f]) => { const w = w0(); if (f) f(w); F.clear(); const r = JB.budgetChange(w, ev, a), rr = F.records();
+      C.ok('B7: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:' + ev + ', nothing saved',
+        r === F.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
+  }
+  {
+    const c = SCREEN_CASES.find(x => x.name === 'new alternative, time picker'), H = await homeOn(load, 'base', c, 390), HW = H.W, h = H.h, got = [];
+    h.context = { id: 'b7test' }; HW.__exp7ViewsPropose = { b7test: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve(null); } };
+    HW.__budgetUi.picking = ''; HW.__budgetUi.draft.amount = '4.00'; HW.Exp7Fail.clear(); await h.saveJournal();
+    const sv = got[0], it = sv ? sv.ops.find(o => /^items\/n/.test(o.path)) : null;
+    C.ok('B7: saving a new alternative on Budget\'s screen saves the change Budget\'s circuit made, through the views host',
+      got.length === 1 && sv.src === 'journal:save' && !!it && it.op === 'set' && it.value.name === 'Bike' && it.value.values.time === '07:15' && it.value.values.amount === -4
+      && sv.ops.some(o => o.path === 'items/drive/alts/members' && o.op === 'add' && o.value === 'item:' + it.value.id)
+      && sv.ops.some(o => o.path === 'items/drive/alts/pref' && o.value === 'item:' + it.value.id) && HW.Exp7Fail.records().length === 0,
+      JSON.stringify(got).slice(0, 800) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
   }
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
