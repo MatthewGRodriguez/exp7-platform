@@ -1140,3 +1140,13 @@ unfit entry (`SHAPE`) and an atlas with no asset board each failed alone. `Exp7L
 nothing. Budget opened and drew its calendar, and on its Add cash screen a made-up owned item (a name, 640, Owned) saved
 through Budget's circuit: the item was on the asset board and the calendar and showed under Owned on the cash list. The
 test page's storage was cleared after.
+
+1.8.142 (Budget's second own flow, an activity or cost) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean
+loaded from the branch with its sha256 matching `release.json` and the language at version 11. On a made-up atlas
+`Exp7Journal.budgetChange` gave a new cost on days 1 and 15 of the month at 23:45, its place on the expense board and its
+place on the calendar, and left the atlas as it was; an empty name, a negative amount, every 0 days, day 32, the same day
+twice, a time that isn't HH:MM, a taken id, an unfit entry (`SHAPE`) and an atlas with no expense board each failed alone.
+On Budget's add an activity screen a made-up activity (a name, 07:30, every 14 days, 3.50) saved through Budget's circuit:
+the item had its repeat and time, was on the expense board and the calendar, and showed at 07:30 on the day's schedule.
+One page error showed while moving the pointer between screens (`fillState` reading a layout that is gone, in code this
+change doesn't touch). The test page's storage was cleared after.
