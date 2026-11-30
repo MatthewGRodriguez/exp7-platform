@@ -1251,3 +1251,11 @@ out) saved through Budget's circuit: the item, named for what it is for and who 
 payments and level payment, was on the debt board and the calendar, and showed on the day's schedule; nothing was
 recorded as failed. The same page error as for 1.8.142 showed while moving the pointer (`fillState`, in code this change
 doesn't touch). The test page's storage was cleared after.
+
+1.8.145 (the whole schedule editor through Budget's circuit, and language 13) was checked in Chrome on Matthew's Mac on
+2026-11-30, the lean loaded from the branch with its sha256 matching `release.json` and the language at version 13. A
+made-up weekly activity was added, then changed three ways in the schedule editor, each saved through Budget's circuit
+with nothing recorded as failed: its first occurrence only (6.25 at 07:30, an override on that day), this and every
+later occurrence from two weeks on (5.50, a new phase cut on that day), and its own schedule with no repeat (the item's
+amount, day and repeat, its other values kept). The same page error as for 1.8.142 showed while moving the pointer
+(`fillState`, in code this change doesn't touch). The test page's storage was cleared after.
