@@ -13500,6 +13500,173 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
+<script type="text/plain" id="composer-bridge" data-exp7-shared="composer-bridge">
+#!/usr/bin/env python3
+# Exp7 bridge for composer 1 (exp7-bridge/1). It links the Exp7 composer, open in a browser on this computer, to the
+# view drafts kept in a folder on this computer. It never reads or writes the atlas repo, and listens only on this
+# computer (127.0.0.1). Python 3.8 or later, standard library only. Strict fail and carry on: a request that is wrong
+# fails alone and the bridge keeps serving; a bridge that can't start (the port is taken, the folder can't be made, the
+# code file is not one) stops with a line saying why.
+#   python3 exp7-bridge.py [--dir FOLDER]     (FOLDER defaults to ~/Exp7/drafts)
+import argparse, hashlib, hmac, json, os, re, secrets, sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+COMPOSER = 1                     # the composer version this bridge is for; the composer refuses any other
+PORT = 47807
+MAX_FILE = 1024 * 1024           # a draft is at most 1 MiB
+MAX_DRAFTS = 64                  # at most 64 drafts are listed, in name order
+ID = re.compile(r'^[A-Za-z][A-Za-z0-9_]{0,39}$')
+CODE = re.compile(r'^[0-9A-F]{4}-[0-9A-F]{4}$')
+HOSTS = ('127.0.0.1:%d' % PORT, 'localhost:%d' % PORT)
+
+
+def stop(why):
+    print('Exp7 bridge did not start: ' + why, file=sys.stderr)
+    sys.exit(1)
+
+
+def bridge_code(folder):
+    """The bridge code, made once and kept in FOLDER/.exp7-bridge-code, so the composer needs it typed only once."""
+    path = os.path.join(folder, '.exp7-bridge-code')
+    if os.path.exists(path):
+        with open(path, 'r', encoding='ascii') as f:
+            code = f.read().strip()
+        if not CODE.match(code):
+            stop(path + ' is not a bridge code (XXXX-XXXX); delete it to make a new one')
+        return code
+    raw = secrets.token_hex(4).upper()
+    code = raw[:4] + '-' + raw[4:]
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, 'w', encoding='ascii') as f:
+        f.write(code + '\n')
+    return code
+
+
+def handler(folder, code):
+    class Bridge(BaseHTTPRequestHandler):
+        server_version = 'Exp7Bridge/1'
+
+        def log_message(self, *args):
+            pass
+
+        def cors(self):
+            origin = self.headers.get('Origin')
+            if origin is not None:
+                self.send_header('Access-Control-Allow-Origin', origin)
+                self.send_header('Vary', 'Origin')
+
+        def reply(self, status, body, kind='application/json'):
+            data = body if isinstance(body, bytes) else json.dumps(body).encode('utf-8')
+            self.send_response(status)
+            self.cors()
+            self.send_header('Content-Type', kind)
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(data)
+
+        def allowed(self):
+            """Only this computer's own names (no other site's name pointed here), and only with the bridge code."""
+            if self.headers.get('Host') not in HOSTS:
+                self.reply(403, {'error': 'host'})
+                return False
+            given = self.headers.get('X-Exp7-Bridge')
+            if given is None or not hmac.compare_digest(given.encode('utf-8'), code.encode('ascii')):
+                self.reply(403, {'error': 'code'})
+                return False
+            return True
+
+        def draft_path(self):
+            m = re.match(r'^/drafts/([^/?#]+)$', self.path)
+            if m is None or not ID.match(m.group(1)):
+                self.reply(404, {'error': 'no such draft'})
+                return None
+            return m.group(1), os.path.join(folder, m.group(1) + '.json')
+
+        def do_OPTIONS(self):
+            if self.headers.get('Host') not in HOSTS:
+                return self.reply(403, {'error': 'host'})
+            self.send_response(204)
+            self.cors()
+            self.send_header('Access-Control-Allow-Methods', 'GET, PUT')
+            self.send_header('Access-Control-Allow-Headers', 'X-Exp7-Bridge, Content-Type')
+            self.send_header('Access-Control-Allow-Private-Network', 'true')
+            self.send_header('Access-Control-Max-Age', '600')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+
+        def do_GET(self):
+            if not self.allowed():
+                return
+            if self.path == '/bridge':
+                return self.reply(200, {'format': 'exp7-bridge/1', 'composer': COMPOSER})
+            if self.path == '/drafts':
+                names = sorted(n for n in os.listdir(folder) if n.endswith('.json') and ID.match(n[:-5]))
+                out = []
+                for n in names[:MAX_DRAFTS]:
+                    with open(os.path.join(folder, n), 'rb') as f:
+                        out.append({'id': n[:-5], 'sha': hashlib.sha256(f.read()).hexdigest()})
+                return self.reply(200, {'drafts': out, 'left': len(names) - len(out)})
+            got = self.draft_path()
+            if got is None:
+                return
+            if not os.path.isfile(got[1]):
+                return self.reply(404, {'error': 'no such draft'})
+            if os.path.getsize(got[1]) > MAX_FILE:
+                return self.reply(413, {'error': 'over 1 MiB'})
+            with open(got[1], 'rb') as f:
+                return self.reply(200, f.read())
+
+        def do_PUT(self):
+            if not self.allowed():
+                return
+            got = self.draft_path()
+            if got is None:
+                return
+            size = self.headers.get('Content-Length')
+            if size is None or not size.isdigit() or int(size) > MAX_FILE:
+                return self.reply(413, {'error': 'a draft is at most 1 MiB, with its length given'})
+            data = self.rfile.read(int(size))
+            try:
+                value = json.loads(data.decode('utf-8'))
+            except ValueError:
+                return self.reply(400, {'error': 'not JSON'})
+            if not isinstance(value, dict) or value.get('format') != 'exp7-view-draft/1' or value.get('id') != got[0]:
+                return self.reply(400, {'error': 'not an exp7-view-draft/1 for ' + got[0]})
+            if len([n for n in os.listdir(folder) if n.endswith('.json')]) >= MAX_DRAFTS and not os.path.exists(got[1]):
+                return self.reply(413, {'error': 'the folder already holds 64 drafts'})
+            tmp = got[1] + '.tmp'
+            with open(tmp, 'wb') as f:
+                f.write(data)
+            os.replace(tmp, got[1])
+            return self.reply(200, {'sha': hashlib.sha256(data).hexdigest()})
+
+    return Bridge
+
+
+def main():
+    p = argparse.ArgumentParser(description='Exp7 bridge for composer %d' % COMPOSER)
+    p.add_argument('--dir', default=os.path.join(os.path.expanduser('~'), 'Exp7', 'drafts'))
+    folder = os.path.abspath(p.parse_args().dir)
+    os.makedirs(folder, exist_ok=True)
+    code = bridge_code(folder)
+    try:
+        server = HTTPServer(('127.0.0.1', PORT), handler(folder, code))
+    except OSError as e:
+        stop('port %d on 127.0.0.1 is not free (%s); is a bridge already running?' % (PORT, e.strerror))
+    print('Exp7 bridge for composer %d' % COMPOSER)
+    print('Drafts: ' + folder)
+    print('Bridge code: ' + code)
+    print('Listening on http://127.0.0.1:%d (stop with Ctrl-C)' % PORT, flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == '__main__':
+    main()
+</script>
 <script data-exp7-shared="composer">
 /* Exp7Composer: the composer, the platform's built-in app for making views (apps platform phase 3, 1.8.134; the apps talk,
  * Matthew 2026-11-29; docs/circuit-language.md "The composer"). It is an app like any other: its record is in the lean's
@@ -13514,13 +13681,20 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
  *   layer's context view, the view's layers around it and its stages (Ash's art stages, phase 6).
  * - its look: the platform's view components (Panel, Button, Chip, InputBox, ...) from the exp7-views pack and the platform's
  *   view tokens, opened as the app composer (Exp7Apps), so its art is swappable like any app's.
- * Nothing is saved yet: a view lives until the page reloads. The bridge (phase 4) keeps drafts on the person's computer and
- * the push (phase 5) sends established views to the atlas repo. No throw, no try/catch, no || defaults. */
+ * - the bridge (phase 4, 1.8.135): a small script the person's agent runs on their computer (the composer-bridge block, in
+ *   the copied prompt). It keeps each view as a draft, the file ID.json (exp7-view-draft/1) in a folder there, and links only
+ *   the composer to those drafts; it never reads or writes the atlas repo. The shell talks to it (it needs the network); this
+ *   script checks what it says: hello() the bridge's version, fromDraft() each draft, take() what was read, draft() what is
+ *   written. A bridge for another composer version fails, and the composer runs without saving on this computer; with no
+ *   bridge, what needs one fails and the rest carries on. Each draft is its own fail point.
+ * The push (phase 5) sends established views to the atlas repo. No throw, no try/catch, no || defaults. */
 (function (root) {
   'use strict';
   var F = root.Exp7Fail, FAIL = F.FAIL, X = root.Exp7VM;
   var ID = 'composer', VERSION = 1, MAX = 64, NAME = 60;
   var ROUTES = ['setup', 'layers', 'layer'];
+  var BRIDGE = Object.freeze({ format: 'exp7-bridge/1', draft: 'exp7-view-draft/1', url: 'http://127.0.0.1:47807', MAX_FILE: 1048576 });
+  var IDS = /^[A-Za-z][A-Za-z0-9_]{0,39}$/, CODE = /^[0-9A-F]{4}-[0-9A-F]{4}$/;
   var loaded = null;
 
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -13548,7 +13722,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   /* ---------------- state ---------------- */
   /* start() -> a composer as it opens: on the setup prompt, no bridge, no views. fields holds what is typed in the two name
    * fields; note is the last thing the composer has to say ({ text, bad }), or null. */
-  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, fields: { view: '', layer: '' }, note: null }; }
+  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, fields: { view: '', layer: '', code: '' }, note: null }; }
   function viewOf(st, id) { return typeof id === 'string' && own(st.atlas.views, id) ? st.atlas.views[id] : null; }
   function layerOf(st, id) { var v = viewOf(st, st.view); return v ? v.layers.filter(function (l) { return l.id === id; })[0] : undefined; }
   /* fresh(taken, stem) -> stem1, stem2, ...: the first that is not taken */
@@ -13590,6 +13764,76 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     if (n === FAIL) return FAIL;
     return n.done === 1 && n.failed === 0 ? true : F.with('CIRCUIT_FAILED', { app: ID, id: event, detail: 'the circuit refused ' + event });
   }
+  /* ---------------- the bridge ---------------- */
+  function named(v) { return typeof v === 'string' && v.length > 0 && v.length <= NAME; }
+  function keys(o, want) { var k = Object.keys(o).sort(); return k.length === want.length && want.slice().sort().every(function (w, i) { return k[i] === w; }); }
+  /* code(text) -> the bridge code as the bridge prints it (XXXX-XXXX), or FAIL; what is typed may be in lower case */
+  function code(text) { var c = typeof text === 'string' ? text.trim().toUpperCase() : ''; return CODE.test(c) ? c : F.with('DATA_MISSING', { app: ID, detail: 'a bridge code is XXXX-XXXX' }); }
+  /* link(st, hello) -> true, or FAIL: what GET /bridge answered. The bridge must be exp7-bridge/1 for this composer's version;
+   * any other version fails (no upgrade, no hint) and the composer runs without saving on this computer. Linked, the setup
+   * prompt has done its work: the composer goes on to the layers view. */
+  function link(st, hello) {
+    return F.context('composer:bridge', function (tx) {
+      if (hello === null || typeof hello !== 'object' || hello.format !== BRIDGE.format) return bad('the bridge did not answer as exp7-bridge/1');
+      if (hello.composer !== VERSION) return F.with('APP_INVALID', { app: ID, offered: hello.composer, needed: VERSION, detail: 'the bridge is for composer ' + hello.composer + ' and this composer is ' + VERSION });
+      tx.stage(function () { st.bridge = true; st.fields.code = ''; if (st.route === 'setup') st.route = 'layers';
+        st.note = { text: 'The bridge is connected: your views are saved on this computer as drafts.', bad: false }; });
+      return true;
+    }, function (f) { st.bridge = false; st.note = { text: f.offered !== null ? 'The bridge is for composer ' + f.offered + ' and this is composer ' + VERSION + ', so nothing is saved on this computer. Ask your agent to start the bridge from this composer\'s prompt.' : 'That is not an Exp7 bridge answering, so nothing is saved on this computer.', bad: true }; });
+  }
+  /* unlink(st, text): the bridge stopped answering or refused; what needs it fails until it is back, the rest carries on */
+  function unlink(st, text) { st.bridge = false; st.note = { text: text, bad: true }; }
+  /* draft(st, id) -> the view as its draft file holds it: { format, id, name, layers: [{ id, name }] }, top layer first */
+  function draft(st, id) {
+    var v = viewOf(st, id); if (!v) return bad('no view ' + id);
+    return { format: BRIDGE.draft, id: id, name: v.name, layers: v.layers.map(function (l) { return { id: l.id, name: l.name }; }) };
+  }
+  /* fromDraft(id, value) -> the view a draft file holds, or FAIL. Exactly these keys, none implied: format, id (the file's
+   * name), name (1 to 60 characters), layers (at most 64, top first, each exactly { id, name }, no id twice). */
+  function fromDraft(id, value) {
+    var d = value;
+    if (d === null || typeof d !== 'object' || Array.isArray(d) || !keys(d, ['format', 'id', 'name', 'layers'])) return bad('a draft is exactly { format, id, name, layers }');
+    if (d.format !== BRIDGE.draft) return bad('a draft is ' + BRIDGE.draft);
+    if (d.id !== id || !IDS.test(id)) return bad('a draft\'s id is its file\'s name');
+    if (!named(d.name)) return bad('a view\'s name is 1 to ' + NAME + ' characters');
+    if (!Array.isArray(d.layers) || d.layers.length > MAX) return bad('a view holds at most ' + MAX + ' layers');
+    var seen = {}, layers = [];
+    for (var i = 0; i < d.layers.length; i++) {
+      var l = d.layers[i];
+      if (l === null || typeof l !== 'object' || Array.isArray(l) || !keys(l, ['id', 'name'])) return bad('a layer is exactly { id, name }');
+      if (typeof l.id !== 'string' || !IDS.test(l.id) || own(seen, l.id)) return bad('layer ' + i + ' has no id of its own');
+      if (!named(l.name)) return bad('a layer\'s name is 1 to ' + NAME + ' characters');
+      seen[l.id] = true; layers.push({ id: l.id, name: l.name });
+    }
+    return { name: d.name, layers: layers };
+  }
+  /* take(st, got, gone) -> { taken: [id], left: [{ id, why }] }: the drafts the shell read ([{ id, value }] or [{ id, why }] for a
+   * file it could not read) and the ids whose files are gone. Each draft is its own fail point (composer:draft:ID): one that
+   * fails is left out alone and the view stays as it was. A draft wins over the view on screen: the file is what is saved. At
+   * most 64 views: a draft past that is left out alone. */
+  function take(st, got, gone) {
+    var out = { taken: [], left: [] };
+    gone.forEach(function (id) { if (own(st.atlas.views, id)) delete st.atlas.views[id]; });
+    got.forEach(function (g) {
+      F.context('composer:draft:' + g.id, function (tx) {
+        if (typeof g.why === 'string') return bad(g.why);
+        var v = fromDraft(g.id, g.value); if (v === FAIL) return FAIL;
+        if (!own(st.atlas.views, g.id) && Object.keys(st.atlas.views).length >= MAX) return bad('the composer holds at most ' + MAX + ' views');
+        tx.stage(function () { st.atlas.views[g.id] = v; out.taken.push(g.id); });
+        return true;
+      }, function (f) { out.left.push({ id: g.id, why: f.detail }); });
+    });
+    if (st.view !== null && !viewOf(st, st.view)) { st.view = null; if (st.route === 'layer') st.route = 'layers'; st.layer = null; }
+    if (st.layer !== null && !layerOf(st, st.layer)) { st.layer = null; if (st.route === 'layer') st.route = 'layers'; }
+    if (out.left.length) st.note = { text: 'Left out from this computer: ' + out.left.map(function (l) { return l.id + '.json (' + l.why + ')'; }).join('; ') + '.', bad: true };
+    return out;
+  }
+  /* script() -> the bridge script (the composer-bridge block), or FAIL */
+  function script() {
+    var el = root.document.getElementById('composer-bridge');
+    return el ? el.textContent.replace(/^\n/, '') : bad('the composer-bridge block is missing');
+  }
+
   /* what the person reads when an act fails */
   function says(verb, f) {
     if (verb === 'newview') return 'That view was not added: a view needs a name of 1 to ' + NAME + ' characters, and there can be at most ' + MAX + ' views.';
@@ -13602,32 +13846,39 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   /* ---------------- the setup prompt ---------------- */
   /* prompt() -> the text the person copies into their agent: what the bridge is, the steps, and the composer's version, which
    * the bridge must match (a bridge of another version fails, and the composer runs without local saves) */
-  function prompt() {
+  function steps() {
     return ['Exp7 composer ' + VERSION + ': agent setup', '',
       'The Exp7 composer keeps its drafts on this computer through a small bridge that you, the agent, start and keep running.',
       'The bridge only links the composer to the drafts on this computer. It never reads or writes the atlas repo.', '',
-      '1. Check that you can run commands on this computer. If you can\'t, say so and stop.',
-      '2. Save the bridge script below and start it. It must be for composer ' + VERSION + '.',
-      '3. Tell the person the bridge is running. The composer leaves this prompt once the bridge connects.', '',
-      'The bridge script comes with the composer\'s next update (the bridge). Until then there is nothing to start: say so and stop.'].join('\n');
+      '1. Check that you can run commands on this computer and that python3 (3.8 or later) runs. If not, say so and stop.',
+      '2. Save the bridge script below as ~/Exp7/exp7-bridge.py and start it with python3 ~/Exp7/exp7-bridge.py, kept running in',
+      '   the background. It is for composer ' + VERSION + '. It keeps the drafts in ~/Exp7/drafts and listens only on 127.0.0.1:47807.',
+      '3. It prints a bridge code (XXXX-XXXX). Tell the person the code: they type it once into the composer\'s Bridge code box.',
+      '4. You may read and change the drafts there: each view is ID.json, exp7-view-draft/1, exactly { format, id, name, layers },',
+      '   layers top first, each exactly { id, name }, names 1 to 60 characters, at most 64 layers. The composer picks up changes.',
+      '   Never copy drafts into the atlas repo: the platform sends a view there itself once it passes its stages.'].join('\n');
   }
+  /* prompt() -> the whole text the person copies: the steps and the bridge script, or FAIL when the script is missing */
+  function prompt() { var s = script(); return s === FAIL ? FAIL : steps() + '\n\nThe bridge script (exp7-bridge.py):\n\n' + s; }
 
   /* ---------------- screens ---------------- */
   function note(st) { return st.note ? X.col('note', [X.text('t', st.note.text, st.note.bad ? 'flag' : 'muted')], { role: 'detail' }) : null; }
-  var UNSAVED = 'Nothing is saved yet: what you make here lasts until the page reloads.';
+  var UNSAVED = 'No bridge: what you make here lasts until the page reloads.', SAVED = 'Saved on this computer as drafts through the bridge.';
   function setup(st) {
     return [X.col('setup', [
       X.text('title', 'Set up your agent', 'title'),
       X.text('what', 'The composer keeps your drafts on this computer through a bridge that your agent starts. Copy this prompt into an agent that can run commands.'),
-      X.col('prompt', [X.text('text', prompt(), 'code')], { role: 'section' }),
+      X.col('prompt', [X.text('text', steps(), 'code'), X.text('more', 'Copy prompt copies these steps and the bridge script.', 'muted')], { role: 'section' }),
       X.row('do', [X.btn('copy', 'Copy prompt', 'composer:copy', { kind: 'primary' }), X.btn('dismiss', 'Dismiss', 'composer:dismiss')]),
+      X.text('codeh', 'Bridge code', 'h'),
+      X.row('link', [X.field('code', 'code', 'XXXX-XXXX', { fill: true, v: st.fields.code }), X.btn('connect', 'Connect', 'composer:connect')]),
       X.text('state', st.bridge ? 'A bridge is connected.' : 'No bridge is connected. This shows each time the composer opens until one is.', 'muted'),
       note(st)], { role: 'view' })];
   }
   function layers(st) {
     var ids = Object.keys(st.atlas.views), v = viewOf(st, st.view), kids = [
       X.row('head', [X.text('title', 'Views', 'title'), st.bridge ? null : X.btn('setup', 'Agent setup', 'composer:setup')], { alignLast: 'end' }),
-      X.text('unsaved', UNSAVED, 'muted'),
+      X.text('unsaved', st.bridge ? SAVED : UNSAVED, 'muted'),
       ids.length ? X.row('views', ids.map(function (id) { return X.btn('v:' + id, st.atlas.views[id].name, 'composer:view:' + id, { kind: 'tab', on: id === st.view }); })) : null,
       X.row('newview', [X.field('name', 'view', 'New view name', { fill: true, v: st.fields.view }), X.btn('add', 'Add view', 'composer:newview')])];
     if (!v) kids.push(X.text('none', ids.length ? 'Choose a view to see its layers.' : 'Add a view to start.', 'muted'));
@@ -13684,7 +13935,8 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   root.Exp7Apps.open(ID);
 
   root.Exp7Composer = Object.freeze({ ID: ID, VERSION: VERSION, MAX: MAX, NAME: NAME, ROUTES: ROUTES,
-    record: record, circuit: circuit, start: start, act: act, model: model, prompt: prompt });
+    BRIDGE: BRIDGE, record: record, circuit: circuit, start: start, act: act, model: model, prompt: prompt, steps: steps, script: script,
+    code: code, link: link, unlink: unlink, draft: draft, fromDraft: fromDraft, take: take });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* PlatformChromeJR: the platform's top bar (back, the avatar, the title) and the Apps picker, drawn by JRender.
@@ -14508,9 +14760,16 @@ function initials(login){if(!login)return"?";const s=String(login).replace(/[^A-
 
 /* The composer (1.8.134, apps platform phase 3, docs/circuit-language.md "The composer"): a built-in app drawn in its own slot,
    on one canvas, by Exp7VM from Exp7Composer's screens (setup, layers, layer). A button's act goes to Exp7Composer.act; copying
-   the setup prompt is the shell's, since it needs the clipboard. The two name fields are live text fields over the canvas.
-   Nothing is saved yet: the composer's views live until the page reloads (drafts come with the bridge, phase 4). */
+   the setup prompt is the shell's, since it needs the clipboard, and so is talking to the bridge, since it needs the network.
+   The name and code fields are live text fields over the canvas.
+   The bridge (1.8.135, phase 4): with a bridge code (typed once, then kept in this browser's kv store), the shell asks
+   http://127.0.0.1:47807 for the bridge, then every 2 seconds for the drafts list, reads only the drafts whose sha changed and
+   hands them to Exp7Composer.take; after each act it writes every view whose draft differs from what the bridge holds. A
+   request that fails fails alone: a draft that can't be read or written is left out and the composer says so; a bridge that
+   stops answering unlinks (nothing is saved on this computer until it answers again, every 5 seconds); the rest carries on.
+   Nothing here touches the atlas repo. */
 const CM={st:null,view:null,drawing:false,again:false,tf:{},shipped:null};
+const CB={code:null,shas:{},sent:{},timer:null,busy:false,said:null};
 function composerShipped(){if(CM.shipped===null){const F=window.Exp7Fail;CM.shipped=!!window.Exp7Composer&&F.context("composer:record",()=>window.Exp7Composer.record(),()=>{})!==F.FAIL}return CM.shipped}
 async function composerMount(){const t0=performance.now();clearSlot("composer");CM.view=null;CM.tf={};
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"Composer",mode:"direct",appId:"composer"};
@@ -14519,8 +14778,11 @@ async function composerMount(){const t0=performance.now();clearSlot("composer");
  UI.slots.composer={mounted:true,ready:false};UI.mountedAppId="composer";await rememberAppForUser("composer");
  const fail=why=>{M.appMount.error=why;rec("app_mount","fail",{appId:"composer",error:why});setMountStatus("Composer: "+why)};
  if(!(await window.Exp7Lang.ready))return fail("the circuit language did not start");
- CM.st=window.Exp7Composer.start();
+ CM.st=window.Exp7Composer.start();CB.shas={};CB.sent={};
+ CB.code=await kvGet("global|composerBridge").then(v=>typeof v==="string"?v:null,()=>null);
+ if(CB.code)await composerLink(CB.code,false);
  if(!(await composerDraw()))return fail("its screen did not draw (see the failure records)");
+ composerTick();
  UI.slots.composer.ready=true;M.appMount.renderReady=true;M.appMount.readyMs=Math.round(performance.now()-t0);
  rec("app_mount","pass",{appId:"composer",readyMs:M.appMount.readyMs});setMountStatus(`App render-ready in ${M.appMount.readyMs} ms`);layoutReservedChrome()}
 /* one draw at a time; a draw asked for while one runs runs once more after it */
@@ -14534,16 +14796,65 @@ async function composerPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host
 /* the live text fields over the field boxes the screen drew; what is typed goes into the composer's state as it is typed */
 function composerFields(){const V=CM.view;CM.tf={};if(!V||!V.L||!V.r)return;let i=0;
  V.L.nodes.forEach(n=>{if(!n.tf||!n.hit)return;const f=n.tf,[x,y,w,h]=n.hit;
-  CM.tf[f]=V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...window.Exp7VM.fieldStyle(V.L.tokens),maxLength:window.Exp7Composer.NAME,
-   value:String(CM.st.fields[f]),placeholder:n.ph,label:n.ph,oninput:v=>{CM.st.fields[f]=v},onsubmit:()=>composerAct(f==="view"?"composer:newview":"composer:add")})});
+  CM.tf[f]=V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...window.Exp7VM.fieldStyle(V.L.tokens),maxLength:f==="code"?9:window.Exp7Composer.NAME,
+   value:String(CM.st.fields[f]),placeholder:n.ph,label:n.ph,oninput:v=>{CM.st.fields[f]=v},onsubmit:()=>composerAct(f==="view"?"composer:newview":f==="code"?"composer:connect":"composer:add")})});
  guardTextFieldPointer()}
 function composerNote(text,bad){CM.st.note={text,bad};composerDraw()}
-function composerAct(a){if(!CM.st||typeof a!=="string")return;
- if(a==="composer:copy"){const cb=navigator.clipboard;if(!cb||!cb.writeText)return composerNote("The prompt could not be copied: this browser gives no clipboard here.",true);
-  cb.writeText(window.Exp7Composer.prompt()).then(()=>composerNote("Copied. Paste it into your agent.",false),()=>composerNote("The prompt could not be copied: the browser refused the clipboard.",true));return}
- if(window.Exp7Composer.act(CM.st,a)===window.Exp7Fail.FAIL)rec("composer_act","fail",{act:a,note:CM.st.note&&CM.st.note.text});composerDraw()}
+function composerAct(a){if(!CM.st||typeof a!=="string")return;const C=window.Exp7Composer,F=window.Exp7Fail;
+ if(a==="composer:copy"){const cb=navigator.clipboard,p=C.prompt();if(p===F.FAIL)return composerNote("The prompt could not be copied: its bridge script is missing from this platform.",true);
+  if(!cb||!cb.writeText)return composerNote("The prompt could not be copied: this browser gives no clipboard here.",true);
+  cb.writeText(p).then(()=>composerNote("Copied. Paste it into your agent.",false),()=>composerNote("The prompt could not be copied: the browser refused the clipboard.",true));return}
+ if(a==="composer:connect"){const c=F.context("composer:code",()=>C.code(CM.st.fields.code),()=>{});
+  if(c===F.FAIL)return composerNote("A bridge code is 8 letters and digits as the bridge prints it, like 1A2B-3C4D.",true);
+  composerLink(c,true).then(()=>composerDraw());return}
+ if(C.act(CM.st,a)===F.FAIL)rec("composer_act","fail",{act:a,note:CM.st.note&&CM.st.note.text});else composerSave();composerDraw()}
 addEventListener("resize",()=>{if(UI.mountedAppId==="composer"&&CM.st)composerDraw()});
+
+/* the bridge: one request, its answer as { ok, status, value } or { ok:false, why }; it never throws */
+async function bridgeAsk(path,method,body){const C=window.Exp7Composer,init={method,headers:{"X-Exp7-Bridge":CB.code},cache:"no-store",signal:AbortSignal.timeout(4000)};
+ if(body!==undefined){init.headers["Content-Type"]="application/json";init.body=body}
+ const r=await fetch(C.BRIDGE.url+path,init).then(x=>x,e=>({why:"no bridge answered on this computer ("+(e&&e.name?e.name:"error")+")"}));if(r.why)return{ok:false,why:r.why};
+ const t=await r.text().then(x=>x,()=>null);if(t===null)return{ok:false,why:"the bridge's answer could not be read"};
+ if(t.length>C.BRIDGE.MAX_FILE)return{ok:false,why:"the bridge's answer is over 1 MiB"};
+ let v=null;const parsed=window.Exp7Fail.context("composer:bridge:json",()=>{v=JSON.parse(t);return true},()=>{});
+ if(!r.ok)return{ok:false,status:r.status,why:parsed===true&&v&&typeof v.error==="string"?"the bridge said "+r.status+": "+v.error:"the bridge said "+r.status};
+ return parsed===true?{ok:true,value:v}:{ok:false,why:"the bridge's answer is not JSON"}}
+/* composerLink(code, typed): ask the bridge who it is with this code; linked, keep the code and read the drafts */
+async function composerLink(code,typed){const C=window.Exp7Composer,F=window.Exp7Fail;CB.code=code;
+ const h=await bridgeAsk("/bridge","GET");
+ if(!h.ok){C.unlink(CM.st,h.status===403?"The bridge refused that code. Type the code your agent's bridge printed.":"No bridge answered on this computer, so nothing is saved here. Ask your agent to start it ("+h.why+").");
+  rec("composer_bridge","fail",{why:h.why});if(h.status===403&&!typed)CB.code=null;return false}
+ if(C.link(CM.st,h.value)===F.FAIL){rec("composer_bridge","fail",{why:"version"});return false}
+ if(typed)await kvPut("global|composerBridge",code).then(()=>1,()=>composerNote("The bridge is connected, but this browser did not keep its code: type it again next time.",true));
+ rec("composer_bridge","pass",{});CB.shas={};CB.sent={};await composerPull();await composerSave();return true}
+/* read the drafts list; read again only the drafts whose sha changed; hand them and the ids that are gone to Exp7Composer.take */
+async function composerPull(){const C=window.Exp7Composer;if(!CM.st.bridge)return;
+ const l=await bridgeAsk("/drafts","GET");if(!l.ok)return composerLost(l.why);
+ const list=l.value&&Array.isArray(l.value.drafts)?l.value.drafts.filter(d=>d&&typeof d.id==="string"&&typeof d.sha==="string"):null;
+ if(!list)return composerLost("its drafts list is not { drafts: [{ id, sha }] }");
+ const got=[],ids=list.map(d=>d.id),gone=Object.keys(CB.shas).filter(id=>ids.indexOf(id)<0);
+ for(const d of list){if(CB.shas[d.id]===d.sha)continue;const r=await bridgeAsk("/drafts/"+d.id,"GET");
+  got.push(r.ok?{id:d.id,value:r.value,sha:d.sha}:{id:d.id,why:r.why,sha:d.sha})}
+ gone.forEach(id=>{delete CB.shas[id];delete CB.sent[id]});
+ if(!got.length&&!gone.length)return;
+ const out=C.take(CM.st,got,gone);got.forEach(g=>{CB.shas[g.id]=g.sha});
+ out.taken.forEach(id=>{const d=C.draft(CM.st,id);CB.sent[id]=JSON.stringify(d)});
+ if(out.left.length)rec("composer_draft","fail",{left:out.left});composerDraw()}
+/* write each view whose draft is not what the bridge holds; one that fails fails alone and is tried again after the next act */
+async function composerSave(){const C=window.Exp7Composer;if(!CM.st.bridge)return;const bad=[];
+ for(const id of Object.keys(CM.st.atlas.views)){const s=JSON.stringify(C.draft(CM.st,id));if(CB.sent[id]===s)continue;
+  const r=await bridgeAsk("/drafts/"+id,"PUT",s);
+  if(r.ok&&r.value&&typeof r.value.sha==="string"){CB.sent[id]=s;CB.shas[id]=r.value.sha}else{bad.push(id+" ("+r.why+")");if(r.why&&!r.status)return composerLost(r.why)}}
+ if(bad.length){rec("composer_draft","fail",{unsaved:bad});composerNote("Not saved on this computer: "+bad.join("; ")+".",true)}}
+function composerLost(why){window.Exp7Composer.unlink(CM.st,"The bridge stopped answering, so nothing is saved on this computer until it is back ("+why+").");
+ rec("composer_bridge","fail",{why});composerDraw()}
+/* every 2 seconds while the composer is open: the drafts, or, with a code and no bridge, every 5 seconds a new link */
+function composerTick(){clearTimeout(CB.timer);if(UI.mountedAppId!=="composer"||!CM.st)return;
+ CB.timer=setTimeout(async()=>{if(UI.mountedAppId==="composer"&&!CB.busy){CB.busy=true;
+  if(CM.st.bridge)await composerPull();else if(CB.code&&(CB.said===null||Date.now()-CB.said>=5000)){CB.said=Date.now();if(await composerLink(CB.code,false))composerDraw()}
+  CB.busy=false}composerTick()},2000)}
 window.__exp7Composer=()=>CM;
+window.__exp7ComposerBridge=()=>CB;
 
 function availableApps(){
  // Apps shipped in this shell: Budget (the default) and Exp7 (the embedded lean demo and test harness).
@@ -14708,7 +15019,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.134",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.135",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
