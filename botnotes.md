@@ -612,6 +612,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-30 07:56 CT, Claude (alternatives through Budget's circuit, phase B7)
+
+- Matthew merged B6 (1.8.146). Alternatives now go through Budget's circuit: a new alternative (the new alternative screen) and the marks preferred and unavailable on a choice (the day item page and the alternatives panel). Built as Exp7 1.8.147, language 13, no Rust change.
+- Three events: `NewAlternative` (shared `Budget.AddAlternative`), `PreferChoice` (`Budget.Prefer`) and `ChoiceUnavailable` (`Budget.Unavailable`). `Budget.item` gains `alts` and `state`. A refused change saves nothing ("Save was not accepted." on the screen, "the mark was not accepted" on the panel).
+- `null` is gone from marks taken off: the key is dropped (before, `pref: null` and `userPick: null`, which fit no option). Strict fail and carry on: an item already saved with a `null` mark doesn't read in Budget's circuit, so any change to that item through the circuit (rename, schedule editor, day record, marks) fails alone; the rest of the atlas carries on. No migration. The requirements and plan switch flows still write `null` until they move.
+- Other changes: an alternative needs the item it replaces, with its values (before, it was saved alone); a first alternative needs its category named (before, it took the item's name); a choice marked unavailable can't be marked preferred (the screens never offered it, now the circuit refuses it too).
+- Compared with the screens' old ops on made-up items: 5,832 new alternatives and 480 marks, the same apart from the dropped keys.
+- Tests: exp7-jrender `tests/layer-lang.mjs` 16 new B7 checks, 258 in all.
+- Next flows: requirements, then the plan switch.
+
 ### 2026-11-30 06:43 CT, Claude (the day record through Budget's circuit, phase B6)
 
 - Matthew merged B5 (1.8.145). The day record screen ("Record what happened": as planned, a different cost, did not happen) now records through Budget's circuit. Built as Exp7 1.8.146, language 13, no Rust change.
