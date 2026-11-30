@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-30 15:30 CT, Claude (a new alternative from the panel through Budget's circuit, phase B10)
+
+- Matthew merged B9 (1.8.149). Adding an alternative in the alternatives panel now goes through Budget's circuit, built as Exp7 1.8.150, language 14, no Rust change: its Save fires `NewChoice` (shared `Budget.AddChoice`). The new choice takes the type, flow and category of the choice in use; when the item had no choices, a new category takes its place on its boards, with the item and the new choice as its choices, and goes on its type's board and the plan. An alternative the circuit refuses saves nothing, and the form says so.
+- `Budget.values` gains `isCategory`, `Budget.alts` gains `method`; a new internal `TypeBoardId` says whether a board is one of the type boards the atlas names.
+- Compared with the old saves on 2,112 made-up new alternatives (960 on an item with no choices, 1,152 on a category, each type, repeat, end date, cost and mark preferred, wherever the item sits): all the same.
+- Now refused: a name or category name over 60 characters, and a repeat the circuit doesn't know. `every` and `on` are saved only for their own repeat.
+- The panel's old save is gone from the lean; exp7-jrender keeps 1.8.149's copy as a test fixture. Tests: `tests/layer-lang.mjs` 18 new checks, 318 in all.
+- Next flow: the board's own saves (remove, rename, the amount's sign, the alternatives' marks), which still save their own ops.
+
 ### 2026-11-30 12:29 CT, Claude (the plan switch through Budget's circuit, phase B9)
 
 - Matthew merged B8 (1.8.148). The plan switch now goes through Budget's circuit, built as Exp7 1.8.149, language 14, no Rust change: Accept on a proposal in the alternatives panel (`AcceptProposal`, shared `Budget.Switch`) and Accept on the journal's requirements review (`AcceptSwitch`, `Budget.SwitchReviewed`: the copies for Reuse, the requirements written on the review, then the switch, all or nothing). A switch the circuit refuses saves nothing.
