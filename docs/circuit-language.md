@@ -658,7 +658,8 @@ exp7-budget-studies for testing.
   writes it as `{ input, result }`: `input` the sha256 of everything it used, `result` exactly `{ text, files }`, one
   line of at most 2000 characters and at most 32 files, each `{ name, sha256 }` with a path relative to the run's folder.
   The files stay on the person's computer. `approved` (each stage's approved input, or null) and `asked` (the change the
-  person asked for, or null) are written by the composer for the agent to read and are never taken from a draft. A run
+  person asked for, or null) are written by the composer for the agent to read and are never taken from a draft; when a
+  draft read from the bridge differs from the composer's view of it there, the composer writes it back. A run
   that is not exactly this fails its draft alone (`composer:draft:ID`). A repo view never carries a run.
 - **The person's part.** A stage the agent has written waits for review: the context view shows its line and its files
   with Approve and Ask for changes (with what to change, 1 to 2000 characters). An approval holds only for that run,
@@ -945,3 +946,20 @@ went on the next push. On a fresh page with no bridge, both views came in from t
 with nothing sent. This check found two bugs: a file not named `ID.json` was named "my view.json.json" in the note, and
 a view just written was read again on the next sync. Both were fixed (cf39eed), and the note was checked again on the new lean. The test page's
 storage was cleared after.
+
+The art stages (1.8.137, phase A6): checked in Chrome on Matthew's Mac (2026-11-30, the lean by its sha at faf4f0a, then
+33676c1 and 770aa9b, each matching release.json, made-up data only). The page's fetch was given a stand-in for the
+bridge that keeps drafts in memory (composer 2, `exp7-view-draft/2` only). In the layer's context view the brief was typed
+and Start pressed with real clicks: run1 started, stage 1 said "Waiting on your agent." and the other seven "Waits for the
+stage before it." When the agent wrote stage 1 (with an approval for it written into the draft too), the stage showed its
+line and files with Approve and Ask for changes, and the approval in the draft was not taken. A change asked for by a real
+click went into the draft as `asked`; the agent's new input put the stage back in review. Approve, clicked, opened stage 2
+and wrote the approval into the draft. When the agent changed stage 1's input it went back to review and stage 2 waited;
+the approved input again counted again. The other stages were approved in turn and the last by a real click: the layer
+passed and its view was what would go to the atlas repo (`exp7-view/1`), with no failure records. After a reload the
+kept approvals were read back and the layer had still passed; kept approvals that were not whole counted for nothing and
+the composer said so; a bridge for composer 1 left the composer unlinked with `APP_INVALID` (offered 1). This check found
+two bugs: the draft kept an old `asked` until the next act (fixed in 33676c1: a draft read from the bridge is written back
+where the composer's view differs), and the note that kept approvals could not be read was hidden by the bridge's note
+(fixed in 770aa9b: they are read after the bridge links). Both were checked again on the new lean. The test page's storage
+was cleared after.
