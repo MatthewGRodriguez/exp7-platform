@@ -257,6 +257,8 @@ impl<'a> Ev<'a> {
             match s {
                 Seg::Lit(k) => p.push(k.clone()),
                 Seg::Ex(e) => { let v = self.expr(e)?; p.push(self.seg(&v, pos_of(e))?); }
+                // saved, a full option is its value: `?` adds no key
+                Seg::Opt => {}
             }
         }
         Ok(p)
@@ -277,7 +279,12 @@ impl<'a> Ev<'a> {
             Root::Atlas => {
                 let mut path = Vec::with_capacity(segs.len());
                 for s in segs {
-                    match s { Seg::Lit(k) => path.push(k.clone()), Seg::Ex(e) => { let x = self.expr(e)?; path.push(self.seg(&x, pos_of(e))?); } }
+                    match s {
+                        Seg::Lit(k) => path.push(k.clone()),
+                        Seg::Ex(e) => { let x = self.expr(e)?; path.push(self.seg(&x, pos_of(e))?); }
+                        // `?` (language 13): the option there must be full; saved, it is its value, so no key is added
+                        Seg::Opt => if matches!(self.read(&path), None | Some(Val::Null)) { return soft("MISSING", pos, format!("{} is empty", shown(&path))); },
+                    }
                 }
                 let val = self.expr(v)?;
                 self.set_atlas(path, op, val, pos)
@@ -289,11 +296,16 @@ impl<'a> Ev<'a> {
             }
         }
     }
-    /// The keys of a part of a var: `.field` (true) or `[index]` (false), each with where it is written.
+    /// The keys of a part of a var: `.field` (true) or `[index]` (false), each with where it is written; `?` is `Unit`.
     pub(crate) fn keys(&mut self, segs: &[Seg], pos: Pos) -> R<Vec<(Val, bool, Pos)>> {
         let mut keys = Vec::with_capacity(segs.len());
         for s in segs {
-            match s { Seg::Lit(k) => keys.push((Val::Str(k.clone()), true, pos)), Seg::Ex(e) => keys.push((self.expr(e)?, false, pos_of(e))) }
+            match s {
+                Seg::Lit(k) => keys.push((Val::Str(k.clone()), true, pos)),
+                Seg::Ex(e) => keys.push((self.expr(e)?, false, pos_of(e))),
+                // `?`: into the option (language 13)
+                Seg::Opt => keys.push((Val::Unit, true, pos)),
+            }
         }
         Ok(keys)
     }
@@ -311,7 +323,7 @@ impl<'a> Ev<'a> {
     }
 
     fn set_atlas(&mut self, path: Vec<String>, op: SetOp, val: Val, pos: Pos) -> R<()> {
-        self.guard(&path, pos)?;
+        self.guard(&path, op, pos)?;
         // the value as JSON carries it: option fields become their values, or no key (phase O1)
         let ty = self.types.path_ty(&path);
         if let (Some(Ty::Opt(inner)), SetOp::Eq) = (&ty, op) {
@@ -380,17 +392,26 @@ impl<'a> Ev<'a> {
 
     /// Empties the option field at `path`: its key leaves its record, which must be there (MISSING otherwise). A key
     /// already gone stays gone.
-    /// A set doesn't write over what the circuit can't read (language 11). A map read leaves out an entry that doesn't fit
-    /// its type, so an entry can look missing and still hold what the person saved: a set of a whole map entry that is
-    /// there and doesn't fit fails (`SHAPE`), and nothing is written. A set of one field inside such an entry still writes
-    /// that field alone.
-    fn guard(&self, path: &[String], pos: Pos) -> R<()> {
+    /// A set doesn't write over what the circuit can't read. Language 11: a map read leaves out an entry that doesn't fit
+    /// its type, so an entry can look missing and still hold what the person saved; a set of a whole map entry that is
+    /// there and doesn't fit fails (`SHAPE`), and nothing is written. Language 13: an `=` set (or emptying an option)
+    /// of a whole struct, list or map that is there fails the same way unless the circuit reads all of it: it fits, and
+    /// holds no key and no map entry its type leaves out (`Types::covers`). A set of one field inside such a place still
+    /// writes that field alone, and a field that holds a single value is written over as before.
+    fn guard(&self, path: &[String], op: SetOp, pos: Pos) -> R<()> {
         let parent = match path.split_last() { Some((_, p)) => p, None => return Ok(()) };
-        if !matches!(self.types.path_ty(parent), Some(Ty::Map(_))) { return Ok(()); }
-        if let (Some(t), Some(raw)) = (self.types.path_ty(path), self.read(path)) {
-            if self.types.from_json(&raw, &t, 0).is_none() {
-                return hard("SHAPE", pos, format!("{} holds what isn't {}; a set doesn't write over it", shown(path), t.show()));
+        let (t, raw) = match (self.types.path_ty(path), self.read(path)) { (Some(t), Some(raw)) => (t, raw), _ => return Ok(()) };
+        let mut inner = &t;
+        while let Ty::Opt(x) = inner { inner = x; }
+        let whole = match inner { Ty::List(_) | Ty::Map(_) => true, Ty::Named(n) => self.types.fields(n).is_some(), _ => false };
+        if op == SetOp::Eq && whole {
+            if !self.types.covers(&raw, &t, 0) {
+                return hard("SHAPE", pos, format!("{} holds what isn't all read as {}; a set doesn't write over it", shown(path), t.show()));
             }
+            return Ok(());
+        }
+        if matches!(self.types.path_ty(parent), Some(Ty::Map(_))) && self.types.from_json(&raw, &t, 0).is_none() {
+            return hard("SHAPE", pos, format!("{} holds what isn't {}; a set doesn't write over it", shown(path), t.show()));
         }
         Ok(())
     }
@@ -887,6 +908,9 @@ fn change(cur: &mut Val, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Po
 fn step<'v>(v: &'v mut Val, k: &Val, field: bool, pos: Pos) -> R<&'v mut Val> {
     let kind = v.kind();
     let got = match (v, k) {
+        // `?`: a full option's value; an empty one is false (language 13)
+        (Val::Opt(x), Val::Unit) => return Ok(&mut **x),
+        (Val::Bool(false), Val::Unit) => return soft("MISSING", pos, "the option is empty".into()),
         (Val::Rec(r), Val::Str(key)) => r.get_mut(key),
         (Val::List(l), Val::Int(n)) if !field => if *n >= 0 { l.get_mut(*n as usize) } else { None },
         (_, k) => return hard("TYPE", pos, format!("{} can't be changed at {}", kind, k.kind())),

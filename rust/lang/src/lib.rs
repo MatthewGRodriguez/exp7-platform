@@ -16,7 +16,10 @@
 //! `M.F`, and `using { M }` or `using { /circuit/M }` for another circuit's public module. Phase A1 (apps in the atlas)
 //! gives every circuit the Atlas parts its app owns and the other circuits' shared write functions its app lists: a `set`
 //! on a part it doesn't own is refused (`OWNER`), a module may share `<transacts>` functions, and a call to another
-//! circuit's one that isn't listed is refused (`UNLISTED`), both at load. Exp7 is stricter than official Verse about failing first
+//! circuit's one that isn't listed is refused (`UNLISTED`), both at load. Language 13 lets a `set` place go into a full
+//! option with `?` (`set Atlas.items[I].values?.amount = option{5.0}`, failing alone when the option is empty), lets a
+//! struct hold itself through an option field (`phase := struct{then:?phase}`), and has an `=` set fail (`SHAPE`)
+//! rather than write over a whole struct, list or map in the Atlas that holds what the circuit doesn't read. Exp7 is stricter than official Verse about failing first
 //! and carrying on: see docs/circuit-language.md in exp7-platform.
 //!
 //! - Failable expressions: reading the atlas or a field that isn't there, a comparison that is false, `x?` on false,
@@ -47,7 +50,7 @@ use types::Ty;
 /// Bounds on what one request may carry.
 pub const MAX_SRC: usize = 1 << 20;
 pub const MAX_REQUEST: usize = 64 << 20;
-pub const VERSION: u32 = 12;
+pub const VERSION: u32 = 13;
 /// Bound on the Atlas parts a circuit owns and the shared write functions it lists.
 pub const MAX_GRANTS: usize = 256;
 

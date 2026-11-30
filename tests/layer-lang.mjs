@@ -10,7 +10,8 @@
  * version 10: option fields, as Verse has them (phase O1); version 11: a set doesn't write over a map entry the circuit can't
  * read, Exp7Lang.propose, and Budget's own flows saved through Budget's circuit: a cash or owned entry (phase B1), then an
  * activity or cost with its repeat and time (phase B2); version 12: a Sum of a list of floats is a float even when the
- * list is empty, and a pay entry with its deductions (phase B3), then a debt with its level payment (phase B4).
+ * list is empty, and a pay entry with its deductions (phase B3), then a debt with its level payment (phase B4), then the
+ * whole schedule editor (phase B5, language 13).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -81,7 +82,7 @@ export async function layerLang(load) {
   const blk = W.__blocks.find(b => b.id === 'circuit-wasm'), host = (W.__blocks.find(b => b.key === 'circuit-lang') || {}).code || '';
   C.ok('the lean embeds circuit-wasm', !!blk && blk.enc === 'b91');
   C.ok('the embedded module is rust/web/circuit.wasm', !!blk && sha(W.JRender.b91ToBytes(blk.code)) === sha(fs.readFileSync(WASM)), blk && sha(W.JRender.b91ToBytes(blk.code)));
-  C.ok('Exp7Lang starts (language version 12: a sum of no floats is 0.0)', (await L.ready) === true && L.status() === 'ready' && L.version() === 12, L.status());
+  C.ok('Exp7Lang starts (language version 13: a set goes into a full option, a struct holds itself through one)', (await L.ready) === true && L.status() === 'ready' && L.version() === 13, L.status());
   C.ok('Exp7Fail knows CIRCUIT_INVALID and CIRCUIT_FAILED', F.CODES.indexOf('CIRCUIT_INVALID') >= 0 && F.CODES.indexOf('CIRCUIT_FAILED') >= 0);
   C.ok('circuit-lang: no throw', !/\bthrow\b/.test(host));
   C.ok('circuit-lang: one try, around the WebAssembly calls only', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var p = x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
@@ -484,7 +485,7 @@ Pay.Subscribe(Paid)
   const A = W.Exp7AtlasApps, appsHost = (W.__blocks.find(b => b.key === 'atlas-apps') || {}).code || '';
   C.ok('atlas-apps: no throw, no try, no || defaults', appsHost.length > 0 && !/\bthrow\b/.test(appsHost) && !/\btry\s*\{/.test(appsHost)
     && !/(?:[^=!<>]=|\breturn)\s[^;\n]*\|\|/.test(appsHost.replace(/\/\*[\s\S]*?\*\//g, '')));
-  const rec = (id, more) => Object.assign({ format: 'exp7-app/1', id: id, name: id, language: 12, owns: [], using: [], uses: [], circuit: 'A()<computes>:int = 1\n' }, more);
+  const rec = (id, more) => Object.assign({ format: 'exp7-app/1', id: id, name: id, language: 13, owns: [], using: [], uses: [], circuit: 'A()<computes>:int = 1\n' }, more);
   const choresApp = rec('chores', { name: 'Chores', owns: ['chores'], circuit: CHORES });
   F.clear();
   const got = A.load({ builtIn: [choresApp], atlas: [
@@ -497,7 +498,7 @@ Pay.Subscribe(Paid)
     && got.apps.chores.builtIn === true && got.apps.ledger.owns.join() === 'ledger' && got.apps.ledger.circuit.owns.join() === 'ledger', JSON.stringify(got && got.owners));
   C.ok('apps: a record that isn\'t one, a language that doesn\'t match and an id a built-in has each keep only that app out (APP_INVALID)',
     ['apps:old:APP_INVALID', 'apps:half:APP_INVALID', 'apps:extra:APP_INVALID', 'apps:chores:APP_INVALID'].every(c => ctx.indexOf(c) >= 0)
-    && /written for language version 10; the language is version 12$/.test(F.records().find(r => r.context === 'apps:old').detail), JSON.stringify(ctx));
+    && /written for language version 10; the language is version 13$/.test(F.records().find(r => r.context === 'apps:old').detail), JSON.stringify(ctx));
   C.ok('apps: a claim on a built-in\'s part fails alone, and the app loads without it', ctx.indexOf('apps:ledger:owns:chores:APP_INVALID') >= 0);
   C.ok('apps: a shared write function the app lists is kept only when it is a <transacts> function of an app it uses',
     got.apps.ledger.uses.join() === '/chores/Tasks.Done' && ctx.indexOf('apps:ledger:uses:/chores/Tasks.Count:APP_INVALID') >= 0 && ctx.indexOf('apps:ledger:uses:/notes/Tasks.Done:APP_INVALID') >= 0, JSON.stringify(ctx));
@@ -804,6 +805,79 @@ Pay.Subscribe(Paid)
       && v.apr === 19.9 && v.terms === 36 && v.every === 30 && v.payment === 184.87 && v.asOf === '2026-11-14' && v.date === '2026-11-14'
       && sv.ops.some(o => o.path === 'components/' + A0.meta.boardIds.debt + '/items' && o.value === 'item:' + it.value.id)
       && sv.ops.some(o => o.path === 'components/' + A0.meta.calId + '/items' && o.value === 'item:' + it.value.id), JSON.stringify(got).slice(0, 700) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
+  }
+  /* phase B5 (Exp7 1.8.145, language 13): the schedule editor, whole. One occurrence (EditOccurrence, Budget.EditOne),
+   * this and every later one (EditFuture, Budget.EditFrom), the item's own schedule (EditSchedule, Budget.EditItem), and
+   * with no item a new cost (NewCost). The circuit's changes are compared with the ops the screen built before
+   * (BudgetFlows.occOps, and the merged values), applied to the same atlas. Made-up data only. */
+  C.ok('B5: Budget\'s circuit shares Budget.EditItem, EditOne and EditFrom and handles EditSchedule, EditOccurrence and EditFuture',
+    ['EditItem', 'EditOne', 'EditFrom'].every(f => new RegExp('Budget\\.' + f + '!').test(pub)) && !!bud
+    && ['EditSchedule', 'EditOccurrence', 'EditFuture'].every(e => bud.circuit.decls.some(d => d.kind === 'subscribe' && new RegExp(e).test(d.name + (d.event || '')))), pub);
+  {
+    const BF = W.BudgetFlows, cl = x => JSON.parse(JSON.stringify(x));
+    const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    const on = (w, ops) => { w = cl(w); for (const o of ops) { const q = o.path.split('/'), k = q.pop(); let t = w; for (const x of q) { if (t[x] === undefined) t[x] = {}; t = t[x]; }
+      if (o.op === 'drop') delete t[k]; else if (o.op === 'add' && Array.isArray(t[k])) t[k].push(o.value); else if (o.op === 'remove') t[k] = t[k].filter(x => x !== o.value); else t[k] = cl(o.value); } return w; };
+    const sa = () => ({ meta: { calId: 'cal', boardIds: { expense: 'be' } }, joys: {}, components: { cal: { items: ['item:r1', 'item:r2', 'item:r3'] }, be: { items: [] } },
+      items: {
+        r1: { name: 'Gym', values: { type: 'expense', flow: 'out', charge: 'per', amount: -20, date: '2026-11-02', repeat: 'every', every: 7, time: '08:00', allDay: false,
+          ex: { '2026-11-09': { amount: -25 }, '2026-11-23': { time: '09:00' }, '2026-11-16': { moved: '2026-11-17' } },
+          then: { delta: true, cut: '2026-11-30', date: '2026-11-30', amount: -30, ex: { '2026-12-07': { amount: -31 }, '2026-12-21': { amount: -33 } },
+            then: { delta: true, cut: '2026-12-14', date: '2026-12-14', amount: -40 } } } },
+        r2: { name: 'Pay', values: { type: 'income', flow: 'in', charge: 'per', amount: 1000, date: '2026-11-06', repeat: 'every', every: 14, allDay: true } },
+        r3: { name: 'Odd', values: { amount: -5, date: '2026-11-02', repeat: 'every', every: 7, ex: { '2026-11-09': { amount: -6, was: null } } } },
+        r4: { name: 'Bare' }, r5: { name: 'Off', values: { amount: -3, note: 'kept', date: '2026-11-01', time: '07:00' } } } });
+    /* the screen's args for an occurrence edit, as the schedule editor gives them */
+    const occ = (w, en, cc, scope, day) => { const a = { Entry: en.id, Name: w.items[en.id].name, Target: en.tid, Depth: en.path.length, Key: en.exKey, C: cc };
+      if (scope === 'once') return ['EditOccurrence', a]; let ph = w.items[en.tid].values; en.path.forEach(k => { ph = ph[k]; });
+      return ['EditFuture', Object.assign(a, { Day: day, First: !!en.first, Later: Object.keys(ph.ex || {}).filter(k => k > en.exKey).sort(), KeepNext: !!(ph.then && String(ph.then.date) > String(cc.moved || day)) })]; };
+    let n5 = 0; const bad5 = [];
+    for (const id of ['r1', 'r2']) for (const day of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-17', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'])
+      for (const cc of [{ amount: -50 }, { time: '10:30' }, { time: '' }, { moved: '2026-12-31' }, { amount: -7, time: '06:15', moved: '2026-12-30' }, { amount: -20 }]) for (const scope of ['once', 'future']) {
+        const w = sa(), en = BF.entryOn(w, id, day); if (!en || !en.repeating) continue; n5++;
+        const want = on(w, BF.occOps(w, en, cc, scope, day)), [ev, a] = occ(w, en, cc, scope, day); F.clear(); const got = JB.budgetChange(w, ev, a);
+        if (got === F.FAIL || canon(on(w, got)) !== canon(want) || canon(w) !== canon(sa())) bad5.push([id, day, cc, scope, got === F.FAIL ? F.records() : got]); }
+    C.ok('B5: every occurrence edit (one, or this and every later one, over overrides and phases two deep) from Budget\'s circuit leaves the atlas as the screen\'s old ops did (' + n5 + ' edits)',
+      n5 === 240 && bad5.length === 0, JSON.stringify(bad5.slice(0, 3)));
+    /* the schedule of a saved item: before, the screen set the whole values, merged with what it read */
+    const rv = (d, when) => { const v = {}; if (d.repeat === 'every') { v.repeat = 'every'; v.every = +d.every; } else if (d.repeat === 'mdays') { v.repeat = 'monthdays'; v.on = d.on; } else if (d.repeat === 'none') v.repeat = 'once';
+      if (d.time) { v.time = d.time; v.allDay = false; } else v.allDay = true; return v; };
+    let m5 = 0; const badI = [];
+    for (const eid of ['r1', 'r2', 'r4', 'r5']) for (const d of [{ name: '', repeat: '' }, { name: 'New name', repeat: 'every', every: 3, time: '09:45' }, { name: 'Gym', repeat: 'mdays', on: [1, 15] }, { name: '', repeat: 'none', time: '23:00' }]) for (const amount of [0, 12.5]) {
+      const w = sa(), it = w.items[eid], iv = it.values || {}, sg = (iv.flow === 'in' || iv.type === 'income') ? 1 : -1, when = '2026-11-20', r = rv(d, when), old = [];
+      if (d.name && d.name !== it.name) old.push({ path: 'items/' + eid + '/name', op: 'set', value: d.name });
+      const vals = Object.assign({}, iv, r, { charge: 'per', amount: sg * amount, date: when }); old.push({ path: 'items/' + eid + '/values', op: 'set', value: vals });
+      if (w.components.cal.items.indexOf('item:' + eid) < 0) old.push({ path: 'components/cal/items', op: 'add', value: 'item:' + eid });
+      F.clear(); m5++; const got = JB.budgetChange(w, 'EditSchedule', { Item: eid, Name: d.name || it.name, Amount: amount, When: when, Repeat: r.repeat || '', Every: r.repeat === 'every' ? r.every : 0, Days: r.on || [], Time: r.time || '' });
+      if (got === F.FAIL || canon(on(w, got)) !== canon(on(w, old))) badI.push([eid, d, amount, got === F.FAIL ? F.records() : got]); }
+    C.ok('B5: every schedule edit of a saved item (name, amount, day, repeat, time; with values or none, on the calendar or not) from Budget\'s circuit leaves the atlas as the screen\'s old ops did (' + m5 + ' edits)',
+      m5 === 32 && badI.length === 0, JSON.stringify(badI.slice(0, 3)));
+    /* an override already there takes only what changes: a key the circuit doesn't name stays */
+    const wk = sa(); wk.items.r1.values.ex['2026-11-09'].tag = 'mine'; F.clear();
+    const gk = JB.budgetChange(wk, 'EditOccurrence', { Entry: 'r1', Name: 'Gym', Target: 'r1', Depth: 0, Key: '2026-11-09', C: { amount: -60 } });
+    C.ok('B5: one occurrence\'s change writes only the field it changes; the override\'s other keys stay as saved',
+      gk !== F.FAIL && JSON.stringify(gk) === '[{"path":"items/r1/values/ex/2026-11-09/amount","op":"set","value":-60}]', JSON.stringify(gk) + JSON.stringify(F.records()));
+    const occBad = [['an override that holds was: null (null fits no option)', 'EditOccurrence', { Entry: 'r3', Name: 'Odd', Target: 'r3', Depth: 0, Key: '2026-11-09', C: { amount: -9 } }],
+      ['a key that is not a day', 'EditOccurrence', { Entry: 'r1', Name: 'Gym', Target: 'r1', Depth: 0, Key: '2026-11', C: { amount: -9 } }],
+      ['a time that is not HH:MM', 'EditOccurrence', { Entry: 'r1', Name: 'Gym', Target: 'r1', Depth: 0, Key: '2026-11-09', C: { time: '9:30' } }],
+      ['a phase that is not there', 'EditOccurrence', { Entry: 'r2', Name: 'Pay', Target: 'r2', Depth: 1, Key: '2026-11-20', C: { amount: 900 } }],
+      ['an empty name', 'EditOccurrence', { Entry: 'r1', Name: '', Target: 'r1', Depth: 0, Key: '2026-11-09', C: { amount: -9 } }],
+      ['a later day with no override', 'EditFuture', { Entry: 'r1', Name: 'Gym', Target: 'r1', Depth: 0, Key: '2026-11-09', Day: '2026-11-09', First: false, Later: ['2026-11-10'], KeepNext: true, C: { amount: -9 } }],
+      ['an item that is not there', 'EditSchedule', { Item: 'nope', Name: 'X', Amount: 1, When: '2026-11-20', Repeat: '', Every: 0, Days: [], Time: '' }],
+      ['days of the month with none named', 'EditSchedule', { Item: 'r2', Name: 'Pay', Amount: 1, When: '2026-11-20', Repeat: 'monthdays', Every: 0, Days: [], Time: '' }],
+      ['an amount below 0', 'EditSchedule', { Item: 'r2', Name: 'Pay', Amount: -1, When: '2026-11-20', Repeat: '', Every: 0, Days: [], Time: '' }]];
+    occBad.forEach(([why, ev, a]) => { F.clear(); const r = JB.budgetChange(sa(), ev, a), rr = F.records();
+      C.ok('B5: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:' + ev + ', nothing saved',
+        r === F.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
+  }
+  {
+    const c = SCREEN_CASES.find(x => x.name === 'edit a scheduled item'), H = await homeOn(load, 'base', c, 390), HW = H.W, h = H.h, got = [];
+    h.context = { id: 'b5test' }; HW.__exp7ViewsPropose = { b5test: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve(null); } };
+    HW.Exp7Fail.clear(); await h.saveJournal();
+    const sv = got[0];
+    C.ok('B5: saving the schedule editor on Budget\'s screen saves the change Budget\'s circuit made, through the views host',
+      got.length === 1 && sv.src === 'journal:save' && sv.ops.length >= 1 && sv.ops.every(o => /^items\/groceries11\/|^components\//.test(o.path)) && HW.Exp7Fail.records().length === 0,
+      JSON.stringify(got).slice(0, 700) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
   }
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };

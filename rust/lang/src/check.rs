@@ -153,11 +153,12 @@ fn ty_ok(t: &Ty, types: &Types, left: &[String], result: bool) -> Result<(), Why
     }
 }
 
-/// The struct names a type holds directly (not through a list or map, which may be empty).
+/// The struct names a type holds directly (not through a list, a map or an option, which may be empty).
 fn holds(t: &Ty, out: &mut Vec<String>) {
     match t {
         Ty::Named(n) => out.push(n.clone()),
-        Ty::Opt(x) => holds(x, out),
+        // an option may be empty, so a struct holds itself through one (language 13), as through a list or map
+        Ty::Opt(_) => {}
         Ty::Tuple(l) => for x in l { holds(x, out); },
         _ => {}
     }
@@ -212,7 +213,9 @@ pub fn check(mut decls: Vec<Decl>, bad: &mut Vec<Invalid>, grants: &Grants) -> V
         let why = if taken { Some(format!("{} is already a name", name)) }
             else if tdecl.iter().any(|t| t.1 == *name) { Some(format!("{} is declared twice; the first one is kept", name)) }
             else if let Some(m) = members.iter().enumerate().find(|(j, m)| members[..*j].contains(m)).map(|x| x.1) { Some(format!("{} is named twice", m)) }
-            else if let Some(m) = members.iter().find(|m| KEYWORDS.contains(&m.as_str())) { Some(format!("{} is a keyword", m)) }
+            // a struct's field may be a word the language keeps (`.then`, language 13), since it is only read after a dot
+            // or before := in its struct; an enum's value may not
+            else if let Some(m) = members.iter().find(|m| matches!(d, Decl::Enum { .. }) && KEYWORDS.contains(&m.as_str())) { Some(format!("{} is a keyword", m)) }
             else if matches!(d, Decl::Enum { .. }) && members.is_empty() { Some(format!("{} has no values", name)) }
             else { None };
         match why {
@@ -236,7 +239,7 @@ pub fn check(mut decls: Vec<Decl>, bad: &mut Vec<Invalid>, grants: &Grants) -> V
                 if types.fields(name).is_none() { continue; }
                 for (f, t, p) in fields {
                     if let Err(w) = ty_ok(t, &types, &left_types, false) { out = Some((*i, w, *p)); break; }
-                    // holds itself: a struct reached from its own fields without a list or map in between
+                    // holds itself: a struct reached from its own fields without a list, map or option in between
                     let mut seen: Vec<String> = Vec::new();
                     let mut todo = Vec::new();
                     holds(t, &mut todo);
@@ -576,6 +579,10 @@ impl<'a> Ck<'a> {
             (Ty::List(x), Seg::Ex(e)) => { self.want(e, &Ty::Int, ctx, pos, "a list's index"); (**x).clone() }
             (Ty::Empty, Seg::Ex(e)) => { self.expr(e, ctx); Ty::Empty }
             (Ty::Empty, Seg::Lit(_)) => Ty::Empty,
+            // `?` in a set place goes into the option, which must be full (language 13)
+            (Ty::Opt(x), Seg::Opt) => (**x).clone(),
+            (Ty::Empty, Seg::Opt) => Ty::Empty,
+            (_, Seg::Opt) => self.ty_wrong(pos, format!("? goes into an option, not {}", t.show())),
             (_, Seg::Lit(k)) => self.ty_wrong(pos, format!(".{} reads a struct, not {}", k, t.show())),
             (_, Seg::Ex(e)) => { self.expr(e, ctx); self.ty_wrong(pos, format!("{} can't be indexed", t.show())) }
         }
@@ -606,7 +613,7 @@ impl<'a> Ck<'a> {
             }
             Stmt::Ex(e) => self.expr(e, ctx),
             Stmt::Set(root, segs, op, v, pos) => {
-                let indexed = segs.iter().any(|z| matches!(z, Seg::Ex(_)));
+                let indexed = segs.iter().any(|z| matches!(z, Seg::Ex(_) | Seg::Opt));
                 let target = match root {
                     Root::Atlas => {
                         self.needs(Heap::Transacts, *pos, "changes the Atlas with set");

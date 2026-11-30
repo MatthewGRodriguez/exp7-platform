@@ -30,8 +30,10 @@
 use crate::lex::{blank_comments, lex, lex_at, Pos, TPart, Tok, T};
 use crate::types::Ty;
 
+/// A part of a path: `.field`, `[index]`, or (in a `set` place, language 13) `?`, which goes into an option that must
+/// be full (`set Atlas.items[I].values?.amount = ...`).
 #[derive(Clone, Debug)]
-pub enum Seg { Lit(String), Ex(Expr) }
+pub enum Seg { Lit(String), Ex(Expr), Opt }
 
 /// A part of text with `{...}` in it.
 #[derive(Clone, Debug)]
@@ -348,7 +350,8 @@ type R<X> = Result<X, (Pos, String)>;
 type Args = (Vec<Expr>, Vec<(String, Expr)>);
 
 /// The parser: tokens, where it is, how deep it has nested, and each line's indent (the column of its first token).
-struct P { t: Vec<T>, i: usize, depth: u32, ind: Vec<(u32, u32)> }
+/// The parser: the tokens, where it is, how deep, each line's indent, and the indents of the ifs it is inside (for `else`).
+struct P { t: Vec<T>, i: usize, depth: u32, ind: Vec<(u32, u32)>, ifs: Vec<u32> }
 
 fn show(t: &Tok) -> String {
     match t {
@@ -372,7 +375,7 @@ impl P {
             if matches!(x.t, Tok::Nl | Tok::Eof) { continue; }
             if k == 0 || matches!(t[k - 1].t, Tok::Nl) { ind.push((x.pos.line, x.pos.col)); }
         }
-        P { t, i: 0, depth, ind }
+        P { t, i: 0, depth, ind, ifs: Vec::new() }
     }
     /// The indent of a line: the column its first token is at.
     fn indent(&self, line: u32) -> u32 { self.ind.iter().find(|x| x.0 == line).map_or(1, |x| x.1) }
@@ -462,7 +465,9 @@ impl P {
             while matches!(self.pk(), Tok::Nl) || self.is_p(",") { self.nx(); }
             if self.is_p("}") { self.nx(); break; }
             let p = self.pos();
-            let n = self.name()?;
+            // a struct's field may be any name, a word the language keeps included (then:?phase, language 13), as a
+            // key in the Atlas may; an enum's value is a name
+            let n = if typed { self.key()? } else { self.name()? };
             let t = if typed { self.eat_p(":")?; Some(self.ty()?) } else { None };
             v.push((n, t, p));
             if !(matches!(self.pk(), Tok::Nl) || self.is_p(",") || self.is_p("}")) { return self.err("\",\", a new line or \"}\""); }
@@ -491,7 +496,7 @@ impl P {
             if self.is_kw("struct") {
                 self.nx();
                 let fields = if self.is_p(":") {
-                    self.lines(|p, _| { let at = p.pos(); let n = p.name()?; p.eat_p(":")?; Ok((n, p.ty()?, at)) })?
+                    self.lines(|p, _| { let at = p.pos(); let n = p.key()?; p.eat_p(":")?; Ok((n, p.ty()?, at)) })?
                 } else { self.members(true)?.into_iter().map(|(n, t, p)| (n, t.unwrap_or(Ty::Void), p)).collect() };
                 Decl::Struct { name, fields, pos }
             } else if self.is_kw("enum") {
@@ -664,6 +669,7 @@ impl P {
             let tpos = self.pos();
             let target = self.postfix()?;
             let (root, segs) = match lpath(target) { Some(x) => x, None => return Err((tpos, "set changes a var, a part of one, or a place in the Atlas".into())) };
+            if matches!(segs.last(), Some(Seg::Opt)) { return Err((tpos, "a set place goes on after ?: X?.field or X?[K]".into())); }
             let op = match self.pk() {
                 Tok::P("=") => SetOp::Eq, Tok::P("+=") => SetOp::Add, Tok::P("-=") => SetOp::Sub, Tok::P("*=") => SetOp::Mul, Tok::P("/=") => SetOp::Div,
                 _ => return self.err("\"=\", \"+=\", \"-=\", \"*=\" or \"/=\""),
@@ -915,6 +921,13 @@ impl P {
     fn if_form(&mut self, pos: Pos) -> R<Expr> {
         self.nx();
         let head = self.indent(pos.line);
+        self.ifs.push(head);
+        let r = self.if_arms(pos, head);
+        self.ifs.pop();
+        r
+    }
+    #[inline(never)]
+    fn if_arms(&mut self, pos: Pos, head: u32) -> R<Expr> {
         let (mut arms, mut els) = (Vec::new(), None);
         loop {
             // `(c, d)` then a body, or `then` and one statement; or `:`, one condition a line, and `then`
@@ -933,6 +946,9 @@ impl P {
             // `else` may start the next line, lined up with the if
             let save = self.i; self.skip_nl();
             if !self.is_kw("else") { self.i = save; break; }
+            // an else lined up with an if further out is that if's (language 13: before, it was refused)
+            let outer = self.ifs.len().saturating_sub(1);
+            if self.starts_line() && self.pos().col < head && self.ifs[..outer].contains(&self.pos().col) { self.i = save; break; }
             if self.starts_line() && self.pos().col != head { return Err((self.pos(), "else isn't lined up with its if".into())); }
             self.nx();
             if self.is_kw("if") { self.nx(); continue; }
@@ -978,7 +994,7 @@ impl P {
             while matches!(self.pk(), Tok::Nl) || self.is_p(",") { self.nx(); }
             if self.is_p("}") { self.nx(); break; }
             let p = self.pos();
-            let f = self.name()?;
+            let f = self.key()?;
             self.eat_p(":=")?;
             let e = self.expr()?;
             v.push((f, e, p));
@@ -989,15 +1005,18 @@ impl P {
     }
 }
 
-/// What a `set` changes, read from its target: `Atlas.a.b[K]`, or a var `X` with `.field` and `[index]` parts.
+/// What a `set` changes, read from its target: `Atlas.a.b[K]`, or a var `X` with `.field` and `[index]` parts; `?` goes
+/// into a full option (language 13).
 fn lpath(e: Expr) -> Option<(Root, Vec<Seg>)> {
     match e {
         Expr::At(r, mut s, _) => { s.insert(0, Seg::Lit(r)); Some((Root::Atlas, s)) }
         Expr::Name(n, _) => Some((Root::Local(n), Vec::new())),
         // `X[I]` on a name parses as a bracket call
         Expr::Call(n, mut a, k, true, _) if a.len() == 1 && k.is_empty() => Some((Root::Local(n), vec![Seg::Ex(a.remove(0))])),
-        Expr::Field(a, f, _) => { let (r, mut s) = lpath(*a)?; if matches!(r, Root::Atlas) { return None; } s.push(Seg::Lit(f)); Some((r, s)) }
-        Expr::Index(a, i, _) => { let (r, mut s) = lpath(*a)?; if matches!(r, Root::Atlas) { return None; } s.push(Seg::Ex(*i)); Some((r, s)) }
+        // on the Atlas, `.f` and `[K]` are part of the place itself until a `?` (language 13)
+        Expr::Field(a, f, _) => { let (r, mut s) = lpath(*a)?; if matches!(r, Root::Atlas) && !s.iter().any(|z| matches!(z, Seg::Opt)) { return None; } s.push(Seg::Lit(f)); Some((r, s)) }
+        Expr::Index(a, i, _) => { let (r, mut s) = lpath(*a)?; if matches!(r, Root::Atlas) && !s.iter().any(|z| matches!(z, Seg::Opt)) { return None; } s.push(Seg::Ex(*i)); Some((r, s)) }
+        Expr::Query(a, _) => { let (r, mut s) = lpath(*a)?; s.push(Seg::Opt); Some((r, s)) }
         _ => None,
     }
 }
