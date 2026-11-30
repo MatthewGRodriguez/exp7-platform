@@ -1285,3 +1285,11 @@ with nothing recorded as failed: its first occurrence only (6.25 at 07:30, an ov
 later occurrence from two weeks on (5.50, a new phase cut on that day), and its own schedule with no repeat (the item's
 amount, day and repeat, its other values kept). The same page error as for 1.8.142 showed while moving the pointer
 (`fillState`, in code this change doesn't touch). The test page's storage was cleared after.
+
+1.8.146 (the day record screen through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean
+loaded from the branch with its sha256 matching `release.json` and the language at version 13. A made-up activity every
+14 days (6.00, all day) was added, then recorded on its first day as a different cost, this occurrence only: the day's
+override read `actual`, outcome `changed`, the new amount and `unplanned: true`, and the day's schedule showed the new
+amount. Recording the same day as planned then took the amount and `unplanned` off and left outcome `done`; the item's
+own amount stayed 6.00. Both saved through Budget's circuit with nothing recorded as failed. The test page's storage was
+cleared after.
