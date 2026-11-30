@@ -185,6 +185,12 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — Budget in the app format, phase A7 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.139)
+
+- `tests/layer-lang.mjs`: the `builtin-apps` block now holds the composer then Budget. Eight new A7 checks (made-up data): the built-in apps load together with nothing left out and Budget owns `items`, `joys` and `components`; Budget's circuit shares `Budget.Rename`, `Show` and `Hide`; a person's app lists them, while one that claims Budget's `items` is refused that claim and its set is left out (`OWNER`); each function's work and its failures, each alone and changing nothing; an unlisted call is left out (`UNLISTED`). 120 checks.
+- `tests/layer-composer.mjs`: the composer is the first record in `builtin-apps`, once (Budget follows it). 167 checks.
+- The full run shows only the three failures already known before this phase.
+
 ## 2026-11-30 — each layer's art in the atlas repo (branch `claude/project-thread-18ld30`, Exp7 1.8.138)
 
 - Matthew chose this before Budget: each layer's art goes to the atlas repo with its view. The Views stage's files are the layer's art (1 to 32, .svg, .png, .webp or .json), checked on approval; approving releases them; the view file is `exp7-view/2` (each layer `{ id, name, art }`) and each art file is written first as `art/SHA256.EXT`, read through the bridge from the run's folder and checked against its hash. Composer and bridge version 3.
