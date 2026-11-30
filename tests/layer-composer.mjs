@@ -212,6 +212,8 @@ export async function layerComposer(load) {
   C.ok('each repo file is its own fail point: a good one comes in with its layers past their stages, the bad ones are left out and said', o2.taken.join() === 'home' && o2.left.map(l => l.id).join() === 'bad,gone'
     && names(r2.atlas.views.home) === 'sky,hill' && CO.established(r2, 'home') !== null && CO.toPush(r2).length === 0 && /Left out from your atlas repo: views\/bad\.json/.test(r2.note.text), JSON.stringify(o2));
   CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', why: 'is not JSON' }]);
+  const r2b = CO.start(); CO.repo(r2b, [{ id: 'my view.json', file: 'my view.json', why: 'is not named ID.json' }, { id: 'odd', why: 'is not JSON' }]);
+  C.ok('a file not named ID.json is said by its own name', r2b.note.text === 'Left out from your atlas repo: views/my view.json (is not named ID.json); views/odd.json (is not JSON).', r2b.note.text);
   C.ok('a file that fails after it was read keeps what was known of it', 'home' in r2.repo.views && !('bad' in r2.repo.views));
   CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['moon', 'Moon'], ['sky', 'Sky'], ['hill', 'Hill']]) }]);
   C.ok('a layer another computer added comes in, past its stages, and nothing is sent back', names(r2.atlas.views.home) === 'moon,sky,hill' && CO.toPush(r2).length === 0);

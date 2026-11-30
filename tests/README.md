@@ -233,7 +233,7 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   preflight, keeping and giving back a draft, refusing bad writes, a second bridge stopping). Needs `python3` and the port
   free. Since 1.8.136 (phase A5) the atlas repo: what is established and sent, removing and moving a layer going live at
   once, each repo file its own fail point, views coming in from the repo, the joins on a conflict, holding after a second
-  failure, and `fromRepo`. 106 checks.
+  failure, and `fromRepo`. 107 checks.
 - `testpage.mjs` (2026-11-22): the test page (`testpage/index.html`) loads a lean's shared blocks as the lean does.
   `testpage/shared.js` plans each block: a block with no type runs (jrender and jrender-images from `src/`), a data block
   (`type="text/plain"`: the art packs and `circuit-wasm`) goes in as the same tag with its own attributes and text and is
