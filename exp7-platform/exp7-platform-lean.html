@@ -13904,8 +13904,8 @@ if __name__ == '__main__':
     var d = {}; v.layers.forEach(function (l) { if (r.layers.some(function (x) { return x.id === l.id; }) || isDone(st, vid, l.id)) d[l.id] = true; });
     return d;
   }
-  /* repo(st, list) -> { taken, left }: the whole views folder as the shell read it, [{ id, value }], or [{ id, why }] for a
-   * file it could not read. Each file is its own fail point (composer:repo:ID): one that fails is left out alone, and what was
+  /* repo(st, list) -> { taken, left }: the whole views folder as the shell read it, [{ id, value }], or [{ id, why, file }] for a
+   * file it could not read (file: its name, when that is not ID.json). Each file is its own fail point (composer:repo:ID): one that fails is left out alone, and what was
    * known of it stays. A view the repo holds and this computer does not comes in; one both hold takes the repo's changes since
    * it was last read (merge). A view gone from the repo stays here as a draft whose stages have to pass again. */
   function repo(st, list) {
@@ -13920,12 +13920,12 @@ if __name__ == '__main__':
         var m = v ? merge(own(was, g.id) ? was[g.id] : r, v, r) : copyView(r); if (m === FAIL) return FAIL;
         tx.stage(function () { now[g.id] = r; st.atlas.views[g.id] = m; st.done[g.id] = marks(st, g.id, m, r); out.taken.push(g.id); });
         return true;
-      }, function (f) { if (own(was, g.id)) now[g.id] = was[g.id]; out.left.push({ id: g.id, why: f.detail }); });
+      }, function (f) { if (own(was, g.id)) now[g.id] = was[g.id]; out.left.push({ id: g.id, file: typeof g.file === 'string' ? g.file : g.id + '.json', why: f.detail }); });
     });
     Object.keys(was).forEach(function (id) { if (!own(listed, id)) delete st.done[id]; });
     st.repo = { views: now };
     if (st.view !== null && !viewOf(st, st.view)) st.view = null;
-    if (out.left.length) st.note = { text: 'Left out from your atlas repo: ' + out.left.map(function (l) { return REPO.folder + '/' + l.id + '.json (' + l.why + ')'; }).join('; ') + '.', bad: true };
+    if (out.left.length) st.note = { text: 'Left out from your atlas repo: ' + out.left.map(function (l) { return REPO.folder + '/' + l.file + ' (' + l.why + ')'; }).join('; ') + '.', bad: true };
     return out;
   }
   /* pushed(st, id, f): the repo now holds file f for view id */
@@ -15019,7 +15019,7 @@ async function readAtlasViews(L){const C=window.Exp7Composer;if(RV.reading||!L||
   const files=entries.filter(e=>e&&e.type==="file"),key=JSON.stringify(files.map(e=>[e.name,e.sha]));if(key===RV.key)return;
   const list=[],shas={};let unread=false;
   for(const e of files.slice().sort((a,b)=>a.name<b.name?-1:1)){const m=/^([A-Za-z][A-Za-z0-9_]{0,39})\.json$/.exec(e.name),id=m?m[1]:e.name;
-   if(!m){list.push({id,why:"is not named ID.json"});continue}
+   if(!m){list.push({id,file:e.name,why:"is not named ID.json"});continue}
    if(list.filter(x=>x.value!==undefined).length>=window.Exp7Composer.MAX){list.push({id,why:"is past the 64 views a repo holds"});continue}
    if(!(e.size<=C.REPO.MAX_FILE)){list.push({id,why:"is over 1 MiB"});continue}
    const had=RV.files[e.name];if(had&&had.sha===e.sha){list.push(had.item);shas[id]=e.sha;continue}
@@ -15040,7 +15040,7 @@ async function viewNow(L,id){const r=await gh("/repos/"+L.owner+"/"+L.repo+"/con
  let v;try{v=JSON.parse(decodeURIComponent(escape(atob(r.data.content.replace(/\n/g,"")))))}catch{return{ok:false,why:"it is not JSON"}}return{ok:true,value:v,sha:r.data.sha}}
 async function viewPut(L,id,f,sha){const body={message:"exp7 view "+id,content:b64(JSON.stringify(f,null,1)+"\n"),branch:L.branch};if(sha)body.sha=sha;
  return gh("/repos/"+L.owner+"/"+L.repo+"/contents/"+window.Exp7Composer.REPO.folder+"/"+id+".json",{method:"PUT",tok:L.tok,body})}
-function viewWrote(id,f,w){const C=window.Exp7Composer;C.pushed(CM.st,id,f);RV.shas[id]=w.data&&w.data.content?w.data.content.sha:null;delete RV.failed[id];
+function viewWrote(id,f,w){const C=window.Exp7Composer;C.pushed(CM.st,id,f);RV.shas[id]=w.data&&w.data.content?w.data.content.sha:null;delete RV.failed[id];if(RV.shas[id])RV.files[id+".json"]={sha:RV.shas[id],item:{id,value:f}};
  const i=RV.list.findIndex(x=>x.id===id),item={id,value:f};if(i>=0)RV.list[i]=item;else RV.list.push(item);rec("composer_push","pass",{view:id})}
 /* write each established view the repo does not hold yet; each view fails alone */
 async function composerPush(){const C=window.Exp7Composer,F=window.Exp7Fail,L=S.cfg;if(!CM.st||!L||RV.busy||RV.list===null)return;RV.busy=true;
