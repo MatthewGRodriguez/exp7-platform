@@ -1173,3 +1173,11 @@ On Budget's add an activity screen a made-up activity (a name, 07:30, every 14 d
 the item had its repeat and time, was on the expense board and the calendar, and showed at 07:30 on the day's schedule.
 One page error showed while moving the pointer between screens (`fillState` reading a layout that is gone, in code this
 change doesn't touch). The test page's storage was cleared after.
+
+1.8.143 (Budget's third own flow, pay with its deductions, and language 12) was checked in Chrome on Matthew's Mac on
+2026-11-30, the lean loaded from the branch with its sha256 matching `release.json` and the language at version 12. On
+Budget's add pay screen a made-up pay entry (a payee, gross 1,500.00, every 14 days, one 12.5% deduction, take-home
+1,312.50 as the screen worked it out) saved through Budget's circuit: the item had its gross pay, its take-home and the
+deduction without its amount, was on the income board and the calendar, and showed on the day's schedule; nothing was
+recorded as failed. The same page error as for 1.8.142 showed while moving the pointer (`fillState`, in code this change
+doesn't touch). The test page's storage was cleared after.
