@@ -10,7 +10,7 @@
  * version 10: option fields, as Verse has them (phase O1); version 11: a set doesn't write over a map entry the circuit can't
  * read, Exp7Lang.propose, and Budget's own flows saved through Budget's circuit: a cash or owned entry (phase B1), then an
  * activity or cost with its repeat and time (phase B2); version 12: a Sum of a list of floats is a float even when the
- * list is empty, and a pay entry with its deductions (phase B3).
+ * list is empty, and a pay entry with its deductions (phase B3), then a debt with its level payment (phase B4).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -752,6 +752,59 @@ Pay.Subscribe(Paid)
       && sv.ops.some(o => o.path === 'components/' + A0.meta.calId + '/items' && o.value === 'item:' + it.value.id), JSON.stringify(got).slice(0, 700) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
   }
 
+
+  /* phase B4 (Exp7 1.8.144): the fourth flow, a debt (NewDebt, which calls the shared Budget.AddDebt). The screen works
+   * out the level payment (BudgetRules.debtSchedule, to the cent); the circuit works it out again by Budget's debt rule
+   * and takes a payment less than a cent from it. Made-up data only. */
+  const debt4 = () => ({ items: { rent: { name: 'Rent', values: { amount: -900 } }, odd: { name: 7 } }, joys: {},
+    components: { owe: { items: [] }, cal: { items: ['item:rent'] } }, meta: { calId: 'cal', boardIds: { debt: 'owe' } } });
+  const dPay = (o) => W.BudgetRules.debtSchedule({ balance: o.Balance, apr: o.Apr, terms: o.Terms, every: o.Every, asOf: o.AsOf }).payment;
+  const dArgs = (o) => { const a = Object.assign({ Item: 'n4', Creditor: 'Credit union', Purpose: 'Car loan', Balance: 5000, AsOf: '2026-11-14', Apr: 19.9, Terms: 36, Every: 30 }, o || {}); if (a.Payment === undefined) a.Payment = dPay(a); return a; };
+  C.ok('B4: Budget\'s circuit shares Budget.AddDebt and handles NewDebt', /Budget\.AddDebt!/.test(pub) && !!bud && bud.circuit.decls.some(d => d.kind === 'subscribe' && /NewDebt/.test(d.name + (d.event || ''))), pub);
+  const debtVals = (extra) => Object.assign({ type: 'debt', amount: 5000, asOf: '2026-11-14', date: '2026-11-14', every: 30, creditor: 'Credit union', purpose: 'Car loan', apr: 19.9, terms: 36, payment: 184.87 }, extra);
+  [['at 19.9% over 36 payments 30 days apart', {}, {}],
+   ['with no interest', { Apr: 0 }, { apr: 0, payment: 138.89 }],
+   ['in one payment', { Terms: 1 }, { terms: 1, payment: 5081.78 }]
+  ].forEach(([why, o, extra]) => { F.clear(); const dw = debt4(), dm = JB.budgetChange(dw, 'NewDebt', dArgs(o));
+    C.ok('B4: a new debt from Budget\'s circuit, ' + why + ': the item named for what it is for and who it is owed to, on the debt board and the calendar the atlas names; the atlas is not changed',
+      dm !== F.FAIL && JSON.stringify(dm) === JSON.stringify([
+        { path: 'items/n4', op: 'set', value: { name: 'Car loan (Credit union)', id: 'n4', values: debtVals(extra) } },
+        { path: 'components/owe/items', op: 'add', value: 'item:n4' }, { path: 'components/cal/items', op: 'add', value: 'item:n4' }])
+      && JSON.stringify(dw) === JSON.stringify(debt4()) && F.records().length === 0, JSON.stringify(dm) + JSON.stringify(F.records())); });
+  {
+    /* every level payment BudgetRules.debtSchedule works out passes, rounding included */
+    let tried = 0, refusedD = 0;
+    for (const B of [0.01, 99.99, 1234.56, 250000]) for (const apr of [0, 4.99, 29.99, 300]) for (const n of [1, 12, 360, 2400]) for (const ev of [1, 14, 365]) {
+      const a = dArgs({ Balance: B, Apr: apr, Terms: n, Every: ev, Payment: null }), Sd = W.BudgetRules.debtSchedule({ balance: B, apr, terms: n, every: ev, asOf: a.AsOf });
+      if (!Sd.ok) continue; a.Payment = Sd.payment; F.clear(); tried++; if (JB.budgetChange(debt4(), 'NewDebt', a) === F.FAIL) refusedD++;
+    }
+    C.ok('B4: every level payment BudgetRules.debtSchedule works out is accepted, rounded to the cent (' + tried + ' tried)', tried === 123 && refusedD === 0, tried + ' tried, ' + refusedD + ' refused');
+  }
+  const debtRefused = [['no creditor', dArgs({ Creditor: '' })], ['nothing it is for', dArgs({ Purpose: '' })],
+    ['a name over 60 characters', dArgs({ Purpose: 'x'.repeat(50), Creditor: 'y'.repeat(10) })], ['a balance of 0', dArgs({ Balance: 0, Payment: 0 })],
+    ['a day that is not YYYY-MM-DD', dArgs({ AsOf: '2026-11', Payment: 184.87 })], ['a negative APR', dArgs({ Apr: -1, Payment: 140 })],
+    ['an APR over 1000', dArgs({ Apr: 1001, Payment: 5000 })], ['0 payments', dArgs({ Terms: 0, Payment: 5000 })],
+    ['over 2400 payments', dArgs({ Terms: 2401, Payment: 2.09 })], ['payments part of a number of payments apart', dArgs({ Terms: 36.5, Payment: 184.87 })],
+    ['payments 0 days apart', dArgs({ Every: 0, Payment: 200 })], ['payments over 3660 days apart', dArgs({ Every: 3661, Payment: 6000 })],
+    ['a payment a cent or more from the level payment', dArgs({ Payment: 184.86 })], ['an id that is taken', dArgs({ Item: 'rent' })],
+    ['an id whose entry is there and doesn\'t fit', dArgs({ Item: 'odd' })]].map(x => x.concat([debt4()]));
+  debtRefused.push(['an atlas that names no debt board', dArgs(), Object.assign(debt4(), { meta: { calId: 'cal', boardIds: {} } })]);
+  debtRefused.forEach(([why, args, atl]) => { F.clear(); const r = JB.budgetChange(atl, 'NewDebt', args), rr = F.records();
+    C.ok('B4: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:NewDebt, nothing saved',
+      r === F.FAIL && rr.length >= 1 && rr.every(x => /(^|:)budget:NewDebt(:|$)/.test(x.context)) && /refused NewDebt/.test(rr[rr.length - 1].detail), JSON.stringify(r) + JSON.stringify(rr)); });
+  F.clear(); const pm4 = JB.budgetChange(Object.assign(pay3(), { meta: { calId: 'cal', boardIds: { income: 'pay' } } }), 'NewPay', pArgs());
+  C.ok('B4: pay still saves when the atlas names no debt board', pm4 !== F.FAIL && pm4.length === 3, JSON.stringify(pm4) + JSON.stringify(F.records()));
+  {
+    const c = SCREEN_CASES.find(x => x.name === 'add a debt, calculated'), H = await homeOn(load, 'base', c, 390), HW = H.W, h = H.h, got = [];
+    h.context = { id: 'b4test' }; HW.__exp7ViewsPropose = { b4test: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve(null); } };
+    HW.Exp7Fail.clear(); await h.saveJournal();
+    const sv = got[0], it = sv ? sv.ops.find(o => /^items\//.test(o.path)) : null, A0 = H.A, v = it ? it.value.values : {};
+    C.ok('B4: saving a debt on Budget\'s screen saves the change Budget\'s circuit made, with its level payment, through the views host',
+      got.length === 1 && sv.src === 'journal:save' && !!it && it.op === 'set' && it.value.name === 'Car loan (Credit union)' && v.type === 'debt' && v.amount === 5000
+      && v.apr === 19.9 && v.terms === 36 && v.every === 30 && v.payment === 184.87 && v.asOf === '2026-11-14' && v.date === '2026-11-14'
+      && sv.ops.some(o => o.path === 'components/' + A0.meta.boardIds.debt + '/items' && o.value === 'item:' + it.value.id)
+      && sv.ops.some(o => o.path === 'components/' + A0.meta.calId + '/items' && o.value === 'item:' + it.value.id), JSON.stringify(got).slice(0, 700) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
+  }
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
   const c7 = L.load('big', 'Total()<reads><decides>:int = Sum(for (X : Keys(Atlas.items)) { Atlas.items[X].amount })\nPayOne(I:string)<transacts><decides>:void = { set Atlas.items[I].amount -= 2 }\nPay.Subscribe(PayOne)\nit := struct{amount:int, notes:[]string}\natlas := struct{items:[string]it}\n', []);
