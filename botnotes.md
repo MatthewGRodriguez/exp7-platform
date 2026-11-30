@@ -620,7 +620,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 - Found while building: wrapping a call that can fail in `option{...}` turns its failure into an empty option, which a set into the Atlas turns into a dropped key. Bind failable calls first.
 - Compared with the screen's old ops on made-up items: 240 occurrence edits and 32 schedule edits, no difference.
 - Behaviour changes for this screen: days of the month need at least one day; an item repeating on listed dates can't be changed here (as since B2); an override or phase holding a key or value Budget doesn't read fails alone. The common case: the day record screen saves `was: null` when an actual cost changed and nothing was planned, and null fits no option, so that occurrence can't be changed in the schedule editor. The day record screen moves next.
-- Tests: exp7-jrender rust 61, `tests/layer-lang.mjs` 14 new B5 checks, 228 in all.
+- Tests: exp7-jrender rust 61, `tests/layer-lang.mjs` 14 new B5 checks, 228 in all. Checked in Chrome on Matthew's Mac with a made-up weekly activity: one occurrence changed, this and later changed from two weeks on, and its own schedule changed, each saved through the circuit with nothing failed. The same `fillState` pointer error from B2 still shows.
 
 ### 2026-11-30 04:55 CT, Claude (Budget's fourth own flow through its circuit, phase B4)
 
