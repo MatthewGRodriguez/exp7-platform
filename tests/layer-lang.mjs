@@ -9,7 +9,8 @@
  * platform's Exp7AtlasApps, which checks apps kept as data and loads their circuits.
  * version 10: option fields, as Verse has them (phase O1); version 11: a set doesn't write over a map entry the circuit can't
  * read, Exp7Lang.propose, and Budget's own flows saved through Budget's circuit: a cash or owned entry (phase B1), then an
- * activity or cost with its repeat and time (phase B2).
+ * activity or cost with its repeat and time (phase B2); version 12: a Sum of a list of floats is a float even when the
+ * list is empty, and a pay entry with its deductions (phase B3).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -80,7 +81,7 @@ export async function layerLang(load) {
   const blk = W.__blocks.find(b => b.id === 'circuit-wasm'), host = (W.__blocks.find(b => b.key === 'circuit-lang') || {}).code || '';
   C.ok('the lean embeds circuit-wasm', !!blk && blk.enc === 'b91');
   C.ok('the embedded module is rust/web/circuit.wasm', !!blk && sha(W.JRender.b91ToBytes(blk.code)) === sha(fs.readFileSync(WASM)), blk && sha(W.JRender.b91ToBytes(blk.code)));
-  C.ok('Exp7Lang starts (language version 11: a set doesn\'t write over what it can\'t read)', (await L.ready) === true && L.status() === 'ready' && L.version() === 11, L.status());
+  C.ok('Exp7Lang starts (language version 12: a sum of no floats is 0.0)', (await L.ready) === true && L.status() === 'ready' && L.version() === 12, L.status());
   C.ok('Exp7Fail knows CIRCUIT_INVALID and CIRCUIT_FAILED', F.CODES.indexOf('CIRCUIT_INVALID') >= 0 && F.CODES.indexOf('CIRCUIT_FAILED') >= 0);
   C.ok('circuit-lang: no throw', !/\bthrow\b/.test(host));
   C.ok('circuit-lang: one try, around the WebAssembly calls only', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var p = x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
@@ -483,7 +484,7 @@ Pay.Subscribe(Paid)
   const A = W.Exp7AtlasApps, appsHost = (W.__blocks.find(b => b.key === 'atlas-apps') || {}).code || '';
   C.ok('atlas-apps: no throw, no try, no || defaults', appsHost.length > 0 && !/\bthrow\b/.test(appsHost) && !/\btry\s*\{/.test(appsHost)
     && !/(?:[^=!<>]=|\breturn)\s[^;\n]*\|\|/.test(appsHost.replace(/\/\*[\s\S]*?\*\//g, '')));
-  const rec = (id, more) => Object.assign({ format: 'exp7-app/1', id: id, name: id, language: 11, owns: [], using: [], uses: [], circuit: 'A()<computes>:int = 1\n' }, more);
+  const rec = (id, more) => Object.assign({ format: 'exp7-app/1', id: id, name: id, language: 12, owns: [], using: [], uses: [], circuit: 'A()<computes>:int = 1\n' }, more);
   const choresApp = rec('chores', { name: 'Chores', owns: ['chores'], circuit: CHORES });
   F.clear();
   const got = A.load({ builtIn: [choresApp], atlas: [
@@ -496,7 +497,7 @@ Pay.Subscribe(Paid)
     && got.apps.chores.builtIn === true && got.apps.ledger.owns.join() === 'ledger' && got.apps.ledger.circuit.owns.join() === 'ledger', JSON.stringify(got && got.owners));
   C.ok('apps: a record that isn\'t one, a language that doesn\'t match and an id a built-in has each keep only that app out (APP_INVALID)',
     ['apps:old:APP_INVALID', 'apps:half:APP_INVALID', 'apps:extra:APP_INVALID', 'apps:chores:APP_INVALID'].every(c => ctx.indexOf(c) >= 0)
-    && /written for language version 10; the language is version 11$/.test(F.records().find(r => r.context === 'apps:old').detail), JSON.stringify(ctx));
+    && /written for language version 10; the language is version 12$/.test(F.records().find(r => r.context === 'apps:old').detail), JSON.stringify(ctx));
   C.ok('apps: a claim on a built-in\'s part fails alone, and the app loads without it', ctx.indexOf('apps:ledger:owns:chores:APP_INVALID') >= 0);
   C.ok('apps: a shared write function the app lists is kept only when it is a <transacts> function of an app it uses',
     got.apps.ledger.uses.join() === '/chores/Tasks.Done' && ctx.indexOf('apps:ledger:uses:/chores/Tasks.Count:APP_INVALID') >= 0 && ctx.indexOf('apps:ledger:uses:/notes/Tasks.Done:APP_INVALID') >= 0, JSON.stringify(ctx));
@@ -689,6 +690,66 @@ Pay.Subscribe(Paid)
       && JSON.stringify(v.on) === '[14]' && v.time === '23:45' && v.allDay === false
       && sv.ops.some(o => o.path === 'components/' + A0.meta.boardIds.expense + '/items' && o.value === 'item:' + it.value.id)
       && sv.ops.some(o => o.path === 'components/' + A0.meta.calId + '/items' && o.value === 'item:' + it.value.id), JSON.stringify(got).slice(0, 600) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
+  }
+
+  /* phase B3 (Exp7 1.8.143, language 12): the third flow, pay with its deductions (NewPay, which calls the shared
+   * Budget.AddPay). The screen works out take-home pay (BudgetRules.takeHome, each amount to the cent); the circuit checks
+   * each deduction and that the amounts and the take-home agree, and saves the deductions without their amounts. A Sum of
+   * a list of floats is a float even when the list is empty (language 12). Made-up data only. */
+  const pay3 = () => ({ items: { rent: { name: 'Rent', values: { amount: -900 } }, odd: { name: 7 } }, joys: {},
+    components: { pay: { items: [] }, cal: { items: ['item:rent'] } }, meta: { calId: 'cal', boardIds: { income: 'pay' } } });
+  const pLines = [{ name: 'Tax', kind: 'percent', value: 12, amount: 240 }, { name: 'Dues', kind: 'fixed', value: 85.5, amount: 85.5 }];
+  const pArgs = (o) => Object.assign({ Item: 'n3', Name: 'Paycheck', Gross: 2000, Net: 1674.5, Lines: pLines, When: '2026-11-14', Repeat: '', Every: 0, Days: [], Time: '' }, o || {});
+  C.ok('B3: Budget\'s circuit shares Budget.AddPay and handles NewPay', /Budget\.AddPay!/.test(pub) && !!bud && bud.circuit.decls.some(d => d.kind === 'subscribe' && /NewPay/.test(d.name + (d.event || ''))), pub);
+  const pDens = [{ name: 'Tax', kind: 'percent', value: 12 }, { name: 'Dues', kind: 'fixed', value: 85.5 }];
+  const payVals = (extra) => Object.assign({ type: 'income', flow: 'in', charge: 'per', amount: 1674.5, date: '2026-11-14' }, extra);
+  [['with two deductions, every 14 days', { Repeat: 'every', Every: 14 }, { repeat: 'every', every: 14, allDay: true, gross: 2000, deductions: pDens }],
+   ['with no deductions', { Lines: [], Net: 2000 }, { amount: 2000, allDay: true, gross: 2000, deductions: [] }],
+   ['on days 1 and 15 of the month, at a time', { Repeat: 'monthdays', Days: [1, 15], Time: '09:00' }, { repeat: 'monthdays', on: [1, 15], time: '09:00', allDay: false, gross: 2000, deductions: pDens }]
+  ].forEach(([why, o, extra]) => { F.clear(); const pw = pay3(), pm = JB.budgetChange(pw, 'NewPay', pArgs(o));
+    C.ok('B3: new pay from Budget\'s circuit, ' + why + ': the item, on the income board and the calendar the atlas names; the atlas is not changed',
+      pm !== F.FAIL && JSON.stringify(pm) === JSON.stringify([
+        { path: 'items/n3', op: 'set', value: { name: 'Paycheck', id: 'n3', values: payVals(extra) } },
+        { path: 'components/pay/items', op: 'add', value: 'item:n3' }, { path: 'components/cal/items', op: 'add', value: 'item:n3' }])
+      && JSON.stringify(pw) === JSON.stringify(pay3()) && F.records().length === 0, JSON.stringify(pm) + JSON.stringify(F.records())); });
+  {
+    /* every take-home BudgetRules.takeHome works out passes, rounding included */
+    let tried = 0, refusedTH = 0;
+    for (let g = 1000.01; g < 1001; g = Math.round((g + 0.01) * 100) / 100) for (const v of [5, 7.5, 12.345, 33.3]) {
+      const TH = W.BudgetRules.takeHome({ gross: g, deductions: [{ name: 'Tax', kind: 'percent', value: v }, { name: 'Dues', kind: 'fixed', value: 1.115 }] });
+      F.clear(); tried++; if (JB.budgetChange(pay3(), 'NewPay', pArgs({ Gross: g, Net: TH.net, Lines: TH.lines })) === F.FAIL) refusedTH++;
+    }
+    C.ok('B3: every take-home BudgetRules.takeHome works out is accepted, each amount rounded to the cent (' + tried + ' tried)', tried === 396 && refusedTH === 0, refusedTH + ' refused');
+  }
+  const dl3 = (o) => [Object.assign({ name: 'Tax', kind: 'fixed', value: 10, amount: 10 }, o)];
+  const payRefused = [['an empty name', pArgs({ Name: '' })], ['a name over 60 characters', pArgs({ Name: 'x'.repeat(61) })],
+    ['gross pay of 0', pArgs({ Gross: 0, Lines: [], Net: 0 })], ['a take-home that isn\'t gross less the deductions', pArgs({ Net: 1700 })],
+    ['a deduction with no name', pArgs({ Lines: dl3({ name: '' }), Net: 1990 })], ['a deduction that is neither percent nor fixed', pArgs({ Lines: dl3({ kind: 'flat' }), Net: 1990 })],
+    ['a negative deduction', pArgs({ Lines: dl3({ value: -10, amount: -10 }), Net: 2010 })], ['a percent over 100', pArgs({ Lines: dl3({ kind: 'percent', value: 101, amount: 2020 }), Net: -20 })],
+    ['a percent whose amount is wrong', pArgs({ Lines: dl3({ kind: 'percent', value: 10, amount: 150 }), Net: 1850 })],
+    ['a fixed deduction whose amount is wrong', pArgs({ Lines: dl3({ amount: 12 }), Net: 1988 })],
+    ['deductions over gross pay', pArgs({ Lines: dl3({ value: 2500, amount: 2500 }), Net: -500 })],
+    ['33 deductions', pArgs({ Lines: Array.from({ length: 33 }, (_, i) => ({ name: 'D' + i, kind: 'fixed', value: 1, amount: 1 })), Net: 1967 })],
+    ['a day that is not YYYY-MM-DD', pArgs({ When: '2026-11' })], ['every 0 days', pArgs({ Repeat: 'every', Every: 0 })],
+    ['a time that is not HH:MM', pArgs({ Time: '9:00' })], ['an id that is taken', pArgs({ Item: 'rent' })],
+    ['an id whose entry is there and doesn\'t fit', pArgs({ Item: 'odd' })]].map(x => x.concat([pay3()]));
+  payRefused.push(['an atlas that names no income board', pArgs(), Object.assign(pay3(), { meta: { calId: 'cal', boardIds: {} } })]);
+  payRefused.forEach(([why, args, atl]) => { F.clear(); const r = JB.budgetChange(atl, 'NewPay', args), rr = F.records();
+    C.ok('B3: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:NewPay, nothing saved',
+      r === F.FAIL && rr.length >= 1 && rr.every(x => /(^|:)budget:NewPay(:|$)/.test(x.context)) && /refused NewPay/.test(rr[rr.length - 1].detail), JSON.stringify(r) + JSON.stringify(rr)); });
+  F.clear(); const cw3 = Object.assign(ca(), { meta: { calId: 'cal', boardIds: { expense: 'costs' } } }), cm3 = JB.budgetChange(cw3, 'NewCost', cArgs());
+  C.ok('B3: an activity still saves when the atlas names no income board', cm3 !== F.FAIL && cm3.length === 3, JSON.stringify(cm3) + JSON.stringify(F.records()));
+  {
+    const c = SCREEN_CASES.find(x => x.name === 'add pay, deductions'), H = await homeOn(load, 'base', c, 390), HW = H.W, h = H.h, got = [];
+    h.context = { id: 'b3test' }; HW.__exp7ViewsPropose = { b3test: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve(null); } };
+    HW.Exp7Fail.clear(); await h.saveJournal();
+    const sv = got[0], it = sv ? sv.ops.find(o => /^items\//.test(o.path)) : null, A0 = H.A, v = it ? it.value.values : {};
+    C.ok('B3: saving pay on Budget\'s screen saves the change Budget\'s circuit made, with its deductions, repeat and take-home, through the views host',
+      got.length === 1 && sv.src === 'journal:save' && !!it && it.op === 'set' && it.value.name === 'Paycheck' && v.type === 'income' && v.gross === 2000 && v.amount === 1674.5
+      && JSON.stringify(v.deductions) === '[{"name":"Federal tax withholding","kind":"percent","value":12},{"name":"Health plan with a long name that wraps","kind":"fixed","value":85.5}]'
+      && v.repeat === 'monthdays' && JSON.stringify(v.on) === '[1,15]'
+      && sv.ops.some(o => o.path === 'components/' + A0.meta.boardIds.income + '/items' && o.value === 'item:' + it.value.id)
+      && sv.ops.some(o => o.path === 'components/' + A0.meta.calId + '/items' && o.value === 'item:' + it.value.id), JSON.stringify(got).slice(0, 700) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
   }
 
   /* bound: a large atlas is still quick */

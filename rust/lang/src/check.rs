@@ -189,7 +189,7 @@ impl Grants {
 }
 
 /// Checks every declaration. Returns the ones that pass, in file order, and adds the rest to `bad`.
-pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>, grants: &Grants) -> Vec<Decl> {
+pub fn check(mut decls: Vec<Decl>, bad: &mut Vec<Invalid>, grants: &Grants) -> Vec<Decl> {
     let mut first: Vec<Option<Invalid>> = vec![None; decls.len()];
     // names of declarations that didn't parse or are left out here: using one is CALLS_LEFT_OUT or USES_LEFT_OUT
     let mut left: Vec<String> = bad.iter().filter(|b| b.kind == "function" && !b.name.is_empty()).map(|b| b.name.clone()).collect();
@@ -308,6 +308,7 @@ pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>, grants: &Grants) -> Vec<D
     //    load, not later).
     let mut ok: Vec<bool> = first.iter().map(|n| n.is_none()).collect();
     let mut found: Vec<Option<Invalid>> = first;
+    let mut sums: Vec<Vec<Pos>> = vec![Vec::new(); decls.len()];
     for (i, d) in decls.iter().enumerate() {
         if !ok[i] || matches!(d, Decl::Struct { .. } | Decl::Enum { .. }) { continue; }
         if let Some((callee, pos)) = calls_any(d, &left) {
@@ -318,11 +319,13 @@ pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>, grants: &Grants) -> Vec<D
         let mut c = Ck {
             here: Pos::default(), sigs: &sigs, types: &types, left_types: &left_types, scope: Vec::new(), err: None, name: d.name(), heap: Heap::Computes,
             result: Ty::Void, loops: 0, loop_wall: "", jump_wall: "", in_defer: false, breaks: Vec::new(), returns: 0,
-            suspends: false, spawning: false, arm_floor: 0, arm_what: "", grants,
+            suspends: false, spawning: false, arm_floor: 0, arm_what: "", grants, float_sums: Vec::new(),
         };
         c.decl(d);
         if let Some((code, pos, detail)) = c.err { ok[i] = false; found[i] = Some(invalid(d, code, pos, detail)); }
+        sums[i] = c.float_sums;
     }
+    for (d, at) in decls.iter_mut().zip(sums.iter()) { if !at.is_empty() { float_sums(d, at); } }
     loop {
         let is_fn = |d: &Decl| matches!(d, Decl::Func { .. });
         let kept: Vec<&str> = decls.iter().zip(ok.iter()).filter(|(d, k)| **k && is_fn(d)).map(|(d, _)| d.name()).collect();
@@ -343,6 +346,53 @@ pub fn check(decls: Vec<Decl>, bad: &mut Vec<Invalid>, grants: &Grants) -> Vec<D
     }
     bad.sort_by_key(|b| (b.pos.line, b.pos.col));
     keep
+}
+
+/// The name a `Sum` of a list of floats runs as. The checker knows the list's type; the evaluator only sees its values,
+/// and an empty list has none, so without this its sum would be the int `0`, which a float can't be compared or added
+/// with. No circuit can write the name (`#` isn't in a name).
+pub const SUM_FLOAT: &str = "Sum#float";
+
+/// Renames the `Sum` calls at `at` in `d` to `SUM_FLOAT`.
+fn float_sums(d: &mut Decl, at: &[Pos]) {
+    fn e(x: &mut Expr, at: &[Pos]) {
+        match x {
+            Expr::Call(n, a, k, _, p) => {
+                if n == "Sum" && at.contains(p) { *n = SUM_FLOAT.into(); }
+                for y in a.iter_mut() { e(y, at); }
+                for (_, y) in k.iter_mut() { e(y, at); }
+            }
+            Expr::At(_, s, _) => { for z in s.iter_mut() { if let Seg::Ex(y) = z { e(y, at); } } }
+            Expr::Field(a, _, _) | Expr::Query(a, _) | Expr::Neg(a, _) | Expr::Not(a, _) | Expr::Length(a, _) | Expr::TupleGet(a, _, _) | Expr::Await(a, _) => e(a, at),
+            Expr::Index(a, b, _) | Expr::Bin(_, a, b, _) | Expr::Cmp(_, a, b, _) | Expr::And(a, b) | Expr::Or(a, b, _) => { e(a, at); e(b, at); }
+            Expr::List(l) | Expr::Tuple(l, _) => { for y in l.iter_mut() { e(y, at); } }
+            Expr::Interp(parts, _) => { for q in parts.iter_mut() { if let IPart::Ex(y) = q { e(y, at); } } }
+            Expr::If(arms, els, _) => {
+                for (c, b) in arms.iter_mut() { ss(c, at); ss(b, at); }
+                if let Some(b) = els { ss(b, at); }
+            }
+            Expr::For(g, f, b, _) | Expr::First(g, f, b, _) => {
+                match g { Gen::Each { list, .. } => e(list, at), Gen::Range { from, to, .. } => { e(from, at); e(to, at); } }
+                ss(f, at); ss(b, at);
+            }
+            Expr::Block(b) | Expr::Opt(b, _) | Expr::Loop(b, _) | Expr::Spawn(b, _) | Expr::Conc(_, b, _) | Expr::Branch(b, _) => ss(b, at),
+            Expr::Map(kv, _) => { for (k, v) in kv.iter_mut() { e(k, at); e(v, at); } }
+            Expr::Construct(_, f, _) => { for (_, y, _) in f.iter_mut() { e(y, at); } }
+            Expr::Case(a, arms, _) => { e(a, at); for (_, _, y) in arms.iter_mut() { e(y, at); } }
+            Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) => {}
+        }
+    }
+    fn ss(l: &mut [Stmt], at: &[Pos]) {
+        for s in l {
+            match s {
+                Stmt::Bind(_, _, x, _, _) | Stmt::Ex(x) | Stmt::Return(Some(x), _) => e(x, at),
+                Stmt::Set(_, segs, _, v, _) => { for z in segs.iter_mut() { if let Seg::Ex(y) = z { e(y, at); } } e(v, at); }
+                Stmt::Defer(b, _) => ss(b, at),
+                Stmt::Break(_) | Stmt::Return(None, _) => {}
+            }
+        }
+    }
+    if let Decl::Func { body, .. } = d { e(body, at); }
 }
 
 /// Where a `break` or `return` is, for a report about what follows it.
@@ -424,6 +474,8 @@ struct Ck<'a> {
     arm_what: &'static str,
     /// the parts each circuit owns and the write functions it lists
     grants: &'a Grants,
+    /// where `Sum` adds a list of floats: its sum is a float even when the list is empty (see `float_sums`)
+    float_sums: Vec<Pos>,
 }
 
 impl<'a> Ck<'a> {
@@ -1067,7 +1119,10 @@ impl<'a> Ck<'a> {
             if fails && !brackets { self.fail("CALL_BRACKETS", pos, format!("{} can fail and is called with parentheses", n)); return Ty::Empty; }
             if !fails && brackets { self.fail("CALL_BRACKETS", pos, format!("{} can't fail and is called with brackets", n)); return Ty::Empty; }
             if fails { self.outside(ctx, pos, &format!("calling {}", n)); }
-            return match builtin_ty(n, &tys) { Ok(t) => t, Err(w) => self.ty_wrong(pos, w) };
+            return match builtin_ty(n, &tys) {
+                Ok(t) => { if n == "Sum" && t == Ty::Float { self.float_sums.push(pos); } t }
+                Err(w) => self.ty_wrong(pos, w),
+            };
         }
         let s = match self.sigs.iter().find(|s| s.name == *n) {
             Some(s) => s.clone(),

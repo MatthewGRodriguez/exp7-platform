@@ -1921,3 +1921,16 @@ fn a_set_does_not_write_over_what_it_cannot_read() {
     // one field inside the entry is still written alone, as before
     assert_eq!(run(&on_e("set Atlas.items[\"i8\"].name = \"x\""), "E", "{}"), vec![r#"set items/i8/name "x""#]);
 }
+
+#[test]
+fn sum_of_an_empty_float_list_is_a_float() {
+    // the checker knows the list holds floats; the evaluator sees no values, so the call is marked (1.8.143)
+    let s = "Add(L:[]float)<computes>:float = Sum(L) + 0.5\nNone()<computes><decides>:float = { T := Sum(for (X : array{1, 2}, X > 5) { 1.5 }); T <= 1.0; T }\nNoInts(L:[]int)<computes>:int = Sum(L)\nMore(L:[]float)<computes>:float = Sum(L)\n";
+    assert_eq!(score_of(s, "Add", r#"{"L":[]}"#), Ok("0.5".into()));
+    assert_eq!(score_of(s, "Add", r#"{"L":[1.5,2.25]}"#), Ok("4.25".into()));
+    let zero = score_of("F()<computes>:float = 0.0\n", "F", "{}");
+    assert!(zero.is_ok());
+    assert_eq!(score_of(s, "None", "{}"), zero);
+    assert_eq!(score_of(s, "NoInts", r#"{"L":[]}"#), Ok("0".into()));
+    assert_eq!(score_of(s, "More", r#"{"L":[]}"#), zero);
+}

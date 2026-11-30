@@ -706,6 +706,9 @@ impl<'a> Ev<'a> {
     }
 
     fn call(&mut self, name: &str, args: Vec<Val>, named: Vec<(String, Val)>, pos: Pos) -> R<Val> {
+        if name == crate::check::SUM_FLOAT {
+            return match args.as_slice() { [Val::List(l)] if l.is_empty() => Ok(Val::Float(0.0)), _ => builtin("Sum", args, pos) };
+        }
         if crate::check::builtin(name).is_some() {
             if !named.is_empty() { return hard("ARITY", pos, format!("{} has no named parameters", name)); }
             if name == "Sleep" { return hard("SUSPENDS", pos, "Sleep outside a task".into()); }
