@@ -1060,3 +1060,11 @@ release kept in the browser went with its file, a kept release the repo already 
 were written again with none left. This check found that a stale note stayed after a push went (fixed in 02866af: the
 note says which views went) and that kept releases outlived their push (fixed in 5e7f144). The test page's storage was
 cleared after.
+
+1.8.139 (Budget in the app format) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean loaded from the branch
+at 3c11b54 (its sha256 matching `release.json`), with made-up data only and no GitHub. The page loaded with no errors and
+the language at version 9; the built-in apps loaded with Budget's circuit whole, owning `items`, `joys` and `components`
+beside the composer's `views`. A made-up app listing Budget's three functions loaded and, on a made-up atlas, renamed an
+item (its amount kept), showed it on the calendar and hid another; an empty name failed alone and changed nothing. A
+made-up app claiming `items` was refused that claim and its set was left out (`OWNER`). Budget opened and drew its
+calendar as before, and the composer made a view and a layer through its circuit. The test page's storage was cleared after.
