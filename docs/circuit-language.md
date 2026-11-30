@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30). Language version 9, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30). Language version 9, `Exp7Lang` in the lean,
 `circuit_version() = 9`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -604,11 +604,11 @@ view goes live at once.
   established views show on any computer. A view both hold takes the repo's changes since it was last read. A view gone
   from the repo stays here as a draft whose stages have to pass again; nothing brings it back to the repo by itself.
 - **Established.** A layer counts as having passed its stages once `Exp7Composer.pass` marks it (the art stages, phase 6,
-  call it) or once it is in the repo. A view not in the repo is established once it has layers and all of them have
+  call it when the person approves a layer's last stage) or once it is in the repo. A view not in the repo is established once it has layers and all of them have
   passed. A view in the repo sends its passed layers in this computer's order, so a layer removed or moved is gone or
-  moved at once and a new layer joins once it has passed. Until phase 6 brings the stages, only views already in the repo
-  change there; nothing new is sent. Whether a layer has passed is kept while the page is open (phase 6 keeps it with
-  the drafts).
+  moved at once and a new layer joins once it has passed. Whether a layer has passed is kept while the page is open; a
+  layer's approvals (phase A6) are kept in the browser, so a layer whose last stage the person approved passes again
+  when its draft is read back.
 - **Pushing.** After each act, after the bridge's drafts are read and after each read of the repo, the shell writes each
   view whose established form differs from the repo's, with the sha it last read. A write that conflicts (409 or 422)
   reads the repo's file again, joins it (`merge`: changes on one side only are taken, where both changed the same thing
@@ -634,6 +634,59 @@ Exp7Composer.rebase(st, id, value)   // the file to write again, null, or FAIL, 
 Exp7Composer.hold(st, id, value)     // the second try failed: the repo's version stands
 Exp7Composer.pass(st, vid, lid)      // true or FAIL: the layer passed its last stage
 Exp7Composer.fromRepo(id, value)     // the view a repo file holds, or FAIL; file(id, v) the other way
+```
+
+### The art stages (1.8.137, phase A6)
+
+From the workflow review (Matthew, 2026-11-29) and his answer on the test objects ("keep none of them in the platform,
+keep whatever for testing elsewhere", 2026-11-30): the composer holds the layers and the stage reviews; gates are used up
+per run; approval needs a real click; no pipeline defaults; no proofs and no pipeline in the platform. So the platform
+carries only the stages, what the agent made at each and the person's approvals. The work itself (Ash's tools, scripts and
+test objects) runs on the person's computer through their agent; useful pieces stay in exp7-jrender and
+exp7-budget-studies for testing.
+
+- **The stages.** `Exp7Composer.STAGES`, in order: References (what the layer should look like), Spec (the bounds,
+  states, tones and swap points, each given; nothing is assumed), Geometry, Render, Trace, Drawing, States and Views (the
+  layer as the composer shows it, in its bounds, on a transparent background). Of Ash's twelve stages, the parameters are
+  the spec, Moho is left out until its tool is chosen, and the proofs, the composition and the composer step are not
+  stages: the composer is where the stages are reviewed and the view is where layers are composed.
+- **A run.** In a layer's context view the person writes a brief (1 to 2000 characters) and presses Start. That starts a
+  run (`run1`, then `run2`, ...) with every stage empty. A new brief starts the next run: every approval is used up and
+  the layer has to pass again.
+- **The agent's part.** The draft (`exp7-view-draft/2`) carries each layer's run, `{ id, name, run }` with
+  `run` exactly `{ id, brief, stages, approved, asked }`. The agent works only on the first stage not yet approved and
+  writes it as `{ input, result }`: `input` the sha256 of everything it used, `result` exactly `{ text, files }`, one
+  line of at most 2000 characters and at most 32 files, each `{ name, sha256 }` with a path relative to the run's folder.
+  The files stay on the person's computer. `approved` (each stage's approved input, or null) and `asked` (the change the
+  person asked for, or null) are written by the composer for the agent to read and are never taken from a draft. A run
+  that is not exactly this fails its draft alone (`composer:draft:ID`). A repo view never carries a run.
+- **The person's part.** A stage the agent has written waits for review: the context view shows its line and its files
+  with Approve and Ask for changes (with what to change, 1 to 2000 characters). An approval holds only for that run,
+  that brief and that input (`approvedTo`): when the agent writes a stage again from other input, it waits for review
+  again and the stages after it wait. A stage counts only once every stage before it is approved; asking for changes
+  sends it back to the agent. Approving the last stage passes the layer (`pass`), and once every layer of a view has
+  passed it goes to the atlas repo as phase A5 says.
+- **Kept in the browser.** Approvals and asks are the composer's own: the shell keeps them in the browser
+  (`exp7-composer-decisions/1`, key `global|composerDecisions`) after each act and reads them back when the composer
+  opens. Kept decisions that are not whole count for nothing (`composer:decisions`) and the composer says to approve each
+  stage again. A layer whose run the kept approvals cover to its last stage counts as passed, so it passes again when its
+  draft is read back after a reload; when the repo's version of a view stands (`hold`), that view's approvals are used up
+  and its layers go through their stages again. They are not in the atlas: a run is work in progress on the computer, and only established views go to the
+  repo. The repo file still carries only `{ id, name }` for each layer; the art itself goes with the views in a later phase.
+- **On screen.** Each layer row says "No brief yet", "Stage N of 8, NAME: waiting for your review", "... waiting on your
+  agent" or "Passed its stages". The context view lists the brief and the eight stages, each with where it stands.
+- **The bridge** is now composer 2 and keeps only `exp7-view-draft/2`; a bridge for composer 1 fails and the composer
+  runs without saving on this computer, as for any other version. A write over 1 MiB is read and refused with 413 (so the
+  browser hears why), not dropped.
+
+```js
+Exp7Composer.STAGES                     // [{ id, name, what }], frozen, in order
+Exp7Composer.stageState(st, vid, lid, k) // 'none' | 'later' | 'agent' | 'changes' | 'review' | 'approved'
+Exp7Composer.approvedTo(st, vid, lid, k) // true when stages 0 to k hold the person's approval for this run, brief and input
+Exp7Composer.fromRun(value)             // { id, brief, stages }, or FAIL
+Exp7Composer.decisions(st)              // { format, approved, asks }, for the shell to keep
+Exp7Composer.restore(st, kept)          // true, or FAIL (composer:decisions)
+Exp7Composer.act(st, 'composer:brief' | 'composer:approve:K' | 'composer:changes:K')
 ```
 
 ## Loading: each declaration fails alone
