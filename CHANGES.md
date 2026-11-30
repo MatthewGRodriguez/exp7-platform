@@ -185,6 +185,28 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — the schedule editor through Budget's circuit, phase B5 (branch `claude/project-thread-18ld30`, Exp7 1.8.145, language 13)
+
+- Matthew chose "Grow the language" so the schedule editor's edits move whole into Budget's circuit. Its four changes are
+  events with new shared write functions: one occurrence (`EditOccurrence`, `Budget.EditOne`), this and every later one
+  (`EditFuture`, `Budget.EditFrom`), the item's own schedule (`EditSchedule`, `Budget.EditItem`), and with no item a new
+  cost (`NewCost`). An override already there takes only the fields that change.
+- `rust/lang` (language 13): a set place goes on into a full option (`set X?.F = E`, `set X?[K] = E`, in the Atlas and on
+  a local `var`; an empty option fails alone with `MISSING`, a place ending in `?` is `PARSE`); a struct holds itself
+  through an option field (`holds` stops at an option, `Types::unsaved` keeps the structs it has seen); a struct's field
+  may be a kept word (`then`); a set or drop of a whole struct, list or map, or an option of one, over a place that is
+  there fails (`SHAPE`) unless what is there reads in full (`Types::covers`); an `else` lined up with an outer `if` goes to
+  that `if` (it was a `PARSE` error). `circuit_version()` is 13. One new test
+  (`a_set_goes_into_a_full_option_and_a_struct_holds_itself_through_one`, made-up data); 61 in all.
+- `rust/web/circuit.wasm` rebuilt (384,131 bytes, sha256 `8df8415f2f10aa1b05d8beee598a33fceb185c68eaa3f41dfe0c740adeac5b54`,
+  rustc 1.97.0, wasm-opt 123) and embedded into the lean.
+- `tests/layer-lang.mjs`: language 13. Fourteen new B5 checks: Budget's circuit sharing the three functions and handling
+  the three events; 240 occurrence edits (one, or this and later, over overrides and phases two deep) and 32 schedule edits
+  of saved items leaving the atlas as the screen's old ops did; an override's other keys staying; nine refusals each
+  failing alone (an override holding `was: null` among them); and Budget's screen saving the schedule editor through the
+  views host with the circuit's ops. 228 checks.
+- `tests/layer-composer.mjs`: language 13.
+
 ## 2026-11-30 — a debt through Budget's circuit, phase B4 (branch `claude/project-thread-18ld30`, Exp7 1.8.144, language 12)
 
 - The fourth of Budget's own flows moves into its circuit: a debt, with its balance, APR, number of payments, days between

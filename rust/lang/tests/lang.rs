@@ -1934,3 +1934,106 @@ fn sum_of_an_empty_float_list_is_a_float() {
     assert_eq!(score_of(s, "NoInts", r#"{"L":[]}"#), Ok("0".into()));
     assert_eq!(score_of(s, "More", r#"{"L":[]}"#), zero);
 }
+
+#[test]
+fn a_set_goes_into_a_full_option_and_a_struct_holds_itself_through_one() {
+    // language 13: `?` in a set place goes into a full option (an empty one fails alone, MISSING); a struct holds itself
+    // through an option field, so a chain of phases is a type; an `=` set doesn't write over what the circuit doesn't read
+    let src = String::from(r#"mark := struct{amount:?float, note:?string}
+phase := struct{date:?string, amount:?float, ex:?[string]mark, then:?phase}
+item := struct{name:string, values:?phase}
+atlas := struct{items:[string]item}
+Amount(I:string, A:float)<transacts><decides>:void =
+  set Atlas.items[I].values?.amount = option{A}
+Clear(I:string)<transacts><decides>:void =
+  set Atlas.items[I].values?.amount = false
+Mark(I:string, K:string, A:float)<transacts><decides>:void =
+  set Atlas.items[I].values?.ex?[K] = mark{amount := option{A}, note := false}
+Note(I:string, K:string, N:string)<transacts><decides>:void =
+  set Atlas.items[I].values?.ex?[K].note = option{N}
+Deep(I:string, A:float)<transacts><decides>:void =
+  set Atlas.items[I].values?.then?.then?.amount = option{A}
+# the phase D steps down the chain from P, put in place of what is there
+Swap(P:phase, D:int, N:phase)<computes><decides>:phase =
+  if (D = 0) then N else:
+    var Q:phase = P
+    # option{} would catch the failure of a phase that isn't there, so the call comes first
+    R := Swap[P.then?, D - 1, N]
+    set Q.then = option{R}
+    Q
+At(I:string, D:int, A:float)<transacts><decides>:void =
+  V := Atlas.items[I].values?
+  W := Swap[V, D, phase{date := option{"2026-12-01"}, amount := option{A}, ex := false, then := false}]
+  set Atlas.items[I].values = option{W}
+Local(A:float)<computes><decides>:float =
+  var P:?phase = option{phase{date := false, amount := option{1.0}, ex := false, then := false}}
+  set P?.amount = option{A}
+  P?.amount?
+Empty()<computes><decides>:float =
+  var P:?phase = false
+  set P?.amount = option{2.0}
+  1.0
+Dates(I:string)<reads><decides>:[]string =
+  V := Atlas.items[I].values?
+  array{V.date?, V.then?.date?, V.then?.then?.date?}
+E1.Subscribe(Amount)
+E2.Subscribe(Clear)
+E3.Subscribe(Mark)
+E4.Subscribe(Note)
+E5.Subscribe(Deep)
+E6.Subscribe(At)
+"#);
+    let c = own(&src, &["items"]);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    let a = j(r#"{"items":{
+        "a":{"name":"A","values":{"date":"2026-11-01","amount":-5,"ex":{"2026-11-08":{"amount":-6}},
+             "then":{"date":"2026-11-15","amount":-7,"then":{"date":"2026-11-22","amount":-8}}}},
+        "b":{"name":"B"},
+        "c":{"name":"C","values":{"date":"2026-11-01","color":"red","ex":{"2026-11-08":{"amount":-6,"was":null}}}}}}"#);
+    let f = |ev: &str, args: &str| fire(&c, ev, &j(args), &a).iter().map(|(_, r)| ops(r)).collect::<Vec<_>>();
+    let s = |n: &str, args: &str| score(&c, n, &j(args), &a).map(|v| json::to_string(&v)).map_err(|f| f.code);
+    // one value of an item changes; an item with no values fails alone
+    assert_eq!(f("E1", r#"{"I":"a","A":-9}"#), vec!["set items/a/values/amount -9"]);
+    assert_eq!(f("E1", r#"{"I":"b","A":-9}"#), vec!["failed MISSING"]);
+    assert_eq!(f("E2", r#"{"I":"a"}"#), vec!["drop items/a/values/amount null"]);
+    // a map entry inside an option: written when the map is there, missing when it isn't
+    assert_eq!(f("E3", r#"{"I":"a","K":"2026-11-08","A":-4}"#), vec![r#"set items/a/values/ex/2026-11-08 {"amount":-4}"#]);
+    assert_eq!(f("E3", r#"{"I":"a","K":"2026-11-29","A":-4}"#), vec![r#"set items/a/values/ex/2026-11-29 {"amount":-4}"#]);
+    // c's values hold a color the circuit doesn't name, and its mark a null: one field is still written alone ...
+    assert_eq!(f("E1", r#"{"I":"c","A":-3}"#), vec!["set items/c/values/amount -3"]);
+    assert_eq!(f("E4", r#"{"I":"c","K":"2026-11-08","N":"x"}"#), vec![r#"set items/c/values/ex/2026-11-08/note "x""#]);
+    // ... and a set of the whole place fails rather than lose them (SHAPE)
+    assert_eq!(f("E3", r#"{"I":"c","K":"2026-11-08","A":-4}"#), vec!["failed SHAPE"]);
+    assert_eq!(f("E6", r#"{"I":"c","D":0,"A":1}"#), vec!["failed SHAPE"]);
+    // a phase down the chain, by places written out or by a function that walks it
+    assert_eq!(f("E5", r#"{"I":"a","A":-1}"#), vec!["set items/a/values/then/then/amount -1"]);
+    assert_eq!(f("E6", r#"{"I":"a","D":2,"A":-2}"#), vec![concat!(r#"set items/a/values {"date":"2026-11-01","amount":-5,"ex":{"2026-11-08":{"amount":-6}},"#,
+        r#""then":{"date":"2026-11-15","amount":-7,"then":{"date":"2026-12-01","amount":-2}}}"#)]);
+    // past the chain's end fails alone
+    assert_eq!(f("E6", r#"{"I":"a","D":4,"A":-2}"#), vec!["failed FALSE"]);
+    assert_eq!(f("E6", r#"{"I":"a","D":3,"A":-2}"#), vec!["failed FALSE"]);
+    assert_eq!(s("Dates", r#"{"I":"a"}"#), Ok(r#"["2026-11-01","2026-11-15","2026-11-22"]"#.into()));
+    // a var's option, the same way
+    assert_eq!(s("Local", r#"{"A":3.5}"#), Ok("3.5".into()));
+    assert_eq!(s("Empty", "{}"), Err("MISSING"));
+    // what the checker and the parser refuse
+    let c = own(r#"item := struct{name:string, values:?item}
+atlas := struct{items:[string]item}
+A(I:string)<transacts><decides>:void = { set Atlas.items[I]?.name = "x" }
+B(I:string)<transacts><decides>:void = { set Atlas.items[I].values?.nope = 1 }
+C(I:string)<transacts><decides>:void = { set Atlas.items[I].values? = item{name := "x", values := false} }
+D(I:string)<transacts>:void = { set Atlas.items[I].values?.name = "x" }
+"#, &["items"]);
+    let got: Vec<(&str, &str, &str)> = c.invalid.iter().map(|b| (b.name.as_str(), b.code, b.detail.as_str())).collect();
+    assert_eq!(got, vec![
+        ("A", "TYPE", "? goes into an option, not item"),
+        ("B", "UNKNOWN_FIELD", "item has no field nope"),
+        ("C", "PARSE", "a set place goes on after ?: X?.field or X?[K]"),
+        ("D", "FAILABLE_OUTSIDE", "set on the Atlas can fail outside a failure context"),
+    ]);
+    // an else lined up with an if further out is that if's, after an inner if with none (language 13)
+    let src = "F(X:int, Y:int)<computes>:int =\n  var R:int = 0\n  if (X > 1):\n    if (Y > 1):\n      set R = 2\n  else:\n    set R = 3\n  R\n";
+    assert_eq!(score_of(src, "F", r#"{"X":2,"Y":2}"#), Ok("2".into()));
+    assert_eq!(score_of(src, "F", r#"{"X":2,"Y":0}"#), Ok("0".into()));
+    assert_eq!(score_of(src, "F", r#"{"X":0,"Y":2}"#), Ok("3".into()));
+}

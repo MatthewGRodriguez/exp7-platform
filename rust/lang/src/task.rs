@@ -315,7 +315,7 @@ async fn a_stmt<'b, 'a: 'b>(cx: &'b Cx<'a>, s: &'a Stmt) -> R<Val> {
             Ok(Val::Unit)
         }
         Stmt::Ex(e) => a_expr(cx, e).await,
-        Stmt::Set(Root::Local(n), segs, op, v, pos) if segs.iter().all(|z| matches!(z, Seg::Lit(_))) => {
+        Stmt::Set(Root::Local(n), segs, op, v, pos) if segs.iter().all(|z| matches!(z, Seg::Lit(_) | Seg::Opt)) => {
             let keys = cx.ev.borrow_mut().keys(segs, *pos)?;
             let val = a_expr(cx, v).await?;
             cx.ev.borrow_mut().set_local(n, &keys, *op, val, *pos)?;

@@ -97,21 +97,43 @@ impl Types {
     pub fn field(&self, n: &str, f: &str) -> Option<&Ty> { self.fields(n)?.iter().find(|x| x.0 == f).map(|x| &x.1) }
 
     /// The first part of `t` that JSON can't carry (the Atlas, a request's arguments, a score's value), if any.
-    pub fn unsaved(&self, t: &Ty, depth: u32) -> Option<String> {
+    pub fn unsaved(&self, t: &Ty, depth: u32) -> Option<String> { self.unsaved_in(t, depth, &mut Vec::new()) }
+    /// `unsaved`, with the structs already looked at: a struct that holds itself (through a list, a map or an option)
+    /// is looked at once.
+    fn unsaved_in(&self, t: &Ty, depth: u32, seen: &mut Vec<String>) -> Option<String> {
         if depth > 64 { return Some("a type nested too deep".into()); }
         match t {
             Ty::Rat | Ty::Opt(_) | Ty::Tuple(_) | Ty::Void | Ty::Empty | Ty::False | Ty::Task(_) => Some(t.show()),
-            Ty::List(x) | Ty::Map(x) => self.unsaved(x, depth + 1),
+            Ty::List(x) | Ty::Map(x) => self.unsaved_in(x, depth + 1, seen),
+            Ty::Named(n) if seen.contains(n) => None,
             Ty::Named(n) => match self.fields(n) {
                 // an option field is saved as its value, or as a missing key when empty
-                Some(f) => f.iter().find_map(|(_, x)| match x {
+                Some(f) => { seen.push(n.clone()); f.iter().find_map(|(_, x)| match x {
                     Ty::Opt(y) if matches!(**y, Ty::Opt(_)) => Some(x.show()),
-                    Ty::Opt(y) => self.unsaved(y, depth + 1),
-                    _ => self.unsaved(x, depth + 1),
-                }),
+                    Ty::Opt(y) => self.unsaved_in(y, depth + 1, seen),
+                    _ => self.unsaved_in(x, depth + 1, seen),
+                }) }
                 None => None,
             },
             _ => None,
+        }
+    }
+
+    /// Every part of the JSON value `v` is read as type `t` (language 13): it fits, no map entry is left out for not
+    /// fitting, and no record has a key its struct doesn't name. A set doesn't write over a place that holds more than
+    /// this, since the circuit can't read what it would lose.
+    pub fn covers(&self, v: &Val, t: &Ty, depth: u32) -> bool {
+        if depth > 256 { return false; }
+        match (t, v) {
+            (Ty::Opt(x), y) => self.covers(y, x, depth + 1),
+            (Ty::List(x), Val::List(l)) => l.iter().all(|y| self.covers(y, x, depth + 1)),
+            (Ty::Map(x), Val::Rec(r)) => r.iter().all(|(_, y)| self.covers(y, x, depth + 1)),
+            (Ty::Named(n), Val::Rec(r)) => match self.fields(n) {
+                Some(fields) => r.iter().all(|(k, y)| match fields.iter().find(|f| f.0 == *k) { Some((_, x)) => self.covers(y, x, depth + 1), None => false })
+                    && fields.iter().all(|(f, x)| matches!(x, Ty::Opt(_)) || r.get(f).is_some()),
+                None => false,
+            },
+            _ => self.from_json(v, t, depth).is_some(),
         }
     }
 
@@ -188,6 +210,8 @@ impl Types {
     pub fn path_ty(&self, path: &[String]) -> Option<Ty> {
         let mut t = Ty::Named("atlas".into());
         for k in path {
+            // a full option is saved as its value, so a key below one reads inside it (language 13)
+            while let Ty::Opt(x) = t { t = *x; }
             t = match &t {
                 Ty::Named(n) => self.field(n, k)?.clone(),
                 Ty::Map(x) | Ty::List(x) => (**x).clone(),
