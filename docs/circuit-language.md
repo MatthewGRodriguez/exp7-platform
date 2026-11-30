@@ -1436,3 +1436,15 @@ the expense board, the calendar and the plan; that requirement removed, off ever
 requirement for the activity (12.00), reused for the alternative on the requirements review, the copy on the expense
 board, the calendar and the plan; and the answer changed to own, which took the copy away and left the requirement it
 copied. Nothing was recorded as failed. The test page's storage, its databases included, was cleared after.
+
+1.8.149 (the plan switch through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean loaded
+from the branch with its sha256 matching `release.json` and the language at version 14. With a made-up activity every 14
+days (6.00), a first alternative under Exercise and a requirement for the activity (12.00), a proposal in the alternatives
+panel to switch Exercise to the alternative, with that requirement answered Reuse, showed its after; Accept saved the
+switch through Budget's circuit (the alternative in use, the activity kept as the one it took over from), the answer on
+the alternative, and the copy for it on the expense board, the calendar and the plan, and closed the proposal. The
+journal's Accept on the requirements review then switched back to the activity: the copy answered Reuse (a new copy for
+the activity) and a requirement written on the review (9.00, once) made for the activity, on the expense board, the
+calendar and the plan, and the alternative kept as the one it took over from. A switch with a requirement whose date
+isn't a day was refused whole: nothing was saved, not even its copy, and the journal said the switch was not accepted.
+Nothing else was recorded as failed. The test page's storage, its databases included, was cleared after.
