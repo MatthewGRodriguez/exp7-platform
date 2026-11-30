@@ -11,8 +11,8 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30). Language version 11, `Exp7Lang` in the lean,
-`circuit_version() = 11`.
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30). Language version 12, `Exp7Lang` in the lean,
+`circuit_version() = 12`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
 `<decides>` is, so strict fail and carry on (Rule 1 of `design-system.md`, Matthew's rule of 2026-11-16) is how every
@@ -317,7 +317,7 @@ Tick.Subscribe(CountTick)
   So `not A = B` would be `(not A) = B`, which is refused at load; write `not (A = B)`.
 - Built-ins that cannot fail, called with `( )`: `Min(A, B)`, `Max(A, B)` (two ints or two floats), `Abs(X)`,
   `ToString(X)` (an int, a float or a string) (Verse's), and Exp7's library `Clamp01(X)` (a float), `Sum(L)` (a `[]int`
-  or a `[]float`), `Keys(M)` (a map's keys, `[]string`). Built-ins that can fail, called with `[ ]`, each giving an int:
+  or a `[]float`; the sum of a `[]float` is a float, `0.0` when the list is empty, from language 12), `Keys(M)` (a map's keys, `[]string`). Built-ins that can fail, called with `[ ]`, each giving an int:
   `Floor[X]`, `Ceil[X]` (a float or a rational), `Round[X]` (ties to even: `Round[2.5] = 2`), `Int[X]` (toward zero:
   `Int[-1.5] = -1`), which are Verse's.
 
@@ -784,7 +784,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -823,6 +823,29 @@ item that repeats on listed dates (`repeat: "dates"`), doesn't fit, so it is lef
 renaming it or showing it through Budget's shared write functions fails alone (fail first and carry on; Budget's own
 screens still read and change it as before). `meta.boardIds` now names the asset and expense boards, each an option, so a
 cash or owned entry still saves in an atlas with no expense board.
+
+The third flow is **pay** (the add pay screen), with its deductions, repeat and time. Its event is `NewPay`, whose
+handler calls a new shared write function, `/budget/Budget.AddPay(Item, Name, Gross, Net, Lines, When, Repeat, Every, Days, Time)`.
+The screen still works out take-home pay with Budget's one rule for it (`BudgetRules.takeHome`: each deduction a percent
+of gross pay or a fixed amount, each amount rounded to the cent on its own) and gives the circuit gross pay, the
+take-home and the deductions takeHome counted, each with its amount (`Budget.line`, `{name, kind, value, amount}`). The
+circuit checks each one and that they add up, and saves the deductions without their amounts (`Budget.deduction`,
+`{name, kind, value}`). `Repeat`, `Every`, `Days` and `Time` are as for `AddCost`.
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.AddPay(Item, Name, Gross, Net, Lines, When, Repeat, Every, Days, Time)` | a new item `Item` (pay from `Name` on the day `When`), with `values` `{type: "income", flow: "in", charge: "per", amount: Net, date, repeat, every, on, time, allDay, gross: Gross, deductions}` (each repeat field only when it is given), added to the income board and the calendar the atlas names (`meta.boardIds.income` and `meta.calId`) | the name is empty or over 60 characters, `Gross` isn't above 0, `Lines` holds more than 32, a deduction's name is empty or over 60 characters, its kind isn't `percent` or `fixed`, its value is below 0 or (a percent) over 100, its amount is a cent or more from its value (a fixed one) or from that percent of `Gross`, the amounts add up to more than `Gross`, `Net` is a cent or more from `Gross` less the amounts, `When`, `Repeat`, `Every`, `Days` or `Time` is wrong as for `AddCost`, `Item` is taken (or there and unfit, `SHAPE`), the atlas names no income board or calendar, or either has no `items` list (or holds 1000) |
+
+What changed for that screen: only the deductions takeHome counted are saved (before, a deduction takeHome left out for
+a missing field was saved as it was typed); the atlas must name its income board and calendar, or the save fails as a
+whole (before, the item was saved off the board); a payee's or deduction's name over 60 characters fails; and pay can
+have at most 32 deductions. `Budget.values` now names `gross` and `deductions`, and `meta.boardIds` names the income
+board, an option, so a cash entry or an activity still saves in an atlas with no income board.
+
+Pay with no deductions found a fault in the language: `Sum` of an empty list gave the int `0`, because the evaluator
+sees values and an empty list has none, so `Sum(for (L : Lines) { L.amount }) <= Gross` failed for a `[]float` the
+checker had typed. From language 12 the checker marks each `Sum` of a `[]float`, and its sum is the float `0.0` when the
+list is empty. The built-in apps' records move to language 12.
 
 ## Loading: each declaration fails alone
 
