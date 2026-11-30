@@ -955,7 +955,7 @@ stage before it." When the agent wrote stage 1 (with an approval for it written 
 line and files with Approve and Ask for changes, and the approval in the draft was not taken. A change asked for by a real
 click went into the draft as `asked`; the agent's new input put the stage back in review. Approve, clicked, opened stage 2
 and wrote the approval into the draft. When the agent changed stage 1's input it went back to review and stage 2 waited;
-the approved input again counted again. The other stages were approved in turn and the last by a real click: the layer
+when the agent put the approved input back, that approval counted again. The other stages were approved in turn and the last by a real click: the layer
 passed and its view was what would go to the atlas repo (`exp7-view/1`), with no failure records. After a reload the
 kept approvals were read back and the layer had still passed; kept approvals that were not whole counted for nothing and
 the composer said so; a bridge for composer 1 left the composer unlinked with `APP_INVALID` (offered 1). This check found
