@@ -713,7 +713,8 @@ runs without saving on this computer).
   keeps the repo's art: its old version runs until a new one is released (before this, a layer whose run started again was
   dropped from the repo until it passed; now it stays as it was). A layer neither released nor in the repo waits for its
   stages. A view not in the repo goes once every layer is released. Once the repo holds a release it is done here, so
-  another computer's later release of that layer comes in and is not sent back; where both released the same layer, this
+  another computer's later release of that layer comes in and is not sent back (a release kept in the browser that the
+  repo already holds is done when the repo is read, and the kept decisions are written again after each push); where both released the same layer, this
   computer's is kept, and a layer released here stays when the repo removed it (`merge`'s fourth argument, `keep`).
 - **How it is sent.** `toPush` gives each view with `send`, the art files released here that its file names: `{ name,
   sha256, path, from }`. Before writing the view file the shell lists the repo's `art/` folder once, and for each file not

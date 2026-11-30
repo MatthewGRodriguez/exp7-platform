@@ -2,7 +2,7 @@
   "format": "exp7-platform-release/1",
   "version": "1.8.138",
   "file": "exp7-platform/exp7-platform-lean.html",
-  "sha256": "2283bd7317a33d607286d3091364db4cd2e5389849234fc05c85e95b920675b2",
+  "sha256": "239c67cdb1c550afc64305abb66db359994bcbb525b9cea0d3d41146985f0568",
   "minLauncherMajor": 1,
   "contains": {
     "1.8.138": "The art in the atlas repo (2026-11-30; Matthew chose it before Budget): each layer's art goes to the atlas repo with its view. The Views stage's files are the layer's art, 1 to 32 files, each .svg, .png, .webp or .json, kept in the run's folder on the person's computer (~/Exp7/drafts/art/VIEW/LAYER/RUN); approving that stage checks them and releases them. Before writing a view, the platform reads each released file through the bridge, checks its sha256 against the one approved and writes it as art/SHA256.EXT in the atlas repo; the view file, now exp7-view/2, names each layer's art. Once a view is written the composer says so. One file that fails stops only its view: with no bridge or no GitHub it waits for the next sync. A layer's old art runs until a new one is released, and another computer's release comes in without being sent back. Composer 3 and its bridge (composer 3, which now gives a run's art files); exp7-view/1 files and kept decisions from before (exp7-composer-decisions/1) fail with no upgrade.",

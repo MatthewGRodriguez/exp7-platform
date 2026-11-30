@@ -14112,7 +14112,7 @@ if __name__ == '__main__':
         var v = viewOf(st, g.id);
         if (!v && Object.keys(st.atlas.views).length >= MAX) return bad('the composer holds at most ' + MAX + ' views');
         var m = v ? merge(own(was, g.id) ? was[g.id] : r, v, r, pending(st, g.id)) : copyView(r); if (m === FAIL) return FAIL;
-        tx.stage(function () { now[g.id] = r; st.atlas.views[g.id] = m; st.done[g.id] = marks(st, g.id, m, r); out.taken.push(g.id); });
+        tx.stage(function () { now[g.id] = r; st.atlas.views[g.id] = m; st.done[g.id] = marks(st, g.id, m, r); settle(st, g.id, r); out.taken.push(g.id); });
         return true;
       }, function (f) { if (own(was, g.id)) now[g.id] = was[g.id]; out.left.push({ id: g.id, file: typeof g.file === 'string' ? g.file : g.id + '.json', why: f.detail }); });
     });
@@ -14122,11 +14122,10 @@ if __name__ == '__main__':
     if (out.left.length) st.note = { text: 'Left out from your atlas repo: ' + out.left.map(function (l) { return REPO.folder + '/' + l.file + ' (' + l.why + ')'; }).join('; ') + '.', bad: true };
     return out;
   }
+  /* settle(st, id, r): a release the repo's version r already holds is done (it went, here or before a reload) */
+  function settle(st, id, r) { r.layers.forEach(function (l) { var rel = releasedOf(st, id, l.id); if (rel && same(rel.files, l.art)) delete st.released[id][l.id]; }); }
   /* pushed(st, id, f): the repo now holds file f for view id: a release it holds is done */
-  function pushed(st, id, f) {
-    if (st.repo !== null) st.repo.views[id] = repoView(f);
-    f.layers.forEach(function (l) { var rel = releasedOf(st, id, l.id); if (rel && same(rel.files, l.art)) delete st.released[id][l.id]; });
-  }
+  function pushed(st, id, f) { if (st.repo !== null) st.repo.views[id] = repoView(f); settle(st, id, f); }
   /* rebase(st, id, value) -> the file to write again, or null when the view has nothing to send now, or FAIL: the push of view
    * id found the repo changed meanwhile; value is the repo's file now (null when it is gone). This computer's view takes the
    * repo's changes (merge, with the version last read as the base) and the second try sends what results. */
@@ -14137,7 +14136,7 @@ if __name__ == '__main__':
       else {
         var r = fromRepo(id, value); if (r === FAIL) return FAIL;
         var m = merge(inRepo(st, id) ? st.repo.views[id] : r, v, r, pending(st, id)); if (m === FAIL) return FAIL;
-        tx.stage(function () { st.repo.views[id] = r; st.atlas.views[id] = m; st.done[id] = marks(st, id, m, r); });
+        tx.stage(function () { st.repo.views[id] = r; st.atlas.views[id] = m; st.done[id] = marks(st, id, m, r); settle(st, id, r); });
       }
       return true;
     }, function () {});
@@ -15366,6 +15365,7 @@ async function composerPush(){const C=window.Exp7Composer,F=window.Exp7Fail,L=S.
    if(w2.ok){viewWrote(p.id,again,w2);sent.push(again.name);rec("composer_push","pass",{view:p.id,joined:true});continue}
    C.hold(CM.st,p.id,now.value);rec("composer_push","fail",{view:p.id,status:w2.status,held:true})}
   if(notes.length)composerNote(notes.join("; ")+".",true);else if(sent.length)composerNote(sent.join(", ")+" went to your atlas repo.",false);
+  if(sent.length)await kvPut("global|composerDecisions",C.decisions(CM.st)).then(()=>1,()=>rec("composer_decisions","fail",{why:"not kept"}));
   await composerSave()}
  finally{RV.busy=false}composerDraw()}
 /* every 2 seconds while the composer is open: the drafts, or, with a code and no bridge, every 5 seconds a new link */
