@@ -12,7 +12,7 @@
  * activity or cost with its repeat and time (phase B2); version 12: a Sum of a list of floats is a float even when the
  * list is empty, and a pay entry with its deductions (phase B3), then a debt with its level payment (phase B4), then the
  * whole schedule editor (phase B5, language 13), then the day record (phase B6), then alternatives (phase B7), then
- * requirements (phase B8, language 14: -= takes entries out of a map on the Atlas).
+ * requirements (phase B8, language 14: -= takes entries out of a map on the Atlas), then the plan switch (phase B9).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -27,6 +27,7 @@ import { SCREEN_CASES } from './fixtures/screens.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WASM = path.resolve(HERE, '../rust/web/circuit.wasm');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
+const OLD148 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.148-saves.js'), 'utf8');
 
 /* the Atlas's shape: every circuit that reads or changes the Atlas declares the struct named atlas (phase V4) */
 const SHAPE = `joy := struct{value:int}
@@ -1053,7 +1054,8 @@ Pay.Subscribe(Paid)
     ['AddRequirement', 'DropRequirement', 'CopyRequirement'].every(f => new RegExp('Budget\\.' + f + '!').test(pub)) && !!bud
     && ['NewRequirement', 'RemoveRequirement', 'ReuseRequirement'].every(e => bud.circuit.decls.some(d => d.kind === 'subscribe' && new RegExp(e).test(d.name + (d.event || '')))), pub);
   {
-    const Wq = await load({ patch: s => s.replace('  var PENDING = null;\n', '  var PENDING = null; root.__req = { reqAddOps: reqAddOps, reqDropOps: reqDropOps, copyReq: copyReq, schedFrom: schedFrom };\n') });
+    /* the panel's old ops are gone from the lean since 1.8.149; fixtures/budget-1.8.148-saves.js keeps them to compare with */
+    const Wq = await load({ patch: s => s.replace('  var PENDING = null;\n', '  var PENDING = null;\n' + OLD148 + '  root.__req = { reqAddOps: reqAddOps, reqDropOps: reqDropOps, copyReq: copyReq, schedFrom: schedFrom };\n') });
     const Q = Wq.__req, JQ = Wq.Exp7Journal, FQ = Wq.Exp7Fail; await Wq.Exp7Lang.ready;
     const cl = x => JSON.parse(JSON.stringify(x)), canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
     const on = (w, ops) => { const x = cl(w); JQ.journalApplyOps(ops, x); return x; }, sync = (w, ops) => Wq.syncCalPlanOps(ops.map(o => Object.assign({}, o)), { atlasW: w });
@@ -1158,6 +1160,92 @@ Pay.Subscribe(Paid)
       !!pid && !!cp && got.includes('prop:review') && A.items[cp].values.forAlt === 'item:' + run && A.items[cp].values.amount === -12 && on(cp) === 'be,cal,reqs' && A.items[cap].values.forAlt === 'item:swim' && FP.records().length === 0, JSON.stringify([pid, A.items[cp], FP.records()]));
     await BF.act(V, 'prop:rv:' + pid + '/' + cap + '/own');
     C.ok('B8: changing that answer to own takes the copy away through Budget\'s circuit; the requirement it copied stays', !(cp in A.items) && on(cp) === '' && cap in A.items && FP.records().length === 0, JSON.stringify(got));
+  }
+  /* phase B9 (Exp7 1.8.149, language 14): the plan switch. Accept on the alternatives panel's proposal (AcceptProposal,
+   * Budget.Switch) and on the journal's requirements review (AcceptSwitch, Budget.SwitchReviewed: the copies for Reuse, the
+   * requirements written on the review, then the switch). Each is compared with the old save (acceptOps, and acceptChoice's
+   * ops) put through syncCalPlanOps, as submitViews saved them. Made-up data only. */
+  C.ok('B9: Budget\'s circuit shares Budget.Switch and SwitchReviewed and handles AcceptProposal and AcceptSwitch',
+    ['Switch', 'SwitchReviewed'].every(f => new RegExp('Budget\\.' + f + '!').test(pub)) && !!bud
+    && ['AcceptProposal', 'AcceptSwitch'].every(e => bud.circuit.decls.some(d => d.kind === 'subscribe' && new RegExp(e).test(d.name + (d.event || '')))), pub);
+  {
+    const Ws = await load({ patch: s => s.replace('  var PENDING = null;\n', '  var PENDING = null;\n' + OLD148 + '  root.__sw = { oldAcceptOps: oldAcceptOps, oldAcceptChoice: oldAcceptChoice, switchOps: switchOps, acceptChoice: acceptChoice, selectedRef: selectedRef };\n') });
+    const Q = Ws.__sw, JS = Ws.Exp7Journal, FS = Ws.Exp7Fail; await Ws.Exp7Lang.ready;
+    const cl = x => JSON.parse(JSON.stringify(x)), canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    const on = (w, ops) => { const x = cl(w); JS.journalApplyOps(ops, x); return x; }, sync = (w, ops) => Ws.syncCalPlanOps(ops.map(o => Object.assign({}, o)), { atlasW: w });
+    const norm = w => { w = cl(w); delete w.rev; for (const it of Object.values(w.items)) for (const k of ['factors', 'state']) if (it[k] && !Object.keys(it[k]).length) delete it[k]; return w; };
+    const ch = (w, ev, a) => { FS.clear(); return JS.budgetChange(w, ev, a); };
+    const ex9 = (o) => { const ev = (amount, date, more) => Object.assign({ type: 'expense', flow: 'out', consume: true, charge: 'per', amount, date, allDay: true }, more);
+      const A = { meta: { budget: 1, calId: 'cal', planId: 'reqs', boardIds: { expense: 'be', income: 'bi' } }, joys: {},
+        components: { cal: { items: ['item:cat', 'item:r1', 'item:r2'] }, be: { items: ['item:cat', 'item:r1', 'item:r2'] }, bi: { items: [] }, reqs: { items: ['item:cat', 'item:r1', 'item:r2'] } },
+        items: { cat: { id: 'cat', name: 'Getting there', values: { isCategory: true, type: 'expense', flow: 'out' }, alts: { name: 'Getting there', members: ['item:a', 'item:b', 'item:c'] } },
+          a: { id: 'a', name: 'Car', values: ev(-40, '2026-11-01', { repeat: 'every', every: 7 }) }, b: { id: 'b', name: 'Bike', values: ev(-2, o.bdate || '2026-12-10', { repeat: 'once' }) },
+          c: { id: 'c', name: 'Bus', values: ev(-3, '2026-11-15', { repeat: 'once' }) }, r1: { id: 'r1', name: 'Gas', values: ev(-30, '2026-11-03', { repeat: 'every', every: 10, forAlt: 'item:a' }) },
+          r2: { id: 'r2', name: 'Parking', values: ev(-5, '2026-12-20', { repeat: 'monthdays', on: [1, 15], forAlt: 'item:a' }) } } };
+      if (o.until) A.items.r1.values.until = o.until; if (o.state) A.items.cat.state = cl(o.state); if (o.pref) A.items.cat.alts.pref = o.pref; if (o.unavail) A.items.cat.alts.unavail = cl(o.unavail);
+      if (o.bcat) A.items.b.values.category = o.bcat; if (o.oldReview) A.items.b.values.reqReview = { r9: { d: 'none' } }; return A; };
+    const tally = { panel: [0, 0], journal: [0, 0] }, bad9 = [], mark = (k, ok, why) => { tally[k][ok ? 0 : 1]++; if (!ok && bad9.length < 4) bad9.push(why); };
+    let prevNull = 0;
+    for (const state of [null, { userPick: 'item:a' }, { userPick: 'item:a', prev: 'item:c' }, { userPick: 'item:c' }]) for (const pref of [undefined, 'item:a', 'item:b']) for (const unavail of [undefined, [], ['item:c']])
+    for (const reviews of [{}, { r1: { d: 'own' } }, { r1: { d: 'own', ref: 'item:r2' } }, { r1: { d: 'reuse', ref: 'item:r2' }, r2: { d: 'none' } }, { r2: { d: 'none' } }]) for (const oldReview of [false, true]) {
+      const w = ex9({ state, pref, unavail, oldReview }), cur = Q.selectedRef(w, 'cat'), p = { cat: 'cat', to: 'item:b', from: cur, reviews: cl(reviews) };
+      const old = on(w, sync(w, Q.oldAcceptOps(w, p))); if (old.items.cat.state.prev === null) { delete old.items.cat.state.prev; prevNull++; }
+      FS.clear(); const got = Q.switchOps(w, p);
+      mark('panel', got !== FS.FAIL && canon(norm(old)) === canon(norm(on(w, got))), ['panel', state, pref, unavail, reviews, got === FS.FAIL ? FS.records() : '']); }
+    const extras = [{ name: 'Helmet', values: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -25, date: '2026-12-10', repeat: 'once', allDay: true } },
+      { name: 'Lock', values: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -0, date: '2026-12-12', allDay: true } },
+      { name: 'Tune-up', values: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -12.5, date: '2026-12-15', repeat: 'every', every: 30, time: '08:30', allDay: false } },
+      { name: 'Lights', values: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -4, date: '2026-12-11', repeat: 'monthdays', on: [11, 25], allDay: true } }];
+    for (const a1 of [null, 'reuse', 'own', 'none']) for (const a2 of [null, 'reuse', 'none']) for (const ex of [[], [0], [1, 2], [3]]) for (const bdate of ['2026-12-10', '2026-10-01'])
+    for (const until of [undefined, '2026-12-05', '2027-03-01']) for (const bcat of [undefined, 'Commute']) for (const state of [null, { userPick: 'item:a' }]) {
+      const w = ex9({ bdate, until, bcat, state }), answers = [], extra = ex.map(i => cl(extras[i]));
+      if (a1) answers.push({ id: 'r1', d: a1 }); if (a2) answers.push({ id: 'r2', d: a2 });
+      const o = Q.oldAcceptChoice(w, { atlasW: w }, 'cat', 'item:b', cl(answers), cl(extra)), old = on(w, sync(w, o.ops));
+      if (old.items.cat.state.prev === null) { delete old.items.cat.state.prev; prevNull++; }
+      /* a requirement written on the review takes the new choice's category, as one from the panel does */
+      if (bcat) for (const k of Object.keys(old.items)) if (!(k in w.items) && old.items[k].values.forAlt === 'item:b' && !old.items[k].values.copyOf) old.items[k].values.category = bcat;
+      FS.clear(); const r = Q.acceptChoice(w, { atlasW: w }, 'cat', 'item:b', cl(answers), cl(extra));
+      mark('journal', r.ok && canon(norm(old)) === canon(norm(on(w, r.ops))), ['journal', a1, a2, ex, bdate, until, bcat, state, r.ok ? '' : FS.records()]); }
+    C.ok('B9: every Accept on the panel (each pick, mark preferred, unavailable mark and set of answers) and on the journal (each answer, the requirements written on the review, start dates and end dates) from Budget\'s circuit leaves the atlas as the old save did, except that nothing in use is now left out of the switch where the old save wrote null, and a requirement written on the review takes the new choice\'s category',
+      canon(tally) === canon({ panel: [360, 0], journal: [1152, 0] }) && bad9.length === 0 && prevNull === 696, canon(tally) + ' ' + prevNull + ' ' + JSON.stringify(bad9).slice(0, 900));
+    const sw = o => Object.assign({ Cat: 'cat', To: 'b', From: 'a', Answers: [] }, o), sr = o => Object.assign({ Cat: 'cat', To: 'b', From: 'a', Answers: [], Copies: [], Needs: [] }, o);
+    const need = o => Object.assign({ item: 'nd', name: 'Helmet', amount: 25, when: '2026-12-10', repeat: 'once', every: 0, days: [], time: '' }, o);
+    const swBad = [['a category that is not there', 'AcceptProposal', sw({ Cat: 'nope' })], ['an item with no choices', 'AcceptProposal', sw({ Cat: 'a' })],
+      ['a choice that is not one of the category\'s', 'AcceptProposal', sw({ To: 'r1' })], ['a choice marked unavailable', 'AcceptProposal', sw({ To: 'c' })],
+      ['a switch to the choice it takes over from', 'AcceptProposal', sw({ From: 'b' })], ['taking over from an item that is not one of the choices', 'AcceptProposal', sw({ From: 'r1' })],
+      ['an answer that is not reuse, own or none', 'AcceptProposal', sw({ Answers: [{ req: 'r1', d: 'maybe', ref: '' }] })], ['reuse that names no copy', 'AcceptProposal', sw({ Answers: [{ req: 'r1', d: 'reuse', ref: '' }] })],
+      ['none that names an item', 'AcceptProposal', sw({ Answers: [{ req: 'r1', d: 'none', ref: 'item:r2' }] })], ['an answer that names no requirement', 'AcceptProposal', sw({ Answers: [{ req: '', d: 'own', ref: '' }] })],
+      ['a requirement written on the review with no name', 'AcceptSwitch', sr({ Needs: [need({ name: '' })] })], ['a requirement written on the review whose date is not a date', 'AcceptSwitch', sr({ Needs: [need({ when: '12/10' })] })],
+      ['a reuse of a requirement that is not there', 'AcceptSwitch', sr({ Copies: [{ item: 'cp', from: 'nope', name: 'Gas (Bike)', when: '', keepUntil: false }] })]];
+    swBad.forEach(([why, ev, a]) => { const w = ex9({ state: { userPick: 'item:a' }, unavail: ['item:c'] }), r = ch(w, ev, a), rr = FS.records();
+      C.ok('B9: Budget\'s circuit refuses ' + why + ': the switch fails alone, recorded in budget:' + ev + ', nothing saved',
+        r === FS.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
+    { const w = ex9({ state: { userPick: 'item:a' } }), r = ch(w, 'AcceptSwitch', sr({ Copies: [{ item: 'cp', from: 'r1', name: 'Gas (Bike)', when: '', keepUntil: false }], Needs: [need(), need({ item: 'n2', repeat: 'every', every: 0 })], Answers: [{ req: 'r1', d: 'reuse', ref: 'item:cp' }] }));
+      C.ok('B9: a journal Accept whose last requirement Budget refuses saves nothing: not the copy, not the first requirement, not the switch', r === FS.FAIL && FS.records().length >= 1, JSON.stringify(r).slice(0, 300)); }
+    { const w = ex9({ state: { userPick: 'item:a' } }), r = ch(w, 'AcceptSwitch', sr({ Copies: [{ item: 'cp', from: 'r1', name: 'Gas (Bike)', when: '2026-12-13', keepUntil: false }], Needs: [need({ time: '07:45', repeat: '' })], Answers: [{ req: 'r1', d: 'reuse', ref: 'item:cp' }, { req: 'r2', d: 'none', ref: '' }] })), w2 = r === FS.FAIL ? null : on(w, r);
+      C.ok('B9: a journal Accept saves the copy, the requirement written on the review (its time kept, no repeat picked left out) and the switch: the new choice in use, the old one kept as the one it took over from, the answers on the new choice',
+        !!w2 && w2.items.cat.state.userPick === 'item:b' && w2.items.cat.state.prev === 'item:a' && canon(w2.items.b.values.reqReview) === canon({ r1: { d: 'reuse', ref: 'item:cp' }, r2: { d: 'none' } })
+        && w2.items.cp.values.copyOf === 'item:r1' && w2.items.cp.values.date === '2026-12-13' && w2.items.nd.values.time === '07:45' && w2.items.nd.values.allDay === false && !('repeat' in w2.items.nd.values)
+        && ['be', 'cal', 'reqs'].every(k => w2.components[k].items.includes('item:nd') && w2.components[k].items.includes('item:cp')), JSON.stringify(r).slice(0, 900)); }
+  }
+  {
+    /* B9 on the alternatives panel: a proposal accepted through a views host, on a made-up activity with a requirement */
+    const Wp = await load(); await Wp.Exp7Lang.ready; const BF = Wp.BudgetFlows, JP = Wp.Exp7Journal, FP = Wp.Exp7Fail, got = [];
+    const A = { meta: { budget: 1, calId: 'cal', planId: 'reqs', boardIds: { expense: 'be', income: 'bi', asset: 'ba', debt: 'bd' } }, joys: {},
+      components: { cal: { items: ['item:swim'] }, be: { items: ['item:swim'] }, bi: { items: [] }, ba: { items: [] }, bd: { items: [] }, reqs: { items: ['item:swim'] } },
+      items: { swim: { id: 'swim', name: 'Swim class', values: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -6, date: '2026-12-01', repeat: 'every', every: 14, allDay: true } } } };
+    const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    Wp.__exp7ViewsPropose = { b9p: (ops, proc, src) => { got.push(src); JP.journalApplyOps(ops, A); return Promise.resolve({ ok: true }); } };
+    const V = { id: 'b9p', atlasW: A, open: {} }, find = n => Object.keys(A.items).find(k => A.items[k].name === n);
+    FP.clear();
+    await BF.act(V, 'alt2:addalt:swim'); V.form.cname = 'Exercise'; await BF.act(V, 'alt2:ok'); Object.assign(V.form, { aname: 'Running club', aamount: '4', adate: '2026-12-01', rep: 'same' }); await BF.act(V, 'alt2:ok');
+    const run = find('Running club'), cat = V.alt2 && V.alt2.item;
+    await BF.act(V, 'alt2:addreq:swim'); Object.assign(V.form, { rname: 'Swim cap', ramount: '12', rdate: '2026-12-01', rep: 'once' }); await BF.act(V, 'alt2:ok');
+    const cap = find('Swim cap'); await BF.act(V, 'prop:new:' + cat + '/' + run); const pid = (BF.proposals(A)[0] || {}).id;
+    await BF.act(V, 'prop:rv:' + pid + '/' + cap + '/none'); await BF.act(V, 'prop:accept:' + pid);
+    C.ok('B9: the panel accepts a proposal through Budget\'s circuit: the choice in use, the one it took over from, the answer kept on the new choice, and the proposal gone',
+      !!run && !!cap && got.includes('prop:accept') && A.items[cat].state.userPick === 'item:' + run && A.items[cat].state.prev === 'item:swim'
+      && canon(A.items[run].values.reqReview) === canon({ [cap]: { d: 'none' } }) && BF.proposals(A).length === 0 && FP.records().length === 0, JSON.stringify([got, A.items[cat], A.items[run], FP.records()]).slice(0, 900));
   }
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
