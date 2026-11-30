@@ -185,6 +185,17 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — a new alternative from the panel through Budget's circuit, phase B10 (branch `claude/project-thread-18ld30`, Exp7 1.8.150, language 14)
+
+- No Rust change. Budget's circuit gains `values.isCategory`, `alts.method`, the shared `Budget.AddChoice`, an internal
+  `TypeBoardId`, and the event `NewChoice` (the alternatives panel's new alternative).
+- `tests/fixtures/budget-1.8.149-saves.js` keeps 1.8.149's own save for a new alternative from the panel, which the lean
+  no longer has; layer-lang puts it into the lean it loads to compare the circuit's save with it.
+- `tests/layer-lang.mjs`: eighteen new checks. 960 new alternatives on an item with no choices and 1,152 on a category
+  (each type, repeat, end date, cost and mark preferred, with the item on every board, on none Budget names, off the
+  calendar, or on the calendar alone) compared with the old save put through `syncCalPlanOps`: all the same. Thirteen
+  refusals, and the panel's own first and second alternative through a views host, with one it refuses saving nothing.
+
 ## 2026-11-30 — the plan switch through Budget's circuit, phase B9 (branch `claude/project-thread-18ld30`, Exp7 1.8.149, language 14)
 
 - No Rust change. Budget's circuit gains `state.prev`, `values.reqReview` (`review{d, ref}`), the structs `answer`,

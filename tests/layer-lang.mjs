@@ -12,7 +12,8 @@
  * activity or cost with its repeat and time (phase B2); version 12: a Sum of a list of floats is a float even when the
  * list is empty, and a pay entry with its deductions (phase B3), then a debt with its level payment (phase B4), then the
  * whole schedule editor (phase B5, language 13), then the day record (phase B6), then alternatives (phase B7), then
- * requirements (phase B8, language 14: -= takes entries out of a map on the Atlas), then the plan switch (phase B9).
+ * requirements (phase B8, language 14: -= takes entries out of a map on the Atlas), the plan switch (phase B9), then a new
+ * alternative from the alternatives panel (phase B10).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -28,6 +29,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WASM = path.resolve(HERE, '../rust/web/circuit.wasm');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const OLD148 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.148-saves.js'), 'utf8');
+const OLD149 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.149-saves.js'), 'utf8');
 
 /* the Atlas's shape: every circuit that reads or changes the Atlas declares the struct named atlas (phase V4) */
 const SHAPE = `joy := struct{value:int}
@@ -1246,6 +1248,78 @@ Pay.Subscribe(Paid)
     C.ok('B9: the panel accepts a proposal through Budget\'s circuit: the choice in use, the one it took over from, the answer kept on the new choice, and the proposal gone',
       !!run && !!cap && got.includes('prop:accept') && A.items[cat].state.userPick === 'item:' + run && A.items[cat].state.prev === 'item:swim'
       && canon(A.items[run].values.reqReview) === canon({ [cap]: { d: 'none' } }) && BF.proposals(A).length === 0 && FP.records().length === 0, JSON.stringify([got, A.items[cat], A.items[run], FP.records()]).slice(0, 900));
+  }
+  /* phase B10 (Exp7 1.8.150, language 14): a new alternative from the alternatives panel (NewChoice, Budget.AddChoice): the
+   * new choice, and when the item had no choices a new category in its place. Compared with 1.8.149's save
+   * (fixtures/budget-1.8.149-saves.js) put through syncCalPlanOps, as submitViews saved it. Made-up data only. */
+  C.ok('B10: Budget\'s circuit shares Budget.AddChoice and handles NewChoice',
+    /Budget\.AddChoice!/.test(pub) && !!bud && bud.circuit.decls.some(d => d.kind === 'subscribe' && /NewChoice/.test(d.name + (d.event || ''))), pub);
+  {
+    const Wc = await load({ patch: s => s.replace('  var PENDING = null;\n', '  var PENDING = null;\n' + OLD149 + '  root.__ch = { oldChoiceOps: oldChoiceOps, choiceOps: choiceOps, selectedRef: selectedRef, schedFrom: schedFrom };\n') });
+    const Q = Wc.__ch, JC = Wc.Exp7Journal, FC = Wc.Exp7Fail; await Wc.Exp7Lang.ready;
+    const cl = x => JSON.parse(JSON.stringify(x)), canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    const on = (w, ops) => { const x = cl(w); JC.journalApplyOps(ops, x); return x; }, sync = (w, ops) => Wc.syncCalPlanOps(ops.map(o => Object.assign({}, o)), { atlasW: w });
+    const norm = w => { w = cl(w); delete w.rev; for (const it of Object.values(w.items)) for (const k of ['factors', 'state']) if (it[k] && !Object.keys(it[k]).length) delete it[k]; return w; };
+    const VALS = { out: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -40, date: '2026-11-01', repeat: 'every', every: 7, allDay: true },
+      outcat: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -40, date: '2026-11-01', repeat: 'monthdays', on: [1, 15], allDay: true, category: 'Commute' },
+      inc: { type: 'income', flow: 'in', charge: 'per', amount: 900, date: '2026-11-05', repeat: 'every', every: 14, allDay: true },
+      bare: { amount: -5, date: '2026-11-03', repeat: 'once', allDay: true },
+      until: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -12, date: '2026-11-01', repeat: 'every', every: 30, until: '2027-06-01', allDay: true } };
+    const ex10 = (kind, sv, cv, where) => {
+      const A = { meta: { budget: 1, calId: 'cal', planId: 'reqs', boardIds: { expense: 'be', income: 'bi' } }, joys: {},
+        components: { cal: { items: ['item:x', 'item:s'] }, be: { items: ['item:s', 'item:x'] }, bi: { items: [] }, reqs: { items: ['item:s'] }, other: { items: ['item:x'] } },
+        items: { x: { id: 'x', name: 'Other', values: cl(VALS.out) }, s: { id: 's', name: 'Gym', values: cl(VALS[sv]) } } };
+      if (kind === 'cat') {
+        A.items.s = { id: 's', name: 'Fitness', values: { isCategory: true, type: 'expense', flow: 'out' }, alts: { name: 'Fitness', members: ['item:m1', 'item:m2'], unavail: [], method: 'best' }, state: { userPick: 'item:m2' } };
+        A.items.m1 = { id: 'm1', name: 'Pool', values: cl(VALS.out) }; A.items.m2 = { id: 'm2', name: 'Climbing' }; if (cv) A.items.m2.values = cl(VALS[cv]);
+        A.components.be.items.push('item:m1', 'item:m2'); }
+      if (where === 'other') { for (const k of ['cal', 'be', 'reqs']) A.components[k].items = A.components[k].items.filter(r => r !== 'item:s'); A.components.other.items.push('item:s'); }
+      if (where === 'nocal') A.components.cal.items = A.components.cal.items.filter(r => r !== 'item:s');
+      if (where === 'calonly') { A.components.be.items = A.components.be.items.filter(r => r !== 'item:s'); A.components.reqs.items = A.components.reqs.items.filter(r => r !== 'item:s'); }
+      return A; };
+    const forms = [];
+    for (const rep of ['same', 'once', 'every', 'every-until', 'monthdays', 'monthdays-until']) for (const preferred of [false, true]) for (const aamount of ['', '0', '12.5', '3']) {
+      const F = { kind: 'alt2', step: 'alt', item: 's', aname: 'Running club', aamount, adate: '2026-12-03', preferred, cname: 'Exercise', rep: rep.split('-')[0] };
+      if (F.rep === 'every') F.revery = '10'; if (F.rep === 'monthdays') F.rdays = '5, 20'; if (rep.endsWith('until')) F.runtil = '2027-03-01'; forms.push(F); }
+    const tally = { item: [0, 0], cat: [0, 0] }, bad10 = [];
+    for (const where of ['all', 'other', 'nocal', 'calonly']) for (const [kind, sv, cv] of [...Object.keys(VALS).map(v => ['item', v, null]), ...[...Object.keys(VALS), null].map(v => ['cat', 'out', v])]) for (const F of forms) {
+      const w = ex10(kind, sv, cv, where), isCat = kind === 'cat', curRef = isCat ? Q.selectedRef(w, 's') : 'item:s', cur = curRef && w.items[curRef.slice(5)], S = Q.schedFrom(F, F.adate, cur);
+      const a = F.aamount.trim() === '' ? NaN : +F.aamount, old = on(w, sync(w, Q.oldChoiceOps(w, F, 'running_club', 'exercise', F.adate, a, F.aname).ops));
+      FC.clear(); const got = Q.choiceOps(w, F, 'running_club', 'exercise', isCat, cur && cur.values ? curRef.slice(5) : 's', F.aname, a, S.patch);
+      const ok = got !== FC.FAIL && canon(norm(old)) === canon(norm(on(w, got))); tally[kind][ok ? 0 : 1]++; if (!ok && bad10.length < 4) bad10.push([kind, sv, cv, where, F.rep, F.aamount, got === FC.FAIL ? FC.records() : '']); }
+    C.ok('B10: every new alternative from the panel (on an item with no choices and on a category, each type, repeat, end date, cost and mark preferred, wherever the item sits) from Budget\'s circuit leaves the atlas as the old save did',
+      canon(tally) === canon({ item: [960, 0], cat: [1152, 0] }) && bad10.length === 0, canon(tally) + ' ' + JSON.stringify(bad10).slice(0, 900));
+    const ac = o => Object.assign({ Item: 'nc', Step: 's', Like: 's', Name: 'Running club', Cat: 'exercise', CatName: 'Exercise', Preferred: false, Amount: 4, When: '2026-12-03', Repeat: 'once', Every: 0, Days: [], Until: '' }, o);
+    const long = 'x'.repeat(61), bad = [['no name', ac({ Name: '' })], ['a name over 60 characters', ac({ Name: long })], ['a cost below 0', ac({ Amount: -1 })], ['a start that is not a day', ac({ When: '12/03' })],
+      ['a repeat every 0 days', ac({ Repeat: 'every', Every: 0 })], ['a repeat it does not know', ac({ Repeat: 'weekly' })], ['an end that is not a day', ac({ Until: '2027' })], ['an item that is already there', ac({ Item: 'x' })],
+      ['an item to add to that is not there', ac({ Step: 'nope' })], ['a choice in use that is not there', ac({ Like: 'nope' })], ['a new category with no name', ac({ CatName: '' })], ['a new category that is already there', ac({ Cat: 'x' })]];
+    bad.forEach(([why, a]) => { const w = ex10('item', 'out', null, 'all'); FC.clear(); const r = JC.budgetChange(w, 'NewChoice', a), rr = FC.records();
+      C.ok('B10: Budget\'s circuit refuses a new alternative with ' + why + ': it fails alone, recorded in budget:NewChoice, nothing saved',
+        r === FC.FAIL && rr.length >= 1 && rr.every(x => /(^|:)budget:NewChoice(:|$)/.test(x.context)), JSON.stringify(r).slice(0, 200) + JSON.stringify(rr)); });
+    { const w = ex10('cat', 'out', 'out', 'all'); w.items.s.alts.members = Array.from({ length: 1000 }, (_, i) => 'item:m' + i); FC.clear(); const r = JC.budgetChange(w, 'NewChoice', ac({ Like: 'm1', Cat: '', CatName: '' }));
+      C.ok('B10: a category already holding 1000 choices takes no more: the new alternative fails alone, nothing saved', r === FC.FAIL && FC.records().length >= 1, JSON.stringify(r).slice(0, 200)); }
+  }
+  {
+    /* B10 on the alternatives panel through a views host: a first alternative (a new category in the activity's place) and a second one */
+    const Wp = await load(); await Wp.Exp7Lang.ready; const BF = Wp.BudgetFlows, JP = Wp.Exp7Journal, FP = Wp.Exp7Fail, got = [];
+    const A = { meta: { budget: 1, calId: 'cal', planId: 'reqs', boardIds: { expense: 'be', income: 'bi', asset: 'ba', debt: 'bd' } }, joys: {},
+      components: { cal: { items: ['item:swim'] }, be: { items: ['item:swim'] }, bi: { items: [] }, ba: { items: [] }, bd: { items: [] }, reqs: { items: ['item:swim'] } },
+      items: { swim: { id: 'swim', name: 'Swim class', values: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -6, date: '2026-12-01', repeat: 'every', every: 14, allDay: true } } } };
+    const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    Wp.__exp7ViewsPropose = { b10p: (ops, proc, src) => { got.push(src); JP.journalApplyOps(ops, A); return Promise.resolve({ ok: true }); } };
+    const V = { id: 'b10p', atlasW: A, open: {} }, find = n => Object.keys(A.items).find(k => A.items[k].name === n);
+    FP.clear();
+    await BF.act(V, 'alt2:addalt:swim'); V.form.cname = 'Exercise'; await BF.act(V, 'alt2:ok'); Object.assign(V.form, { aname: 'Running club', aamount: '4', adate: '2026-12-01', rep: 'same', preferred: true }); await BF.act(V, 'alt2:ok');
+    const run = find('Running club'), cat = V.alt2 && V.alt2.item, C1 = cat && A.items[cat];
+    C.ok('B10: the panel\'s first alternative goes through Budget\'s circuit: the new choice, a category in the activity\'s place on the board, calendar and plan, the activity picked, the new one preferred and proposed',
+      !!run && !!C1 && got.includes('alt2:alt') && canon(C1.alts) === canon({ members: ['item:swim', 'item:' + run], pref: 'item:' + run, unavail: [], method: 'best' }) && C1.state.userPick === 'item:swim' && C1.values.isCategory === true
+      && ['be', 'cal', 'reqs'].every(k => A.components[k].items.includes('item:' + cat) && !A.components[k].items.includes('item:swim')) && A.items[run].values.amount === -4 && A.items[run].values.every === 14
+      && BF.proposals(A).some(p => p.cat === cat && p.to === 'item:' + run) && FP.records().length === 0, JSON.stringify([got, C1, A.items[run], A.components, FP.records()]).slice(0, 900));
+    const before = JSON.stringify(A); await BF.act(V, 'alt2:addalt:' + cat);
+    Object.assign(V.form, { aname: 'y'.repeat(61), aamount: '2', adate: '2026-12-02', rep: 'once' }); await BF.act(V, 'alt2:ok');
+    C.ok('B10: an alternative Budget\'s circuit refuses saves nothing, and the form stays open saying so', JSON.stringify(A) === before && !!V.form && V.form.error === 'The alternative was not accepted.', JSON.stringify([V.form && V.form.error, V.note]));
+    Object.assign(V.form, { aname: 'Yoga', error: '' }); await BF.act(V, 'alt2:ok'); const yoga = find('Yoga');
+    C.ok('B10: a second alternative joins the category\'s choices through Budget\'s circuit', !!yoga && A.items[cat].alts.members.includes('item:' + yoga) && A.items[yoga].values.repeat === 'once' && A.items[yoga].values.amount === -2, JSON.stringify([A.items[cat], yoga && A.items[yoga]]).slice(0, 600));
   }
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
