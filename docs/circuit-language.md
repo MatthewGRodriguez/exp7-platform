@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30). Language version 13, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30). Language version 13, `Exp7Lang` in the lean,
 `circuit_version() = 13`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -785,7 +785,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -934,6 +934,37 @@ What changed for that screen:
   occurrences.
 - **A planned amount stays planned.** An occurrence with its own amount recorded as happening, then as a different cost,
   keeps its own amount as `was`; before, it was lost, so as planned took the amount off.
+
+The seventh flow is **alternatives**: adding an alternative to an item (the new alternative screen) and the marks
+preferred and unavailable on a choice (the day item page and the alternatives panel). Each is an event with a new shared
+write function. The screen still works out the repeat as for an activity; the circuit makes the change. No change to the
+language.
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.AddAlternative(Item, Step, Name, Category, Preferred, Amount, When, Repeat, Every, Days, Time)` (`NewAlternative`) | a new item `Item`, charged the way the item `Step` it replaces is (coming in when `Step`'s flow is `in`, otherwise going out, with `Step`'s type, consume and charge), `Amount` each time from `When` with its repeat and time as `AddCost` has them, on the calendar the atlas names; it joins `Step`'s choices (`alts.members`), or, when `Step` has none yet, they start as `Step` and `Item` under the category `Category`; `Preferred` marks it preferred (`alts.pref`) | the name is empty or over 60 characters, `Amount` is below 0, `When`, the repeat or the time is as `AddCost` refuses, `Item` is taken, `Step` or its values aren't there, `Step` has no choices yet and `Category` is empty or over 60 characters, or `Step` holds 1000 choices |
+| `/budget/Budget.Prefer(Cat, Member)` (`PreferChoice`) | the mark preferred on `Member`, one of `Cat`'s choices; on the one that has it, the mark comes off (the key is dropped). A mark only: what is in use stays | `Cat` has no choices, `Member` isn't one of them, or it is marked unavailable and doesn't have the mark |
+| `/budget/Budget.Unavailable(Cat, Member)` (`ChoiceUnavailable`) | `Member` marked unavailable (`alts.unavail`), or available again when it is marked; marked unavailable, it loses the mark preferred, and when it is the one picked for `Cat` (`state.userPick`), it stops being picked (each key dropped) | `Cat` has no choices or `Member` isn't one of them |
+
+`Budget.item` names `alts` (`Budget.alts`: `name`, `members`, `pref`, `unavail`) and `state` (`Budget.state`:
+`userPick`), each an option. Before, taking a mark off saved `null` (`pref: null`, `userPick: null`), and `null` fits no
+option: an item whose choices or state hold it doesn't read, so Budget's circuit leaves it out, and any change to that
+item through the circuit (a rename, the schedule editor, a day record, a mark) fails alone and saves nothing; the rest of
+the atlas carries on (strict fail and carry on, no migration). A mark taken off now drops its key. The circuit's changes
+were compared with the screens' old ops on made-up items: 5,832 new alternatives (to an item coming in or going out, with
+or without a type, consume and charge; the first choice or a later one; preferred or not; each repeat and time) and 480
+marks (on or off, with or without a preferred, unavailable or picked choice); each was the same, with a dropped key in
+place of `null`.
+
+What changed for those screens:
+
+- **An alternative needs the item it replaces.** Before, with none, the new item was saved alone; the item it replaces
+  must have its values.
+- **A first alternative needs its category named.** Before, with no name, the category took the item's name; the
+  category screen asks for one before this screen.
+- **A choice marked unavailable can't be marked preferred.** The day item page and the panel never offered it; the
+  circuit refuses it too.
+- **Taking a mark off drops its key** instead of saving `null`, so the choices still read afterwards.
 
 ## Loading: each declaration fails alone
 
