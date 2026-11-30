@@ -275,7 +275,7 @@ export async function layer1(W) {
     C.ok('a field with no key is not taken as the name', /return k;\n  \}\n  function fieldKind/.test(raw));
     C.ok('a requirement with no name is left out, and there is no made-up "this step"', /if\(!nm\) return;/.test(raw) && !/'this step'|'Requirement '/.test(raw));
     C.ok('a kind for a deduction that is not there changes nothing', /if\(!kind\|\|!d\.deductions\|\|!d\.deductions\[i\]\) return;/.test(raw) && !/name:'Deduction'/.test(raw));
-    C.ok('an alternative copies the type of the item it replaces only when that has one', /if\(sv\.type\) base\.type=sv\.type;/.test(raw) && !/sv\.type\|\|/.test(raw));
+    C.ok('an alternative copies the type of the item it replaces only when that has one (in Budget\'s circuit since 1.8.147)', ((W.__blocks.find(b => b.key === 'builtin-apps') || {}).code || '').includes('Ty := if (T := SV.type?, T.Length > 0) then option{T} else false') && !/sv\.type\|\|/.test(raw));
     C.ok('an added requirement with no repeat picked has none', /if\(draft\.repeat\) req\.repeat=draft\.repeat;/.test(raw));
     C.ok('the month list puts undated rows last with no made-up date', /function byDate\(a,b\)/.test(raw) && !/'9999'/.test(raw));
     C.ok('the date picker\'s anchor is named by its caller', /anchor:anchor,/.test(raw) && /datePicker\(pick,date,'budget\/figs\/facts\/date'\)/.test((W.__blocks.find(b => b.key === 'views-host') || {}).code || ''));
