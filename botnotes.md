@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-30 12:29 CT, Claude (the plan switch through Budget's circuit, phase B9)
+
+- Matthew merged B8 (1.8.148). The plan switch now goes through Budget's circuit, built as Exp7 1.8.149, language 14, no Rust change: Accept on a proposal in the alternatives panel (`AcceptProposal`, shared `Budget.Switch`) and Accept on the journal's requirements review (`AcceptSwitch`, `Budget.SwitchReviewed`: the copies for Reuse, the requirements written on the review, then the switch, all or nothing). A switch the circuit refuses saves nothing.
+- `Budget.state` gains `prev`, `Budget.values` gains `reqReview`. A new internal `Need` is what `AddRequirement` did, with a time and no repeat allowed, for requirements written on the review.
+- Compared with the old saves on 1,512 made-up Accepts (360 on the panel, 1,152 on the journal): the same, except that nothing in use leaves `prev` out (the old switch saved `prev: null`, 696 of them) and a requirement written on the journal's review takes the new choice's category. Under the null rule, a category already holding `prev: null` fails alone in the circuit (no migration).
+- The panel now keeps the choice in use at Accept as the one it took over from (before, the one in use when the proposal was made). The journal's preview and Accept are the same ops.
+- The old switch and requirement ops are gone from the lean; exp7-jrender keeps 1.8.148's copies as a test fixture. Tests: `tests/layer-lang.mjs` 18 new checks, 300 in all.
+- Next flow: adding an alternative in the panel (it still saves its own ops).
+
 ### 2026-11-30 11:49 CT, Claude (requirements through Budget's circuit, phase B8)
 
 - Matthew merged B7 (1.8.147). Requirements now go through Budget's circuit: adding one in the alternatives panel (`NewRequirement`, shared `Budget.AddRequirement`), removing one (`RemoveRequirement`, `Budget.DropRequirement`) and answering reuse on the requirements review (`ReuseRequirement`, `Budget.CopyRequirement`). A refused change saves nothing.
