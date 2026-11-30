@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -788,7 +788,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -1016,6 +1016,47 @@ What changed for those screens:
   fails alone and saves nothing. It stays that way: no migration, and `null` isn't read as missing. No screen writes
   `null` now: a new item leaves out `alts`, `jreq` and `blueprint` when it has none, and taking off a mark preferred or
   picked, on the board, the day item page or the panel, drops its key.
+
+The ninth flow is **the plan switch**: Accept on a proposal in the alternatives panel, and Accept on the journal's
+requirements review. Each is an event with a new shared write function. The screens still work out what is in use now
+(the pick, the mark preferred and the rank decide it) and the ids and dates of the copies; the circuit makes the change.
+`Budget.state` gains `prev` (the choice the one in use took over from) and `Budget.values` gains `reqReview`, the
+answers kept on a choice, a map of `review{d, ref}`.
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.Switch(Cat, To, From, Answers)` (`AcceptProposal`) | `To` becomes the choice in use for the category `Cat` (`state.userPick`), and `From`, the one in use before (`""` when none was), is kept as the one it took over from (`state.prev`, left out when none was). When there are answers (`answer{req, d, ref}`: reuse with the copy it names, own, or none), they are kept on `To` as `reqReview`, in place of earlier ones | `Cat` isn't there or has no choices, `To` isn't one of them, isn't there or is marked unavailable, `From` is `To` or isn't one of the choices, an answer isn't reuse, own or none, names no requirement, is reuse naming no copy or none naming one, there are over 1000 answers, or there are answers and `To` has no values |
+| `/budget/Budget.SwitchReviewed(Cat, To, From, Answers, Copies, Needs)` (`AcceptSwitch`) | each copy (`reuse{item, from, name, when, keepUntil}`) made for `To` as `CopyRequirement` makes it, each requirement written on the review (`need{item, name, amount, when, repeat, every, days, time}`) made for `To` as `AddRequirement` makes it but at its time (`""` all day) and with no repeat when none was picked, then `Switch` | anything one of those refuses, or over 1000 copies or requirements; one that fails saves none of them and no switch |
+
+`AddRequirement` now calls a new internal `Need`, which is what it did before with a time and with no repeat allowed;
+`AddRequirement` itself still asks for a repeat, all day.
+
+The circuit's changes were compared with the old saves put through `syncCalPlanOps`, as `submitViews` saved them, on
+made-up items: 360 proposals accepted on the panel (each pick, mark preferred, unavailable mark and set of answers, with
+or without answers kept before) and 1,152 journal Accepts (each answer on two requirements, the requirements written on
+the review with each repeat, a time and a cost of 0, start and end dates that move the copies or not, with or without a
+category, with or without a pick). Each was the same, apart from the two changes below.
+
+What changed for those screens:
+
+- **Nothing in use leaves `prev` out.** When no choice was in use, the old switch saved `prev: null` (696 of the 1,512).
+  The circuit leaves it out. Under the null rule above, a category that already holds `prev: null` doesn't read, so a
+  change to it through the circuit (an alternative added, a mark, a switch) fails alone and saves nothing (no
+  migration).
+- **A requirement written on the journal's review takes the new choice's category**, as one added in the alternatives
+  panel does. Before, it had none.
+- **A switch the circuit refuses saves nothing.** On the panel the proposal stays and the note says the switch was not
+  accepted; on the journal the review says the switch was not accepted and the plan is unchanged. The proposal's before
+  and after says Budget does not accept the switch as it stands, in place of an after.
+- **The panel keeps what is in use now as the one it took over from.** Before, it kept the choice in use when the
+  proposal was made, which could have changed since. A proposal for the choice already in use is closed with a note.
+- **The journal's preview and its Accept are the same change.** The review's after is the circuit's ops, as they are,
+  and Accept proposes those ops; neither puts them through `syncCalPlanOps` again, since the circuit placed them.
+
+The panel's old requirement ops (`reqAddOps`, `reqDropOps`, `copyReq`) and the old switch (`acceptOps`) are gone from
+the lean; the tests keep 1.8.148's copies to compare with (`tests/fixtures/budget-1.8.148-saves.js` in exp7-jrender).
+Adding an alternative in the panel still saves its own ops (it makes a new category item, unlike the journal's
+`AddAlternative`); it moves next.
 
 ## Loading: each declaration fails alone
 
@@ -1395,3 +1436,15 @@ the expense board, the calendar and the plan; that requirement removed, off ever
 requirement for the activity (12.00), reused for the alternative on the requirements review, the copy on the expense
 board, the calendar and the plan; and the answer changed to own, which took the copy away and left the requirement it
 copied. Nothing was recorded as failed. The test page's storage, its databases included, was cleared after.
+
+1.8.149 (the plan switch through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean loaded
+from the branch with its sha256 matching `release.json` and the language at version 14. With a made-up activity every 14
+days (6.00), a first alternative under Exercise and a requirement for the activity (12.00), a proposal in the alternatives
+panel to switch Exercise to the alternative, with that requirement answered Reuse, showed its after; Accept saved the
+switch through Budget's circuit (the alternative in use, the activity kept as the one it took over from), the answer on
+the alternative, and the copy for it on the expense board, the calendar and the plan, and closed the proposal. The
+journal's Accept on the requirements review then switched back to the activity: the copy answered Reuse (a new copy for
+the activity) and a requirement written on the review (9.00, once) made for the activity, on the expense board, the
+calendar and the plan, and the alternative kept as the one it took over from. A switch with a requirement whose date
+isn't a day was refused whole: nothing was saved, not even its copy, and the journal said the switch was not accepted.
+Nothing else was recorded as failed. The test page's storage, its databases included, was cleared after.
