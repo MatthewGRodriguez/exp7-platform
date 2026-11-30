@@ -11,8 +11,8 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30). Language version 10, `Exp7Lang` in the lean,
-`circuit_version() = 10`.
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30). Language version 11, `Exp7Lang` in the lean,
+`circuit_version() = 11`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
 `<decides>` is, so strict fail and carry on (Rule 1 of `design-system.md`, Matthew's rule of 2026-11-16) is how every
@@ -85,6 +85,7 @@ follows Verse's spelling and meaning, and wherever Verse is looser about failing
 | `Sleep` with seconds below 0 or not a number | n/a | a `TIME` fault |
 | `set L += array{X}` on a list | adds `X` even when it is there already | in the Atlas, fails (`IN_LIST`) when `X` is already in the list, and nothing is added |
 | `set L -= array{X}` on a list | n/a (Exp7's own) | takes `X` out of an Atlas list, and fails (`MISSING`) when it isn't there |
+| `set M[K] = E` on an Atlas map whose entry `K` is there and doesn't fit the map's type | n/a (Exp7's own) | since 1.8.141 (language 11), fails (`SHAPE`) and writes nothing: a set doesn't write over what the circuit can't read. A set of one field inside that entry (`set M[K].F = E`) still writes that field alone |
 | options, tuples and rationals | values like any other | never go into the Atlas, a request or out as a score (the Atlas's shape and a handler's parameters can't name one, refused at load; a score that gives one is a `TYPE` fault); they live inside one call. Since 1.8.140 (phase O1) one exception: a struct's own field may be an option, saved as its value or, when empty, as a missing key |
 | an option field (`F:?t`) | may have a default (`F:?t = false`) and be left out when the struct is made | has no default: it is given when the struct is made, `F := false` for empty. Saved, an empty one is a missing key, never `null`; a key that is there and doesn't fit `t` (`null` included) doesn't fit, so the record doesn't either. A list, a map or an option can't hold an option when saved |
 | map keys | any comparable type | `string` only, each key given once (`KEY_TWICE` otherwise) |
@@ -779,9 +780,32 @@ record is the second in the `builtin-apps` block, after the composer's:
   Renamed.Subscribe(Name)
   ```
 
-- **Budget's own screens** still make their changes as before. Moving those changes into Budget's circuit is the next
-  step: some of Budget's records have fields that are there only sometimes (an activity's time, a repeat's days), which
-  needed option fields (1.8.140, phase O1); the move goes one flow at a time.
+- **Budget's own screens** make their changes as before, except the flows moved into Budget's circuit. Some of Budget's
+  records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
+  (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
+
+### Budget's own flows in its circuit (1.8.141, phase B1)
+
+A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
+circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
+before. Nothing on the screen makes up or fixes a part of the change. `Exp7Journal.budgetChange(atlas, event, args)` does
+it, in the `Exp7Fail` context `budget:EVENT`; it loads Budget's circuit once from Budget's own record in the
+`builtin-apps` block, calls `Exp7Lang.propose`, and fails (`CIRCUIT_FAILED`) when the circuit refuses the change or makes
+an op Budget's store doesn't save (it saves `set`, `drop`, `add` and `remove`). On a fail the screen says "Save was not
+accepted." and saves nothing.
+
+The first flow is a **cash or owned entry** (the Add cash screen). Its event is `NewAsset`, whose handler calls a new
+shared write function, `/budget/Budget.AddAsset(Item, Name, Kind, Amount, When)`:
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.AddAsset(Item, Name, Kind, Amount, When)` | a new item `Item` (cash on hand or something owned, worth `Amount` as of the day `When`), with `values` `{type: "asset", assetKind, amount, asOf, date}`, added to the asset board and the calendar the atlas names (`meta.boardIds.asset` and `meta.calId`) | the name is empty or over 60 characters, `Kind` isn't `cash` or `owned`, `Amount` is below 0, `When` isn't 10 characters, `Item` is taken (or there and unfit, `SHAPE`), the atlas names no asset board or calendar, or either has no `items` list (or holds 1000) |
+
+What changed for that screen: the atlas must name its asset board and calendar, or the save fails as a whole (before,
+the item was saved off the board). A name over 60 characters now fails. The new item's record has only what the circuit
+writes: no `state`, `jreq`, `alts` or `blueprint` keys (Budget's code reads each as missing). `Budget.values` names only
+the value fields Budget's circuit writes so far, each an option field, and `Budget.item` has an optional `id`; a
+record's other keys are kept and not read.
 
 ## Loading: each declaration fails alone
 
@@ -861,6 +885,7 @@ const s = Exp7Lang.load('shared', lib, [], ['chores'], []);  // uses no other ci
 const c = Exp7Lang.load('budget', src, [s], ['joys'], ['/shared/Tasks.Done']);  // using lines name /shared/M; each bad declaration recorded as CIRCUIT_INVALID and left out
 const n = Exp7Lang.fire(c, 'Paid', { Bill: 'i7', Amount: 12 }, atlas, Exp7Lang.apply(atlas)); // { done, failed, tasks }
 const v = Exp7Lang.score(c, 'Left', { Joy: 'fun' }, atlas);  // a <computes> or <reads> function's value, or Exp7Fail.FAIL
+const p = Exp7Lang.propose(c, 'Paid', { Bill: 'i7', Amount: 12 }, atlas); // { ops, done, failed, tasks }: the ops, applied to nothing
 Exp7Lang.check(src, [s], ['joys'], []);  // { decls, invalid, libs, owns, listed }, recording nothing
 ```
 
@@ -877,7 +902,10 @@ Exp7Lang.check(src, [s], ['joys'], []);  // { decls, invalid, libs, owns, listed
   with no value: its key leaves its record. `Exp7Lang.apply(atlas)`
   applies ops to a plain JSON atlas. An op that no longer fits when it is applied (an earlier handler's op replaced its place)
   is recorded and left out alone.
-- `check`, `load`, `fire` and `score` are failable steps: they return `Exp7Fail.FAIL` when the language can't answer (the
+- `propose` (since 1.8.141) runs an event's handlers as `fire` does, each in its own context, and gives back the ops the
+  ones that worked made, in order, instead of applying them: the caller saves them (Budget's screens send them through the
+  views host). Unlike `fire`'s staged `apply`, the ops come back when the handlers end, even inside a larger context.
+- `check`, `load`, `fire`, `propose` and `score` are failable steps: they return `Exp7Fail.FAIL` when the language can't answer (the
   module did not start, a request over 64 MiB), recorded in the context around the call. `check` and `load` also fail when
   `uses` is not a list of loaded circuits, two different circuits in it share a name, or `owns` or `listed` is not a list
   of names (a part given twice, or past 256, fails in the language).
