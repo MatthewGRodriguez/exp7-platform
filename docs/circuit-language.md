@@ -993,6 +993,8 @@ What changed for those screens:
   store made as a new component; the stray `null` component already in an atlas stays (no migration).
 - **A requirement the circuit refuses saves nothing and the form stays open.** Before, the panel saved what it had.
 - **Removing takes the item out only when it is a requirement.** Before, any item could be removed this way.
+- **The panel's add alternative works again.** Since 1.8.96 a local `rd` in the requirement step hid the `rd()` reader
+  everywhere in `alt2Save`, so adding an alternative in the panel threw and saved nothing. Found in the Chrome check.
 
 1.8.148 also puts right two things B2, B3 and B7 left out when their saves moved into the circuit.
 

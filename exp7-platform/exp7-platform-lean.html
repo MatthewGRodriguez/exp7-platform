@@ -9318,9 +9318,9 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       /* the choice in use has requirements: track their review for this alternative from the start */
       PENDING = (seedReqs(w, bare(curRef)).length || F.preferred) ? { cat: cid, to: 'item:' + tid, from: curRef, preferred: !!F.preferred } : null;
       var r = submitViews(ops, 'alt2:alt', V); if (PENDING) { var w2 = AW(V); if (w2.items[PENDING.cat]) { var pid = 'p' + Date.now().toString(36); putProp({ id: pid, cat: PENDING.cat, to: PENDING.to, from: PENDING.from, reviews: {}, created: budgetTodayKey(), proposed: !!PENDING.preferred, source: PENDING.preferred ? 'preferred' : 'setup' }); if (PENDING.preferred) OPEN_PROP = pid; } PENDING = null; refreshAll(); } return r; }
-    if (F.step === 'req') { var x = w.items[F.forItem]; if (!x) return; var rn = str(F.rname).trim(), ra = BR.num(F.ramount), rd = str(F.rdate).trim(); if (!rn) return fail('Give the requirement a name.');
-      if (str(F.ramount).trim() !== '' && !(ra >= 0)) return fail('Enter a cost of 0 or more.'); if (!BR.pdate(rd)) return fail('First date must be a real date, YYYY-MM-DD.');
-      var RS = schedFrom(F, rd, null); if (!RS.ok) return fail(RS.error);
+    if (F.step === 'req') { var x = w.items[F.forItem]; if (!x) return; var rn = str(F.rname).trim(), ra = BR.num(F.ramount), rday = str(F.rdate).trim(); /* 1.8.148: named rday, so it doesn't hide rd() in the rest of alt2Save */ if (!rn) return fail('Give the requirement a name.');
+      if (str(F.ramount).trim() !== '' && !(ra >= 0)) return fail('Enter a cost of 0 or more.'); if (!BR.pdate(rday)) return fail('First date must be a real date, YYYY-MM-DD.');
+      var RS = schedFrom(F, rday, null); if (!RS.ok) return fail(RS.error);
       /* 1.8.148: Budget's circuit makes the requirement (NewRequirement): an expense for the choice, all day, with the choice's
          category, on the expense board, the calendar and the plan; one it refuses saves nothing and the form stays open */
       var rid = uid(rn, V, taken), P = RS.patch;
