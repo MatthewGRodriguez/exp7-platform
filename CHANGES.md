@@ -185,6 +185,11 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — established views in the atlas repo, phase A5 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.136)
+
+- Each view is `views/ID.json` (`exp7-view/1`) in the person's atlas repo. `Exp7Composer` reads the folder (`repo`, each file its own fail point `composer:repo:ID`), works out what is established (`established`, `toPush`: a view once every layer has passed its stages, a view already there with its passed layers in this computer's order), joins both sides' changes on a conflict (`merge`, `rebase`) and lets the repo's version stand when the second try fails (`hold`); `pass` marks a layer passed (phase 6 calls it). The shell reads `views/` on each GitHub sync and writes each view whose established form changed.
+- `tests/layer-composer.mjs`: 31 new checks (106 in all): nothing sent before the repo is read or before every layer has passed, a view sent once it has, removing and moving a layer going live at once and a new one joining once it passes, the status lines, each repo file its own fail point (a layer with a key it may not have, a file the shell could not read, one failing after it was read), a view only the repo holds coming in, a view gone from the repo staying a draft, the joins (changes on one side, both renaming, the repo removing and adding layers, the repo reordering, past 64 layers), a second failure holding the view until it passes again, and `fromRepo`.
+
 ## 2026-11-30 — the bridge, phase A4 of the apps platform (branch `claude/project-thread-18ld30`, Exp7 1.8.135)
 
 - The lean's new `composer-bridge` block is the bridge script (`exp7-bridge.py`, Python 3.8+ standard library) that the person's agent runs: drafts as `ID.json` (`exp7-view-draft/1`) in `~/Exp7/drafts`, `exp7-bridge/1` on 127.0.0.1:47807, answering only with its bridge code and only to this computer's own names. `Exp7Composer` checks the bridge's version (`link`), each draft (`fromDraft`, `take`) and writes views as drafts (`draft`); the shell talks to the bridge.
