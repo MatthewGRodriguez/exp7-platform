@@ -1012,3 +1012,16 @@ two bugs: the draft kept an old `asked` until the next act (fixed in 33676c1: a 
 where the composer's view differs), and the note that kept approvals could not be read was hidden by the bridge's note
 (fixed in 770aa9b: they are read after the bridge links). Both were checked again on the new lean. The test page's storage
 was cleared after.
+
+1.8.138 (the art in the atlas repo) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean loaded from the branch
+at 02866af and again at 5e7f144 (its sha256 matching `release.json` each time), with a stand-in bridge and a stand-in
+GitHub inside the test page's own fetch and made-up data only. A layer's eight stages were approved, the last with a real
+click, with two art files in the Views stage (`art/sky.svg`, `art/sky2.png`): the page listed `art/`, wrote both files as
+`art/SHA256.EXT` with the bytes the bridge gave, then wrote `views/view1.json` as `exp7-view/2` naming them, and the
+context view said "Its art in your atlas repo". A second layer naming one file the repo already held sent only its new
+file. With that file missing from the bridge, and then changed after it was approved, the view was not sent and the note
+named the file ("is not the file that was approved"); with no bridge it waited for the next sync. After a reload, a
+release kept in the browser went with its file, a kept release the repo already held was settled, and the kept decisions
+were written again with none left. This check found that a stale note stayed after a push went (fixed in 02866af: the
+note says which views went) and that kept releases outlived their push (fixed in 5e7f144). The test page's storage was
+cleared after.
