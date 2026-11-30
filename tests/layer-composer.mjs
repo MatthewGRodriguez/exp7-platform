@@ -15,6 +15,11 @@
  *   the view on screen, a draft whose file is gone takes its view away, at most 64 views; and the real bridge script, run with
  *   python3 on a made-up folder, answers only with its code and only to this computer's own names, keeps what the composer
  *   writes and gives it back.
+ * - the atlas repo (phase 5, 1.8.136): a view is sent to the repo (exp7-view/1) once every layer has passed its stages; on an
+ *   established view a removed or moved layer goes live at once and a new one joins once it passes; each repo file is its own
+ *   fail point; another computer's changes come in; merge keeps both sides' changes and this computer's where they clash;
+ *   a conflicting push is joined and tried once more, and if that fails the repo's version stands and the view is held as a
+ *   draft until its stages pass again.
  * Made-up data only. */
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
@@ -167,6 +172,89 @@ export async function layerComposer(load) {
   C.ok('at most 64 views: a draft past that is left out alone', out2.left.length === 1 && !('more' in t2.atlas.views));
   const s5 = await lay(Object.assign(CO.start(), { route: 'layers', bridge: true }), 390);
   C.ok('the layers view says what is saved: drafts through the bridge, or nothing without one', !s5.failed && s5.L.nodes.some(n => n.vm && n.vm.t === 'text' && n.vm.text === 'Saved on this computer as drafts through the bridge.'));
+
+  /* the atlas repo (phase 5, 1.8.136) */
+  const texts = L0 => L0.nodes.filter(n => n.vm && n.vm.t === 'text').map(n => n.vm.text);
+  const vf = (id, name, ls) => ({ format: 'exp7-view/1', id, name, layers: ls.map(([i, n]) => ({ id: i, name: n })) });
+  const names = v => v.layers.map(l => l.id).join(',');
+  F.clear();
+  const r1 = CO.start(); CO.act(r1, 'composer:dismiss'); r1.fields.view = 'Home'; CO.act(r1, 'composer:newview');
+  for (const n of ['Sky', 'Hill']) { r1.fields.layer = n; CO.act(r1, 'composer:add'); }
+  C.ok('before the atlas repo is read, nothing is sent', r1.repo === null && CO.toPush(r1).length === 0);
+  C.ok('the repo read with no views folder: Home is not established, so nothing is sent', CO.repo(r1, []).left.length === 0 && JSON.stringify(r1.repo) === '{"views":{}}' && CO.toPush(r1).length === 0);
+  CO.pass(r1, 'view1', 'layer1');
+  C.ok('one layer of two past its stages: still not established', CO.toPush(r1).length === 0 && CO.established(r1, 'view1') === null);
+  CO.pass(r1, 'view1', 'layer2');
+  const p1 = CO.toPush(r1);
+  C.ok('every layer past its stages: established, and sent as exp7-view/1, top first', p1.length === 1 && p1[0].id === 'view1' && JSON.stringify(p1[0].file) === JSON.stringify(vf('view1', 'Home', [['layer2', 'Hill'], ['layer1', 'Sky']])), JSON.stringify(p1));
+  CO.pushed(r1, 'view1', p1[0].file);
+  C.ok('once the repo holds it, nothing more is sent', CO.toPush(r1).length === 0);
+  for (const w of [390, 760]) { const s6 = await lay(r1, w);
+    C.ok('the layers view says where an established view stands at ' + w, !s6.failed && s6.records.length === 0 && texts(s6.L).some(t => /^Established: in your atlas repo/.test(t)) && texts(s6.L).includes('Passed its stages'), JSON.stringify(s6.records)); }
+  r1.fields.layer = 'Sun'; CO.act(r1, 'composer:add');
+  C.ok('a new layer on an established view waits for its stages: the repo\'s version runs', CO.toPush(r1).length === 0 && names(r1.atlas.views.view1) === 'layer3,layer2,layer1');
+  CO.act(r1, 'composer:down:layer2');
+  const p2 = CO.toPush(r1);
+  C.ok('moving a layer goes live at once (the new layer still left out)', p2.length === 1 && names(p2[0].file) === 'layer1,layer2', JSON.stringify(p2));
+  CO.pushed(r1, 'view1', p2[0].file); CO.act(r1, 'composer:remove:layer1');
+  const p3 = CO.toPush(r1);
+  C.ok('removing a layer goes live at once', p3.length === 1 && names(p3[0].file) === 'layer2');
+  CO.pushed(r1, 'view1', p3[0].file); CO.pass(r1, 'view1', 'layer3');
+  const p4 = CO.toPush(r1);
+  C.ok('the new layer joins once it passes its stages', p4.length === 1 && names(p4[0].file) === 'layer3,layer2');
+  CO.pushed(r1, 'view1', p4[0].file);
+  CO.act(r1, 'composer:open:layer3'); const s7 = await lay(r1, 390);
+  C.ok('the layer\'s context view says it is in the repo', !s7.failed && texts(s7.L).includes('It has passed its stages and is in your atlas repo.'));
+
+  /* reading the repo */
+  const r2 = CO.start(); CO.act(r2, 'composer:dismiss');
+  const o2 = CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', value: { format: 'exp7-view/1', id: 'bad', name: 'Bad', layers: [{ id: 'x', name: 'X', more: 1 }] } }, { id: 'gone', why: 'could not be read (network/CORS failure)' }]);
+  C.ok('each repo file is its own fail point: a good one comes in with its layers past their stages, the bad ones are left out and said', o2.taken.join() === 'home' && o2.left.map(l => l.id).join() === 'bad,gone'
+    && names(r2.atlas.views.home) === 'sky,hill' && CO.established(r2, 'home') !== null && CO.toPush(r2).length === 0 && /Left out from your atlas repo: views\/bad\.json/.test(r2.note.text), JSON.stringify(o2));
+  CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', why: 'is not JSON' }]);
+  const r2b = CO.start(); CO.repo(r2b, [{ id: 'my view.json', file: 'my view.json', why: 'is not named ID.json' }, { id: 'odd', why: 'is not JSON' }]);
+  C.ok('a file not named ID.json is said by its own name', r2b.note.text === 'Left out from your atlas repo: views/my view.json (is not named ID.json); views/odd.json (is not JSON).', r2b.note.text);
+  C.ok('a file that fails after it was read keeps what was known of it', 'home' in r2.repo.views && !('bad' in r2.repo.views));
+  CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['moon', 'Moon'], ['sky', 'Sky'], ['hill', 'Hill']]) }]);
+  C.ok('a layer another computer added comes in, past its stages, and nothing is sent back', names(r2.atlas.views.home) === 'moon,sky,hill' && CO.toPush(r2).length === 0);
+  CO.repo(r2, []);
+  C.ok('a view gone from the repo stays here as a draft whose stages pass again, and is not sent back', 'home' in r2.atlas.views && CO.toPush(r2).length === 0 && CO.established(r2, 'home') === null);
+
+  /* merging both sides */
+  const base = { name: 'Home', layers: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }] };
+  const mg = (local, remote) => attempt(W, 'm', () => CO.merge(base, local, remote)).value;
+  const V = (name, ls) => ({ name, layers: ls.map(x => ({ id: x[0], name: x[1] || x[0].toUpperCase() })) });
+  C.ok('merge: a layer the repo added comes in below its upper neighbour there', names(mg(V('Home', [['a'], ['b'], ['c']]), V('Home', [['a'], ['n'], ['b'], ['c']]))) === 'a,n,b,c');
+  C.ok('merge: a layer the repo added at the top goes on top', names(mg(V('Home', [['a'], ['b'], ['c'], ['m']]), V('Home', [['n'], ['a'], ['b'], ['c']]))) === 'n,a,b,c,m');
+  C.ok('merge: a layer the repo removed goes when this computer left it alone', names(mg(V('Home', [['a'], ['b'], ['c']]), V('Home', [['a'], ['c']]))) === 'a,c');
+  C.ok('merge: where they clash, this computer\'s change is kept (renamed here, removed there)', names(mg(V('Home', [['a'], ['b', 'Bee'], ['c']]), V('Home', [['a'], ['c']]))) === 'a,b,c');
+  const nm = mg(V('Home', [['a', 'Ay'], ['b'], ['c']]), V('Start', [['a', 'Aye'], ['b', 'Bee'], ['c']]));
+  C.ok('merge: names: one side\'s rename is taken, a clash keeps this computer\'s, the view\'s rename comes in', nm.name === 'Start' && nm.layers.map(l => l.name).join() === 'Ay,Bee,C');
+  C.ok('merge: only the repo reordered: its order is taken', names(mg(V('Home', [['a'], ['b'], ['c'], ['z']]), V('Home', [['c'], ['a'], ['b']]))) === 'c,a,b,z');
+  C.ok('merge: both reordered: this computer\'s order is kept', names(mg(V('Home', [['b'], ['a'], ['c']]), V('Home', [['c'], ['a'], ['b']]))) === 'b,a,c');
+  F.clear();
+  const big = V('Home', Array.from({ length: 62 }, (_, i) => ['l' + i]).concat([['a'], ['b'], ['c']]).slice(0, 64));
+  C.ok('merge: more than 64 layers joined fails', CO.merge(base, big, V('Home', [['a'], ['b'], ['c'], ['x1'], ['x2']])) === F.FAIL && F.records().some(f => /at most 64/.test(f.detail)));
+
+  /* the push's second try, and its end */
+  const r3 = CO.start(); CO.act(r3, 'composer:dismiss');
+  CO.repo(r3, [{ id: 'home', value: vf('home', 'Home', [['a', 'A'], ['b', 'B']]) }]);
+  r3.view = 'home'; CO.act(r3, 'composer:remove:a');
+  const f3 = CO.rebase(r3, 'home', vf('home', 'Home', [['n', 'N'], ['a', 'A'], ['b', 'B']]));
+  C.ok('rebase: the repo changed meanwhile: both sides are joined and the result is what is written again', f3 !== F.FAIL && f3 !== null && names(f3) === 'n,b' && names(r3.repo.views.home) === 'n,a,b' && names(r3.atlas.views.home) === 'n,b', JSON.stringify(f3));
+  CO.hold(r3, 'home', vf('home', 'Home', [['n', 'N'], ['a', 'A'], ['b', 'B'], ['x', 'X']]));
+  C.ok('hold: the second try failed: the repo\'s version stands, the edit is a draft here, nothing is sent, and the note says so', r3.held.home === true && names(r3.repo.views.home) === 'n,a,b,x' && names(r3.atlas.views.home) === 'n,b'
+    && CO.toPush(r3).length === 0 && /stands\. Your edit stays here as a draft/.test(r3.note.text));
+  const s8 = await lay(r3, 390);
+  C.ok('the layers view says a held view\'s repo version stands', !s8.failed && texts(s8.L).some(t => /^Your atlas repo's version stands/.test(t)) && texts(s8.L).includes('In its stages'));
+  CO.pass(r3, 'home', 'n');
+  C.ok('a held view is held until every layer has passed its stages again', r3.held.home === true && CO.toPush(r3).length === 0);
+  CO.pass(r3, 'home', 'b');
+  C.ok('then it is sent again', !('home' in r3.held) && CO.toPush(r3).length === 1 && names(CO.toPush(r3)[0].file) === 'n,b');
+  F.clear();
+  C.ok('a repo file that is not exp7-view/1 is refused', CO.fromRepo('home', { format: 'exp7-view-draft/1', id: 'home', name: 'Home', layers: [] }) === F.FAIL && CO.fromRepo('away', vf('home', 'Home', [])) === F.FAIL
+    && JSON.stringify(attempt(W, 'r', () => CO.fromRepo('home', vf('home', 'Home', [['a', 'A']]))).value) === '{"name":"Home","layers":[{"id":"a","name":"A"}]}');
+  C.ok('pass() refuses a layer that is not there', CO.pass(r3, 'home', 'nope') === F.FAIL && CO.pass(r3, 'nope', 'a') === F.FAIL);
 
   /* the real bridge script, on a made-up folder */
   const dir = mkdtempSync(join(tmpdir(), 'exp7-bridge-')), py = join(dir, 'exp7-bridge.py'), drafts = join(dir, 'drafts');
