@@ -185,6 +185,19 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — an activity or cost through Budget's circuit, phase B2 (branch `claude/project-thread-18ld30`, Exp7 1.8.142, language 11)
+
+- The second of Budget's own flows moves into its circuit: an activity or cost (`NewCost`, which calls the shared
+  `Budget.AddCost`), with its repeat (once, every N days, days of the month) and time. No Rust change; `rust/web/circuit.wasm`
+  is unchanged.
+- `tests/layer-lang.mjs`: 22 new B2 checks: Budget's circuit sharing `Budget.AddCost` and handling `NewCost`;
+  `Exp7Journal.budgetChange` giving the item, its place on the expense board and on the calendar, with no repeat, once at a
+  time, every 14 days and on two days of the month at a time; fifteen refusals each failing alone in `budget:NewCost` (empty
+  name, negative amount, day, a repeat it doesn't know, every 0 days, a count of days without every, days of the month with
+  none given, day 0, day 32, the same day twice, days without days of the month, a time that isn't HH:MM, a taken id, an
+  unfit entry, no expense board); a cash or owned entry still saving with no expense board; and Budget's screen saving an
+  activity with its days of the month and time through the views host with the circuit's ops. 166 checks.
+
 ## 2026-11-30 — Budget's first own flow through its circuit, phase B1 (branch `claude/project-thread-18ld30`, Exp7 1.8.141, language 11)
 
 - Matthew: "Yes, add them next": Budget's own saving moves into its circuit, one flow at a time. The first is a cash or owned entry.
