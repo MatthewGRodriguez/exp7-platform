@@ -479,7 +479,7 @@ one, `apps:ID:owns:PART`, `apps:ID:using:APP`, `apps:ID:uses:FUNCTION`):
 
 - **Built-in apps** are the lean's `builtin-apps` block, `{"format": "exp7-builtin-apps/1", "apps": [...]}`, records in
   the format above. They ship with the lean, so they come from the platform repo with each release. Since 1.8.134 it
-  holds the composer; Budget joins it in phase A7. The block is `text/plain`, so nothing runs it as script.
+  holds the composer, and since 1.8.139 Budget. The block is `text/plain`, so nothing runs it as script.
 - **A person's own apps** are the files `apps/ID.json` in their data repo (the one the account panel connects, by
   default `exp7-app-data`), each holding one record whose `id` is the file's name. Each file is its own fail point,
   recorded as `APP_INVALID` in the context `apps:file:NAME`: an entry that isn't a file, isn't named `ID.json` (an id,
@@ -738,6 +738,41 @@ Exp7Composer.pass(st, vid, lid, art)    // art = { run, files }: true, or FAIL
 Exp7Composer.toPush(st)                 // [{ id, file, send: [{ name, sha256, path, from }] }]
 Exp7Composer.merge(base, local, remote, keep)
 ```
+
+### Budget in the app format (1.8.139, phase A7)
+
+Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
+person's apps, under the same owner, sharing and listing rules, and ship from the platform repo. Budget's `exp7-app/1`
+record is the second in the `builtin-apps` block, after the composer's:
+
+- **What it owns:** the atlas parts Budget changes, `items`, `joys` and `components`. A built-in's part stays the
+  built-in's, so a person's app that claims one is refused that claim (`APP_INVALID` in `apps:ID:owns:PART`) and its
+  sets on it are left out at load (`OWNER`). Reading them still works.
+- **What it shares:** its circuit's `Budget` module, with Budget's types (`Budget.item`, a record with a `name`, and
+  `Budget.board`, a component with an `items` list of references) and three shared write functions a person's app can
+  list:
+
+  | Function | What it does | Fails alone, changing nothing, when |
+  |---|---|---|
+  | `/budget/Budget.Rename(Item, Name)` | sets the item's `name`; the rest of its record stays | the name is empty or over 60 characters, or the item isn't there |
+  | `/budget/Budget.Show(Board, Item)` | adds `item:ID` to a board's or the calendar's `items` | the item isn't there, the component has no `items` list, it is already on it (`IN_LIST`), or the list holds 1000 |
+  | `/budget/Budget.Hide(Board, Item)` | takes `item:ID` off that list; the item itself stays | it isn't on the list (`MISSING`) |
+
+- **Using them:** an app lists the functions in `uses`, names Budget in `using`, and its circuit says
+  `using { /budget/Budget }` and declares the parts it reaches with Budget's types, as every circuit declares the Atlas
+  it touches:
+
+  ```
+  using { /budget/Budget }                     # app planner, owns [plans], using [budget],
+  plan := struct{n:int}                        #   uses [/budget/Budget.Rename, /budget/Budget.Show]
+  atlas := struct{plans:[string]plan, items:[string]Budget.item, components:[string]Budget.board}
+  Name(Item:string, Name:string)<transacts><decides>:void = Rename[Item, Name]
+  Renamed.Subscribe(Name)
+  ```
+
+- **Budget's own screens** still make their changes as before. Moving those changes into Budget's circuit is the next
+  step: some of Budget's records have fields that are there only sometimes (an activity's time, a repeat's days), and
+  the language can't write a record like that yet.
 
 ## Loading: each declaration fails alone
 
