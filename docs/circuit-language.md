@@ -811,3 +811,16 @@ Up on the top layer and an empty layer name were each refused alone with their n
 drawn disabled. A name typed into the live field and Add layer clicked put "Trees" on top and cleared the field. Agent
 setup brought the prompt back and Copy prompt copied it ("Copied. Paste it into your agent."). Budget then opened as
 before with the composer's slot hidden. The test page's storage was cleared after.
+
+The bridge (1.8.135, phase A4): checked in Chrome on Matthew's Mac (2026-11-30, the lean by its sha at 71fab93, which
+matches release.json, made-up data only). The real bridge can't run on his Mac from a cloud session, so the page's
+fetch was given a stand-in bridge that answers exp7-bridge/1 the same way (it is tested for real in jrender). Opening
+the composer showed the setup screen with the bridge code field. "zz" was refused with its note; a wrong code gave "The
+bridge refused that code"; the right code linked, kept the code in the browser and moved to the layers view, which said
+"Saved on this computer as drafts through the bridge." Of two drafts on disk, the good one loaded and the bad one was
+left out alone with its reason. A new view and a new layer were each written to the bridge after the act; a draft the
+agent changed showed within 2 seconds, and a draft the agent deleted took its view away. A bridge for composer 2 left the
+composer working, unlinked, with `APP_INVALID` (offered 2, needed 1). Stopping the bridge unlinked it with a note. This
+check found a bug: a layer added while the bridge was down was undone when it came back. After the fix (only a typed
+code starts fresh), the layer added meanwhile stayed and was written once the bridge was back, and a draft the agent
+changed meanwhile still won. The test page's storage was cleared after.
