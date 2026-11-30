@@ -612,6 +612,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-30 06:02 CT, Claude (the whole schedule editor through Budget's circuit, phase B5, language 13)
+
+- Matthew merged B4 and chose "Grow the language" so the schedule editor's edits could move whole into Budget's circuit. Built as Exp7 1.8.145, language 13.
+- The schedule editor saves four kinds of change, each now an event Budget's circuit handles: one occurrence of a repeating item (`EditOccurrence`, shared `Budget.EditOne`), this and every later one (`EditFuture`, `Budget.EditFrom`), the item's own schedule (`EditSchedule`, `Budget.EditItem`) and, with no item, a new cost (`NewCost`). The screen still finds the occurrence and works out what changed; the circuit makes the change field by field, so an item's other values stay, or refuses it, and the screen says "Save was not accepted."
+- Language 13: a set place goes on into a full option (`set X?.F = E`, failing alone when empty); a struct holds itself through an option field, so `Budget.phase` holds its next phase in `then`; a struct's field may be a kept word; a set of a whole struct, list or map doesn't write over what doesn't read in full; an `else` lined up with an outer `if` goes to it (it was a parse error).
+- Found while building: wrapping a call that can fail in `option{...}` turns its failure into an empty option, which a set into the Atlas turns into a dropped key. Bind failable calls first.
+- Compared with the screen's old ops on made-up items: 240 occurrence edits and 32 schedule edits, no difference.
+- Behaviour changes for this screen: days of the month need at least one day; an item repeating on listed dates can't be changed here (as since B2); an override or phase holding a key or value Budget doesn't read fails alone. The common case: the day record screen saves `was: null` when an actual cost changed and nothing was planned, and null fits no option, so that occurrence can't be changed in the schedule editor. The day record screen moves next.
+- Tests: exp7-jrender rust 61, `tests/layer-lang.mjs` 14 new B5 checks, 228 in all.
+
 ### 2026-11-30 04:55 CT, Claude (Budget's fourth own flow through its circuit, phase B4)
 
 - Matthew merged B3. The fourth flow moved into Budget's circuit is the add debt screen. Built as Exp7 1.8.144, still language 12, no Rust change.
