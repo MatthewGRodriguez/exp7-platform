@@ -185,6 +185,26 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-11-30 — pay through Budget's circuit, phase B3 (branch `claude/project-thread-18ld30`, Exp7 1.8.143, language 12)
+
+- The third of Budget's own flows moves into its circuit: pay, with its deductions, repeat and time (`NewPay`, which calls
+  the shared `Budget.AddPay`). The screen still works out take-home pay with `BudgetRules.takeHome`; the circuit checks
+  each deduction and that the amounts and the take-home agree to less than a cent, and saves the deductions without
+  their amounts.
+- `rust/lang`: pay with no deductions found a fault: `Sum` of an empty list gave the int `0` (the evaluator sees values,
+  and an empty list has none), so comparing it with a float failed. The checker now marks each `Sum` of a `[]float`
+  (`check::SUM_FLOAT`, a name no circuit can write) and the evaluator gives the float `0.0` for an empty one.
+  `circuit_version()` is 12. One new test (`sum_of_an_empty_float_list_is_a_float`, made-up data); 60 in all.
+- `rust/web/circuit.wasm` rebuilt (381,337 bytes, sha256 `71ba1f2c3c5cc4624d8db201d570fadbb7afa5ac79b52c93ec3fd479ffc6e0dc`,
+  rustc 1.97.0, wasm-opt 123) and embedded into the lean.
+- `tests/layer-lang.mjs`: language 12. Twenty-five new B3 checks: Budget's circuit sharing `Budget.AddPay` and handling
+  `NewPay`; `Exp7Journal.budgetChange` giving the item with its gross pay and deductions, its place on the income board
+  and on the calendar, with two deductions every 14 days, with none, and on two days of the month at a time; every
+  take-home `BudgetRules.takeHome` works out for 396 gross and percent pairs accepted; eighteen refusals each failing alone
+  in `budget:NewPay`; an activity still saving with no income board; and Budget's screen saving pay with its deductions
+  through the views host with the circuit's ops. 191 checks.
+- `tests/layer-composer.mjs`: language 12. 167 checks.
+
 ## 2026-11-30 — an activity or cost through Budget's circuit, phase B2 (branch `claude/project-thread-18ld30`, Exp7 1.8.142, language 11)
 
 - The second of Budget's own flows moves into its circuit: an activity or cost (`NewCost`, which calls the shared
