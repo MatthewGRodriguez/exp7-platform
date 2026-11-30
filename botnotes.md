@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-11-29 20:21 CT, Claude (apps platform phase 7, Budget in the app format)
+
+- Matthew merged the art phase. Phase 7 is built as Exp7 1.8.139: Budget's `exp7-app/1` record joins the composer's in the platform's `builtin-apps` block, so Budget ships from the platform repo in the same format as a person's apps.
+- Budget owns the atlas parts it changes: `items`, `joys` and `components`. A person's app that claims one is refused that claim and its sets on it are left out (`OWNER`); reading them still works.
+- Its circuit shares three write functions a person's app can list: `/budget/Budget.Rename(Item, Name)` (1 to 60 characters, the rest of the record kept), `/budget/Budget.Show(Board, Item)` (adds `item:ID` to a board's or the calendar's list, at most 1000) and `/budget/Budget.Hide(Board, Item)` (takes it off; the item stays). Each fails alone and changes nothing when it can't be done. An app that uses them declares those parts with Budget's types (`Budget.item`, `Budget.board`) in its own atlas struct.
+- Budget's own screens still make their changes as before. Moving them into Budget's circuit is the next step, and it needs the language to write records with fields that are there only sometimes (an activity's time, a repeat's days).
+- Choices made here, open for Matthew or Ash to change: Budget owns `items`, `joys` and `components`; the first shared functions are Rename, Show and Hide; names 1 to 60 characters; 1000 items on a board. Chrome check on Matthew's Mac passed (made-up data). Tests in exp7-jrender `tests/layer-lang.mjs` (120 checks).
+
 ### 2026-11-29 19:50 CT, Claude (apps platform, the art in the atlas repo)
 
 - Matthew merged phase 6 and chose to put each layer's art in the atlas repo before Budget. Built as Exp7 1.8.138: the Views stage's files are the layer's art (1 to 32 files, .svg, .png, .webp or .json). Approving that stage checks them and releases them; the release is the person's own, kept in the browser with the approvals.
