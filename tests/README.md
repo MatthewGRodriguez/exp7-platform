@@ -220,7 +220,7 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   replaced is left out alone; a call past the bound and an int past 64 bits are faults that fail their handler alone; a page with
   no `circuit-wasm` still loads and each call fails alone; a trap at the boundary fails one call and a fresh instance serves
   the next; a request over 64 MiB fails alone. A 20,000-item atlas is timed (printed as info).
-- `layer-composer.mjs` (1.8.134, phase A3 of the apps platform; the bridge, phase A4, in 1.8.135; the atlas repo, phase A5, in 1.8.136; the art stages, phase A6, in 1.8.137): the composer, the first built-in app (`docs/circuit-language.md`
+- `layer-composer.mjs` (1.8.134, phase A3 of the apps platform; the bridge, phase A4, in 1.8.135; the atlas repo, phase A5, in 1.8.136; the art stages, phase A6, in 1.8.137; the art in the atlas repo in 1.8.138): the composer, the first built-in app (`docs/circuit-language.md`
   "The composer" in exp7-platform). Its record in the `builtin-apps` block and its circuit (owning `views`, its `Layers`
   module's shared write functions); the `composer` script's parts (`Exp7Apps` app, routes, tokens, pack); each screen
   (setup, layers, a layer) laid out on canvas at 390 and 760 wide without a GPU, every button a hit and a disabled one not;
@@ -236,7 +236,10 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   failure, and `fromRepo`. Since 1.8.137 (phase A6) the art stages: a brief starting a run of the eight stages, approve and
   ask for changes only on a stage waiting for review, a draft unable to approve itself, approvals used up by a new input,
   brief or held view, the last approval passing the layer, kept approvals read back (and broken ones counting for nothing),
-  each malformed run failing its draft. 144 checks.
+  each malformed run failing its draft. Since 1.8.138 the art in the atlas repo: the Views stage's files as the layer's art
+  (checked on approval, in `pass` and in each repo file), released and kept in the browser, sent with `exp7-view/2` and
+  read from the run's folder (`send`), the repo's art running until a release, another computer's release not sent back,
+  and the real bridge giving a run's art files and nothing outside its art folder. 167 checks.
 - `testpage.mjs` (2026-11-22): the test page (`testpage/index.html`) loads a lean's shared blocks as the lean does.
   `testpage/shared.js` plans each block: a block with no type runs (jrender and jrender-images from `src/`), a data block
   (`type="text/plain"`: the art packs and `circuit-wasm`) goes in as the same tag with its own attributes and text and is
