@@ -1385,3 +1385,13 @@ unavailable added it to `unavail` and dropped `pref`, and marking it available t
 circuit with nothing recorded as failed. Accept on the requirements review recorded `DATA_MISSING` (step) because the
 made-up activity is on no plan; that screen is unchanged in 1.8.147 and moves with the plan switch. The test page's
 storage, its databases included, was cleared after.
+
+1.8.148 (requirements through Budget's circuit, and language 14) was checked in Chrome on Matthew's Mac on 2026-11-30,
+the lean loaded from the branch with its sha256 matching `release.json` and the language at version 14. A made-up
+activity every 14 days (6.00), saved through Budget's circuit, was on the expense board, the calendar and the plan. In
+the alternatives panel, through its own actions saved by Budget's views host: a first alternative under Exercise, which
+had thrown before the `rd` fix found in this check; a requirement for it (80.00, once), an expense for that choice on
+the expense board, the calendar and the plan; that requirement removed, off every board and out of the items; a
+requirement for the activity (12.00), reused for the alternative on the requirements review, the copy on the expense
+board, the calendar and the plan; and the answer changed to own, which took the copy away and left the requirement it
+copied. Nothing was recorded as failed. The test page's storage, its databases included, was cleared after.
