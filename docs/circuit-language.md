@@ -1078,3 +1078,11 @@ beside the composer's `views`. A made-up app listing Budget's three functions lo
 item (its amount kept), showed it on the calendar and hid another; an empty name failed alone and changed nothing. A
 made-up app claiming `items` was refused that claim and its set was left out (`OWNER`). Budget opened and drew its
 calendar as before, and the composer made a view and a layer through its circuit. The test page's storage was cleared after.
+
+1.8.140 (option fields) was checked in Chrome on Matthew's Mac on 2026-11-30, the lean loaded from the branch with its
+sha256 matching `release.json`: no page errors, the language at version 10, and both built-in apps (language 10) loading
+with the same owners as before. A made-up circuit with `act := struct{name:string, at:?int}` loaded with nothing left out.
+On a made-up atlas a full `at` read as 7, an empty one (no key) failed alone, and a `null` failed; a whole record came
+back as `{"name":"Swim"}`. Setting `at` wrote `"at":5`, emptying it took the key out and kept the record, and emptying it
+on a record that wasn't there failed alone and changed nothing. Budget opened and drew its calendar, and the composer made
+a view and a layer through its circuit. The test page's storage was cleared after.
