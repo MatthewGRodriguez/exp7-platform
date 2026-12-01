@@ -185,6 +185,19 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-12-01 — the views' occurrence form through Budget's circuit, phase B12 (branch `claude/project-thread-18ld30`, Exp7 1.8.152, language 14)
+
+- No Rust change. Budget's circuit: `Budget.change` gains `endTime` and `skip`, `Budget.values` gains `endTime`,
+  `RecordOne` and `RecordFrom` (and the `RecordDay` and `RecordFuture` events) take a `Note` (at most 500 characters),
+  and `EditFrom` leaves a phase nothing changes as it is.
+- `tests/fixtures/budget-1.8.151-saves.js` keeps 1.8.151's `BudgetFlows.occOps` (as `oldOccOps`), which the lean no
+  longer has; layer-lang loads it once for the schedule editor's and day record's compares (B5, B6) and this one.
+- `tests/layer-lang.mjs`: the day record's events take `Note: ''`; eleven new checks. 422 saves of the views' occurrence
+  form filled as a person fills it, compared with the old ops put through `syncCalPlanOps`: 337 the same (`unplanned` for
+  `was: null`), 34 changing nothing in both, 51 refused by the form in both. A note kept, a new end time from an
+  occurrence on, a moved occurrence skipped, a long note and an old `was: null` override refused with the form saying so,
+  and five refusals of the circuit's own.
+
 ## 2026-12-01 — an activity or cost added from a day in the views through Budget's circuit, phase B11 (branch `claude/project-thread-18ld30`, Exp7 1.8.151, language 14)
 
 - No Rust or circuit change: the views' Add activity fires `NewCost` (the shared `Budget.AddCost`), as the journal's does.
