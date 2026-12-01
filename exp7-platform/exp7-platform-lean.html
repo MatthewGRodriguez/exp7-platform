@@ -9631,17 +9631,15 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       if (!F || F.kind !== 'activity') return;
       var name = str(F.name).trim(); if (!name) { F.error = 'Name the activity or cost.'; return redraw(V); }
       var amt = BR.num(F.amount), date = F.date || day; if (!BR.pdate(date)) { F.error = 'This item needs a date.'; return redraw(V); }
-      var values = { type: 'expense', flow: 'out', date: date, allDay: !F.time, charge: 'per', amount: isFinite(amt) && amt ? -Math.abs(BR.r2(amt)) : 0 };
-      if (F.time) values.time = F.time;
-      if (F.rep === 'monthdays') { var L = BR.monthDayList(F.on); if (!L.length) { F.error = 'Enter the days of the month, for example 1, 15.'; return redraw(V); } values.repeat = 'monthdays'; values.on = L; }
-      else if (F.rep === 'every') { var n = Math.floor(BR.num(F.every)); if (!(n >= 1)) { F.error = 'Enter the number of days between repeats.'; return redraw(V); } values.repeat = 'every'; values.every = n; }
-      else if (F.rep === 'once') values.repeat = 'once'; else { F.error = 'Pick how it repeats.'; return redraw(V); }
-      var id = uniqItemId(name, V), calId = calIdOf(w), ops = [
-        { path: 'items/' + id, op: 'add', value: mkItemRecord(id, name, { values: values }) }
-      ];
-      if (calId) ops.push({ path: 'components/' + calId + '/items', op: 'add', value: 'item:' + id });
-      var ids = rd(w.meta && w.meta.boardIds); if (ids.expense) ops.push({ path: 'components/' + ids.expense + '/items', op: 'add', value: 'item:' + id });
-      V.form = null; V.note = 'Added ' + name + ' on ' + date; return submitViews(ops, 'add:activity', V);
+      var rep = { repeat: '', every: 0, on: [] };
+      if (F.rep === 'monthdays') { var L = BR.monthDayList(F.on); if (!L.length) { F.error = 'Enter the days of the month, for example 1, 15.'; return redraw(V); } rep.repeat = 'monthdays'; rep.on = L; }
+      else if (F.rep === 'every') { var n = Math.floor(BR.num(F.every)); if (!(n >= 1)) { F.error = 'Enter the number of days between repeats.'; return redraw(V); } rep.repeat = 'every'; rep.every = n; }
+      else if (F.rep === 'once') rep.repeat = 'once'; else { F.error = 'Pick how it repeats.'; return redraw(V); }
+      /* 1.8.151: Budget's circuit makes this change (NewCost, as the journal's activity or cost): the item, with its repeat and
+         time, on the expense board, the calendar and the plan the atlas names; one it refuses saves nothing and the form says so */
+      var id = uniqItemId(name, V), made = root.Exp7Journal.budgetChange(w, 'NewCost', { Item: id, Name: name, Amount: isFinite(amt) && amt ? Math.abs(BR.r2(amt)) : 0, When: str(date), Repeat: rep.repeat, Every: rep.every, Days: rep.on, Time: str(F.time) });
+      if (made === root.Exp7Fail.FAIL) { F.error = 'The activity was not accepted.'; return redraw(V); }
+      V.form = null; V.note = 'Added ' + name + ' on ' + date; return proposeOps(V, made, 'ui:views', 'add:activity');
     }
   }
 
@@ -15641,7 +15639,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.150",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.151",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
