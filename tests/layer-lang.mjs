@@ -14,7 +14,8 @@
  * whole schedule editor (phase B5, language 13), then the day record (phase B6), then alternatives (phase B7), then
  * requirements (phase B8, language 14: -= takes entries out of a map on the Atlas), the plan switch (phase B9), then a new
  * alternative from the alternatives panel (phase B10), an activity or cost added from a day in the views (phase B11), and
- * the views' occurrence form, changing or recording one occurrence or this and later ones (phase B12).
+ * the views' occurrence form, changing or recording one occurrence or this and later ones (phase B12), and the views' pay,
+ * debt and cash form (phase B13).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -33,6 +34,7 @@ const OLD148 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.148-saves
 const OLD149 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.149-saves.js'), 'utf8');
 const OLD150 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.150-saves.js'), 'utf8');
 const OLD151 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.151-saves.js'), 'utf8');
+const OLD152 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.152-saves.js'), 'utf8');
 
 /* the Atlas's shape: every circuit that reads or changes the Atlas declares the struct named atlas (phase V4) */
 const SHAPE = `joy := struct{value:int}
@@ -1443,6 +1445,96 @@ Pay.Subscribe(Paid)
       C.ok('B12: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:' + ev + ', nothing saved',
         r === FO.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
     delete Wocc.__exp7ViewsPropose; delete Wocc.__budgetUi;
+  }
+  /* phase B13 (Exp7 1.8.153, language 14): the views' pay, debt and cash form (BudgetFlows's finSave) goes through Budget's
+   * circuit (AssetForm, DebtForm, PayForm: Budget.SetAsset, SetDebt, SetPay), new or edited, with a debt's payments on the
+   * calendar or taken off it. Compared with 1.8.152's save (fixtures/budget-1.8.152-saves.js) put through syncCalPlanOps,
+   * as submitViews saved it. Made-up data only. */
+  {
+    const Wf = await load({ patch: s => s.replace('  var PENDING = null;\n', '  var PENDING = null;\n' + OLD152 + '  root.__fin = { oldFinOps: oldFinOps };\n') });
+    const Q = Wf.__fin, BFf = Wf.BudgetFlows, JF = Wf.Exp7Journal, FF = Wf.Exp7Fail; await Wf.Exp7Lang.ready;
+    const cl = x => JSON.parse(JSON.stringify(x)), canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    const on = (w, ops) => { const x = cl(w); JF.journalApplyOps(ops, x); return x; }, sync = (w, ops) => Wf.syncCalPlanOps(ops.map(o => Object.assign({}, o)), { atlasW: w });
+    const norm = w => { w = cl(w); delete w.rev; for (const it of Object.values(w.items)) for (const k of ['factors', 'state']) if (it[k] && !Object.keys(it[k]).length) delete it[k]; return w; };
+    const ex13 = where => { const A = { meta: { budget: 1, calId: 'cal', planId: 'reqs', boardIds: { expense: 'be', income: 'bi', asset: 'ba', debt: 'bd' } }, joys: {},
+      components: { cal: { items: ['item:d1p', 'item:p1', 'item:p2', 'item:m2'] }, be: { items: ['item:d1p', 'item:m2'] }, bi: { items: ['item:p1', 'item:p2', 'item:p3'] }, ba: { items: ['item:a1'] }, bd: { items: ['item:d1', 'item:d2'] }, reqs: { items: ['item:d1p', 'item:p1', 'item:p2', 'item:m2', 'item:p3'] } },
+      items: {
+        a1: { id: 'a1', name: 'Checking', values: { type: 'asset', assetKind: 'cash', amount: 500, asOf: '2026-11-01' } },
+        d1: { id: 'd1', name: 'Car (Acme Bank)', values: { type: 'debt', creditor: 'Acme Bank', purpose: 'Car', amount: 5000, asOf: '2026-11-01', apr: 6, terms: 24, every: 30, payment: 221.6 } },
+        d1p: { id: 'd1p', name: 'Car payment', values: { type: 'expense', flow: 'out', consume: true, payTo: 'item:d1', autoFor: 'item:d1', date: '2026-12-01', repeat: 'every', every: 30, until: '2028-10-01', amount: -221.6, lastAmount: -221.5, charge: 'per', category: 'Debt payment', allDay: true } },
+        d2: { id: 'd2', name: 'Sofa (Store)', values: { type: 'debt', creditor: 'Store', purpose: 'Sofa', amount: 900, asOf: '2026-11-01' } },
+        m2: { id: 'm2', name: 'Sofa plan', values: { type: 'expense', flow: 'out', payTo: 'item:d2', amount: -75, date: '2026-12-05', repeat: 'monthdays', on: [5], charge: 'per', allDay: true } },
+        p1: { id: 'p1', name: 'Paycheck', values: { type: 'income', flow: 'in', gross: 3000, deductions: [{ name: 'Tax', kind: 'percent', value: 20 }], amount: 2400, charge: 'per', date: '2026-11-01', repeat: 'monthdays', on: [1, 15], category: 'Pay', time: '09:00', allDay: false } },
+        p2: { id: 'p2', name: 'Side job', values: { type: 'income', flow: 'in', amount: 400, charge: 'per', date: '2026-11-06', repeat: 'every', every: 14, allDay: true } },
+        p3: { id: 'p3', name: 'Rent from room', values: { type: 'income', flow: 'in', amount: 600, charge: 'per', date: '2026-11-03', repeat: 'monthdays', on: [3] } } } };
+      if (where === 'own') A.meta.planOwn = true; if (where === 'noplan') { delete A.meta.planId; delete A.components.reqs; } return A; };
+    const got = [];
+    Wf.__exp7ViewsPropose = { b13v: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve({ ok: true }); } };
+    /* the form as a person fills it: open it new or on an entry, fill its fields, then save */
+    const run = async (w, open, fill) => { const V = { id: 'b13v', atlasW: w, open: {}, calNav: { level: 'day', day: '2026-12-02', year: null, saved: { scroll: 0, selected: null, anchor: null, month: null } } };
+      Wf.__budgetUi = { month: '2026-12', day: '2026-12-02' }; got.length = 0; FF.clear();
+      await BFf.act(V, open); const F = V.form; if (!F) return null; Object.assign(F, fill);
+      const old = Q.oldFinOps(V); await BFf.act(V, 'fin:ok');
+      return { w, V, old, sent: got.slice(), recs: FF.records() }; };
+    const cases = [];
+    for (const open of ['fin:new:asset', 'fin:edit:a1']) for (const name of ['Savings', 'x'.repeat(61)]) for (const assetKind of ['cash', 'owned', '']) for (const amount of ['250', '12.345', '-1']) for (const asOf of ['', '2026-12-01', '2026-13-01'])
+      cases.push([open, { name, assetKind, amount, asOf, asOfLocked: false }]);
+    cases.push(['fin:edit:a1', { name: 'Checking', assetKind: 'cash', amount: '500', asOf: '2026-11-01', asOfLocked: false }], ['fin:edit:a1', { name: 'Checking', assetKind: 'cash', amount: '500.001', asOf: '', asOfLocked: false }]);
+    for (const open of ['fin:new:debt', 'fin:edit:d1', 'fin:edit:d2']) for (const [creditor, purpose] of [['Bank', 'Boat'], ['', 'Boat'], ['Acme Bank', 'Car'], ['Bank', 'y'.repeat(55)]]) for (const balance of ['5000', '1234.567', '0']) for (const apr of ['0', '7.5', 'x']) for (const [terms, every] of [['24', '30'], ['1', '14'], ['36', '7.9']]) for (const schedule of [true, false])
+      cases.push([open, { creditor, purpose, balance, asOf: '2026-12-01', apr, terms, every, schedule, asOfLocked: false }]);
+    const deds = [[], [['Retirement', 'percent', '10'], ['Health', 'fixed', '50']], [['Bad', 'percent', '150']], [['', 'fixed', '5']], [['z'.repeat(61), 'fixed', '5']]];
+    for (const open of ['fin:new:income', 'fin:edit:p1', 'fin:edit:p2', 'fin:edit:p3']) for (const name of ['Paycheck', '']) for (const D of deds) for (const [sched, days, every] of [['monthdays', '1, 15', ''], ['monthdays', '31', ''], ['monthdays', '', ''], ['every', '', '14'], ['every', '', '0']]) for (const start of ['2026-12-03', 'bad']) {
+      const f = { name, gross: '2000', sched, days, every, start, dedN: D.length }; D.forEach((d, i) => { f['ded' + i + 'name'] = d[0]; f['ded' + i + 'kind'] = d[1]; f['ded' + i + 'value'] = d[2]; }); cases.push([open, f]); }
+    const tally = { same: 0, refusedAlike: 0, nothing: 0, longName: 0 }, bad13 = [];
+    for (const where of ['all', 'own', 'noplan']) for (const [open, fill] of cases) {
+      const r = await run(ex13(where), open, fill); if (!r) { bad13.push([where, open, 'no form']); continue; }
+      if (r.old.errors.length) { const ok = r.sent.length === 0 && !!r.V.form && canon(r.V.form.errors) === canon(r.old.errors); if (ok) tally.refusedAlike++; else bad13.push([where, open, fill, 'errors', r.old.errors, r.V.form && r.V.form.errors]); continue; }
+      if (!r.old.ops.length) { const ok = r.sent.length === 0 && r.V.form === null; if (ok) tally.nothing++; else bad13.push([where, open, fill, 'nothing', r.sent.map(x => x.ops)]); continue; }
+      /* a name over 60 characters (the asset's, "Purpose (Creditor)", "Purpose payment" or a deduction's) is now refused */
+      const long = [fill.name, fill.purpose && fill.purpose + ' (' + fill.creditor + ')', fill.ded0name, fill.ded1name].some(x => typeof x === 'string' && x.length > 60);
+      if (long) { const ok = r.sent.length === 0 && !!r.V.form && /was not accepted/.test(r.V.form.errors[0]) && r.recs.some(x => /budget:(AssetForm|DebtForm|PayForm)/.test(x.context)); if (ok) tally.longName++; else bad13.push([where, open, fill, 'long', r.recs]); continue; }
+      const want = norm(on(r.w, sync(r.w, r.old.ops))), have = r.sent.length === 1 ? norm(on(r.w, r.sent[0].ops)) : null;
+      const ok = !!have && canon(have) === canon(want) && r.sent[0].src === 'fin:' + r.V.note.slice(6) && r.sent[0].proc === 'ui:views' && r.recs.length === 0;
+      if (ok) tally.same++; else if (bad13.length < 4) bad13.push([where, open, fill, r.recs, have ? canon(have).slice(0, 600) : r.sent, canon(want).slice(0, 600)]); }
+    C.ok('B13: every asset, debt and pay the views\' form saves (new or edited; cash or owned, with an as-of date or none; a debt\'s payments put on the calendar, kept or taken off; each deduction and payday kind; and the plan the atlas keeps or names) from Budget\'s circuit leaves the atlas as the old save did',
+      canon(tally) === canon({ same: 588, refusedAlike: 2580, nothing: 6, longName: 300 }) && bad13.length === 0, canon(tally) + ' ' + JSON.stringify(bad13).slice(0, 1500));
+
+    /* the views' own form through a views host: a new debt with its payments, the same again (nothing), then taken off */
+    { const A = ex13('all'), sent = []; Wf.__exp7ViewsPropose = { b13w: (ops, proc, src) => { sent.push(src); JF.journalApplyOps(ops, A); return Promise.resolve({ ok: true }); } };
+      const V = { id: 'b13w', atlasW: A, open: {}, calNav: { level: 'day', day: '2026-12-02', year: null, saved: { scroll: 0, selected: null, anchor: null, month: null } } }; FF.clear();
+      const fill = async (open, f) => { await BFf.act(V, open); Object.assign(V.form, f); await BFf.act(V, 'fin:ok'); };
+      await fill('fin:new:debt', { creditor: 'Bank', purpose: 'Boat', balance: '5000', apr: '7.5', terms: '24', every: '30', schedule: true });
+      const d = A.items.boat_bank, p = A.items.boat_payment;
+      C.ok('B13: a new debt from the views goes through Budget\'s circuit: the debt on the debt board, its payments an expense made for it on the expense board, the calendar and the plan',
+        !!d && d.values.payment === 224.76 && A.components.bd.items.includes('item:boat_bank') && !A.components.cal.items.includes('item:boat_bank') && !!p && p.values.autoFor === 'item:boat_bank' && p.values.payTo === 'item:boat_bank' && p.values.amount === -224.76 && p.values.repeat === 'every' && p.values.every === 30
+          && ['be', 'cal', 'reqs'].every(k => A.components[k].items.includes('item:boat_payment')) && sent.join() === 'fin:debt' && V.form === null && FF.records().length === 0, JSON.stringify([d, p, sent, FF.records()]).slice(0, 700));
+      await fill('fin:edit:boat_bank', {});
+      C.ok('B13: saving the views\' form again with nothing changed saves nothing', sent.join() === 'fin:debt' && V.form === null && V.note === 'saved debt', JSON.stringify([sent, V.note]));
+      await fill('fin:edit:boat_bank', { schedule: false });
+      C.ok('B13: taking a debt\'s payments off the calendar takes the payment item off every board and the calendar, and it goes; the debt stays',
+        !A.items.boat_payment && Object.values(A.components).every(c => !c.items.includes('item:boat_payment')) && !!A.items.boat_bank && sent.join() === 'fin:debt,fin:debt', JSON.stringify([sent, A.components]).slice(0, 600));
+      await fill('fin:new:income', { name: 'Paycheck two', gross: '2000', sched: 'every', every: '14', start: '2026-12-04', dedN: 1, ded0name: 'Tax', ded0kind: 'percent', ded0value: '12.5' });
+      const pc = A.items.paycheck_two;
+      C.ok('B13: a new pay from the views goes through Budget\'s circuit: take-home, its deduction and payday, in Pay, on the income board, the calendar and the plan',
+        !!pc && pc.values.amount === 1750 && pc.values.gross === 2000 && pc.values.deductions[0].value === 12.5 && pc.values.every === 14 && pc.values.category === 'Pay' && ['bi', 'cal', 'reqs'].every(k => A.components[k].items.includes('item:paycheck_two')), JSON.stringify(pc));
+      const before = JSON.stringify(A); await fill('fin:new:asset', { name: 'x'.repeat(61), assetKind: 'cash', amount: '10' });
+      C.ok('B13: an asset Budget\'s circuit refuses (a name over 60 characters) saves nothing, and the form stays open saying so',
+        JSON.stringify(A) === before && !!V.form && V.form.errors[0] === 'The asset was not accepted.' && FF.records().some(x => /budget:AssetForm/.test(x.context)), JSON.stringify([V.form && V.form.errors, FF.records()]).slice(0, 400));
+      V.form = null; delete A.meta.boardIds.asset; FF.clear(); const before2 = JSON.stringify(A); await fill('fin:new:asset', { name: 'Savings', assetKind: 'cash', amount: '10' });
+      C.ok('B13: with no asset board in the atlas, a new asset is refused: nothing saved, and the form says the asset was not accepted',
+        JSON.stringify(A) === before2 && !!V.form && V.form.errors[0] === 'The asset was not accepted.', JSON.stringify([V.form && V.form.errors]));
+      V.form = null; }
+    const badF = [['a payment off the level payment Budget\'s debt rule gives', 'DebtForm', { Item: 'd1', New: false, Creditor: 'Acme Bank', Purpose: 'Car', Balance: 5000, AsOf: '2026-12-01', Apr: 6, Terms: 24, Every: 30, Payment: 200, Schedule: false, Pay: '', First: '', Until: '', Last: 0 }],
+      ['payments put on an expense that isn\'t made for the debt', 'DebtForm', { Item: 'd2', New: false, Creditor: 'Store', Purpose: 'Sofa', Balance: 900, AsOf: '2026-12-01', Apr: 0, Terms: 12, Every: 30, Payment: 75, Schedule: true, Pay: 'm2', First: '2026-12-31', Until: '2027-11-26', Last: 75 }],
+      ['taking off payments of an expense that isn\'t made for the debt', 'DebtForm', { Item: 'd2', New: false, Creditor: 'Store', Purpose: 'Sofa', Balance: 900, AsOf: '2026-12-01', Apr: 0, Terms: 12, Every: 30, Payment: 75, Schedule: false, Pay: 'm2', First: '', Until: '', Last: 0 }],
+      ['a pay that repeats once', 'PayForm', { Item: 'p2', New: false, Name: 'Side job', Gross: 400, Net: 400, Lines: [], First: '2026-12-04', Repeat: 'once', Every: 0, Days: [] }],
+      ['a take-home that isn\'t gross less the deductions', 'PayForm', { Item: 'p2', New: false, Name: 'Side job', Gross: 400, Net: 390, Lines: [], First: '2026-12-04', Repeat: 'every', Every: 14, Days: [] }],
+      ['an edit of an asset that is a debt', 'AssetForm', { Item: 'd1', New: false, Name: 'Car', Kind: 'owned', Amount: 9000, AsOf: '' }],
+      ['a new asset over one that is there', 'AssetForm', { Item: 'a1', New: true, Name: 'Checking', Kind: 'cash', Amount: 1, AsOf: '' }]];
+    badF.forEach(([why, ev, a]) => { FF.clear(); const r = JF.budgetChange(ex13('all'), ev, a), rr = FF.records();
+      C.ok('B13: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:' + ev + ', nothing saved',
+        r === FF.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
+    delete Wf.__exp7ViewsPropose; delete Wf.__budgetUi;
   }
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
