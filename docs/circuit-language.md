@@ -1506,3 +1506,10 @@ activity's place on the calendar, the plan and the expense board, with the activ
 alternative preferred, and nothing was recorded as failed. A second alternative with a name of 61 characters saved
 nothing, and the form stayed open saying the alternative was not accepted; with the name Yoga (3.00, once) it joined
 Exercise's choices. The test page's storage, its databases included, was cleared after.
+
+1.8.151 (an activity added from a day in the views through Budget's circuit) was checked in Chrome on Matthew's Mac on
+2026-12-01, the lean loaded from the branch with its sha256 matching `release.json`. A made-up activity added from a day
+in the views (6.00 every 14 days at 07:30) went through Budget's circuit: consumed, at its time, on the expense board,
+the calendar and the plan, the form closed, and nothing was recorded as failed. One with a name of 61 characters saved
+nothing, and the form stayed open saying the activity was not accepted; with the name Yoga (3.00, once) it was added
+all day, in the same three places. The test page's storage, its databases included, was cleared after.
