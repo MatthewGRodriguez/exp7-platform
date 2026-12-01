@@ -1743,3 +1743,12 @@ nothing and kept the form open; 2026-12-05, once, -40.00 saved and put Groceries
 choices and the preference and it went, the other kept; taking it off again sent nothing. The long name, the repeat and
 the day were recorded in `budget:NewCategory` and `budget:ItemValues`, and nothing else was recorded as failed. The test
 page's storage, its databases included, was cleared after.
+
+1.8.156 (the calendar's saves through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-12-01, the lean
+loaded from the branch with its sha256 matching `release.json`. On a blank Budget, a new spending item, Coffee, 4.50 in
+Treats on 2026-12-05 at 8, went on the expense board, the calendar and the plan as an expense of -4.50, once, at 08:00.
+Spanned across 2026-12-10 to 2026-12-12 it took the first day and 3 days, all day, and the time went. Every 7 days from
+2026-12-14 until 2027-01-31 took the new repeat. A new item with a name of 61 characters saved nothing and kept the form
+open, recorded in `budget:CalendarNew`, and nothing else was recorded as failed. A new routine, Stretch, saved its own
+ops without Budget's circuit. Remove on 2026-12-14 took Coffee off the calendar and the plan through `CalendarRemoved`
+and kept it on the expense board. The test page's storage, its databases included, was cleared after.
