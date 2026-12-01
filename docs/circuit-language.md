@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -788,7 +788,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9; 1.8.150, phase B10; 1.8.151, phase B11; 1.8.152, phase B12; 1.8.153, phase B13; 1.8.154, phase B14)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9; 1.8.150, phase B10; 1.8.151, phase B11; 1.8.152, phase B12; 1.8.153, phase B13; 1.8.154, phase B14; 1.8.155, phase B15)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -1220,7 +1220,48 @@ What changed for the boards' own saves on a Budget atlas:
 
 The boards' old saves stay in the lean for other apps' boards; the tests keep 1.8.153's Budget copy to compare with
 (`tests/fixtures/budget-1.8.153-saves.js` in exp7-jrender). The boards' other saves (a sign, values, a new category or
-item, an alternative, the marks and sorting) still use `submitViews`.
+item, an alternative, the marks and sorting) still used `submitViews` in 1.8.154.
+
+The fifteenth flow is **the boards' remaining saves** on a Budget atlas: the sign on a values form, Set values, a new
+item category and a choice taken off its category. Each fires an event of Budget's circuit through `budgetBoardSave`,
+as the boards' own saves do; a refused save saves nothing and its form stays open. Four functions are new:
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.SetAmount(Item, Amount)` (`AmountSign`) | the item's amount, its sign turned | the item isn't there or has no values |
+| `/budget/Budget.SetValues(Item, When, Repeat, HasAmount, Amount)` (`ItemValues`) | the item's day (`""` takes it off), its repeat when one is given, its amount when `HasAmount`; then each category that holds it, or the item itself, goes on the calendar when it is on a type board and dated | the item isn't there or has no values; the day isn't `""` or 10 characters; the repeat isn't `once`, `every` or `monthdays`; `every` with no `every` of 1 or more, or `monthdays` with no days |
+| `/budget/Budget.AddCategory(Item, Board, Name, Uses, Requires)` (`NewCategory`) | a new item category `Name` on `Board`, its type the one `meta.boardIds` gives that board (income flows in, the rest out; an expense is consumed), using `Uses` and requiring `Requires` (`""` for nothing), then on the plan unless the atlas keeps its own or the board is assets or debts | the name isn't 1 to 60 characters; an item `Item` is there; the board isn't; one of `Uses` or `Requires` isn't there |
+| `/budget/Budget.RemoveChoice(Cat, Member)` (`ChoiceRemoved`) | the choice leaves the category's choices, its unavailable list, its preferred and the pick; it goes when nothing else uses it; then the category's place on the calendar is checked again | the choice isn't listed, unavailable, preferred or picked |
+
+`Budget.item` gains `jreq` (`?string`, the `item:ID` a new category requires). The new internal `Calendared(Cat)` is
+the calendar rule `syncCalPlanOps` follows: a category on a type board that is dated, or has a dated choice, goes on
+the calendar.
+
+Budget's flows now claim only the form Cancel button. Before, they claimed every `form:` button and did nothing with
+the form's own Save, Create and sign buttons, so on a Budget atlas those buttons did nothing and only Enter saved
+(since 1.8.141); they now reach the host.
+
+The circuit's changes were compared with 1.8.154's saves put through `syncCalPlanOps`, as `submitViews` saved them, on
+a made-up atlas with two categories sharing a choice, choices on the calendar and off it, an item on a day of the month,
+one repeating every week and one with no values, a resource, and the plan the atlas names or keeps: 2078 saves. 502 made
+the same change, 378 changed nothing in both, 8 put a shared choice's other dated category on the calendar too, and the
+circuit refused 1190: 480 amounts that aren't numbers, 220 days not written `YYYY-MM-DD`, 132 repeats Budget doesn't
+have, 120 `every` with no `every` and 120 `monthdays` with no days, 88 signs or values on an item with no values, and
+30 names over 60 characters.
+
+What changed for these saves on a Budget atlas:
+
+- **An amount that isn't a number is refused**, and the form stays open saying so; before, Set values wrote `NaN`.
+- **A day has to be `YYYY-MM-DD` and a repeat has to be one Budget has and can follow**; before, any text was saved.
+- **The sign and Set values need an item with values**; before, they made them.
+- **Set values with no day takes the day off**; before, it saved an empty one.
+- **A day on a shared choice puts every dated category on a board that holds it on the calendar**; before, only the first.
+- **A category name over 60 characters is refused**, and its type comes from `meta.boardIds`; before, from the board's id.
+
+A board's sort and filter stay outside the circuit: typing the board's `state` would make every board whose saved state
+is `null` fail as a whole when the circuit reads the components, and a whole failed board would drop out of the
+calendar rule as well, so they keep their old saves. The tests keep 1.8.154's Budget copy to compare with
+(`tests/fixtures/budget-1.8.154-saves.js` in exp7-jrender).
 
 ## Loading: each declaration fails alone
 
