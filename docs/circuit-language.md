@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -788,7 +788,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9; 1.8.150, phase B10; 1.8.151, phase B11; 1.8.152, phase B12; 1.8.153, phase B13)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9; 1.8.150, phase B10; 1.8.151, phase B11; 1.8.152, phase B12; 1.8.153, phase B13; 1.8.154, phase B14)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -1181,6 +1181,46 @@ What changed for the views' pay, debt and cash form:
 
 The views' old save for the form is gone from the lean; the tests keep 1.8.152's copy to compare with
 (`tests/fixtures/budget-1.8.152-saves.js` in exp7-jrender).
+
+The fourteenth flow is **the boards' own saves** on a Budget atlas: a rename typed on a row, Remove, the debt an
+expense pays (the debt picked, or Not a debt payment), a new resource and a resource taken away. Each fires an event of
+Budget's circuit; the board proposes the ops it makes, and saves nothing when it refuses or when nothing changes.
+Another app's board still saves its own ops as it did. `Rename` was already shared; four functions are new:
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.Rename(Item, Name)` (`RenameItem`) | the item's name; the board tidies the spaces first, and an empty name or the one it has isn't a rename | the item isn't there; the name isn't 1 to 60 characters |
+| `/budget/Budget.Remove(Item)` (`RemoveItem`) | the item leaves every board, the calendar and the plan, and goes; so does each choice under it that nothing else uses (no list holds it and no other category holds it among its choices); an expense that paid it stops paying it (its `payTo` goes) | the item isn't there |
+| `/budget/Budget.PayFor(Item, Debt)` (`PaysDebt`) | the expense `Item` pays the debt `Debt` (`payTo` is `item:Debt`) | either isn't there, `Debt` isn't a debt, or it is `Item` itself |
+| `/budget/Budget.NotPaying(Item)` (`PaysNoDebt`) | the expense pays no debt (its `payTo` goes); one that pays none stays as it is | the item isn't there |
+| `/budget/Budget.AddResource(Item, Name, Unit, HasStock, Stock)` (`NewResource`) | a new item, a resource named `Name`, counted in `Unit` (`""` for none) with `Stock` of it when `HasStock`, on the Resources list (`components.resources`) | an item `Item` is there; the name isn't 1 to 60 characters; the unit is over 60; the atlas has no Resources list, or it holds 1000 |
+| `/budget/Budget.RemoveResource(Item)` (`ResourceRemoved`) | the resource leaves every list and every item that used it (`uses`), and goes | it isn't there or isn't a resource |
+
+`Budget.values` gains `kind`, `unit`, `stock` (`?float`) and `uses` (`?[]string`, each an `item:ID`), and
+`CopyRequirement` copies them as it copies the rest.
+
+The circuit's changes were compared with the old saves put through `syncCalPlanOps`, as `submitViews` saved them, on a
+made-up atlas with two categories sharing a choice, choices on the calendar and off it, debts with a payment made for
+one and an expense paying the other, and two resources used by items, with the Resources list or none and the plan the
+atlas names or keeps: 810 saves. 337 made the same change, 165 changed nothing in both, and the circuit refused 308:
+87 names over 60 characters (a rename's or a resource's), 30 units over 60, 132 payments for an item that isn't a
+debt or for the debt itself, 20 new resources with no Resources list, 36 resources taken away that weren't resources,
+and 3 removes of an item that isn't there, which the board now sends nothing for.
+
+What changed for the boards' own saves on a Budget atlas:
+
+- **A name over 60 characters is refused**, a rename's or a new resource's, and so is a unit over 60. A refused rename
+  saves nothing and the row goes back to the name it has; a refused resource keeps the form open.
+- **Remove takes an item off every list** that shows it, and the choices under it that go with it too; before, only off
+  its board, the calendar and the plan, and the choices stayed listed.
+- **An expense that stops paying a debt loses its `payTo`**; before, it kept an empty one.
+- **The debt an expense pays has to be a debt**, and not the expense itself.
+- **A new resource needs the Resources list in the atlas**; before, the save made one. A resource taken away leaves
+  every list, not only the Resources list.
+
+The boards' old saves stay in the lean for other apps' boards; the tests keep 1.8.153's Budget copy to compare with
+(`tests/fixtures/budget-1.8.153-saves.js` in exp7-jrender). The boards' other saves (a sign, values, a new category or
+item, an alternative, the marks and sorting) still use `submitViews`.
 
 ## Loading: each declaration fails alone
 
