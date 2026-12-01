@@ -1596,3 +1596,13 @@ phase from that day), skipped one, and recorded a different cost with a note, wh
 and showed the plan comparison; each went through Budget's circuit with nothing recorded as failed. A record with a note
 of 501 characters saved nothing, and the form stayed open saying the record was not accepted. The test page's storage,
 its databases included, was cleared after.
+
+1.8.153 (the views' pay, debt and cash form through Budget's circuit) was checked in Chrome on Matthew's Mac on
+2026-12-01, the lean loaded from the branch with its sha256 matching `release.json`. A made-up cash balance (250.00), a
+debt (5,000.00 at 7.5% over 24 payments 30 days apart, its payments put on the calendar) and a pay (2,000.00 gross, 10%
+deduction, every 14 days) went through Budget's circuit: the cash on the asset board, the debt on the debt board, its
+payments (224.76, the last 224.88) made for it on the expense board, the calendar and the plan, the pay in Pay on the
+income board, the calendar and the plan, and nothing was recorded as failed. Saving the debt again with nothing changed
+saved nothing; taking its payments off the calendar took the payment item off everywhere and it went, the debt kept.
+A cash balance with a name of 61 characters saved nothing, and the form stayed open saying the asset was not accepted.
+The test page's storage, its databases included, was cleared after.
