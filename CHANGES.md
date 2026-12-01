@@ -185,6 +185,18 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-12-01 — the calendar's saves through Budget's circuit, phase B16 (branch `claude/project-thread-18ld30`, Exp7 1.8.156, language 14)
+
+- No Rust change. Budget's circuit: `Budget.AddDated`, `PlaceDated` and `Unschedule` (events `CalendarNew`,
+  `CalendarPlace`, `CalendarRemoved`), the internal `Timed` and `Scheduled`, and `Budget.values` gains `days`. Days
+  picked one by one, an item repeating on them and a new routine keep their own saves.
+- `tests/fixtures/budget-1.8.155-calendar.js` keeps 1.8.155's calendar saves (as `oldCalOps155`).
+- `tests/layer-lang.mjs`: twenty-two new checks. 6730 saves compared with the old ones put through `syncCalPlanOps`:
+  3672 the same, 2162 changing nothing in both, 224 keeping an item with no type off the boards, and 672 refused by the
+  circuit for known reasons (names and categories over 60 characters, items with no values). Eight checks drive the host
+  (a new item, a span, a repeat, a picked choice, a refusal, days picked one by one, a routine, Remove), one checks
+  another app's calendar, and twelve are the circuit's own refusals.
+
 ## 2026-12-01 — the boards' remaining saves through Budget's circuit, phase B15 (branch `claude/project-thread-18ld30`, Exp7 1.8.155, language 14)
 
 - No Rust change. Budget's circuit: `Budget.SetAmount`, `SetValues`, `AddCategory` and `RemoveChoice` (events

@@ -16,7 +16,8 @@
  * alternative from the alternatives panel (phase B10), an activity or cost added from a day in the views (phase B11), and
  * the views' occurrence form, changing or recording one occurrence or this and later ones (phase B12), and the views' pay,
  * debt and cash form (phase B13), then the boards' own saves: a rename, Remove, the debt a payment pays, and resources (phase
- * B14), then the boards' remaining saves: the sign, Set values, a new item category and a choice taken off (phase B15).
+ * B14), then the boards' remaining saves: the sign, Set values, a new item category and a choice taken off (phase B15),
+ * then the calendar's saves: a day, a span or a repeat put on it, and Remove on the selected days (phase B16).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -38,6 +39,7 @@ const OLD151 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.151-saves
 const OLD152 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.152-saves.js'), 'utf8');
 const OLD153 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.153-saves.js'), 'utf8');
 const OLD154 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.154-saves.js'), 'utf8');
+const OLD155C = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.155-calendar.js'), 'utf8');
 
 /* the Atlas's shape: every circuit that reads or changes the Atlas declares the struct named atlas (phase V4) */
 const SHAPE = `joy := struct{value:int}
@@ -1753,6 +1755,120 @@ Pay.Subscribe(Paid)
       ['taking off a choice the category doesn\'t have', 'ChoiceRemoved', { Cat: 'food', Member: 'rent' }]];
     badB.forEach(([why, ev, a]) => { FL.clear(); const r = J.budgetChange(ex('all'), ev, a), rr = FL.records();
       C.ok('B15: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:' + ev + ', nothing saved',
+        r === FL.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
+    delete W.__exp7ViewsPropose;
+  }
+
+  /* phase B16 (Exp7 1.8.156, language 14): on a Budget atlas the calendar's saves go through Budget's circuit: a new
+   * spending or income item put on the selected days (CalendarNew: Budget.AddDated), an item or step put on them
+   * (CalendarPlace: Budget.PlaceDated), with a day, a span or a repeat (every, days of the month, until), and Remove on the
+   * selected days (CalendarRemoved: Budget.Unschedule). Compared with 1.8.155's saves (fixtures/budget-1.8.155-calendar.js)
+   * put through syncCalPlanOps, as submitViews saved them. Days picked one by one (repeat dates), an item that repeats on
+   * them and a new routine keep their own ops; month navigation is view state. Known changes: a time or end time that is
+   * "" (all day) is left out; a name or category over 60 characters is refused; an item with no values isn't placed; an
+   * item with no type isn't put on a board (1.8.155 put it on the board the atlas opens on). Made-up data only. */
+  {
+    const W = await load({ patch: s => s.replace('function submitViews(ops,src,V){', OLD155C + 'window.__calOld=oldCalOps155;\nfunction submitViews(ops,src,V){') });
+    const J = W.Exp7Journal, FL = W.Exp7Fail; await W.Exp7Lang.ready;
+    const cl = x => JSON.parse(JSON.stringify(x)), canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    const on = (w, ops) => { const x = cl(w); J.journalApplyOps(ops, x); return x; };
+    const norm = w => { w = cl(w); delete w.rev; for (const it of Object.values(w.items)) { for (const k of ['factors', 'state']) if (it[k] && !Object.keys(it[k]).length) delete it[k];
+      if (it.values) for (const k of ['time', 'endTime']) if (it.values[k] === '') delete it.values[k]; } return w; };
+    const BV = { layout: 'board' };
+    const ex = where => { const A = { meta: { budget: 1, budgetBoards: 1, calId: 'cal', planId: 'reqs', boardId: 'board_expense', boardIds: { expense: 'board_expense', income: 'board_income', asset: 'board_asset', debt: 'board_debt' } }, joys: {},
+      components: { cal: { view: { layout: 'calendar', month: '2026-12' }, items: ['item:food', 'item:rent', 'item:pick', 'item:span'] }, board_expense: { view: BV, items: ['item:food', 'item:rent', 'item:fun', 'item:span', 'item:dates'] }, board_income: { view: BV, items: ['item:p1'] },
+        board_asset: { view: BV, items: ['item:a1'] }, board_debt: { view: BV, items: [] }, reqs: { items: ['item:food', 'item:rent', 'item:span'] } },
+      items: {
+        food: { id: 'food', name: 'Food', alts: { members: ['item:m1', 'item:m2'], pref: 'item:m1', method: 'best' }, values: { type: 'expense', date: '2026-12-01' } },
+        m1: { id: 'm1', name: 'Market', values: { type: 'expense', amount: -50, date: '2026-12-02', time: '08:00' } }, m2: { id: 'm2', name: 'Diner', values: { type: 'expense', amount: -20 } },
+        fun: { id: 'fun', name: 'Fun', alts: { members: ['item:m3'] }, values: { type: 'expense' } }, m3: { id: 'm3', name: 'Movies', values: { type: 'expense', amount: -12 } },
+        rent: { id: 'rent', name: 'Rent', values: { type: 'expense', amount: -900, date: '2026-12-01', repeat: 'monthdays', on: [1], until: '2027-06-30', allDay: true } },
+        span: { id: 'span', name: 'Trip', values: { type: 'expense', amount: -300, date: '2026-12-20', days: 3, repeat: 'once' } },
+        pick: { id: 'pick', name: 'Gym', values: { type: 'expense', amount: -10, date: '2026-12-04', repeat: 'every', every: 7, time: '18:00', endTime: '19:00', allDay: false } },
+        dates: { id: 'dates', name: 'Classes', values: { type: 'expense', amount: -15, date: '2026-12-03', repeat: 'dates', on: ['2026-12-03', '2026-12-10'] } },
+        p1: { id: 'p1', name: 'Paycheck', values: { type: 'income', amount: 2000 } }, a1: { id: 'a1', name: 'Checking', values: { type: 'asset', assetKind: 'cash', amount: 500 } },
+        loose: { id: 'loose', name: 'Loose', values: { amount: -5 } }, bare: { id: 'bare', name: 'Bare' } } };
+      if (where === 'own') A.meta.planOwn = true; return A; };
+    const got = [];
+    W.__exp7ViewsPropose = { b16v: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve({ ok: true }); } };
+    const sel = ds => { const o = Object.create(null); ds.forEach(d => o[d] = true); return o; };
+    const view = (w, ds, id) => ({ id: id || 'b16v', atlasW: w, open: {}, ren: {}, root: null, calSel: { selected: sel(ds), anchor: null, repeatAllYears: false }, calNav: { level: 'month', day: null, year: null, saved: { scroll: 0, selected: null, anchor: null, month: null } } });
+    const SELS = [['2026-12-05'], ['2026-12-05', '2026-12-06', '2026-12-07'], ['2026-12-03', '2026-12-09']];
+    const REPS = [{ rep: 'days' }, { rep: 'every', revery: '3' }, { rep: 'every', revery: '0' }, { rep: 'monthdays', rdays: '1, 15' }, { rep: 'monthdays', rdays: '' }, { rep: 'every', revery: '14', runtil: '2027-03-01' }, { rep: 'monthdays', rdays: '10', runtil: '2026-11-01' }];
+    const TIMES = [{ allDay: true }, { allDay: false, time: '9', endTime: '17:30' }, { allDay: false, time: '25:99', endTime: '' }, { allDay: false, time: 'x' }];
+    const NEWS = [['Lunch', 'expense', '12.5', ''], ['Lunch', 'income', '-40', 'Work'], ['Lunch', 'expense', '', ''], ['Lunch', 'expense', 'x', ''], ['', 'expense', '5', ''], ['z'.repeat(61), 'expense', '5', ''], ['Lunch', 'expense', '5', 'c'.repeat(61)], ['Walk', 'routine', '', '']];
+    const ITEMS = ['food', 'm1', 'm2', 'fun', 'rent', 'span', 'pick', 'dates', 'p1', 'a1', 'loose', 'bare'];
+    const cases = [];
+    for (const ds of SELS) for (const act of ['form:ok', 'form:span']) for (const R of REPS) for (const T of TIMES) {
+      for (const [name, newType, amount, category] of NEWS) cases.push([ds, act, Object.assign({ kind: 'caladd', src: 'new', name, newType, amount, category }, R, T)]);
+      for (const id of ITEMS) cases.push([ds, act, Object.assign({ kind: 'caladd', src: 'item', itemId: id }, R, T)]); }
+    for (const ds of [['2026-12-01'], ['2026-12-04'], ['2026-12-21'], ['2026-12-15'], ['2026-12-01', '2026-12-02', '2026-12-04', '2026-12-22']]) cases.push([ds, 'cal:remove', null]);
+    const tally = {}, bad = []; const T = k => tally[k] = (tally[k] || 0) + 1;
+    for (const where of ['all', 'own']) for (const [ds, a, F] of cases) {
+      const w = ex(where), Vo = view(cl(w), ds); Vo.atlasW = w; if (F) Vo.form = cl(F);
+      const old = W.__calOld(Vo, a);
+      const V = view(w, ds); if (F) V.form = cl(F); got.length = 0; FL.clear();
+      if (a === 'cal:remove') W.hostCalAct(V, a); else W.hostFormAct(V, a);
+      const recs = FL.records().filter(r => r.code !== 'CIRCUIT_INVALID');
+      if (!old || !old.length) { if (got.length === 0) T('nothing'); else bad.push([where, a, F, 'nothing', got.map(g => g.ops)]); continue; }
+      const want = norm(on(w, W.syncCalPlanOps(old.map(o => Object.assign({}, o)), V))), have = got.length === 1 ? norm(on(w, got[0].ops)) : null;
+      if (have && canon(have) === canon(want) && recs.length === 0) { if (got[0].proc === 'ui:views' && /^cal:(add|remove)$/.test(got[0].src)) T('same'); else bad.push([where, a, F, got[0].proc, got[0].src]); continue; }
+      if (!got.length && recs.length) { const why = F && F.src === 'new' ? (F.name.length > 60 ? 'longName' : F.category.length > 60 ? 'longCategory' : null) : F && !w.items[F.itemId].values ? 'noValues' : null;
+        if (why && recs.every(r => /budget:Calendar(New|Place)/.test(r.context))) T(why); else bad.push([where, a, F, ds, recs.map(r => r.context + ' ' + r.detail)]); continue; }
+      if (have && F && F.itemId && !(w.items[F.itemId].values || {}).type && recs.length === 0) { const u = cl(want); for (const k in u.components) if (/^board_/.test(k)) u.components[k].items = u.components[k].items.filter(r => r !== 'item:' + F.itemId);
+        if (canon(have) === canon(u)) { T('untyped'); continue; } }
+      bad.push([where, a, JSON.stringify(F), ds, have ? canon(have).slice(0, 700) : got.length, canon(want).slice(0, 700)]); }
+    C.ok('B16: every day, span and repeat put on Budget\'s calendar (a new item, an item or a step, with the plan the atlas names or keeps) and every Remove on the selected days from Budget\'s circuit leaves the atlas as the old save did, or is refused or changed for a known reason',
+      canon(tally) === canon({ longCategory: 224, longName: 224, noValues: 224, nothing: 2162, same: 3672, untyped: 224 }) && bad.length === 0, canon(tally) + ' ' + JSON.stringify(bad).slice(0, 1500));
+
+    /* the calendar through a views host: each save lands in the atlas */
+    { const A = ex('all'), sent = [], evs = []; W.__exp7ViewsPropose = { b16w: (ops, proc, src) => { sent.push(src); J.journalApplyOps(ops, A); return Promise.resolve({ ok: true }); } };
+      const bc = J.budgetChange; J.budgetChange = (w, ev, a) => { evs.push(ev); return bc(w, ev, a); };
+      const go = (ds, F, a) => { const V = view(A, ds, 'b16w'); V.form = F; FL.clear(); W.hostFormAct(V, a || 'form:ok'); return V; };
+      let V = go(['2026-12-05'], { kind: 'caladd', src: 'new', name: ' Lunch ', newType: 'expense', amount: '12.5', category: 'Meals', rep: 'days', allDay: false, time: '12', endTime: '13:30' });
+      const lu = A.items.lunch;
+      C.ok('B16: a new spending item on a day goes through Budget\'s circuit: an expense, outgoing and consumed, at its time, on its board, the calendar and the plan, and the form closes',
+        lu && lu.name === 'Lunch' && lu.values.type === 'expense' && lu.values.amount === -12.5 && lu.values.date === '2026-12-05' && lu.values.repeat === 'once' && lu.values.time === '12:00' && lu.values.endTime === '13:30' && lu.values.category === 'Meals'
+        && ['board_expense', 'cal', 'reqs'].every(k => A.components[k].items.includes('item:lunch')) && V.form === null && V.note === 'added Lunch 1 day(s) at 12:00–13:30' && evs.join() === 'CalendarNew' && sent.join() === 'cal:add', JSON.stringify([lu, V.note, evs, sent]));
+      V = go(['2026-12-10', '2026-12-11', '2026-12-12'], { kind: 'caladd', src: 'item', itemId: 'p1', rep: 'days', allDay: true }, 'form:span');
+      C.ok('B16: an item spanned across the selected days gets the first day and the number of days, joins the calendar and the plan, all day',
+        A.items.p1.values.date === '2026-12-10' && A.items.p1.values.days === 3 && A.items.p1.values.repeat === 'once' && A.components.cal.items.includes('item:p1') && A.components.reqs.items.includes('item:p1') && V.note === 'spanned Paycheck 2026-12-10…2026-12-12 all day' && evs[evs.length - 1] === 'CalendarPlace', JSON.stringify([A.items.p1, V.note]));
+      V = go(['2026-12-08'], { kind: 'caladd', src: 'item', itemId: 'rent', rep: 'every', revery: '14', allDay: true });
+      C.ok('B16: a repeat every 14 days on an item that repeated on days of the month takes the new repeat and drops the days', A.items.rent.values.repeat === 'every' && A.items.rent.values.every === 14 && !('on' in A.items.rent.values) && A.items.rent.values.date === '2026-12-08', JSON.stringify(A.items.rent));
+      A.items.food.state = { userPick: 'item:m1' };
+      V = go(['2026-12-09'], { kind: 'caladd', src: 'item', itemId: 'food', rep: 'days', allDay: true });
+      C.ok('B16: a category whose picked choice has a day puts that choice on the new day, all day, and leaves the category\'s day', A.items.m1.values.date === '2026-12-09' && A.items.m1.values.allDay === true && !('time' in A.items.m1.values) && A.items.food.values.date === '2026-12-01', JSON.stringify([A.items.m1, A.items.food]));
+      const n0 = sent.length, b0 = JSON.stringify(A); V = go(['2026-12-05'], { kind: 'caladd', src: 'new', name: 'n'.repeat(61), newType: 'expense', amount: '5', category: '', rep: 'days', allDay: true });
+      C.ok('B16: a name over 60 characters is refused: nothing saved, the form stays open saying so, recorded in budget:CalendarNew',
+        sent.length === n0 && JSON.stringify(A) === b0 && !!V.form && V.note === 'n'.repeat(61) + ' was not added to the calendar' && FL.records().some(r => /budget:CalendarNew/.test(r.context)), JSON.stringify([V.note, FL.records()]).slice(0, 400));
+      evs.length = 0; V = go(['2026-12-17'], { kind: 'caladd', src: 'item', itemId: 'dates', rep: 'days', allDay: true });
+      C.ok('B16: an item that repeats on days picked one by one keeps its own ops, without Budget\'s circuit', evs.length === 0 && sent[sent.length - 1] === 'cal:add' && A.components.cal.items.includes('item:dates'), JSON.stringify([evs, sent.slice(-1)]));
+      evs.length = 0; V = go(['2026-12-18'], { kind: 'caladd', src: 'new', name: 'Walk', newType: 'routine', amount: '', category: '', rep: 'days', allDay: true });
+      C.ok('B16: a new routine keeps its own ops, without Budget\'s circuit', evs.length === 0 && sent[sent.length - 1] === 'cal:add' && !!A.items.walk, JSON.stringify([evs, sent.slice(-1)]));
+      evs.length = 0; const Vr = view(A, ['2026-12-10']); Vr.id = 'b16w'; FL.clear(); W.hostCalAct(Vr, 'cal:remove');
+      C.ok('B16: Remove on the selected days takes the steps off the calendar and the plan through Budget\'s circuit and keeps them on their boards',
+        !A.components.cal.items.includes('item:p1') && !A.components.reqs.items.includes('item:p1') && A.components.board_income.items.includes('item:p1') && evs.join() === 'CalendarRemoved' && sent[sent.length - 1] === 'cal:remove' && /^removed \d+ step\(s\) from calendar\+plan$/.test(Vr.note), JSON.stringify([A.components.cal, Vr.note, evs]));
+      J.budgetChange = bc; }
+    /* another app's calendar still saves its own ops */
+    { const sent = []; W.__exp7ViewsPropose = { b16o: (ops, proc, src) => { sent.push([src, ops]); return Promise.resolve({ ok: true }); } };
+      const A = { meta: { calId: 'trip_calendar', boardId: 'trip_calendar_board' }, components: { trip_calendar: { view: { layout: 'calendar' }, items: [] }, trip_calendar_board: { view: { layout: 'board' }, items: ['item:t1'] } }, items: { t1: { id: 't1', name: 'Tent', values: { amount: 5 } } } };
+      const V = view(A, ['2026-12-05'], 'b16o'); V.form = { kind: 'caladd', src: 'item', itemId: 't1', rep: 'days', allDay: true }; FL.clear(); W.hostFormAct(V, 'form:ok');
+      C.ok('B16: a calendar of an atlas that isn\'t Budget\'s saves its own ops, without Budget\'s circuit', sent.length === 1 && sent[0][0] === 'cal:add' && sent[0][1].some(o => o.path === 'items/t1/values/date' && o.value === '2026-12-05') && FL.records().length === 0, JSON.stringify(sent).slice(0, 400)); }
+    const S0 = { Span: 0, Repeat: '', Every: 0, Days: [], Until: '', AllDay: true, Time: '', EndTime: '' };
+    const badB = [['a new item of a kind Budget doesn\'t have', 'CalendarNew', Object.assign({ Item: 'tea', Name: 'Tea', Type: 'asset', Category: '', HasAmount: false, Amount: 0, When: '2026-12-05' }, S0)],
+      ['a new item over an item that is there', 'CalendarNew', Object.assign({ Item: 'food', Name: 'Food', Type: 'expense', Category: '', HasAmount: false, Amount: 0, When: '2026-12-05' }, S0)],
+      ['a day that isn\'t YYYY-MM-DD', 'CalendarPlace', Object.assign({ Item: 'm2', Target: 'm2', When: 'Dec 5' }, S0)],
+      ['a span of one day', 'CalendarPlace', Object.assign({ Item: 'm2', Target: 'm2', When: '2026-12-05' }, S0, { Span: 1 })],
+      ['a span that also repeats', 'CalendarPlace', Object.assign({ Item: 'm2', Target: 'm2', When: '2026-12-05' }, S0, { Span: 3, Repeat: 'every', Every: 7 })],
+      ['a repeat Budget doesn\'t have', 'CalendarPlace', Object.assign({ Item: 'm2', Target: 'm2', When: '2026-12-05' }, S0, { Repeat: 'weekly' })],
+      ['an end day on an item that happens once', 'CalendarPlace', Object.assign({ Item: 'm2', Target: 'm2', When: '2026-12-05' }, S0, { Until: '2027-01-01' })],
+      ['a time that isn\'t HH:MM', 'CalendarPlace', Object.assign({ Item: 'm2', Target: 'm2', When: '2026-12-05' }, S0, { AllDay: false, Time: '9' })],
+      ['a step that isn\'t one of the category\'s choices', 'CalendarPlace', Object.assign({ Item: 'food', Target: 'rent', When: '2026-12-05' }, S0)],
+      ['an item that repeats on days picked one by one', 'CalendarPlace', Object.assign({ Item: 'dates', Target: 'dates', When: '2026-12-05' }, S0)],
+      ['taking off the calendar an item that isn\'t on it', 'CalendarRemoved', { Items: ['m2'] }],
+      ['taking nothing off the calendar', 'CalendarRemoved', { Items: [] }]];
+    badB.forEach(([why, ev, a]) => { FL.clear(); const r = J.budgetChange(ex('all'), ev, a), rr = FL.records();
+      C.ok('B16: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:' + ev + ', nothing saved',
         r === FL.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
     delete W.__exp7ViewsPropose;
   }
