@@ -15,7 +15,8 @@
  * requirements (phase B8, language 14: -= takes entries out of a map on the Atlas), the plan switch (phase B9), then a new
  * alternative from the alternatives panel (phase B10), an activity or cost added from a day in the views (phase B11), and
  * the views' occurrence form, changing or recording one occurrence or this and later ones (phase B12), and the views' pay,
- * debt and cash form (phase B13).
+ * debt and cash form (phase B13), then the boards' own saves: a rename, Remove, the debt a payment pays, and resources (phase
+ * B14).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -35,6 +36,7 @@ const OLD149 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.149-saves
 const OLD150 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.150-saves.js'), 'utf8');
 const OLD151 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.151-saves.js'), 'utf8');
 const OLD152 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.152-saves.js'), 'utf8');
+const OLD153 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.153-saves.js'), 'utf8');
 
 /* the Atlas's shape: every circuit that reads or changes the Atlas declares the struct named atlas (phase V4) */
 const SHAPE = `joy := struct{value:int}
@@ -1535,6 +1537,107 @@ Pay.Subscribe(Paid)
       C.ok('B13: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:' + ev + ', nothing saved',
         r === FF.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
     delete Wf.__exp7ViewsPropose; delete Wf.__budgetUi;
+  }
+  /* phase B14 (Exp7 1.8.154, language 14): on a Budget atlas the boards' own saves go through Budget's circuit: a rename
+   * (RenameItem: Budget.Rename), Remove (RemoveItem: Budget.Remove), the debt an expense pays and none (PaysDebt,
+   * PaysNoDebt: Budget.PayFor, NotPaying), a new resource and one taken away (NewResource, ResourceRemoved:
+   * Budget.AddResource, RemoveResource). Compared with 1.8.153's saves (fixtures/budget-1.8.153-saves.js) put through
+   * syncCalPlanOps, as submitViews saved them. Made-up data only. */
+  {
+    const Wb = await load({ patch: s => s.replace('function submitViews(ops,src,V){', OLD153 + 'window.__brdOld=oldBoardOps;\nfunction submitViews(ops,src,V){') });
+    const JB = Wb.Exp7Journal, FB = Wb.Exp7Fail; await Wb.Exp7Lang.ready;
+    const cl = x => JSON.parse(JSON.stringify(x)), canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    const on = (w, ops) => { const x = cl(w); JB.journalApplyOps(ops, x); return x; };
+    /* known changes: an item that goes leaves every list (not only its board, the calendar and the plan), and a payment that
+       stops paying a debt loses its payTo (rather than keeping an empty one) */
+    const norm = w => { w = cl(w); delete w.rev; for (const it of Object.values(w.items)) { for (const k of ['factors', 'state']) if (it[k] && !Object.keys(it[k]).length) delete it[k]; if (it.values && it.values.payTo === '') delete it.values.payTo; }
+      for (const c of Object.values(w.components)) if (Array.isArray(c.items)) c.items = c.items.filter(r => !/^item:/.test(r) || w.items[r.slice(5)]); return w; };
+    const ex14 = where => { const A = { meta: { budget: 1, budgetBoards: 1, calId: 'cal', planId: 'reqs', boardIds: { expense: 'board_expense', income: 'board_income', asset: 'board_asset', debt: 'board_debt' } }, joys: {},
+      components: { cal: { items: ['item:food', 'item:m1', 'item:d1p', 'item:rent'] }, board_expense: { items: ['item:food', 'item:d1p', 'item:rent', 'item:fun'] }, board_income: { items: ['item:p1'] }, board_asset: { items: ['item:a1'] }, board_debt: { items: ['item:d1', 'item:d2'] }, reqs: { items: ['item:food', 'item:rent', 'item:m1'] }, resources: { items: ['item:r1', 'item:r2'] } },
+      items: {
+        food: { id: 'food', name: 'Food', alts: { members: ['item:m1', 'item:m2', 'item:m3'] }, values: { type: 'expense', uses: ['item:r1'], date: '2026-12-01' } },
+        m1: { id: 'm1', name: 'Market', values: { type: 'expense', amount: -50, date: '2026-12-02' } }, m2: { id: 'm2', name: 'Diner', values: { type: 'expense', amount: -20 } }, m3: { id: 'm3', name: 'Shared', values: { type: 'expense' } },
+        fun: { id: 'fun', name: 'Fun', alts: { members: ['item:m3', 'item:m4'] }, values: { type: 'expense', payTo: 'item:d2' } }, m4: { id: 'm4', name: 'Movies', values: { type: 'expense', uses: ['item:r1', 'item:r2'] } },
+        rent: { id: 'rent', name: 'Rent', values: { type: 'expense', amount: -900, date: '2026-12-01', repeat: 'monthdays', on: [1] } },
+        p1: { id: 'p1', name: 'Paycheck', values: { type: 'income', amount: 2000 } }, a1: { id: 'a1', name: 'Checking', values: { type: 'asset', assetKind: 'cash', amount: 500 } },
+        d1: { id: 'd1', name: 'Car (Bank)', values: { type: 'debt', amount: 5000 } }, d2: { id: 'd2', name: 'Sofa (Store)', values: { type: 'debt', amount: 900 } },
+        d1p: { id: 'd1p', name: 'Car payment', values: { type: 'expense', payTo: 'item:d1', autoFor: 'item:d1', amount: -220, date: '2026-12-01' } },
+        r1: { id: 'r1', name: 'Flour', values: { kind: 'resource', unit: 'kg', stock: 3 } }, r2: { id: 'r2', name: 'Sugar', values: { kind: 'resource' } } } };
+      if (where === 'nores') delete A.components.resources; if (where === 'own') A.meta.planOwn = true; return A; };
+    const got = [];
+    Wb.__exp7ViewsPropose = { b14v: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve({ ok: true }); } };
+    const view = w => ({ id: 'b14v', atlasW: w, open: {}, ren: {}, calNav: { level: 'day', day: '2026-12-02', year: null, saved: { scroll: 0, selected: null, anchor: null, month: null } } });
+    const act = (V, a, x) => { if (a.startsWith('rename:')) { V.ren[a.slice(7)] = x; return Wb.commitRename(V, a.slice(7)); }
+      if (a === 'res:add') { V.form = { kind: 'resource', name: x.name, unit: x.unit, stock: x.stock }; return Wb.hostFormAct(V, 'form:ok'); } return Wb.hostBoardAct(V, a); };
+    const ids = ['food', 'm1', 'm2', 'm3', 'fun', 'm4', 'rent', 'p1', 'a1', 'd1', 'd2', 'd1p', 'r1', 'r2', 'nope'];
+    const cases = [];
+    for (const id of ids) for (const n of ['Groceries', '  Two   words ', '', 'Food', 'x'.repeat(60), 'y'.repeat(61)]) cases.push(['rename:' + id, n]);
+    for (const id of ids) cases.push(['brd:remove:' + id]);
+    for (const id of ids) for (const d of ['d1', 'd2', 'food', 'r1', 'gone']) cases.push(['brd:payto:' + id + '/' + d]);
+    for (const id of ids) cases.push(['brd:payclear:' + id]);
+    for (const name of ['Salt', 'Flour', '', 'z'.repeat(61)]) for (const unit of ['', 'kg', 'u'.repeat(61)]) for (const stock of ['', '2.5', '0', '-1', 'abc']) cases.push(['res:add', { name, unit, stock }]);
+    for (const id of ids) cases.push(['res:remove:' + id]);
+    /* why Budget's circuit refuses a save the old one made */
+    const whyNot = (w, a, x) => { let m;
+      if (a.startsWith('rename:')) return String(x).replace(/\s+/g, ' ').trim().length > 60 ? 'longName' : null;
+      if (a.startsWith('brd:remove:')) return w.items[a.slice(11)] ? null : 'gone';
+      if ((m = /^brd:payto:(.+)\/(.+)$/.exec(a))) return m[1] === m[2] ? 'paysItself' : (w.items[m[2]] && w.items[m[2]].values.type === 'debt' ? null : 'notDebt');
+      if (a === 'res:add') return x.name.length > 60 ? 'longName' : x.unit.length > 60 ? 'longUnit' : !w.components.resources ? 'noResources' : null;
+      if (a.startsWith('res:remove:')) return w.items[a.slice(11)].values.kind === 'resource' ? null : 'notResource';
+      return null; };
+    const tally = { same: 0, nothing: 0, longName: 0, gone: 0, paysItself: 0, notDebt: 0, longUnit: 0, noResources: 0, notResource: 0 }, bad14 = [];
+    for (const where of ['all', 'nores', 'own']) for (const [a, x] of cases) {
+      const w = ex14(where), V = view(w); got.length = 0; FB.clear(); const old = Wb.__brdOld(V, a, x); act(V, a, x); const recs = FB.records();
+      if (!old || !old.length) { if (got.length === 0) tally.nothing++; else bad14.push([where, a, x, 'nothing', got.map(g => g.ops)]); continue; }
+      const no = whyNot(w, a, x);
+      if (no) { const ok = got.length === 0 && (no === 'gone' || recs.some(r => /(^|:)budget:(RenameItem|RemoveItem|PaysDebt|NewResource|ResourceRemoved)(:|$)/.test(r.context))); if (ok) tally[no]++; else bad14.push([where, a, x, no, got.length, recs]); continue; }
+      const want = norm(on(w, Wb.syncCalPlanOps(old.map(o => Object.assign({}, o)), V))), have = got.length === 1 ? norm(on(w, got[0].ops)) : null;
+      if (have && canon(have) === canon(want) && got[0].proc === 'ui:views' && recs.length === 0) tally.same++; else if (bad14.length < 4) bad14.push([where, a, x, recs, have ? canon(have).slice(0, 600) : got, canon(want).slice(0, 600)]); else bad14.push(0); }
+    C.ok('B14: every rename, Remove, debt a payment pays (or none), new resource and resource taken away on Budget\'s boards (with the Resources list or none, and the plan the atlas keeps or names) from Budget\'s circuit leaves the atlas as the old save did, or is refused for a known reason',
+      canon(tally) === canon({ same: 337, nothing: 165, longName: 87, gone: 3, paysItself: 12, notDebt: 120, longUnit: 30, noResources: 20, notResource: 36 }) && bad14.length === 0, canon(tally) + ' ' + JSON.stringify(bad14).slice(0, 1500));
+
+    /* the boards through a views host: each save lands in the atlas */
+    { const A = ex14('all'), sent = []; Wb.__exp7ViewsPropose = { b14w: (ops, proc, src) => { sent.push(src); JB.journalApplyOps(ops, A); return Promise.resolve({ ok: true }); } };
+      const V = Object.assign(view(A), { id: 'b14w' }); FB.clear();
+      act(V, 'brd:remove:food');
+      C.ok('B14: Remove on a category takes it off every board, the calendar and the plan, with the choice under it that nothing else uses; the ones on the calendar or under another category stay',
+        !A.items.food && !A.items.m2 && !!A.items.m1 && !!A.items.m3 && Object.values(A.components).every(c => !c.items.includes('item:food')) && sent.join() === 'board:remove' && FB.records().length === 0, JSON.stringify([sent, Object.keys(A.items), FB.records()]).slice(0, 600));
+      act(V, 'brd:remove:d2');
+      C.ok('B14: Remove on a debt: the expense that paid it stops paying it (its payTo goes)', !A.items.d2 && !('payTo' in A.items.fun.values) && !A.components.board_debt.items.includes('item:d2'), JSON.stringify(A.items.fun));
+      act(V, 'rename:rent', '  Rent   and water ');
+      C.ok('B14: a rename from a board goes through Budget\'s circuit, its spaces tidied', A.items.rent.name === 'Rent and water' && sent[sent.length - 1] === 'board:rename', JSON.stringify([A.items.rent, sent]));
+      FB.clear(); const b0 = JSON.stringify(A); act(V, 'rename:rent', 'w'.repeat(61));
+      C.ok('B14: a name over 60 characters is refused: nothing saved, the row keeps the name it has, and the refusal is recorded in budget:RenameItem',
+        JSON.stringify(A) === b0 && !(V.ren && 'rent' in V.ren) && FB.records().some(r => /budget:RenameItem/.test(r.context)), JSON.stringify(FB.records()).slice(0, 300));
+      act(V, 'brd:payto:rent/d1');
+      C.ok('B14: picking the debt an expense pays goes through Budget\'s circuit', A.items.rent.values.payTo === 'item:d1' && V.note === 'pays d1' && V.form === null, JSON.stringify([A.items.rent, V.note]));
+      act(V, 'brd:payclear:rent'); const n1 = sent.length; act(V, 'brd:payclear:rent');
+      C.ok('B14: Not a debt payment takes the link off (payTo goes); on one that pays none it saves nothing', !('payTo' in A.items.rent.values) && sent.length === n1 && V.note === 'not a debt payment', JSON.stringify([A.items.rent, sent]));
+      act(V, 'res:add', { name: 'Salt', unit: 'g', stock: '250' });
+      C.ok('B14: a new resource goes through Budget\'s circuit: its unit and stock, on the Resources list', A.items.salt && A.items.salt.values.kind === 'resource' && A.items.salt.values.unit === 'g' && A.items.salt.values.stock === 250 && A.components.resources.items.includes('item:salt') && V.form === null,
+        JSON.stringify([A.items.salt, A.components.resources]));
+      act(V, 'res:remove:r1');
+      C.ok('B14: a resource taken away leaves the Resources list and every item that used it, and goes', !A.items.r1 && !A.components.resources.items.includes('item:r1') && A.items.m4.values.uses.join() === 'item:r2', JSON.stringify([A.items.m4, A.components.resources]));
+      delete A.components.resources; FB.clear(); const b1 = JSON.stringify(A); act(V, 'res:add', { name: 'Pepper', unit: '', stock: '' });
+      C.ok('B14: with no Resources list in the atlas, a new resource is refused: nothing saved, and the form stays open saying so',
+        JSON.stringify(A) === b1 && !!V.form && V.note === 'the resource was not added' && FB.records().some(r => /budget:NewResource/.test(r.context)), JSON.stringify([V.note, FB.records()]).slice(0, 300));
+      V.form = null; }
+    /* another app's board still saves its own ops */
+    { const sent = []; Wb.__exp7ViewsPropose = { b14o: (ops, proc, src) => { sent.push([src, ops]); return Promise.resolve({ ok: true }); } };
+      const A = { meta: { calId: 'trip_calendar', boardId: 'trip_calendar_board' }, components: { trip_calendar: { items: ['item:t1'] }, trip_calendar_board: { items: ['item:t1'] } }, items: { t1: { id: 't1', name: 'Tent', values: {} } } };
+      const V = Object.assign(view(A), { id: 'b14o' }); FB.clear(); act(V, 'rename:t1', 'Big tent');
+      C.ok('B14: a board of an atlas that isn\'t Budget\'s renames as it did, without Budget\'s circuit', sent.length === 1 && sent[0][0] === 'board:rename' && canon(sent[0][1]) === canon([{ path: 'items/t1/name', op: 'set', value: 'Big tent' }]) && FB.records().length === 0, JSON.stringify(sent)); }
+    const badB = [['a rename of an item that isn\'t there', 'RenameItem', { Item: 'nope', Name: 'X' }],
+      ['Remove of an item that isn\'t there', 'RemoveItem', { Item: 'nope' }],
+      ['a payment for an item that isn\'t a debt', 'PaysDebt', { Item: 'rent', Debt: 'p1' }],
+      ['a debt paying itself', 'PaysDebt', { Item: 'd1', Debt: 'd1' }],
+      ['a new resource over an item that is there', 'NewResource', { Item: 'r1', Name: 'Flour', Unit: '', HasStock: false, Stock: 0 }],
+      ['a unit over 60 characters', 'NewResource', { Item: 'r9', Name: 'Oats', Unit: 'u'.repeat(61), HasStock: false, Stock: 0 }],
+      ['taking away an item that isn\'t a resource as one', 'ResourceRemoved', { Item: 'rent' }]];
+    badB.forEach(([why, ev, a]) => { FB.clear(); const r = JB.budgetChange(ex14('all'), ev, a), rr = FB.records();
+      C.ok('B14: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:' + ev + ', nothing saved',
+        r === FB.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
+    delete Wb.__exp7ViewsPropose;
   }
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
