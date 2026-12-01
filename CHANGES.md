@@ -196,6 +196,8 @@
   both, and 300 with a name over 60 characters now refused by the circuit with the form saying so. A new debt with its
   payments, the same saved again (nothing), its payments taken off everywhere, a new pay, a long name and a missing asset
   board refused, and seven refusals of the circuit's own.
+- `tests/layer1-static.mjs`: the check that an asset with no as-of date is saved without one reads the form's new
+  `AsOf: F.asOf ? str(F.asOf) : ''` (the circuit gets `""` for none).
 
 ## 2026-12-01 — the views' occurrence form through Budget's circuit, phase B12 (branch `claude/project-thread-18ld30`, Exp7 1.8.152, language 14)
 

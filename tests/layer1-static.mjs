@@ -257,7 +257,7 @@ export async function layer1(W) {
     C.ok('a Budget\'s membership ops use only the calendar and plan meta names', /const cid=budget\?AW\.meta\.calId:/.test(vh) && /function ensureMemOp\(ops,path,op,value\)\{\n  if\(!path\) return;/.test(vh));
     C.ok('budget-flows puts a new item only on the board meta names', /function finBoard\(w, type\) \{ var id = rd\(rd\(w\.meta\)\.boardIds\)\[type\];/.test(bf) && !/'board_' \+ type/.test(bf));
     C.ok('an existing asset, debt or pay shows its own kind, date and purpose, or none', /assetKind: it \? \(v\.assetKind === 'cash' \|\| v\.assetKind === 'owned' \? v\.assetKind : ''\) : 'cash'/.test(bf) && /purpose: str\(v\.purpose\),/.test(bf) && !/v\.asOf \|\| budgetTodayKey\(\)|v\.date \|\| budgetTodayKey\(\)/.test(bf));
-    C.ok('an asset saved with no kind asks for it, and one with no as-of date is saved without one', /'Choose cash balance or owned item\.'/.test(bf) && /if \(F\.asOf\) av\.asOf = F\.asOf;/.test(bf));
+    C.ok('an asset saved with no kind asks for it, and one with no as-of date is saved without one (since 1.8.153 Budget\'s circuit gets "" for none)', /'Choose cash balance or owned item\.'/.test(bf) && /AsOf: F\.asOf \? str\(F\.asOf\) : ''/.test(bf));
     C.ok('exp7-views: no type falls back to expense', !/type \|\| 'expense'/.test(ev));
     C.ok('Home leaves out the risk legend when there is no day risk', /var cur=gh; if\(Object\.keys\(o\.risk\)\.length\)\{ var lh=at\(CV,'Legend'/.test(jv)); }
 
