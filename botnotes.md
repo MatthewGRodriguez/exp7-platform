@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-01 05:51 CT, Claude (an activity added from a day in the views through Budget's circuit, phase B11)
+
+- Matthew merged B10 (1.8.150). The views' Add activity (a day's Add, then Activity or cost) now goes through Budget's circuit, built as Exp7 1.8.151, language 14, no Rust or circuit change: its Save fires `NewCost` (shared `Budget.AddCost`), as the journal's activity has since 1.8.142. An activity the circuit refuses saves nothing, and the form says so.
+- Compared with the old saves on 300 made-up activities (each repeat, time, cost typed and start, with a plan named, kept or missing): the same, except that the activity is now consumed (`consume: true`), as the journal's is.
+- Now refused: a name over 60 characters, a time that isn't HH:MM, and an atlas with no expense board or calendar (before, saved without that place).
+- The views' old save is gone from the lean; exp7-jrender keeps 1.8.150's copy as a test fixture. Tests: `tests/layer-lang.mjs` 4 new checks, 322 in all.
+- Next flows: the views' occurrence form (one occurrence, this and future, record), then the views' pay, debt and cash form; both still save their own ops.
+
 ### 2026-11-30 15:30 CT, Claude (a new alternative from the panel through Budget's circuit, phase B10)
 
 - Matthew merged B9 (1.8.149). Adding an alternative in the alternatives panel now goes through Budget's circuit, built as Exp7 1.8.150, language 14, no Rust change: its Save fires `NewChoice` (shared `Budget.AddChoice`). The new choice takes the type, flow and category of the choice in use; when the item had no choices, a new category takes its place on its boards, with the item and the new choice as its choices, and goes on its type's board and the plan. An alternative the circuit refuses saves nothing, and the form says so.
