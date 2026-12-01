@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-01 11:10 CT, Claude (the views' pay, debt and cash form through Budget's circuit, phase B13)
+
+- Matthew merged B12 (1.8.152). The views' pay, debt and cash form (New asset, New debt, New pay, Add cash, and Edit on the asset, debt and pay boards) now goes through Budget's circuit, built as Exp7 1.8.153, language 14, no Rust change. It was the last views form that saved its own ops.
+- The circuit grew three shared functions, each for a new item or an edit: `Budget.SetAsset` (`AssetForm`), `Budget.SetDebt` (`DebtForm`, with the debt's payments item put on the calendar, kept, or taken off) and `Budget.SetPay` (`PayForm`). `Budget.values` gains `payTo`, `autoFor` and `lastAmount`. The form still checks what a person typed; it leaves out the circuit's writes that keep a value as it was, so saving with nothing changed still saves nothing.
+- Compared with the old save on 3,474 made-up saves of the form filled as a person fills it: 588 the same, 6 changed nothing in both, 2,580 refused by the form in both, and 300 with a name over 60 characters, which the circuit now refuses (the form says the asset, debt or pay was not accepted).
+- Other changes: a new asset, debt or pay needs its board in the atlas; taking a debt's payments off the calendar takes the payment item off every board that shows it; an old `pay` list of paydays is kept, not dropped (no migration); a payment item that isn't on the calendar isn't put back on it.
+- `setOps` and `nameOp` are gone from the lean; exp7-jrender keeps 1.8.152's save as a test fixture. Tests: `tests/layer-lang.mjs` 14 new checks, 347 in all.
+- Next flow: the boards' own saves (rename, remove, a debt payment link, resources), which still save their own ops.
+
 ### 2026-12-01 10:12 CT, Claude (the views' occurrence form through Budget's circuit, phase B12)
 
 - Matthew merged B11 (1.8.151). The views' occurrence form (a day's item, then Change, Skip or What happened) now goes through Budget's circuit, built as Exp7 1.8.152, language 14, no Rust change: it fires `EditOccurrence`, `EditFuture`, `RecordDay` or `RecordFuture`, as the schedule editor and the day record screen do. A change or record the circuit refuses saves nothing, and the form says so.
