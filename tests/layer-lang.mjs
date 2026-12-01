@@ -13,7 +13,8 @@
  * list is empty, and a pay entry with its deductions (phase B3), then a debt with its level payment (phase B4), then the
  * whole schedule editor (phase B5, language 13), then the day record (phase B6), then alternatives (phase B7), then
  * requirements (phase B8, language 14: -= takes entries out of a map on the Atlas), the plan switch (phase B9), then a new
- * alternative from the alternatives panel (phase B10), and an activity or cost added from a day in the views (phase B11).
+ * alternative from the alternatives panel (phase B10), an activity or cost added from a day in the views (phase B11), and
+ * the views' occurrence form, changing or recording one occurrence or this and later ones (phase B12).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -31,6 +32,7 @@ const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const OLD148 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.148-saves.js'), 'utf8');
 const OLD149 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.149-saves.js'), 'utf8');
 const OLD150 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.150-saves.js'), 'utf8');
+const OLD151 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.151-saves.js'), 'utf8');
 
 /* the Atlas's shape: every circuit that reads or changes the Atlas declares the struct named atlas (phase V4) */
 const SHAPE = `joy := struct{value:int}
@@ -811,10 +813,14 @@ Pay.Subscribe(Paid)
       && sv.ops.some(o => o.path === 'components/' + A0.meta.boardIds.debt + '/items' && o.value === 'item:' + it.value.id)
       && sv.ops.some(o => o.path === 'components/' + A0.meta.calId + '/items' && o.value === 'item:' + it.value.id), JSON.stringify(got).slice(0, 700) + JSON.stringify(HW.Exp7Fail.records()).slice(0, 400));
   }
+  /* the views' occurrence form's old ops (BudgetFlows.occOps until 1.8.152) are gone from the lean; fixtures/budget-1.8.151-saves.js
+   * keeps them, and phases B5, B6 and B12 compare with them */
+  const Wocc = await load({ patch: s => s.replace('  var PENDING = null;\n', '  var PENDING = null;\n' + OLD151 + '  root.__occ = { oldOccOps: oldOccOps, occChanges: occChanges };\n') }), OCC = Wocc.__occ.oldOccOps;
   /* phase B5 (Exp7 1.8.145, language 13): the schedule editor, whole. One occurrence (EditOccurrence, Budget.EditOne),
    * this and every later one (EditFuture, Budget.EditFrom), the item's own schedule (EditSchedule, Budget.EditItem), and
    * with no item a new cost (NewCost). The circuit's changes are compared with the ops the screen built before
-   * (BudgetFlows.occOps, and the merged values), applied to the same atlas. Made-up data only. */
+   * (BudgetFlows.occOps, kept in fixtures/budget-1.8.151-saves.js, and the merged values), applied to the same atlas.
+   * Made-up data only. */
   C.ok('B5: Budget\'s circuit shares Budget.EditItem, EditOne and EditFrom and handles EditSchedule, EditOccurrence and EditFuture',
     ['EditItem', 'EditOne', 'EditFrom'].every(f => new RegExp('Budget\\.' + f + '!').test(pub)) && !!bud
     && ['EditSchedule', 'EditOccurrence', 'EditFuture'].every(e => bud.circuit.decls.some(d => d.kind === 'subscribe' && new RegExp(e).test(d.name + (d.event || '')))), pub);
@@ -840,7 +846,7 @@ Pay.Subscribe(Paid)
     for (const id of ['r1', 'r2']) for (const day of ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-17', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'])
       for (const cc of [{ amount: -50 }, { time: '10:30' }, { time: '' }, { moved: '2026-12-31' }, { amount: -7, time: '06:15', moved: '2026-12-30' }, { amount: -20 }]) for (const scope of ['once', 'future']) {
         const w = sa(), en = BF.entryOn(w, id, day); if (!en || !en.repeating) continue; n5++;
-        const want = on(w, BF.occOps(w, en, cc, scope, day)), [ev, a] = occ(w, en, cc, scope, day); F.clear(); const got = JB.budgetChange(w, ev, a);
+        const want = on(w, OCC(w, en, cc, scope, day)), [ev, a] = occ(w, en, cc, scope, day); F.clear(); const got = JB.budgetChange(w, ev, a);
         if (got === F.FAIL || canon(on(w, got)) !== canon(want) || canon(w) !== canon(sa())) bad5.push([id, day, cc, scope, got === F.FAIL ? F.records() : got]); }
     C.ok('B5: every occurrence edit (one, or this and every later one, over overrides and phases two deep) from Budget\'s circuit leaves the atlas as the screen\'s old ops did (' + n5 + ' edits)',
       n5 === 240 && bad5.length === 0, JSON.stringify(bad5.slice(0, 3)));
@@ -886,7 +892,7 @@ Pay.Subscribe(Paid)
   }
   /* phase B6 (Exp7 1.8.146, language 13): the day record screen. One occurrence (RecordDay, Budget.RecordOne), or a
    * different cost for this and every later one of a repeating item (RecordFuture, Budget.RecordFrom). The circuit's
-   * changes are compared with BudgetFlows.occOps, the screen's old ops, as it should be: a record that replaced no planned
+   * changes are compared with BudgetFlows.occOps (fixtures/budget-1.8.151-saves.js), the screen's old ops, as it should be: a record that replaced no planned
    * amount is marked unplanned (null, the old was, fits no option), a planned amount recorded as happening stays the
    * planned amount when it is then changed, and as planned or not at all for this and future occurrences records this one
    * only. Made-up data only. */
@@ -912,15 +918,15 @@ Pay.Subscribe(Paid)
       const prev = cl((phOf(w, e).ex || {})[e.exKey] || {}), w2 = cl(w), q2 = phOf(w2, e);
       if (prev.unplanned) { q2.ex[e.exKey].was = null; delete q2.ex[e.exKey].unplanned; }
       if (prev.actual && prev.outcome !== 'changed' && prev.amount != null && prev.was === undefined && c.outcome === 'changed') delete q2.ex[e.exKey].actual;
-      const out = on(w2, BF.occOps(w2, e, c, scope, day)), m = (phOf(out, e).ex || {})[e.exKey];
+      const out = on(w2, OCC(w2, e, c, scope, day)), m = (phOf(out, e).ex || {})[e.exKey];
       if (m) { if (m.was === null) { delete m.was; m.unplanned = true; } if (prev.actual && m.actual === undefined) m.actual = true; }
       return JSON.parse(JSON.stringify(out).replace(/"at":"\d{4}-\d{2}-\d{2}"/g, '"at":"' + AT + '"')); };
     /* what the day record screen fires, and the change it asked occOps for */
     const fire = (w, en, rk, act, scope, day) => { const outcome = rk === 'diff' ? 'changed' : rk === 'none' ? 'skipped' : 'done', amount = outcome === 'changed' ? Math.round((en.income ? 1 : -1) * act * 100) / 100 : 0;
       const cc = { actual: true, outcome }; if (outcome === 'skipped') cc.skip = true; if (outcome === 'changed') cc.amount = amount;
       if (scope === 'future' && en.repeating && outcome === 'changed') { const ph = phOf(w, en);
-        return ['RecordFuture', { Entry: en.id, Target: en.tid, Depth: en.path.length, Key: en.exKey, Day: day, First: !!en.first, Later: Object.keys(ph.ex || {}).filter(k => k > en.exKey).sort(), KeepNext: !!(ph.then && String(ph.then.date) > String(day)), Amount: amount, At: AT }, cc]; }
-      return ['RecordDay', { Target: en.tid, Depth: en.path.length, Key: en.exKey, Outcome: outcome, Amount: amount, At: AT }, cc]; };
+        return ['RecordFuture', { Entry: en.id, Target: en.tid, Depth: en.path.length, Key: en.exKey, Day: day, First: !!en.first, Later: Object.keys(ph.ex || {}).filter(k => k > en.exKey).sort(), KeepNext: !!(ph.then && String(ph.then.date) > String(day)), Amount: amount, At: AT, Note: '' }, cc]; }
+      return ['RecordDay', { Target: en.tid, Depth: en.path.length, Key: en.exKey, Outcome: outcome, Amount: amount, At: AT, Note: '' }, cc]; };
     const steps = [['planned'], ['diff', 12.5], ['none'], ['diff', 0], ['diff', 31]];
     let n6 = 0, unlike = 0; const bad6 = [];
     for (const id of ['r1', 'r2', 'r6']) for (const day of ['2026-11-02', '2026-11-06', '2026-11-09', '2026-11-12', '2026-11-16', '2026-11-17', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'])
@@ -930,32 +936,32 @@ Pay.Subscribe(Paid)
           const [ev, a, cc] = fire(w, en, st[0], st[1], scope, day), ref = want(wr, BF.entryOn(wr, id, day), cc, scope, day); F.clear(); const got = JB.budgetChange(w, ev, a); n6++;
           if (got === F.FAIL) { bad6.push([id, day, s1, s2, scope, F.records()]); break; }
           const have = on(w, got); if (canon(have) !== canon(ref)) { bad6.push([id, day, s1, s2, scope, got]); break; }
-          if (first && !(scope === 'future' && st[0] !== 'diff' && en.repeating)) { const old = JSON.parse(JSON.stringify(on(w, BF.occOps(w, en, cc, scope, day))).replace(/"at":"\d{4}-\d{2}-\d{2}"/g, '"at":"' + AT + '"'));
+          if (first && !(scope === 'future' && st[0] !== 'diff' && en.repeating)) { const old = JSON.parse(JSON.stringify(on(w, OCC(w, en, cc, scope, day))).replace(/"at":"\d{4}-\d{2}-\d{2}"/g, '"at":"' + AT + '"'));
             if (canon(have).replace(/"unplanned":true/g, '"was":null') !== canon(old)) unlike++; }
           w = have; wr = ref; first = false; } }
     C.ok('B6: every day record (as planned, a different cost or not at all; one occurrence or this and later; one record or two on the same occurrence; over overrides and phases two deep) from Budget\'s circuit leaves the atlas as the screen\'s old ops should (' + n6 + ' records)',
       n6 === 3960 && bad6.length === 0, n6 + ' ' + JSON.stringify(bad6.slice(0, 3)));
     C.ok('B6: a first record is as the screen\'s old ops made it, unplanned in place of was: null, apart from as planned or not at all for this and future occurrences', unlike === 0, String(unlike));
     /* a planned amount recorded as happening, then a different cost, then as planned again: the planned amount comes back */
-    { let w = sa(); const go = (o, amt) => { const r = JB.budgetChange(w, 'RecordDay', { Target: 'r1', Depth: 0, Key: '2026-11-09', Outcome: o, Amount: amt, At: AT }); if (r !== F.FAIL) w = on(w, r); return r; };
+    { let w = sa(); const go = (o, amt) => { const r = JB.budgetChange(w, 'RecordDay', { Target: 'r1', Depth: 0, Key: '2026-11-09', Outcome: o, Amount: amt, At: AT, Note: '' }); if (r !== F.FAIL) w = on(w, r); return r; };
       const r1 = go('done', 0), m1 = cl(w.items.r1.values.ex['2026-11-09']), r2 = go('changed', -27.5), m2 = cl(w.items.r1.values.ex['2026-11-09']), r3 = go('done', 0), m3 = w.items.r1.values.ex['2026-11-09'];
       C.ok('B6: a planned amount recorded as happening, then as a different cost, then as planned again is the planned amount again',
         [r1, r2, r3].every(r => r !== F.FAIL) && m1.amount === -25 && m2.amount === -27.5 && m2.was === -25 && m2.unplanned === undefined && m3.amount === -25 && m3.was === undefined && m3.outcome === 'done',
         JSON.stringify([m1, m2, m3])); }
     /* a different cost with no planned amount of its own: unplanned; as planned takes the amount off */
-    { let w = sa(); const a = JB.budgetChange(w, 'RecordDay', { Target: 'r2', Depth: 0, Key: '2026-11-20', Outcome: 'changed', Amount: 950, At: AT }); w = a === F.FAIL ? w : on(w, a); const m = cl(w.items.r2.values.ex['2026-11-20']);
-      const b = JB.budgetChange(w, 'RecordDay', { Target: 'r2', Depth: 0, Key: '2026-11-20', Outcome: 'done', Amount: 0, At: AT }); w = b === F.FAIL ? w : on(w, b);
+    { let w = sa(); const a = JB.budgetChange(w, 'RecordDay', { Target: 'r2', Depth: 0, Key: '2026-11-20', Outcome: 'changed', Amount: 950, At: AT, Note: '' }); w = a === F.FAIL ? w : on(w, a); const m = cl(w.items.r2.values.ex['2026-11-20']);
+      const b = JB.budgetChange(w, 'RecordDay', { Target: 'r2', Depth: 0, Key: '2026-11-20', Outcome: 'done', Amount: 0, At: AT, Note: '' }); w = b === F.FAIL ? w : on(w, b);
       C.ok('B6: a different cost where the schedule had the amount is marked unplanned, and as planned takes its amount off',
         a !== F.FAIL && b !== F.FAIL && canon(m) === canon({ actual: true, amount: 950, at: AT, outcome: 'changed', unplanned: true }) && canon(w.items.r2.values.ex['2026-11-20']) === canon({ actual: true, at: AT, outcome: 'done' }),
         JSON.stringify([m, w.items.r2.values.ex])); }
-    const recBad = [['an override that holds was: null (an old day record)', 'RecordDay', { Target: 'r1', Depth: 0, Key: '2026-11-09', Outcome: 'done', Amount: 0, At: AT }, w => { w.items.r1.values.ex['2026-11-09'] = { amount: -12, actual: true, outcome: 'changed', was: null }; }],
-      ['an outcome that is not done, changed or skipped', 'RecordDay', { Target: 'r1', Depth: 0, Key: '2026-11-09', Outcome: 'maybe', Amount: 0, At: AT }],
-      ['an amount with as planned', 'RecordDay', { Target: 'r1', Depth: 0, Key: '2026-11-09', Outcome: 'done', Amount: 5, At: AT }],
-      ['an item that is not there', 'RecordDay', { Target: 'nope', Depth: 0, Key: '2026-11-09', Outcome: 'done', Amount: 0, At: AT }],
-      ['a phase that is not there', 'RecordDay', { Target: 'r2', Depth: 1, Key: '2026-11-20', Outcome: 'done', Amount: 0, At: AT }],
-      ['a key that is not a day', 'RecordDay', { Target: 'r1', Depth: 0, Key: '11-09', Outcome: 'done', Amount: 0, At: AT }],
-      ['a record day that is not a day', 'RecordDay', { Target: 'r1', Depth: 0, Key: '2026-11-09', Outcome: 'done', Amount: 0, At: 'today' }],
-      ['a later day with no override', 'RecordFuture', { Entry: 'r1', Target: 'r1', Depth: 0, Key: '2026-11-09', Day: '2026-11-09', First: false, Later: ['2026-11-10'], KeepNext: true, Amount: -9, At: AT }]];
+    const recBad = [['an override that holds was: null (an old day record)', 'RecordDay', { Target: 'r1', Depth: 0, Key: '2026-11-09', Outcome: 'done', Amount: 0, At: AT, Note: '' }, w => { w.items.r1.values.ex['2026-11-09'] = { amount: -12, actual: true, outcome: 'changed', was: null }; }],
+      ['an outcome that is not done, changed or skipped', 'RecordDay', { Target: 'r1', Depth: 0, Key: '2026-11-09', Outcome: 'maybe', Amount: 0, At: AT, Note: '' }],
+      ['an amount with as planned', 'RecordDay', { Target: 'r1', Depth: 0, Key: '2026-11-09', Outcome: 'done', Amount: 5, At: AT, Note: '' }],
+      ['an item that is not there', 'RecordDay', { Target: 'nope', Depth: 0, Key: '2026-11-09', Outcome: 'done', Amount: 0, At: AT, Note: '' }],
+      ['a phase that is not there', 'RecordDay', { Target: 'r2', Depth: 1, Key: '2026-11-20', Outcome: 'done', Amount: 0, At: AT, Note: '' }],
+      ['a key that is not a day', 'RecordDay', { Target: 'r1', Depth: 0, Key: '11-09', Outcome: 'done', Amount: 0, At: AT, Note: '' }],
+      ['a record day that is not a day', 'RecordDay', { Target: 'r1', Depth: 0, Key: '2026-11-09', Outcome: 'done', Amount: 0, At: 'today', Note: '' }],
+      ['a later day with no override', 'RecordFuture', { Entry: 'r1', Target: 'r1', Depth: 0, Key: '2026-11-09', Day: '2026-11-09', First: false, Later: ['2026-11-10'], KeepNext: true, Amount: -9, At: AT, Note: '' }]];
     recBad.forEach(([why, ev, a, f]) => { const w = sa(); if (f) f(w); F.clear(); const r = JB.budgetChange(w, ev, a), rr = F.records();
       C.ok('B6: Budget\'s circuit refuses ' + why + ': the record fails alone, recorded in budget:' + ev + ', nothing saved',
         r === F.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
@@ -1363,6 +1369,80 @@ Pay.Subscribe(Paid)
         JSON.stringify(A) === before && !!V.form && V.form.error === 'The activity was not accepted.' && got.length === 1, JSON.stringify([V.form && V.form.error, got]));
       V.form = null; }
     delete Wa.__exp7ViewsPropose; delete Wa.__budgetUi;
+  }
+  /* phase B12 (Exp7 1.8.152, language 14): the views' occurrence form (BudgetFlows's occSave) goes through Budget's
+   * circuit: a change to one occurrence (EditOccurrence) or this and every later one (EditFuture), skipping one, and what
+   * happened to one (RecordDay) or a different cost from it on (RecordFuture), as the schedule editor and the day record
+   * screen fire them. The circuit's change grew the time an occurrence ends and skipping, and a record its note. Compared
+   * with 1.8.151's ops (fixtures/budget-1.8.151-saves.js) put through syncCalPlanOps, as submitViews saved them, with a
+   * record that replaced no planned amount marked unplanned (null, the old was, fits no option). Made-up data only. */
+  {
+    const Q = Wocc.__occ, BFo = Wocc.BudgetFlows, JO = Wocc.Exp7Journal, FO = Wocc.Exp7Fail; await Wocc.Exp7Lang.ready;
+    const cl = x => JSON.parse(JSON.stringify(x)), canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    const on = (w, ops) => { const x = cl(w); JO.journalApplyOps(ops, x); return x; }, sync = (w, ops) => Wocc.syncCalPlanOps(ops.map(o => Object.assign({}, o)), { atlasW: w });
+    const norm = w => { w = cl(w); delete w.rev; return JSON.parse(JSON.stringify(w).replace(/"was":null/g, '"unplanned":true')); };
+    const sa = () => ({ meta: { budget: 1, calId: 'cal', planId: 'reqs', boardIds: { expense: 'be', income: 'bi', asset: 'ba', debt: 'bd' } }, joys: {},
+      components: { cal: { items: ['item:r1', 'item:r2', 'item:r6', 'item:r7'] }, be: { items: ['item:r1', 'item:r6'] }, bi: { items: ['item:r2'] }, ba: { items: [] }, bd: { items: [] }, reqs: { items: ['item:r1'] } },
+      items: {
+        r1: { id: 'r1', name: 'Gym', values: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -20, date: '2026-11-02', repeat: 'every', every: 7, time: '08:00', endTime: '09:00', allDay: false,
+          ex: { '2026-11-09': { amount: -25 }, '2026-11-23': { time: '09:00', endTime: '10:00' }, '2026-11-16': { moved: '2026-11-17' } },
+          then: { delta: true, cut: '2026-11-30', date: '2026-11-30', amount: -30, ex: { '2026-12-07': { amount: -31 }, '2026-12-21': { amount: -33, skip: true } },
+            then: { delta: true, cut: '2026-12-14', date: '2026-12-14', amount: -40 } } } },
+        r2: { id: 'r2', name: 'Pay', values: { type: 'income', flow: 'in', charge: 'per', amount: 1000, date: '2026-11-06', repeat: 'every', every: 14, allDay: true } },
+        r6: { id: 'r6', name: 'Dentist', values: { type: 'expense', flow: 'out', charge: 'per', amount: -80, date: '2026-11-12', repeat: 'once', time: '10:00', allDay: false } },
+        r7: { id: 'r7', name: 'Walk', values: { type: 'routine', date: '2026-11-03', repeat: 'every', every: 7, time: '18:00', endTime: '18:30', allDay: false } } } });
+    const got = [];
+    Wocc.__exp7ViewsPropose = { b12v: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve({ ok: true }); } };
+    /* the form as a person fills it: open it on the day, change its fields, then save one or this and later */
+    const run = async (id, day, mode, fill, scope) => { const w = sa(), V = { id: 'b12v', atlasW: w, open: {}, calNav: { level: 'day', day, year: null, saved: { scroll: 0, selected: null, anchor: null, month: null } } };
+      Wocc.__budgetUi = { month: day.slice(0, 7), day }; got.length = 0; FO.clear();
+      await BFo.act(V, 'occ:' + (mode === 'actual' ? 'actual' : 'edit') + ':' + id); const F = V.form; if (!F) return null; Object.assign(F, fill.f);
+      if (fill.skip) F.oskip = true; const e = BFo.entryOn(w, id, day), c = Q.occChanges(F, e);
+      const old = c.error ? null : Q.oldOccOps(w, e, c, fill.skip ? 'once' : scope, day);
+      await BFo.act(V, fill.skip ? 'occ:skip' : 'occ:ok:' + scope);
+      return { w, V, c, e, old, sent: got.slice(), recs: FO.records() }; };
+    const edits = [{ f: {} }, { f: { oamount: '50' } }, { f: { otime: '10:30' } }, { f: { oend: '11:15' } }, { f: { oallDay: true } }, { f: { odate: '2026-12-31' } },
+      { f: { oamount: '7', otime: '06:15', oend: '07:00', odate: '2026-12-30' } }, { f: { otime: '7:3x' } }, { skip: true }];
+    const records = [];
+    for (const outcome of ['done', 'changed', 'skipped']) for (const onote of ['', 'Rained out']) for (const oamount of outcome === 'changed' ? ['12.5', '0', 'x'] : ['']) records.push({ f: { outcome, onote, oamount } });
+    const days = { r1: ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-17', '2026-11-23', '2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21'], r2: ['2026-11-06', '2026-11-20'], r6: ['2026-11-12'], r7: ['2026-11-03', '2026-11-10'] };
+    const tally = { same: 0, refusedAlike: 0, nothing: 0 }, bad12 = [];
+    for (const id of Object.keys(days)) for (const day of days[id]) for (const [mode, list] of [['change', edits], ['actual', records]]) for (const fill of list) for (const scope of ['once', 'future']) {
+      const r = await run(id, day, mode, fill, scope); if (!r) { bad12.push([id, day, mode, 'no form']); continue; }
+      if (scope === 'future' && (!r.e.repeating || fill.skip || (mode === 'actual' && r.c.outcome !== 'changed'))) continue; /* the form offers no such button */
+      if (r.c.error) { const ok = r.sent.length === 0 && !!r.V.form && r.V.form.error === r.c.error; if (ok) tally.refusedAlike++; else bad12.push([id, day, mode, fill, scope, 'error', r.c.error, r.V.form && r.V.form.error]); continue; }
+      if (!r.old.length) { const ok = r.sent.length === 0 && r.V.form === null && r.V.note === 'nothing changed'; if (ok) tally.nothing++; else bad12.push([id, day, mode, fill, scope, 'nothing', r.sent]); continue; }
+      const want = norm(on(r.w, sync(r.w, r.old))), have = r.sent.length === 1 ? norm(on(r.w, r.sent[0].ops)) : null;
+      const ok = !!have && canon(have) === canon(want) && r.sent[0].src === 'occ:' + mode + ':' + (fill.skip ? 'once' : scope) && r.sent[0].proc === 'ui:views' && r.recs.length === 0;
+      if (ok) tally.same++; else if (bad12.length < 4) bad12.push([id, day, mode, fill, scope, r.recs, have ? canon(have.items[id]).slice(0, 500) : r.sent, canon(want.items[id]).slice(0, 500)]); }
+    C.ok('B12: every change and record the views\' occurrence form saves (amount, day, time, end, all day, skip; as planned, a different cost or not at all, with a note; one occurrence or this and later; over overrides and phases two deep, an income, a one-off and a routine) from Budget\'s circuit leaves the atlas as the old ops did',
+      canon(tally) === canon({ same: 337, refusedAlike: 51, nothing: 34 }) && bad12.length === 0, canon(tally) + ' ' + JSON.stringify(bad12).slice(0, 1500));
+    /* the note and the end time are kept */
+    { const r = await run('r1', '2026-11-09', 'actual', { f: { outcome: 'changed', oamount: '27.5', onote: 'Rained out' } }, 'once'), m = r.sent.length ? on(r.w, r.sent[0].ops).items.r1.values.ex['2026-11-09'] : null;
+      C.ok('B12: a record from the views keeps its note, the cost and the planned amount it replaced', !!m && m.note === 'Rained out' && m.amount === -27.5 && m.was === -25 && m.outcome === 'changed' && m.actual === true, JSON.stringify([m, r.recs])); }
+    { const r = await run('r1', '2026-12-07', 'change', { f: { oend: '09:45' } }, 'future'), w2 = r.sent.length ? on(r.w, r.sent[0].ops) : null, nx = w2 ? w2.items.r1.values.then.then : null;
+      C.ok('B12: a new end time for this and later occurrences starts a phase from the occurrence with that end time',
+        !!nx && nx.delta === true && nx.cut === '2026-12-07' && nx.date === '2026-12-07' && nx.endTime === '09:45' && nx.then && nx.then.date === '2026-12-14', JSON.stringify([nx, r.recs])); }
+    { const r = await run('r1', '2026-11-17', 'change', { skip: true }, 'once'), m = r.sent.length ? on(r.w, r.sent[0].ops).items.r1.values.ex['2026-11-16'] : null;
+      C.ok('B12: skipping a moved occurrence marks it skipped and it no longer moves', !!m && m.skip === true && m.moved === undefined && r.sent[0].src === 'occ:change:once', JSON.stringify([m, r.recs])); }
+    /* refused: the form stays open saying so, nothing is sent */
+    { const r = await run('r1', '2026-11-09', 'actual', { f: { outcome: 'done', onote: 'x'.repeat(501) } }, 'once');
+      C.ok('B12: a note over 500 characters is refused by Budget\'s circuit: nothing saved, and the form stays open saying so',
+        r.sent.length === 0 && !!r.V.form && r.V.form.error === 'The record was not accepted.' && r.recs.some(x => /budget:RecordDay/.test(x.context)), JSON.stringify([r.V.form && r.V.form.error, r.recs]).slice(0, 400)); }
+    { const w = sa(); w.items.r1.values.ex['2026-11-09'] = { amount: -12, actual: true, outcome: 'changed', was: null };
+      const V = { id: 'b12v', atlasW: w, open: {}, calNav: { level: 'day', day: '2026-11-09', year: null, saved: { scroll: 0, selected: null, anchor: null, month: null } } }; got.length = 0; FO.clear();
+      Wocc.__budgetUi = { month: '2026-11', day: '2026-11-09' }; await BFo.act(V, 'occ:edit:r1'); V.form.oamount = '30'; await BFo.act(V, 'occ:ok:once');
+      C.ok('B12: an occurrence whose override holds was: null (an old record) fails alone: nothing saved, and the form says the change was not accepted',
+        got.length === 0 && !!V.form && V.form.error === 'The change was not accepted.' && FO.records().some(x => /budget:EditOccurrence/.test(x.context)), JSON.stringify([V.form && V.form.error, FO.records()]).slice(0, 400)); }
+    const bad = [['an end time that is not HH:MM', 'EditOccurrence', { Entry: 'r1', Name: 'Gym', Target: 'r1', Depth: 0, Key: '2026-11-09', C: { endTime: '9:30' } }],
+      ['a skip that is false', 'EditOccurrence', { Entry: 'r1', Name: 'Gym', Target: 'r1', Depth: 0, Key: '2026-11-09', C: { skip: false } }],
+      ['a skip with a day to move to', 'EditOccurrence', { Entry: 'r1', Name: 'Gym', Target: 'r1', Depth: 0, Key: '2026-11-09', C: { skip: true, moved: '2026-11-10' } }],
+      ['a skip for this and later occurrences', 'EditFuture', { Entry: 'r1', Name: 'Gym', Target: 'r1', Depth: 0, Key: '2026-11-09', Day: '2026-11-09', First: false, Later: [], KeepNext: true, C: { skip: true } }],
+      ['a note over 500 characters on this and later occurrences', 'RecordFuture', { Entry: 'r1', Target: 'r1', Depth: 0, Key: '2026-11-09', Day: '2026-11-09', First: false, Later: [], KeepNext: true, Amount: -9, At: '2026-11-30', Note: 'x'.repeat(501) }]];
+    bad.forEach(([why, ev, a]) => { FO.clear(); const r = JO.budgetChange(sa(), ev, a), rr = FO.records();
+      C.ok('B12: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:' + ev + ', nothing saved',
+        r === FO.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
+    delete Wocc.__exp7ViewsPropose; delete Wocc.__budgetUi;
   }
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
