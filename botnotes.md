@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-01 12:10 CT, Claude (the boards' own saves through Budget's circuit, phase B14)
+
+- Matthew merged B13 (1.8.153). On a Budget atlas the boards' own saves now go through Budget's circuit, built as Exp7 1.8.154, language 14, no Rust change: a rename typed on a row, Remove, the debt an expense pays (and Not a debt payment), a new resource and a resource taken away. Another app's board still saves its own ops as before.
+- The circuit grew five shared functions: `Budget.Remove` (`RemoveItem`), `Budget.PayFor` (`PaysDebt`), `Budget.NotPaying` (`PaysNoDebt`), `Budget.AddResource` (`NewResource`) and `Budget.RemoveResource` (`ResourceRemoved`); a rename fires `RenameItem` for the `Budget.Rename` it already had. `Budget.values` gains `kind`, `unit`, `stock` and `uses`. A save the circuit refuses saves nothing; one that changes nothing sends nothing.
+- Compared with the old saves on 810 made-up board saves: 337 the same, 165 changed nothing in both, and 308 refused for known reasons: names or units over 60 characters, a payment for something that isn't a debt (or for the debt itself), a new resource with no Resources list in the atlas, a resource taken away that isn't one, and a remove of an item that isn't there.
+- Other changes: Remove takes an item, and the choices under it that nothing else uses, off every list (before, only its board, the calendar and the plan); an expense that stops paying a debt loses its `payTo` rather than keeping an empty one.
+- exp7-jrender keeps 1.8.153's Budget board saves as a test fixture. Tests: `tests/layer-lang.mjs` 18 new checks.
+- Still saving their own ops on Budget's boards: a sign, values, a new category or item, an alternative from the board, the marks and sorting. Next flow: those.
+
 ### 2026-12-01 11:10 CT, Claude (the views' pay, debt and cash form through Budget's circuit, phase B13)
 
 - Matthew merged B12 (1.8.152). The views' pay, debt and cash form (New asset, New debt, New pay, Add cash, and Edit on the asset, debt and pay boards) now goes through Budget's circuit, built as Exp7 1.8.153, language 14, no Rust change. It was the last views form that saved its own ops.
