@@ -185,6 +185,18 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-12-01 — the views' pay, debt and cash form through Budget's circuit, phase B13 (branch `claude/project-thread-18ld30`, Exp7 1.8.153, language 14)
+
+- No Rust change. Budget's circuit: `Budget.SetAsset`, `SetDebt` and `SetPay` (events `AssetForm`, `DebtForm`,
+  `PayForm`), and `Budget.values` gains `payTo`, `autoFor` and `lastAmount`.
+- `tests/fixtures/budget-1.8.152-saves.js` keeps 1.8.152's `finSave` ops (as `oldFinOps`, with `oldSetOps` and
+  `oldNameOp`), which the lean no longer has.
+- `tests/layer-lang.mjs`: fourteen new checks. 3,474 saves of the views' form filled as a person fills it, compared with
+  the old save put through `syncCalPlanOps`: 588 the same, 6 changing nothing in both, 2,580 refused by the form in
+  both, and 300 with a name over 60 characters now refused by the circuit with the form saying so. A new debt with its
+  payments, the same saved again (nothing), its payments taken off everywhere, a new pay, a long name and a missing asset
+  board refused, and seven refusals of the circuit's own.
+
 ## 2026-12-01 — the views' occurrence form through Budget's circuit, phase B12 (branch `claude/project-thread-18ld30`, Exp7 1.8.152, language 14)
 
 - No Rust change. Budget's circuit: `Budget.change` gains `endTime` and `skip`, `Budget.values` gains `endTime`,
