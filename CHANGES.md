@@ -185,6 +185,18 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-12-01 — the boards' own saves through Budget's circuit, phase B14 (branch `claude/project-thread-18ld30`, Exp7 1.8.154, language 14)
+
+- No Rust change. Budget's circuit: `Budget.Remove`, `PayFor`, `NotPaying`, `AddResource` and `RemoveResource` (events
+  `RemoveItem`, `PaysDebt`, `PaysNoDebt`, `NewResource`, `ResourceRemoved`), `RenameItem` for `Budget.Rename`, and
+  `Budget.values` gains `kind`, `unit`, `stock` and `uses`.
+- `tests/fixtures/budget-1.8.153-saves.js` keeps 1.8.153's Budget board saves (as `oldBoardOps`), which a Budget atlas
+  no longer uses.
+- `tests/layer-lang.mjs`: eighteen new checks. 810 board saves compared with the old ones put through `syncCalPlanOps`:
+  337 the same, 165 changing nothing in both, and 308 refused by the circuit for known reasons. Remove on a category and
+  on a debt, a rename and a long one refused, a debt picked and taken off, a new resource and one taken away, a missing
+  Resources list refused, another app's board renaming as before, and seven refusals of the circuit's own.
+
 ## 2026-12-01 — the views' pay, debt and cash form through Budget's circuit, phase B13 (branch `claude/project-thread-18ld30`, Exp7 1.8.153, language 14)
 
 - No Rust change. Budget's circuit: `Budget.SetAsset`, `SetDebt` and `SetPay` (events `AssetForm`, `DebtForm`,
