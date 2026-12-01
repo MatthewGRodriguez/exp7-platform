@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -788,7 +788,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9; 1.8.150, phase B10; 1.8.151, phase B11; 1.8.152, phase B12; 1.8.153, phase B13; 1.8.154, phase B14; 1.8.155, phase B15)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9; 1.8.150, phase B10; 1.8.151, phase B11; 1.8.152, phase B12; 1.8.153, phase B13; 1.8.154, phase B14; 1.8.155, phase B15; 1.8.156, phase B16)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -1263,6 +1263,42 @@ is `null` fail as a whole when the circuit reads the components, and a whole fai
 calendar rule as well, so they keep their old saves. The tests keep 1.8.154's Budget copy to compare with
 (`tests/fixtures/budget-1.8.154-saves.js` in exp7-jrender).
 
+The sixteenth flow is **the calendar's saves** on a Budget atlas: a new item, an item or a step put on the selected
+days (Add on selected days, or Span across selection) with a day, a span or a repeat, and Remove on the selected days.
+Each fires an event of Budget's circuit through `budgetBoardSave`; a refused add saves nothing and keeps the form open.
+Three functions are new:
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.AddDated(Item, Name, Type, Category, HasAmount, Amount, When, Span, Repeat, Every, Days, Until, AllDay, Time, EndTime)` (`CalendarNew`) | a new spending or income item on `When`: over `Span` days, or once, every `Every` days or on the days of the month `Days` until `Until` (`""` for no end), all day or at `Time` to `EndTime`; its amount signed by its type (income in, spending out and consumed), its category when given; then on its type board, the calendar and the plan as Budget's saves place items | the name isn't 1 to 60 characters; the type isn't `expense` or `income`; the category is over 60 characters; an item `Item` is there; the day, span, repeat, end day or times aren't good (below) |
+| `/budget/Budget.PlaceDated(Item, Target, When, Span, Repeat, Every, Days, Until, AllDay, Time, EndTime)` (`CalendarPlace`) | `Target` (the item, or the dated choice of a category) gets the day, the span or repeat and the times; a time that is `""` is taken off. `Item` goes on the calendar when it isn't on it, and then on its type board and the plan; every category on a board holding `Target` goes on the calendar as `Calendared` has it | `Target` isn't `Item` or one of its choices; `Target` has no values or repeats on days picked one by one; the day, span, repeat, end day or times aren't good |
+| `/budget/Budget.Unschedule(Items)` (`CalendarRemoved`) | each item leaves the calendar, and the plan the atlas names when there is one; it keeps its boards | the list is empty or over 1000 items; one isn't on the calendar |
+
+A day is `YYYY-MM-DD`; a span is 0 or 2 or more days and doesn't repeat; a repeat is `""` (once), `every` or
+`monthdays`; an end day is `""` or a day, and only on a repeat; all day has no times, otherwise a time is `HH:MM` and
+an end time `""` or `HH:MM`. `Budget.values` gains `days` (`?int`, how many days a span runs).
+
+The circuit's changes were compared with 1.8.155's saves put through `syncCalPlanOps`, as `submitViews` saved them, on
+a made-up atlas with a category and its dated choice, an item on a day of the month with an end day, a span, one
+repeating every week at a time, one on days picked one by one, income, an asset, an item with no type and one with no
+values, and the plan the atlas names or keeps: 6730 saves over one day, three days in a row and two days apart, seven
+repeats and four times. 3672 made the same change, 2162 changed nothing in both, 224 left an item with no type off the
+boards, and the circuit refused 672: 224 names and 224 categories over 60 characters, and 224 placements of an item with
+no values.
+
+What changed for these saves on a Budget atlas:
+
+- **A time or end time that is all day is left out**; before, it was saved as `""`.
+- **A name or a category over 60 characters is refused**, and the form stays open saying so.
+- **An item with no values isn't placed**; before, the calendar made them.
+- **An item with no type isn't put on a board**; before, it went on the board the atlas opens on.
+
+Three things stay outside the circuit. Days picked one by one (the `dates` repeat), and an item that repeats on them,
+keep their own ops: such an item's `on` holds days, where `Budget.values.on` holds days of the month, so the circuit
+can't read it. A new routine keeps its own ops: Budget has no routines list for it to join. Moving between months is
+view state, not a save. The tests keep 1.8.155's calendar copy to compare with
+(`tests/fixtures/budget-1.8.155-calendar.js` in exp7-jrender).
+
 ## Loading: each declaration fails alone
 
 When a circuit loads, each declaration is parsed and checked on its own. One that doesn't parse or fails a check is left
@@ -1707,3 +1743,12 @@ nothing and kept the form open; 2026-12-05, once, -40.00 saved and put Groceries
 choices and the preference and it went, the other kept; taking it off again sent nothing. The long name, the repeat and
 the day were recorded in `budget:NewCategory` and `budget:ItemValues`, and nothing else was recorded as failed. The test
 page's storage, its databases included, was cleared after.
+
+1.8.156 (the calendar's saves through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-12-01, the lean
+loaded from the branch with its sha256 matching `release.json`. On a blank Budget, a new spending item, Coffee, 4.50 in
+Treats on 2026-12-05 at 8, went on the expense board, the calendar and the plan as an expense of -4.50, once, at 08:00.
+Spanned across 2026-12-10 to 2026-12-12 it took the first day and 3 days, all day, and the time went. Every 7 days from
+2026-12-14 until 2027-01-31 took the new repeat. A new item with a name of 61 characters saved nothing and kept the form
+open, recorded in `budget:CalendarNew`, and nothing else was recorded as failed. A new routine, Stretch, saved its own
+ops without Budget's circuit. Remove on 2026-12-14 took Coffee off the calendar and the plan through `CalendarRemoved`
+and kept it on the expense board. The test page's storage, its databases included, was cleared after.
