@@ -1646,3 +1646,12 @@ income board, the calendar and the plan, and nothing was recorded as failed. Sav
 saved nothing; taking its payments off the calendar took the payment item off everywhere and it went, the debt kept.
 A cash balance with a name of 61 characters saved nothing, and the form stayed open saying the asset was not accepted.
 The test page's storage, its databases included, was cleared after.
+
+1.8.154 (the boards' own saves through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-12-01, the lean
+loaded from the branch with its sha256 matching `release.json`. On a blank Budget, a made-up debt (1,200.00 with its
+payments on the calendar) and a resource (Flour, 3 kg) went through Budget's circuit. Renaming the payments
+`  Bike   monthly ` saved "Bike monthly"; Not a debt payment took their `payTo` off, and picking the debt put it back;
+the resource taken away left the Resources list and went; Remove on the debt took it off every list, and the payments
+stopped paying it. A rename of 61 characters and a payment for the resource (not a debt) each saved nothing, recorded in
+`budget:RenameItem` and `budget:PaysDebt`, and nothing else was recorded as failed. The test page's storage, its
+databases included, was cleared after.
