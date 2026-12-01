@@ -185,6 +185,16 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-12-01 — an activity or cost added from a day in the views through Budget's circuit, phase B11 (branch `claude/project-thread-18ld30`, Exp7 1.8.151, language 14)
+
+- No Rust or circuit change: the views' Add activity fires `NewCost` (the shared `Budget.AddCost`), as the journal's does.
+- `tests/fixtures/budget-1.8.150-saves.js` keeps 1.8.150's own save for that activity, which the lean no longer has;
+  layer-lang puts it into the lean it loads to compare the circuit's save with it.
+- `tests/layer-lang.mjs`: four new checks. 300 activities (each repeat, with and without a time, each kind of cost typed,
+  with a start or the day's own, on an atlas that names a plan, keeps its own, or names none) compared with the old save
+  put through `syncCalPlanOps`: all the same apart from `consume: true`. The views' own form through a views host, and
+  two activities it refuses saving nothing.
+
 ## 2026-11-30 — a new alternative from the panel through Budget's circuit, phase B10 (branch `claude/project-thread-18ld30`, Exp7 1.8.150, language 14)
 
 - No Rust change. Budget's circuit gains `values.isCategory`, `alts.method`, the shared `Budget.AddChoice`, an internal

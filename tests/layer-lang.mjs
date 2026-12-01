@@ -13,7 +13,7 @@
  * list is empty, and a pay entry with its deductions (phase B3), then a debt with its level payment (phase B4), then the
  * whole schedule editor (phase B5, language 13), then the day record (phase B6), then alternatives (phase B7), then
  * requirements (phase B8, language 14: -= takes entries out of a map on the Atlas), the plan switch (phase B9), then a new
- * alternative from the alternatives panel (phase B10).
+ * alternative from the alternatives panel (phase B10), and an activity or cost added from a day in the views (phase B11).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -30,6 +30,7 @@ const WASM = path.resolve(HERE, '../rust/web/circuit.wasm');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const OLD148 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.148-saves.js'), 'utf8');
 const OLD149 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.149-saves.js'), 'utf8');
+const OLD150 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.150-saves.js'), 'utf8');
 
 /* the Atlas's shape: every circuit that reads or changes the Atlas declares the struct named atlas (phase V4) */
 const SHAPE = `joy := struct{value:int}
@@ -1320,6 +1321,48 @@ Pay.Subscribe(Paid)
     C.ok('B10: an alternative Budget\'s circuit refuses saves nothing, and the form stays open saying so', JSON.stringify(A) === before && !!V.form && V.form.error === 'The alternative was not accepted.', JSON.stringify([V.form && V.form.error, V.note]));
     Object.assign(V.form, { aname: 'Yoga', error: '' }); await BF.act(V, 'alt2:ok'); const yoga = find('Yoga');
     C.ok('B10: a second alternative joins the category\'s choices through Budget\'s circuit', !!yoga && A.items[cat].alts.members.includes('item:' + yoga) && A.items[yoga].values.repeat === 'once' && A.items[yoga].values.amount === -2, JSON.stringify([A.items[cat], yoga && A.items[yoga]]).slice(0, 600));
+  }
+  /* phase B11 (Exp7 1.8.151, language 14): an activity or cost added from a day in the views (BudgetFlows's add:save) goes
+   * through Budget's circuit (NewCost, Budget.AddCost, as the journal's). Compared with 1.8.150's save
+   * (fixtures/budget-1.8.150-saves.js) put through syncCalPlanOps, as submitViews saved it. Made-up data only. */
+  {
+    const Wa = await load({ patch: s => s.replace('  var PENDING = null;\n', '  var PENDING = null;\n' + OLD150 + '  root.__ac = { oldActivityOps: oldActivityOps };\n') });
+    const Q = Wa.__ac, BFa = Wa.BudgetFlows, JA = Wa.Exp7Journal, FA = Wa.Exp7Fail; await Wa.Exp7Lang.ready;
+    const cl = x => JSON.parse(JSON.stringify(x)), canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    const on = (w, ops) => { const x = cl(w); JA.journalApplyOps(ops, x); return x; }, sync = (w, ops) => Wa.syncCalPlanOps(ops.map(o => Object.assign({}, o)), { atlasW: w });
+    const norm = w => { w = cl(w); delete w.rev; for (const it of Object.values(w.items)) { for (const k of ['factors', 'state']) if (it[k] && !Object.keys(it[k]).length) delete it[k]; if (it.values) delete it.values.consume; } return w; };
+    const ex11 = where => { const A = { meta: { budget: 1, calId: 'cal', planId: 'reqs', boardIds: { expense: 'be', income: 'bi', asset: 'ba', debt: 'bd' } }, joys: {},
+        components: { cal: { items: ['item:x'] }, be: { items: ['item:x'] }, bi: { items: [] }, ba: { items: [] }, bd: { items: [] }, reqs: { items: ['item:x'] } },
+        items: { x: { id: 'x', name: 'Rent', values: { type: 'expense', flow: 'out', consume: true, charge: 'per', amount: -900, date: '2026-12-01', repeat: 'monthdays', on: [1], allDay: true } } } };
+      if (where === 'own') A.meta.planOwn = true; if (where === 'noplan') { delete A.meta.planId; delete A.components.reqs; } return A; };
+    const tally = [0, 0], bad11 = [];
+    for (const where of ['all', 'own', 'noplan']) for (const [rep, every, onDays] of [['once', '', ''], ['every', '14', ''], ['every', '3.7', ''], ['monthdays', '', '15, 1, 15'], ['monthdays', '', '31']])
+      for (const time of ['', '07:30']) for (const amount of ['', '0', '12.345', '-8', 'abc']) for (const date of ['2026-12-03', '']) {
+        const F = { kind: 'activity', name: 'Swim class', date, time, rep, amount, on: onDays, every }, w = ex11(where), day = '2026-12-05';
+        const o = Q.oldActivityOps(w, F, day, 'swim_class'), old = on(w, sync(w, o.ops));
+        const a = Wa.BudgetRules.num(F.amount), rp = rep === 'monthdays' ? { repeat: rep, every: 0, on: Wa.BudgetRules.monthDayList(onDays) } : rep === 'every' ? { repeat: rep, every: Math.floor(Wa.BudgetRules.num(every)), on: [] } : { repeat: rep, every: 0, on: [] };
+        FA.clear(); const got = JA.budgetChange(w, 'NewCost', { Item: 'swim_class', Name: 'Swim class', Amount: isFinite(a) && a ? Math.abs(Wa.BudgetRules.r2(a)) : 0, When: date || day, Repeat: rp.repeat, Every: rp.every, Days: rp.on, Time: time });
+        const now = got === FA.FAIL ? null : on(w, got), ok = !!now && canon(norm(old)) === canon(norm(now)) && now.items.swim_class.values.consume === true;
+        tally[ok ? 0 : 1]++; if (!ok && bad11.length < 4) bad11.push([where, rep, time, amount, date, got === FA.FAIL ? FA.records() : canon(norm(now)).slice(0, 300), canon(norm(old)).slice(0, 300)]); }
+    C.ok('B11: every activity or cost added from a day in the views (each repeat, time, cost, start, and plan the atlas keeps or names) from Budget\'s circuit leaves the atlas as the old save did, consumed',
+      canon(tally) === canon([300, 0]) && bad11.length === 0, canon(tally) + ' ' + JSON.stringify(bad11).slice(0, 1200));
+
+    /* the views' own form through a views host */
+    const A = ex11('all'), got = [];
+    Wa.__exp7ViewsPropose = { b11v: (ops, proc, src) => { got.push(src); JA.journalApplyOps(ops, A); return Promise.resolve({ ok: true }); } };
+    const V = { id: 'b11v', atlasW: A, open: {} };
+    Wa.__budgetUi = { month: '2026-12', day: '2026-12-05' };
+    FA.clear(); await BFa.act(V, 'add:kind:activity'); Object.assign(V.form, { name: 'Swim class', amount: '6', date: '2026-12-03', time: '07:30', rep: 'every', every: '14' }); await BFa.act(V, 'add:save');
+    const sw = A.items.swim_class;
+    C.ok('B11: the views\' Add activity goes through Budget\'s circuit: the item, at its time, on the expense board, the calendar and the plan',
+      !!sw && sw.values.amount === -6 && sw.values.time === '07:30' && sw.values.allDay === false && sw.values.consume === true && ['be', 'cal', 'reqs'].every(k => A.components[k].items.includes('item:swim_class')) && got.join() === 'add:activity' && V.form === null && FA.records().length === 0,
+      JSON.stringify([sw, got, V.form, FA.records()]).slice(0, 600));
+    for (const [why, patch] of [['a name over 60 characters', { name: 'x'.repeat(61) }], ['a time that isn\'t HH:MM', { name: 'Yoga', time: '7:30' }]]) {
+      const before = JSON.stringify(A); await BFa.act(V, 'add:kind:activity'); Object.assign(V.form, { amount: '3', date: '2026-12-04', rep: 'once' }, patch); await BFa.act(V, 'add:save');
+      C.ok('B11: an activity with ' + why + ' is refused by Budget\'s circuit: nothing saved, and the form stays open saying so',
+        JSON.stringify(A) === before && !!V.form && V.form.error === 'The activity was not accepted.' && got.length === 1, JSON.stringify([V.form && V.form.error, got]));
+      V.form = null; }
+    delete Wa.__exp7ViewsPropose; delete Wa.__budgetUi;
   }
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
