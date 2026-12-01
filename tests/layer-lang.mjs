@@ -16,7 +16,7 @@
  * alternative from the alternatives panel (phase B10), an activity or cost added from a day in the views (phase B11), and
  * the views' occurrence form, changing or recording one occurrence or this and later ones (phase B12), and the views' pay,
  * debt and cash form (phase B13), then the boards' own saves: a rename, Remove, the debt a payment pays, and resources (phase
- * B14).
+ * B14), then the boards' remaining saves: the sign, Set values, a new item category and a choice taken off (phase B15).
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -37,6 +37,7 @@ const OLD150 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.150-saves
 const OLD151 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.151-saves.js'), 'utf8');
 const OLD152 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.152-saves.js'), 'utf8');
 const OLD153 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.153-saves.js'), 'utf8');
+const OLD154 = fs.readFileSync(path.join(HERE, 'fixtures', 'budget-1.8.154-saves.js'), 'utf8');
 
 /* the Atlas's shape: every circuit that reads or changes the Atlas declares the struct named atlas (phase V4) */
 const SHAPE = `joy := struct{value:int}
@@ -1639,6 +1640,123 @@ Pay.Subscribe(Paid)
         r === FB.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
     delete Wb.__exp7ViewsPropose;
   }
+  /* phase B15 (Exp7 1.8.155, language 14): on a Budget atlas the boards' remaining saves go through Budget's circuit: the
+   * sign on a values form (AmountSign: Budget.SetAmount), Set values (ItemValues: Budget.SetValues), a new item category
+   * (NewCategory: Budget.AddCategory) and a choice taken off its category (ChoiceRemoved: Budget.RemoveChoice); Budget's
+   * flows claim only form:cancel, so the host forms' own Save, Create and sign buttons reach the host. Compared with
+   * 1.8.154's saves (fixtures/budget-1.8.154-saves.js) put through syncCalPlanOps, as submitViews saved them. A board's
+   * sort and filter stay outside the circuit. Made-up data only. */
+  {
+    const W = await load({ patch: s => s.replace('function submitViews(ops,src,V){', OLD154 + 'window.__brdOld=oldBoardOps154;\nfunction submitViews(ops,src,V){') });
+    const J = W.Exp7Journal, FL = W.Exp7Fail; await W.Exp7Lang.ready;
+    const cl = x => JSON.parse(JSON.stringify(x)), canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => (o[q] = v[q], o), {}) : v);
+    const on = (w, ops) => { const x = cl(w); J.journalApplyOps(ops, x); return x; };
+    /* known change: Set values with no day takes the day off (1.8.154 kept an empty one) */
+    const norm = w => { w = cl(w); delete w.rev; for (const it of Object.values(w.items)) { for (const k of ['factors', 'state']) if (it[k] && !Object.keys(it[k]).length) delete it[k]; if (it.values && it.values.date === '') delete it.values.date; }
+      for (const c of Object.values(w.components)) if (Array.isArray(c.items)) c.items = c.items.filter(r => !/^item:/.test(r) || w.items[r.slice(5)]); return w; };
+    const BV = { layout: 'board' };
+    const ex = where => { const A = { meta: { budget: 1, budgetBoards: 1, calId: 'cal', planId: 'reqs', boardIds: { expense: 'board_expense', income: 'board_income', asset: 'board_asset', debt: 'board_debt' } }, joys: {},
+      components: { cal: { items: ['item:food', 'item:m1', 'item:rent'] }, board_expense: { view: BV, items: ['item:food', 'item:rent', 'item:fun'], state: { sort: 'date' } }, board_income: { view: { layout: 'board', sort: 'category' }, items: ['item:p1'], state: null },
+        board_asset: { view: BV, items: ['item:a1'], state: { sort: 'name', filter: 'scheduled' } }, board_debt: { view: BV, items: ['item:d1'] }, reqs: { items: ['item:food', 'item:rent', 'item:m1'] }, resources: { view: BV, items: ['item:r1'], state: {} } },
+      items: {
+        food: { id: 'food', name: 'Food', alts: { members: ['item:m1', 'item:m2', 'item:m3'], unavail: ['item:m2'], pref: 'item:m3', method: 'best' }, state: { userPick: 'item:m1' }, values: { type: 'expense', date: '2026-12-01' } },
+        m1: { id: 'm1', name: 'Market', values: { type: 'expense', amount: -50, date: '2026-12-02' } }, m2: { id: 'm2', name: 'Diner', values: { type: 'expense', amount: -20 } }, m3: { id: 'm3', name: 'Shared', values: { type: 'expense' } },
+        fun: { id: 'fun', name: 'Fun', alts: { members: ['item:m3', 'item:m4', 'item:gone'] }, values: { type: 'expense', every: 7, repeat: 'every' } }, m4: { id: 'm4', name: 'Movies', values: { type: 'expense' } },
+        rent: { id: 'rent', name: 'Rent', values: { type: 'expense', amount: -900, date: '2026-12-01', repeat: 'monthdays', on: [1] } },
+        p1: { id: 'p1', name: 'Paycheck', values: { type: 'income', amount: 2000 } }, a1: { id: 'a1', name: 'Checking', values: { type: 'asset', assetKind: 'cash', amount: 500 } },
+        d1: { id: 'd1', name: 'Car (Bank)', values: { type: 'debt', amount: 5000 } }, bare: { id: 'bare', name: 'Bare' },
+        r1: { id: 'r1', name: 'Flour', values: { kind: 'resource', unit: 'kg', stock: 3 } } } };
+      if (where === 'own') A.meta.planOwn = true; return A; };
+    const got = [];
+    W.__exp7ViewsPropose = { b15v: (ops, proc, src) => { got.push({ ops, proc, src }); return Promise.resolve({ ok: true }); } };
+    const view = (w, root) => ({ id: 'b15v', atlasW: w, open: {}, ren: {}, root: root ? ['comp:' + root] : null, calNav: { level: 'day', day: '2026-12-02', year: null, saved: { scroll: 0, selected: null, anchor: null, month: null } } });
+    const ids = ['food', 'm1', 'm2', 'm3', 'fun', 'm4', 'rent', 'p1', 'a1', 'd1', 'bare', 'r1', 'nope'];
+    const boards = ['board_expense', 'board_income', 'board_asset', 'board_debt', 'resources'];
+    const cases = [];
+    for (const id of ids) for (const amt of ['-5', '5', '0', '', 'abc', '1e3']) cases.push(['form:sign', { item: id, amount: amt }]);
+    for (const id of ids) for (const date of ['2026-12-05', '', 'Dec 5', null]) for (const rep of ['', 'once', 'every', 'monthdays', 'weekly']) for (const amt of ['', '-12.5', 'x']) cases.push(['values', { item: id, date, repeat: rep, amount: amt }]);
+    for (const b of boards) for (const name of ['Snacks', '  Snacks ', '', 'Food', 'z'.repeat(60), 'z'.repeat(61)]) for (const [usesIds, jreq] of [[{}, ''], [{ r1: true, m4: true, nope: true, d1: false }, 'rent'], [{}, 'gone']]) cases.push(['newitem', { board: b, name, usesIds, jreq }]);
+    for (const id of ids) for (const mid of ['m1', 'm2', 'm3', 'm4', 'gone', 'rent', 'item:m1']) cases.push(['alt:remove:' + id + '/' + mid]);
+    const act = (V, a, x) => { got.length = 0;
+      if (a === 'form:sign') { V.form = { kind: 'values', item: x.item, amount: x.amount }; return W.hostFormAct(V, 'form:sign'); }
+      if (a === 'values') { V.form = Object.assign({ kind: 'values' }, x); return W.hostFormAct(V, 'form:ok'); }
+      if (a === 'newitem') { V.root = ['comp:' + x.board]; V.form = { kind: 'newitem', name: x.name, usesIds: x.usesIds, jreq: x.jreq }; return W.hostFormAct(V, 'form:ok'); }
+      return W.hostBoardAct(V, a); };
+    const whyNot = (w, a, x) => {
+      if (a === 'form:sign') return w.items[x.item] && !w.items[x.item].values ? 'noValues' : null;
+      if (a === 'values') { const it = w.items[x.item]; if (!it) return null; const v = it.values;
+        if (x.amount !== '' && !isFinite(+x.amount)) return 'notNumber'; if (!v) return 'noValues';
+        if (x.date && x.date.trim().length !== 10) return 'badDate';
+        if (x.repeat && !['once', 'every', 'monthdays'].includes(x.repeat)) return 'badRepeat';
+        if (x.repeat === 'every' && !(v.every >= 1)) return 'noEvery'; if (x.repeat === 'monthdays' && !(v.on && v.on.length)) return 'noDays'; return null; }
+      if (a === 'newitem') return x.name.trim().length > 60 ? 'longName' : null;
+      return null; };
+    const tally = {}, bad = []; const T = k => tally[k] = (tally[k] || 0) + 1;
+    for (const where of ['all', 'own']) for (const [a, x] of cases) {
+      const w = ex(where), root = a === 'newitem' ? x.board : 'board_expense', V = view(w, root); FL.clear(); const old = W.__brdOld(V, a, x); act(V, a, x); const recs = FL.records().filter(r => r.code !== 'CIRCUIT_INVALID');
+      if (!old || !old.length) { if (got.length === 0) T('nothing'); else bad.push([where, a, x, 'nothing', got.map(g => g.ops)]); continue; }
+      const no = whyNot(w, a, x);
+      if (no) { const ok = got.length === 0 && (no === 'notNumber' ? recs.length === 0 : recs.some(r => /budget:(ItemValues|NewCategory|AmountSign|ChoiceRemoved)/.test(r.context))); if (ok) T(no); else bad.push([where, a, x, no, got.length, recs]); continue; }
+      const want = norm(on(w, W.syncCalPlanOps(old.map(o => Object.assign({}, o)), V))), have = got.length === 1 ? norm(on(w, got[0].ops)) : got.length === 0 ? norm(w) : null;
+      if (have && canon(have) === canon(want) && (!got.length || got[0].proc === 'ui:views') && recs.length === 0) { T('same'); continue; }
+      /* a choice shared by two categories puts each dated category on a board on the calendar (1.8.154: only the first) */
+      if (have && recs.length === 0) { const w2 = cl(want); for (const c of Object.values(w2.items)) if (c.alts && c.id !== undefined && (c.alts.members || []).includes('item:' + (x && x.item)) && !w2.components.cal.items.includes('item:' + c.id)) w2.components.cal.items.push('item:' + c.id);
+        if (canon(have) === canon(w2)) { T('otherOwner'); continue; } }
+      if (false) T('same'); else bad.push([where, a, x, recs, have ? canon(have).slice(0, 700) : got, canon(want).slice(0, 700)]); }
+    C.ok('B15: every sign, Set values, new item category and choice taken off its category on Budget\'s boards (with the plan the atlas names or keeps) from Budget\'s circuit leaves the atlas as the old save did, puts each dated category holding a choice on the calendar, or is refused for a known reason',
+      canon(tally) === canon({ badDate: 220, badRepeat: 132, longName: 30, noDays: 120, noEvery: 120, noValues: 88, notNumber: 480, nothing: 378, otherOwner: 8, same: 502 }) && bad.length === 0, canon(tally) + ' ' + JSON.stringify(bad).slice(0, 1500));
+
+    /* the boards through a views host: each save lands in the atlas */
+    { const A = ex('all'), sent = []; W.__exp7ViewsPropose = { b15w: (ops, proc, src) => { sent.push(src); J.journalApplyOps(ops, A); return Promise.resolve({ ok: true }); } };
+      const V = Object.assign(view(A, 'board_expense'), { id: 'b15w' }); FL.clear();
+      C.ok('B15: Budget\'s flows claim only Cancel among the form buttons, so the host forms\' Save, Create and sign buttons reach the host',
+        W.BudgetFlows.handles('form:cancel') && !W.BudgetFlows.handles('form:ok') && !W.BudgetFlows.handles('form:sign') && !W.BudgetFlows.handles('form:reqpick:rent'), '');
+      V.form = { kind: 'values', item: 'm1', amount: '-50' }; W.hostFormAct(V, 'form:sign');
+      C.ok('B15: the sign on a values form saves the amount through Budget\'s circuit', A.items.m1.values.amount === 50 && sent.join() === 'board:sign' && V.note === 'not consuming m1', JSON.stringify([A.items.m1, sent, V.note]));
+      V.form = { kind: 'values', item: 'rent', date: ' 2026-12-10 ', repeat: 'monthdays', amount: '-950' }; W.hostFormAct(V, 'form:ok');
+      C.ok('B15: Set values saves the day, repeat and amount through Budget\'s circuit and closes the form', A.items.rent.values.date === '2026-12-10' && A.items.rent.values.amount === -950 && V.form === null && V.note === 'values saved' && sent[sent.length - 1] === 'board:values', JSON.stringify([A.items.rent, V.note]));
+      const n0 = sent.length, b0 = JSON.stringify(A); V.form = { kind: 'values', item: 'rent', date: '2026-12-10', repeat: '', amount: 'ten' }; W.hostFormAct(V, 'form:ok');
+      C.ok('B15: an amount that isn\'t a number is not saved: the form stays open saying so', sent.length === n0 && JSON.stringify(A) === b0 && !!V.form && V.note === 'the amount is not a number', JSON.stringify([V.note]));
+      FL.clear(); V.form = { kind: 'values', item: 'rent', date: '2026-12-10', repeat: 'weekly', amount: '' }; W.hostFormAct(V, 'form:ok');
+      C.ok('B15: a repeat Budget doesn\'t have is refused: nothing saved, the form stays open, and the refusal is recorded in budget:ItemValues',
+        sent.length === n0 && JSON.stringify(A) === b0 && !!V.form && V.note === 'the values were not saved' && FL.records().some(r => /budget:ItemValues/.test(r.context)), JSON.stringify([V.note, FL.records()]).slice(0, 400));
+      V.form = { kind: 'values', item: 'm4', date: '2026-12-20', repeat: '', amount: '' }; W.hostFormAct(V, 'form:ok');
+      C.ok('B15: a day on a choice puts the category holding it on the calendar when the category is on a board', A.items.m4.values.date === '2026-12-20' && A.components.cal.items.includes('item:fun'), JSON.stringify(A.components.cal));
+      V.form = { kind: 'newitem', name: ' Snacks ', usesIds: { r1: true }, jreq: 'rent' }; W.hostFormAct(V, 'form:ok'); const sn = A.items.snacks;
+      C.ok('B15: a new item category on the expense board goes through Budget\'s circuit: an expense, outgoing and consumed, with what it uses and requires, on the board and the plan',
+        sn && sn.name === 'Snacks' && sn.values.type === 'expense' && sn.values.flow === 'out' && sn.values.consume === true && sn.values.uses.join() === 'item:r1' && sn.jreq === 'item:rent'
+        && A.components.board_expense.items.includes('item:snacks') && A.components.reqs.items.includes('item:snacks') && !A.components.cal.items.includes('item:snacks') && V.form === null && V.note === 'added item category Snacks', JSON.stringify([sn, V.note]));
+      FL.clear(); const b1 = JSON.stringify(A); V.form = { kind: 'newitem', name: 'n'.repeat(61), usesIds: {}, jreq: '' }; W.hostFormAct(V, 'form:ok');
+      C.ok('B15: a category name over 60 characters is refused: nothing saved, the form stays open saying so, recorded in budget:NewCategory',
+        JSON.stringify(A) === b1 && !!V.form && V.note === 'the item category was not added' && FL.records().some(r => /budget:NewCategory/.test(r.context)), JSON.stringify([V.note, FL.records()]).slice(0, 400));
+      V.form = null; W.hostBoardAct(V, 'alt:remove:food/m2');
+      C.ok('B15: a choice marked unavailable taken off its category leaves the list and the mark, and goes when nothing else uses it',
+        !A.items.m2 && !A.items.food.alts.members.includes('item:m2') && !A.items.food.alts.unavail.includes('item:m2') && V.note === 'removed item Diner' && sent[sent.length - 1] === 'board:alt-remove', JSON.stringify([A.items.food, V.note]));
+      W.hostBoardAct(V, 'alt:remove:food/m1');
+      C.ok('B15: the picked choice taken off its category loses the pick and stays when the calendar still lists it',
+        !!A.items.m1 && !A.items.food.alts.members.includes('item:m1') && !('userPick' in (A.items.food.state || {})) && A.items.food.alts.pref === 'item:m3', JSON.stringify(A.items.food));
+      const n2 = sent.length; FL.clear(); W.hostBoardAct(V, 'alt:remove:food/rent');
+      C.ok('B15: an item that isn\'t one of the category\'s choices is not taken off: nothing sent, nothing recorded', sent.length === n2 && FL.records().length === 0, JSON.stringify(FL.records()));
+      V.form = null; }
+    /* another app's board still saves its own ops */
+    { const sent = []; W.__exp7ViewsPropose = { b15o: (ops, proc, src) => { sent.push([src, ops]); return Promise.resolve({ ok: true }); } };
+      const A = { meta: { calId: 'trip_calendar', boardId: 'trip_calendar_board' }, components: { trip_calendar: { items: ['item:t1'] }, trip_calendar_board: { view: { layout: 'board' }, items: ['item:t1'] } }, items: { t1: { id: 't1', name: 'Tent', values: { amount: 5 } } } };
+      const V = Object.assign(view(A, 'trip_calendar_board'), { id: 'b15o' }); FL.clear(); V.form = { kind: 'values', item: 't1', amount: '5' }; W.hostFormAct(V, 'form:sign');
+      C.ok('B15: a board of an atlas that isn\'t Budget\'s saves the sign as it did, without Budget\'s circuit', sent.length === 1 && sent[0][0] === 'board:sign' && canon(sent[0][1]) === canon([{ path: 'items/t1/values/amount', op: 'set', value: -5 }]) && FL.records().length === 0, JSON.stringify(sent)); }
+    const badB = [['a sign on an item with no values', 'AmountSign', { Item: 'bare', Amount: -1 }],
+      ['a day that isn\'t YYYY-MM-DD', 'ItemValues', { Item: 'rent', When: 'Dec 5', Repeat: '', HasAmount: false, Amount: 0 }],
+      ['every on an item with no days apart', 'ItemValues', { Item: 'rent', When: '', Repeat: 'every', HasAmount: false, Amount: 0 }],
+      ['monthdays on an item with no days of the month', 'ItemValues', { Item: 'fun', When: '', Repeat: 'monthdays', HasAmount: false, Amount: 0 }],
+      ['a new category over an item that is there', 'NewCategory', { Item: 'food', Board: 'board_expense', Name: 'Food', Uses: [], Requires: '' }],
+      ['a new category that uses an item that isn\'t there', 'NewCategory', { Item: 'tea', Board: 'board_expense', Name: 'Tea', Uses: ['gone'], Requires: '' }],
+      ['a new category on a board that isn\'t there', 'NewCategory', { Item: 'tea', Board: 'nowhere', Name: 'Tea', Uses: [], Requires: '' }],
+      ['taking off a choice the category doesn\'t have', 'ChoiceRemoved', { Cat: 'food', Member: 'rent' }]];
+    badB.forEach(([why, ev, a]) => { FL.clear(); const r = J.budgetChange(ex('all'), ev, a), rr = FL.records();
+      C.ok('B15: Budget\'s circuit refuses ' + why + ': the change fails alone, recorded in budget:' + ev + ', nothing saved',
+        r === FL.FAIL && rr.length >= 1 && rr.every(x => new RegExp('(^|:)budget:' + ev + '(:|$)').test(x.context)), JSON.stringify(r) + JSON.stringify(rr)); });
+    delete W.__exp7ViewsPropose;
+  }
+
   /* bound: a large atlas is still quick */
   const big = { items: {} }; for (let i = 0; i < 20000; i++) big.items['i' + i] = { amount: i, notes: [] };
   const c7 = L.load('big', 'Total()<reads><decides>:int = Sum(for (X : Keys(Atlas.items)) { Atlas.items[X].amount })\nPayOne(I:string)<transacts><decides>:void = { set Atlas.items[I].amount -= 2 }\nPay.Subscribe(PayOne)\nit := struct{amount:int, notes:[]string}\natlas := struct{items:[string]it}\n', []);

@@ -185,6 +185,20 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-12-01 — the boards' remaining saves through Budget's circuit, phase B15 (branch `claude/project-thread-18ld30`, Exp7 1.8.155, language 14)
+
+- No Rust change. Budget's circuit: `Budget.SetAmount`, `SetValues`, `AddCategory` and `RemoveChoice` (events
+  `AmountSign`, `ItemValues`, `NewCategory`, `ChoiceRemoved`), the internal `Calendared`, and `Budget.item` gains `jreq`.
+  Budget's flows claim only `form:cancel`, so the host forms' Save, Create and sign buttons work on a Budget atlas.
+- `tests/fixtures/budget-1.8.154-saves.js` keeps 1.8.154's Budget saves for these four (as `oldBoardOps154`).
+- `tests/layer-lang.mjs`: twenty-one new checks. 2078 saves compared with the old ones put through `syncCalPlanOps`:
+  502 the same, 378 changing nothing in both, 8 putting a shared choice's other dated category on the calendar too,
+  and 1190 refused by the circuit for known reasons. Eleven checks drive the host (the sign, Set values and its
+  refusals, the form buttons, a new category, a choice taken off), one checks another app's board, and eight are the
+  circuit's own refusals.
+- `tests/layer4-views.mjs` lists the new view states a form button reaches now that Budget's flows no longer swallow it
+  (the new item form's Requires opening its picker on each board, 54 states).
+
 ## 2026-12-01 — the boards' own saves through Budget's circuit, phase B14 (branch `claude/project-thread-18ld30`, Exp7 1.8.154, language 14)
 
 - No Rust change. Budget's circuit: `Budget.Remove`, `PayFor`, `NotPaying`, `AddResource` and `RemoveResource` (events
