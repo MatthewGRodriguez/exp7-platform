@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-01 10:12 CT, Claude (the views' occurrence form through Budget's circuit, phase B12)
+
+- Matthew merged B11 (1.8.151). The views' occurrence form (a day's item, then Change, Skip or What happened) now goes through Budget's circuit, built as Exp7 1.8.152, language 14, no Rust change: it fires `EditOccurrence`, `EditFuture`, `RecordDay` or `RecordFuture`, as the schedule editor and the day record screen do. A change or record the circuit refuses saves nothing, and the form says so.
+- The circuit grew for it: `Budget.change` gains `endTime` and `skip` (`Budget.values` gains `endTime`), `RecordOne` and `RecordFrom` take a `Note` (at most 500 characters; the day record screen gives `""`), and `EditFrom` leaves a later phase that nothing changes as it is.
+- Compared with the old ops on 422 made-up saves of the form filled as a person fills it: 337 the same (`unplanned` in place of `was: null`), 34 changed nothing in both, 51 refused by the form in both.
+- An occurrence whose override holds `was: null` (an old views record) now fails alone when changed or recorded again (strict fail and carry on, no migration). A note over 500 characters is refused.
+- `BudgetFlows.occOps` is gone from the lean; exp7-jrender keeps 1.8.151's copy as a test fixture, which the B5 and B6 compares now use. Tests: `tests/layer-lang.mjs` 11 new checks, 333 in all.
+- Next flow: the views' pay, debt and cash form (finSave), which still saves its own ops.
+
 ### 2026-12-01 05:51 CT, Claude (an activity added from a day in the views through Budget's circuit, phase B11)
 
 - Matthew merged B10 (1.8.150). The views' Add activity (a day's Add, then Activity or cost) now goes through Budget's circuit, built as Exp7 1.8.151, language 14, no Rust or circuit change: its Save fires `NewCost` (shared `Budget.AddCost`), as the journal's activity has since 1.8.142. An activity the circuit refuses saves nothing, and the form says so.
