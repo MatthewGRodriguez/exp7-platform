@@ -612,6 +612,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-01 13:05 CT, Claude (the boards' remaining saves through Budget's circuit, phase B15)
+
+- Matthew merged B14 (1.8.154). On a Budget atlas the boards' remaining saves now go through Budget's circuit, built as Exp7 1.8.155, language 14, no Rust change: the sign on a values form, Set values, a new item category and a choice taken off its category.
+- The circuit grew four shared functions: `Budget.SetAmount` (`AmountSign`), `Budget.SetValues` (`ItemValues`), `Budget.AddCategory` (`NewCategory`) and `Budget.RemoveChoice` (`ChoiceRemoved`), and an internal `Calendared`, the calendar rule the old saves followed (a category on a type board that is dated, or has a dated choice, goes on the calendar). `Budget.item` gains `jreq`.
+- Found and fixed: on a Budget atlas, Budget's flows claimed every form button and did nothing with Save, Create and the sign, so those buttons did nothing and only Enter saved (since 1.8.141). The flows now claim only Cancel.
+- Compared with 1.8.154's saves on 2078 made-up saves: 502 the same, 378 changed nothing in both, 8 put a shared choice's other dated category on the calendar too (before, only the first), and 1190 refused for known reasons: amounts that aren't numbers (Set values used to write NaN), days not written YYYY-MM-DD, repeats Budget doesn't have or can't follow, a sign or values on an item with no values, and names over 60 characters. Set values with no day takes the day off rather than saving an empty one; a category's type comes from `meta.boardIds`.
+- A board's sort and filter stay outside the circuit: typing the board's `state` makes every board saved with `state: null` fail whole when the circuit reads the components, which would also drop it out of the calendar rule. They keep their old saves.
+- Checked in Chrome on Matthew's Mac with made-up data. exp7-jrender keeps 1.8.154's saves as a test fixture; `tests/layer-lang.mjs` 21 new checks.
+- Next flow: the calendar's saves.
+
 ### 2026-12-01 12:10 CT, Claude (the boards' own saves through Budget's circuit, phase B14)
 
 - Matthew merged B13 (1.8.153). On a Budget atlas the boards' own saves now go through Budget's circuit, built as Exp7 1.8.154, language 14, no Rust change: a rename typed on a row, Remove, the debt an expense pays (and Not a debt payment), a new resource and a resource taken away. Another app's board still saves its own ops as before.
