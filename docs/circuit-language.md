@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -788,7 +788,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9; 1.8.150, phase B10)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -1055,8 +1055,36 @@ What changed for those screens:
 
 The panel's old requirement ops (`reqAddOps`, `reqDropOps`, `copyReq`) and the old switch (`acceptOps`) are gone from
 the lean; the tests keep 1.8.148's copies to compare with (`tests/fixtures/budget-1.8.148-saves.js` in exp7-jrender).
-Adding an alternative in the panel still saves its own ops (it makes a new category item, unlike the journal's
-`AddAlternative`); it moves next.
+Adding an alternative in the panel moved next (it makes a new category item, unlike the journal's `AddAlternative`;
+see below).
+
+The tenth flow is **a new alternative from the alternatives panel**. It is the event `NewChoice` with a new shared write
+function. The panel still works out the new ids, the choice in use now (whose type and flow the new one takes) and the
+schedule from the form; the circuit makes the change. `Budget.values` gains `isCategory` and `Budget.alts` gains
+`method`, which a category made in the panel holds.
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.AddChoice(Item, Step, Like, Name, Cat, CatName, Preferred, Amount, When, Repeat, Every, Days, Until)` (`NewChoice`) | a new item `Item` with the type, flow and category of the choice in use `Like` (consumed when the type is expense, coming in when the flow is `in` or the type is income), `Amount` each time from `When` with its repeat and end, all day. When `Step` has choices, it joins them (`alts.members`), `Preferred` marks it preferred, and when `Step` is on a type's board and it or one of its choices is dated, `Step` goes on the calendar. When `Step` has none, a new category `Cat` named `CatName` takes `Step`'s place on every board it was on, with `Step` and `Item` as its choices, `Step` picked, the method best and `Item` preferred when `Preferred`; when `Step` was on the calendar, the plan or a type's board, the category goes on its type's board and the plan | the name is empty or over 60 characters, `Amount` is below 0, `When` or `Until` isn't a day, the repeat is one it doesn't know or every 0 days, `Item` is taken, `Step` or `Like` isn't there, `Step` holds 1000 choices, or `Step` has none and `CatName` is empty or over 60 characters or `Cat` is taken |
+
+`TypeBoardId` (internal) says whether a board is one of the type boards the atlas names.
+
+The circuit's changes were compared with the old saves put through `syncCalPlanOps`, as `submitViews` saved them, on
+made-up items: 960 new alternatives on an item with no choices and 1,152 on a category (each type, repeat, end date,
+cost and mark preferred, with the item on every board, on none Budget names, off the calendar, or on the calendar
+alone). Each was the same.
+
+What changed for the panel:
+
+- **A name or a category name over 60 characters is refused**, as for every other item. Before, the panel saved it.
+- **A repeat the circuit doesn't know is refused, and `every` and `on` are saved only for their own repeat.**
+- **An alternative the circuit refuses saves nothing.** The form stays open and says the alternative was not accepted.
+- **The new category goes on its type's board and the plan when the item was on the calendar, the plan or a board**,
+  and a category with dated choices that sits on a board but not the calendar goes on the calendar, as the old sync
+  placed them; the circuit places them itself, in one order.
+
+The panel's old save for a new alternative is gone from the lean; the tests keep 1.8.149's copy to compare with
+(`tests/fixtures/budget-1.8.149-saves.js` in exp7-jrender).
 
 ## Loading: each declaration fails alone
 
@@ -1448,3 +1476,12 @@ the activity) and a requirement written on the review (9.00, once) made for the 
 calendar and the plan, and the alternative kept as the one it took over from. A switch with a requirement whose date
 isn't a day was refused whole: nothing was saved, not even its copy, and the journal said the switch was not accepted.
 Nothing else was recorded as failed. The test page's storage, its databases included, was cleared after.
+
+1.8.150 (a new alternative from the panel through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-11-30,
+the lean loaded from the branch with its sha256 matching `release.json`. With a made-up activity every 14 days (6.00) on
+the calendar, the plan and the expense board, a first alternative in the alternatives panel (a new category Exercise, the
+alternative 4.00 on the activity's schedule, marked preferred) went through Budget's circuit: Exercise took the
+activity's place on the calendar, the plan and the expense board, with the activity picked, the method best and the
+alternative preferred, and nothing was recorded as failed. A second alternative with a name of 61 characters saved
+nothing, and the form stayed open saying the alternative was not accepted; with the name Yoga (3.00, once) it joined
+Exercise's choices. The test page's storage, its databases included, was cleared after.
