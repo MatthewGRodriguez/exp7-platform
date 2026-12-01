@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -788,7 +788,7 @@ record is the second in the `builtin-apps` block, after the composer's:
   records have fields that are there only sometimes (an activity's time, a repeat's days), which needed option fields
   (1.8.140, phase O1); the move goes one flow at a time (Matthew, 2026-11-30: "Yes, add them next").
 
-### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9; 1.8.150, phase B10; 1.8.151, phase B11; 1.8.152, phase B12)
+### Budget's own flows in its circuit (1.8.141, phase B1; 1.8.142, phase B2; 1.8.143, phase B3; 1.8.144, phase B4; 1.8.145, phase B5; 1.8.146, phase B6; 1.8.147, phase B7; 1.8.148, phase B8; 1.8.149, phase B9; 1.8.150, phase B10; 1.8.151, phase B11; 1.8.152, phase B12; 1.8.153, phase B13)
 
 A flow moved into Budget's circuit works this way: the screen fires an event of Budget's circuit on the saved atlas, the
 circuit makes the change or fails, and the screen saves exactly the ops the circuit made, through the views host as
@@ -1143,6 +1143,44 @@ What changed for the views' occurrence form:
 The views' old ops for the occurrence form are gone from the lean; the tests keep 1.8.151's copy to compare with
 (`tests/fixtures/budget-1.8.151-saves.js` in exp7-jrender), and the schedule editor's and day record's compares
 (phases B5, B6) use it too.
+
+The thirteenth flow is **the views' pay, debt and cash form** (New asset, New debt, New pay, Add cash, and Edit on a row
+of the asset, debt and pay boards). It is the last form in the views that saved on its own. The form still checks what a
+person typed and says what is wrong (a missing name, a debt's schedule, take-home, paydays); the circuit makes the
+change and places it, through three new shared functions, each for a new item or an edit:
+
+| Function | What it does | Fails alone, changing nothing, when |
+|---|---|---|
+| `/budget/Budget.SetAsset(Item, New, Name, Kind, Amount, AsOf)` (`AssetForm`) | with `New`, a new item `Item` (cash on hand or something owned, worth `Amount`, as of `AsOf`, or with no as-of date when it is `""`) that joins the asset board the atlas names; otherwise the asset `Item` takes the name, the kind and the amount, and the as-of date when it isn't `""` | the name isn't 1 to 60 characters; the kind is another word; `Amount` is below 0; `AsOf` isn't a day or `""`; a new item is already there, or the atlas names no asset board; the item to edit isn't there or isn't an asset |
+| `/budget/Budget.SetDebt(Item, New, Creditor, Purpose, Balance, AsOf, Apr, Terms, Every, Payment, Schedule, Pay, First, Until, Last)` (`DebtForm`) | the debt as `AddDebt` has it (named `Purpose (Creditor)`, `Payment` the level payment), new (`New`, joining the debt board) or the debt `Item` taking these. `Pay` names the item that makes its payments on the calendar: an expense made for this debt (`autoFor`), the one it has, or a new one when it has none. With `Schedule`, that item is named `Purpose payment` and pays `Payment` every `Every` days from `First` to `Until`, the last one `Last`; a new one joins the expense board, the calendar and the plan. Without `Schedule`, the one it has (`""` when none) leaves every board and calendar that shows it, and goes | as `AddDebt`; the debt to edit isn't there or isn't a debt; with `Schedule`, `First` or `Until` isn't a day, `Last` isn't more than 0, `Purpose payment` is over 60 characters, or `Pay` is `""` or the debt itself; `Pay` names an item that isn't made for this debt |
+| `/budget/Budget.SetPay(Item, New, Name, Gross, Net, Lines, First, Repeat, Every, Days)` (`PayForm`) | pay as `AddPay` has it (gross, deductions, take-home), from the day `First`, every `Every` days (`"every"`) or on each of `Days` (`"monthdays"`), all day. With `New`, a new item in the category Pay that joins the income board, the calendar and the plan; otherwise the pay `Item` takes the name and these values (the repeat it doesn't use goes; its category and time stay) and joins the calendar, its board and the plan when it isn't on the calendar | as `AddPay`; `First` isn't a day; the repeat is another word, or doesn't fit `Every` and `Days`; a new item is already there, or the atlas names no income board; the item to edit isn't there or isn't pay |
+
+`Budget.values` gains `payTo`, `autoFor` (each an `item:ID`) and `lastAmount` (`?float`) for a debt's payments, and
+`CopyRequirement` copies them as it copies the rest. The form leaves out the circuit's writes that keep a value as it
+was, so saving the form with nothing changed still saves nothing.
+
+The circuit's changes were compared with the old save put through `syncCalPlanOps`, as `submitViews` saved it, on
+made-up assets, debts (one whose payments are on the calendar, one paid by hand) and pays (one at a time of day, one not
+on the calendar), the form filled as a person fills it, with the plan the atlas names, keeps or doesn't have: 3,474
+saves. 588 made the same change, 6 changed nothing in both, and the form refused 2,580 in both before they reached the
+circuit. The other 300 had a name over 60 characters, which the circuit now refuses.
+
+What changed for the views' pay, debt and cash form:
+
+- **A name over 60 characters is refused**: an asset's, a debt's `Purpose (Creditor)` or `Purpose payment`, a pay's or
+  a deduction's. Nothing is saved, and the form stays open saying the asset (debt, pay) was not accepted, as it does for
+  anything else the circuit refuses.
+- **A new asset, debt or pay needs its board in the atlas** (and a debt's new payments the expense board and the
+  calendar); before, it was saved without that place.
+- **Taking a debt's payments off the calendar takes the payment item off every board and calendar that shows it**
+  before it goes; before, only off the expense board, the calendar and the plan.
+- **A pay saved again keeps an old `pay` list of paydays** that the form used to drop (no migration); the form reads
+  its paydays from `on` and `every` as before.
+- **A debt's payment item that isn't on the calendar isn't put back on it** when its first day changes; before, the old
+  save's placement put it back.
+
+The views' old save for the form is gone from the lean; the tests keep 1.8.152's copy to compare with
+(`tests/fixtures/budget-1.8.152-saves.js` in exp7-jrender).
 
 ## Loading: each declaration fails alone
 
