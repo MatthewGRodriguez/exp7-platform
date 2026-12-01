@@ -1696,3 +1696,14 @@ the resource taken away left the Resources list and went; Remove on the debt too
 stopped paying it. A rename of 61 characters and a payment for the resource (not a debt) each saved nothing, recorded in
 `budget:RenameItem` and `budget:PaysDebt`, and nothing else was recorded as failed. The test page's storage, its
 databases included, was cleared after.
+
+1.8.155 (the boards' remaining saves through Budget's circuit) was checked in Chrome on Matthew's Mac on 2026-12-01,
+the lean loaded from the branch with its sha256 matching `release.json`. On a blank Budget, `BudgetFlows` claimed only
+the Cancel button, not Save, Create or the sign. A new item category, Groceries, went on the expense board and the plan
+as an expense; one with a name of 61 characters saved nothing and kept the form open. On Groceries, Set values with the
+amount `abc` saved nothing and said the amount is not a number; the repeat `weekly` and the day `Dec 5` each saved
+nothing and kept the form open; 2026-12-05, once, -40.00 saved and put Groceries on the calendar; the sign made it
+40.00; Set values with no day took the day off. With two made-up choices, taking off the preferred one took it off the
+choices and the preference and it went, the other kept; taking it off again sent nothing. The long name, the repeat and
+the day were recorded in `budget:NewCategory` and `budget:ItemValues`, and nothing else was recorded as failed. The test
+page's storage, its databases included, was cleared after.
