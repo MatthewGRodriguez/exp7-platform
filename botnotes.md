@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-01 14:40 CT, Claude (the calendar's saves through Budget's circuit, phase B16)
+
+- Matthew merged B15 (1.8.155). On a Budget atlas the calendar's saves now go through Budget's circuit, built as Exp7 1.8.156, language 14, no Rust change: a new spending or income item, an item or a step put on the selected days (Add on selected days, Span across selection) with a day, a span or a repeat (every, days of the month, until), and Remove on the selected days.
+- The circuit grew three shared functions: `Budget.AddDated` (`CalendarNew`), `Budget.PlaceDated` (`CalendarPlace`) and `Budget.Unschedule` (`CalendarRemoved`), and internal `Timed` and `Scheduled` (a day is YYYY-MM-DD; a span is 2 days or more and doesn't repeat; an end day only on a repeat; all day has no times, otherwise HH:MM). `Budget.values` gains `days`.
+- Compared with 1.8.155's saves on 6730 made-up saves (one day, three in a row, two apart; seven repeats; four times; the plan named or kept): 3672 the same, 2162 changed nothing in both, 224 kept an item with no type off the boards (before, it went on the board the atlas opens on, which was a fallback), and 672 refused for known reasons: names and categories over 60 characters, and placing an item with no values (before, the calendar made them). An all-day time is left out rather than saved as "".
+- Three things stay outside the circuit: days picked one by one (the `dates` repeat holds days in `on`, where `Budget.values.on` holds days of the month, so the circuit can't read such an item), a new routine (Budget has no routines list), and moving between months (view state, not a save).
+- Checked in Chrome on Matthew's Mac with made-up data. exp7-jrender keeps 1.8.155's calendar saves as a test fixture; `tests/layer-lang.mjs` 22 new checks.
+- Next flow: the boards' choice marks (preferred and unavailable) and the plan's pick.
+
 ### 2026-12-01 13:05 CT, Claude (the boards' remaining saves through Budget's circuit, phase B15)
 
 - Matthew merged B14 (1.8.154). On a Budget atlas the boards' remaining saves now go through Budget's circuit, built as Exp7 1.8.155, language 14, no Rust change: the sign on a values form, Set values, a new item category and a choice taken off its category.
