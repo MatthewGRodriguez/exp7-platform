@@ -1239,7 +1239,7 @@ the calendar.
 
 Budget's flows now claim only the form Cancel button. Before, they claimed every `form:` button and did nothing with
 the form's own Save, Create and sign buttons, so on a Budget atlas those buttons did nothing and only Enter saved
-(since 1.8.141); they now reach the host.
+(since 1.8.141), and the new item form's Requires button didn't open its picker; they now reach the host.
 
 The circuit's changes were compared with 1.8.154's saves put through `syncCalPlanOps`, as `submitViews` saved them, on
 a made-up atlas with two categories sharing a choice, choices on the calendar and off it, an item on a day of the month,
