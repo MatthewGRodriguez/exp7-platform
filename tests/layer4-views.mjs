@@ -152,8 +152,15 @@ export async function layer4(load) {
     if (!c && UNTAKEN.test(k.split(' > ').pop()) && now.has(parentOf(k))) { same++; listed.set('a write nothing takes leaves the view as it was (1.8.104)', (listed.get('a write nothing takes leaves the view as it was (1.8.104)') || 0) + 1); continue; }
     if (!c) { C.ok(k + ': laid out', false); continue; } const r = explain(b, c);
     if (r.bad.length) C.ok(k + ': the same as the previous release apart from the listed changes', false, r.bad.slice(0, 4).join('; ')); else { same++; listed.set(r.listed, (listed.get(r.listed) || 0) + 1); } }
+  /* 1.8.155: Budget's flows claimed every form: button and did nothing with the host's own, so a tap on one left the view as
+   * it was; they now claim only form:cancel, and a form button the host has reaches a state of its own (the new item form's
+   * Requires opens its picker). A new state is listed only when it is such a tap from a state the previous release laid out. */
+  const OPENED = 'a form button Budget\'s flows used to swallow reaches the host (1.8.155)';
+  const added = [...now.keys()].filter(k => !before.has(k)), unlisted = added.filter(k => !(/^form:(?!cancel)/.test(k.split(' > ').pop().replace(/ @\d+$/, '')) && before.has(parentOf(k))));
+  if (added.length) listed.set(OPENED, added.length - unlisted.length);
   C.info('listed changes', [...listed].map(([k, v]) => k + ' x' + v).join(', '));
-  C.ok('every view state is laid out the same as the previous release apart from the listed changes (' + same + ' of ' + before.size + ')', same === before.size && [...now.keys()].every(k => before.has(k)));
+  if (unlisted.length) C.info('new states not listed', unlisted.slice(0, 6).join(' | '));
+  C.ok('every view state is laid out the same as the previous release apart from the listed changes (' + same + ' of ' + before.size + ')', same === before.size && unlisted.length === 0);
   const rb = await focusRings(P), rn = await focusRings(W); let rs = 0;
   for (const [k, b] of rb) { const c = rn.get(k); const ok = c && !c.failed && !b.failed && c.L.nodes.map(n => n.key).join() === b.L.nodes.map(n => n.key).join(); if (!ok) C.ok(k + ': focus ring laid out with the same nodes', false); else rs++; }
   C.ok('the keyboard focus ring lays out with the same nodes on every tap target (' + rs + ')', rs === rb.size && rb.size > 0);
