@@ -185,6 +185,16 @@
 - `tests/layer-lang.mjs`: every load and check passes `uses`; nine new checks run V7 through the lean's module and host. 89 checks.
 
 
+## 2026-12-02 — the composer's stage, composer 4 (branch `claude/project-thread-18ld30`, Exp7 1.8.157, language 14)
+
+- Matthew (2026-12-02), of Ash's composer on the workflow page: "it was a photoshop esc layout I liked that", "Build it
+  into ours", and of the background "transparent / non-existant". No Rust change.
+- The composer's circuit: `Layers.box`, `Layers.Place` (event `Place`), and `Add` takes a box. Drafts are
+  `exp7-view-draft/3`, repo files `exp7-view/3`, and the bridge is for composer 4.
+- `Exp7VM`: the block kind `stage` (drawn by its owner, its rect kept as `n.stage`), the atom `thumb`, and `split` takes
+  `weights`. The `Gizmo` component (edge, corner handle, thumbnail frame) is new in `exp7-views`.
+- `tests/layer-composer.mjs`: thirty-three new checks and the fixtures given boxes and the new formats. 201 checks.
+
 ## 2026-12-01 — the calendar's saves through Budget's circuit, phase B16 (branch `claude/project-thread-18ld30`, Exp7 1.8.156, language 14)
 
 - No Rust change. Budget's circuit: `Budget.AddDated`, `PlaceDated` and `Unschedule` (events `CalendarNew`,

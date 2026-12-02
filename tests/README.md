@@ -220,7 +220,7 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   replaced is left out alone; a call past the bound and an int past 64 bits are faults that fail their handler alone; a page with
   no `circuit-wasm` still loads and each call fails alone; a trap at the boundary fails one call and a fresh instance serves
   the next; a request over 64 MiB fails alone. A 20,000-item atlas is timed (printed as info).
-- `layer-composer.mjs` (1.8.134, phase A3 of the apps platform; the bridge, phase A4, in 1.8.135; the atlas repo, phase A5, in 1.8.136; the art stages, phase A6, in 1.8.137; the art in the atlas repo in 1.8.138): the composer, the first built-in app (`docs/circuit-language.md`
+- `layer-composer.mjs` (1.8.134, phase A3 of the apps platform; the bridge, phase A4, in 1.8.135; the atlas repo, phase A5, in 1.8.136; the art stages, phase A6, in 1.8.137; the art in the atlas repo in 1.8.138; the stage, composer 4, in 1.8.157): the composer, the first built-in app (`docs/circuit-language.md`
   "The composer" in exp7-platform). Its record in the `builtin-apps` block and its circuit (owning `views`, its `Layers`
   module's shared write functions); the `composer` script's parts (`Exp7Apps` app, routes, tokens, pack); each screen
   (setup, layers, a layer) laid out on canvas at 390 and 760 wide without a GPU, every button a hit and a disabled one not;
@@ -239,7 +239,13 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   each malformed run failing its draft. Since 1.8.138 the art in the atlas repo: the Views stage's files as the layer's art
   (checked on approval, in `pass` and in each repo file), released and kept in the browser, sent with `exp7-view/2` and
   read from the run's folder (`send`), the repo's art running until a release, another computer's release not sent back,
-  and the real bridge giving a run's art files and nothing outside its art folder. 167 checks.
+  and the real bridge giving a run's art files and nothing outside its art folder. Since 1.8.157 (composer 4) the stage:
+  each layer's box (exactly `{ x, y, w, h, turn }`, in bounds; drafts `exp7-view-draft/3` and repo files `exp7-view/3`, a
+  `/2` file failing), `Layers.Place` taking a box or failing alone with its note, a new layer's box and pick, the frame
+  (shrunk to fit, never grown, centred), the gizmo's hits and its move, scale (opposite corner fixed, also turned) and turn
+  (Shift snapping), grab, drag, drop and cancel on the laid-out stage, picking and hiding, an established view sending a new
+  box at once, merge per field, a layer's live view (one `.json` art pack, its own fail point, said in its row), `moved()`,
+  the stage drawing nothing behind the layers, and the layers view at 390, 760 and 1240. 201 checks.
 - `testpage.mjs` (2026-11-22): the test page (`testpage/index.html`) loads a lean's shared blocks as the lean does.
   `testpage/shared.js` plans each block: a block with no type runs (jrender and jrender-images from `src/`), a data block
   (`type="text/plain"`: the art packs and `circuit-wasm`) goes in as the same tag with its own attributes and text and is
