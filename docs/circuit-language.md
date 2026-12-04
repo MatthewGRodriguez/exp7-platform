@@ -1803,3 +1803,18 @@ Spanned across 2026-12-10 to 2026-12-12 it took the first day and 3 days, all da
 open, recorded in `budget:CalendarNew`, and nothing else was recorded as failed. A new routine, Stretch, saved its own
 ops without Budget's circuit. Remove on 2026-12-14 took Coffee off the calendar and the plan through `CalendarRemoved`
 and kept it on the expense board. The test page's storage, its databases included, was cleared after.
+
+1.8.157 (the composer's stage, composer 4) was checked in Chrome on Matthew's Mac on 2026-12-04, the lean loaded from the
+branch with its sha256 matching `release.json`, with a stand-in for the bridge in the page that served a made-up
+`exp7-view-draft/3` view, Home, of three layers: Sun and Sky, each with a made-up art pack from their first stage, and
+Hill, with no run. Linked with a made-up code, the composer went to the layers view; Home showed Sky and Sun drawn in their
+boxes from their art packs, with thumbnails in their rows, and Hill drew nothing. A press on Sun picked it and put the gizmo
+on it. Dragging it moved it to x 303.38, y 118.31; its bottom-right handle scaled it to 189.21 by 189.21 with its top-left
+corner kept; a drag just outside its top-left corner turned it 45.17 degrees. Each release wrote the draft once through the
+bridge as `exp7-view-draft/3`. Hiding Sky left nothing behind the layers and wrote nothing. Picking Hill in the panel moved
+the gizmo to its box. A new layer, Cloud, went on top with the view's bounds as its box (640 by 400 at 0, 0) and was
+picked. At 390 wide the stage stacked above the Layers panel and shrank to fit. The only failure recorded was a bridge code
+typed in the wrong shape, as it should be. The check also turned up an older error (since 1.8.86): hovering a node while
+another was still lifted set that one down with no centre, which threw on every frame; each now settles about its own
+centre, and the same check at that commit showed no errors. The test page's storage, its databases included, was cleared
+after.
