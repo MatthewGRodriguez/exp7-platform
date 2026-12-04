@@ -6989,7 +6989,7 @@ window.x7 = window.x7 || function (t) {
     if (typeof hl !== 'number' || typeof ps !== 'number') return; /* no hover lift or press scale in the motion config: no hover or press motion */
     var lift = -Math.min(2, hl * 0.75);
     if (e.kind === EV.ENTER) { var self = this, down = []; this.cur.forEach(function (v, id) { if (id !== n.id && v[1] < 0 && !(self.pressed && self.pressed.id === id)) down.push(id); });
-      if (down.length) this.to(down, [0, 0, 1], trMs('hover', 'idle', 180), 'soft'); this.to([n.id], [0, lift, 1], trMs('idle', 'hover', 120), 'out', ctr(n)); }
+      down.forEach(function (id) { var d = self.view.byId && self.view.byId.get(id); if (d) self.to([id], [0, 0, 1], trMs('hover', 'idle', 180), 'soft', ctr(d)); }); this.to([n.id], [0, lift, 1], trMs('idle', 'hover', 120), 'out', ctr(n)); }
     else if (e.kind === EV.LEAVE) this.to(pair(this.view, n), [0, 0, 1], trMs('hover', 'idle', 180), 'soft', ctr(n));
     else if (e.kind === EV.DOWN) { this.pressed = n; this.to(pair(this.view, n), [0, 0, Math.min(ps, 0.97)], 90, 'out', ctr(n)); }
     else if (e.kind === EV.UP || e.kind === EV.CANCEL) { var q = this.pressed || n, ids = pair(this.view, q); this.pressed = null; this.to([ids[0]], [0, e.kind === EV.UP && this.view.hov === q ? lift : 0, 1], 120, 'out', ctr(q)); if (ids[1]) this.to([ids[1]], [0, 0, 1], 120, 'out', ctr(q)); } };
