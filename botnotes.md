@@ -622,6 +622,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 - Files: drafts exp7-view-draft/3, repo files exp7-view/3, bridge for composer 4. A /2 file fails with no hint (Exp7's strict fail and carry on), so the agent rewrites drafts with boxes.
 - New art here: art/exp7-views/Gizmo (gizmo.edge, gizmo.handle, gizmo.thumb), swappable like any piece.
 - Not built from Ash's composer: lock, skew, distort, perspective, moving the turn's pivot.
+- Chrome check on Matthew's Mac (2026-12-04), made-up data through a stand-in bridge: live views drawn from their art packs with nothing behind them; the gizmo moved, scaled (top-left kept) and turned a layer, each release writing the draft once as exp7-view-draft/3; Hide wrote nothing; a new layer went on top with the view's bounds; at 390 wide the stage stacked above the panel. It also turned up an older hover error (since 1.8.86, a lifted node set down with no centre threw every frame), fixed in the same release. Storage cleared after.
 
 ### 2026-12-01 14:40 CT, Claude (the calendar's saves through Budget's circuit, phase B16)
 
