@@ -194,6 +194,9 @@
 - `Exp7VM`: the block kind `stage` (drawn by its owner, its rect kept as `n.stage`), the atom `thumb`, and `split` takes
   `weights`. The `Gizmo` component (edge, corner handle, thumbnail frame) is new in `exp7-views`.
 - `tests/layer-composer.mjs`: thirty-three new checks and the fixtures given boxes and the new formats. 201 checks.
+- The Chrome check (2026-12-04) turned up an older error: hovering a node while another was still lifted set that one
+  down with no centre, which threw on every frame. `tests/layer1-static.mjs` has a new check that each now settles
+  about its own centre.
 
 ## 2026-12-01 — the calendar's saves through Budget's circuit, phase B16 (branch `claude/project-thread-18ld30`, Exp7 1.8.156, language 14)
 
