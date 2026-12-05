@@ -612,6 +612,20 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-05 11:45 CT, Claude (the agent works a short brief through the stages itself, composer 5, 1.8.160)
+
+- Matthew: "There is a problem where it doesn't do things automatically with the prompt given. It fails the basic task and multiple stages." His agent failed Spec on the brief "a calendar" ("parts, camera, light, poses, tone bands, shadow levels, specular and pivot are not given") and then Geometry; he approved Spec "as in they had to figure out those".
+- Cause: the setup prompt said "a value a stage needs that the brief or spec does not give makes that stage fail", so the agent did exactly that.
+- Built (1.8.160, composer 5): a short brief is the agent's to work out. It chooses every value a stage needs that the brief leaves open and writes each one down (Spec into spec.md), and never fails a stage for an open value. It keeps checking the drafts while a run has a stage left, so it starts the next stage, or makes one again, as soon as the person approves or asks for changes, without being told in its chat. Only something it can't choose (a tool that won't run) stops a stage. The composer still fills nothing in; approvals are the person's, unchanged.
+- Agents: when you see a composer 5 prompt, follow its step 5 as written. A composer 4 bridge now brings this prompt back (1.8.159).
+- Chrome check on Matthew's Mac (2026-12-05), made-up data through a stand-in bridge: a composer 4 bridge brought back "Update your agent's bridge" with the composer 5 prompt; the bridge restarted as composer 5 linked by itself; a run on the brief "a calendar" took a written References stage, the approval, and a Spec stage with its choices written down, waiting for review. Storage cleared after.
+
+### 2026-12-05 11:20 CT, Claude (an out-of-date bridge brings this version's setup prompt back, 1.8.159)
+
+- Matthew: "When the bridge is out of date well have it show the prompt again and then that prompt will be the new one for the updated version."
+- Built (1.8.159): a bridge for another composer version takes the composer back to the setup prompt from any screen, titled "Update your agent's bridge", and it is this version's prompt. Its step 2 now has the agent stop a bridge of another version first; the new bridge keeps the drafts folder and the code, so the composer links to it by itself. The composer asks the bridge its version before each read of the drafts, so a bridge restarted from an older script is caught too. The same out-of-date bridge doesn't bring a dismissed prompt back; another version does. Strict fail and carry on: no saving until it's updated, no fallback.
+- Chrome check on Matthew's Mac (2026-12-05), made-up stand-in bridge: restarted as composer 3, the prompt came back from the layers view; dismissed, it stayed dismissed; a reload showed it; a composer 4 bridge linked by itself. Storage cleared after.
+
 ### 2026-12-05 10:20 CT, Claude (a draft that fails takes its view with it, 1.8.158)
 
 - Matthew: stage 1 kept saying "waiting on your agent" after his agent wrote it, and a reload didn't change it.
