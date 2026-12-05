@@ -13968,7 +13968,7 @@ if __name__ == '__main__':
    * why } } }); drag is the gizmo drag under way ({ lid, box, frame }: the box as it is being dragged and the stage's frame,
    * held still until the drag ends), or null; shown is the stage as last drawn ({ view, frame, rect }), for the pointer. These
    * are the composer's own and are not saved (1.8.157). */
-  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, pick: null, hidden: {}, art: {}, drag: null, shown: null, fields: { view: '', layer: '', code: '', brief: '', ask: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {} }; }
+  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, pick: null, hidden: {}, art: {}, drag: null, shown: null, fields: { view: '', layer: '', code: '', brief: '', ask: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {}, left: {} }; }
   function viewOf(st, id) { return typeof id === 'string' && own(st.atlas.views, id) ? st.atlas.views[id] : null; }
   function layerOf(st, id) { var v = viewOf(st, st.view); return v ? v.layers.filter(function (l) { return l.id === id; })[0] : undefined; }
   /* fresh(taken, stem) -> stem1, stem2, ...: the first that is not taken */
@@ -14015,7 +14015,7 @@ if __name__ == '__main__':
         var hv = st.view; tx.stage(function () { var h = slot(st.hidden, hv); if (own(h, arg)) delete h[arg]; else h[arg] = true; }); }
       else if (verb === 'open') { if (!layerOf(st, arg)) return bad('no layer ' + arg + ' in this view'); to = { layer: arg, route: 'layer' }; }
       else if (verb === 'newview') {
-        var vid = fresh(Object.keys(st.atlas.views), 'view');
+        var vid = fresh(Object.keys(st.atlas.views).concat(Object.keys(st.left)), 'view');
         if (fire(st, 'NewView', { View: vid, Name: st.fields.view }) === FAIL) return FAIL;
         to = { view: vid, route: 'layers', layer: null, pick: null, drag: null }; tx.stage(function () { st.fields.view = ''; }); }
       else if (verb === 'add') {
@@ -14191,19 +14191,21 @@ if __name__ == '__main__':
   }
   /* take(st, got, gone) -> { taken: [id], left: [{ id, why }] }: the drafts the shell read ([{ id, value }] or [{ id, why }] for a
    * file it could not read) and the ids whose files are gone. Each draft is its own fail point (composer:draft:ID): one that
-   * fails is left out alone and the view stays as it was. A draft wins over the view on screen: the file is what is saved. At
-   * most 64 views: a draft past that is left out alone. */
+   * fails is left out alone, and so is the view it held (1.8.158): what shows is what the file holds, the same before and after
+   * a reload, and a view that is not shown is never written back over the file. Its id stays the file's (st.left) until the file
+   * is taken or gone, so a new view never takes it. A draft wins over the view on screen: the file is what is saved. At most 64
+   * views: a draft past that is left out alone. */
   function take(st, got, gone) {
     var out = { taken: [], left: [] };
-    gone.forEach(function (id) { if (own(st.atlas.views, id)) delete st.atlas.views[id]; delete st.runs[id]; });
+    gone.forEach(function (id) { if (own(st.atlas.views, id)) delete st.atlas.views[id]; delete st.runs[id]; delete st.left[id]; });
     got.forEach(function (g) {
       F.context('composer:draft:' + g.id, function (tx) {
         if (typeof g.why === 'string') return bad(g.why);
         var v = fromDraft(g.id, g.value); if (v === FAIL) return FAIL;
         if (!own(st.atlas.views, g.id) && Object.keys(st.atlas.views).length >= MAX) return bad('the composer holds at most ' + MAX + ' views');
-        tx.stage(function () { st.atlas.views[g.id] = { name: v.name, layers: v.layers }; st.runs[g.id] = v.runs; out.taken.push(g.id); });
+        tx.stage(function () { st.atlas.views[g.id] = { name: v.name, layers: v.layers }; st.runs[g.id] = v.runs; delete st.left[g.id]; out.taken.push(g.id); });
         return true;
-      }, function (f) { out.left.push({ id: g.id, why: f.detail }); });
+      }, function (f) { out.left.push({ id: g.id, why: f.detail }); if (own(st.atlas.views, g.id)) delete st.atlas.views[g.id]; delete st.runs[g.id]; st.left[g.id] = f.detail; });
     });
     if (st.view !== null && !viewOf(st, st.view)) { st.view = null; if (st.route === 'layer') st.route = 'layers'; st.layer = null; }
     if (st.layer !== null && !layerOf(st, st.layer)) { st.layer = null; if (st.route === 'layer') st.route = 'layers'; }
@@ -16058,7 +16060,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.157",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.158",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
