@@ -1917,3 +1917,12 @@ draft. No failure was recorded. The check also turned up an older error: a butto
 next layout (Join above on the top depth, Up on the top layer), or a row then gone, made the next hover throw; that node now
 goes back at rest, and the same check at that commit showed no errors. The test page's storage, its databases included, was
 cleared after.
+
+1.8.162 (the stage stays put after a drag, whole grid cells) was checked in Chrome on Matthew's Mac on 2026-12-05, the lean
+loaded from the branch with its sha256 matching `release.json`, with a stand-in for the bridge in the page for composer 6,
+linked with a made-up code. First the bugs on main (1.8.161): a new view, Scene, with one layer, Hill, dragged right was
+saved at x 110 but drawn back in the centre of the stage, and Show grid drew a cut row along the top and a cut column down
+the left. On 1.8.162 the same drag left Hill where it was let go (x 110), a drag back left left it at x -70, and with the
+20 pixel grid showing a drag put it on a line (x 0) where it was dropped. The grid's first and last lines closed every edge,
+top, left, bottom and right, with whole cells only. No failure was recorded and the console showed no errors. The test
+page's storage, its databases included, was cleared after.
