@@ -1941,3 +1941,13 @@ the left. On 1.8.162 the same drag left Hill where it was let go (x 110), a drag
 20 pixel grid showing a drag put it on a line (x 0) where it was dropped. The grid's first and last lines closed every edge,
 top, left, bottom and right, with whole cells only. No failure was recorded and the console showed no errors. The test
 page's storage, its databases included, was cleared after.
+
+1.8.163 (Move moves the layer, and a drag on the stage never scrolls the page) was checked in Chrome on Matthew's Mac on
+2026-12-05, the lean fetched at its commit and its SHA-256 matched, with a stand-in bridge and made-up data (view Scene,
+layer Hill, 320 by 320 at 0, 0). On 1.8.162 a drag up 150 pixels on Hill scrolled the page 150 and left Hill at y 0, a drag
+across moved Hill to x 140 but framed the stage again so Hill stayed in the middle, and Move to x 400 did the same. On
+1.8.163 a drag up 80 left the page where it was and moved Hill to y -80, a drag across moved it to x 100 with the page and
+the stage frame unchanged, Move to x 200 and then to x 1200, y 600 put Hill there with the stage zooming out to take it in
+(it was not put back in the middle), the mouse wheel over the stage still scrolled the page, and with the grid shown a drag
+up and left kept the page and the grid where they were and moved Hill to x 840, y 440. No failure was recorded. The iframe,
+the budget-app-v1 and exp7-platform-app-v1 databases and the page's storage were removed and the tab closed afterwards.
