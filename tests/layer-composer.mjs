@@ -15,7 +15,7 @@
  *   the view on screen, a draft whose file is gone takes its view away, at most 64 views; and the real bridge script, run with
  *   python3 on a made-up folder, answers only with its code and only to this computer's own names, keeps what the composer
  *   writes and gives it back.
- * - the atlas repo (phase 5, 1.8.136): a view is sent to the repo (exp7-view/2 since 1.8.138) once every layer has passed its stages; on an
+ * - the atlas repo (phase 5, 1.8.136): a view is sent to the repo (exp7-view/3 since 1.8.138) once every layer has passed its stages; on an
  *   established view a removed or moved layer goes live at once and a new one joins once it passes; each repo file is its own
  *   fail point; another computer's changes come in; merge keeps both sides' changes and this computer's where they clash;
  *   a conflicting push is joined and tried once more, and if that fails the repo's version stands and the view is held as a
@@ -26,9 +26,15 @@
  *   draft is its own fail point; nothing of a pipeline is in the platform.
  * - the art (1.8.138): the Views stage's files are the layer's art (1 to 32, .svg, .png, .webp or .json), checked when that
  *   stage is approved; approving it releases them, kept in the browser with the approvals; a repo view's layers carry their art
- *   (exp7-view/2), each file sent as art/SHA256.EXT from the run's folder through the bridge; until a release is in the repo the
+ *   (exp7-view/3), each file sent as art/SHA256.EXT from the run's folder through the bridge; until a release is in the repo the
  *   repo's art runs, and a layer released here is kept when the repo removed it; the real bridge gives a run's art files and
  *   nothing outside its art folder.
+ * - the stage (composer 4, 1.8.157, after Ash's Photoshop-style composer, Matthew 2026-12-02): each layer has a box
+ *   { x, y, w, h, turn } (drafts exp7-view-draft/3, repo files exp7-view/3, a /2 file fails with no hint), changed only by
+ *   Layers.Place, each place its own fail point; the stage shrinks the view to fit and centres it, draws each layer's live view
+ *   (its one .json art pack) in its box and nothing behind them; the gizmo moves, scales (opposite corner fixed) and turns;
+ *   press, drag and release place a box, cancel keeps it; hidden layers are not drawn or grabbed; an established view sends a new
+ *   box at once; merge takes each side's box or name, this computer's where both changed; it lays out at 390, 760 and 1240.
  * Made-up data only. */
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
@@ -41,6 +47,7 @@ import { createHash } from 'node:crypto';
 
 export async function layerComposer(load) {
   const C = Checks('composer'), W = await load(), F = W.Exp7Fail, L = W.Exp7Lang, AP = W.Exp7Apps, A = W.Exp7AtlasApps, CO = W.Exp7Composer, T = W.Exp7Tokens;
+  const B0 = { x: 0, y: 0, w: 320, h: 320, turn: 0 };
   await L.ready;
 
   /* lint */
@@ -61,7 +68,7 @@ export async function layerComposer(load) {
   const got = A.load({ builtIn: built.apps, atlas: [] });
   C.ok('it loads through Exp7AtlasApps with no failure and owns views', got !== F.FAIL && got.apps.composer.builtIn && got.owners.views === 'composer' && F.records().length === 0, JSON.stringify(F.records()));
   const decls = got.apps.composer.circuit.decls, fn = n => decls.find(d => d.kind === 'function' && d.name === n);
-  C.ok('its layer operations are the shared write functions of its Layers module', ['Layers.AddView', 'Layers.Add', 'Layers.Remove', 'Layers.Up', 'Layers.Down'].every(n => fn(n) && fn(n).effects.includes('transacts'))
+  C.ok('its layer operations are the shared write functions of its Layers module', ['Layers.AddView', 'Layers.Add', 'Layers.Remove', 'Layers.Up', 'Layers.Down', 'Layers.Place'].every(n => fn(n) && fn(n).effects.includes('transacts'))
     && got.apps.composer.circuit.invalid.length === 0, decls.map(d => d.name + ':' + d.effects).join(' '));
 
   /* the app */
@@ -80,7 +87,7 @@ export async function layerComposer(load) {
   for (const w of [390, 760]) { const s0 = await lay(st, w);
     C.ok('the setup screen lays out at ' + w + ' with Copy prompt and Dismiss', !s0.failed && s0.records.length === 0 && ['composer:copy', 'composer:dismiss'].every(a => s0.hits.includes(a)), JSON.stringify(s0.records)); }
   const p = CO.prompt();
-  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 3') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 3);
+  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 4') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 4);
   C.ok('Dismiss leaves the layers view; Agent setup brings the prompt back', CO.act(st, 'composer:dismiss') === true && st.route === 'layers'
     && CO.act(st, 'composer:setup') === true && st.route === 'setup' && CO.act(st, 'composer:dismiss') === true);
 
@@ -131,9 +138,9 @@ export async function layerComposer(load) {
   F.clear();
   const mine = { format: 'exp7-app/1', id: 'scenes', name: 'Scenes', language: 14, owns: [], using: ['composer'], uses: ['/composer/Layers.Add'],
     circuit: 'using { /composer/Layers }\natlas := struct{views:[string]view}\n'
-      + 'Place(V:string, I:string, N:string)<transacts><decides>:void = Add[V, I, N]\nPlaceIt.Subscribe(Place)\n' };
+      + 'Place(V:string, I:string, N:string)<transacts><decides>:void = Add[V, I, N, 0.0, 0.0, 100.0, 100.0, 0.0]\nPlaceIt.Subscribe(Place)\n' };
   const both = A.load({ builtIn: built.apps, atlas: [mine] });
-  const at = { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky' }] } } };
+  const at = { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }] } } };
   const n = both === F.FAIL ? null : L.fire(both.apps.scenes.circuit, 'PlaceIt', { V: 'home', I: 'moon', N: 'Moon' }, at, L.apply(at));
   C.ok('a person\'s app that lists /composer/Layers.Add adds a layer on top, as the composer does', !!n && n.done === 1 && at.views.home.layers.map(l => l.id).join() === 'moon,sky' && F.records().length === 0, JSON.stringify(F.records()));
   const sets = { format: 'exp7-app/1', id: 'grabber', name: 'Grabber', language: 14, owns: ['views'], using: [], uses: [], circuit: 'atlas := struct{views:[string]int}\nWipe()<transacts><decides>:void = { set Atlas.views = map{} }\nW.Subscribe(Wipe)\n' };
@@ -141,7 +148,7 @@ export async function layerComposer(load) {
   C.ok('a person\'s app that claims views is refused the claim: the composer owns it', grab !== F.FAIL && grab.owners.views === 'composer' && F.records().some(x => x.context === 'apps:grabber:owns:views'), JSON.stringify(F.records()));
   /* the bridge (phase 4) */
   const bsrc = (W.__blocks.find(b => b.key === 'composer-bridge') || {}).code || '';
-  C.ok('the bridge script is in the lean: Python, for composer 3, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 3 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
+  C.ok('the bridge script is in the lean: Python, for composer 4, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 4 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
     && CO.BRIDGE.url === 'http://127.0.0.1:47807' && /never reads or writes the atlas repo/.test(bsrc));
   const pr = CO.prompt();
   C.ok('Copy prompt copies the steps and the whole bridge script', pr.startsWith(CO.steps()) && pr.endsWith(CO.script()) && CO.script().trim() === bsrc.trim() && /python3 ~\/Exp7\/exp7-bridge\.py/.test(pr));
@@ -152,20 +159,20 @@ export async function layerComposer(load) {
   C.ok('a bridge code is XXXX-XXXX, typed in any case; anything else fails', F.context('t', () => CO.code(' a76c-c98f '), () => {}) === 'A76C-C98F'
     && ['', 'A76CC98F', 'A76C-C98G', 'A76C-C98F1'].every(t => F.context('t', () => CO.code(t), () => {}) === F.FAIL));
   const b1 = CO.start();
-  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 3 }) === true && b1.bridge === true && b1.route === 'layers');
+  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 4 }) === true && b1.bridge === true && b1.route === 'layers');
   const b2 = CO.start(); F.clear();
-  C.ok('a bridge for another composer version fails, and the composer runs without saving on this computer', CO.link(b2, { format: 'exp7-bridge/1', composer: 2 }) === F.FAIL
-    && b2.bridge === false && b2.route === 'setup' && /composer 2 and this is composer 3/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 2));
+  C.ok('a bridge for another composer version fails, and the composer runs without saving on this computer', CO.link(b2, { format: 'exp7-bridge/1', composer: 3 }) === F.FAIL
+    && b2.bridge === false && b2.route === 'setup' && /composer 3 and this is composer 4/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 3));
   const b3 = CO.start();
-  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 3 }, { composer: 3 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
-  const good = { format: 'exp7-view-draft/2', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky' }, { id: 'hills', name: 'Hills' }] };
+  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 4 }, { composer: 4 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
+  const good = { format: 'exp7-view-draft/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }, { id: 'hills', name: 'Hills', box: B0 }] };
   const with_ = o => Object.assign({}, good, o);
   F.clear();
-  C.ok('a draft is read as its view, layers top first', JSON.stringify(attempt(W, 'd', () => CO.fromDraft('home', good)).value) === '{"name":"Home","layers":[{"id":"sky","name":"Sky"},{"id":"hills","name":"Hills"}],"runs":{}}');
+  C.ok('a draft is read as its view, layers top first', JSON.stringify(attempt(W, 'd', () => CO.fromDraft('home', good)).value) === JSON.stringify({ name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }, { id: 'hills', name: 'Hills', box: B0 }], runs: {} }));
   const bads = { 'a key more': with_({ extra: 1 }), 'a key less': { format: good.format, id: 'home', name: 'Home' }, 'another format': with_({ format: 'exp7-view-draft/1' }),
     'an id that is not its file\'s': with_({ id: 'away' }), 'no name': with_({ name: '' }), 'a name of 61': with_({ name: 'x'.repeat(61) }),
-    '65 layers': with_({ layers: Array.from({ length: 65 }, (_, i) => ({ id: 'l' + i, name: 'L' })) }), 'a layer id twice': with_({ layers: [{ id: 'a', name: 'A' }, { id: 'a', name: 'B' }] }),
-    'a layer with a key more': with_({ layers: [{ id: 'a', name: 'A', z: 1 }] }), 'a layer with no name': with_({ layers: [{ id: 'a', name: '' }] }), 'not an object': [good] };
+    '65 layers': with_({ layers: Array.from({ length: 65 }, (_, i) => ({ id: 'l' + i, name: 'L', box: B0 })) }), 'a layer id twice': with_({ layers: [{ id: 'a', name: 'A', box: B0 }, { id: 'a', name: 'B', box: B0 }] }),
+    'a layer with a key more': with_({ layers: [{ id: 'a', name: 'A', z: 1 }] }), 'a layer with no name': with_({ layers: [{ id: 'a', name: '', box: B0 }] }), 'not an object': [good] };
   for (const [what, d] of Object.entries(bads)) C.ok('a draft with ' + what + ' fails', F.context('t', () => CO.fromDraft('home', d), () => {}) === F.FAIL);
   const t1 = CO.start(); CO.act(t1, 'composer:dismiss'); t1.fields.view = 'Mine'; CO.act(t1, 'composer:newview');
   F.clear();
@@ -186,7 +193,7 @@ export async function layerComposer(load) {
   /* the atlas repo (phase 5, 1.8.136) */
   const texts = L0 => L0.nodes.filter(n => n.vm && n.vm.t === 'text').map(n => n.vm.text);
   const sha = t => createHash('sha256').update(t).digest('hex'), AR = i => [{ name: i + '.svg', sha256: sha(i) }], art = (run, i) => ({ run, files: AR(i) });
-  const vf = (id, name, ls) => ({ format: 'exp7-view/2', id, name, layers: ls.map(([i, n]) => ({ id: i, name: n, art: AR(i) })) });
+  const vf = (id, name, ls) => ({ format: 'exp7-view/3', id, name, layers: ls.map(([i, n]) => ({ id: i, name: n, box: B0, art: AR(i) })) });
   const names = v => v.layers.map(l => l.id).join(',');
   F.clear();
   const r1 = CO.start(); CO.act(r1, 'composer:dismiss'); r1.fields.view = 'Home'; CO.act(r1, 'composer:newview');
@@ -197,7 +204,7 @@ export async function layerComposer(load) {
   C.ok('one layer of two past its stages: still not established', CO.toPush(r1).length === 0 && CO.established(r1, 'view1') === null);
   CO.pass(r1, 'view1', 'layer2', art('run1', 'layer2'));
   const p1 = CO.toPush(r1);
-  C.ok('every layer past its stages: established, and sent as exp7-view/2 with each layer\'s art, top first', p1.length === 1 && p1[0].id === 'view1' && JSON.stringify(p1[0].file) === JSON.stringify(vf('view1', 'Home', [['layer2', 'Hill'], ['layer1', 'Sky']])), JSON.stringify(p1));
+  C.ok('every layer past its stages: established, and sent as exp7-view/3 with each layer\'s art, top first', p1.length === 1 && p1[0].id === 'view1' && JSON.stringify(p1[0].file) === JSON.stringify(vf('view1', 'Home', [['layer2', 'Hill'], ['layer1', 'Sky']])), JSON.stringify(p1));
   C.ok('with it go the art files released here: each as art/SHA256.EXT, read from its run\'s folder through the bridge', JSON.stringify(p1[0].send) === JSON.stringify(['layer2', 'layer1'].map(i => ({ name: i + '.svg', sha256: sha(i), path: 'art/' + sha(i) + '.svg', from: '/art/view1/' + i + '/run1/' + i + '.svg' })))
     && CO.artPath({ name: 'a/b.png', sha256: sha('x') }) === 'art/' + sha('x') + '.png', JSON.stringify(p1[0].send));
   CO.pushed(r1, 'view1', p1[0].file);
@@ -239,7 +246,7 @@ export async function layerComposer(load) {
 
   /* reading the repo */
   const r2 = CO.start(); CO.act(r2, 'composer:dismiss');
-  const o2 = CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', value: { format: 'exp7-view/2', id: 'bad', name: 'Bad', layers: [{ id: 'x', name: 'X', art: AR('x'), more: 1 }] } }, { id: 'gone', why: 'could not be read (network/CORS failure)' }]);
+  const o2 = CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', value: { format: 'exp7-view/3', id: 'bad', name: 'Bad', layers: [{ id: 'x', name: 'X', box: B0, art: AR('x'), more: 1 }] } }, { id: 'gone', why: 'could not be read (network/CORS failure)' }]);
   C.ok('each repo file is its own fail point: a good one comes in with its layers past their stages, the bad ones are left out and said', o2.taken.join() === 'home' && o2.left.map(l => l.id).join() === 'bad,gone'
     && names(r2.atlas.views.home) === 'sky,hill' && CO.established(r2, 'home') !== null && CO.toPush(r2).length === 0 && /Left out from your atlas repo: views\/bad\.json/.test(r2.note.text), JSON.stringify(o2));
   CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', why: 'is not JSON' }]);
@@ -252,9 +259,9 @@ export async function layerComposer(load) {
   C.ok('a view gone from the repo stays here as a draft whose stages pass again, and is not sent back', 'home' in r2.atlas.views && CO.toPush(r2).length === 0 && CO.established(r2, 'home') === null);
 
   /* merging both sides */
-  const base = { name: 'Home', layers: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }] };
+  const base = { name: 'Home', layers: [{ id: 'a', name: 'A', box: B0 }, { id: 'b', name: 'B', box: B0 }, { id: 'c', name: 'C', box: B0 }] };
   const mg = (local, remote, keep) => attempt(W, 'm', () => CO.merge(base, local, remote, keep || [])).value;
-  const V = (name, ls) => ({ name, layers: ls.map(x => ({ id: x[0], name: x[1] || x[0].toUpperCase() })) });
+  const V = (name, ls) => ({ name, layers: ls.map(x => ({ id: x[0], name: x[1] || x[0].toUpperCase(), box: x[2] || B0 })) });
   C.ok('merge: a layer the repo added comes in below its upper neighbour there', names(mg(V('Home', [['a'], ['b'], ['c']]), V('Home', [['a'], ['n'], ['b'], ['c']]))) === 'a,n,b,c');
   C.ok('merge: a layer the repo added at the top goes on top', names(mg(V('Home', [['a'], ['b'], ['c'], ['m']]), V('Home', [['n'], ['a'], ['b'], ['c']]))) === 'n,a,b,c,m');
   C.ok('merge: a layer the repo removed goes when this computer left it alone', names(mg(V('Home', [['a'], ['b'], ['c']]), V('Home', [['a'], ['c']]))) === 'a,c');
@@ -262,11 +269,114 @@ export async function layerComposer(load) {
   C.ok('merge: a layer released here is this computer\'s change: the repo removing it does not take it away', names(mg(V('Home', [['a'], ['b'], ['c']]), V('Home', [['a'], ['c']]), ['b'])) === 'a,b,c');
   const nm = mg(V('Home', [['a', 'Ay'], ['b'], ['c']]), V('Start', [['a', 'Aye'], ['b', 'Bee'], ['c']]));
   C.ok('merge: names: one side\'s rename is taken, a clash keeps this computer\'s, the view\'s rename comes in', nm.name === 'Start' && nm.layers.map(l => l.name).join() === 'Ay,Bee,C');
+  const B1 = { x: 10, y: 0, w: 100, h: 100, turn: 0 }, B2 = { x: 0, y: 0, w: 50, h: 50, turn: 30 };
+  const bm = mg(V('Home', [['a', 'Ay'], ['b', 0, B1], ['c', 0, B1]]), V('Home', [['a', 0, B2], ['b', 'Bee'], ['c', 0, B2]]));
+  C.ok('merge: per field: a box moved on one side and a name changed on the other are both taken; where both moved it, this computer\'s box is kept',
+    JSON.stringify(bm.layers.map(l => [l.name, l.box])) === JSON.stringify([['Ay', B2], ['Bee', B1], ['C', B1]]), JSON.stringify(bm));
   C.ok('merge: only the repo reordered: its order is taken', names(mg(V('Home', [['a'], ['b'], ['c'], ['z']]), V('Home', [['c'], ['a'], ['b']]))) === 'c,a,b,z');
   C.ok('merge: both reordered: this computer\'s order is kept', names(mg(V('Home', [['b'], ['a'], ['c']]), V('Home', [['c'], ['a'], ['b']]))) === 'b,a,c');
   F.clear();
   const big = V('Home', Array.from({ length: 62 }, (_, i) => ['l' + i]).concat([['a'], ['b'], ['c']]).slice(0, 64));
   C.ok('merge: more than 64 layers joined fails', CO.merge(base, big, V('Home', [['a'], ['b'], ['c'], ['x1'], ['x2']]), []) === F.FAIL && F.records().some(f => /at most 64/.test(f.detail)));
+
+  /* composer 4 (1.8.157, after Ash's Photoshop-style composer, Matthew 2026-12-02 "Build it into ours"): each layer has a box,
+   * the layers view is a stage with each layer's live view and a gizmo on the picked one beside the Layers panel, and nothing
+   * is drawn behind the stage ("transparent / non-existant") */
+  C.ok('a box is exactly { x, y, w, h, turn }: in bounds it passes, anything else says why', CO.boxWhy(B0) === null && CO.boxWhy({ x: -100000, y: 100000, w: 100000, h: 0.5, turn: 180 }) === null
+    && [null, [], {}, { x: 0, y: 0, w: 1, h: 1 }, Object.assign({ z: 1 }, B0), Object.assign({}, B0, { w: 0 }), Object.assign({}, B0, { h: -1 }), Object.assign({}, B0, { x: 100001 }),
+      Object.assign({}, B0, { turn: -180 }), Object.assign({}, B0, { turn: 181 }), Object.assign({}, B0, { y: '0' }), Object.assign({}, B0, { w: Infinity })].every(b => typeof CO.boxWhy(b) === 'string'));
+  F.clear();
+  C.ok('a draft layer with no box, or a bad box, fails (an exp7-view-draft/2 file too, with no hint)', [{ id: 'a', name: 'A' }, { id: 'a', name: 'A', box: Object.assign({}, B0, { w: 0 }) }].every(l =>
+    F.context('t', () => CO.fromDraft('home', { format: 'exp7-view-draft/3', id: 'home', name: 'Home', layers: [l] }), () => {}) === F.FAIL)
+    && F.context('t', () => CO.fromDraft('home', { format: 'exp7-view-draft/2', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A' }] }), () => {}) === F.FAIL);
+  const g = CO.start(); CO.act(g, 'composer:dismiss'); g.fields.view = 'Stage'; CO.act(g, 'composer:newview');
+  g.fields.layer = 'Sky'; CO.act(g, 'composer:add');
+  const gv = g.atlas.views.view1;
+  C.ok('the first layer of a view takes the first box, and is picked', JSON.stringify(gv.layers[0].box) === JSON.stringify(CO.BOX.first) && g.pick === 'layer1');
+  CO.place(g, 'layer1', { x: 10, y: 20, w: 200, h: 100, turn: 90 });
+  g.fields.layer = 'Sun'; CO.act(g, 'composer:add');
+  C.ok('a new layer goes on top, picked, with a box that covers what the view shows (its reach, unturned)', gv.layers.map(l => l.id).join() === 'layer2,layer1' && g.pick === 'layer2'
+    && JSON.stringify(gv.layers[0].box) === JSON.stringify({ x: 60, y: -30, w: 100, h: 200, turn: 0 }), JSON.stringify(gv.layers[0].box));
+  F.clear();
+  C.ok('Layers.Place keeps a box the circuit takes', CO.place(g, 'layer2', { x: 5, y: 6.5, w: 40, h: 30, turn: -45 }) === true && JSON.stringify(gv.layers[0].box) === JSON.stringify({ x: 5, y: 6.5, w: 40, h: 30, turn: -45 }) && F.records().length === 0, JSON.stringify(F.records()));
+  F.clear();
+  C.ok('a box out of bounds is its own fail point: the layer keeps its box and the composer says why', CO.place(g, 'layer2', { x: 5, y: 6.5, w: 0, h: 30, turn: 0 }) === F.FAIL && gv.layers[0].box.w === 40
+    && /^That box was not kept: /.test(g.note.text) && F.records().some(x => x.context === 'composer:place'));
+  C.ok('placing a layer that is not in the view fails', F.context('t', () => CO.place(g, 'nope', B0), () => {}) === F.FAIL);
+  const cmp = (a, b) => Object.keys(b).every(k => Math.abs(a[k] - b[k]) < 0.02);
+  const f0 = { s: 0.5, ox: 100, oy: 50 }, bx = { x: 0, y: 0, w: 200, h: 100, turn: 0 };
+  C.ok('the stage shrinks the view to fit, never grows it, and centres it', JSON.stringify(CO.frameOf({ layers: [{ box: B0 }] }, [0, 0, 1000, 1000])) === JSON.stringify({ s: 1, ox: 340, oy: 340 })
+    && Math.abs(CO.frameOf({ layers: [{ box: B0 }] }, [0, 0, 200, 600]).s - (200 - 48) / 320) < 1e-9 && CO.frameOf({ layers: [] }, [0, 0, 100, 100]) === null);
+  C.ok('the gizmo: inside moves, a corner scales, just outside a corner turns, far away is nothing', JSON.stringify(CO.hitBox(bx, f0, 150, 75)) === '{"part":"move"}'
+    && JSON.stringify(CO.hitBox(bx, f0, 200, 100)) === '{"part":"corner","corner":2}' && JSON.stringify(CO.hitBox(bx, f0, 101, 51)) === '{"part":"corner","corner":0}'
+    && JSON.stringify(CO.hitBox(bx, f0, 215, 112)) === '{"part":"turn","corner":2}' && CO.hitBox(bx, f0, 400, 400) === null);
+  C.ok('move: a drag moves the box by the drag in view space', cmp(CO.moveBox(bx, f0, [0, 0], [10, -5]), { x: 20, y: -10, w: 200, h: 100, turn: 0 }));
+  C.ok('scale: the opposite corner stays put; the shape is kept unless free', cmp(CO.scaleBox(bx, f0, 2, [250, 100]), { x: 0, y: 0, w: 300, h: 150, turn: 0 })
+    && cmp(CO.scaleBox(bx, f0, 2, [250, 100], true), { x: 0, y: 0, w: 300, h: 100, turn: 0 }) && cmp(CO.scaleBox(bx, f0, 0, [150, 75], true), { x: 100, y: 50, w: 100, h: 50, turn: 0 })
+    && CO.scaleBox(bx, f0, 2, [0, 0], true).w === 1);
+  C.ok('scale on a turned box keeps its opposite corner where it was', (() => { const t = { x: 0, y: 0, w: 200, h: 100, turn: 90 }, s2 = CO.scaleBox(t, f0, 2, [125, 125], true), s3 = CO.scaleBox(t, f0, 2, [125, 175], true);
+    /* corner 2 sits at view (50, 150) and corner 0 at (150, -50); dragging corner 2 down 100 makes the box 100 wider */
+    return cmp(s2, t) && cmp(s3, { x: -50, y: 50, w: 300, h: 100, turn: 90 }); })());
+  C.ok('turn: the box turns about its centre by the angle swept; Shift snaps to 15 degree steps; it stays above -180 and at most 180',
+    cmp(CO.turnBox(bx, f0, [200, 75], [150, 125]), Object.assign({}, bx, { turn: 90 })) && CO.turnBox(bx, f0, [200, 75], [200, 80], true).turn === 0
+    && CO.turnBox(Object.assign({}, bx, { turn: 170 }), f0, [200, 75], [150, 125]).turn === -100 && CO.turnBox(bx, f0, [200, 75], [100, 75]).turn === 180);
+
+  /* the stage on screen: grab, drag, drop */
+  const s9 = await lay(g, 1240);
+  const stn = s9.L ? s9.L.nodes.find(n => Array.isArray(n.stage)) : null;
+  C.ok('the stage lays out at 1240 beside the Layers panel with no failure, and nothing is drawn behind it', !s9.failed && s9.records.length === 0 && !!stn && !!g.shown && g.shown.frame !== null
+    && stn.items.length > 0 && !stn.items.some(it => it[0] === 'rect' || it[0] === 'rrect'), JSON.stringify(s9.records));
+  const pk = gv.layers[0].box, fr = g.shown.frame, cx = fr.ox + (pk.x + pk.w / 2) * fr.s, cy = fr.oy + (pk.y + pk.h / 2) * fr.s;
+  C.ok('a press on the picked layer grabs it to move; a press off every layer does nothing', CO.grab(g, cx, cy) === true && g.drag.part === 'move' && g.drag.lid === 'layer2');
+  CO.drag(g, cx + 10 * fr.s, cy);
+  C.ok('while it is dragged the stage shows the new box and the layer keeps its own', g.drag.box.x === 15 && gv.layers[0].box.x === 5);
+  C.ok('the release places it', CO.drop(g) === true && gv.layers[0].box.x === 15 && g.drag === null);
+  CO.grab(g, cx + 10 * fr.s, cy);
+  C.ok('a release where it started changes nothing', CO.drop(g) === null && gv.layers[0].box.x === 15);
+  CO.grab(g, cx + 10 * fr.s, cy); CO.drag(g, cx + 60 * fr.s, cy); CO.cancel(g);
+  C.ok('cancel (Escape, or the browser took the pointer) keeps the box', gv.layers[0].box.x === 15 && g.drag === null);
+  const l1 = gv.layers[1].box;
+  C.ok('a press on another shown layer picks it', CO.grab(g, g.shown.frame.ox + (l1.x + l1.w / 2) * g.shown.frame.s, g.shown.frame.oy + (l1.y + l1.h / 2) * g.shown.frame.s) === true && g.pick === 'layer1' && (CO.cancel(g), true));
+  CO.act(g, 'composer:pick:layer2');
+  C.ok('picking from the panel picks; a hidden layer is not drawn, picked or grabbed, and Show brings it back', g.pick === 'layer2' && CO.act(g, 'composer:eye:layer2') !== F.FAIL
+    && (await lay(g, 1240), CO.grab(g, cx + 10 * fr.s, cy)) === false && CO.act(g, 'composer:eye:layer2') !== F.FAIL && (await lay(g, 1240), CO.grab(g, cx + 10 * fr.s, cy)) === true && (CO.cancel(g), true));
+  for (const w of [390, 760, 1240]) {
+    const sl = await lay(g, w);
+    C.ok('the layers view with its stage lays out at ' + w + ' with no failure', !sl.failed && sl.records.length === 0 && sl.L.nodes.some(n => Array.isArray(n.stage)) && sl.hits.includes('composer:pick:layer1'), JSON.stringify(sl.records));
+  }
+  C.ok('the stage and its column draw no background of their own', (() => { const sl = s9.L.nodes.filter(n => n.key && /stagecol|:stage$/.test(String(n.key))); return sl.every(n => !(n.items || []).some(it => it[0] === 'rect' || it[0] === 'rrect')); })());
+
+  /* an established view: a new box goes live at once */
+  const r5 = CO.start(); CO.act(r5, 'composer:dismiss');
+  CO.repo(r5, [{ id: 'home', value: vf('home', 'Home', [['a', 'A']]) }]); r5.view = 'home';
+  C.ok('on an established view a new box is sent at once', CO.toPush(r5).length === 0 && CO.place(r5, 'a', { x: 1, y: 2, w: 30, h: 40, turn: 5 }) === true
+    && CO.toPush(r5).length === 1 && JSON.stringify(CO.toPush(r5)[0].file.layers[0].box) === JSON.stringify({ x: 1, y: 2, w: 30, h: 40, turn: 5 }));
+
+  /* a layer's live view: one art pack */
+  const pack = (pieces) => ({ format: 'exp7-art-pack/1', pack: 'sky', version: 1, pieces });
+  const piece = (o) => Object.assign({ component: 'Layer', slot: 'layer.art', pack: 'sky', version: 1, viewBox: [0, 0, 10, 10], fit: 'stretch', supports: { w: [1, 100000], h: [1, 100000] },
+    variants: { layer: { idle: [['rect', 0, 0, 10, 10, { token: 'accent' }]] } }, motion: { loop: null, transitions: 'state-table' }, references: ['test'], source: 'sky.svg' }, o || {});
+  const JS = i => [{ name: i + '.json', sha256: sha(i + 'json') }];
+  const r6 = CO.start(); CO.act(r6, 'composer:dismiss');
+  CO.repo(r6, [{ id: 'home', value: { format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, art: JS('a') }, { id: 'b', name: 'B', box: B0, art: AR('b') }] } }]); r6.view = 'home';
+  const want = CO.artWant(r6);
+  C.ok('a layer whose art is one .json pack wants it read from the repo; one with no pack says why', want.length === 1 && want[0].layer === 'a' && want[0].from === 'repo' && want[0].path === 'art/' + sha('ajson') + '.json'
+    && r6.art.home.b.why === 'its art has no .json art pack', JSON.stringify(want));
+  F.clear();
+  C.ok('an art pack with no Layer piece is its own fail point and says why', CO.artTake(r6, want[0], { value: pack([piece({ slot: 'other' })]) }) === F.FAIL && /no Layer \/ layer.art piece/.test(r6.art.home.a.why)
+    && F.records().some(x => x.context === 'composer:art:home:a'));
+  C.ok('a pack read once is not wanted again, until its source changes', CO.artWant(r6).length === 0);
+  delete r6.art.home.a;
+  C.ok('a good pack gives the layer its live view, drawn in its box on the stage and in its row', CO.artTake(r6, CO.artWant(r6)[0], { value: pack([piece()]) }) === true && !!r6.art.home.a.piece);
+  const s10 = await lay(r6, 760), st10 = s10.L.nodes.find(n => Array.isArray(n.stage));
+  C.ok('the stage draws the live view as paths (turned with its box), and the row\'s thumbnail too', !s10.failed && s10.records.length === 0 && st10.items.filter(it => it[0] === 'path').length >= 1
+    && s10.L.nodes.some(n => n.vm && n.vm.t === 'thumb' && n.items.some(it => it[0] === 'path')), JSON.stringify(s10.records));
+  C.ok('moved(): a rect becomes a path through the transform, a border a stroke, a gradient takes the transform', (() => {
+    const M = [0, 1, -1, 0, 10, 20], out = CO.moved([['rect', 0, 0, 2, 1, 1], ['border', 0, 0, 4, 4, 0, 2, 1], ['rect', 0, 0, 1, 1, { gradient: 1, kind: 0, spread: 0, p: [0, 0, 1, 0, 0, 0], stops: [] }]], M, 2);
+    return out[0][0] === 'path' && JSON.stringify(out[0][1][0]) === '["M",10,20]' && JSON.stringify(out[0][1][1]) === '["L",10,22]' && out[1][0] === 'stroke' && out[1][3].width === 4
+      && JSON.stringify(out[2][2].m) === JSON.stringify(M); })());
+  C.ok('a read that failed shows nothing and says why in the layer\'s row', CO.artTake(r6, { view: 'home', layer: 'a', key: 'x' }, { why: 'it could not be read' }) === F.FAIL && r6.art.home.a.why === 'it could not be read'
+    && texts((await lay(r6, 760)).L).some(t => /No live view: it could not be read/.test(t)));
 
   /* the push's second try, and its end */
   const r3 = CO.start(); CO.act(r3, 'composer:dismiss');
@@ -284,10 +394,10 @@ export async function layerComposer(load) {
   CO.pass(r3, 'home', 'b', art('run1', 'b'));
   C.ok('then it is sent again', !('home' in r3.held) && CO.toPush(r3).length === 1 && names(CO.toPush(r3)[0].file) === 'n,b');
   F.clear();
-  C.ok('a repo file that is not exp7-view/2 is refused, exp7-view/1 too (no upgrade)', CO.fromRepo('home', { format: 'exp7-view-draft/1', id: 'home', name: 'Home', layers: [] }) === F.FAIL && CO.fromRepo('away', vf('home', 'Home', [])) === F.FAIL
-    && CO.fromRepo('home', { format: 'exp7-view/1', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A' }] }) === F.FAIL
-    && JSON.stringify(attempt(W, 'r', () => CO.fromRepo('home', vf('home', 'Home', [['a', 'A']]))).value) === JSON.stringify({ name: 'Home', layers: [{ id: 'a', name: 'A', art: AR('a') }] }));
-  const vx = arts => ({ format: 'exp7-view/2', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', art: arts }] });
+  C.ok('a repo file that is not exp7-view/3 is refused, exp7-view/1 too (no upgrade)', CO.fromRepo('home', { format: 'exp7-view-draft/1', id: 'home', name: 'Home', layers: [] }) === F.FAIL && CO.fromRepo('away', vf('home', 'Home', [])) === F.FAIL
+    && CO.fromRepo('home', { format: 'exp7-view/1', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0 }] }) === F.FAIL
+    && JSON.stringify(attempt(W, 'r', () => CO.fromRepo('home', vf('home', 'Home', [['a', 'A']]))).value) === JSON.stringify({ name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, art: AR('a') }] }));
+  const vx = arts => ({ format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, art: arts }] });
   const artBads = { 'no art': [], 'a .blend file': [{ name: 'a.blend', sha256: sha('a') }], 'a file outside its folder': [{ name: '../a.svg', sha256: sha('a') }], 'a name twice': AR('a').concat(AR('a')),
     'a hash that is not a sha256': [{ name: 'a.svg', sha256: 'abc' }], '33 files': Array.from({ length: 33 }, (_, i) => ({ name: i + '.svg', sha256: sha('a') })), 'a key more': [{ name: 'a.svg', sha256: sha('a'), size: 1 }] };
   for (const [what, a] of Object.entries(artBads)) C.ok('a repo layer with ' + what + ' as its art is refused', CO.fromRepo('home', vx(a)) === F.FAIL);
@@ -316,7 +426,7 @@ export async function layerComposer(load) {
   C.ok('no approval before the agent has written the stage', CO.act(a1, 'composer:approve:0') === F.FAIL && /not waiting for your review/.test(a1.note.text));
   /* the agent writes stage 1 into the draft; the composer takes it */
   const d1 = CO.draft(a1, 'view1'); d1.layers[0].run.stages[0] = stg('a', 'Three reference photos', [{ name: 'refs/sky1.png', sha256: H('b') }]);
-  C.ok('the draft carries the run: approved null for each stage, asked null', d1.format === 'exp7-view-draft/2' && d1.layers[0].run.approved.every(x => x === null) && d1.layers[0].run.asked === null);
+  C.ok('the draft carries the run: approved null for each stage, asked null', d1.format === 'exp7-view-draft/3' && d1.layers[0].run.approved.every(x => x === null) && d1.layers[0].run.asked === null);
   CO.take(a1, [{ id: 'view1', value: d1 }], []);
   C.ok('what the agent wrote comes in: stage 1 waits for review, stage 2 waits', CO.stageState(a1, 'view1', 'layer1', 0) === 'review' && CO.stageState(a1, 'view1', 'layer1', 1) === 'later');
   const g8 = await lay(a1, 390);
@@ -374,11 +484,11 @@ export async function layerComposer(load) {
     'a file with an absolute path': rw({ stages: [stg('a', '', [{ name: '/x.png', sha256: H('a') }])].concat(Array(7).fill(null)) }), '33 files': rw({ stages: [stg('a', '', Array.from({ length: 33 }, (_, i) => ({ name: 'f' + i, sha256: H('a') })))].concat(Array(7).fill(null)) }),
     'a text of 2001': rw({ stages: [stg('a', 'x'.repeat(2001))].concat(Array(7).fill(null)) }) };
   for (const [what, r] of Object.entries(runBads)) C.ok('a run with ' + what + ' fails', F.context('t', () => CO.fromRun(r), () => {}) === F.FAIL);
-  const dl = { format: 'exp7-view-draft/2', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', run: rw({ id: 'bad id!' }) }, { id: 'sea', name: 'Sea' }] };
+  const dl = { format: 'exp7-view-draft/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, run: rw({ id: 'bad id!' }) }, { id: 'sea', name: 'Sea', box: B0 }] };
   C.ok('a draft whose run is broken is left out whole', F.context('t', () => CO.fromDraft('home', dl), () => {}) === F.FAIL);
-  C.ok('a repo view never carries a run', CO.fromRepo('home', { format: 'exp7-view/2', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', run: rb }] }) === F.FAIL
-    && CO.fromRepo('home', { format: 'exp7-view/2', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', art: AR('sky'), run: rb }] }) === F.FAIL);
-  C.ok('the prompt tells the agent the stages, the draft shape and that only the person approves', /exp7-view-draft\/2/.test(CO.steps()) && CO.STAGES.every(g => CO.steps().includes(g.name)) && /Never\s+write approved or asked yourself/.test(CO.steps().replace(/\s+/g, ' ')));
+  C.ok('a repo view never carries a run', CO.fromRepo('home', { format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, run: rb }] }) === F.FAIL
+    && CO.fromRepo('home', { format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, art: AR('sky'), run: rb }] }) === F.FAIL);
+  C.ok('the prompt tells the agent the stages, the draft shape and that only the person approves', /exp7-view-draft\/3/.test(CO.steps()) && CO.STAGES.every(g => CO.steps().includes(g.name)) && /Never\s+write approved or asked yourself/.test(CO.steps().replace(/\s+/g, ' ')));
   C.ok('the prompt tells the agent where a run\'s files go and what the layer\'s art is', CO.steps().includes('~/Exp7/drafts/art/VIEW/LAYER/RUN') && /Views stage's files are the layer's art: 1 to 32 files, each \.svg, \.png, \.webp, \.json, at most/.test(CO.steps()));
 
   /* the real bridge script, on a made-up folder */
@@ -395,16 +505,16 @@ export async function layerComposer(load) {
     r => { let b = ''; r.on('data', d => { b += d; }); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: b })); });
     rq.on('error', e => res({ status: 0, body: String(e) })); if (o.body !== undefined) rq.write(o.body); rq.end(); });
   const hello = await ask('/bridge');
-  C.ok('it says who it is: exp7-bridge/1 for composer 3, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
+  C.ok('it says who it is: exp7-bridge/1 for composer 4, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
   C.ok('without its code it refuses', (await ask('/bridge', { code: false })).status === 403 && (await ask('/drafts', { headers: { 'X-Exp7-Bridge': 'AAAA-AAAA' } })).status === 403);
   C.ok('it answers only to this computer\'s own names (no other site pointed here)', (await ask('/bridge', { headers: { Host: 'example.com:47807' } })).status === 403);
   const pre = await ask('/drafts', { method: 'OPTIONS', code: false, headers: { Origin: 'null', 'Access-Control-Request-Private-Network': 'true' } });
   C.ok('its preflight lets the platform\'s page ask it, from this computer', pre.status === 204 && pre.headers['access-control-allow-private-network'] === 'true' && pre.headers['access-control-allow-headers'].includes('X-Exp7-Bridge'));
-  const body = JSON.stringify(CO.draft(Object.assign(CO.start(), { atlas: { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky' }] } } } }), 'home'));
+  const body = JSON.stringify(CO.draft(Object.assign(CO.start(), { atlas: { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }] } } } }), 'home'));
   const put = await ask('/drafts/home', { method: 'PUT', body, headers: { 'Content-Type': 'application/json' } });
   const list = await ask('/drafts'), back = await ask('/drafts/home');
   C.ok('it keeps what the composer writes, lists it by sha and gives it back as the same view', put.status === 200 && JSON.parse(list.body).drafts.length === 1 && JSON.parse(list.body).drafts[0].sha === JSON.parse(put.body).sha
-    && back.body === body && existsSync(join(drafts, 'home.json')) && JSON.stringify(attempt(W, 'b', () => CO.fromDraft('home', JSON.parse(back.body))).value) === '{"name":"Home","layers":[{"id":"sky","name":"Sky"}],"runs":{}}', put.body + list.body);
+    && back.body === body && existsSync(join(drafts, 'home.json')) && JSON.stringify(attempt(W, 'b', () => CO.fromDraft('home', JSON.parse(back.body))).value) === JSON.stringify({ name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }], runs: {} }), put.body + list.body);
   C.ok('it refuses a write that is not a draft for that id, one over 1 MiB, and a name that is not an id', (await ask('/drafts/away', { method: 'PUT', body })).status === 400
     && (await ask('/drafts/big', { method: 'PUT', body: 'x'.repeat(1048577) })).status === 413 && (await ask('/drafts/..%2Fx', { method: 'PUT', body })).status === 404 && (await ask('/drafts/nope')).status === 404);
   /* the art the agent made, in a run's folder */

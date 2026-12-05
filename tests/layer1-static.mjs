@@ -385,6 +385,8 @@ export async function layer1(W) {
     C.ok('exp7-vm reads what may be missing through readers that give nothing', /var VM_NONE = Object\.freeze\(\{\}\), VM_NO_LIST = Object\.freeze\(\[\]\);/.test(raw) && /function vmStr\(v\) \{ return v == null \|\| v === false \? '' : String\(v\); \}/.test(raw));
     C.ok('a grid makes up no 7 columns or 80 high cells, and a space no 6 high', /if \(!\(nm\.cols > 0\) \|\| !\(nm\.cellH > 0\)\) return 0;/.test(raw) && !/nm\.h \|\| 6/.test(raw));
     C.ok('the hover lift and press scale come only from the motion config', !/\.lift \|\| 2|\.scale \|\| 0\.97/.test(raw) && /if \(typeof hl !== 'number' \|\| typeof ps !== 'number'\) return;/.test(raw));
+    C.ok('a hover that sets other lifted nodes down gives each its own centre (a tween with none threw on every frame, 1.8.157)', !/this\.to\(down, \[0, 0, 1\], trMs\('hover', 'idle', 180\), 'soft'\);/.test(raw)
+      && /down\.forEach\(function \(id\) \{ var d = self\.view\.byId && self\.view\.byId\.get\(id\); if \(d\) self\.to\(\[id\], \[0, 0, 1\], trMs\('hover', 'idle', 180\), 'soft', ctr\(d\)\); \}\);/.test(raw));
     const vh = (W.__blocks.find(b => b.key === 'views-host') || {}).code || '';
     C.ok('a calendar day with no risk says none (not null)', /risk:rk\?rk\.c:'none',/.test(vh));
     const o = W.Exp7VM.options(undefined), o2 = W.Exp7VM.options({ board: { toolbar: ['new'] } });
