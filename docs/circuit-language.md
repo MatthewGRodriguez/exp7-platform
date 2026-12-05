@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -822,6 +822,57 @@ Place.Subscribe(PlaceLayer)
 - **The prompt** tells the agent the box rules and the live view: one `.json` art pack with that piece, its items in the
   piece's viewBox, and no background.
 - Not built: skewing, distorting or perspective, moving the turn's pivot, locking a layer.
+
+### Depths, removing views, x and y, and the grid (1.8.161, composer 6)
+
+Matthew, 2026-12-05: "I should be able to remove views, there needs to be a positioning grid too, and a way on the layer
+to enter in it's x, y. Make layers on the same depth". "Same depth" is read as several layers sharing one place in the
+stack, side by side, the way canvas slots share a ZOrder: they are drawn at the same height, so they must not overlap. The
+layers decisions stand (higher in the list is higher on screen, a new layer goes on top, Add, Remove, Up and Down, edits to
+an established view go live at once).
+
+```verse
+Layers<public> := module:
+    layer<public> := struct{id:string, name:string, box:box, depth:int}
+    RemoveView<public>(View:string)<transacts><decides>:void = ...
+    Join<public>(View:string, Id:string)<transacts><decides>:void = ...
+RemoveView.Subscribe(DropView)
+Join.Subscribe(JoinLayer)
+```
+
+- **A layer's depth** is a whole number, 1 at the bottom. A view's depths are 1 to K with none missing, and its layers are
+  listed highest depth first (top first, as before); layers on one depth keep their order in the list. The circuit keeps it
+  so after every change (`Settle`). A new layer goes on top on a depth of its own.
+- **Layers on one depth never overlap.** Their turned boxes may touch. The circuit has no sine or cosine, so the composer
+  checks this before it fires `Place` or `Join`, and again when it reads a draft or a repo file or joins both sides' changes;
+  a layer that would overlap one on its depth fails alone and says which ("it would overlap C, which is on that depth").
+- **Up and Down** move a layer to a depth of its own: from a shared depth to one just above or below it, and from a depth of
+  its own past the next depth. They fail only for a layer alone at the top or the bottom (those buttons can't be pressed).
+  **Join above** puts the layer on the depth above, beside the layers there, and fails when there is none.
+- **Each row** says "Depth N of K", and who shares it ("beside B"). The layer's context view says its depth too.
+- **Removing a view** takes two presses: Remove view, then Remove it (or Keep it), which says what goes. It fires
+  `Layers.RemoveView`, and the composer forgets the view's runs, approvals, asks, releases and hidden layers. The shell
+  deletes its draft through the bridge (`DELETE /drafts/ID`) and its file in the atlas repo; while the composer is open a
+  removed view's draft or repo file is never taken back, and its id is never reused. If the page reloads before a delete
+  lands, the view comes back from that file.
+- **x and y.** The picked layer shows X and Y fields and Move (Enter in either works too): its top-left corner before it
+  turns, in view pixels, as plain numbers ("120", "-40.5"). Its size and turn stay. A number out of bounds, or a place where
+  it would overlap a layer on its depth, fails alone and says why. Picking or dragging a layer fills the fields with where
+  it is.
+- **The positioning grid.** Type a step (1 to 10000 view pixels, 20 to start) and Show grid. The stage draws a line at
+  each whole number of steps from the view's origin, never closer than 8 screen pixels (every few steps instead), with the
+  `Gizmo` component's `gizmo.grid` piece (variant `line`, swappable). While it shows, a move puts the layer's corner on the
+  grid and a scale keeps its width and height whole steps, at least one. The grid is the composer's own, not saved, and its
+  own fail point (`composer.grid`): with no grid art the layers and the gizmo still show.
+- **Files.** Drafts are `exp7-view-draft/4` and repo files `exp7-view/4`, each layer `{ id, name, box, depth }` (a repo
+  layer `{ id, name, box, depth, art }`). A `/3` file fails with no hint and is left out alone; the agent writes it again from
+  the composer 6 prompt. The bridge is for composer 6, keeps only `exp7-view-draft/4`, and deletes a draft on
+  `DELETE /drafts/ID`.
+- **Merge** keeps which layers share a depth from the side that changed it (this computer's when both did): two layers next
+  to each other in the joined order share a depth when that side has them on one, and the depths are then counted from the
+  bottom. Two layers that would overlap on one depth fail the join.
+- **The prompt** (step 4) tells the agent about depths, that layers on one depth never overlap, and that a removed view's
+  draft is never written again.
 
 ### Budget in the app format (1.8.139, phase A7)
 
