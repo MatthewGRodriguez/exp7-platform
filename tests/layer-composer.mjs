@@ -47,6 +47,10 @@
  *   depth, beside or past its neighbours, Join above puts it on the depth above; a view is removed in two presses, its draft and
  *   repo files deleted and never taken back while the composer is open; a layer's x and y are typed; the grid shows lines every
  *   step and snaps moves and corners to it; merge keeps which layers share a depth from the side that changed it.
+ * - Move moves the layer (1.8.163): a Move inside what the stage shows changes only the layer; one past it grows the stage's window
+ *   to take the layer in, so the layer is not put back in the middle and the view's origin stays on the stage.
+ * - a drag on the stage never scrolls the page (1.8.163): the stage is a drag node with no act; on a real scene a drag on it in any
+ *   direction leaves the page's scroll where it was, and a drag below it still scrolls.
  * - the stage stays put, whole grid cells (1.8.162, Matthew 2026-12-05): after a drag the stage keeps the window it showed, so the
  *   dropped layer stays where it was let go; a layer that leaves the window, or another view, frames it to fit again; the grid
  *   draws whole cells only, no line past the stage and each line from the first line across to the last.
@@ -682,8 +686,11 @@ export async function layerComposer(load) {
   C.ok('...and so does every layout after it', (await lay(d7, 760), sj(d7.shown.frame) === sj(f71)));
   C.ok('the kept window is in view space: the stage\'s height follows it, not the moved layers', ['aspect', 'kept', 'fitWin'].every(n => typeof CO[n] === 'function') && CO.aspect(d7, v7()) === Math.min(1.25, Math.max(0.4, r71[3] / r71[2]))
     && sj(CO.kept(d7, v7())) === sj(d7.win.r) && Math.abs(CO.fitWin(d7.win.r, r71).s - f71.s) < 1e-9);
+  const w70 = d7.win.r.slice(), inW = (o, i) => o[0] <= i[0] + 1e-6 && o[1] <= i[1] + 1e-6 && o[2] >= i[2] - 1e-6 && o[3] >= i[3] - 1e-6;
   CO.place(d7, 'layer1', { x: 3000, y: 0, w: 100, h: 100, turn: 0 }); await lay(d7, 760);
-  C.ok('a layer that leaves the window frames the stage again, to fit every layer', typeof CO.kept === 'function' && CO.kept(d7, v7()) !== null && sj(d7.shown.frame) === sj(CO.frameOf(v7(), d7.shown.rect)) && sj(d7.shown.frame) !== sj(f71), sj(d7.shown.frame));
+  /* 1.8.163 (Matthew: Move "should move the layer"): it no longer frames the stage on the layers again */
+  C.ok('a layer that leaves the window grows it to take the layer in: what the stage showed stays in it, and the stage is not framed on the layers again', typeof CO.kept === 'function' && CO.kept(d7, v7()) !== null
+    && inW(d7.win.r, w70) && inW(d7.win.r, [3000, 0, 3100, 100]) && sj(d7.shown.frame) !== sj(CO.frameOf(v7(), d7.shown.rect)) && sj(d7.shown.frame) !== sj(f71), sj([w70, d7.win.r, d7.shown.frame]));
   CO.place(d7, 'layer1', { x: 150, y: 120, w: 100, h: 100, turn: 0 }); await lay(d7, 760); const f73 = d7.shown.frame;
   d7.view = 'view2'; await lay(d7, 760); d7.view = 'view1'; await lay(d7, 760);
   C.ok('another view does not keep this one\'s window: coming back frames it to fit', sj(d7.shown.frame) === sj(CO.frameOf(v7(), d7.shown.rect)), sj([f73, d7.shown.frame]));
@@ -700,6 +707,33 @@ export async function layerComposer(load) {
   C.ok('...so the top row and the left column are whole cells, one step from the next line', (g => { const xs = g.filter(r => r[2] === 1).map(r => r[0] + 0.5).sort((a, b) => a - b), ys = g.filter(r => r[3] === 1).map(r => r[1] + 0.5).sort((a, b) => a - b);
     return xs[0] === 13 && xs[1] - xs[0] === 10 && ys[0] === 27 && ys[1] - ys[0] === 10 && xs[xs.length - 1] === 403 && ys[ys.length - 1] === 317; })(gridAt(10, { s: 1, ox: 13, oy: 27 }, gR)));
   C.ok('a stage too small for one whole cell draws no grid lines', sj(gridAt(10, { s: 1, ox: 0, oy: 0 }, [0, 0, 9, 9])) === '[]');
+
+  /* Move moves the layer and the grid stays put (1.8.163, Matthew 2026-12-05: "I think the move button moves the grid not the
+     layer", "it should move the layer") */
+  { const d8 = CO.start(); CO.act(d8, 'composer:dismiss'); d8.fields.view = 'Move'; CO.act(d8, 'composer:newview'); d8.view = 'view1'; d8.fields.layer = 'Hill'; CO.act(d8, 'composer:add');
+    const v8 = () => d8.atlas.views.view1, b8 = () => v8().layers[0].box, scr = (f, p) => [f.ox + p[0] * f.s, f.oy + p[1] * f.s];
+    await lay(d8, 760); CO.act(d8, 'composer:pick:layer1'); const f80 = d8.shown.frame, w80 = d8.win.r.slice(), o80 = scr(f80, [0, 0]);
+    d8.fields.x = String(b8().x + 10); d8.fields.y = String(b8().y + 8); const m1 = CO.act(d8, 'composer:xy'); await lay(d8, 760);
+    C.ok('a Move inside what the stage shows moves the layer on screen and nothing else: the stage frame (and its grid) stays put', m1 !== F.FAIL && sj(d8.shown.frame) === sj(f80)
+      && sj(scr(d8.shown.frame, [b8().x, b8().y])) === sj(scr(f80, [b8().x, b8().y])) && scr(d8.shown.frame, [b8().x, b8().y])[0] - o80[0] === (b8().x) * f80.s, sj([f80, d8.shown.frame, b8()]));
+    const w81 = d8.win.r.slice(); d8.fields.x = '2000'; d8.fields.y = '900'; const m2 = CO.act(d8, 'composer:xy'); const s82 = await lay(d8, 760), f82 = d8.shown.frame, l82 = scr(f82, [2000, 900]), o82 = scr(f82, [0, 0]);
+    C.ok('a Move past what the stage shows moves the layer there: the layer is not put back in the middle, the view\'s origin stays on the stage, and the layer is right of it and below it', m2 !== F.FAIL && !s82.failed && s82.records.length === 0
+      && sj(f82) !== sj(CO.frameOf(v8(), d8.shown.rect)) && b8().x === 2000 && b8().y === 900 && d8.win.r[0] <= w81[0] && d8.win.r[1] <= w81[1]
+      && o82[0] >= d8.shown.rect[0] - 1e-6 && o82[1] >= d8.shown.rect[1] - 1e-6 && l82[0] > o82[0] && l82[1] > o82[1]
+      && l82[0] + b8().w * f82.s <= d8.shown.rect[0] + d8.shown.rect[2] + 1e-6 && l82[1] + b8().h * f82.s <= d8.shown.rect[1] + d8.shown.rect[3] + 1e-6, sj([w80, w81, d8.win.r, f82, d8.shown.rect])); }
+
+  /* a drag on the stage never scrolls the page (1.8.163, Matthew 2026-12-05: "When I drag vertically the scroll jumps then resets the
+     position", "just moving horizontally it scrolls vertically"): the stage is a drag node with no act, so on a real scene a press
+     on it and a move past the drag threshold, either way, leave the page's scroll group where it was */
+  { const s8 = await lay(d7, 760), st8 = s8.L.nodes.find(n => Array.isArray(n.stage)), NF = W.JRender.NF, JV = W.JRViews;
+    C.ok('the stage is a drag node: its hit is the stage, and it has no act of its own', !!st8 && (st8.flags & NF.HIT) !== 0 && (st8.flags & NF.DRAG) !== 0 && sj(st8.hit) === sj(st8.stage) && !(st8.vm && st8.vm.act),
+      sj(st8 && [st8.flags, st8.hit, st8.stage]));
+    const core = await JV.core(), vh = Math.round(st8.stage[1] + st8.stage[3] + 80), sc = core.createScene(s8.L.W, vh, 1); sc.load(JV.fullDL(s8.L, s8.L.W, vh)); sc.dragThreshold(4);
+    const px = st8.stage[0] + st8.stage[2] / 2, py = st8.stage[1] + st8.stage[3] / 2, drags = [[0, -90], [0, 70], [120, 0], [-120, 3], [80, -60]];
+    const scrolls = drags.map(([dx, dy]) => { sc.scroll(JV.GID, 0, 0); sc.pointer(1, px, py, 1); for (let k = 1; k <= 6; k++) sc.pointer(0, px + dx * k / 6, py + dy * k / 6, 1); sc.pointer(2, px + dx, py + dy, 0); return sc.scrollPos(JV.GID); });
+    C.ok('the page can scroll (its content is taller than the scene), and a drag on the stage, up, down, across or diagonal, never scrolls it', s8.L.H > vh && scrolls.every(p => p[0] === 0 && p[1] === 0), sj([s8.L.H, vh, scrolls]));
+    const oy = st8.stage[1] + st8.stage[3] + 40; sc.scroll(JV.GID, 0, 0); sc.pointer(1, px, oy, 1); for (let k = 1; k <= 6; k++) sc.pointer(0, px, oy - 5 * k, 1); sc.pointer(2, px, oy - 30, 0);
+    C.ok('...while a drag below the stage still scrolls the page', sc.scrollPos(JV.GID)[1] > 0, sj(sc.scrollPos(JV.GID))); }
 
   /* the real bridge script, on a made-up folder */
   const dir = mkdtempSync(join(tmpdir(), 'exp7-bridge-')), py = join(dir, 'exp7-bridge.py'), drafts = join(dir, 'drafts');
