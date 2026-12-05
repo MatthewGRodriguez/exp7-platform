@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -752,6 +752,57 @@ Exp7Composer.pass(st, vid, lid, art)    // art = { run, files }: true, or FAIL
 Exp7Composer.toPush(st)                 // [{ id, file, send: [{ name, sha256, path, from }] }]
 Exp7Composer.merge(base, local, remote, keep)
 ```
+
+### The stage: boxes, live views and the gizmo (1.8.157, composer 4)
+
+Ash's composer on the workflow page had a Photoshop-style layout: a stage with each layer drawn where it sits, a gizmo on
+the chosen layer, and a layers list beside it. Matthew (2026-12-02): "the composer given from them had gizmos with actual
+views of the layering it was a photoshop esc layout I liked that", "Build it into ours", and of the background "I like
+that the background is transparent", "transparent / non-existant". Composer 4 builds that layout into ours; the layers
+decisions stand (higher in the list is higher on screen, a new layer goes on top, Add, Remove, Up and Down, edits to an
+established view go live at once).
+
+```verse
+Layers<public> := module:
+    box<public> := struct{x:float, y:float, w:float, h:float, turn:float}
+    layer<public> := struct{id:string, name:string, box:box}
+    Add<public>(View:string, Id:string, Name:string, X:float, Y:float, W:float, H:float, Turn:float)<transacts><decides>:void = ...
+    Place<public>(View:string, Id:string, X:float, Y:float, W:float, H:float, Turn:float)<transacts><decides>:void = ...
+Place.Subscribe(PlaceLayer)
+```
+
+- **A layer's box** is in the view's own space: `x` and `y` its top-left corner before it is turned, `w` and `h` its size,
+  `turn` degrees clockwise about its centre. It is exactly `{ x, y, w, h, turn }`: `x` and `y` within 100000 either way,
+  `w` and `h` above 0 and at most 100000, `turn` above -180 and at most 180. The circuit checks it (`Fits`); a box it
+  refuses fails alone (`composer:place`), the layer keeps its box, and the composer says "That box was not kept: ...".
+  Nothing is implied: a layer with no box, or a box missing a field, fails.
+- **Files.** Drafts are `exp7-view-draft/3` and repo files `exp7-view/3`, each layer with its box (`{ id, name, box }`, a
+  repo layer `{ id, name, box, art }`). A `/2` file fails with no hint and is left out alone, like any other bad file; the
+  agent writes it again. The bridge is for composer 4 and keeps only `exp7-view-draft/3`.
+- **A new layer** goes on top and is picked. Its box covers what the view shows (the reach of its layers, unturned); the
+  first layer of a view takes 320 by 320 at 0, 0. A reach past the bounds is not cut down: the circuit refuses it.
+- **The layers view** is the views, then a stage beside the Layers panel (they stack on a phone). The stage shows the whole
+  view shrunk to fit, never grown, and centred, with nothing drawn behind it: what shows is the layers' own art, bottom to
+  top. The panel lists the layers top first, each with its live view in a small frame, its name (tap to pick it), Hide or
+  Show, Up, Down, Remove and Open. Hide is the composer's own, not saved: a hidden layer is not drawn and can't be grabbed.
+- **The gizmo** is on the picked layer: its box's edge and a handle on each corner (the `Gizmo` component's art in
+  `exp7-views`, swappable). Drag inside a layer to move it, a corner to scale it (the opposite corner stays put; Shift frees
+  its shape), just outside a corner to turn it (Shift turns in 15 degree steps). A press on another shown layer picks it.
+  The release places the box (`Layers.Place`); a release where it started changes nothing; Escape, or the browser taking
+  the pointer, ends the drag with the box as it was. On a phone a touch on the stage drags; elsewhere the page pans.
+- **On an established view** a new box goes live at once, like a removed or reordered layer.
+- **A layer's live view** is its art pack: one `.json` file (`exp7-art-pack/1`) among its art, with a piece for component
+  `Layer`, slot `layer.art`, variant `layer`, state `idle`, drawn in the layer's box and turned with it (rectangles become
+  paths, borders strokes, gradients take the turn). Which files: those released here, else the repo's, else those of the
+  latest stage of its run that made files. The shell reads the pack through the bridge or from the atlas repo and checks its
+  sha256 first. Each layer's live view is its own fail point (`composer:art:VIEW:LAYER`): one with no pack, two packs, a
+  pack with no such piece or one that could not be read shows nothing, and its row says why ("No live view: ..."). The
+  gizmo (`composer.gizmo`) and each frame (`composer.thumb`) fail alone too: the layers still show.
+- **Merge** works per field: a box moved on one side and a name changed on the other are both taken; where both changed
+  the same field, this computer's is kept.
+- **The prompt** tells the agent the box rules and the live view: one `.json` art pack with that piece, its items in the
+  piece's viewBox, and no background.
+- Not built: skewing, distorting or perspective, moving the turn's pivot, locking a layer.
 
 ### Budget in the app format (1.8.139, phase A7)
 
@@ -1752,3 +1803,18 @@ Spanned across 2026-12-10 to 2026-12-12 it took the first day and 3 days, all da
 open, recorded in `budget:CalendarNew`, and nothing else was recorded as failed. A new routine, Stretch, saved its own
 ops without Budget's circuit. Remove on 2026-12-14 took Coffee off the calendar and the plan through `CalendarRemoved`
 and kept it on the expense board. The test page's storage, its databases included, was cleared after.
+
+1.8.157 (the composer's stage, composer 4) was checked in Chrome on Matthew's Mac on 2026-12-04, the lean loaded from the
+branch with its sha256 matching `release.json`, with a stand-in for the bridge in the page that served a made-up
+`exp7-view-draft/3` view, Home, of three layers: Sun and Sky, each with a made-up art pack from their first stage, and
+Hill, with no run. Linked with a made-up code, the composer went to the layers view; Home showed Sky and Sun drawn in their
+boxes from their art packs, with thumbnails in their rows, and Hill drew nothing. A press on Sun picked it and put the gizmo
+on it. Dragging it moved it to x 303.38, y 118.31; its bottom-right handle scaled it to 189.21 by 189.21 with its top-left
+corner kept; a drag just outside its top-left corner turned it 45.17 degrees. Each release wrote the draft once through the
+bridge as `exp7-view-draft/3`. Hiding Sky left nothing behind the layers and wrote nothing. Picking Hill in the panel moved
+the gizmo to its box. A new layer, Cloud, went on top with the view's bounds as its box (640 by 400 at 0, 0) and was
+picked. At 390 wide the stage stacked above the Layers panel and shrank to fit. The only failure recorded was a bridge code
+typed in the wrong shape, as it should be. The check also turned up an older error (since 1.8.86): hovering a node while
+another was still lifted set that one down with no centre, which threw on every frame; each now settles about its own
+centre, and the same check at that commit showed no errors. The test page's storage, its databases included, was cleared
+after.
