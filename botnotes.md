@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-05 14:40 CT, Claude (the stage stays put after a drag, whole grid cells, 1.8.162)
+
+- Matthew: "moving the layer with the mouse is possible but it jumps back to center after the translation, also the top most and left most column/row is cut half way".
+- Why it jumped: the stage framed the view's layers to fit and centred them on every layout, so after a drop the whole scene slid back to the centre. Now the stage keeps the window of view space it last showed while the view is the same and every layer stays inside it; it frames to fit again only when a layer leaves that window or another view opens.
+- Why the edges were cut: the grid's lines started from the view's origin and ran across the whole stage, so the first row and column were part cells. Now only lines that fit whole are drawn, each from the first line across to the last.
+- No file format change: still exp7-view-draft/4 and exp7-view/4, composer 6.
+- Chrome check on Matthew's Mac (2026-12-05), made-up data through a stand-in bridge: on main a dragged layer was saved at x 110 but drawn back in the centre, and the grid's top row and left column were cut. On 1.8.162 the layer stayed where it was dropped (x 110, then x -70, then x 0 on the 20 pixel grid), the grid showed whole cells on all four edges, no failures and no console errors. Storage cleared after.
+
 ### 2026-12-05 12:40 CT, Claude (layers share depths, views can be removed, x and y, the positioning grid, composer 6, 1.8.161)
 
 - Matthew: "I should be able to remove views, there needs to be a positioning grid too, and a way on the layer to enter in it's x, y. Make layers on the same depth".
