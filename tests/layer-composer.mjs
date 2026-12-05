@@ -47,6 +47,9 @@
  *   depth, beside or past its neighbours, Join above puts it on the depth above; a view is removed in two presses, its draft and
  *   repo files deleted and never taken back while the composer is open; a layer's x and y are typed; the grid shows lines every
  *   step and snaps moves and corners to it; merge keeps which layers share a depth from the side that changed it.
+ * - the stage stays put, whole grid cells (1.8.162, Matthew 2026-12-05): after a drag the stage keeps the window it showed, so the
+ *   dropped layer stays where it was let go; a layer that leaves the window, or another view, frames it to fit again; the grid
+ *   draws whole cells only, no line past the stage and each line from the first line across to the last.
  * Made-up data only. */
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
@@ -661,6 +664,42 @@ export async function layerComposer(load) {
   const pt = CO.steps().replace(/\s+/g, ' ');
   C.ok('the prompt tells the agent about depths, layers side by side with no overlap, and never to write a removed view again', /depth is where the layer is in the stack, a whole number, 1 at the bottom/.test(pt)
     && /Layers can share a depth, side by side: layers on one depth never overlap/.test(pt) && /When the person removes a view, the composer deletes its draft: never write it again/.test(pt));
+
+  /* the stage stays put, whole grid cells (1.8.162, Matthew 2026-12-05: "moving the layer with the mouse is possible but it jumps
+     back to center after the translation, also the top most and left most column/row is cut half way") */
+  const d7 = CO.start(); CO.act(d7, 'composer:dismiss'); d7.fields.view = 'Still'; CO.act(d7, 'composer:newview'); d7.fields.view = 'Other'; CO.act(d7, 'composer:newview');
+  d7.view = 'view1'; for (const n of ['A', 'B']) { d7.fields.layer = n; CO.act(d7, 'composer:add'); }
+  CO.place(d7, 'layer1', { x: 0, y: 0, w: 100, h: 100, turn: 0 }); CO.place(d7, 'layer2', { x: 400, y: 300, w: 100, h: 100, turn: 0 });
+  const v7 = () => d7.atlas.views.view1, box7 = id => v7().layers.find(l => l.id === id).box, sj = o => JSON.stringify(o);
+  await lay(d7, 760); const f71 = d7.shown.frame, r71 = d7.shown.rect;
+  C.ok('the stage first frames the view\'s layers to fit, centred', sj(f71) === sj(CO.frameOf(v7(), r71)), sj([f71, r71]));
+  CO.act(d7, 'composer:pick:layer1'); const ax = f71.ox + 50 * f71.s, ay = f71.oy + 50 * f71.s;
+  CO.grab(d7, ax, ay); CO.drag(d7, ax + 150 * f71.s, ay + 120 * f71.s);
+  C.ok('a drag moves the layer', CO.drop(d7) === true && box7('layer1').x === 150 && box7('layer1').y === 120, sj(box7('layer1')));
+  const s72 = await lay(d7, 760), f72 = d7.shown.frame;
+  C.ok('after the drop the stage keeps its frame, so the layer stays where it was let go (it does not jump back to the centre)', !s72.failed && s72.records.length === 0
+    && sj(f72) === sj(f71) && sj(d7.shown.rect) === sj(r71) && sj(CO.frameOf(v7(), r71)) !== sj(f71), sj([f72, CO.frameOf(v7(), r71)]));
+  C.ok('...and so does every layout after it', (await lay(d7, 760), sj(d7.shown.frame) === sj(f71)));
+  C.ok('the kept window is in view space: the stage\'s height follows it, not the moved layers', ['aspect', 'kept', 'fitWin'].every(n => typeof CO[n] === 'function') && CO.aspect(d7, v7()) === Math.min(1.25, Math.max(0.4, r71[3] / r71[2]))
+    && sj(CO.kept(d7, v7())) === sj(d7.win.r) && Math.abs(CO.fitWin(d7.win.r, r71).s - f71.s) < 1e-9);
+  CO.place(d7, 'layer1', { x: 3000, y: 0, w: 100, h: 100, turn: 0 }); await lay(d7, 760);
+  C.ok('a layer that leaves the window frames the stage again, to fit every layer', typeof CO.kept === 'function' && CO.kept(d7, v7()) !== null && sj(d7.shown.frame) === sj(CO.frameOf(v7(), d7.shown.rect)) && sj(d7.shown.frame) !== sj(f71), sj(d7.shown.frame));
+  CO.place(d7, 'layer1', { x: 150, y: 120, w: 100, h: 100, turn: 0 }); await lay(d7, 760); const f73 = d7.shown.frame;
+  d7.view = 'view2'; await lay(d7, 760); d7.view = 'view1'; await lay(d7, 760);
+  C.ok('another view does not keep this one\'s window: coming back frames it to fit', sj(d7.shown.frame) === sj(CO.frameOf(v7(), d7.shown.rect)), sj([f73, d7.shown.frame]));
+  /* whole cells: the grid's lines, caught as they are fitted */
+  const ART7 = W.Exp7Art, gridAt = (step, f, rect) => { const got = []; W.Exp7Art = Object.assign({}, ART7, { art: () => 'p', fitArt: (S, p, part, state, r) => { got.push(r); return []; } });
+    const out = CO.gridItems(step, f, rect, {}); W.Exp7Art = ART7; return out === F.FAIL ? null : got; };
+  const whole = (got, rect) => { const vs = got.filter(r => r[2] === 1), hs = got.filter(r => r[3] === 1), xs = vs.map(r => r[0] + 0.5), ys = hs.map(r => r[1] + 0.5);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    return vs.length >= 2 && hs.length >= 2 && x0 - 0.5 >= rect[0] - 1e-9 && x1 + 0.5 <= rect[0] + rect[2] + 1e-9 && y0 - 0.5 >= rect[1] - 1e-9 && y1 + 0.5 <= rect[1] + rect[3] + 1e-9
+      && vs.every(r => Math.abs(r[1] - (y0 - 0.5)) < 1e-9 && Math.abs(r[3] - (y1 - y0 + 1)) < 1e-9) && hs.every(r => Math.abs(r[0] - (x0 - 0.5)) < 1e-9 && Math.abs(r[2] - (x1 - x0 + 1)) < 1e-9); };
+  const gR = [10, 20, 400, 300];
+  C.ok('the grid draws whole cells: no line past the stage, and each line runs only from the first line across to the last', [[10, { s: 1, ox: 13, oy: 27 }], [10, { s: 1, ox: 10, oy: 20 }], [7, { s: 0.73, ox: -41.2, oy: 333.3 }], [0.01, { s: 0.5, ox: 5, oy: 5 }]]
+    .every(([st, f]) => (g => g !== null && whole(g, gR))(gridAt(st, f, gR))), sj(gridAt(10, { s: 1, ox: 13, oy: 27 }, gR)));
+  C.ok('...so the top row and the left column are whole cells, one step from the next line', (g => { const xs = g.filter(r => r[2] === 1).map(r => r[0] + 0.5).sort((a, b) => a - b), ys = g.filter(r => r[3] === 1).map(r => r[1] + 0.5).sort((a, b) => a - b);
+    return xs[0] === 13 && xs[1] - xs[0] === 10 && ys[0] === 27 && ys[1] - ys[0] === 10 && xs[xs.length - 1] === 403 && ys[ys.length - 1] === 317; })(gridAt(10, { s: 1, ox: 13, oy: 27 }, gR)));
+  C.ok('a stage too small for one whole cell draws no grid lines', sj(gridAt(10, { s: 1, ox: 0, oy: 0 }, [0, 0, 9, 9])) === '[]');
 
   /* the real bridge script, on a made-up folder */
   const dir = mkdtempSync(join(tmpdir(), 'exp7-bridge-')), py = join(dir, 'exp7-bridge.py'), drafts = join(dir, 'drafts');

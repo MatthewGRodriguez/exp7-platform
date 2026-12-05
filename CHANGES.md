@@ -543,3 +543,13 @@
   its hit goes back at rest when the press ends; neither throws. Both fail on 1.8.161's first commit, which threw the error
   the Chrome check found (Join above or Up greyed at the top, then the next hover).
 - `tests/layer1-static.mjs`: the 1.8.157 check on that hover line now reads the line as 1.8.161 writes it.
+
+## 2026-12-05 — the stage stays put after a drag, and the grid draws whole cells (branch `claude/project-thread-18ld30`, Exp7 1.8.162)
+
+- Matthew: "moving the layer with the mouse is possible but it jumps back to center after the translation, also the top most
+  and left most column/row is cut half way".
+- `tests/layer-composer.mjs`: after a drag and drop the stage keeps its frame, so the layer stays where it was let go, and so
+  does every layout after it; the stage's height follows the kept window; a layer that leaves the window, or another view,
+  frames the stage to fit again. The grid draws whole cells only: no line past the stage, each line from the first line
+  across to the last, the top row and left column one step deep, and no lines on a stage too small for one cell. The frame
+  and grid checks fail on 1.8.161 and pass on 1.8.162.
