@@ -35,6 +35,8 @@
  *   (its one .json art pack) in its box and nothing behind them; the gizmo moves, scales (opposite corner fixed) and turns;
  *   press, drag and release place a box, cancel keeps it; hidden layers are not drawn or grabbed; an established view sends a new
  *   box at once; merge takes each side's box or name, this computer's where both changed; it lays out at 390, 760 and 1240.
+ * - a draft that fails takes the view it held with it (1.8.158): what shows is what the file holds, before and after a reload,
+ *   the old view is never written back over the file, and a new view never takes a left-out draft's id.
  * Made-up data only. */
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
@@ -486,6 +488,23 @@ export async function layerComposer(load) {
   for (const [what, r] of Object.entries(runBads)) C.ok('a run with ' + what + ' fails', F.context('t', () => CO.fromRun(r), () => {}) === F.FAIL);
   const dl = { format: 'exp7-view-draft/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, run: rw({ id: 'bad id!' }) }, { id: 'sea', name: 'Sea', box: B0 }] };
   C.ok('a draft whose run is broken is left out whole', F.context('t', () => CO.fromDraft('home', dl), () => {}) === F.FAIL);
+  /* 1.8.158 (Matthew 2026-12-05, stage 1 kept saying "waiting on your agent"): an agent wrote stage 1 as { input: { brief }, result:
+     { files: ['references.md'], summary } }. The draft fails, and the view it held leaves with it, so what shows is what the file
+     holds, the same before and after a reload, and the old view is never written back over the agent's file. */
+  const lv = CO.start(); CO.act(lv, 'composer:dismiss'); F.clear();
+  const ld = run => ({ format: 'exp7-view-draft/3', id: 'view1', name: 'New View', layers: [{ id: 'layer1', name: 'Layer 1', box: B0, run }] });
+  CO.take(lv, [{ id: 'view1', value: ld(rb) }], []); lv.view = 'view1'; CO.act(lv, 'composer:open:layer1');
+  const agentWrote = rw({ stages: [{ input: { brief: 'b' }, result: { files: ['references.md'], summary: 'Made up.' } }].concat(Array(7).fill(null)) });
+  const lo = CO.take(lv, [{ id: 'view1', value: ld(agentWrote) }], []);
+  C.ok('a draft that fails takes the view it held away with it, and the composer says why', lo.left.length === 1 && !('view1' in lv.atlas.views) && !('view1' in lv.runs)
+    && lv.view === null && lv.layer === null && lv.route === 'layers' && /view1\.json \(stage 1's input is a sha256\)/.test(lv.note.text) && F.records().some(x => x.context === 'composer:draft:view1'));
+  lv.fields.view = 'Another'; CO.act(lv, 'composer:newview');
+  C.ok('a new view never takes the id of a draft that was left out', !('view1' in lv.atlas.views) && Object.keys(lv.atlas.views).join() === 'view2' && CO.draft(lv, 'view2').id === 'view2');
+  const fixed = rw({ stages: [stg('a', 'References from the brief alone.', [{ name: 'references.md', sha256: H('b') }])].concat(Array(7).fill(null)) });
+  CO.take(lv, [{ id: 'view1', value: ld(fixed) }], []);
+  C.ok('once the file is right again its view comes back, with the stage waiting for the person', 'view1' in lv.atlas.views && !!lv.left && !('view1' in lv.left) && CO.stageState(lv, 'view1', 'layer1', 0) === 'review');
+  CO.take(lv, [{ id: 'view1', value: ld(agentWrote) }], []); CO.take(lv, [], ['view1']);
+  C.ok('a left-out draft whose file is gone frees its id', !!lv.left && !('view1' in lv.left));
   C.ok('a repo view never carries a run', CO.fromRepo('home', { format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, run: rb }] }) === F.FAIL
     && CO.fromRepo('home', { format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, art: AR('sky'), run: rb }] }) === F.FAIL);
   C.ok('the prompt tells the agent the stages, the draft shape and that only the person approves', /exp7-view-draft\/3/.test(CO.steps()) && CO.STAGES.every(g => CO.steps().includes(g.name)) && /Never\s+write approved or asked yourself/.test(CO.steps().replace(/\s+/g, ' ')));

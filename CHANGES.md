@@ -494,3 +494,13 @@
 - `src/lib.rs`: requests carry `owns` and `listed` (each at most 256, none twice, never implied) and libs are `{"name": {"src", "owns", "listed"}}`. `load_app(src, owns, listed, libs)`. `circuit_version()` is 9. `rust/lang/tests/lang.rs`: 57 tests, three new ones for owners, listed shared write functions and the request's grants.
 - Build: rustc 1.97.0, wasm32-unknown-unknown, wasm-opt version_123 (binaryen 123 from npm, which rebuilt main's 1.8.131 module byte for byte) via `rust/tools/build_lang.sh`: `rust/web/circuit.wasm` 366,779 bytes, sha256 `0315c9884997a462761c704ca5368c8dcc44fe90b40f67458bea2b423f7792b9`, embedded in the exp7-platform 1.8.132 lean by `tools/embed_lang.py`.
 - `tests/layer-lang.mjs`: every load and check passes `owns` and `listed`; five new checks run phase A1 through the lean's module and host, and nine run the lean's new `Exp7AtlasApps`. 104 checks.
+
+## 2026-12-05 — a draft that fails takes its view with it (branch `claude/project-thread-18ld30`, Exp7 1.8.158)
+
+- Matthew: stage 1 kept saying "waiting on your agent" after his agent wrote it, and a reload didn't change it. The agent
+  wrote stage 1 as `{ input: { brief }, result: { files: ['references.md'], summary } }`; composer 4 takes
+  `{ input: sha256, result: { text, files: [{ name, sha256 }] } }`, so the draft was left out, but the old view stayed on
+  screen with stage 1 empty, and the next act in the composer wrote that old view back over the agent's file.
+- `tests/layer-composer.mjs`: four new checks: a draft that fails takes the view it held with it and says why; a new
+  view never takes a left-out draft's id; once the file is right its view comes back with the stage waiting for review;
+  a left-out draft whose file is gone frees its id. All four fail on 1.8.157. 205 checks.
