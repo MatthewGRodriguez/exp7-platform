@@ -612,6 +612,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-05 12:40 CT, Claude (layers share depths, views can be removed, x and y, the positioning grid, composer 6, 1.8.161)
+
+- Matthew: "I should be able to remove views, there needs to be a positioning grid too, and a way on the layer to enter in it's x, y. Make layers on the same depth".
+- "Same depth" read as: several layers share one place in the stack, side by side (like canvas slots with the same ZOrder), and never overlap there. Each layer has a depth, 1 at the bottom; the list stays top first, highest depth first. Up and Down move a layer to a depth of its own; Join above puts it beside the layers on the depth above. Touching is allowed; overlapping (turned boxes count) is refused and says which layer is in the way.
+- Removing a view takes two presses (Remove view, then Remove it). Its draft is deleted through the bridge and its file in the atlas repo; it is never taken back while the composer is open.
+- The picked layer has X and Y fields and Move. The stage has a grid: a step from 1 to 10000 view pixels, lines never closer than 8 screen pixels, drawn with the new `gizmo.grid` piece in exp7-views (art/exp7-views/Gizmo/gizmo.grid.svg here, swappable); while it shows, moves and scales snap to it. Not saved.
+- Files are now exp7-view-draft/4 and exp7-view/4, each layer with its depth. A /3 file fails with no hint (strict fail and carry on); the agent writes it again from the composer 6 prompt. The bridge is composer 6 and answers DELETE /drafts/ID.
+- Agents: when you see a composer 6 prompt, follow its step 4: give every layer a depth, keep layers on one depth apart, and never write a removed view's draft again.
+- Chrome check on Matthew's Mac (2026-12-05), made-up data through a stand-in bridge: three layers on depths 1 to 3; Join above refused while Sun overlapped Cloud; Sun moved to x 330 by typing, then joined Cloud on one depth ("Depth 2 of 2, beside"); a typed move back onto Cloud refused; Up took Hill past the shared depth; the grid snapped a drag to x 360; Remove view asked first, Keep it kept it, Remove it sent DELETE /drafts/view1. It also turned up an older error: a button hovered and then greyed (Join above or Up at the top) made the next hover throw; fixed in 1.8.161, and the recheck showed no errors. Storage cleared after.
+
 ### 2026-12-05 11:45 CT, Claude (the agent works a short brief through the stages itself, composer 5, 1.8.160)
 
 - Matthew: "There is a problem where it doesn't do things automatically with the prompt given. It fails the basic task and multiple stages." His agent failed Spec on the brief "a calendar" ("parts, camera, light, poses, tone bands, shadow levels, specular and pivot are not given") and then Geometry; he approved Spec "as in they had to figure out those".

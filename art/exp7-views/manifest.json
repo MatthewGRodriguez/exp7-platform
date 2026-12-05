@@ -1759,6 +1759,37 @@
     "docs/circuit-language.md \"The composer\": the stage and its gizmo (1.8.157)",
     "Ash's composer layout: a box border, corner handles, a live view per layer"
    ]
+  },
+  {
+   "component": "Gizmo",
+   "slot": "gizmo.grid",
+   "file": "Gizmo/gizmo.grid.svg",
+   "fit": "stretch",
+   "supports": {
+    "w": [
+     1,
+     65536
+    ],
+    "h": [
+     1,
+     65536
+    ]
+   },
+   "variants": {
+    "line": {
+     "idle": "#line-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "docs/circuit-language.md \"The composer\": the positioning grid (1.8.161)",
+    "Matthew 2026-12-05: \"there needs to be a positioning grid\""
+   ]
   }
  ]
 }
