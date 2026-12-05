@@ -40,6 +40,13 @@
  * - an out-of-date bridge brings the setup prompt back, and it is this version's prompt (1.8.159)
  * - a draft that fails takes the view it held with it (1.8.158): what shows is what the file holds, before and after a reload,
  *   the old view is never written back over the file, and a new view never takes a left-out draft's id.
+ * - composer 6 (1.8.161, Matthew 2026-12-05: "I should be able to remove views, there needs to be a positioning grid too, and a
+ *   way on the layer to enter in it's x, y. Make layers on the same depth"): each layer has a depth (drafts exp7-view-draft/4,
+ *   repo files exp7-view/4, a /3 file fails with no hint); several layers can share one depth, side by side, and never overlap
+ *   there; the list stays top first with the highest depth first and the depths 1 to K; Up and Down move a layer to the next
+ *   depth, beside or past its neighbours, Join above puts it on the depth above; a view is removed in two presses, its draft and
+ *   repo files deleted and never taken back while the composer is open; a layer's x and y are typed; the grid shows lines every
+ *   step and snaps moves and corners to it; merge keeps which layers share a depth from the side that changed it.
  * Made-up data only. */
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
@@ -53,6 +60,8 @@ import { createHash } from 'node:crypto';
 export async function layerComposer(load) {
   const C = Checks('composer'), W = await load(), F = W.Exp7Fail, L = W.Exp7Lang, AP = W.Exp7Apps, A = W.Exp7AtlasApps, CO = W.Exp7Composer, T = W.Exp7Tokens;
   const B0 = { x: 0, y: 0, w: 320, h: 320, turn: 0 };
+  /* each layer on its own depth, the top one highest (B0 boxes overlap, so no two can share one) */
+  const dep = ls => ls.map((l, i) => Object.assign({}, l, { depth: ls.length - i }));
   await L.ready;
 
   /* lint */
@@ -73,7 +82,7 @@ export async function layerComposer(load) {
   const got = A.load({ builtIn: built.apps, atlas: [] });
   C.ok('it loads through Exp7AtlasApps with no failure and owns views', got !== F.FAIL && got.apps.composer.builtIn && got.owners.views === 'composer' && F.records().length === 0, JSON.stringify(F.records()));
   const decls = got.apps.composer.circuit.decls, fn = n => decls.find(d => d.kind === 'function' && d.name === n);
-  C.ok('its layer operations are the shared write functions of its Layers module', ['Layers.AddView', 'Layers.Add', 'Layers.Remove', 'Layers.Up', 'Layers.Down', 'Layers.Place'].every(n => fn(n) && fn(n).effects.includes('transacts'))
+  C.ok('its layer operations are the shared write functions of its Layers module', ['Layers.AddView', 'Layers.RemoveView', 'Layers.Add', 'Layers.Remove', 'Layers.Up', 'Layers.Down', 'Layers.Join', 'Layers.Place'].every(n => fn(n) && fn(n).effects.includes('transacts'))
     && got.apps.composer.circuit.invalid.length === 0, decls.map(d => d.name + ':' + d.effects).join(' '));
 
   /* the app */
@@ -92,7 +101,7 @@ export async function layerComposer(load) {
   for (const w of [390, 760]) { const s0 = await lay(st, w);
     C.ok('the setup screen lays out at ' + w + ' with Copy prompt and Dismiss', !s0.failed && s0.records.length === 0 && ['composer:copy', 'composer:dismiss'].every(a => s0.hits.includes(a)), JSON.stringify(s0.records)); }
   const p = CO.prompt();
-  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 5') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 5);
+  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 6') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 6);
   C.ok('Dismiss leaves the layers view; Agent setup brings the prompt back', CO.act(st, 'composer:dismiss') === true && st.route === 'layers'
     && CO.act(st, 'composer:setup') === true && st.route === 'setup' && CO.act(st, 'composer:dismiss') === true);
 
@@ -145,7 +154,7 @@ export async function layerComposer(load) {
     circuit: 'using { /composer/Layers }\natlas := struct{views:[string]view}\n'
       + 'Place(V:string, I:string, N:string)<transacts><decides>:void = Add[V, I, N, 0.0, 0.0, 100.0, 100.0, 0.0]\nPlaceIt.Subscribe(Place)\n' };
   const both = A.load({ builtIn: built.apps, atlas: [mine] });
-  const at = { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }] } } };
+  const at = { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, depth: 1 }] } } };
   const n = both === F.FAIL ? null : L.fire(both.apps.scenes.circuit, 'PlaceIt', { V: 'home', I: 'moon', N: 'Moon' }, at, L.apply(at));
   C.ok('a person\'s app that lists /composer/Layers.Add adds a layer on top, as the composer does', !!n && n.done === 1 && at.views.home.layers.map(l => l.id).join() === 'moon,sky' && F.records().length === 0, JSON.stringify(F.records()));
   const sets = { format: 'exp7-app/1', id: 'grabber', name: 'Grabber', language: 14, owns: ['views'], using: [], uses: [], circuit: 'atlas := struct{views:[string]int}\nWipe()<transacts><decides>:void = { set Atlas.views = map{} }\nW.Subscribe(Wipe)\n' };
@@ -153,7 +162,7 @@ export async function layerComposer(load) {
   C.ok('a person\'s app that claims views is refused the claim: the composer owns it', grab !== F.FAIL && grab.owners.views === 'composer' && F.records().some(x => x.context === 'apps:grabber:owns:views'), JSON.stringify(F.records()));
   /* the bridge (phase 4) */
   const bsrc = (W.__blocks.find(b => b.key === 'composer-bridge') || {}).code || '';
-  C.ok('the bridge script is in the lean: Python, for composer 5, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 5 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
+  C.ok('the bridge script is in the lean: Python, for composer 6, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 6 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
     && CO.BRIDGE.url === 'http://127.0.0.1:47807' && /never reads or writes the atlas repo/.test(bsrc));
   const pr = CO.prompt();
   C.ok('Copy prompt copies the steps and the whole bridge script', pr.startsWith(CO.steps()) && pr.endsWith(CO.script()) && CO.script().trim() === bsrc.trim() && /python3 ~\/Exp7\/exp7-bridge\.py/.test(pr));
@@ -164,21 +173,21 @@ export async function layerComposer(load) {
   C.ok('a bridge code is XXXX-XXXX, typed in any case; anything else fails', F.context('t', () => CO.code(' a76c-c98f '), () => {}) === 'A76C-C98F'
     && ['', 'A76CC98F', 'A76C-C98G', 'A76C-C98F1'].every(t => F.context('t', () => CO.code(t), () => {}) === F.FAIL));
   const b1 = CO.start();
-  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 5 }) === true && b1.bridge === true && b1.route === 'layers');
+  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 6 }) === true && b1.bridge === true && b1.route === 'layers');
   const b2 = CO.start(); F.clear();
   C.ok('a bridge for another composer version fails, and the composer runs without saving on this computer', CO.link(b2, { format: 'exp7-bridge/1', composer: 3 }) === F.FAIL
-    && b2.bridge === false && b2.route === 'setup' && /composer 3 and this is composer 5/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 3));
+    && b2.bridge === false && b2.route === 'setup' && /composer 3 and this is composer 6/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 3));
   /* 1.8.159 (Matthew 2026-12-05: "When the bridge is out of date well have it show the prompt again and then that prompt will be
      the new one for the updated version") */
   const sv = CO.start(); CO.act(sv, 'composer:dismiss'); F.clear();
   const svOut = CO.link(sv, { format: 'exp7-bridge/1', composer: 3 });
   const svTexts = (await lay(sv, 390)).L.nodes.filter(n => n.vm && n.vm.t === 'text').map(n => n.vm.text);
   C.ok('an out-of-date bridge brings the setup prompt back, from any screen, and it is this version\'s prompt', svOut === F.FAIL && sv.route === 'setup' && sv.stale === 3 && sv.bridge === false
-    && svTexts.includes('Update your agent\'s bridge') && svTexts.some(t => /bridge is for composer 3, and this is composer 5\. This is the prompt for composer 5/.test(t)) && svTexts.includes(CO.steps())
+    && svTexts.includes('Update your agent\'s bridge') && svTexts.some(t => /bridge is for composer 3, and this is composer 6\. This is the prompt for composer 6/.test(t)) && svTexts.includes(CO.steps())
     && /stops the old bridge and starts this one/.test(sv.note.text), JSON.stringify(svTexts.slice(0, 3)));
   CO.act(sv, 'composer:dismiss'); CO.link(sv, { format: 'exp7-bridge/1', composer: 3 });
   C.ok('the same out-of-date bridge asked again leaves the prompt dismissed; another version brings it back', sv.route === 'layers' && CO.link(sv, { format: 'exp7-bridge/1', composer: 2 }) === F.FAIL && sv.route === 'setup' && sv.stale === 2);
-  C.ok('once the bridge is this version\'s it links, and the prompt is the first-time one again', CO.link(sv, { format: 'exp7-bridge/1', composer: 5 }) === true && sv.stale === null && sv.route === 'layers'
+  C.ok('once the bridge is this version\'s it links, and the prompt is the first-time one again', CO.link(sv, { format: 'exp7-bridge/1', composer: 6 }) === true && sv.stale === null && sv.route === 'layers'
     && (await lay(Object.assign(sv, { route: 'setup' }), 390)).L.nodes.some(n => n.vm && n.vm.t === 'text' && n.vm.text === 'Set up your agent'));
   C.ok('the prompt has the agent stop a bridge of another version first, keeping the drafts and the code', /If an Exp7 bridge is already running on port 47807 \(one for another composer version\), stop it first: this script replaces it, keeps the same drafts folder and the same bridge code/.test(CO.steps().replace(/\s+/g, ' ')));
   /* 1.8.160, composer 5 (Matthew 2026-12-05: "There is a problem where it doesn't do things automatically with the prompt given.
@@ -198,15 +207,21 @@ export async function layerComposer(load) {
   C.ok('the person still approves every stage, and only something the agent cannot choose stops one', /Never write approved or asked yourself,\s+and never run a stage before the one before it is approved/.test(st5)
     && /If something you cannot choose stops a stage \(a tool\s+it needs will not run\), set the stage with one plain line saying what stops it and no files/.test(st5));
   const b3 = CO.start();
-  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 5 }, { composer: 5 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
-  const good = { format: 'exp7-view-draft/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }, { id: 'hills', name: 'Hills', box: B0 }] };
+  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 6 }, { composer: 6 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
+  const good = { format: 'exp7-view-draft/4', id: 'home', name: 'Home', layers: dep([{ id: 'sky', name: 'Sky', box: B0 }, { id: 'hills', name: 'Hills', box: B0 }]) };
   const with_ = o => Object.assign({}, good, o);
   F.clear();
-  C.ok('a draft is read as its view, layers top first', JSON.stringify(attempt(W, 'd', () => CO.fromDraft('home', good)).value) === JSON.stringify({ name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }, { id: 'hills', name: 'Hills', box: B0 }], runs: {} }));
+  C.ok('a draft is read as its view, layers top first', JSON.stringify(attempt(W, 'd', () => CO.fromDraft('home', good)).value) === JSON.stringify({ name: 'Home', layers: good.layers, runs: {} }));
   const bads = { 'a key more': with_({ extra: 1 }), 'a key less': { format: good.format, id: 'home', name: 'Home' }, 'another format': with_({ format: 'exp7-view-draft/1' }),
     'an id that is not its file\'s': with_({ id: 'away' }), 'no name': with_({ name: '' }), 'a name of 61': with_({ name: 'x'.repeat(61) }),
-    '65 layers': with_({ layers: Array.from({ length: 65 }, (_, i) => ({ id: 'l' + i, name: 'L', box: B0 })) }), 'a layer id twice': with_({ layers: [{ id: 'a', name: 'A', box: B0 }, { id: 'a', name: 'B', box: B0 }] }),
-    'a layer with a key more': with_({ layers: [{ id: 'a', name: 'A', z: 1 }] }), 'a layer with no name': with_({ layers: [{ id: 'a', name: '', box: B0 }] }), 'not an object': [good] };
+    '65 layers': with_({ layers: dep(Array.from({ length: 65 }, (_, i) => ({ id: 'l' + i, name: 'L', box: B0 }))) }), 'a layer id twice': with_({ layers: dep([{ id: 'a', name: 'A', box: B0 }, { id: 'a', name: 'B', box: B0 }]) }),
+    'a layer with a key more': with_({ layers: [{ id: 'a', name: 'A', z: 1 }] }), 'a layer with no name': with_({ layers: [{ id: 'a', name: '', box: B0, depth: 1 }] }), 'not an object': [good],
+    'a layer with no depth': with_({ layers: [{ id: 'a', name: 'A', box: B0 }] }), 'a depth of 0': with_({ layers: [{ id: 'a', name: 'A', box: B0, depth: 0 }] }),
+    'a depth of 1.5': with_({ layers: [{ id: 'a', name: 'A', box: B0, depth: 1.5 }] }), 'a bottom layer above depth 1': with_({ layers: [{ id: 'a', name: 'A', box: B0, depth: 2 }] }),
+    'a depth missing': with_({ layers: [{ id: 'a', name: 'A', box: B0, depth: 3 }, { id: 'b', name: 'B', box: B0, depth: 1 }] }),
+    'the lowest depth first': with_({ layers: [{ id: 'a', name: 'A', box: B0, depth: 1 }, { id: 'b', name: 'B', box: B0, depth: 2 }] }),
+    'two layers overlapping on one depth': with_({ layers: [{ id: 'a', name: 'A', box: B0, depth: 1 }, { id: 'b', name: 'B', box: Object.assign({}, B0, { x: 319 }), depth: 1 }] }),
+    'an exp7-view-draft/3 file (no hint)': with_({ format: 'exp7-view-draft/3', layers: [{ id: 'a', name: 'A', box: B0 }] }) };
   for (const [what, d] of Object.entries(bads)) C.ok('a draft with ' + what + ' fails', F.context('t', () => CO.fromDraft('home', d), () => {}) === F.FAIL);
   const t1 = CO.start(); CO.act(t1, 'composer:dismiss'); t1.fields.view = 'Mine'; CO.act(t1, 'composer:newview');
   F.clear();
@@ -227,7 +242,7 @@ export async function layerComposer(load) {
   /* the atlas repo (phase 5, 1.8.136) */
   const texts = L0 => L0.nodes.filter(n => n.vm && n.vm.t === 'text').map(n => n.vm.text);
   const sha = t => createHash('sha256').update(t).digest('hex'), AR = i => [{ name: i + '.svg', sha256: sha(i) }], art = (run, i) => ({ run, files: AR(i) });
-  const vf = (id, name, ls) => ({ format: 'exp7-view/3', id, name, layers: ls.map(([i, n]) => ({ id: i, name: n, box: B0, art: AR(i) })) });
+  const vf = (id, name, ls) => ({ format: 'exp7-view/4', id, name, layers: ls.map(([i, n], k) => ({ id: i, name: n, box: B0, depth: ls.length - k, art: AR(i) })) });
   const names = v => v.layers.map(l => l.id).join(',');
   F.clear();
   const r1 = CO.start(); CO.act(r1, 'composer:dismiss'); r1.fields.view = 'Home'; CO.act(r1, 'composer:newview');
@@ -238,13 +253,13 @@ export async function layerComposer(load) {
   C.ok('one layer of two past its stages: still not established', CO.toPush(r1).length === 0 && CO.established(r1, 'view1') === null);
   CO.pass(r1, 'view1', 'layer2', art('run1', 'layer2'));
   const p1 = CO.toPush(r1);
-  C.ok('every layer past its stages: established, and sent as exp7-view/3 with each layer\'s art, top first', p1.length === 1 && p1[0].id === 'view1' && JSON.stringify(p1[0].file) === JSON.stringify(vf('view1', 'Home', [['layer2', 'Hill'], ['layer1', 'Sky']])), JSON.stringify(p1));
+  C.ok('every layer past its stages: established, and sent as exp7-view/4 with each layer\'s art, top first', p1.length === 1 && p1[0].id === 'view1' && JSON.stringify(p1[0].file) === JSON.stringify(vf('view1', 'Home', [['layer2', 'Hill'], ['layer1', 'Sky']])), JSON.stringify(p1));
   C.ok('with it go the art files released here: each as art/SHA256.EXT, read from its run\'s folder through the bridge', JSON.stringify(p1[0].send) === JSON.stringify(['layer2', 'layer1'].map(i => ({ name: i + '.svg', sha256: sha(i), path: 'art/' + sha(i) + '.svg', from: '/art/view1/' + i + '/run1/' + i + '.svg' })))
     && CO.artPath({ name: 'a/b.png', sha256: sha('x') }) === 'art/' + sha('x') + '.png', JSON.stringify(p1[0].send));
   CO.pushed(r1, 'view1', p1[0].file);
   C.ok('once the repo holds it, nothing more is sent, and its releases are done', CO.toPush(r1).length === 0 && Object.keys(r1.released.view1).length === 0);
   for (const w of [390, 760]) { const s6 = await lay(r1, w);
-    C.ok('the layers view says where an established view stands at ' + w, !s6.failed && s6.records.length === 0 && texts(s6.L).some(t => /^Established: in your atlas repo/.test(t)) && texts(s6.L).includes('Passed its stages'), JSON.stringify(s6.records)); }
+    C.ok('the layers view says where an established view stands at ' + w, !s6.failed && s6.records.length === 0 && texts(s6.L).some(t => /^Established: in your atlas repo/.test(t)) && texts(s6.L).some(t => /^Depth \d+ of \d+\. Passed its stages$/.test(t)), JSON.stringify(s6.records)); }
   r1.fields.layer = 'Sun'; CO.act(r1, 'composer:add');
   C.ok('a new layer on an established view waits for its stages: the repo\'s version runs', CO.toPush(r1).length === 0 && names(r1.atlas.views.view1) === 'layer3,layer2,layer1');
   CO.act(r1, 'composer:down:layer2');
@@ -280,7 +295,7 @@ export async function layerComposer(load) {
 
   /* reading the repo */
   const r2 = CO.start(); CO.act(r2, 'composer:dismiss');
-  const o2 = CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', value: { format: 'exp7-view/3', id: 'bad', name: 'Bad', layers: [{ id: 'x', name: 'X', box: B0, art: AR('x'), more: 1 }] } }, { id: 'gone', why: 'could not be read (network/CORS failure)' }]);
+  const o2 = CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', value: { format: 'exp7-view/4', id: 'bad', name: 'Bad', layers: [{ id: 'x', name: 'X', box: B0, depth: 1, art: AR('x'), more: 1 }] } }, { id: 'gone', why: 'could not be read (network/CORS failure)' }]);
   C.ok('each repo file is its own fail point: a good one comes in with its layers past their stages, the bad ones are left out and said', o2.taken.join() === 'home' && o2.left.map(l => l.id).join() === 'bad,gone'
     && names(r2.atlas.views.home) === 'sky,hill' && CO.established(r2, 'home') !== null && CO.toPush(r2).length === 0 && /Left out from your atlas repo: views\/bad\.json/.test(r2.note.text), JSON.stringify(o2));
   CO.repo(r2, [{ id: 'home', value: vf('home', 'Home', [['sky', 'Sky'], ['hill', 'Hill']]) }, { id: 'bad', why: 'is not JSON' }]);
@@ -293,9 +308,9 @@ export async function layerComposer(load) {
   C.ok('a view gone from the repo stays here as a draft whose stages pass again, and is not sent back', 'home' in r2.atlas.views && CO.toPush(r2).length === 0 && CO.established(r2, 'home') === null);
 
   /* merging both sides */
-  const base = { name: 'Home', layers: [{ id: 'a', name: 'A', box: B0 }, { id: 'b', name: 'B', box: B0 }, { id: 'c', name: 'C', box: B0 }] };
+  const base = { name: 'Home', layers: dep([{ id: 'a', name: 'A', box: B0 }, { id: 'b', name: 'B', box: B0 }, { id: 'c', name: 'C', box: B0 }]) };
   const mg = (local, remote, keep) => attempt(W, 'm', () => CO.merge(base, local, remote, keep || [])).value;
-  const V = (name, ls) => ({ name, layers: ls.map(x => ({ id: x[0], name: x[1] || x[0].toUpperCase(), box: x[2] || B0 })) });
+  const V = (name, ls) => ({ name, layers: dep(ls.map(x => ({ id: x[0], name: x[1] || x[0].toUpperCase(), box: x[2] || B0 }))) });
   C.ok('merge: a layer the repo added comes in below its upper neighbour there', names(mg(V('Home', [['a'], ['b'], ['c']]), V('Home', [['a'], ['n'], ['b'], ['c']]))) === 'a,n,b,c');
   C.ok('merge: a layer the repo added at the top goes on top', names(mg(V('Home', [['a'], ['b'], ['c'], ['m']]), V('Home', [['n'], ['a'], ['b'], ['c']]))) === 'n,a,b,c,m');
   C.ok('merge: a layer the repo removed goes when this computer left it alone', names(mg(V('Home', [['a'], ['b'], ['c']]), V('Home', [['a'], ['c']]))) === 'a,c');
@@ -320,8 +335,8 @@ export async function layerComposer(load) {
     && [null, [], {}, { x: 0, y: 0, w: 1, h: 1 }, Object.assign({ z: 1 }, B0), Object.assign({}, B0, { w: 0 }), Object.assign({}, B0, { h: -1 }), Object.assign({}, B0, { x: 100001 }),
       Object.assign({}, B0, { turn: -180 }), Object.assign({}, B0, { turn: 181 }), Object.assign({}, B0, { y: '0' }), Object.assign({}, B0, { w: Infinity })].every(b => typeof CO.boxWhy(b) === 'string'));
   F.clear();
-  C.ok('a draft layer with no box, or a bad box, fails (an exp7-view-draft/2 file too, with no hint)', [{ id: 'a', name: 'A' }, { id: 'a', name: 'A', box: Object.assign({}, B0, { w: 0 }) }].every(l =>
-    F.context('t', () => CO.fromDraft('home', { format: 'exp7-view-draft/3', id: 'home', name: 'Home', layers: [l] }), () => {}) === F.FAIL)
+  C.ok('a draft layer with no box, or a bad box, fails (an exp7-view-draft/2 file too, with no hint)', [{ id: 'a', name: 'A', depth: 1 }, { id: 'a', name: 'A', box: Object.assign({}, B0, { w: 0 }), depth: 1 }].every(l =>
+    F.context('t', () => CO.fromDraft('home', { format: 'exp7-view-draft/4', id: 'home', name: 'Home', layers: [l] }), () => {}) === F.FAIL)
     && F.context('t', () => CO.fromDraft('home', { format: 'exp7-view-draft/2', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A' }] }), () => {}) === F.FAIL);
   const g = CO.start(); CO.act(g, 'composer:dismiss'); g.fields.view = 'Stage'; CO.act(g, 'composer:newview');
   g.fields.layer = 'Sky'; CO.act(g, 'composer:add');
@@ -378,7 +393,7 @@ export async function layerComposer(load) {
     const sl = await lay(g, w);
     C.ok('the layers view with its stage lays out at ' + w + ' with no failure', !sl.failed && sl.records.length === 0 && sl.L.nodes.some(n => Array.isArray(n.stage)) && sl.hits.includes('composer:pick:layer1'), JSON.stringify(sl.records));
   }
-  C.ok('the stage and its column draw no background of their own', (() => { const sl = s9.L.nodes.filter(n => n.key && /stagecol|:stage$/.test(String(n.key))); return sl.every(n => !(n.items || []).some(it => it[0] === 'rect' || it[0] === 'rrect')); })());
+  C.ok('the stage and its column draw no background of their own', (() => { const sl = s9.L.nodes.filter(n => n.key && /(^|\/)stagecol$|\/stage$/.test(String(n.key))); if (!sl.length) return false; return sl.every(n => !(n.items || []).some(it => it[0] === 'rect' || it[0] === 'rrect')); })());
 
   /* an established view: a new box goes live at once */
   const r5 = CO.start(); CO.act(r5, 'composer:dismiss');
@@ -392,7 +407,7 @@ export async function layerComposer(load) {
     variants: { layer: { idle: [['rect', 0, 0, 10, 10, { token: 'accent' }]] } }, motion: { loop: null, transitions: 'state-table' }, references: ['test'], source: 'sky.svg' }, o || {});
   const JS = i => [{ name: i + '.json', sha256: sha(i + 'json') }];
   const r6 = CO.start(); CO.act(r6, 'composer:dismiss');
-  CO.repo(r6, [{ id: 'home', value: { format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, art: JS('a') }, { id: 'b', name: 'B', box: B0, art: AR('b') }] } }]); r6.view = 'home';
+  CO.repo(r6, [{ id: 'home', value: { format: 'exp7-view/4', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, depth: 2, art: JS('a') }, { id: 'b', name: 'B', box: B0, depth: 1, art: AR('b') }] } }]); r6.view = 'home';
   const want = CO.artWant(r6);
   C.ok('a layer whose art is one .json pack wants it read from the repo; one with no pack says why', want.length === 1 && want[0].layer === 'a' && want[0].from === 'repo' && want[0].path === 'art/' + sha('ajson') + '.json'
     && r6.art.home.b.why === 'its art has no .json art pack', JSON.stringify(want));
@@ -422,16 +437,17 @@ export async function layerComposer(load) {
   C.ok('hold: the second try failed: the repo\'s version stands, the edit is a draft here, nothing is sent, and the note says so', r3.held.home === true && names(r3.repo.views.home) === 'n,a,b,x' && names(r3.atlas.views.home) === 'n,b'
     && CO.toPush(r3).length === 0 && /stands\. Your edit stays here as a draft/.test(r3.note.text));
   const s8 = await lay(r3, 390);
-  C.ok('the layers view says a held view\'s repo version stands', !s8.failed && texts(s8.L).some(t => /^Your atlas repo's version stands/.test(t)) && texts(s8.L).includes('No brief yet'));
+  C.ok('the layers view says a held view\'s repo version stands', !s8.failed && texts(s8.L).some(t => /^Your atlas repo's version stands/.test(t)) && texts(s8.L).some(t => /^Depth \d+ of \d+\. No brief yet$/.test(t)));
   CO.pass(r3, 'home', 'n', art('run1', 'n'));
   C.ok('a held view is held until every layer has passed its stages again', r3.held.home === true && CO.toPush(r3).length === 0);
   CO.pass(r3, 'home', 'b', art('run1', 'b'));
   C.ok('then it is sent again', !('home' in r3.held) && CO.toPush(r3).length === 1 && names(CO.toPush(r3)[0].file) === 'n,b');
   F.clear();
-  C.ok('a repo file that is not exp7-view/3 is refused, exp7-view/1 too (no upgrade)', CO.fromRepo('home', { format: 'exp7-view-draft/1', id: 'home', name: 'Home', layers: [] }) === F.FAIL && CO.fromRepo('away', vf('home', 'Home', [])) === F.FAIL
+  C.ok('a repo file that is not exp7-view/4 is refused, exp7-view/3 and exp7-view/1 too (no upgrade)', CO.fromRepo('home', { format: 'exp7-view-draft/1', id: 'home', name: 'Home', layers: [] }) === F.FAIL && CO.fromRepo('away', vf('home', 'Home', [])) === F.FAIL
     && CO.fromRepo('home', { format: 'exp7-view/1', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0 }] }) === F.FAIL
-    && JSON.stringify(attempt(W, 'r', () => CO.fromRepo('home', vf('home', 'Home', [['a', 'A']]))).value) === JSON.stringify({ name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, art: AR('a') }] }));
-  const vx = arts => ({ format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, art: arts }] });
+    && CO.fromRepo('home', { format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, art: AR('a') }] }) === F.FAIL
+    && JSON.stringify(attempt(W, 'r', () => CO.fromRepo('home', vf('home', 'Home', [['a', 'A']]))).value) === JSON.stringify({ name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, depth: 1, art: AR('a') }] }));
+  const vx = arts => ({ format: 'exp7-view/4', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, depth: 1, art: arts }] });
   const artBads = { 'no art': [], 'a .blend file': [{ name: 'a.blend', sha256: sha('a') }], 'a file outside its folder': [{ name: '../a.svg', sha256: sha('a') }], 'a name twice': AR('a').concat(AR('a')),
     'a hash that is not a sha256': [{ name: 'a.svg', sha256: 'abc' }], '33 files': Array.from({ length: 33 }, (_, i) => ({ name: i + '.svg', sha256: sha('a') })), 'a key more': [{ name: 'a.svg', sha256: sha('a'), size: 1 }] };
   for (const [what, a] of Object.entries(artBads)) C.ok('a repo layer with ' + what + ' as its art is refused', CO.fromRepo('home', vx(a)) === F.FAIL);
@@ -460,7 +476,7 @@ export async function layerComposer(load) {
   C.ok('no approval before the agent has written the stage', CO.act(a1, 'composer:approve:0') === F.FAIL && /not waiting for your review/.test(a1.note.text));
   /* the agent writes stage 1 into the draft; the composer takes it */
   const d1 = CO.draft(a1, 'view1'); d1.layers[0].run.stages[0] = stg('a', 'Three reference photos', [{ name: 'refs/sky1.png', sha256: H('b') }]);
-  C.ok('the draft carries the run: approved null for each stage, asked null', d1.format === 'exp7-view-draft/3' && d1.layers[0].run.approved.every(x => x === null) && d1.layers[0].run.asked === null);
+  C.ok('the draft carries the run: approved null for each stage, asked null', d1.format === 'exp7-view-draft/4' && d1.layers[0].run.approved.every(x => x === null) && d1.layers[0].run.asked === null);
   CO.take(a1, [{ id: 'view1', value: d1 }], []);
   C.ok('what the agent wrote comes in: stage 1 waits for review, stage 2 waits', CO.stageState(a1, 'view1', 'layer1', 0) === 'review' && CO.stageState(a1, 'view1', 'layer1', 1) === 'later');
   const g8 = await lay(a1, 390);
@@ -518,13 +534,13 @@ export async function layerComposer(load) {
     'a file with an absolute path': rw({ stages: [stg('a', '', [{ name: '/x.png', sha256: H('a') }])].concat(Array(7).fill(null)) }), '33 files': rw({ stages: [stg('a', '', Array.from({ length: 33 }, (_, i) => ({ name: 'f' + i, sha256: H('a') })))].concat(Array(7).fill(null)) }),
     'a text of 2001': rw({ stages: [stg('a', 'x'.repeat(2001))].concat(Array(7).fill(null)) }) };
   for (const [what, r] of Object.entries(runBads)) C.ok('a run with ' + what + ' fails', F.context('t', () => CO.fromRun(r), () => {}) === F.FAIL);
-  const dl = { format: 'exp7-view-draft/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, run: rw({ id: 'bad id!' }) }, { id: 'sea', name: 'Sea', box: B0 }] };
+  const dl = { format: 'exp7-view-draft/4', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, depth: 2, run: rw({ id: 'bad id!' }) }, { id: 'sea', name: 'Sea', box: B0, depth: 1 }] };
   C.ok('a draft whose run is broken is left out whole', F.context('t', () => CO.fromDraft('home', dl), () => {}) === F.FAIL);
   /* 1.8.158 (Matthew 2026-12-05, stage 1 kept saying "waiting on your agent"): an agent wrote stage 1 as { input: { brief }, result:
      { files: ['references.md'], summary } }. The draft fails, and the view it held leaves with it, so what shows is what the file
      holds, the same before and after a reload, and the old view is never written back over the agent's file. */
   const lv = CO.start(); CO.act(lv, 'composer:dismiss'); F.clear();
-  const ld = run => ({ format: 'exp7-view-draft/3', id: 'view1', name: 'New View', layers: [{ id: 'layer1', name: 'Layer 1', box: B0, run }] });
+  const ld = run => ({ format: 'exp7-view-draft/4', id: 'view1', name: 'New View', layers: [{ id: 'layer1', name: 'Layer 1', box: B0, depth: 1, run }] });
   CO.take(lv, [{ id: 'view1', value: ld(rb) }], []); lv.view = 'view1'; CO.act(lv, 'composer:open:layer1');
   const agentWrote = rw({ stages: [{ input: { brief: 'b' }, result: { files: ['references.md'], summary: 'Made up.' } }].concat(Array(7).fill(null)) });
   const lo = CO.take(lv, [{ id: 'view1', value: ld(agentWrote) }], []);
@@ -537,10 +553,114 @@ export async function layerComposer(load) {
   C.ok('once the file is right again its view comes back, with the stage waiting for the person', 'view1' in lv.atlas.views && !!lv.left && !('view1' in lv.left) && CO.stageState(lv, 'view1', 'layer1', 0) === 'review');
   CO.take(lv, [{ id: 'view1', value: ld(agentWrote) }], []); CO.take(lv, [], ['view1']);
   C.ok('a left-out draft whose file is gone frees its id', !!lv.left && !('view1' in lv.left));
-  C.ok('a repo view never carries a run', CO.fromRepo('home', { format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, run: rb }] }) === F.FAIL
-    && CO.fromRepo('home', { format: 'exp7-view/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, art: AR('sky'), run: rb }] }) === F.FAIL);
-  C.ok('the prompt tells the agent the stages, the draft shape and that only the person approves', /exp7-view-draft\/3/.test(CO.steps()) && CO.STAGES.every(g => CO.steps().includes(g.name)) && /Never\s+write approved or asked yourself/.test(CO.steps().replace(/\s+/g, ' ')));
+  C.ok('a repo view never carries a run', CO.fromRepo('home', { format: 'exp7-view/4', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, depth: 1, run: rb }] }) === F.FAIL
+    && CO.fromRepo('home', { format: 'exp7-view/4', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, depth: 1, art: AR('sky'), run: rb }] }) === F.FAIL);
+  C.ok('the prompt tells the agent the stages, the draft shape and that only the person approves', /exp7-view-draft\/4/.test(CO.steps()) && CO.STAGES.every(g => CO.steps().includes(g.name)) && /Never\s+write approved or asked yourself/.test(CO.steps().replace(/\s+/g, ' ')));
   C.ok('the prompt tells the agent where a run\'s files go and what the layer\'s art is', CO.steps().includes('~/Exp7/drafts/art/VIEW/LAYER/RUN') && /Views stage's files are the layer's art: 1 to 32 files, each \.svg, \.png, \.webp, \.json, at most/.test(CO.steps()));
+
+  /* composer 6 (1.8.161, Matthew 2026-12-05: "I should be able to remove views, there needs to be a positioning grid too, and a
+     way on the layer to enter in it's x, y. Make layers on the same depth"): several layers share a depth side by side and
+     never overlap there; Join above; removing a view; x and y; the positioning grid */
+  const BA = { x: 0, y: 0, w: 100, h: 100, turn: 0 }, BB = { x: 200, y: 0, w: 100, h: 100, turn: 0 }, BC = { x: 400, y: 0, w: 100, h: 100, turn: 0 };
+  const d6 = CO.start(); CO.act(d6, 'composer:dismiss'); d6.fields.view = 'Depths'; CO.act(d6, 'composer:newview');
+  for (const n of ['A', 'B', 'C']) { d6.fields.layer = n; CO.act(d6, 'composer:add'); }
+  CO.place(d6, 'layer1', BA); CO.place(d6, 'layer2', BB); CO.place(d6, 'layer3', BC);
+  const dv = () => d6.atlas.views.view1, ds = () => dv().layers.map(l => l.id + '@' + l.depth).join(), boxOf = id => dv().layers.find(l => l.id === id).box;
+  C.ok('each new layer goes on top on a depth of its own: the depths are 1 to K from the bottom, the highest first', ds() === 'layer3@3,layer2@2,layer1@1', ds());
+  F.clear();
+  C.ok('Join above puts a layer on the depth above, beside the layer there, and the depths close up', CO.act(d6, 'composer:join:layer2') === true && ds() === 'layer3@2,layer2@2,layer1@1' && d6.note === null && F.records().length === 0, ds());
+  const s61 = await lay(d6, 760);
+  C.ok('each row says its depth and who shares it; a layer sharing the top depth can go Up; nothing joins above the top depth', !s61.failed && s61.records.length === 0
+    && texts(s61.L).includes('Depth 2 of 2, beside C. No brief yet') && texts(s61.L).includes('Depth 2 of 2, beside B. No brief yet') && texts(s61.L).includes('Depth 1 of 2. No brief yet')
+    && s61.hits.includes('composer:up:layer2') && s61.hits.includes('composer:up:layer3') && !s61.hits.includes('composer:join:layer2') && s61.hits.includes('composer:join:layer1') && !s61.hits.includes('composer:down:layer1'), JSON.stringify(s61.records));
+  C.ok('Up takes a layer off a shared depth to a depth of its own just above', CO.act(d6, 'composer:up:layer2') === true && ds() === 'layer2@3,layer3@2,layer1@1', ds());
+  C.ok('Down on a layer alone goes past the depth below to one of its own', CO.act(d6, 'composer:down:layer2') === true && ds() === 'layer3@3,layer2@2,layer1@1', ds());
+  CO.act(d6, 'composer:join:layer2');
+  C.ok('Down takes a layer off a shared depth to a depth of its own just below', CO.act(d6, 'composer:down:layer2') === true && ds() === 'layer3@3,layer2@2,layer1@1', ds());
+  CO.act(d6, 'composer:join:layer2'); F.clear();
+  C.ok('a box that would overlap a layer on its depth is refused, and says which', CO.place(d6, 'layer2', BC) === F.FAIL && JSON.stringify(boxOf('layer2')) === JSON.stringify(BB)
+    && d6.note.text === 'That box was not kept: it would overlap C, which is on that depth.', d6.note.text);
+  C.ok('touching is not overlapping', CO.place(d6, 'layer2', Object.assign({}, BB, { x: 300 })) === true && boxOf('layer2').x === 300);
+  C.ok('...but turned, its corners would reach into C, so that is refused', CO.place(d6, 'layer2', Object.assign({}, BB, { x: 300, turn: 45 })) === F.FAIL && boxOf('layer2').turn === 0);
+  C.ok('a layer on another depth may cover it', CO.place(d6, 'layer1', Object.assign({}, BA, { x: 250 })) === true);
+  F.clear();
+  C.ok('Join above is refused when the layer would overlap one there, and nothing moves', CO.act(d6, 'composer:join:layer1') === F.FAIL && ds() === 'layer3@2,layer2@2,layer1@1'
+    && d6.note.text === 'That layer did not join the depth above: it would overlap B, which is on that depth.', d6.note.text);
+  C.ok('Join on the top depth fails alone: there is no depth above it', CO.act(d6, 'composer:join:layer3') === F.FAIL && ds() === 'layer3@2,layer2@2,layer1@1'
+    && d6.note.text === 'That layer did not join the depth above: there is no depth above it.', d6.note.text);
+  C.ok('a draft keeps who shares a depth, and reads back as the same view', JSON.stringify(attempt(W, 'r', () => CO.fromDraft('view1', CO.draft(d6, 'view1'))).value.layers) === JSON.stringify(dv().layers));
+  /* x and y */
+  CO.act(d6, 'composer:pick:layer1');
+  C.ok('picking a layer fills x and y with where it is', d6.fields.x === '250' && d6.fields.y === '0');
+  d6.fields.x = ' 12.5 '; d6.fields.y = '-40';
+  C.ok('x and y typed for the picked layer move it there, its size and turn kept', CO.act(d6, 'composer:xy') === true && JSON.stringify(boxOf('layer1')) === JSON.stringify({ x: 12.5, y: -40, w: 100, h: 100, turn: 0 }) && d6.note === null);
+  F.clear(); d6.fields.x = 'ten';
+  C.ok('an x or y that is not a number is refused and the layer stays', CO.act(d6, 'composer:xy') === F.FAIL && boxOf('layer1').x === 12.5 && d6.note.text === 'That layer did not move: x and y are numbers, like 120 or -40.5.', d6.note.text);
+  d6.fields.x = '100001';
+  C.ok('...and so is a place out of bounds', CO.act(d6, 'composer:xy') === F.FAIL && boxOf('layer1').x === 12.5 && /within 100000 either way/.test(d6.note.text), d6.note.text);
+  CO.act(d6, 'composer:pick:layer2'); d6.fields.x = '400'; d6.fields.y = '0';
+  C.ok('...and so is a place where it would overlap a layer on its depth', CO.act(d6, 'composer:xy') === F.FAIL && boxOf('layer2').x === 300 && /overlap C/.test(d6.note.text), d6.note.text);
+  const s62 = await lay(d6, 390);
+  C.ok('the picked layer shows X and Y fields and Move', !s62.failed && s62.records.length === 0 && s62.L.nodes.some(n => n.tf === 'x') && s62.L.nodes.some(n => n.tf === 'y') && s62.hits.includes('composer:xy'), JSON.stringify(s62.records));
+  d6.pick = null;
+  C.ok('with no layer picked there is nothing to move, and no X and Y', !(await lay(d6, 390)).L.nodes.some(n => n.tf === 'x') && CO.act(d6, 'composer:xy') === F.FAIL);
+  /* the positioning grid */
+  F.clear(); d6.fields.grid = '0';
+  C.ok('a grid step outside 1 to 10000 is refused, and no grid shows', CO.act(d6, 'composer:grid') === F.FAIL && d6.grid === null && d6.note.text === 'The grid did not show: a grid step is a number from 1 to 10000.', d6.note.text);
+  d6.fields.grid = '10001';
+  C.ok('...10001 too, and a step that is not a number', CO.act(d6, 'composer:grid') === F.FAIL && (d6.fields.grid = '1e2', CO.act(d6, 'composer:grid')) === F.FAIL && d6.grid === null);
+  const stageOf = async w => { const s = await lay(d6, w); return { s, items: s.L.nodes.find(n => Array.isArray(n.stage)).items }; };
+  const off = await stageOf(760);
+  d6.fields.grid = '10';
+  C.ok('Show grid shows it at its step, and the layers view says what it does', CO.act(d6, 'composer:grid') === true && d6.grid === 10);
+  const on = await stageOf(760);
+  C.ok('the grid draws lines across the stage, its own fail point, with no failure', !on.s.failed && on.s.records.length === 0 && on.items.length > off.items.length + 4 && on.s.hits.includes('composer:nogrid') && !on.s.hits.includes('composer:grid')
+    && texts(on.s.L).includes('A 10 pixel grid: moving puts a layer\'s corner on it, and scaling keeps whole steps.'), JSON.stringify(on.s.records));
+  const gf = d6.shown.frame, gr = d6.shown.rect; d6.grid = 0.01;
+  const tiny = await stageOf(760), most = Math.floor(gr[2] / CO.GRID.gap) + Math.floor(gr[3] / CO.GRID.gap) + 2; d6.grid = 10;
+  C.ok('the lines are never closer than ' + CO.GRID.gap + ' screen pixels, however small the step', tiny.s.records.length === 0 && tiny.items.length - off.items.length > 4 && tiny.items.length - off.items.length <= most,
+    (tiny.items.length - off.items.length) + ' of at most ' + most);
+  C.ok('snap puts a value on the nearest step', CO.snap(13, 10) === 10 && CO.snap(-16, 10) === -20 && CO.snap(7.4, 2.5) === 7.5);
+  C.ok('with a grid a move puts the corner on it, and a scale keeps whole steps, at least one', cmp(CO.moveBox(bx, f0, [0, 0], [3, 1], 8), { x: 8, y: 0, w: 200, h: 100, turn: 0 })
+    && (s => s.w === 320 && s.h === 128)(CO.scaleBox(bx, f0, 2, [250, 100], true, 64)) && (s => s.w === 64 && s.h === 64)(CO.scaleBox(bx, f0, 2, [0, 0], true, 64)));
+  CO.act(d6, 'composer:pick:layer1'); const gb = boxOf('layer1'), gx = gf.ox + (gb.x + gb.w / 2) * gf.s, gy = gf.oy + (gb.y + gb.h / 2) * gf.s;
+  CO.grab(d6, gx, gy); CO.drag(d6, gx + 13 * gf.s, gy + 2 * gf.s);
+  C.ok('a drag on the stage moves by the grid while it shows', d6.drag.box.x === 30 && d6.drag.box.y === -40 && CO.drop(d6) === true && boxOf('layer1').x === 30 && d6.fields.x === '30');
+  C.ok('Hide grid hides it, and drags move freely again', CO.act(d6, 'composer:nogrid') === true && d6.grid === null && (h => h.hits.includes('composer:grid') && !h.hits.includes('composer:nogrid'))((await stageOf(760)).s)
+    && (CO.grab(d6, gx + 13 * gf.s, gy), CO.drag(d6, gx + 14 * gf.s, gy), d6.drag.box.x === 31) && (CO.cancel(d6), true));
+  /* removing a view */
+  F.clear();
+  C.ok('Remove it needs Remove view first: the view stays', CO.act(d6, 'composer:removeview:view1') === F.FAIL && 'view1' in d6.atlas.views && d6.note.text === 'That view was not removed: press Remove view first.', d6.note.text);
+  C.ok('Remove view asks again', CO.act(d6, 'composer:dropview:view1') === true && d6.dropping === 'view1');
+  const s63 = await lay(d6, 390);
+  C.ok('...saying what goes, with Remove it and Keep it', !s63.failed && texts(s63.L).includes('Remove Depths and its 3 layers? Its draft on this computer and its file in your atlas repo are deleted.')
+    && s63.hits.includes('composer:removeview:view1') && s63.hits.includes('composer:keepview') && !s63.hits.includes('composer:dropview:view1'), JSON.stringify(s63.records));
+  C.ok('Keep it keeps the view', CO.act(d6, 'composer:keepview') === true && d6.dropping === null && 'view1' in d6.atlas.views);
+  const kept6 = CO.draft(d6, 'view1'); CO.act(d6, 'composer:eye:layer1'); CO.act(d6, 'composer:dropview:view1');
+  C.ok('Remove it removes the view and what was kept for it, and marks it removed', CO.act(d6, 'composer:removeview:view1') === true && !('view1' in d6.atlas.views) && d6.view === null && d6.pick === null
+    && d6.removed.view1 === true && !('view1' in d6.hidden) && d6.dropping === null, JSON.stringify([d6.view, d6.pick, d6.removed, d6.hidden, d6.dropping]));
+  CO.take(d6, [{ id: 'view1', value: kept6 }], []);
+  C.ok('a removed view\'s draft is not taken back while the composer is open', !('view1' in d6.atlas.views));
+  CO.repo(d6, [{ id: 'view1', value: vf('view1', 'Depths', [['a', 'A']]) }]);
+  C.ok('...nor its repo file', !('view1' in d6.atlas.views) && !('view1' in d6.repo.views));
+  d6.fields.view = 'Next'; CO.act(d6, 'composer:newview');
+  C.ok('a new view never takes a removed view\'s id', Object.keys(d6.atlas.views).join() === 'view2');
+  const e6 = CO.start(); CO.act(e6, 'composer:dismiss'); CO.repo(e6, [{ id: 'home', value: vf('home', 'Home', [['a', 'A']]) }]); e6.view = 'home';
+  CO.act(e6, 'composer:dropview:home');
+  C.ok('removing an established view sends nothing more for it', CO.act(e6, 'composer:removeview:home') === true && CO.toPush(e6).length === 0 && e6.removed.home === true);
+  /* merge keeps who shares a depth */
+  const mb = { name: 'Home', layers: [{ id: 'a', name: 'A', box: BA, depth: 3 }, { id: 'b', name: 'B', box: BB, depth: 2 }, { id: 'c', name: 'C', box: BC, depth: 1 }] };
+  const Dp = (...d) => ({ name: 'Home', layers: mb.layers.map((l, i) => Object.assign({}, l, { depth: d[i] })) });
+  const md = (local, remote) => { const m = attempt(W, 'm', () => CO.merge(mb, local, remote, [])).value; return m && m !== F.FAIL ? m.layers.map(l => l.id + '@' + l.depth).join() : m; };
+  C.ok('merge: the repo put two layers on one depth and this computer did not: they share it', md(mb, Dp(2, 2, 1)) === 'a@2,b@2,c@1', md(mb, Dp(2, 2, 1)));
+  C.ok('merge: this computer put them on one depth and the repo did not: this computer\'s is kept', md(Dp(2, 1, 1), mb) === 'a@2,b@1,c@1');
+  C.ok('merge: both changed who shares a depth: this computer\'s is kept', md(Dp(2, 1, 1), Dp(2, 2, 1)) === 'a@2,b@1,c@1');
+  const lo6 = Dp(3, 2, 1); lo6.layers[1] = Object.assign({}, lo6.layers[1], { box: BA });
+  F.clear();
+  C.ok('merge: two layers that would overlap on one depth fail', CO.merge(mb, lo6, Dp(2, 2, 1), []) === F.FAIL && F.records().some(f => /a and b share depth 2 and overlap/.test(f.detail)), JSON.stringify(F.records()));
+  const pt = CO.steps().replace(/\s+/g, ' ');
+  C.ok('the prompt tells the agent about depths, layers side by side with no overlap, and never to write a removed view again', /depth is where the layer is in the stack, a whole number, 1 at the bottom/.test(pt)
+    && /Layers can share a depth, side by side: layers on one depth never overlap/.test(pt) && /When the person removes a view, the composer deletes its draft: never write it again/.test(pt));
 
   /* the real bridge script, on a made-up folder */
   const dir = mkdtempSync(join(tmpdir(), 'exp7-bridge-')), py = join(dir, 'exp7-bridge.py'), drafts = join(dir, 'drafts');
@@ -556,16 +676,21 @@ export async function layerComposer(load) {
     r => { let b = ''; r.on('data', d => { b += d; }); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: b })); });
     rq.on('error', e => res({ status: 0, body: String(e) })); if (o.body !== undefined) rq.write(o.body); rq.end(); });
   const hello = await ask('/bridge');
-  C.ok('it says who it is: exp7-bridge/1 for composer 5, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
+  C.ok('it says who it is: exp7-bridge/1 for composer 6, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
   C.ok('without its code it refuses', (await ask('/bridge', { code: false })).status === 403 && (await ask('/drafts', { headers: { 'X-Exp7-Bridge': 'AAAA-AAAA' } })).status === 403);
   C.ok('it answers only to this computer\'s own names (no other site pointed here)', (await ask('/bridge', { headers: { Host: 'example.com:47807' } })).status === 403);
   const pre = await ask('/drafts', { method: 'OPTIONS', code: false, headers: { Origin: 'null', 'Access-Control-Request-Private-Network': 'true' } });
-  C.ok('its preflight lets the platform\'s page ask it, from this computer', pre.status === 204 && pre.headers['access-control-allow-private-network'] === 'true' && pre.headers['access-control-allow-headers'].includes('X-Exp7-Bridge'));
-  const body = JSON.stringify(CO.draft(Object.assign(CO.start(), { atlas: { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }] } } } }), 'home'));
+  C.ok('its preflight lets the platform\'s page ask it, from this computer, to read, write and delete', pre.status === 204 && pre.headers['access-control-allow-private-network'] === 'true' && pre.headers['access-control-allow-headers'].includes('X-Exp7-Bridge')
+    && pre.headers['access-control-allow-methods'] === 'GET, PUT, DELETE');
+  const body = JSON.stringify(CO.draft(Object.assign(CO.start(), { atlas: { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, depth: 1 }] } } } }), 'home'));
   const put = await ask('/drafts/home', { method: 'PUT', body, headers: { 'Content-Type': 'application/json' } });
   const list = await ask('/drafts'), back = await ask('/drafts/home');
   C.ok('it keeps what the composer writes, lists it by sha and gives it back as the same view', put.status === 200 && JSON.parse(list.body).drafts.length === 1 && JSON.parse(list.body).drafts[0].sha === JSON.parse(put.body).sha
-    && back.body === body && existsSync(join(drafts, 'home.json')) && JSON.stringify(attempt(W, 'b', () => CO.fromDraft('home', JSON.parse(back.body))).value) === JSON.stringify({ name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }], runs: {} }), put.body + list.body);
+    && back.body === body && existsSync(join(drafts, 'home.json')) && JSON.stringify(attempt(W, 'b', () => CO.fromDraft('home', JSON.parse(back.body))).value) === JSON.stringify({ name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, depth: 1 }], runs: {} }), put.body + list.body);
+  /* composer 6: the person removed the view, so the composer deletes its draft */
+  C.ok('it deletes a draft the person removed, only with its code, and says so for one that is not there', (await ask('/drafts/home', { method: 'DELETE', code: false })).status === 403 && existsSync(join(drafts, 'home.json'))
+    && (await ask('/drafts/home', { method: 'DELETE' })).status === 200 && !existsSync(join(drafts, 'home.json')) && JSON.parse((await ask('/drafts')).body).drafts.length === 0
+    && (await ask('/drafts/home', { method: 'DELETE' })).status === 404 && (await ask('/drafts/..%2Fx', { method: 'DELETE' })).status === 404);
   C.ok('it refuses a write that is not a draft for that id, one over 1 MiB, and a name that is not an id', (await ask('/drafts/away', { method: 'PUT', body })).status === 400
     && (await ask('/drafts/big', { method: 'PUT', body: 'x'.repeat(1048577) })).status === 413 && (await ask('/drafts/..%2Fx', { method: 'PUT', body })).status === 404 && (await ask('/drafts/nope')).status === 404);
   /* the art the agent made, in a run's folder */
