@@ -6839,7 +6839,7 @@ window.x7 = window.x7 || function (t) {
          behind it. Its draw(rect, S) gives the items in it (placed and resolved, as Exp7Art gives them); the node keeps its
          rect (n.stage) for the pointer. */
       if (nm.t === 'stage') { var sth = Math.round(Math.min(w * nm.aspect, nm.maxH * D)); if (!(sth > 0) || !(w > 0)) return 0;
-        var stn = nd(key, nm, owner); stn.stage = [x, y, w, sth]; vmLs(nm.draw([x, y, w, sth], S)).forEach(function (it) { stn.items.push(it); counts.items++; }); return sth; }
+        var stn = nd(key, nm, owner); stn.stage = [x, y, w, sth]; stn.flags = NF.HIT | NF.DRAG; stn.hit = [x, y, w, sth]; /* 1.8.163: the stage is a drag node with no act: a press on it never scroll-drags the page (the composer drags its layers) */ vmLs(nm.draw([x, y, w, sth], S)).forEach(function (it) { stn.items.push(it); counts.items++; }); return sth; }
       if (nm.t === 'space') return typeof nm.h === 'number' ? nm.h * D : 0; /* a space with no height takes no room */
       if (nm.t === 'btn' || nm.t === 'chip' || nm.t === 'field') return row({ kids: [nm] }, key + ':r', x, y, w, owner);
       /* col: optional container role */
@@ -13930,8 +13930,14 @@ if __name__ == '__main__':
  *   shows. Drafts exp7-view-draft/4 and repo files exp7-view/4, each layer with its depth; a /3 file fails with no hint.
  * - the stage stays put, whole grid cells (1.8.162, Matthew 2026-12-05): the stage keeps the window of view space it last
  *   showed while the view is the same and every layer stays inside it, so a layer dropped after a drag stays where it was let
- *   go instead of jumping back to the centre; it frames again only when a layer leaves the window or the view changes. The
+ *   go instead of jumping back to the centre; it frames again only when the view changes (1.8.163: a layer that leaves the
+ *   window grows it). The
  *   positioning grid draws whole cells only, so no row or column at an edge is cut in half.
+ * - a drag on the stage never scrolls the page (1.8.163, Matthew 2026-12-05): the views host draws the stage as a drag node
+ *   with no act, so a press on it is the composer's (it drags the layer) and the page's scroll group never pans under it.
+ * - Move moves the layer (1.8.163, Matthew 2026-12-05): a layer moved or dragged past what the stage shows no longer reframes
+ *   the stage on the layers; the stage's window grows to take it in and keeps what it showed, so the grid stays put and the
+ *   layer goes where it was put (the stage zooms out, or grows taller, only as far as it must).
  * No throw, no try/catch, no || defaults. */
 (function (root) {
   'use strict';
@@ -14617,14 +14623,17 @@ if __name__ == '__main__':
     var r = reach(v.layers.map(function (l) { return l.box; }));
     return r === null ? 0.75 : Math.min(1.25, Math.max(0.4, (r[3] - r[1] + 2 * PAD) / (r[2] - r[0] + 2 * PAD)));
   }
-  /* kept(st, v) -> the part of view space the stage showed last ([x0, y0, x1, y1], 1.8.162), while the view is the same and
-   * all its layers are still inside it; null otherwise, and the stage frames the view's reach again. So a layer moved, scaled
-   * or turned inside what the stage shows stays where it was put on screen, and the stage only reframes when a layer
-   * leaves it. */
+  /* kept(st, v) -> the part of view space the stage shows ([x0, y0, x1, y1], 1.8.162), while the view is the same; null for
+   * another view or a view with no layers, and the stage frames the view's reach. So a layer moved, scaled or turned inside
+   * what the stage shows stays where it was put on screen and the grid stays put. 1.8.163 (Matthew: Move "should move the
+   * layer"): a layer moved past what the stage shows no longer reframes the stage on the layers (which kept the layer in the
+   * middle and moved the grid under it); the window grows to take the layer in, with a margin, and keeps what it showed, so
+   * the layer moves to where it was put and the stage only zooms out (or grows taller) as far as it must. */
   function kept(st, v) {
     var w = st.win, r = reach(v.layers.map(function (l) { return l.box; }));
     if (w === null || w.view !== st.view || r === null) return null;
-    return r[0] >= w.r[0] && r[1] >= w.r[1] && r[2] <= w.r[2] && r[3] <= w.r[3] ? w.r : null;
+    if (r[0] >= w.r[0] && r[1] >= w.r[1] && r[2] <= w.r[2] && r[3] <= w.r[3]) return w.r;
+    return [Math.min(w.r[0], r[0] - PAD), Math.min(w.r[1], r[1] - PAD), Math.max(w.r[2], r[2] + PAD), Math.max(w.r[3], r[3] + PAD)];
   }
   /* fitWin(w, rect) -> { s, ox, oy }: the window w shown in rect, shrunk to fit (s at most 1, never grown) and centred */
   function fitWin(w, rect) {
@@ -16280,7 +16289,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.162",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.163",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
