@@ -553,3 +553,14 @@
   frames the stage to fit again. The grid draws whole cells only: no line past the stage, each line from the first line
   across to the last, the top row and left column one step deep, and no lines on a stage too small for one cell. The frame
   and grid checks fail on 1.8.161 and pass on 1.8.162.
+
+## 2026-12-05 — Move moves the layer, and a drag on the stage never scrolls the page (branch `claude/project-thread-18ld30`, Exp7 1.8.163)
+
+- Matthew: "When I drag vertically the scroll jumps then resets the position", "just moving horizontally it scrolls
+  vertically", "I think the move button moves the grid not the layer", "it should move the layer".
+- `tests/layer-composer.mjs`: the stage is a drag node (its hit is the stage, no act); on a real scene a drag on the stage up,
+  down, across or diagonally leaves the page's scroll where it was, and a drag below the stage still scrolls it. A Move
+  inside what the stage shows changes only the layer; a Move or place past it grows the stage's window to take the layer in,
+  so the layer is not put back in the middle and the view's origin stays on the stage. The drag-node, scroll and window
+  checks fail on 1.8.162 and pass on 1.8.163; the 1.8.162 check that a layer leaving the window reframes the stage now
+  checks that it grows the window.
