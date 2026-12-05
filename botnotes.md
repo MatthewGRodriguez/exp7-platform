@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-05 10:20 CT, Claude (a draft that fails takes its view with it, 1.8.158)
+
+- Matthew: stage 1 kept saying "waiting on your agent" after his agent wrote it, and a reload didn't change it.
+- Cause: the agent wrote stage 1 as { input: { brief }, result: { files: ["references.md"], summary } }. Composer 4 takes { input: a sha256, result: { text, files: [{ name, sha256 }] } }, as the copied setup prompt says, so the draft failed. Exp7 left it out, but the old view stayed on screen with stage 1 empty, and the next act in the composer could write that old view back over the agent's file.
+- Fix (1.8.158): a draft that fails takes the view it held with it, with the note saying why, the same before and after a reload. Nothing writes over the file, and a new view never takes its id until the file is right again or gone.
+- Agents: write each stage exactly as the composer's setup prompt says, and never write approved or asked.
+- Chrome check on Matthew's Mac (2026-12-05), made-up data through a stand-in bridge: the wrongly shaped stage left view1 out with "stage 1's input is a sha256", the file stayed as the agent wrote it, a new view took view2, and the rightly shaped stage brought view1 back with stage 1 waiting for review. Storage cleared after.
+
 ### 2026-12-01 19:46 CT, Claude (Ash's Photoshop-style layout built into our composer, composer 4)
 
 - Matthew (relayed, 2026-12-01 evening CT): Ash is out of usage for the week, "but the composer given from them had gizmos with actual views of the layering it was a photoshop esc layout I liked that." "Build it into ours". Of the background: "I like that the background is transparent", "transparent / non-existant".
