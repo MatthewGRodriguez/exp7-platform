@@ -13676,7 +13676,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 import argparse, hashlib, hmac, json, os, re, secrets, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-COMPOSER = 4                     # the composer version this bridge is for; the composer refuses any other
+COMPOSER = 5                     # the composer version this bridge is for; the composer refuses any other
 PORT = 47807
 MAX_FILE = 1024 * 1024           # a draft is at most 1 MiB
 MAX_DRAFTS = 64                  # at most 64 drafts are listed, in name order
@@ -13906,11 +13906,15 @@ if __name__ == '__main__':
  *   view, Hide or Show (the composer's own, not saved), Up, Down, Remove and Open. Drafts are exp7-view-draft/3 and repo files
  *   exp7-view/3, each layer with its box; a /2 file fails with no hint and is left out. On an established view a new box goes
  *   live at once, like a removed or reordered layer.
+ * - the agent works the stages itself (composer 5, 1.8.160, Matthew 2026-12-05): a short brief is the agent's to work out. The
+ *   setup prompt has it choose every value the brief leaves open and write each one down (the Spec stage into spec.md) instead
+ *   of failing the stage, and keep checking the drafts so it goes on to the next stage, or makes a stage again, as soon as the
+ *   person approves or asks for changes. The composer still fills nothing in; approvals are the person's as before.
  * No throw, no try/catch, no || defaults. */
 (function (root) {
   'use strict';
   var F = root.Exp7Fail, FAIL = F.FAIL, X = root.Exp7VM;
-  var ID = 'composer', VERSION = 4, MAX = 64, NAME = 60, BRIEF = 2000, TEXT = 2000, FILES = 32;
+  var ID = 'composer', VERSION = 5, MAX = 64, NAME = 60, BRIEF = 2000, TEXT = 2000, FILES = 32;
   var ROUTES = ['setup', 'layers', 'layer'];
   /* a layer's box (1.8.157): where it sits in its view, in view pixels, and its turn in degrees. first is a new layer's box in a view
    * with no layers (in a view with layers, a new layer covers the view's bounds). PAD is the stage's margin around the view. */
@@ -13923,7 +13927,7 @@ if __name__ == '__main__':
   /* the art stages, in order (phase 6): what the agent makes at each, for the person to approve */
   var STAGES = Object.freeze([
     Object.freeze({ id: 'references', name: 'References', what: 'the images and notes the art draws on' }),
-    Object.freeze({ id: 'spec', name: 'Spec', what: 'what the layer is: its parts, camera, light and poses, with its tone bands, shadow levels, specular and pivot given (none implied)' }),
+    Object.freeze({ id: 'spec', name: 'Spec', what: 'what the layer is: its parts, camera, light and poses, with its tone bands, shadow levels, specular and pivot, each one written down' }),
     Object.freeze({ id: 'geometry', name: 'Geometry', what: 'the parts as solid shapes' }),
     Object.freeze({ id: 'render', name: 'Render', what: 'lit renders of the parts on a transparent background' }),
     Object.freeze({ id: 'trace', name: 'Trace', what: 'the renders traced into tone bands, gradients and a measured soft shadow' }),
@@ -14432,14 +14436,22 @@ if __name__ == '__main__':
       '   up changes. Never copy drafts into the atlas repo: the platform sends a view there itself once it passes its stages.',
       '5. The art stages. A layer with a run has a brief the person wrote and ' + STAGES.length + ' stages, in this order:',
       STAGES.map(function (g, k) { return '   ' + (k + 1) + '. ' + g.name + ': ' + g.what + '.'; }).join('\n'),
+      '   The stages are your work, done by you without being asked. A brief may be short, a few words: working it out is your',
+      '   job. Every value a stage needs that the brief leaves open, you choose, and you write each choice down in the stage\'s',
+      '   files (the Spec stage writes the parts, camera, light, poses, tone bands, shadow levels, specular and pivot into',
+      '   spec.md). Never fail a stage because the brief leaves a value open. The composer fills nothing in, and a later stage',
+      '   uses only what approved stages wrote down: nothing is implied.',
       '   Work only on the first stage whose approved entry is null. When it is done, set that stage to { input, result }: input is',
       '   the sha256 (64 lower-case hex digits) of everything you used for it (the brief, earlier stages\' files, scripts, settings),',
       '   result is { text, files }: one plain line on what you made, and each file you made as { name, sha256 }, its path relative',
       '   to the run\'s folder, ~/Exp7/drafts/art/VIEW/LAYER/RUN (the view\'s, the layer\'s and the run\'s ids). Keep the files there,',
-      '   on this computer; never put secrets in a draft or a file. Then wait: the person approves the',
-      '   stage, or asks for changes, in the composer. Their approvals show in approved, and a change they ask for in asked. Never',
-      '   write approved or asked yourself, and never run a stage before the one before it is approved. Nothing is assumed: a',
-      '   value a stage needs that the brief or spec does not give makes that stage fail; say so in its text.',
+      '   on this computer; never put secrets in a draft or a file. The person approves the stage, or asks for changes, in the',
+      '   composer. Their approvals show in approved, and a change they ask for in asked. Never write approved or asked yourself,',
+      '   and never run a stage before the one before it is approved.',
+      '   Keep going by yourself: while a run has a stage left, check the drafts every few seconds. When the person approves a',
+      '   stage, start the next one; when they ask for changes, make the stage again with their change and set it again. Never',
+      '   stop to wait for the person to tell you in your chat to carry on. If something you cannot choose stops a stage (a tool',
+      '   it needs will not run), set the stage with one plain line saying what stops it and no files.',
       '6. The art. The ' + STAGES[STAGES.length - 1].name + ' stage\'s files are the layer\'s art: 1 to ' + FILES + ' files, each .' + REPO.TYPES.join(', .') + ', at most',
       '   2 MiB, kept in the run\'s folder. When the person approves that stage, the platform reads them through the bridge,',
       '   checks each against its sha256 and sends them to the atlas repo with the view. Never change a file after it is listed.',
@@ -16071,7 +16083,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.159",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.160",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
