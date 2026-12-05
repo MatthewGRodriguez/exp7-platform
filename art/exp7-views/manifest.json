@@ -1649,6 +1649,116 @@
     "docs/design-system.md 1.8.87: marks are art, not glyphs",
     "the platform look: rounded strokes, view tokens"
    ]
+  },
+  {
+   "component": "Gizmo",
+   "slot": "gizmo.edge",
+   "file": "Gizmo/gizmo.edge.svg",
+   "fit": "nine",
+   "insets": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "supports": {
+    "w": [
+     12,
+     65536
+    ],
+    "h": [
+     12,
+     65536
+    ]
+   },
+   "variants": {
+    "picked": {
+     "idle": "#picked-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "docs/circuit-language.md \"The composer\": the stage and its gizmo (1.8.157)",
+    "Ash's composer layout: a box border, corner handles, a live view per layer"
+   ]
+  },
+  {
+   "component": "Gizmo",
+   "slot": "gizmo.handle",
+   "file": "Gizmo/gizmo.handle.svg",
+   "fit": "fit",
+   "supports": {
+    "w": [
+     6,
+     64
+    ],
+    "h": [
+     6,
+     64
+    ]
+   },
+   "variants": {
+    "corner": {
+     "idle": "#corner-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "docs/circuit-language.md \"The composer\": the stage and its gizmo (1.8.157)",
+    "Ash's composer layout: a box border, corner handles, a live view per layer"
+   ]
+  },
+  {
+   "component": "Gizmo",
+   "slot": "gizmo.thumb",
+   "file": "Gizmo/gizmo.thumb.svg",
+   "fit": "nine",
+   "insets": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "supports": {
+    "w": [
+     12,
+     65536
+    ],
+    "h": [
+     12,
+     65536
+    ]
+   },
+   "variants": {
+    "plain": {
+     "idle": "#plain-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    },
+    "picked": {
+     "idle": "#picked-idle",
+     "hover": "=idle",
+     "pressed": "=idle"
+    }
+   },
+   "motion": {
+    "loop": null,
+    "transitions": "state-table"
+   },
+   "references": [
+    "docs/circuit-language.md \"The composer\": the stage and its gizmo (1.8.157)",
+    "Ash's composer layout: a box border, corner handles, a live view per layer"
+   ]
   }
  ]
 }

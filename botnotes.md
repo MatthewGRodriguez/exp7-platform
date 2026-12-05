@@ -612,6 +612,18 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-01 19:46 CT, Claude (Ash's Photoshop-style layout built into our composer, composer 4)
+
+- Matthew (relayed, 2026-12-01 evening CT): Ash is out of usage for the week, "but the composer given from them had gizmos with actual views of the layering it was a photoshop esc layout I liked that." "Build it into ours". Of the background: "I like that the background is transparent", "transparent / non-existant".
+- Decision: Ash's layout goes into our composer as composer 4 (Exp7 1.8.157, language 14, no Rust change), built from Ash's workflow page composer (tests/exp7-composer) without waiting on Ash. The layers decisions stand: higher in the list is higher on screen, a new layer goes on top, Add, Remove, Up and Down, edits to an established view go live at once.
+- Each layer now has a box {x, y, w, h, turn} in the view's own space, set by a new shared function `Layers.Place` (event `Place`); `Add` takes a box. A new layer covers what the view shows; the first takes 320 by 320. Bounds: x and y within 100000, w and h above 0 and at most 100000, turn above -180 and at most 180. A box the circuit refuses fails alone and the layer keeps its box.
+- The layers view is a stage beside the Layers panel (stacked on a phone). The stage draws each layer's live view in its box, bottom to top, with nothing behind it (transparent, as Matthew asked). The gizmo on the picked layer: drag to move, a corner to scale (opposite corner stays; Shift frees the shape), just outside a corner to turn (Shift snaps 15 degrees). Each panel row has the layer's live view in a small frame, its name (tap to pick), Hide or Show (not saved), Up, Down, Remove, Open.
+- A layer's live view is its one .json art pack (exp7-art-pack/1) with a piece for component Layer, slot layer.art, variant layer, state idle: released art first, else the repo's, else the latest stage with files. Read through the bridge or the atlas repo, sha256 checked; each is its own fail point, and the row says why when there is none.
+- Files: drafts exp7-view-draft/3, repo files exp7-view/3, bridge for composer 4. A /2 file fails with no hint (Exp7's strict fail and carry on), so the agent rewrites drafts with boxes.
+- New art here: art/exp7-views/Gizmo (gizmo.edge, gizmo.handle, gizmo.thumb), swappable like any piece.
+- Not built from Ash's composer: lock, skew, distort, perspective, moving the turn's pivot.
+- Chrome check on Matthew's Mac (2026-12-04), made-up data through a stand-in bridge: live views drawn from their art packs with nothing behind them; the gizmo moved, scaled (top-left kept) and turned a layer, each release writing the draft once as exp7-view-draft/3; Hide wrote nothing; a new layer went on top with the view's bounds; at 390 wide the stage stacked above the panel. It also turned up an older hover error (since 1.8.86, a lifted node set down with no centre threw every frame), fixed in the same release. Storage cleared after.
+
 ### 2026-12-01 14:40 CT, Claude (the calendar's saves through Budget's circuit, phase B16)
 
 - Matthew merged B15 (1.8.155). On a Budget atlas the calendar's saves now go through Budget's circuit, built as Exp7 1.8.156, language 14, no Rust change: a new spending or income item, an item or a step put on the selected days (Add on selected days, Span across selection) with a day, a span or a repeat (every, days of the month, until), and Remove on the selected days.

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 12 12" width="12" height="12">
+  <!-- a corner handle: drag it to scale the layer (the opposite corner stays put) -->
+  <g id="corner-idle">
+    <rect x="-5" y="-5" width="10" height="10" fill="var(--page)"/>
+    <rect x="-4.25" y="-4.25" width="8.5" height="8.5" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+  </g>
+</svg>
