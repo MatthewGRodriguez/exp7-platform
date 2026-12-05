@@ -514,7 +514,7 @@
   prompt dismissed and another version brings it back; a bridge of this version links and the prompt is the first-time one
   again; the prompt has the agent stop a bridge of another version first. All four fail on 1.8.158. 209 checks.
 
-## Exp7 1.8.160: the agent works a short brief through the stages itself (2026-12-05)
+## 2026-12-05 — the agent works a short brief through the stages itself (branch `claude/project-thread-18ld30`, Exp7 1.8.160)
 
 - Matthew: "There is a problem where it doesn't do things automatically with the prompt given. It fails the basic task and
   multiple stages." and, of approving the failed Spec, "I approved it as in they had to figure out those".
