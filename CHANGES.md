@@ -523,3 +523,23 @@
   implied after; it has the agent keep checking the drafts and go on as soon as a stage is approved or changes are asked;
   the person still approves every stage and only something the agent can't choose stops one. The composer checks now
   expect composer 5. All four new checks fail on 1.8.159. 213 checks.
+
+## 2026-12-05 — layers share depths, views can be removed, x and y, the positioning grid (branch `claude/project-thread-18ld30`, Exp7 1.8.161)
+
+- Matthew: "I should be able to remove views, there needs to be a positioning grid too, and a way on the layer to enter in
+  it's x, y. Make layers on the same depth". "Same depth" is read as several layers sharing one place in the stack, side by
+  side, never overlapping there.
+- `tests/layer-composer.mjs`: the fixtures are composer 6 (`exp7-view-draft/4`, `exp7-view/4`, each layer with its depth;
+  `dep()` puts each B0 layer on its own depth, since B0 boxes overlap). New checks: depths 1 to K, highest first; Join above,
+  Up and Down with shared depths; rows saying their depth and who shares it; a box, an x and y or a Join that would overlap a
+  layer on its depth refused (turned corners count, touching doesn't); draft and repo files with no depth, a gap, the wrong
+  order or two overlapping layers on one depth fail, and a `/3` file fails with no hint; x and y typed for the picked layer,
+  and bad ones refused; the grid step, its lines never closer than 8 screen pixels, `snap`, and moves and scales on the grid;
+  removing a view in two presses, never taken back from its draft or repo file and its id never reused; merge keeping who
+  shares a depth from the side that changed it; the prompt's step 4; the real bridge deleting a draft (`DELETE /drafts/ID`)
+  and its preflight allowing it. 265 checks.
+- `tests/layer4-views.mjs`: two new checks run the view motion alone with a stand-in view. A node lifted by a hover, then
+  greyed by the next layout (no hit), goes back at rest when the pointer enters another node, and a pressed node that lost
+  its hit goes back at rest when the press ends; neither throws. Both fail on 1.8.161's first commit, which threw the error
+  the Chrome check found (Join above or Up greyed at the top, then the next hover).
+- `tests/layer1-static.mjs`: the 1.8.157 check on that hover line now reads the line as 1.8.161 writes it.

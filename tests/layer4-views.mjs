@@ -21,6 +21,8 @@
  *   that is not a token, an app with no pack, and a forced failure each fail the layout with the right code and return FAIL;
  * - pressed (1.8.91): every view node that hovers has a pressed look equal to its hover look, and JRViews draws a view node
  *   in each look at hover, pressed, hover and rest through enter, down, up and leave, and back to hover after a cancelled press;
+ * - lost hits (1.8.161): the view motion puts a lifted or pressed node that lost its hit (a button the next layout disables)
+ *   back at rest on the next enter or release, and throws nothing;
  * - swaps: an app-level piece for the platform look's panel face changes only panel faces, and clearing it gives the
  *   pack's look back. */
 import fs from 'node:fs';
@@ -197,6 +199,23 @@ export async function layer4(load) {
     C.info('view nodes with a pressed look', pressable + ' (driven: ' + JSON.stringify(driven) + ')');
     C.ok('every view node that hovers has a pressed look, and presses as it hovers (the view packs write pressed as hover)', pressable > 0 && pressable === hovers && aliasOk === pressable, aliasOk + ' of ' + pressable + ' of ' + hovers);
     C.ok('JRViews draws a view node, in both looks, at hover, pressed, hover and rest, and a cancelled press back to hover', driven.budget > 0 && driven.exp7 > 0 && bad.length === 0, bad.slice(0, 3).join('; ')); }
+
+  /* lost hits (1.8.161): the view motion, run alone with a stand-in view; a node hovered, then disabled by the next layout
+   * (no hit), goes back at rest when the pointer enters another node, and a pressed node that lost its hit goes back at
+   * rest when the press ends; neither throws (before 1.8.161 both read the missing hit) */
+  { const vm = (W.__blocks.find(b => b.key === 'exp7-vm') || {}).code || '', m = /function Motion\(view\)[\s\S]*?(?=  Motion\.prototype\.settle)/.exec(vm);
+    const EV = W.JRender.EV, out = ((fn) => { try { return { ok: true, value: fn() }; } catch (e) { return { ok: false, error: e }; } })(() => { if (!m) throw new Error('no motion code');
+      const make = new Function('J', 'vmRd', 'MCFG', 'trMs', 'EASE', 'reduced', 'REST', 'requestAnimationFrame', m[0] + '\nreturn Motion;');
+      const Motion = make(W.JRender, x => x, { element: { hover: { lift: 2 }, pressed: { scale: 0.97 } } }, (a, b, d) => d,
+        { out: t => t, soft: t => t, lin: t => t }, () => true, [0, 0, 1], f => { f(performance.now() + 1000); return 0; });
+      const node = id => ({ id, key: 'k' + id, vm: {}, mo: 'free', hit: [0, 0, 10, 10] }), a = node(1), b = node(2), c = node(3);
+      const view = { byId: new Map([[1, a], [2, b], [3, c]]), s: { patch() {} }, r: { draw() {} }, L: { nodes: [a, b, c] }, hov: null }, mo = new Motion(view);
+      mo.event({ kind: EV.ENTER }, a); const lifted = mo.cur.has(1) && mo.cur.get(1)[1] < 0;
+      a.hit = null; mo.event({ kind: EV.ENTER }, b); const restA = !mo.cur.has(1) && !mo.tw.has(1);
+      mo.event({ kind: EV.DOWN }, b); b.hit = null; mo.event({ kind: EV.UP }, c); const restB = !mo.cur.has(2) && !mo.tw.has(2) && mo.pressed === null;
+      return { lifted, restA, restB }; });
+    C.ok('the view motion puts a lifted node that lost its hit back at rest on the next enter, and throws nothing', out.ok && out.value.lifted && out.value.restA, out.ok ? JSON.stringify(out.value) : String(out.error));
+    C.ok('the view motion puts a pressed node that lost its hit back at rest when the press ends, and throws nothing', out.ok && out.value.restB, out.ok ? JSON.stringify(out.value) : String(out.error)); }
 
   /* fail first */
   const states = await viewStates(W, ['ordinary']), stock = states.find(s => / > stock > /.test(s.key) && !/ > .*:/.test(s.key.split(' > ').slice(3).join(' > '))) || states.find(s => / > stock > /.test(s.key));
