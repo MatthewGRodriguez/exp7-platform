@@ -588,7 +588,13 @@ the rest carries on.
   view away. After each act the shell writes each view whose draft differs from what the bridge holds; a write that fails
   is left out alone, said, and tried again after the next act.
 - **Fail and carry on.** A bridge for another composer version (`APP_INVALID` in `composer:bridge`) or no bridge at all
-  leaves the composer working without saving on this computer, and the setup prompt keeps showing each time it opens. A
+  leaves the composer working without saving on this computer, and the setup prompt keeps showing each time it opens.
+  Since 1.8.159 (Matthew, 2026-12-05: "When the bridge is out of date well have it show the prompt again and then that
+  prompt will be the new one for the updated version") a bridge for another version is out of date: from any screen the
+  composer goes back to the prompt, titled "Update your agent's bridge", and it is this version's prompt, whose step 2 has the
+  agent stop the old bridge first (the new one keeps the drafts folder and the code, so the composer links to it by itself).
+  The shell asks `GET /bridge` before each read of the drafts, so a bridge started again from an older script is caught too.
+  The same out-of-date bridge asked again doesn't bring the prompt back once it is dismissed; another version does. A
   bridge that stops answering unlinks it; with a code kept, the shell asks again every 5 seconds. Linking again keeps
   what was last read and written, so only drafts the agent changed meanwhile win, and what was made while the bridge was
   away is written once it is back (a typed code starts fresh: every draft is read and wins). Linked, the layers view

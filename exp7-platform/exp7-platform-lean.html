@@ -13968,7 +13968,7 @@ if __name__ == '__main__':
    * why } } }); drag is the gizmo drag under way ({ lid, box, frame }: the box as it is being dragged and the stage's frame,
    * held still until the drag ends), or null; shown is the stage as last drawn ({ view, frame, rect }), for the pointer. These
    * are the composer's own and are not saved (1.8.157). */
-  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, pick: null, hidden: {}, art: {}, drag: null, shown: null, fields: { view: '', layer: '', code: '', brief: '', ask: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {}, left: {} }; }
+  function start() { return { route: 'setup', bridge: false, atlas: { views: {} }, view: null, layer: null, pick: null, hidden: {}, art: {}, drag: null, shown: null, fields: { view: '', layer: '', code: '', brief: '', ask: '' }, note: null, repo: null, done: {}, held: {}, runs: {}, approved: {}, asks: {}, released: {}, left: {}, stale: null }; }
   function viewOf(st, id) { return typeof id === 'string' && own(st.atlas.views, id) ? st.atlas.views[id] : null; }
   function layerOf(st, id) { var v = viewOf(st, st.view); return v ? v.layers.filter(function (l) { return l.id === id; })[0] : undefined; }
   /* fresh(taken, stem) -> stem1, stem2, ...: the first that is not taken */
@@ -14075,16 +14075,22 @@ if __name__ == '__main__':
   /* code(text) -> the bridge code as the bridge prints it (XXXX-XXXX), or FAIL; what is typed may be in lower case */
   function code(text) { var c = typeof text === 'string' ? text.trim().toUpperCase() : ''; return CODE.test(c) ? c : F.with('DATA_MISSING', { app: ID, detail: 'a bridge code is XXXX-XXXX' }); }
   /* link(st, hello) -> true, or FAIL: what GET /bridge answered. The bridge must be exp7-bridge/1 for this composer's version;
-   * any other version fails (no upgrade, no hint) and the composer runs without saving on this computer. Linked, the setup
-   * prompt has done its work: the composer goes on to the layers view. */
+   * any other version fails (no upgrade, no hint) and the composer runs without saving on this computer. A bridge for another
+   * version is out of date (1.8.159, Matthew 2026-12-05): the setup prompt shows again, and it is this version's prompt, which
+   * has the agent stop the old bridge and start this one. st.stale keeps the version the bridge offered, so the same out-of-date
+   * bridge asked again does not bring the prompt back after the person dismissed it. Linked, the setup prompt has done its
+   * work: the composer goes on to the layers view. */
   function link(st, hello) {
     return F.context('composer:bridge', function (tx) {
       if (hello === null || typeof hello !== 'object' || hello.format !== BRIDGE.format) return bad('the bridge did not answer as exp7-bridge/1');
       if (hello.composer !== VERSION) return F.with('APP_INVALID', { app: ID, offered: hello.composer, needed: VERSION, detail: 'the bridge is for composer ' + hello.composer + ' and this composer is ' + VERSION });
-      tx.stage(function () { st.bridge = true; st.fields.code = ''; if (st.route === 'setup') st.route = 'layers';
+      tx.stage(function () { st.bridge = true; st.stale = null; st.fields.code = ''; if (st.route === 'setup') st.route = 'layers';
         st.note = { text: 'The bridge is connected: your views are saved on this computer as drafts.', bad: false }; });
       return true;
-    }, function (f) { st.bridge = false; st.note = { text: f.offered !== null ? 'The bridge is for composer ' + f.offered + ' and this is composer ' + VERSION + ', so nothing is saved on this computer. Ask your agent to start the bridge from this composer\'s prompt.' : 'That is not an Exp7 bridge answering, so nothing is saved on this computer.', bad: true }; });
+    }, function (f) {
+      st.bridge = false;
+      if (f.offered !== null) { if (st.stale !== f.offered) { st.route = 'setup'; st.layer = null; } st.stale = f.offered; }
+      st.note = { text: f.offered !== null ? 'The bridge is for composer ' + f.offered + ' and this is composer ' + VERSION + ', so nothing is saved on this computer. Copy this composer\'s prompt into your agent: it stops the old bridge and starts this one.' : 'That is not an Exp7 bridge answering, so nothing is saved on this computer.', bad: true }; });
   }
   /* unlink(st, text): the bridge stopped answering or refused; what needs it fails until it is back, the rest carries on */
   function unlink(st, text) { st.bridge = false; st.note = { text: text, bad: true }; }
@@ -14415,6 +14421,8 @@ if __name__ == '__main__':
       '1. Check that you can run commands on this computer and that python3 (3.8 or later) runs. If not, say so and stop.',
       '2. Save the bridge script below as ~/Exp7/exp7-bridge.py and start it with python3 ~/Exp7/exp7-bridge.py, kept running in',
       '   the background. It is for composer ' + VERSION + '. It keeps the drafts in ~/Exp7/drafts and listens only on 127.0.0.1:47807.',
+      '   If an Exp7 bridge is already running on port 47807 (one for another composer version), stop it first: this script',
+      '   replaces it, keeps the same drafts folder and the same bridge code, and the composer connects to it by itself.',
       '3. It prints a bridge code (XXXX-XXXX). Tell the person the code: they type it once into the composer\'s Bridge code box.',
       '4. You may read and change the drafts there: each view is ID.json, ' + BRIDGE.draft + ', exactly { format, id, name, layers },',
       '   layers top first, each { id, name, box } or { id, name, box, run }, names 1 to 60 characters, at most 64 layers. box is',
@@ -14700,8 +14708,8 @@ if __name__ == '__main__':
   var UNSAVED = 'No bridge: drafts last until the page reloads. Established views still go to your atlas repo.', SAVED = 'Saved on this computer as drafts through the bridge.';
   function setup(st) {
     return [X.col('setup', [
-      X.text('title', 'Set up your agent', 'title'),
-      X.text('what', 'The composer keeps your drafts on this computer through a bridge that your agent starts. Copy this prompt into an agent that can run commands.'),
+      X.text('title', st.stale !== null ? 'Update your agent\'s bridge' : 'Set up your agent', 'title'),
+      X.text('what', st.stale !== null ? 'Your agent\'s bridge is for composer ' + st.stale + ', and this is composer ' + VERSION + '. This is the prompt for composer ' + VERSION + ': copy it into your agent to replace the bridge.' : 'The composer keeps your drafts on this computer through a bridge that your agent starts. Copy this prompt into an agent that can run commands.'),
       X.col('prompt', [X.text('text', steps(), 'code'), X.text('more', 'Copy prompt copies these steps and the bridge script.', 'muted')], { role: 'section' }),
       X.row('do', [X.btn('copy', 'Copy prompt', 'composer:copy', { kind: 'primary' }), X.btn('dismiss', 'Dismiss', 'composer:dismiss')]),
       X.text('codeh', 'Bridge code', 'h'),
@@ -15791,6 +15799,9 @@ async function composerLink(code,typed){const C=window.Exp7Composer,F=window.Exp
  rec("composer_bridge","pass",{});if(typed){CB.shas={};CB.sent={}}await composerPull();await composerSave();return true}
 /* read the drafts list; read again only the drafts whose sha changed; hand them and the ids that are gone to Exp7Composer.take */
 async function composerPull(){const C=window.Exp7Composer;if(!CM.st.bridge)return;
+ /* the bridge may have been started again from another composer's script: an out-of-date bridge brings the setup prompt back */
+ const h=await bridgeAsk("/bridge","GET");if(!h.ok)return composerLost(h.why);
+ if(!(h.value&&h.value.format===C.BRIDGE.format&&h.value.composer===C.VERSION)){C.link(CM.st,h.value);rec("composer_bridge","fail",{why:"version"});return composerDraw()}
  const l=await bridgeAsk("/drafts","GET");if(!l.ok)return composerLost(l.why);
  const list=l.value&&Array.isArray(l.value.drafts)?l.value.drafts.filter(d=>d&&typeof d.id==="string"&&typeof d.sha==="string"):null;
  if(!list)return composerLost("its drafts list is not { drafts: [{ id, sha }] }");
@@ -16060,7 +16071,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.158",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.159",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
