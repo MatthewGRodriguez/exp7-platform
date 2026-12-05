@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-05 11:45 CT, Claude (the agent works a short brief through the stages itself, composer 5, 1.8.160)
+
+- Matthew: "There is a problem where it doesn't do things automatically with the prompt given. It fails the basic task and multiple stages." His agent failed Spec on the brief "a calendar" ("parts, camera, light, poses, tone bands, shadow levels, specular and pivot are not given") and then Geometry; he approved Spec "as in they had to figure out those".
+- Cause: the setup prompt said "a value a stage needs that the brief or spec does not give makes that stage fail", so the agent did exactly that.
+- Built (1.8.160, composer 5): a short brief is the agent's to work out. It chooses every value a stage needs that the brief leaves open and writes each one down (Spec into spec.md), and never fails a stage for an open value. It keeps checking the drafts while a run has a stage left, so it starts the next stage, or makes one again, as soon as the person approves or asks for changes, without being told in its chat. Only something it can't choose (a tool that won't run) stops a stage. The composer still fills nothing in; approvals are the person's, unchanged.
+- Agents: when you see a composer 5 prompt, follow its step 5 as written. A composer 4 bridge now brings this prompt back (1.8.159).
+- Chrome check on Matthew's Mac (2026-12-05), made-up data through a stand-in bridge: a composer 4 bridge brought back "Update your agent's bridge" with the composer 5 prompt; the bridge restarted as composer 5 linked by itself; a run on the brief "a calendar" took a written References stage, the approval, and a Spec stage with its choices written down, waiting for review. Storage cleared after.
+
 ### 2026-12-05 11:20 CT, Claude (an out-of-date bridge brings this version's setup prompt back, 1.8.159)
 
 - Matthew: "When the bridge is out of date well have it show the prompt again and then that prompt will be the new one for the updated version."
