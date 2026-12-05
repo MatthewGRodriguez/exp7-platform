@@ -1888,3 +1888,18 @@ typed in the wrong shape, as it should be. The check also turned up an older err
 another was still lifted set that one down with no centre, which threw on every frame; each now settles about its own
 centre, and the same check at that commit showed no errors. The test page's storage, its databases included, was cleared
 after.
+
+1.8.161 (layers share depths, views removed, x and y, the grid, composer 6) was checked in Chrome on Matthew's Mac on
+2026-12-05, the lean loaded from the branch with its sha256 matching `release.json`, with a stand-in for the bridge in the
+page for composer 6, linked with a made-up code. A new view, Scene, took three layers, Hill, Sun and Cloud, each on its own
+depth (rows "Depth 1 of 3" to "Depth 3 of 3", the top row's Up and Join above and the bottom row's Down greyed). Join above
+on Sun, in the same box as Cloud, was refused with "That layer did not join the depth above: it would overlap Cloud, which
+is on that depth." Sun's typed x of 330 and Move put it beside Cloud, and Join above then gave both "Depth 2 of 2, beside"
+the other, with Hill at "Depth 1 of 2". A typed x of 100 for Sun was refused with "That layer did not move: it would overlap
+Cloud, which is on that depth." Up on Hill took it past the shared depth, to "Depth 2 of 2", with Cloud and Sun at "Depth 1
+of 2". Show grid drew the 20 pixel grid, and a drag of Sun put it at x 360, on a line. Remove view asked first ("Remove
+Scene and its 3 layers?"), Keep it left it, and Remove it took the view off and sent `DELETE /drafts/view1`, leaving no
+draft. No failure was recorded. The check also turned up an older error: a button hovered or pressed and then greyed by the
+next layout (Join above on the top depth, Up on the top layer), or a row then gone, made the next hover throw; that node now
+goes back at rest, and the same check at that commit showed no errors. The test page's storage, its databases included, was
+cleared after.
