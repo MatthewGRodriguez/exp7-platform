@@ -504,3 +504,22 @@
 - `tests/layer-composer.mjs`: four new checks: a draft that fails takes the view it held with it and says why; a new
   view never takes a left-out draft's id; once the file is right its view comes back with the stage waiting for review;
   a left-out draft whose file is gone frees its id. All four fail on 1.8.157. 205 checks.
+
+## 2026-12-05 — an out-of-date bridge brings this version's setup prompt back (branch `claude/project-thread-18ld30`, Exp7 1.8.159)
+
+- Matthew: "When the bridge is out of date well have it show the prompt again and then that prompt will be the new one for
+  the updated version."
+- `tests/layer-composer.mjs`: four new checks: a bridge of another version takes the composer back to the prompt from any
+  screen, titled "Update your agent's bridge", with this version's steps; the same bridge asked again leaves a dismissed
+  prompt dismissed and another version brings it back; a bridge of this version links and the prompt is the first-time one
+  again; the prompt has the agent stop a bridge of another version first. All four fail on 1.8.158. 209 checks.
+
+## Exp7 1.8.160: the agent works a short brief through the stages itself (2026-12-05)
+
+- Matthew: "There is a problem where it doesn't do things automatically with the prompt given. It fails the basic task and
+  multiple stages." and, of approving the failed Spec, "I approved it as in they had to figure out those".
+- `tests/layer-composer.mjs`: four new checks on the setup prompt: it no longer has the agent fail a stage for a value the
+  brief leaves open; it has the agent choose every open value and write each one down (Spec into spec.md), with nothing
+  implied after; it has the agent keep checking the drafts and go on as soon as a stage is approved or changes are asked;
+  the person still approves every stage and only something the agent can't choose stops one. The composer checks now
+  expect composer 5. All four new checks fail on 1.8.159. 213 checks.

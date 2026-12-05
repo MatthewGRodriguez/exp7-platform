@@ -29,12 +29,15 @@
  *   (exp7-view/3), each file sent as art/SHA256.EXT from the run's folder through the bridge; until a release is in the repo the
  *   repo's art runs, and a layer released here is kept when the repo removed it; the real bridge gives a run's art files and
  *   nothing outside its art folder.
+ * - the agent works the stages itself (composer 5, 1.8.160, Matthew 2026-12-05): the prompt has it choose what a short brief
+ *   leaves open and write each choice down, and keep checking the drafts so it goes on as soon as a stage is approved
  * - the stage (composer 4, 1.8.157, after Ash's Photoshop-style composer, Matthew 2026-12-02): each layer has a box
  *   { x, y, w, h, turn } (drafts exp7-view-draft/3, repo files exp7-view/3, a /2 file fails with no hint), changed only by
  *   Layers.Place, each place its own fail point; the stage shrinks the view to fit and centres it, draws each layer's live view
  *   (its one .json art pack) in its box and nothing behind them; the gizmo moves, scales (opposite corner fixed) and turns;
  *   press, drag and release place a box, cancel keeps it; hidden layers are not drawn or grabbed; an established view sends a new
  *   box at once; merge takes each side's box or name, this computer's where both changed; it lays out at 390, 760 and 1240.
+ * - an out-of-date bridge brings the setup prompt back, and it is this version's prompt (1.8.159)
  * - a draft that fails takes the view it held with it (1.8.158): what shows is what the file holds, before and after a reload,
  *   the old view is never written back over the file, and a new view never takes a left-out draft's id.
  * Made-up data only. */
@@ -89,7 +92,7 @@ export async function layerComposer(load) {
   for (const w of [390, 760]) { const s0 = await lay(st, w);
     C.ok('the setup screen lays out at ' + w + ' with Copy prompt and Dismiss', !s0.failed && s0.records.length === 0 && ['composer:copy', 'composer:dismiss'].every(a => s0.hits.includes(a)), JSON.stringify(s0.records)); }
   const p = CO.prompt();
-  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 4') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 4);
+  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 5') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 5);
   C.ok('Dismiss leaves the layers view; Agent setup brings the prompt back', CO.act(st, 'composer:dismiss') === true && st.route === 'layers'
     && CO.act(st, 'composer:setup') === true && st.route === 'setup' && CO.act(st, 'composer:dismiss') === true);
 
@@ -150,7 +153,7 @@ export async function layerComposer(load) {
   C.ok('a person\'s app that claims views is refused the claim: the composer owns it', grab !== F.FAIL && grab.owners.views === 'composer' && F.records().some(x => x.context === 'apps:grabber:owns:views'), JSON.stringify(F.records()));
   /* the bridge (phase 4) */
   const bsrc = (W.__blocks.find(b => b.key === 'composer-bridge') || {}).code || '';
-  C.ok('the bridge script is in the lean: Python, for composer 4, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 4 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
+  C.ok('the bridge script is in the lean: Python, for composer 5, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 5 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
     && CO.BRIDGE.url === 'http://127.0.0.1:47807' && /never reads or writes the atlas repo/.test(bsrc));
   const pr = CO.prompt();
   C.ok('Copy prompt copies the steps and the whole bridge script', pr.startsWith(CO.steps()) && pr.endsWith(CO.script()) && CO.script().trim() === bsrc.trim() && /python3 ~\/Exp7\/exp7-bridge\.py/.test(pr));
@@ -161,12 +164,41 @@ export async function layerComposer(load) {
   C.ok('a bridge code is XXXX-XXXX, typed in any case; anything else fails', F.context('t', () => CO.code(' a76c-c98f '), () => {}) === 'A76C-C98F'
     && ['', 'A76CC98F', 'A76C-C98G', 'A76C-C98F1'].every(t => F.context('t', () => CO.code(t), () => {}) === F.FAIL));
   const b1 = CO.start();
-  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 4 }) === true && b1.bridge === true && b1.route === 'layers');
+  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 5 }) === true && b1.bridge === true && b1.route === 'layers');
   const b2 = CO.start(); F.clear();
   C.ok('a bridge for another composer version fails, and the composer runs without saving on this computer', CO.link(b2, { format: 'exp7-bridge/1', composer: 3 }) === F.FAIL
-    && b2.bridge === false && b2.route === 'setup' && /composer 3 and this is composer 4/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 3));
+    && b2.bridge === false && b2.route === 'setup' && /composer 3 and this is composer 5/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 3));
+  /* 1.8.159 (Matthew 2026-12-05: "When the bridge is out of date well have it show the prompt again and then that prompt will be
+     the new one for the updated version") */
+  const sv = CO.start(); CO.act(sv, 'composer:dismiss'); F.clear();
+  const svOut = CO.link(sv, { format: 'exp7-bridge/1', composer: 3 });
+  const svTexts = (await lay(sv, 390)).L.nodes.filter(n => n.vm && n.vm.t === 'text').map(n => n.vm.text);
+  C.ok('an out-of-date bridge brings the setup prompt back, from any screen, and it is this version\'s prompt', svOut === F.FAIL && sv.route === 'setup' && sv.stale === 3 && sv.bridge === false
+    && svTexts.includes('Update your agent\'s bridge') && svTexts.some(t => /bridge is for composer 3, and this is composer 5\. This is the prompt for composer 5/.test(t)) && svTexts.includes(CO.steps())
+    && /stops the old bridge and starts this one/.test(sv.note.text), JSON.stringify(svTexts.slice(0, 3)));
+  CO.act(sv, 'composer:dismiss'); CO.link(sv, { format: 'exp7-bridge/1', composer: 3 });
+  C.ok('the same out-of-date bridge asked again leaves the prompt dismissed; another version brings it back', sv.route === 'layers' && CO.link(sv, { format: 'exp7-bridge/1', composer: 2 }) === F.FAIL && sv.route === 'setup' && sv.stale === 2);
+  C.ok('once the bridge is this version\'s it links, and the prompt is the first-time one again', CO.link(sv, { format: 'exp7-bridge/1', composer: 5 }) === true && sv.stale === null && sv.route === 'layers'
+    && (await lay(Object.assign(sv, { route: 'setup' }), 390)).L.nodes.some(n => n.vm && n.vm.t === 'text' && n.vm.text === 'Set up your agent'));
+  C.ok('the prompt has the agent stop a bridge of another version first, keeping the drafts and the code', /If an Exp7 bridge is already running on port 47807 \(one for another composer version\), stop it first: this script replaces it, keeps the same drafts folder and the same bridge code/.test(CO.steps().replace(/\s+/g, ' ')));
+  /* 1.8.160, composer 5 (Matthew 2026-12-05: "There is a problem where it doesn't do things automatically with the prompt given.
+     It fails the basic task and multiple stages." and, of approving the failed Spec, "I approved it as in they had to figure out
+     those"): the agent works a short brief through the stages itself, choosing what the brief leaves open */
+  const st5 = CO.steps(), spec5 = CO.STAGES.find(g => g.id === 'spec');
+  C.ok('the prompt no longer has the agent fail a stage for a value the brief leaves open', !/Nothing is assumed/.test(st5) && !/makes that stage fail/.test(st5)
+    && /Never fail a stage because the brief leaves a value open/.test(st5));
+  C.ok('the prompt has the agent choose every open value and write each one down, the Spec stage\'s into spec.md', /A brief may be short, a few words: working it out is your\s+job/.test(st5)
+    && /Every value a stage needs that the brief leaves open, you choose, and you write each choice down/.test(st5)
+    && /parts, camera, light, poses, tone bands, shadow levels, specular and pivot into\s+spec\.md/.test(st5)
+    && /The composer fills nothing in, and a later stage\s+uses only what approved stages wrote down: nothing is implied/.test(st5)
+    && spec5 && /each one written down/.test(spec5.what) && !/none implied/.test(spec5.what));
+  C.ok('the prompt has the agent keep going by itself: it checks the drafts and goes on as soon as a stage is approved or changes are asked', /Keep going by yourself: while a run has a stage left, check the drafts every few seconds/.test(st5)
+    && /When the person approves a\s+stage, start the next one; when they ask for changes, make the stage again with their change and set it again/.test(st5)
+    && /Never\s+stop to wait for the person to tell you in your chat to carry on/.test(st5));
+  C.ok('the person still approves every stage, and only something the agent cannot choose stops one', /Never write approved or asked yourself,\s+and never run a stage before the one before it is approved/.test(st5)
+    && /If something you cannot choose stops a stage \(a tool\s+it needs will not run\), set the stage with one plain line saying what stops it and no files/.test(st5));
   const b3 = CO.start();
-  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 4 }, { composer: 4 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
+  C.ok('something that is not an Exp7 bridge fails too', [null, {}, { format: 'exp7-bridge/2', composer: 5 }, { composer: 5 }].every(h => CO.link(b3, h) === F.FAIL && b3.bridge === false));
   const good = { format: 'exp7-view-draft/3', id: 'home', name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0 }, { id: 'hills', name: 'Hills', box: B0 }] };
   const with_ = o => Object.assign({}, good, o);
   F.clear();
@@ -524,7 +556,7 @@ export async function layerComposer(load) {
     r => { let b = ''; r.on('data', d => { b += d; }); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: b })); });
     rq.on('error', e => res({ status: 0, body: String(e) })); if (o.body !== undefined) rq.write(o.body); rq.end(); });
   const hello = await ask('/bridge');
-  C.ok('it says who it is: exp7-bridge/1 for composer 4, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
+  C.ok('it says who it is: exp7-bridge/1 for composer 5, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
   C.ok('without its code it refuses', (await ask('/bridge', { code: false })).status === 403 && (await ask('/drafts', { headers: { 'X-Exp7-Bridge': 'AAAA-AAAA' } })).status === 403);
   C.ok('it answers only to this computer\'s own names (no other site pointed here)', (await ask('/bridge', { headers: { Host: 'example.com:47807' } })).status === 403);
   const pre = await ask('/drafts', { method: 'OPTIONS', code: false, headers: { Origin: 'null', 'Access-Control-Request-Private-Network': 'true' } });
