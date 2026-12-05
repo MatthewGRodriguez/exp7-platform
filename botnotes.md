@@ -612,6 +612,12 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-05 11:20 CT, Claude (an out-of-date bridge brings this version's setup prompt back, 1.8.159)
+
+- Matthew: "When the bridge is out of date well have it show the prompt again and then that prompt will be the new one for the updated version."
+- Built (1.8.159): a bridge for another composer version takes the composer back to the setup prompt from any screen, titled "Update your agent's bridge", and it is this version's prompt. Its step 2 now has the agent stop a bridge of another version first; the new bridge keeps the drafts folder and the code, so the composer links to it by itself. The composer asks the bridge its version before each read of the drafts, so a bridge restarted from an older script is caught too. The same out-of-date bridge doesn't bring a dismissed prompt back; another version does. Strict fail and carry on: no saving until it's updated, no fallback.
+- Chrome check on Matthew's Mac (2026-12-05), made-up stand-in bridge: restarted as composer 3, the prompt came back from the layers view; dismissed, it stayed dismissed; a reload showed it; a composer 4 bridge linked by itself. Storage cleared after.
+
 ### 2026-12-05 10:20 CT, Claude (a draft that fails takes its view with it, 1.8.158)
 
 - Matthew: stage 1 kept saying "waiting on your agent" after his agent wrote it, and a reload didn't change it.
