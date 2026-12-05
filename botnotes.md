@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-05 15:13 CT, Claude (Move moves the layer, and a drag on the stage never scrolls the page, 1.8.163)
+
+- Matthew: "When I drag vertically the scroll jumps then resets the position", "just moving horizontally it scrolls vertically", "I think the move button moves the grid not the layer", "it should move the layer".
+- Why the page scrolled: the stage had no hit area, so the renderer took a press on it as a press on the page and panned the page's scroll group with the pointer, while the composer moved the layer by the same amount less the scroll. Now the views host draws the stage as a drag node with no act, so a press on it is the composer's alone; a press elsewhere on the page still scrolls it, and so does the wheel.
+- Why Move moved the grid: a layer moved past what the stage showed made the stage frame the layers again, which put a single layer back in the middle and moved the grid under it. Now the stage's window grows to take the layer in and keeps what it showed, so the layer goes where it was put; the stage only zooms out, or grows taller, as far as it must.
+- No file format change: still exp7-view-draft/4 and exp7-view/4, composer 6.
+- Chrome check on Matthew's Mac (2026-12-05), made-up data through a stand-in bridge: on main a drag up 150 scrolled the page 150 and left the layer at y 0, and Move to x 400 left the layer in the middle; on 1.8.163 drags up, across and diagonally kept the page and grid where they were and moved the layer, and Move put it at x 200 and at x 1200, y 600. Tests in exp7-jrender `tests/layer-composer.mjs`.
+
 ### 2026-12-05 14:40 CT, Claude (the stage stays put after a drag, whole grid cells, 1.8.162)
 
 - Matthew: "moving the layer with the mouse is possible but it jumps back to center after the translation, also the top most and left most column/row is cut half way".
