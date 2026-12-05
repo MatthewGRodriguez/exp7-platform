@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.162 (2026-12-05). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -887,6 +887,21 @@ top most and left most column/row is cut half way".
 - The positioning grid draws whole cells only. Its lines are the grid's lines that fit in the stage whole, and each runs from
   the first line across to the last, so no row or column at an edge is cut part way. A stage too small for one whole cell
   draws no lines. Drafts and repo files are unchanged (exp7-view-draft/4, exp7-view/4), composer 6, language 14.
+
+### Move moves the layer, and a drag on the stage never scrolls the page (1.8.163)
+
+Matthew, 2026-12-05, on 1.8.162: "When I drag vertically the scroll jumps then resets the position", "just moving
+horizontally it scrolls vertically", "I think the move button moves the grid not the layer", "it should move the layer".
+
+- The views host draws the stage as a drag node with no act (its hit is the stage). Before 1.8.163 the stage had no hit, so
+  the scene took a press on it as a press on the page and the page's scroll group panned with the pointer, up and down, while
+  the composer moved the layer by the same amount less the scroll, so the layer hardly moved and seemed to snap back. A press
+  on the stage is now the composer's alone; a press anywhere else on the page still scrolls it.
+- A layer moved past what the stage shows (by Move, a drag or a place) no longer frames the stage on the layers. That kept a
+  single layer in the middle and moved the grid under it. The stage's window now grows to take the layer in, with a margin,
+  and keeps what it showed, so the layer goes where it was put and the stage only zooms out, or grows taller, as far as it
+  must. Another view still frames the stage to fit. Drafts and repo files are unchanged (exp7-view-draft/4, exp7-view/4),
+  composer 6, language 14.
 
 ### Budget in the app format (1.8.139, phase A7)
 
@@ -1926,3 +1941,13 @@ the left. On 1.8.162 the same drag left Hill where it was let go (x 110), a drag
 20 pixel grid showing a drag put it on a line (x 0) where it was dropped. The grid's first and last lines closed every edge,
 top, left, bottom and right, with whole cells only. No failure was recorded and the console showed no errors. The test
 page's storage, its databases included, was cleared after.
+
+1.8.163 (Move moves the layer, and a drag on the stage never scrolls the page) was checked in Chrome on Matthew's Mac on
+2026-12-05, the lean fetched at its commit and its SHA-256 matched, with a stand-in bridge and made-up data (view Scene,
+layer Hill, 320 by 320 at 0, 0). On 1.8.162 a drag up 150 pixels on Hill scrolled the page 150 and left Hill at y 0, a drag
+across moved Hill to x 140 but framed the stage again so Hill stayed in the middle, and Move to x 400 did the same. On
+1.8.163 a drag up 80 left the page where it was and moved Hill to y -80, a drag across moved it to x 100 with the page and
+the stage frame unchanged, Move to x 200 and then to x 1200, y 600 put Hill there with the stage zooming out to take it in
+(it was not put back in the middle), the mouse wheel over the stage still scrolled the page, and with the grid shown a drag
+up and left kept the page and the grid where they were and moved Hill to x 840, y 440. No failure was recorded. The iframe,
+the budget-app-v1 and exp7-platform-app-v1 databases and the page's storage were removed and the tab closed afterwards.
