@@ -582,7 +582,9 @@ the rest carries on.
   (a draft for that id, at most 1 MiB, at most 64 files) and gives its sha. Nothing deletes a draft; the agent can.
 - **In the composer**, every 2 seconds while it is open the shell reads the list and reads again only the drafts whose sha
   changed; `Exp7Composer.take` checks each one alone (`composer:draft:ID`): one that fails is left out and the composer
-  says so, a good one wins over the view on screen (the file is what is saved), and a draft whose file is gone takes its
+  says so, and since 1.8.158 the view it held leaves the screen with it (what shows is what the file holds, the same
+  before and after a reload, and the old view is never written back over the file; its id stays the file's, so a new
+  view never takes it, until the file is taken or gone), a good one wins over the view on screen (the file is what is saved), and a draft whose file is gone takes its
   view away. After each act the shell writes each view whose draft differs from what the bridge holds; a write that fails
   is left out alone, said, and tried again after the next act.
 - **Fail and carry on.** A bridge for another composer version (`APP_INVALID` in `composer:bridge`) or no bridge at all
