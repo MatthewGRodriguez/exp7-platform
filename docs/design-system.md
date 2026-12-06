@@ -292,6 +292,27 @@ Account, key and share panels stay DOM, so the personal access token never enter
 
 Studies stay second priority **[REQ]**. When a study is drawn or redrawn, its DesignCraft layers are named by component and slot (for example `Row/row.chevron`), and its `metrics.json` hit boxes are compared with the component rects for the same screen and width. A mismatch is reported, not auto-fixed, and doesn't hold up an app pull request.
 
+### 6.4 Screens as data (1.8.166)
+
+Matthew, 2026-12-06: "You should be able to change everything, including the logic of things". Asked whether to move the layouts first or make copies of built-in apps first, he chose the layouts first ("2"). So an app's screens are a data file, not code: the format is `exp7-screens/1`, read by `Exp7Screens` in the lean's `design-screens` script. Budget's file is the `screens-budget` block, and all 20 of its screens are in it: Home (its four routes draw one screen, `home`) and the 19 others.
+
+A screens file is exactly `{ format, pieces, screens }`:
+
+- **screens** has one entry per route. A screen is either `{ parts }`, one column stacked top to bottom (Budget's 19 other screens), or `{ views, place, height, paper }`, several views on one page (Home's page, calendar, agenda, plan and links).
+- **pieces** are named part lists that a screen or another piece uses, each `{ args, parts }`. A piece sees only the values it is given. A piece that uses itself, however far down, fails the file.
+- **A part** is a component `{ c, key, ...props }`, a gap `{ gap }` (a token), `{ each, as, index, parts }`, `{ if, then, else }`, `{ use, with }`, or, in a view, `{ atLeast }` (the part before takes at least that many px).
+- **A value** is what is written, `{ $: PATH, fmt }` (from the screen's scope, through one of the app's formatters), `{ $t: [...] }` (joined as text) or `{ $if: COND, then, else }`. In a prop, `else` can be left out; the prop is then left out when the condition fails.
+- **A condition** is a path, `not`, `and`, `or`, `eq` or `has`.
+- **A number** (a view's `start`, a place's `y`, the page's `height`, `atLeast`) is a value that comes to a number, a token (`$tok`), a view's height once made (`$h`), where a view was put (`$y`), `$add`, `$max` or a `$if` of numbers.
+
+Views are laid out in the order listed, each stacked from its `start` and finished at least `viewMin` tall with `viewPad` under it. `place` puts each view that was made on the page, in page order (which is also draw and Tab order). A view whose `when` fails is not made and is left out of `place`. The Page component goes under the `paper` view, as tall as `height`.
+
+Fail first, nothing defaulted: a file not exactly in this shape fails with `APP_INVALID` when it is read. A path that is not in the scope, a formatter the app doesn't give, a view's height before it is made, or a route the file doesn't have fails with `DATA_MISSING`. Each is a fail point of its own: the screen keeps what it last drew and the rest carries on.
+
+What stays code for now: each route's **facts**, the scope a screen reads (Budget's `screenFacts` and `homeFacts`). They compute what the screen shows (a day's entries sorted by hour, a month's totals, which choice is in use) and check that the app's data is there. Moving that logic into the circuit is the next step, so that a copy of a built-in app can change it too.
+
+The test layer `screensdata` in exp7-jrender checks the format, each kind of wrong file, and that every Budget screen case (102) and every Home state at three widths (54) lays out exactly as it did when the screens were code.
+
 ---
 
 ## 7. Art slots
