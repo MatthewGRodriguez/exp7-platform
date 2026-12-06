@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -923,6 +923,38 @@ apps can be opened and edited in the composer app, then saved as a new user app"
   `pieceOf`). An app that shows several views has a tab for each. A layer with no live view says why; a view that is gone from
   the repo, or whose file fails, shows nothing and says why. The app's view changes as the repo's file changes.
 - Composer 6, language 14, drafts and view files unchanged (exp7-view-draft/4, exp7-view/4).
+
+### Groups of layers (1.8.165, composer 7)
+
+Matthew, 2026-12-06: "Also we need to be able to save groups in a way where we can instance them or simply copy them, we need
+a way to group layers", and on what the words mean: "copy would be with the same data and if you change something once it
+changes it everywhere because it's the same, instancing would be where it will have it's own data."
+
+- A group is layers saved together in the atlas repo, `groups/GROUP.json` beside `views/`, `exp7-group/1`: exactly
+  `{ format, id, name, w, h, layers }`. Its layers are a repo view's (each `{ id, name, box, depth, art }`, 1 to 64, top first,
+  depths 1 to K, no two on one depth overlapping), their boxes in the group's own space, `w` by `h`. A group holds art layers
+  only. Each group file is its own fail point (`composer:group:GROUP`); one that fails is kept with why.
+- A copy of a group is a layer `{ id, name, box, depth, group }`, with no art and no stages: it has the group's data. It
+  draws the group's layers in its box (scaled from the group's space, turned with it), so a change to the group's file
+  changes every copy of it. A copy of a group that is gone or failed shows nothing and says why. Drafts are
+  `exp7-view-draft/5` and repo files `exp7-view/5`; a layer is `{ id, name, box, depth }`, `{ ..., run }` (drafts),
+  `{ ..., art }` (repo files) or `{ ..., group }`. A `/4` file fails with no hint.
+- An instance of a group is its layers placed in a view as the view's own layers, each with a fresh id, its own data and the
+  group's art to start from: changing one changes nothing else, and a change to the group doesn't reach it.
+- In the layers view each art layer has Tick. With two or more ticked, Group (with a name of 1 to 60 characters) saves them
+  as the next free `groupN` (`Exp7Composer.grouping`): its box is the smallest one holding the layers' turned boxes, and their
+  boxes are moved into it. The shell writes the file to the atlas repo, then the circuit's `Group` (`Layers.Gather`) puts one
+  copy of it where the layers were (`Exp7Composer.gathered`). Only layers whose art is already in the atlas repo can be
+  grouped; a copy can't go in a group. No GitHub connection, or a groups folder not read yet, groups nothing, and the
+  composer says why.
+- A copy's row reads "A copy of NAME" and has Ungroup instead of Tick; opening it shows its group instead of stages, and a
+  brief fails. Ungroup (`Layers.Spread`) puts an instance of the group in the copy's place, where its layers were. The groups
+  list under the layers has Place copy (`Layers.Copy`, the event `CopyGroup`: a new copy on top, at the group's size) and
+  Place instance (`Layers.Instance`, the event `InstanceGroup`: an instance on top). On an established view each change is
+  sent at once; an instance's art is the group's files, already in `art/`.
+- A person's app shows copies too: a copy's group's layers are read as `COPY:LAYER` (`viewArt` with the groups), and one
+  whose art shows nothing says why.
+- Composer 7, the bridge for composer 7 keeps only `exp7-view-draft/5`, language 14.
 
 ### Budget in the app format (1.8.139, phase A7)
 
