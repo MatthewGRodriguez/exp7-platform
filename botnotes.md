@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-06 13:05 CT, Claude (open a section of an app's layout; its logic in the agent's prompt, 1.8.171)
+
+- Matthew: "There needs to be a open button for each of the layers of the copy or instance when editing the layout" and "There logic will also be part of the prompt".
+- Meaning chosen: Open on every section of a copy's or an instance's layout opens a section page: its part of the app's screens file and the acts it fires. On an instance, a brief from that page starts the instance's agent run with the section in it, so the section's logic goes into the agent's prompt. A copy takes no brief, because every copy runs Budget as it ships.
+- Done in 1.8.171 (composer 10): app drafts are exp7-app-draft/3; a run is exactly { id, brief, section, from, asked, result }, and section is null or { id, name, part, acts }. The setup prompt's new step 9 tells the agent to change that section and leave the others and the layout as they are. A section the screens file lacks shows that on its page and its brief fails alone.
+- Honest limit: Budget's facts and the act-to-screen table are still JS, so the agent gets the whole circuit and screens with the section marked, not the section's logic alone.
+- Shown: jrender layer-composer tests (418 pass). Chrome check on Matthew's Mac with made-up data, a stand-in repo and a stand-in bridge.
+
 ### 2026-12-06 18:40 CT, Claude (an app's layout: its sections as layers in free boxes, 1.8.170)
 
 - Matthew: "Whether making a copy or instance in the composer the app itself will show as a view, and get the full treatment of the layers ..etc". Asked whether one copy's layer edits change only that copy: "it should change every copy of budget". Asked how sections move: "Free boxes".
