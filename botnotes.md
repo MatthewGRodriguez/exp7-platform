@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-06 09:25 CT, Claude (an instance's circuit and screens through the agent, 1.8.168)
+
+- Matthew: "You should be able to change everything, including the logic of things", and, asked how an instance is changed: "Through my agent".
+- Done in 1.8.168 (composer 8): the composer's Your instances lists each instance of a built-in; Edit opens its app screen. A brief goes to the instance's app draft through the bridge (exp7-app-draft/1, apps/ID.json in the drafts folder); the agent writes back the whole new circuit and screens file as its result.
+- The composer checks a result (its screens read, its circuit loads with no part left out), shows what it changes, lets the person try it on a copy of the instance's data, and Approve writes screens/ID.json and apps/ID.json to the atlas repo. A failing result says why and can be sent back to the agent.
+- Shown: new tests in jrender layer-composer (bridge /apps included). Chrome check on Matthew's Mac with made-up data, a stand-in repo and a stand-in bridge: refused result, reworded legend tried and approved, Budget unchanged.
+- Still code: Budget's facts and page, so an instance's circuit changes what it saves and checks, not what a screen reads.
+- Next: an instance's own art.
+
 ### 2026-12-06 08:05 CT, Claude (copies and instances of Budget, 1.8.167)
 
 - Matthew: "make it so that the platform apps can be opened and edited in the composer app, then saved as a new user app". For a new instance he chose "Copy my entries".
