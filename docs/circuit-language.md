@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06); copies and instances of a built-in in 1.8.167 (2026-12-06); an instance's circuit and screens changed through the person's agent (composer 8) in 1.8.168 (2026-12-06); an instance's own art, changed the same way (composer 9), in 1.8.169 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06); copies and instances of a built-in in 1.8.167 (2026-12-06); an instance's circuit and screens changed through the person's agent (composer 8) in 1.8.168 (2026-12-06); an instance's own art, changed the same way (composer 9), in 1.8.169 (2026-12-06); an app's layout, its sections as layers in free boxes, in 1.8.170 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -1119,6 +1119,56 @@ slot), and Budget opened again drawing its own. Your apps listed the instance an
 first, Keep it left the app, and Delete it removed the copy's record, then the instance's screens, art and record, its
 database on this computer and its draft through the bridge. A new instance made after took the same id with no old draft.
 The page was cleaned up after (its databases, local storage and tab).
+
+### An app's layout: its sections as layers (1.8.170)
+
+Matthew, 2026-12-06: "Whether making a copy or instance in the composer the app itself will show as a view, and get the full
+treatment of the layers ..etc, everything can be edited as layers ..etc". Asked whether editing one copy's layers should change
+that copy alone: "it should change every copy of budget". Asked how Budget's sections should move: "Free boxes".
+
+- **The layout is a composer view** in the person's atlas repo: `views/budget.json` is the layout of every copy of Budget,
+  `views/ID.json` an instance's own. Budget itself has none and runs its column as it ships. The view's layers are the app's
+  **sections** (Home's views: page, calendar, agenda, plan and links), each a layer `{ id, name, box, depth, section }`
+  (`exp7-view/5`, drafts `exp7-view-draft/5`; no new format): `section` names the view in the app's screens file, once per
+  view. A section has no art and no stages, like a copy of a group, so the view is established as made and goes to the
+  atlas repo at once; every move, resize, turn, Up, Down and Remove goes live the same way.
+- **Your apps** has **Layout** for a copy and an instance. When the view is not in the atlas yet it is made from the app as
+  it ships: each section where Budget's column puts it at the least column width (`columnMin`, 390), today, on this
+  computer's entries (Budget's for a copy, the instance's own), bottom first at depths 1 to 5. The circuit's new shared
+  `Layers.AddApp(View, Name, Ks)` makes it (the `AppView` event), refusing a view that is there, more than 64 views or layers,
+  a layer that is not named, does not fit, is in a group or is not a section. `Layers.Add` and the group functions refuse
+  sections. Layout again opens the view.
+- **The layers view of an app's layout** is titled Sections. Its rows have no Tick and no Open, and it has no Add layer, Save
+  as app or groups; the composer refuses each (`composer:add`, `tick`, `open`, `groupcopy`, `groupinst`) and says why.
+- **Free boxes.** `Exp7Screens.lay(..., boxes)` lays each view out in its own box when boxes are given
+  (`{ width, sections: { name: { box, depth } } }`, the layout's boxes at `width` = `columnMin`): the boxes scale with the
+  column (`k = colW / width`), each view is laid out at its box's width or at the column's width when its box is narrower,
+  shrunk to fit its box, wide and high, when it is bigger (never grown), centred across the box and turned about its centre.
+  A view with no box is left out, with nothing recorded. The views are drawn by depth, lowest first. The page is the lowest
+  box's bottom plus `viewPad`. `xf[name]` is each view's affine map to the page, which the page draws with
+  (`scene.setGroupPose`) and hits through.
+- **When a copy or an instance opens**, the shell reads its layout and `Exp7Journal.run` takes
+  `{ app: 'budget', layout }` or `{ app, circuit, screens, art, layout }` (exactly). A layout file that is not there is
+  `null`: the column. One that can't be read, or is not a view of the app's sections, fails alone (recorded, context
+  `layout.read:ID`) and the app opens as if it had none; `run` itself refuses a layout that is not one. A run with no layout
+  key fails with no hint.
+- **On the composer's stage** each section is drawn live under the composer's page from the app itself
+  (`Exp7Journal.preview`, the same layout the page makes), turned with its box. While a section is dragged it is shown shrunk
+  into its moving box; on the drop the app lays it out again. What fails is recorded (context `composer.sections`) and the
+  stage shows the layers without their sections. The views host draws scenes under its document (`View.setUnder`), moved with
+  its scroll (`View.followScroll`).
+- **Deleting an instance** now deletes its `views/ID.json` first. Deleting a copy leaves `views/budget.json`, which the other
+  copies share.
+- Composer 9 (the bridge is unchanged), language 14. Budget's facts and page are still JavaScript; a section's own parts as
+  layers, and art layers in an app's layout, come later.
+
+```js
+Exp7Journal.run({ app: 'budget', layout })            // layout: the views/budget.json view, or null
+Exp7Journal.preview({ atlas, file, sections, hostW, day }) // Promise: Home laid out away from its page, or FAIL
+Exp7Screens.lay(app, file, route, scope, fmt, S, colW, padX, boxes) // { Ls, positions, xf, order, H }
+Exp7Composer.layout(st, vid, name, sections)         // open the app's layout view, made from sections when it is not there
+Exp7Composer.onStage(st)                             // what the shell draws under the stage of an app's layout, or null
+```
 
 ### Budget in the app format (1.8.139, phase A7)
 
