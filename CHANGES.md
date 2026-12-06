@@ -593,5 +593,7 @@
   their own data and the group's art) where expected; `within` scales and turns a group box; a copy of a failed group says
   why. A draft or repo file holds a copy; a person's app reads and draws a copy's group and says why a group layer shows
   nothing. These checks fail on 1.8.164 and pass on 1.8.165.
+- Found in the Chrome check: once the copy is in the repo (`pushed`), `artWant` asks for no art for it. 9e0f7c6 threw here
+  (`artSource` read the copy's missing `art`), so no layer's art loaded on the stage; it passes on the fixed lean.
 - `tests/idle.mjs` "the lean ships the src/ host" fails on main's lean too (its jrender script is older than `src/jrender.js`);
   not from this change.
