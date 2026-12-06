@@ -836,6 +836,9 @@ export async function layerComposer(load) {
   const pg1 = CO.toPush(gs);
   C.ok('an established view sends the copy at once, with its group and no art', pg1.length === 1 && JSON.stringify(pg1[0].file.layers[0]) === JSON.stringify({ id: inst.id, name: 'Pair', box: BX(0, 0, 200, 100), depth: inst.depth, group: 'group2' })
     && JSON.stringify(pg1[0].file.layers[1].art) === JSON.stringify(JS('c')), JSON.stringify(pg1));
+  CO.pushed(gs, 'home', pg1[0].file);
+  let aw; try { aw = CO.artWant(gs); } catch (e) { aw = String(e); }
+  C.ok('once the copy is in the repo, it has no art of its own: the stage asks for no art for it (9e0f7c6 threw here, so no layer art loaded)', Array.isArray(aw) && aw.every(w => w.layer !== inst.id) && CO.toPush(gs).length === 0, JSON.stringify(aw));
   const gw = CO.groupArtWant(gs);
   C.ok('the group\'s layers\' live views are read from the repo; one with no pack says why', gw.length === 1 && gw[0].group === 'group2' && gw[0].layer === 'a' && gw[0].path === 'art/' + sha('ajson') + '.json'
     && gs.gart.group2.b.why === 'its art has no .json art pack', JSON.stringify(gw));
