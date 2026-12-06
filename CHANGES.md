@@ -597,3 +597,14 @@
   (`artSource` read the copy's missing `art`), so no layer's art loaded on the stage; it passes on the fixed lean.
 - `tests/idle.mjs` "the lean ships the src/ host" fails on main's lean too (its jrender script is older than `src/jrender.js`);
   not from this change.
+
+## 2026-12-06 — screens as data (branch `claude/project-thread-18ld30`, Exp7 1.8.166)
+
+- Matthew: "You should be able to change everything, including the logic of things", and he chose the layouts first.
+- New layer `screensdata` (`tests/layer-screens-data.mjs`, in the default list): the `exp7-screens/1` format and each kind of
+  wrong file (`APP_INVALID` when read, `DATA_MISSING` for a missing path, formatter, view height or route); pieces, `each`,
+  `if`, `use`, values and conditions; views with `when`, `start`, `place`, `height`, `paper` and `atLeast`. Budget's file has
+  20 screens, and every Budget screen case (102) and every Home state at 320, 390 and 1024 (54) lays out exactly as it did on
+  1.8.164 (commit 8793766; `EXP7_SCREENS_PREV` or `EXP7_SCREENS_PREV_REF` picks another).
+- `tests/layer5-app.mjs`: every route is a screen in Budget's screens file, and the file has no screen that is not a route.
+- `tests/layer1-static.mjs`: Home's risk legend is now a `{ if: 'hasRisk' }` in the calendar view of the screens file.
