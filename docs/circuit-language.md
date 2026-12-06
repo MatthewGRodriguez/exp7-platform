@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -457,20 +457,21 @@ A2) the shell reads them from the repos and loads them; since 1.8.134 (phase A3)
 
 ```js
 const got = Exp7AtlasApps.load({ builtIn: [...], atlas: [...] });  // { apps: { id: app }, owners: { part: id } }
-// an app: { id, name, builtIn, language, owns, using, uses, circuit }, circuit being the loaded Exp7Lang circuit
+// an app: { id, name, builtIn, language, owns, using, uses, views, circuit }, circuit being the loaded Exp7Lang circuit
 ```
 
 A record has exactly these keys, none implied:
 
 | Key | What |
 |---|---|
-| `format` | `exp7-app/1` |
+| `format` | `exp7-app/2` (since 1.8.164; an `exp7-app/1` record fails with no hint) |
 | `id` | a letter, then letters, digits and `_`, at most 40, not a keyword; the circuit loads under it, so other apps reach its public modules as `/id/Module` |
 | `name` | what the app is called, 1 to 60 characters |
 | `language` | the language version it was written for; it must be the running one (no upgrade, no hint) |
 | `owns` | the parts of the atlas it owns |
 | `using` | the apps whose `<public>` modules its circuit names in `using { /app/Module }` |
 | `uses` | the other apps' shared write functions it calls, as `/app/Module.Function` |
+| `views` | the composer views it shows, by their ids in the atlas repo's `views/` folder, each once, at most 64; the first is the one it opens on. A built-in lists none (since 1.8.164) |
 | `circuit` | its circuit's text |
 
 Strict fail and carry on, each app its own fail point, recorded as `APP_INVALID` in the context `apps:ID` (or a narrower
@@ -903,10 +904,30 @@ horizontally it scrolls vertically", "I think the move button moves the grid not
   must. Another view still frames the stage to fit. Drafts and repo files are unchanged (exp7-view-draft/4, exp7-view/4),
   composer 6, language 14.
 
+### A view saved as an app (1.8.164)
+
+Matthew, 2026-12-06: "next we need to make it so we can save a view as a user app, and also make it so that the platform
+apps can be opened and edited in the composer app, then saved as a new user app". This is the first half.
+
+- App records are `exp7-app/2`: a new key, `views`, lists the composer views the app shows. The built-ins (the composer and
+  Budget) list none; they draw their own screens. An `exp7-app/1` file fails with no hint and the other apps carry on.
+- In the composer, a view that is in the atlas repo (established) has Save as app, with a field for the app's name. It makes
+  the record `{ format: 'exp7-app/2', id, name, language, owns: [], using: [], uses: [], views: [VIEW], circuit: '' }`, its id
+  the first `appN` the apps folder and the built-ins don't hold (`Exp7Composer.app`), checks it (`Exp7AtlasApps.check`), and
+  the shell writes it to `apps/appN.json` in the atlas repo, beside `views/`, then reads the apps folder again. A view that
+  isn't in the repo yet, a name that isn't 1 to 60 characters, no GitHub connection, or an apps folder not read yet saves
+  nothing, and the composer says why. An empty circuit loads.
+- The Apps picker lists each of the person's apps that shows a view, after the built-ins. Opening one shows its name and its
+  view as the atlas repo holds it: each layer's live view (its one art pack, read from `art/` and checked against its
+  SHA-256), bottom to top, shrunk to fit and centred, with nothing behind it (`Exp7Composer.show`, `viewItems`, `viewArt`,
+  `pieceOf`). An app that shows several views has a tab for each. A layer with no live view says why; a view that is gone from
+  the repo, or whose file fails, shows nothing and says why. The app's view changes as the repo's file changes.
+- Composer 6, language 14, drafts and view files unchanged (exp7-view-draft/4, exp7-view/4).
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
-person's apps, under the same owner, sharing and listing rules, and ship from the platform repo. Budget's `exp7-app/1`
+person's apps, under the same owner, sharing and listing rules, and ship from the platform repo. Budget's `exp7-app/1` (since 1.8.164, `exp7-app/2`)
 record is the second in the `builtin-apps` block, after the composer's:
 
 - **What it owns:** the atlas parts Budget changes, `items`, `joys` and `components`. A built-in's part stays the
@@ -1951,3 +1972,14 @@ the stage frame unchanged, Move to x 200 and then to x 1200, y 600 put Hill ther
 (it was not put back in the middle), the mouse wheel over the stage still scrolled the page, and with the grid shown a drag
 up and left kept the page and the grid where they were and moved Hill to x 840, y 440. No failure was recorded. The iframe,
 the budget-app-v1 and exp7-platform-app-v1 databases and the page's storage were removed and the tab closed afterwards.
+
+1.8.164 (A view saved as an app) was checked in Chrome on Matthew's Mac on 2026-12-06, the lean fetched at its commit and
+its SHA-256 matched, with a stand-in atlas repo and made-up data (view Sunny hill with three layers, Sun, Hill and Sky, each
+with its own art in the repo, and an `exp7-app/1` record, Old app). The composer showed the App name field and Save as app
+under the established view. Saving it as "Sunny hill app" wrote apps/app1.json as `exp7-app/2` with views `["home"]`, an
+empty circuit and the language version, cleared the field and said it was saved. Apps then listed Sunny hill app ("Your
+app · 1 view") after Budget, Exp7 and the composer, and left Old app out. Opening it drew the view's three layers from their
+art in the repo, at 1080 and at 390 pixels wide. The check found the app's page drawing 32 pixels wider than its padding
+(the page scrolled sideways at 1080); the canvas now sits in its own box inside the padding, and on the fixed lean the page
+no longer scrolled sideways at either width. No failure was recorded. The iframe, the budget-app-v1 and
+exp7-platform-app-v1 databases and the page's storage were removed and the tab closed afterwards.
