@@ -612,6 +612,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-06 06:22 CT, Claude (groups of layers, copies and instances, 1.8.165)
+
+- Matthew: "Also we need to be able to save groups in a way where we can instance them or simply copy them, we need a way to group layers", and on the words: "copy would be with the same data and if you change something once it changes it everywhere because it's the same, instancing would be where it will have it's own data." He chose layouts first, then copies of built-ins.
+- Done in 1.8.165 (composer 7): tick two or more art layers and Group saves them as groups/groupN.json (exp7-group/1) in the atlas repo, and one copy of the group takes their place. A copy is a layer with the group's id and no art: it draws the group's layers, so a change to the group changes every copy. An instance is the group's layers placed as the view's own, with their own data. Ungroup puts an instance in a copy's place; Place copy and Place instance add one of a saved group. Drafts exp7-view-draft/5 and repo files exp7-view/5; a /4 file fails with no hint.
+- Chrome check on Matthew's Mac (2026-12-06), made-up data through a stand-in atlas repo: grouping Sun and Hill wrote group1.json and put one copy above Sky. The check found the stage drawing only Sky once the copy was in the repo (reading the layers' art stopped at the copy); fixed, with a test that fails on the unfixed lean. On the fixed lean, a second copy and an instance drew with their art; changing group1.json changed both copies and left the instance alone; Ungroup put an instance of the changed group in the copy's place.
+- Next: layouts (Budget's screens as data, done on a branch and shown identical to 1.8.164), then opening a built-in in the composer as a copy or an instance and saving it as a new user app.
+
 ### 2026-12-06 04:50 CT, Claude (a view saved as an app, 1.8.164)
 
 - Matthew: "next we need to make it so we can save a view as a user app, and also make it so that the platform apps can be opened and edited in the composer app, then saved as a new user app". Then: "You should be able to change everything, including the logic of things..etc", and "Also we need to be able to save groups in a way where we can instance them or simply copy them, we need a way to group layers".
