@@ -612,6 +612,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-06 10:03 CT, Claude (an instance's own art, and deleting your apps, 1.8.169)
+
+- Build task step: "Give an instance its own art in the composer". Matthew also asked: "we also need a way to delete these user apps".
+- Done in 1.8.169 (composer 9): an instance's art is packs/ID.json in the atlas repo (exp7-art-pack/1), written from Budget's art when the instance is made. The instance draws only its own pack; with none, or one that is not a pack, it draws no art (ART_MISSING, each draw fails alone), never Budget's.
+- App drafts are exp7-app-draft/2, carrying the art in from and result. The composer checks a result's art (every piece loads, every slot Budget's pack covers is drawn), shows what changed by piece, and Try it and Approve carry it.
+- Your instances is now Your apps: every copy, instance and app made from views, each with Delete. Delete asks first; Delete it removes the app's files from the atlas repo and, for an instance, its databases on this computer and its draft through the bridge (the bridge now takes DELETE /apps/ID).
+- Shown: jrender layer-composer and layer-screens-data tests. Chrome check on Matthew's Mac with made-up data, a stand-in repo and a stand-in bridge.
+- Still code: Budget's facts and page.
+- Open: Matthew asked that a copy or instance open in the composer as a view with every part editable as layers; waiting on whether a copy's layer edits change every copy or only that one.
+
 ### 2026-12-06 09:25 CT, Claude (an instance's circuit and screens through the agent, 1.8.168)
 
 - Matthew: "You should be able to change everything, including the logic of things", and, asked how an instance is changed: "Through my agent".
