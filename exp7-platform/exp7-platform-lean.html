@@ -15721,7 +15721,7 @@ if __name__ == '__main__':
     /* a circuit with parts that do not load would run without them (strict fail and carry on), so it is not offered to try or approve */
     if (own(got.apps, id) && got.apps[id].circuit.invalid.length) {
       var bad0 = F.records().slice(n0).filter(function (x) { return x.code === 'CIRCUIT_INVALID'; })[0], n = got.apps[id].circuit.invalid.length;
-      return { why: 'its circuit has ' + n + (n === 1 ? ' part' : ' parts') + ' that do not load' + (bad0 ? ', the first ' + (bad0.id === null ? '' : bad0.id + ': ') + bad0.detail : '') };
+      return { why: 'its circuit has ' + n + (n === 1 ? ' part that does not load' : ' parts that do not load') + (bad0 ? ', the first ' + (bad0.id === null ? '' : bad0.id + ': ') + bad0.detail : '') };
     }
     if (own(got.apps, id)) return { circuit: got.apps[id].circuit, record: c };
     var f = F.records().slice(n0).filter(function (x) { return x.context === 'apps:' + id || (typeof x.context === 'string' && x.context.indexOf('apps:' + id + ':') === 0); })[0];
