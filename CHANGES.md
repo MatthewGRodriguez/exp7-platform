@@ -634,3 +634,16 @@
 - The real bridge: `/apps` keeps app drafts in `FOLDER/apps`, apart from view drafts (`/drafts` never lists them, each
   format refused at the other's path), an app draft for another id is refused, and `DELETE /apps/ID` is 405.
 - The Move test allows `1e-6` past the stage's edge (a float error the taller layout showed).
+
+## 2026-12-06 — tests for Exp7 1.8.169 (an instance's own art, deleting your apps)
+
+- `tests/layer-composer.mjs`: composer 9; app drafts are `exp7-app-draft/2` with the art pack in `from` and `result`
+  (`from.art` null for an instance with no art pack file); a result's art must load whole and draw every slot Budget's pack
+  covers (`packWhy`), and what it changes is counted by piece (`artChanges`); Try it and Approve carry the art; Budget's
+  circuit, screens and art fit in a draft.
+- Your apps: every copy, instance and app made from views, each with its kind and Delete; Delete it fails before Delete and
+  for an app that is not yours; the ask says what goes; `appGone` forgets the app, its run and its app screen.
+- The real bridge deletes an app draft (`DELETE /apps/ID` is 200, then 404), only with its code.
+- `tests/layer-screens-data.mjs`: an instance's run assigns its own pack to Budget's screens; a slot it leaves undrawn fails
+  alone; no art, or art that is not a pack, leaves no pack (`ART_MISSING` in `art.run:ID`), never Budget's; running Budget
+  again restores Budget's pack.
