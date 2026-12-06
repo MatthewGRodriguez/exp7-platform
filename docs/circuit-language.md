@@ -457,20 +457,21 @@ A2) the shell reads them from the repos and loads them; since 1.8.134 (phase A3)
 
 ```js
 const got = Exp7AtlasApps.load({ builtIn: [...], atlas: [...] });  // { apps: { id: app }, owners: { part: id } }
-// an app: { id, name, builtIn, language, owns, using, uses, circuit }, circuit being the loaded Exp7Lang circuit
+// an app: { id, name, builtIn, language, owns, using, uses, views, circuit }, circuit being the loaded Exp7Lang circuit
 ```
 
 A record has exactly these keys, none implied:
 
 | Key | What |
 |---|---|
-| `format` | `exp7-app/1` |
+| `format` | `exp7-app/2` (since 1.8.164; an `exp7-app/1` record fails with no hint) |
 | `id` | a letter, then letters, digits and `_`, at most 40, not a keyword; the circuit loads under it, so other apps reach its public modules as `/id/Module` |
 | `name` | what the app is called, 1 to 60 characters |
 | `language` | the language version it was written for; it must be the running one (no upgrade, no hint) |
 | `owns` | the parts of the atlas it owns |
 | `using` | the apps whose `<public>` modules its circuit names in `using { /app/Module }` |
 | `uses` | the other apps' shared write functions it calls, as `/app/Module.Function` |
+| `views` | the composer views it shows, by their ids in the atlas repo's `views/` folder, each once, at most 64; the first is the one it opens on. A built-in lists none (since 1.8.164) |
 | `circuit` | its circuit's text |
 
 Strict fail and carry on, each app its own fail point, recorded as `APP_INVALID` in the context `apps:ID` (or a narrower
@@ -903,10 +904,30 @@ horizontally it scrolls vertically", "I think the move button moves the grid not
   must. Another view still frames the stage to fit. Drafts and repo files are unchanged (exp7-view-draft/4, exp7-view/4),
   composer 6, language 14.
 
+### A view saved as an app (1.8.164)
+
+Matthew, 2026-12-06: "next we need to make it so we can save a view as a user app, and also make it so that the platform
+apps can be opened and edited in the composer app, then saved as a new user app". This is the first half.
+
+- App records are `exp7-app/2`: a new key, `views`, lists the composer views the app shows. The built-ins (the composer and
+  Budget) list none; they draw their own screens. An `exp7-app/1` file fails with no hint and the other apps carry on.
+- In the composer, a view that is in the atlas repo (established) has Save as app, with a field for the app's name. It makes
+  the record `{ format: 'exp7-app/2', id, name, language, owns: [], using: [], uses: [], views: [VIEW], circuit: '' }`, its id
+  the first `appN` the apps folder and the built-ins don't hold (`Exp7Composer.app`), checks it (`Exp7AtlasApps.check`), and
+  the shell writes it to `apps/appN.json` in the atlas repo, beside `views/`, then reads the apps folder again. A view that
+  isn't in the repo yet, a name that isn't 1 to 60 characters, no GitHub connection, or an apps folder not read yet saves
+  nothing, and the composer says why. An empty circuit loads.
+- The Apps picker lists each of the person's apps that shows a view, after the built-ins. Opening one shows its name and its
+  view as the atlas repo holds it: each layer's live view (its one art pack, read from `art/` and checked against its
+  SHA-256), bottom to top, shrunk to fit and centred, with nothing behind it (`Exp7Composer.show`, `viewItems`, `viewArt`,
+  `pieceOf`). An app that shows several views has a tab for each. A layer with no live view says why; a view that is gone from
+  the repo, or whose file fails, shows nothing and says why. The app's view changes as the repo's file changes.
+- Composer 6, language 14, drafts and view files unchanged (exp7-view-draft/4, exp7-view/4).
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
-person's apps, under the same owner, sharing and listing rules, and ship from the platform repo. Budget's `exp7-app/1`
+person's apps, under the same owner, sharing and listing rules, and ship from the platform repo. Budget's `exp7-app/1` (since 1.8.164, `exp7-app/2`)
 record is the second in the `builtin-apps` block, after the composer's:
 
 - **What it owns:** the atlas parts Budget changes, `items`, `joys` and `components`. A built-in's part stays the
