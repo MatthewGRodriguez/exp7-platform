@@ -12191,7 +12191,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
  * screen with views out in the layout session S, colW wide and padX in from the left, and gives { Ls, positions, xf, order,
  * H }, or FAIL. Nothing is defaulted.
  * Free boxes (1.8.170, Matthew 2026-12-06, asked how a copy's sections should move: "Free boxes"): boxes, when given, is
- * { width, sections }: sections has a box { x, y, w, h, turn } and a depth for each view (section) by name, in a page width
+ * { width, sections, layers }: sections has a box { x, y, w, h, turn } and a depth for each view (section) by name, in a page width
  * pixels wide (the app's layout view, from the composer). The boxes are scaled to the column (k = colW / width), each view is
  * laid out at its box's width, or at the column's width when its box is narrower (a section is never laid out narrower than
  * the column it was made for), shrunk to fit its box, wide and high, when it is bigger (shrink to fit always; never grown),
@@ -12398,13 +12398,18 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys); return [x0, y0, Math.max.apply(null, xs) - x0, Math.max.apply(null, ys) - y0];
   }
   /* lay(app, file, route, scope, fmt, S, colW, padX, boxes) -> { Ls, positions, xf, order, H }, or FAIL: a screen with views
-   * laid out, in a column or (boxes) in free boxes */
+   * laid out, in a column or (boxes) in free boxes. boxes is { width, sections, layers }: sections by name ({ box, depth }), and
+   * (1.8.172) the person's own art layers of the layout by id ({ box, depth, piece }, piece a Layer / layer.art piece), each
+   * drawn as a view of its own, layer:ID, its art fitted to its box (a loop at its still phase), by depth among the sections.
+   * A layer's art that does not fit fails alone (screens.layer:APP:ID), recorded, and it is left out. */
   function lay(app, file, route, scope, fmt, S, colW, padX, boxes) {
     var D = root.Exp7Components, BD = root.Exp7Bounds, where = { app: app, screen: route };
     if (!own(file.screens, route) || !own(file.screens[route], 'views')) return F.with('DATA_MISSING', Object.assign({ detail: 'the screens file has no screen with views ' + route }, where));
     var s = file.screens[route], env = { S: S, h: {}, y: {} }, ctx = { pieces: file.pieces, fmt: fmt, where: where, env: env }, made = {}, Ls = {}, positions = {}, xf = {}, i, r;
     var pad = S.token('viewPad'); if (pad === FAIL) return FAIL; var vmin = S.token('viewMin'); if (vmin === FAIL) return FAIL;
-    var k = boxes ? colW / boxes.width : 1, boxOf = function (name) { return boxes && own(boxes.sections, name) ? boxes.sections[name] : null; };
+    if (boxes && (boxes.layers === null || typeof boxes.layers !== 'object' || Array.isArray(boxes.layers))) return F.with('DATA_MISSING', Object.assign({ detail: 'free boxes have their art layers by id ({} for none)' }, where));
+    var k = boxes ? colW / boxes.width : 1, LAYER = /^layer:(.+)$/, boxOf = function (name) { var m = LAYER.exec(name);
+      return !boxes ? null : m ? (own(boxes.layers, m[1]) ? boxes.layers[m[1]] : null) : own(boxes.sections, name) ? boxes.sections[name] : null; };
     for (i = 0; i < s.views.length; i++) { var v = s.views[i];
       if (boxes && boxOf(v.name) === null) continue;
       if (own(v, 'when')) { r = cond(v.when, scope, ctx); if (r === FAIL) return FAIL; if (!r) continue; }
@@ -12420,6 +12425,13 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
         var ph = D.place(p.c, S, V, p, 0, cur, vw); if (ph === FAIL) return FAIL; last = cur; lastH = ph; cur += ph; }
       made[v.name] = { key: key, V: V, L: V.finish(Math.max(vmin - pad, cur), pad) }; env.h[v.name] = made[v.name].L.H; }
     var order = s.place.filter(function (p) { return own(made, p.view); }), H;
+    if (boxes) Object.keys(boxes.layers).forEach(function (id) { var b = boxes.layers[id], name = 'layer:' + id;
+      var got = F.context('screens.layer:' + app + ':' + id, function () {
+        var w = Math.max(1, b.box.w * k), h = Math.max(1, b.box.h * k), V = new BD.View(S, name, w), n = V.node('art');
+        var items = root.Exp7Art.fitArt(S, b.piece, 'layer', 'idle', [0, 0, w, h], { app: app, screen: route, component: 'Layer', id: id }); if (items === FAIL) return FAIL;
+        n.items = items; return { key: name, V: V, L: V.finish(h, 0) };
+      }, function (f) { F.record(f); });
+      if (got !== FAIL) { made[name] = got; order.push({ view: name }); } });
     if (!boxes) {
       for (i = 0; i < order.length; i++) { r = num(order[i].y, scope, ctx); if (r === FAIL) return FAIL; env.y[order[i].view] = r; }
       if (!own(made, s.paper)) return F.with('DATA_MISSING', Object.assign({ detail: 'the paper\'s view ' + s.paper + ', which was not made' }, where));
@@ -12805,21 +12817,35 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
    * instance draws only its own pack: its pieces that do not load and its gaps fail alone as it is assigned (art.load,
    * art.assign), and with no pack of its own (null, or not a pack) it draws no art at all, each draw failing alone
    * (ART_MISSING), never Budget's art in its place. */
-  var budgetRun={app:'budget',layout:null,sections:null};
+  var budgetRun={app:'budget',layout:null,sections:null,layers:{}};
   /* 1.8.170 (Matthew 2026-12-06, a copy's sections: "Free boxes"; editing one copy's layers "should change every copy of
    * budget"): layout is the app's layout view from the atlas repo (views/budget.json for every copy, views/ID.json for an
    * instance), or null when it has none there (Budget's column, as shipped). It is a composer view whose layers are the
    * app's sections (Exp7Composer.fromRepo); sections is its layers by section name, { box, depth }, laid out by
-   * Exp7Screens.lay. A layout that is not such a view fails the run. */
+   * Exp7Screens.lay. A layout that is not such a view fails the run.
+   * 1.8.172 (Matthew 2026-12-06: "it's missing the add layer button and title"): a layout also holds the person's own art
+   * layers, drawn by depth among the sections. packs is each art layer's art pack by layer id, { value } (the pack file's JSON)
+   * or { why } when it could not be read; {} with no layout. layers is those art layers by id, { box, depth, piece }. An art
+   * layer whose pack is not there, was not read or has no Layer / layer.art piece fails alone (budget.layer:APP:ID), recorded,
+   * and is left out; a copy of a group in a layout does the same. The rest of the layout runs. */
   function run(r){ var F=root.Exp7Fail, C=root.Exp7Composer;
-    var ok=r!==null&&typeof r==='object'&&!Array.isArray(r)&&(Object.keys(r).sort().join()==='app,layout'&&r.app==='budget'
-      ||Object.keys(r).sort().join()==='app,art,circuit,layout,screens'&&typeof r.app==='string'&&/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(r.app)&&r.app!=='budget'&&r.circuit!==null&&typeof r.circuit==='object'&&r.screens!==null&&typeof r.screens==='object'&&(r.art===null||typeof r.art==='object'&&!Array.isArray(r.art)));
-    if(!ok) return F.with('APP_INVALID',{app:'budget',detail:'a run is { app: \'budget\', layout } or { app, circuit, screens, art, layout } for an instance of Budget'});
-    var sections=null;
+    var ok=r!==null&&typeof r==='object'&&!Array.isArray(r)&&(Object.keys(r).sort().join()==='app,layout,packs'&&r.app==='budget'
+      ||Object.keys(r).sort().join()==='app,art,circuit,layout,packs,screens'&&typeof r.app==='string'&&/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(r.app)&&r.app!=='budget'&&r.circuit!==null&&typeof r.circuit==='object'&&r.screens!==null&&typeof r.screens==='object'&&(r.art===null||typeof r.art==='object'&&!Array.isArray(r.art)))
+      &&r.packs!==null&&typeof r.packs==='object'&&!Array.isArray(r.packs);
+    if(!ok) return F.with('APP_INVALID',{app:'budget',detail:'a run is { app: \'budget\', layout, packs } or { app, circuit, screens, art, layout, packs } for an instance of Budget'});
+    var sections=null, layers={};
     if(r.layout!==null){ var v=C.fromRepo(r.app,r.layout); if(v===F.FAIL) return v;
-      if(!v.layers.length||!v.layers.every(function(l){ return typeof l.section==='string'; })) return F.with('APP_INVALID',{app:r.app,detail:'its layout view has a layer that is not one of its sections'});
-      sections={}; v.layers.forEach(function(l){ sections[l.section]={box:l.box,depth:l.depth}; }); }
-    budgetRun={app:r.app,layout:r.layout,sections:sections}; if(r.app!=='budget'){ budgetRun.circuit=r.circuit; budgetRun.screens=r.screens; budgetRun.art=r.art; }
+      if(!v.layers.length) return F.with('APP_INVALID',{app:r.app,detail:'its layout view has no layers'});
+      sections={}; v.layers.forEach(function(l){
+        if(typeof l.section==='string'){ sections[l.section]={box:l.box,depth:l.depth}; return; }
+        F.context('budget.layer:'+r.app+':'+l.id,function(){
+          if(typeof l.group==='string') return F.with('APP_INVALID',{app:r.app,component:'Layer',id:l.id,detail:'a copy of a group is not drawn in an app\'s layout'});
+          var p=Object.prototype.hasOwnProperty.call(r.packs,l.id)?r.packs[l.id]:null;
+          if(p===null||typeof p!=='object') return F.with('ART_MISSING',{app:r.app,component:'Layer',id:l.id,detail:'its art pack was not read'});
+          if(typeof p.why==='string') return F.with('ART_MISSING',{app:r.app,component:'Layer',id:l.id,detail:p.why});
+          var piece=C.pieceOf(p.value); if(piece===F.FAIL) return piece;
+          layers[l.id]={box:l.box,depth:l.depth,piece:piece}; return true; },function(f){ F.record(f); }); }); }
+    budgetRun={app:r.app,layout:r.layout,sections:sections,layers:layers}; if(r.app!=='budget'){ budgetRun.circuit=r.circuit; budgetRun.screens=r.screens; budgetRun.art=r.art; }
     budgetLoaded=null; budgetScreensRead=null; budgetArt(); return true; }
   /* budgetArt(): the run's art assigned to Budget's screens (app budget in Exp7Art), each failure recorded alone */
   function budgetArt(){ var F=root.Exp7Fail, A=root.Exp7Art, P=root.Exp7Apps.pack('budget'), inst=budgetRun.app!=='budget';
@@ -12919,7 +12945,8 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     var t=D.tokens(S,['phoneMax','columnMin','columnMax','columnMargin']); if(t===FAIL) return FAIL;
     var hostW=o.hostW, colW=hostW<=t.phoneMax?hostW:Math.min(t.columnMax,Math.max(t.columnMin,hostW-t.columnMargin)), padX=Math.max(0,Math.round((hostW-colW)/2));
     var file=o.file?o.file:budgetScreens(); if(file===FAIL) return FAIL;
-    var sections=Object.prototype.hasOwnProperty.call(o,'sections')?o.sections:budgetRun.sections, boxes=sections===null?null:{width:t.columnMin,sections:sections};
+    var own=function(k){ return Object.prototype.hasOwnProperty.call(o,k); }, sections=own('sections')?o.sections:budgetRun.sections, layers=own('layers')?o.layers:budgetRun.layers;
+    var boxes=sections===null?null:{width:t.columnMin,sections:sections,layers:layers};
     var facts=homeFacts(o); if(facts===FAIL) return FAIL;
     var L=root.Exp7Screens.lay('budget',file,'home',facts,BUDGET_SCREEN_FMT,S,colW,padX,boxes); if(L===FAIL) return FAIL;
     return {Ls:L.Ls,positions:L.positions,xf:L.xf,order:boxes?L.order:null,H:L.H,colW:colW,padX:padX,table:S.table};
@@ -12927,7 +12954,8 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   /* preview(p) -> Promise of { Ls, positions, xf, order, H, colW, padX } or FAIL (1.8.170, "Free boxes"): Budget's Home laid out
    * away from its page, for the composer, which shows an app's sections as layers: p.atlas is the app's atlas (Budget's
    * entries, or an instance's own), p.file its screens file read (Exp7Screens.read; Budget's as it ships when it is null),
-   * p.sections its layout's sections by name ({ box, depth }), or null for Budget's column as it ships, p.hostW the width,
+   * p.sections its layout's sections by name ({ box, depth }), or null for Budget's column as it ships, p.layers (1.8.172) the
+   * person's own art layers of the layout by id ({ box, depth, piece }), each drawn as view layer:ID, p.hostW the width,
    * p.day the day it shows. The atlas is evaluated as Home's update evaluates it; what fails is recorded, in context
    * budget.preview, and the preview is FAIL. */
   async function preview(p){
@@ -12942,7 +12970,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       if(errs.length) return FL.with('CONTEXT_FAILED',{app:'budget',detail:'the atlas did not evaluate: '+errs.join('; ')});
       var calJ=journalOf(models.calendar), agJ=journalOf(models.agenda), plJ=journalOf(models.plan);
       var o={hostW:p.hostW,core:root.JRViews.__core(),fonts:journalFonts(),day:p.day,today:p.day,pick:'',risk:rd(calJ&&calJ.risk),calendar:calJ,
-        entries:entriesForDay(A,p.day,agJ.entries),plan:plJ,start:root.BudgetFlows.startLinks(A),keys:{calendar:calJ.k,agenda:agJ.k,plan:plJ.k},sections:p.sections};
+        entries:entriesForDay(A,p.day,agJ.entries),plan:plJ,start:root.BudgetFlows.startLinks(A),keys:{calendar:calJ.k,agenda:agJ.k,plan:plJ.k},sections:p.sections,layers:p.layers};
       if(p.file!==null) o.file=p.file;
       var L=homeLayout(o); if(L===FL.FAIL) return L;
       return {Ls:L.Ls,positions:L.positions,xf:L.xf,order:L.order,H:L.H,colW:L.colW,padX:L.padX};
@@ -14263,6 +14291,11 @@ if __name__ == '__main__':
  * - deleting an app of the person's own (1.8.169, Matthew 2026-12-06: "we also need a way to delete these user apps"): Your
  *   apps lists every copy, instance and app made from views, each with Delete; Delete, then Delete it, and the shell deletes
  *   its files from the atlas repo (an instance's entries on this computer too), then appGone forgets it.
+ * - art layers in an app's layout (1.8.172, Matthew 2026-12-06: "it's missing the add layer button and title"): the layers view
+ *   of an app's layout has its Layers title and Add layer like any view. A layer added there is the person's own art: it is
+ *   made through the stages like any layer, never ticked into a group, and goes to the atlas repo (views/budget.json for every
+ *   copy, views/ID.json for an instance) once its art is released. The shell draws it under the stage with the sections, by
+ *   depth (onStage gives it with its live view), and the app draws it the same way when it runs (Exp7Journal.run).
  * No throw, no try/catch, no || defaults. */
 (function (root) {
   'use strict';
@@ -14389,7 +14422,6 @@ if __name__ == '__main__':
         to = { view: vid, route: 'layers', layer: null, pick: null, drag: null }; tx.stage(function () { st.fields.view = ''; }); }
       else if (verb === 'add') {
         if (!viewOf(st, st.view)) return bad('no view is chosen');
-        if (appView(viewOf(st, st.view))) return F.with('DATA_MISSING', { app: ID, detail: 'an app\'s layout holds only its sections' });
         var lid = fresh(viewOf(st, st.view).layers.map(function (l) { return l.id; }), 'layer'), nb = newBox(viewOf(st, st.view));
         if (fire(st, 'NewLayer', { View: st.view, Id: lid, Name: st.fields.layer, X: nb.x, Y: nb.y, W: nb.w, H: nb.h, Turn: nb.turn }) === FAIL) return FAIL;
         to = { pick: lid }; tx.stage(function () { st.fields.layer = ''; st.fields.x = String(nb.x); st.fields.y = String(nb.y); }); }
@@ -14427,6 +14459,7 @@ if __name__ == '__main__':
       else if (verb === 'tick') {
         var T0 = layerOf(st, arg); if (!T0) return bad('no layer ' + arg + ' in this view');
         if (isSection(T0)) return F.with('DATA_MISSING', { app: ID, detail: T0.name + ' is a section of an app: it does not go in a group' });
+        if (appView(viewOf(st, st.view))) return F.with('DATA_MISSING', { app: ID, detail: 'an app\'s layout holds its sections and its own layers, never a group: ' + T0.name + ' does not go in a group' });
         var tv = st.view; tx.stage(function () { var h = slot(st.ticked, tv); if (own(h, arg)) delete h[arg]; else h[arg] = true; }); }
       else if (verb === 'ungroup') {
         var U = layerOf(st, arg); if (!U) return bad('no layer ' + arg + ' in this view');
@@ -14438,7 +14471,7 @@ if __name__ == '__main__':
         tx.stage(function () { forget(st, uv, arg); Object.keys(uc.art).forEach(function (id) { slot(st.copied, uv)[id] = uc.art[id]; }); }); }
       else if (verb === 'groupcopy' || verb === 'groupinst') {
         var pv = viewOf(st, st.view); if (!pv) return bad('no view is chosen');
-        if (appView(pv)) return F.with('DATA_MISSING', { app: ID, detail: 'an app\'s layout holds only its sections' });
+        if (appView(pv)) return F.with('DATA_MISSING', { app: ID, detail: 'an app\'s layout holds its sections and its own layers, never a group' });
         var pw = groupWhy(st, arg); if (pw !== null) return F.with('DATA_MISSING', { app: ID, detail: pw });
         var pg = groupOf(st, arg), pb = newBox(pv), pids = pv.layers.map(function (l) { return l.id; });
         if (verb === 'groupcopy') {
@@ -15135,13 +15168,19 @@ if __name__ == '__main__':
   /* boxNow(st, l) -> the box a layer shows: the one being dragged, or its own */
   function boxNow(st, l) { return st.drag !== null && st.drag.lid === l.id ? st.drag.box : l.box; }
   function isHidden(st, vid, lid) { return own(st.hidden, vid) && own(st.hidden[vid], lid); }
-  /* onStage(st) -> null, or what the shell draws under the stage of an app's layout (1.8.170): { view, frame, rect, sections },
-   * the frame and rect the stage showed last, and each section's layer as it is now (its box as it is dragged), bottom first,
-   * with hidden: true while it is hidden. Only the layers view of an app's layout has one. */
+  /* onStage(st) -> null, or what the shell draws under the stage of an app's layout (1.8.170): { view, frame, rect, sections,
+   * layers }, the frame and rect the stage showed last, and each section's layer as it is now (its box as it is dragged), bottom
+   * first, with hidden: true while it is hidden. layers (1.8.172) are the person's own art layers of the layout the same way,
+   * each with its live view's key and piece; a layer with no live view yet (or one that failed) is not in it and shows nothing.
+   * Only the layers view of an app's layout has one. */
   function onStage(st) {
     var v = viewOf(st, st.view); if (!v || st.route !== 'layers' || !appView(v) || st.shown === null || st.shown.view !== st.view || st.shown.frame === null) return null;
-    return { view: st.view, frame: st.shown.frame, rect: st.shown.rect, sections: v.layers.filter(isSection).slice().reverse().map(function (l) {
-      return { id: l.id, section: l.section, box: copyBox(boxNow(st, l)), kept: copyBox(l.box), depth: l.depth, hidden: isHidden(st, st.view, l.id) }; }) };
+    var vid = st.view, bottom = v.layers.slice().reverse();
+    return { view: vid, frame: st.shown.frame, rect: st.shown.rect, sections: bottom.filter(isSection).map(function (l) {
+      return { id: l.id, section: l.section, box: copyBox(boxNow(st, l)), kept: copyBox(l.box), depth: l.depth, hidden: isHidden(st, vid, l.id) }; }),
+      layers: bottom.filter(function (l) { if (artless(l)) return false; var a = artOfLayer(st, vid, l.id); return a !== null && !!a.piece; }).map(function (l) {
+        var a = artOfLayer(st, vid, l.id);
+        return { id: l.id, box: copyBox(boxNow(st, l)), kept: copyBox(l.box), depth: l.depth, hidden: isHidden(st, vid, l.id), key: a.key, piece: a.piece }; }) };
   }
 
   /* grab(st, px, py) -> true when a press at screen point (px, py) on the stage starts a drag: on the picked layer's gizmo, or
@@ -15512,8 +15551,10 @@ if __name__ == '__main__':
     st.shown = { view: st.view, frame: f, rect: rect }; if (f === null) { st.win = null; return out; }
     /* 1.8.162: the stage keeps what it shows, so the next layout frames it the same way (a dropped layer stays put) */
     if (st.drag === null) { var a = toView(f, rect[0], rect[1]), b = toView(f, rect[0] + rect[2], rect[1] + rect[3]); st.win = { view: st.view, r: [a[0], a[1], b[0], b[1]] }; }
+    /* 1.8.172: in an app's layout the shell draws every layer under the stage, sections and the person's own art by depth */
+    var under = appView(v);
     v.layers.slice().reverse().forEach(function (l) {
-      if (isHidden(st, st.view, l.id)) return;
+      if (isHidden(st, st.view, l.id) || (under && !isCopy(l))) return;
       var b = boxNow(st, l), M = turnAbout(f.s, b.turn, [b.w / 2, b.h / 2], [f.ox + (b.x + b.w / 2) * f.s, f.oy + (b.y + b.h / 2) * f.s]);
       out = out.concat(layerItems(st, st.view, l, M, f.s, S, b));
     });
@@ -15575,10 +15616,12 @@ if __name__ == '__main__':
       /* the positioning grid (1.8.161): its step in view pixels; while it shows, a drag moves and scales by whole steps */
       X.row('grid', [X.field('grid', 'grid', 'Grid step', { fill: true, v: st.fields.grid }), st.grid === null ? X.btn('show', 'Show grid', 'composer:grid') : X.btn('hide', 'Hide grid', 'composer:nogrid')]),
       st.grid !== null ? X.text('snap', 'A ' + st.grid + ' pixel grid: moving puts a layer\'s corner on it, and scaling keeps whole steps.', 'muted') : null] };
-    /* an app's layout (1.8.170): its layers are its sections, each laid out live in its box; no layer is added to it */
-    var app = appView(v), rows = [X.text('title', app ? 'Sections' : 'Layers', 'h'),
-      app ? X.text('app', 'This is an app\'s layout: each layer is one of its sections, drawn live. Move, resize and turn them; the app shrinks each section to fit its box.', 'muted')
-        : X.row('newlayer', [X.field('name', 'layer', 'New layer name', { fill: true, v: st.fields.layer }), X.btn('add', 'Add layer', 'composer:add', { kind: 'primary' })])];
+    /* an app's layout (1.8.170): its sections, each laid out live in its box. 1.8.172 (Matthew 2026-12-06: "it's missing the add
+     * layer button and title"): it has its Layers title and Add layer like any view; a layer added to it is the person's own art,
+     * made through the stages, drawn by depth among the sections, here and when the app runs. It never holds a group. */
+    var app = appView(v), rows = [X.text('title', 'Layers', 'h'),
+      app ? X.text('app', 'This is an app\'s layout: its sections are drawn live, and the layers you add are your own art, drawn by depth among them. Move, resize and turn them; the app shrinks each section to fit its box.', 'muted') : null,
+      X.row('newlayer', [X.field('name', 'layer', 'New layer name', { fill: true, v: st.fields.layer }), X.btn('add', 'Add layer', 'composer:add', { kind: 'primary' })])];
     v.layers.forEach(function (l, i) {
       var on = st.pick === l.id, hid = isHidden(st, vid, l.id), a = artOfLayer(st, vid, l.id);
       /* depth (1.8.161): who shares it; Up and Down act unless the layer is alone at the top or the bottom, Join above when a depth is above */
@@ -15590,7 +15633,7 @@ if __name__ == '__main__':
       rows.push(X.col('l:' + l.id, [X.row('r', [
         { t: 'thumb', k: 'th', size: THUMB, draw: function (rect, S) { return thumbItems(st, vid, l, rect, S, on); } },
         X.btn('name', l.name, 'composer:pick:' + l.id, { kind: 'tab', on: on }),
-        sec ? null : inst ? X.btn('ungroup', 'Ungroup', 'composer:ungroup:' + l.id) : X.btn('tick', tk ? 'Ticked' : 'Tick', 'composer:tick:' + l.id, { kind: 'tab', on: tk }),
+        sec || (app && !inst) ? null : inst ? X.btn('ungroup', 'Ungroup', 'composer:ungroup:' + l.id) : X.btn('tick', tk ? 'Ticked' : 'Tick', 'composer:tick:' + l.id, { kind: 'tab', on: tk }),
         X.btn('eye', hid ? 'Show' : 'Hide', 'composer:eye:' + l.id),
         X.btn('up', 'Up', 'composer:up:' + l.id, { disabled: l.depth === K && !mates.length }), X.btn('down', 'Down', 'composer:down:' + l.id, { disabled: l.depth === 1 && !mates.length }),
         X.btn('join', 'Join above', 'composer:join:' + l.id, { disabled: l.depth === K }),
@@ -17088,21 +17131,22 @@ async function composerPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host
    itself on this computer's entries (Budget's for every copy, an instance's own), laid out in its box as the app lays it out
    (Exp7Journal.preview) and turned with it. While a section is dragged it is drawn shrunk into its moving box; when it is
    dropped the app lays it out again. What fails is recorded, in context composer.sections, and the stage shows the layers
-   without their sections. */
+   without their sections. 1.8.172: the person's own art layers of the layout are drawn the same way, each its own view
+   (layer:ID), by depth among the sections, as the app draws them when it runs. */
 function underFree(){const U=CM.under;if(!U)return;CM.under=null;if(CM.view)CM.view.setUnder([]);Object.keys(U.scenes).forEach(k=>U.scenes[k].free())}
 async function composerUnder(){const C=window.Exp7Composer,F=window.Exp7Fail,V=CM.view;if(!CM.st||!V||!V.r)return;
  const on=C.onStage(CM.st);if(!on){underFree();return}
- const key=on.view+"|"+todayKey()+"|"+JSON.stringify(on.sections.map(x=>[x.section,x.kept,x.depth]));
+ const key=on.view+"|"+todayKey()+"|"+JSON.stringify(on.sections.map(x=>[x.section,x.kept,x.depth]).concat(on.layers.map(x=>[x.id,x.kept,x.depth,x.key])));
  if(!CM.under||CM.under.key!==key){if(CM.underMaking===key)return;CM.underMaking=key;
   const p=await underPreview(on);CM.underMaking=null;if(!CM.st||C.onStage(CM.st)===null)return;
   underFree();if(p===F.FAIL||p===null)return;
   const scenes={};Object.keys(p.Ls).forEach(k=>{const L=p.Ls[k],sc=V.r.createScene(Math.max(1,Math.round(on.rect[2])),Math.max(1,Math.round(on.rect[3])));sc.load(window.JRViews.fullDL(L,L.W,L.H));scenes[k]=sc});
   CM.under={key,Ls:p.Ls,scenes};return composerUnder()}
- const f=on.frame,q=on.rect,list=[];
- on.sections.forEach(x=>{const L=CM.under.Ls[x.section],sc=CM.under.scenes[x.section];if(!L||!sc||x.hidden)return;
+ const f=on.frame,q=on.rect,list=[],all=on.sections.map(x=>Object.assign({k:x.section},x)).concat(on.layers.map(x=>Object.assign({k:"layer:"+x.id,section:"layer:"+x.id},x)));
+ all.sort((a,b)=>a.depth-b.depth).forEach(x=>{const L=CM.under.Ls[x.k],sc=CM.under.scenes[x.k];if(!L||!sc||x.hidden)return;
   const B=window.Exp7Screens.boxMap(x.box,1,0,L);
   if(F.context("composer.sections",()=>window.JRViews.poseView(sc,[f.s*B[0],f.s*B[1],f.s*B[2],f.s*B[3]],[f.s*B[4]+f.ox-q[0],f.s*B[5]+f.oy-q[1]],{app:on.view,component:x.section}),g=>{if(CM.underRefused!==CM.under.key+"|"+x.section+"|"+x.box.turn)F.record(g);CM.underRefused=CM.under.key+"|"+x.section+"|"+x.box.turn})===F.FAIL)return;
-  list.push({id:"section:"+x.section,scene:sc,rect:q})});
+  list.push({id:"section:"+x.k,scene:sc,rect:q})});
  V.setUnder(list);V.r.draw();underFollow()}
 /* the sections follow the composer's page as it scrolls */
 function underFollow(){if(CM.following)return;CM.following=true;const tick=()=>{if(!CM.under||!CM.view){CM.following=false;return}CM.view.followScroll();requestAnimationFrame(tick)};requestAnimationFrame(tick)}
@@ -17116,9 +17160,9 @@ async function underPreview(on){const F=window.Exp7Fail,J=window.Exp7Journal,L=S
    let v=null;if(r.ok){try{v=JSON.parse(r.data)}catch{v=null}}if(v===null)return no("its screens file could not be read");
    const got=F.context("composer.sections",()=>window.Exp7Screens.read("budget",v),f=>{F.record(f)});if(got===F.FAIL)return got;CM.underFile[vid]=got}
   file=CM.underFile[vid]}
- const sections={};on.sections.forEach(x=>{sections[x.section]={box:x.kept,depth:x.depth}});
+ const sections={},layers={};on.sections.forEach(x=>{sections[x.section]={box:x.kept,depth:x.depth}});on.layers.forEach(x=>{layers[x.id]={box:x.kept,depth:x.depth,piece:x.piece}});
  const tk=window.Exp7Apps.tokens(window.Exp7Apps.get("budget"),"screens");
- return J.preview({atlas,file,sections,hostW:tk.columnMin,day:todayKey()})}
+ return J.preview({atlas,file,sections,layers,hostW:tk.columnMin,day:todayKey()})}
 /* the live text fields over the field boxes the screen drew; what is typed goes into the composer's state as it is typed */
 function composerFields(){const V=CM.view;CM.tf={};if(!V||!V.L||!V.r)return;let i=0;
  V.L.nodes.forEach(n=>{if(!n.tf||!n.hit)return;const f=n.tf,[x,y,w,h]=n.hit;
@@ -17772,7 +17816,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.171",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.172",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
@@ -17972,30 +18016,37 @@ function baseApps(){const r=AA.result;return r?Object.keys(r.apps).map(id=>r.app
    An instance's art pack file that is not there, or can't be read, is art null: it opens drawing no art, recorded (1.8.169).
    Its layout (1.8.170, "Free boxes"): a copy's is views/budget.json, shared by every copy ("it should change every copy of
    budget"), an instance's is views/ID.json, and Budget itself has none. A layout that is not there is null (the column, as
-   shipped); one that can't be read, or is not a view of sections, fails alone, recorded, and the app opens as if it had none. */
-async function readLayout(id){const F=window.Exp7Fail,C=window.Exp7Composer,L=S.cfg;
- if(!L)return F.context("layout.read:"+id,()=>F.with("DATA_MISSING",{app:id,detail:"its layout is views/"+id+".json in your atlas repo, and GitHub is not connected here"}),f=>{F.record(f);return null});
+   shipped); one that can't be read, or is not a view, fails alone, recorded, and the app opens as if it had none.
+   readLayout(id) -> { layout, packs } (1.8.172): packs is each art layer's art pack read from the atlas repo by its sha256,
+   { value } or { why }, by layer id (Exp7Journal.run draws each, or fails it alone); {} with no layout. */
+async function readLayout(id){const F=window.Exp7Fail,C=window.Exp7Composer,L=S.cfg,none={layout:null,packs:{}};
+ if(!L)return F.context("layout.read:"+id,()=>F.with("DATA_MISSING",{app:id,detail:"its layout is views/"+id+".json in your atlas repo, and GitHub is not connected here"}),f=>{F.record(f);return none});
  const r=await gh("/repos/"+L.owner+"/"+L.repo+"/contents/views/"+encodeURIComponent(id)+".json?ref="+encodeURIComponent(L.branch),{tok:L.tok,raw:true});
- if(!r.ok&&r.status===404)return null;
- return F.context("layout.read:"+id,()=>{if(!r.ok)return F.with("DATA_MISSING",{app:id,detail:"views/"+id+".json could not be read ("+r.cat+")"});
-  let v;try{v=JSON.parse(r.data)}catch{return F.with("DATA_MISSING",{app:id,detail:"views/"+id+".json is not JSON"})}
-  const w=C.fromRepo(id,v);if(w===F.FAIL)return w;
-  if(!w.layers.length||!w.layers.every(l=>typeof l.section==="string"))return F.with("APP_INVALID",{app:id,detail:"views/"+id+".json has a layer that is not one of the app's sections"});
-  return v},f=>{F.record(f);return null})}
+ if(!r.ok&&r.status===404)return none;
+ let w=null;const v=F.context("layout.read:"+id,()=>{if(!r.ok)return F.with("DATA_MISSING",{app:id,detail:"views/"+id+".json could not be read ("+r.cat+")"});
+  let x;try{x=JSON.parse(r.data)}catch{return F.with("DATA_MISSING",{app:id,detail:"views/"+id+".json is not JSON"})}
+  w=C.fromRepo(id,x);return w===F.FAIL?w:x},f=>{F.record(f);return null});
+ if(v===null)return none;
+ const arts={},packs={};w.layers.forEach(l=>{if(Array.isArray(l.art))arts[l.id]=true});
+ for(const a of C.viewArt(id,w,null)){if(!arts[a.layer])continue;
+  if(typeof a.why==="string"){packs[a.layer]={why:a.why};continue}
+  const got=await composerArtRead({from:"repo",path:a.path,sha256:a.sha256},L).then(x=>x,()=>({why:"it could not be read"}));
+  packs[a.layer]=Object.prototype.hasOwnProperty.call(got,"value")?{value:got.value}:{why:got.why}}
+ return{layout:v,packs}}
 async function budgetRunFor(appId){
  /* a trial (composer 8, 1.8.168): an instance's change from its agent, on a copy of the instance's data */
  {const m=/^try:(.+)$/.exec(appId);if(m){const T=UI.trial;if(!T||T.id!==m[1])return{why:"there is no change to try"};
-  return{run:{app:appId,db:tryDb(T.id),vault:false},src:{app:T.id,circuit:T.circuit,screens:T.screens,art:T.art,layout:await readLayout(T.id)},label:T.name+" (trying the change)"}}}
- if(appId==="budget")return{run:{app:"budget",db:BUDGET_DB,vault:true},src:{app:"budget",layout:null},label:"Budget"};
+  return{run:{app:appId,db:tryDb(T.id),vault:false},src:Object.assign({app:T.id,circuit:T.circuit,screens:T.screens,art:T.art},await readLayout(T.id)),label:T.name+" (trying the change)"}}}
+ if(appId==="budget")return{run:{app:"budget",db:BUDGET_DB,vault:true},src:{app:"budget",layout:null,packs:{}},label:"Budget"};
  const a=baseOf(appId);if(!a)return{why:"it is no longer in your atlas repo's apps folder"};
- if(a.base.as==="copy")return{run:{app:a.id,db:BUDGET_DB,vault:true},src:{app:"budget",layout:await readLayout("budget")},label:a.name};
+ if(a.base.as==="copy")return{run:{app:a.id,db:BUDGET_DB,vault:true},src:Object.assign({app:"budget"},await readLayout("budget")),label:a.name};
  const L=S.cfg;if(!L)return{why:"its screens are in your atlas repo, and GitHub is not connected here"};
  const r=await gh("/repos/"+L.owner+"/"+L.repo+"/contents/screens/"+encodeURIComponent(a.id)+".json?ref="+encodeURIComponent(L.branch),{tok:L.tok,raw:true});
  if(!r.ok)return{why:"its screens file screens/"+a.id+".json could not be read ("+r.cat+")"};
  let v;try{v=JSON.parse(r.data)}catch{return{why:"its screens file screens/"+a.id+".json is not JSON"}}
  const p=await readPack(L,a.id),F=window.Exp7Fail;
  if(p.why)F.context("art.read:"+a.id,()=>F.with("ART_MISSING",{app:a.id,detail:p.why}),f=>F.record(f));
- return{run:{app:a.id,db:instanceDb(a.id),vault:false},src:{app:a.id,circuit:a.circuit,screens:v,art:p.why?null:p.art,layout:await readLayout(a.id)},label:a.name}}
+ return{run:{app:a.id,db:instanceDb(a.id),vault:false},src:Object.assign({app:a.id,circuit:a.circuit,screens:v,art:p.why?null:p.art},await readLayout(a.id)),label:a.name}}
 async function persistLiveApp(appId){if(appId==="budget"&&window.budget&&window.budget.persist){try{await window.budget.persist()}catch(e){}}}
 async function openApp(appId,opts){opts=opts||{};
  if(!availableApps().some(a=>a.id===appId)){if(LAUNCH)rec("app_boundary","rejected",{appId,route:"open"});appId=defaultAppId();rec("open_app","info",{fallback:appId})}
