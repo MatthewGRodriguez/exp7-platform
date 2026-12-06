@@ -83,6 +83,11 @@
  *   for a copy and an instance, a copy's layout is the view budget, shared by every copy, an instance's its own id; the layers
  *   view of an app's layout lists its sections with no Tick, Open, Add layer, Save as app or groups, and refuses them; onStage
  *   gives the shell what to draw under the stage.
+ * - a section opened from an app's layout (1.8.171, composer 10, Matthew 2026-12-06: "There needs to be a open button for each
+ *   of the layers of the copy or instance when editing the layout", "There logic will also be part of the prompt"): each
+ *   section has Open; its page says what it is and the acts it fires; a copy's takes no brief (a copy runs Budget as it
+ *   ships); an instance's starts the instance's run with its section ({ id, name, part, acts }) in the app draft
+ *   (exp7-app-draft/3), beside the whole circuit, screens and art; a section its screens file lacks fails alone.
  * Made-up data only. */
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
@@ -137,7 +142,7 @@ export async function layerComposer(load) {
   for (const w of [390, 760]) { const s0 = await lay(st, w);
     C.ok('the setup screen lays out at ' + w + ' with Copy prompt and Dismiss', !s0.failed && s0.records.length === 0 && ['composer:copy', 'composer:dismiss'].every(a => s0.hits.includes(a)), JSON.stringify(s0.records)); }
   const p = CO.prompt();
-  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 9') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 9);
+  C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 10') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 10);
   C.ok('Dismiss leaves the layers view; Agent setup brings the prompt back', CO.act(st, 'composer:dismiss') === true && st.route === 'layers'
     && CO.act(st, 'composer:setup') === true && st.route === 'setup' && CO.act(st, 'composer:dismiss') === true);
 
@@ -198,7 +203,7 @@ export async function layerComposer(load) {
   C.ok('a person\'s app that claims views is refused the claim: the composer owns it', grab !== F.FAIL && grab.owners.views === 'composer' && F.records().some(x => x.context === 'apps:grabber:owns:views'), JSON.stringify(F.records()));
   /* the bridge (phase 4) */
   const bsrc = (W.__blocks.find(b => b.key === 'composer-bridge') || {}).code || '';
-  C.ok('the bridge script is in the lean: Python, for composer 9, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 9 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
+  C.ok('the bridge script is in the lean: Python, for composer 10, on 127.0.0.1:47807', /^#!\/usr\/bin\/env python3/m.test(bsrc) && /^COMPOSER = 10 /m.test(bsrc) && /^PORT = 47807$/m.test(bsrc)
     && CO.BRIDGE.url === 'http://127.0.0.1:47807' && /never reads or writes the atlas repo/.test(bsrc));
   const pr = CO.prompt();
   C.ok('Copy prompt copies the steps and the whole bridge script', pr.startsWith(CO.steps()) && pr.endsWith(CO.script()) && CO.script().trim() === bsrc.trim() && /python3 ~\/Exp7\/exp7-bridge\.py/.test(pr));
@@ -209,21 +214,21 @@ export async function layerComposer(load) {
   C.ok('a bridge code is XXXX-XXXX, typed in any case; anything else fails', F.context('t', () => CO.code(' a76c-c98f '), () => {}) === 'A76C-C98F'
     && ['', 'A76CC98F', 'A76C-C98G', 'A76C-C98F1'].every(t => F.context('t', () => CO.code(t), () => {}) === F.FAIL));
   const b1 = CO.start();
-  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 9 }) === true && b1.bridge === true && b1.route === 'layers');
+  C.ok('a bridge for this composer links it: the prompt has done its work, the layers view shows', CO.link(b1, { format: 'exp7-bridge/1', composer: 10 }) === true && b1.bridge === true && b1.route === 'layers');
   const b2 = CO.start(); F.clear();
   C.ok('a bridge for another composer version fails, and the composer runs without saving on this computer', CO.link(b2, { format: 'exp7-bridge/1', composer: 3 }) === F.FAIL
-    && b2.bridge === false && b2.route === 'setup' && /composer 3 and this is composer 9/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 3));
+    && b2.bridge === false && b2.route === 'setup' && /composer 3 and this is composer 10/.test(b2.note.text) && F.records().some(x => x.context === 'composer:bridge' && x.offered === 3));
   /* 1.8.159 (Matthew 2026-12-05: "When the bridge is out of date well have it show the prompt again and then that prompt will be
      the new one for the updated version") */
   const sv = CO.start(); CO.act(sv, 'composer:dismiss'); F.clear();
   const svOut = CO.link(sv, { format: 'exp7-bridge/1', composer: 3 });
   const svTexts = (await lay(sv, 390)).L.nodes.filter(n => n.vm && n.vm.t === 'text').map(n => n.vm.text);
   C.ok('an out-of-date bridge brings the setup prompt back, from any screen, and it is this version\'s prompt', svOut === F.FAIL && sv.route === 'setup' && sv.stale === 3 && sv.bridge === false
-    && svTexts.includes('Update your agent\'s bridge') && svTexts.some(t => /bridge is for composer 3, and this is composer 9\. This is the prompt for composer 9/.test(t)) && svTexts.includes(CO.steps())
+    && svTexts.includes('Update your agent\'s bridge') && svTexts.some(t => /bridge is for composer 3, and this is composer 10\. This is the prompt for composer 10/.test(t)) && svTexts.includes(CO.steps())
     && /stops the old bridge and starts this one/.test(sv.note.text), JSON.stringify(svTexts.slice(0, 3)));
   CO.act(sv, 'composer:dismiss'); CO.link(sv, { format: 'exp7-bridge/1', composer: 3 });
   C.ok('the same out-of-date bridge asked again leaves the prompt dismissed; another version brings it back', sv.route === 'layers' && CO.link(sv, { format: 'exp7-bridge/1', composer: 2 }) === F.FAIL && sv.route === 'setup' && sv.stale === 2);
-  C.ok('once the bridge is this version\'s it links, and the prompt is the first-time one again', CO.link(sv, { format: 'exp7-bridge/1', composer: 9 }) === true && sv.stale === null && sv.route === 'layers'
+  C.ok('once the bridge is this version\'s it links, and the prompt is the first-time one again', CO.link(sv, { format: 'exp7-bridge/1', composer: 10 }) === true && sv.stale === null && sv.route === 'layers'
     && (await lay(Object.assign(sv, { route: 'setup' }), 390)).L.nodes.some(n => n.vm && n.vm.t === 'text' && n.vm.text === 'Set up your agent'));
   C.ok('the prompt has the agent stop a bridge of another version first, keeping the drafts and the code', /If an Exp7 bridge is already running on port 47807 \(one for another composer version\), stop it first: this script replaces it, keeps the same drafts folder and the same bridge code/.test(CO.steps().replace(/\s+/g, ' ')));
   /* 1.8.160, composer 5 (Matthew 2026-12-05: "There is a problem where it doesn't do things automatically with the prompt given.
@@ -974,7 +979,7 @@ export async function layerComposer(load) {
     const ablock = JSON.parse(W.document.getElementById('art-budget-journal').textContent), AJ = () => JSON.parse(JSON.stringify(ablock));
     const newArt = AJ(); newArt.pieces[0].version = newArt.pieces[0].version + 1;
     const ia = CO.start(); CO.act(ia, 'composer:dismiss'); F.clear();
-    C.ok('the app draft is exp7-app-draft/2 and the app screen is the composer\'s fourth route', CO.BRIDGE.app === 'exp7-app-draft/2' && CO.ROUTES.join() === 'setup,layers,layer,app');
+    C.ok('the app draft is exp7-app-draft/3 and the app screen is the composer\'s fourth route', CO.BRIDGE.app === 'exp7-app-draft/3' && CO.ROUTES.join() === 'setup,layers,layer,app');
     const YO = [{ id: 'app3', name: 'Mine', kind: 'instance' }, { id: 'app4', name: 'Spare', kind: 'copy' }, { id: 'app5', name: 'Board', kind: 'views' }];
     CO.yours(ia, YO); CO.mine(ia, [{ id: 'app3', name: 'Mine' }]);
     const l1 = await lay(ia, 390);
@@ -1018,7 +1023,7 @@ export async function layerComposer(load) {
     ia.fields.brief = 'Make the costs list say what changed';
     const sa = CO.act(ia, 'composer:appbrief');
     C.ok('Start makes run1 from what the repo holds: the brief, the circuit, screens and art as from, no ask, no result', sa === true && ia.fields.brief === ''
-      && JSON.stringify(CO.appDraft(ia, 'app3')) === JSON.stringify({ format: 'exp7-app-draft/2', id: 'app3', name: 'Mine', run: { id: 'run1', brief: 'Make the costs list say what changed', from: { circuit: bud.circuit, screens: sblock, art: ablock }, asked: null, result: null } })
+      && JSON.stringify(CO.appDraft(ia, 'app3')) === JSON.stringify({ format: 'exp7-app-draft/3', id: 'app3', name: 'Mine', run: { id: 'run1', brief: 'Make the costs list say what changed', section: null, from: { circuit: bud.circuit, screens: sblock, art: ablock }, asked: null, result: null } })
       && CO.appState(ia, 'app3') === 'agent', JSON.stringify([sa, ia.fields.brief, ia.note]));
     const l3 = await lay(ia, 390);
     C.ok('...and the screen says it waits on your agent', !l3.failed && l3.records.length === 0 && texts(l3.L).includes('Waiting on your agent.') && texts(l3.L).includes('Make the costs list say what changed'), JSON.stringify(l3.records));
@@ -1066,7 +1071,7 @@ export async function layerComposer(load) {
     C.ok('...so a result whose art leaves a slot undrawn fails its checks, can\'t be tried or approved', CO.appState(ia, 'app3') === 'bad' && /^its art draws /.test(CO.checked(ia, 'app3')) && CO.appTry(ia) === F.FAIL && CO.appApprove(ia) === F.FAIL, CO.checked(ia, 'app3'));
     C.ok('what the art changes is counted by piece: new art, pieces taken out, or unchanged', CO.artChanges(null, ablock) === 'Art: new, ' + ablock.pieces.length + ' pieces (your atlas repo has none for it).'
       && CO.artChanges(ablock, gap) === 'Art: 0 pieces added, 0 changed, 1 taken out.' && CO.artChanges(ablock, AJ()) === 'Art: unchanged.' && CO.artChanges(ablock, Object.assign(AJ(), { version: 9 })) === 'Art: its pieces are unchanged; the pack around them changed.');
-    const dv = draftWith({}), wrong = [Object.assign({}, dv, { more: 1 }), Object.assign({}, dv, { format: 'exp7-app-draft/1' }), Object.assign({}, dv, { id: 'app4' }),
+    const dv = draftWith({}), wrong = [Object.assign({}, dv, { more: 1 }), Object.assign({}, dv, { format: 'exp7-app-draft/2' }), Object.assign({}, dv, { id: 'app4' }), Object.assign({}, dv, { run: (({ section, ...r }) => r)(dv.run) }),
       draftWith({ from: { circuit: 'x', screens: {} } }), draftWith({ from: { circuit: 'x', screens: {}, art: [] } }), draftWith({ result: Object.assign({}, res1, { art: null }) }),
       draftWith({ result: { round: 1, text: 'x', circuit: bud.circuit, screens: {} } }),
       draftWith({ result: Object.assign({}, res1, { round: 3 }) }), draftWith({ result: Object.assign({}, res1, { text: '' }) }), draftWith({ asked: { round: 0, text: 'x' } }),
@@ -1075,7 +1080,7 @@ export async function layerComposer(load) {
     const keep = JSON.stringify(ia.apps.app3); F.clear(); const t2 = CO.appTake(ia, [{ id: 'app3', value: wrong[0] }, { id: 'app5', why: 'the bridge said 500' }], []);
     C.ok('a draft that fails is left out alone, says why, and its file is not written over', t2.left.map(l => l.id).join() === 'app3,app5' && !ia.apps.app3 && /Left out from this computer: apps\/app3\.json/.test(ia.note.text)
       && F.records().some(x => x.context === 'composer:appdraft:app3'), keep.slice(0, 40));
-    CO.appTake(ia, [{ id: 'app3', value: JSON.parse(keep.replace(/^\{"name":"Mine","run":/, '{"format":"exp7-app-draft/2","id":"app3","name":"Mine","run":')) }], []);
+    CO.appTake(ia, [{ id: 'app3', value: JSON.parse(keep.replace(/^\{"name":"Mine","run":/, '{"format":"exp7-app-draft/3","id":"app3","name":"Mine","run":')) }], []);
     C.ok('...and taken again once the file is fixed; a file that is gone takes its draft away', !!ia.apps.app3 && !ia.appLeft.app3 && (CO.appTake(ia, [], ['app3']), !ia.apps.app3));
     CO.mine(ia, []);
     C.ok('an instance gone from the apps folder takes its app screen away', ia.route === 'layers' && ia.app === null);
@@ -1096,7 +1101,7 @@ export async function layerComposer(load) {
       const n1 = await lay(s, 390);
       C.ok('...and a whole pack from the agent waits for review, its art said to be new', CO.appState(s, 'app3') === 'review' && !n1.failed && n1.records.length === 0 && texts(n1.L).includes('Art: new, ' + ablock.pieces.length + ' pieces (your atlas repo has none for it).')
         && CO.appApprove(s).art.pieces.length === ablock.pieces.length, JSON.stringify(n1.records)); }
-    C.ok('the prompt tells the agent about app drafts: where they are, what it writes and what it never writes', /8\. Instances\./.test(CO.steps()) && /~\/Exp7\/drafts\/apps\/ID\.json, exp7-app-draft\/2/.test(CO.steps())
+    C.ok('the prompt tells the agent about app drafts: where they are, what it writes and what it never writes', /8\. Instances\./.test(CO.steps()) && /~\/Exp7\/drafts\/apps\/ID\.json, exp7-app-draft\/3/.test(CO.steps())
       && /result is yours: null until you write \{ round, text, circuit, screens, art \}/.test(CO.steps().replace(/\s+/g, ' ')) && /When from\.art is null, make the whole pack/.test(CO.steps().replace(/\s+/g, ' '))
       && /round is the round of the ask you answer: 0 for the brief, then asked\.round/.test(CO.steps().replace(/\s+/g, ' ')) && /Never copy app drafts into the atlas repo yourself/.test(CO.steps())); }
 
@@ -1121,10 +1126,10 @@ export async function layerComposer(load) {
     const through = Object.keys(badSec).filter(k => F.context('t', () => CO.fromRepo('budget', badSec[k]), () => {}) !== F.FAIL);
     C.ok('each wrong section fails the file: named twice, not a name, with art, in a group', through.length === 0, through.join());
     const y1 = await lay(s, 760);
-    C.ok('its layers view lists the sections, each with no Tick and no Open, and has no Add layer, Save as app or groups', !y1.failed && y1.records.length === 0 && ['links', 'plan', 'agenda', 'calendar', 'page'].every(k => y1.hits.includes('composer:pick:' + k) && y1.hits.includes('composer:remove:' + k) && !y1.hits.includes('composer:tick:' + k) && !y1.hits.includes('composer:open:' + k))
+    C.ok('its layers view lists the sections, each with Open and no Tick (1.8.171), and has no Add layer, Save as app or groups', !y1.failed && y1.records.length === 0 && ['links', 'plan', 'agenda', 'calendar', 'page'].every(k => y1.hits.includes('composer:pick:' + k) && y1.hits.includes('composer:remove:' + k) && !y1.hits.includes('composer:tick:' + k) && y1.hits.includes('composer:open:' + k))
       && !y1.hits.includes('composer:add') && !y1.hits.includes('composer:app') && !y1.L.nodes.some(n => n.tf === 'layer' || n.tf === 'app') && texts(y1.L).includes('Sections') && texts(y1.L).some(t => /^Depth 2 of 5\. A section of the app/.test(t)), JSON.stringify(y1.records));
-    F.clear(); const ad = CO.act(s, 'composer:add'), adn = s.note.text; F.clear(); const tk = CO.act(s, 'composer:tick:plan'), tkn = s.note.text; F.clear(); const op = CO.act(s, 'composer:open:plan'), opn = s.note.text;
-    C.ok('no layer is added to it, and a section is not ticked or opened: each says why', ad === F.FAIL && /only its sections/.test(adn) && tk === F.FAIL && /does not go in a group/.test(tkn) && op === F.FAIL && /has no stages/.test(opn) && s.route === 'layers');
+    F.clear(); const ad = CO.act(s, 'composer:add'), adn = s.note.text; F.clear(); const tk = CO.act(s, 'composer:tick:plan'), tkn = s.note.text;
+    C.ok('no layer is added to it, and a section is not ticked: each says why', ad === F.FAIL && /only its sections/.test(adn) && tk === F.FAIL && /does not go in a group/.test(tkn) && s.route === 'layers');
     s.note = null; F.clear(); const again = CO.layout(s, 'budget', 'other', null);
     C.ok('Layout again opens the view it has, made from nothing new', again === true && s.atlas.views.budget.name === 'Budget (every copy)' && s.atlas.views.budget.layers.length === 5);
     s.pick = 'calendar'; F.clear(); s.fields.x = '30'; s.fields.y = '90'; const mv = CO.act(s, 'composer:xy');
@@ -1142,6 +1147,55 @@ export async function layerComposer(load) {
       && !!s.atlas.views.budget && !s.yours.app6 && CO.onStage(s) === null, JSON.stringify(F.records()));
   }
 
+  /* a section opened from an app's layout (1.8.171, composer 10, Matthew 2026-12-06: "There needs to be a open button for each
+     of the layers of the copy or instance when editing the layout", and "There logic will also be part of the prompt") */
+  { const BX = (x, y, w, h) => ({ x, y, w, h, turn: 0 }), sec = (k, y, h) => ({ section: k, name: k[0].toUpperCase() + k.slice(1), box: BX(0, y, 390, h) });
+    const SECS = [sec('page', 0, 76), sec('calendar', 60, 448), sec('agenda', 520, 168), sec('plan', 730, 112), sec('links', 860, 175)];
+    const BA = JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps, bud = BA.find(x => x.id === 'budget');
+    const sblock = JSON.parse(W.document.getElementById('screens-budget').textContent), ablock = JSON.parse(W.document.getElementById('art-budget-journal').textContent);
+    const rec = { format: 'exp7-app/3', id: 'app6', name: 'Mine', language: L.version(), owns: bud.owns.slice(), using: [], uses: [], views: [], circuit: bud.circuit, base: { app: 'budget', as: 'instance' } };
+    const agenda = sblock.screens.home.views.find(v => v.name === 'agenda');
+    const s = CO.start(); CO.act(s, 'composer:dismiss'); CO.yours(s, [{ id: 'app5', name: 'My copy', kind: 'copy' }, { id: 'app6', name: 'Mine', kind: 'instance' }]); CO.mine(s, [{ id: 'app6', name: 'Mine' }]);
+    CO.layout(s, 'budget', 'Budget (every copy)', SECS); F.clear();
+    C.ok('Open on a section of every copy\'s layout opens its page', CO.act(s, 'composer:open:calendar') === true && s.route === 'layer' && s.layer === 'calendar', s.note && s.note.text);
+    for (const w of [390, 1240]) { const c1 = await lay(s, w);
+      C.ok('a copy\'s section page lays out at ' + w + ' with no failure: what it is, the acts it fires, that a copy runs Budget as it ships, and no brief', !c1.failed && c1.records.length === 0 && texts(c1.L).includes('Section')
+        && texts(c1.L).includes('budget:pickday:') && texts(c1.L).some(t => /^Calendar is the calendar view of the app's home screen: [0-9]+ parts? in its screens file\.$/.test(t)) && texts(c1.L).some(t => /^A copy runs Budget as it ships/.test(t))
+        && !c1.hits.includes('composer:brief') && c1.hits.includes('composer:back'), JSON.stringify(c1.records)); }
+    s.fields.brief = 'Make it a week'; s.bridge = true;
+    C.ok('a brief on a copy\'s section fails alone and says to make an instance', CO.act(s, 'composer:brief') === F.FAIL && /a copy runs Budget as it ships/.test(s.note.text) && /make an instance/.test(s.note.text) && s.route === 'layer' && !s.apps.budget, s.note && s.note.text);
+    CO.act(s, 'composer:back'); CO.layout(s, 'app6', 'Mine', SECS); s.bridge = false; F.clear();
+    C.ok('Open on a section of an instance\'s layout opens its page', CO.act(s, 'composer:open:agenda') === true && s.route === 'layer' && s.layer === 'agenda');
+    const i0 = await lay(s, 390);
+    C.ok('...which says its files are being read and the bridge is needed, with the brief field', !i0.failed && i0.records.length === 0 && texts(i0.L).some(t => /Reading its circuit, screens and art/.test(t)) && texts(i0.L).some(t => /This needs the bridge/.test(t))
+      && i0.hits.includes('composer:brief'), JSON.stringify(i0.records));
+    s.fields.brief = 'Show the day\'s total under the list';
+    C.ok('a brief fails alone until the instance\'s files are read', CO.act(s, 'composer:brief') === F.FAIL && /have not been read from your atlas repo yet/.test(s.note.text) && s.route === 'layer');
+    CO.appRepo(s, 'app6', { record: JSON.parse(JSON.stringify(rec)), screens: JSON.parse(JSON.stringify(sblock)), art: JSON.parse(JSON.stringify(ablock)) });
+    C.ok('...and while no bridge is connected', CO.act(s, 'composer:brief') === F.FAIL && /reads a brief through the bridge/.test(s.note.text));
+    s.bridge = true; F.clear(); const sb = CO.act(s, 'composer:brief'), dr = CO.appDraft(s, 'app6');
+    C.ok('Start makes the instance\'s run with its section: id, name, its part of the screens and the acts it fires, beside the whole circuit, screens and art', sb === true && s.route === 'app' && s.app === 'app6' && s.fields.brief === ''
+      && JSON.stringify(dr.run.section) === JSON.stringify({ id: 'agenda', name: 'Agenda', part: agenda, acts: ['add:item'] }) && dr.run.from.circuit === bud.circuit && JSON.stringify(dr.run.from.screens) === JSON.stringify(sblock)
+      && dr.format === 'exp7-app-draft/3' && CO.fromAppDraft('app6', JSON.parse(JSON.stringify(dr))) !== F.FAIL && CO.appState(s, 'app6') === 'agent', JSON.stringify([sb, s.note, dr && dr.run && dr.run.section]).slice(0, 400));
+    const a1 = await lay(s, 390);
+    C.ok('the instance\'s app screen says the brief is for that section', !a1.failed && a1.records.length === 0 && texts(a1.L).includes('Brief for its Agenda section') && texts(a1.L).includes('Waiting on your agent.'), JSON.stringify(a1.records));
+    CO.act(s, 'composer:back'); s.view = 'app6'; CO.act(s, 'composer:open:agenda'); const p1 = await lay(s, 390);
+    C.ok('the section page shows its run, where it stands and See the change', !p1.failed && p1.records.length === 0 && texts(p1.L).includes('Show the day\'s total under the list') && texts(p1.L).includes('Waiting on your agent.')
+      && p1.hits.includes('composer:appedit:app6') && p1.hits.includes('composer:brief'), JSON.stringify(p1.records));
+    CO.act(s, 'composer:back'); s.view = 'app6'; CO.act(s, 'composer:open:plan'); const p2 = await lay(s, 1240);
+    C.ok('another section\'s page does not show that run, and says it fires no act of its own', !p2.failed && p2.records.length === 0 && !texts(p2.L).includes('Show the day\'s total under the list') && texts(p2.L).includes('It fires no act of its own.'), JSON.stringify(p2.records));
+    const noLinks = JSON.parse(JSON.stringify(sblock)); noLinks.screens.home.views = noLinks.screens.home.views.filter(v => v.name !== 'links');
+    CO.appRepo(s, 'app6', { record: JSON.parse(JSON.stringify(rec)), screens: noLinks, art: JSON.parse(JSON.stringify(ablock)) });
+    CO.act(s, 'composer:back'); s.view = 'app6'; CO.act(s, 'composer:open:links'); const p3 = await lay(s, 390); s.fields.brief = 'x'; F.clear();
+    C.ok('a section its screens file no longer has says so, and its brief fails alone', !p3.failed && p3.records.length === 0 && texts(p3.L).includes('Its screens file has no Links section, so it shows nothing here.')
+      && CO.act(s, 'composer:brief') === F.FAIL && /its screens file has no section links/.test(s.note.text) && s.apps.app6.run.id === 'run1', JSON.stringify(p3.records));
+    const dw = (o) => { const d = JSON.parse(JSON.stringify(dr)); d.run.section = Object.assign({}, d.run.section, o); return d; };
+    const wrongs = [dw({ more: 1 }), dw({ id: 'a b' }), dw({ name: '' }), dw({ part: [] }), dw({ part: { name: 'plan' } }), dw({ acts: 'add:item' }), dw({ acts: [''] })];
+    C.ok('a draft\'s section is exactly as said: anything else fails with no hint', wrongs.every(v => attempt(W, 'w', () => CO.fromAppDraft('app6', v)).failed));
+    C.ok('the prompt tells the agent about a section: what it is, that the brief is about it, and that the layout is the person\'s', /9\. A section\./.test(CO.steps()) && /run exactly \{ id, brief, section, from, asked, result \}/.test(CO.steps().replace(/\s+/g, ' '))
+      && /\{ id, name, part, acts \}/.test(CO.steps()) && /never change the layout/.test(CO.steps().replace(/\s+/g, ' ')) && /leave every other section as it is/.test(CO.steps().replace(/\s+/g, ' ')));
+  }
+
   /* the real bridge script, on a made-up folder */
   const dir = mkdtempSync(join(tmpdir(), 'exp7-bridge-')), py = join(dir, 'exp7-bridge.py'), drafts = join(dir, 'drafts');
   writeFileSync(py, CO.script());
@@ -1156,7 +1210,7 @@ export async function layerComposer(load) {
     r => { let b = ''; r.on('data', d => { b += d; }); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: b })); });
     rq.on('error', e => res({ status: 0, body: String(e) })); if (o.body !== undefined) rq.write(o.body); rq.end(); });
   const hello = await ask('/bridge');
-  C.ok('it says who it is: exp7-bridge/1 for composer 9, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
+  C.ok('it says who it is: exp7-bridge/1 for composer 10, which links the composer', hello.status === 200 && CO.link(CO.start(), JSON.parse(hello.body)) === true, hello.body);
   C.ok('without its code it refuses', (await ask('/bridge', { code: false })).status === 403 && (await ask('/drafts', { headers: { 'X-Exp7-Bridge': 'AAAA-AAAA' } })).status === 403);
   C.ok('it answers only to this computer\'s own names (no other site pointed here)', (await ask('/bridge', { headers: { Host: 'example.com:47807' } })).status === 403);
   const pre = await ask('/drafts', { method: 'OPTIONS', code: false, headers: { Origin: 'null', 'Access-Control-Request-Private-Network': 'true' } });
@@ -1173,8 +1227,8 @@ export async function layerComposer(load) {
     && (await ask('/drafts/home', { method: 'DELETE' })).status === 404 && (await ask('/drafts/..%2Fx', { method: 'DELETE' })).status === 404);
   C.ok('it refuses a write that is not a draft for that id, one over 1 MiB, and a name that is not an id', (await ask('/drafts/away', { method: 'PUT', body })).status === 400
     && (await ask('/drafts/big', { method: 'PUT', body: 'x'.repeat(1048577) })).status === 413 && (await ask('/drafts/..%2Fx', { method: 'PUT', body })).status === 404 && (await ask('/drafts/nope')).status === 404);
-  /* composer 8 (exp7-app-draft/2 from composer 9): an instance's app draft, FOLDER/apps/ID.json, beside the view drafts and never listed with them */
-  const aBody = JSON.stringify({ format: 'exp7-app-draft/2', id: 'app3', name: 'My budget', run: { id: 'r1', brief: 'Make the total bold', from: { circuit: 'x', screens: {}, art: null }, asked: null, result: null } });
+  /* composer 8 (exp7-app-draft/3 from composer 10): an instance's app draft, FOLDER/apps/ID.json, beside the view drafts and never listed with them */
+  const aBody = JSON.stringify({ format: 'exp7-app-draft/3', id: 'app3', name: 'My budget', run: { id: 'r1', brief: 'Make the total bold', section: null, from: { circuit: 'x', screens: {}, art: null }, asked: null, result: null } });
   const aPut = await ask('/apps/app3', { method: 'PUT', body: aBody, headers: { 'Content-Type': 'application/json' } }), aList = await ask('/apps'), aBack = await ask('/apps/app3');
   C.ok('it keeps an app draft in the apps folder, lists it by sha and gives it back as written', aPut.status === 200 && JSON.parse(aList.body).drafts.length === 1 && JSON.parse(aList.body).drafts[0].id === 'app3'
     && JSON.parse(aList.body).drafts[0].sha === JSON.parse(aPut.body).sha && aBack.body === aBody && existsSync(join(drafts, 'apps', 'app3.json')), aPut.body + aList.body);

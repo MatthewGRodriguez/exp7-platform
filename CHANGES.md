@@ -666,3 +666,13 @@
   inside it only by half turns.
 - `tests/layer-composer.mjs`: an instance's layout is its own view next to every copy's; deleting the instance takes it out of
   the composer and closes it, and every copy's stays.
+
+## 2026-12-06 — tests for Exp7 1.8.171 (open a section of an app's layout; its logic in the agent's prompt)
+
+- `tests/layer-composer.mjs`: composer 10 and app drafts `exp7-app-draft/3`, whose run is exactly
+  `{ id, brief, section, from, asked, result }`; drafts in /2, or with no `section`, fail. Every section of a copy's or an
+  instance's layout now has Open. A copy's section page shows its part of the screens file and the acts it fires, at 390 and
+  1240, and takes no brief (a copy runs Budget as it ships). An instance's section page waits on the repo read, fails its
+  brief with no bridge, and with one starts the instance's run carrying the section (`{ id, name, part, acts }`); the app
+  screen names the section, and See the change opens it. The plan section fires no act of its own; a layout whose screens file
+  has no links section shows that and fails its brief. Wrong `section` values fail the draft. The setup prompt has step 9.
