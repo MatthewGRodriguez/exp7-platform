@@ -612,6 +612,23 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-06 08:05 CT, Claude (copies and instances of Budget, 1.8.167)
+
+- Matthew: "make it so that the platform apps can be opened and edited in the composer app, then saved as a new user app". For a new instance he chose "Copy my entries".
+- Done in 1.8.167: the composer's Built-in apps section makes a copy or an instance of Budget as apps/appN.json in the person's atlas repo. App records are exp7-app/3 with base { app, as }; an exp7-app/2 record fails with no hint and is left out.
+- A copy runs Budget's circuit and screens on Budget's own entries. An instance has its own circuit (Budget's, copied), its own screens file (screens/appN.json) and its own entries: a copy of Budget's when it was made, kept in a database of its own on that computer and not synced.
+- Shown: new tests in jrender layer-composer and layer-screens-data. Chrome check on Matthew's Mac with made-up data: an entry added in the instance reached only the instance's database, never Budget's or the vault file.
+- Still code: Budget's facts and page; Budget's art pack is still the built-in's.
+- Next: editing an instance's screens, circuit and art in the composer.
+
+### 2026-12-06 07:05 CT, Claude (screens as data, 1.8.166)
+
+- Matthew: "You should be able to change everything, including the logic of things"; asked layouts first or copies of built-ins first, he chose layouts first.
+- Done in 1.8.166: Budget's 20 screens, Home's five views included, are an exp7-screens/1 data file laid out by Exp7Screens, not code. A screen is one column of parts, or views placed on one page, with heights and positions written as numbers from tokens and other views. A file not exactly in this shape fails when read, with no hint.
+- Shown the same: every Budget screen case (102) and every Home state at three widths (54) lays out exactly as on 1.8.164 (new jrender layer screensdata). Chrome check on Matthew's Mac with made-up data: Home, Monthly expenses and Cash and owned items drew the same on 1.8.165 and 1.8.166, at 1080 and 390 wide.
+- Still code: each route's facts, the values a screen reads (a day's entries sorted by hour, a month's totals, which choice is in use). They move into the circuit later.
+- Next: open a built-in (Budget) in the composer as a copy or an instance and save it as a new user app.
+
 ### 2026-12-06 06:22 CT, Claude (groups of layers, copies and instances, 1.8.165)
 
 - Matthew: "Also we need to be able to save groups in a way where we can instance them or simply copy them, we need a way to group layers", and on the words: "copy would be with the same data and if you change something once it changes it everywhere because it's the same, instancing would be where it will have it's own data." He chose layouts first, then copies of built-ins.
