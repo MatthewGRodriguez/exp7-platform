@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06); copies and instances of a built-in in 1.8.167 (2026-12-06); an instance's circuit and screens changed through the person's agent (composer 8) in 1.8.168 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -582,6 +582,8 @@ the rest carries on.
 - **The protocol** (`exp7-bridge/1`): `GET /bridge` gives `{ format, composer }`; `GET /drafts` gives
   `{ drafts: [{ id, sha }], left }`, at most 64 in name order; `GET /drafts/ID` gives the file; `PUT /drafts/ID` writes it
   (a draft for that id, at most 1 MiB, at most 64 files) and gives its sha. Nothing deletes a draft; the agent can.
+  Since composer 8 (1.8.168) the same calls under `/apps` read and write an instance's app drafts, `FOLDER/apps/ID.json`
+  (see "An instance's circuit and screens, through the agent"), which `/drafts` never lists.
 - **In the composer**, every 2 seconds while it is open the shell reads the list and reads again only the drafts whose sha
   changed; `Exp7Composer.take` checks each one alone (`composer:draft:ID`): one that fails is left out and the composer
   says so, and since 1.8.158 the view it held leaves the screen with it (what shows is what the file holds, the same
@@ -998,6 +1000,50 @@ its own database, seeded with "Made-up lunch"; "Instance-only snack" added there
 budget-app-v1 or the vault's file in the atlas repo. The copy and Budget opened on budget-app-v1. No failure was recorded
 but the old record's. The iframe, the budget-app-v1, exp7-platform-app-v1 and exp7-app-app1-v1 databases and the page's
 storage were removed and the tab closed afterwards.
+
+### An instance's circuit and screens, through the agent (1.8.168, composer 8)
+
+Matthew, 2026-12-06: "You should be able to change everything, including the logic of things", and, asked how an
+instance's circuit and screens are changed: "Through my agent". An instance is changed the way a view is made: the person
+writes a brief, their agent writes the change, the person tries it and approves it, and only then does it go to the atlas
+repo. Art comes next.
+
+- **App drafts.** Beside the view drafts the bridge keeps the app drafts, `FOLDER/apps/ID.json`, `exp7-app-draft/1`, exactly
+  `{ format, id, name, run }`; `run` is exactly `{ id, brief, from, asked, result }`. The composer writes `id`, `brief` and
+  `from` (the instance's circuit and screens file as the atlas repo holds them, `{ circuit, screens }`) when the person
+  sends a brief, and `asked` (`null` or `{ round, text }`) when the person asks for changes. The agent writes `result`
+  (`null` or `{ round, text, circuit, screens }`): one line on what it did, the whole new circuit and the whole new screens
+  file; its `round` is the round of the ask it answers, 0 for the first. Each draft is its own fail point
+  (`composer:appdraft:ID`), at most 64. The setup prompt's step 8 tells the agent this.
+- **The bridge** (composer 8): `GET /apps` lists the app drafts as `GET /drafts` lists the view drafts, and never with them;
+  `GET`/`PUT /apps/ID` reads and writes one (`exp7-app-draft/1` for that id, at most 1 MiB; a view draft is refused there
+  and an app draft at `/drafts`); `DELETE /apps/ID` is refused (405): an app draft is not deleted through the bridge.
+- **In the composer**, Your instances (on the Views screen) lists each instance of a built-in in the atlas repo with where its
+  run stands: no brief yet, waiting on your agent, waiting for your review, the result does not pass its checks, or in your
+  atlas repo. Edit opens its app screen: the brief, the agent's line, what the result changes (the circuit's lines put in
+  and taken out, each screen and piece added, changed or taken out), and Try it, Approve and Ask for changes.
+- **Checks.** A result is checked before it can be tried or approved: its screens file reads (`Exp7Screens.read` against the
+  built-in), and its circuit loads as the instance's, its record with the new circuit loaded through `Exp7AtlasApps.load`
+  beside the built-ins, with no part of it left out (a circuit that loads only by leaving a broken declaration out fails
+  here, since it would run without that part). One that fails says why, and Send this to your agent asks for changes with
+  that reason as the ask.
+- **Try it** runs the result as the instance, in Budget's place, on a copy of the instance's data made again each time
+  (`exp7-app-ID-try-v1`, on this computer). The instance's own data and its files in the atlas repo are not touched.
+- **Approve** writes the new screens file to `screens/ID.json`, then the record with the new circuit to `apps/ID.json`
+  (a file the repo already holds as it is is not written again), and reads the apps folder again. No approval is kept: a run
+  is done when the atlas repo holds its result. When only the screens reach the repo the note says so, and Approve again
+  sends the circuit.
+- Still JavaScript: Budget's facts (what each screen reads) and its page, so an instance's circuit can change what it saves
+  and checks, and its screens how its screens are laid out, but not what a screen reads.
+- Composer 8, language 14, view drafts and repo files unchanged.
+
+```js
+Exp7Composer.appDraft(st, id)          // the open instance's app draft as the bridge keeps it; fromAppDraft(id, value) the other way
+Exp7Composer.appTake(st, got, gone)    // { taken, left }: app drafts read, ids whose files are gone
+Exp7Composer.appState(st, id)          // 'none', 'agent', 'review', 'bad' or 'done'
+Exp7Composer.checked(st, id)           // null, or why the result fails its checks
+Exp7Composer.appTry(st) / appApprove(st) // what Try it runs and Approve sends, or FAIL
+```
 
 ### Budget in the app format (1.8.139, phase A7)
 
