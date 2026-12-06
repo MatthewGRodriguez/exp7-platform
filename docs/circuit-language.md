@@ -1045,6 +1045,17 @@ Exp7Composer.checked(st, id)           // null, or why the result fails its chec
 Exp7Composer.appTry(st) / appApprove(st) // what Try it runs and Approve sends, or FAIL
 ```
 
+1.8.168 was checked in Chrome on Matthew's Mac on 2026-12-06, the lean fetched at its commit with its SHA-256 matching,
+made-up data only, with a stand-in atlas repo and a stand-in composer 8 bridge in the page. The composer made "Made-up
+instance" of Budget, and Edit opened its app screen; a made-up brief typed there and Start wrote the instance's app draft
+(waiting on your agent). A result whose circuit ended in a broken line was refused ("its circuit has 1 part that does not
+load", with the line), and Send this to your agent wrote that as the ask. A second result, the home legend reworded and a
+comment line added to the circuit, passed its checks; Try it opened the instance with the new wording on its own try
+database, while the atlas repo's files were unchanged, and Approve wrote screens/app1.json and apps/app1.json. Opened from
+Apps, the instance showed the new wording and Budget still showed its own. The iframe, the budget-app-v1,
+exp7-platform-app-v1, exp7-app-app1-v1 and exp7-app-app1-try-v1 databases and the page's storage were removed and the tab
+closed afterwards.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
