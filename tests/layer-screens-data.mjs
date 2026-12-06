@@ -15,7 +15,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
 import { Checks, attempt } from './lib/check.mjs';
-import { VARIANTS } from './fixtures/budget.mjs';
+import { VARIANTS, HOME_STATES, homeCase, homeInput } from './fixtures/budget.mjs';
 import { SCREEN_CASES, screenCase, screenCtx } from './fixtures/screens.mjs';
 
 function prevPath() {
@@ -30,7 +30,7 @@ const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' 
 const MORE_CASES = [{ name: 'alternatives as plan-b', route: 'plan-b', day: '2026-08-14', ui: { step: 'drive' } },
   { name: 'the switch, before', route: 'plan-switch-before', day: '2026-08-14', ui: { step: 'drive', stepName: 'Drive to work', choice: 'item:bus', choiceName: 'Take the bus', reqs: { 'i.bus_pass': 'own' }, reqsFor: 'drive>item:bus' } },
   { name: 'add cash, with an ask', route: 'cash-entry', day: '2026-11-14', ui: { ask: { route: 'cash-entry', text: 'Enter an amount.' }, draft: { date: '2026-11-14', asOf: '2026-11-14', kind: 'cash' } } }];
-export const BUDGET_SCREEN_ROUTES = ['schedule', 'monthly', 'cash-list', 'day-actions', 'add-item-choose', 'add-alt-list', 'plan-b', 'plan-c', 'plan-switch-before', 'plan-switch-after',
+export const BUDGET_SCREEN_ROUTES = ['home', 'schedule', 'monthly', 'cash-list', 'day-actions', 'add-item-choose', 'add-alt-list', 'plan-b', 'plan-c', 'plan-switch-before', 'plan-switch-after',
   'pay-entry', 'debt-entry', 'add-item-form', 'schedule-editor', 'day-record', 'add-alt-form', 'add-req-form', 'add-alt-category', 'cash-entry'];
 
 export async function layerScreensData(load) {
@@ -58,6 +58,22 @@ export async function layerScreensData(load) {
   C.ok('a part that is not a component, gap, each, if or use fails', fails(one([{ text: 'x' }]), /not a component/));
   C.ok('each needs as, and as and index are two names', fails(one([{ each: 'l', parts: [] }]), /each has/) && fails(one([{ each: 'l', as: 'x', index: 'x', parts: [] }]), /two names/));
 
+  /* screens with views */
+  const vs = (views, place, extra) => file({}, { s: Object.assign({ views, place, height: 10, paper: 'a' }, extra || {}) });
+  const va = { name: 'a', key: 'ka', parts: [] }, vb = { name: 'b', key: 'kb', when: 'x', start: { $tok: 'pageTop' }, parts: [{ c: 'N', key: 'n' }, { atLeast: { $add: [{ $tok: 'lineHeight.secondary' }, 2] } }] };
+  C.ok('a screen with views, places, a height and its paper reads', !read(vs([va, vb], [{ view: 'a', y: 0 }, { view: 'b', y: { $if: 'x', then: { $max: [{ $h: 'a' }, 3] }, else: { $y: 'a' } } }])).failed);
+  C.ok('a screen with both parts and views fails', fails(file({}, { s: { parts: [], views: [va], place: [], height: 1, paper: 'a' } }), /exactly \{ parts \} or \{ views/));
+  C.ok('a view with no key, or two views with one name, fails', fails(vs([{ name: 'a', parts: [] }], []), /a view is exactly/) && fails(vs([va, va], []), /a name of its own/));
+  C.ok('a place that names no view, or a view twice, fails', fails(vs([va], [{ view: 'z', y: 0 }]), /each place names a view/) && fails(vs([va], [{ view: 'a', y: 0 }, { view: 'a', y: 1 }]), /each place names a view/));
+  C.ok('paper that names no view fails', fails(vs([va], [], { paper: 'z' }), /paper names a view/));
+  C.ok('a number that is not one fails ($tok, $h, $add, $if)', fails(vs([va], [{ view: 'a', y: { $tok: 'a.b.c' } }]), /\$tok/) && fails(vs([va], [{ view: 'a', y: { $h: 1 } }]), /\$h takes/)
+    && fails(vs([va], [{ view: 'a', y: { $add: [] } }]), /\$add and \$max/) && fails(vs([va], [{ view: 'a', y: { $if: 'x', then: 1 } }]), /\$if number/));
+  C.ok('atLeast takes only a number', fails(one([{ atLeast: 1, x: 2 }]), /atLeast has only/));
+  { const r = attempt(W, 'test.screens', () => { const f = S.read('t', one([{ c: 'N', key: 'n' }, { atLeast: 4 }])); return f === F.FAIL ? F.FAIL : S.parts('t', f, 's', {}, {}); });
+    C.ok('atLeast in a one-column screen fails when it is filled in (APP_INVALID)', r.failed && r.records.some(x => x.code === 'APP_INVALID' && /atLeast is for the parts of a view/.test(x.detail))); }
+  { const r = attempt(W, 'test.screens', () => { const f = S.read('t', vs([va], [{ view: 'a', y: 0 }])); return f === F.FAIL ? F.FAIL : S.parts('t', f, 's', {}, {}); });
+    C.ok('parts of a screen with views fails (DATA_MISSING): lay lays it out', r.failed && r.records.some(x => x.code === 'DATA_MISSING' && /of one column/.test(x.detail))); }
+
   /* parts */
   const parts = (f, scope, fmt, route) => attempt(W, 'test.screens', () => { const r = S.read('t', f); return r === F.FAIL ? F.FAIL : S.parts('t', r, route || 's', scope, fmt || {}); });
   const p1 = parts(one([{ c: 'Row', key: { $t: ['r', { $: 'n' }] }, name: { $: 'who', fmt: 'up' }, on: { $if: { eq: [{ $: 'n' }, 2] }, then: true, else: false }, sub: { $if: 'sub?', then: { $: 'sub' } } },
@@ -78,7 +94,7 @@ export async function layerScreensData(load) {
   /* Budget's screens */
   const BF = attempt(W, 'test.screens', () => S.read('budget', JSON.parse(W.document.getElementById('screens-budget').textContent)));
   C.ok('Budget\'s screens-budget block reads with no failure', !BF.failed, JSON.stringify(BF.records));
-  C.ok('...and has a screen for each of Budget\'s 19 routes besides Home\'s, and no other', !BF.failed && Object.keys(BF.value.screens).sort().join() === BUDGET_SCREEN_ROUTES.slice().sort().join(), Object.keys(BF.value.screens || {}).join());
+  C.ok('...and has Home and a screen for each of Budget\'s 19 other routes, and no other', !BF.failed && Object.keys(BF.value.screens).sort().join() === BUDGET_SCREEN_ROUTES.slice().sort().join(), Object.keys(BF.value.screens || {}).join());
   const prev = prevPath(); C.info('previous release lean', prev);
   const loadPrev = () => loadLean(prev, { patch: s => exposeEntries(s) });
   let n = 0;
@@ -90,5 +106,18 @@ export async function layerScreensData(load) {
     n++; C.ok(variant + ' / ' + c.name + ': the same parts as when the screens were code', out[0] === out[1] && !out[0].startsWith('FAIL'), out[0].slice(0, 300) + ' | ' + out[1].slice(0, 300));
   }
   C.info('screen cases compared', n);
+  /* Home: the same views, places, height and rects as when it was code */
+  const ser = h => JSON.stringify({ H: h.H, colW: h.colW, padX: h.padX, positions: h.positions,
+    Ls: Object.fromEntries(Object.keys(h.Ls).map(k => [k, { H: h.Ls[k].H, W: h.Ls[k].W, glyphs: h.Ls[k].glyphs, hits: h.Ls[k].hits, texts: h.Ls[k].texts, nodes: h.Ls[k].nodes }])),
+    table: Array.from(h.table.rects.entries()) }, (k, v) => ArrayBuffer.isView(v) ? Array.from(v) : v);
+  let hn = 0;
+  for (const variant of VARIANTS) for (const st of HOME_STATES) for (const width of [320, 390, 1024]) {
+    const out = [];
+    for (const L of [load, loadPrev]) { const { W: X, A, M } = await homeCase(L, variant, st);
+      const r = attempt(X, 'test.home', () => X.Exp7Journal.homeLayout(homeInput(X, A, M, width)));
+      out.push(r.failed ? 'FAIL ' + JSON.stringify(r.records) : ser(r.value)); }
+    hn++; C.ok(variant + ' / Home ' + st.name + ' at ' + width + ': the same layout as when Home was code', out[0] === out[1] && !out[0].startsWith('FAIL'), out[0].slice(0, 200) + ' | ' + out[1].slice(0, 200));
+  }
+  C.info('Home cases compared', hn);
   return C;
 }

@@ -259,7 +259,10 @@ export async function layer1(W) {
     C.ok('an existing asset, debt or pay shows its own kind, date and purpose, or none', /assetKind: it \? \(v\.assetKind === 'cash' \|\| v\.assetKind === 'owned' \? v\.assetKind : ''\) : 'cash'/.test(bf) && /purpose: str\(v\.purpose\),/.test(bf) && !/v\.asOf \|\| budgetTodayKey\(\)|v\.date \|\| budgetTodayKey\(\)/.test(bf));
     C.ok('an asset saved with no kind asks for it, and one with no as-of date is saved without one (since 1.8.153 Budget\'s circuit gets "" for none)', /'Choose cash balance or owned item\.'/.test(bf) && /AsOf: F\.asOf \? str\(F\.asOf\) : ''/.test(bf));
     C.ok('exp7-views: no type falls back to expense', !/type \|\| 'expense'/.test(ev));
-    C.ok('Home leaves out the risk legend when there is no day risk', /var cur=gh; if\(Object\.keys\(o\.risk\)\.length\)\{ var lh=at\(CV,'Legend'/.test(jv)); }
+    { /* 1.8.166: Home is data (the screens-budget block); its facts say whether there is day risk */
+      const home = JSON.parse(W.document.getElementById('screens-budget').textContent).screens.home, cal = home && home.views.find(v => v.name === 'calendar');
+      C.ok('Home leaves out the risk legend when there is no day risk', /hasRisk:Object\.keys\(o\.risk\)\.length>0/.test(jv)
+        && !!cal && cal.parts.some(p => p.if === 'hasRisk' && p.then.length === 1 && p.then[0].c === 'Legend') && !JSON.stringify(cal.parts.filter(p => p.if !== 'hasRisk')).includes('"Legend"')); } }
 
   /* phase 5 (1.8.101): journal-views has no || defaults. What may be missing is read through rd, ls and str (a frozen nothing,
      as in budget-flows); the screen state is started by the Budget app and Home opens on its home route; a board added with no
