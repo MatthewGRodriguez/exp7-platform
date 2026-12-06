@@ -1,0 +1,94 @@
+/* Layer screensdata (1.8.166, Matthew 2026-12-06: "You should be able to change everything, including the logic of things",
+ * and, asked whether to move the layouts first, "2"; docs/design-system.md "Screens as data"):
+ * - Exp7Screens.read takes exactly an exp7-screens/1 file { format, pieces, screens } and fails (APP_INVALID) on each kind of
+ *   wrong file: another format, a key too many or too few, a piece that is not { args, parts }, a use of a piece that is not
+ *   there or with other args, a piece that uses itself, a value or a condition that is not one, a part that is not one;
+ * - Exp7Screens.parts fills a screen in from its scope: values, $t, $if (a prop with no else is left out), conditions (a path,
+ *   not, and, or, eq, has), each (with index), if/else and use (a piece sees only its with); a path that is not there fails with
+ *   DATA_MISSING, a path ending in ? reads null; a formatter the app does not give fails; a route the file does not have fails;
+ * - Budget's screens (the screens-budget block) read with no failure, cover every one of Budget's 19 routes besides Home's,
+ *   and every screen case of fixtures/screens.mjs, on each made-up atlas, gives the same parts as the previous release did
+ *   when its screens were code (8793766, 1.8.164; EXP7_SCREENS_PREV or EXP7_SCREENS_PREV_REF pick another).
+ * Made-up data only. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
+import { Checks, attempt } from './lib/check.mjs';
+import { VARIANTS } from './fixtures/budget.mjs';
+import { SCREEN_CASES, screenCase, screenCtx } from './fixtures/screens.mjs';
+
+function prevPath() {
+  if (process.env.EXP7_SCREENS_PREV) return path.resolve(process.env.EXP7_SCREENS_PREV);
+  const repo = path.resolve(path.dirname(leanPath()), '..'), ref = process.env.EXP7_SCREENS_PREV_REF || '8793766';
+  const out = path.join(fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'exp7-screens-prev-')), 'lean.html');
+  fs.writeFileSync(out, execFileSync('git', ['-C', repo, 'show', ref + ':exp7-platform/exp7-platform-lean.html'], { maxBuffer: 1 << 28 }));
+  return out;
+}
+const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v;
+/* the cases fixtures/screens.mjs has no case for: plan-b and plan-switch-before (each shares its screen with another route), and a save's ask */
+const MORE_CASES = [{ name: 'alternatives as plan-b', route: 'plan-b', day: '2026-08-14', ui: { step: 'drive' } },
+  { name: 'the switch, before', route: 'plan-switch-before', day: '2026-08-14', ui: { step: 'drive', stepName: 'Drive to work', choice: 'item:bus', choiceName: 'Take the bus', reqs: { 'i.bus_pass': 'own' }, reqsFor: 'drive>item:bus' } },
+  { name: 'add cash, with an ask', route: 'cash-entry', day: '2026-11-14', ui: { ask: { route: 'cash-entry', text: 'Enter an amount.' }, draft: { date: '2026-11-14', asOf: '2026-11-14', kind: 'cash' } } }];
+export const BUDGET_SCREEN_ROUTES = ['schedule', 'monthly', 'cash-list', 'day-actions', 'add-item-choose', 'add-alt-list', 'plan-b', 'plan-c', 'plan-switch-before', 'plan-switch-after',
+  'pay-entry', 'debt-entry', 'add-item-form', 'schedule-editor', 'day-record', 'add-alt-form', 'add-req-form', 'add-alt-category', 'cash-entry'];
+
+export async function layerScreensData(load) {
+  const C = Checks('screensdata'), W = await load(), S = W.Exp7Screens, F = W.Exp7Fail;
+  const file = (pieces, screens) => ({ format: 'exp7-screens/1', pieces: pieces || {}, screens: screens || {} });
+  const one = parts => file({}, { s: { parts } });
+  const read = v => attempt(W, 'test.screens', () => S.read('t', v));
+  const fails = (v, re) => { const r = read(v); return r.failed && r.records.some(x => x.code === 'APP_INVALID' && (!re || re.test(x.detail))); };
+
+  /* read */
+  C.ok('a screens file with a piece and a screen reads', !read(file({ p: { args: ['a'], parts: [{ c: 'Note', key: { $: 'a' } }] } }, { s: { parts: [{ use: 'p', with: { a: 'x' } }] } })).failed);
+  C.ok('another format fails', fails(Object.assign(file(), { format: 'exp7-screens/2' }), /exp7-screens\/1/));
+  C.ok('a key too many or too few fails', fails(Object.assign(file(), { extra: 1 }), /exactly/) && fails({ format: 'exp7-screens/1', screens: {} }, /exactly/));
+  C.ok('a piece that is not { args, parts }, or names an arg twice, fails', fails(file({ p: { parts: [] } }), /piece p/) && fails(file({ p: { args: ['a', 'a'], parts: [] } }), /piece p/));
+  C.ok('a use of a piece that is not there fails', fails(one([{ use: 'q', with: {} }]), /not a piece/));
+  C.ok('a use with other args than the piece has fails', fails(file({ p: { args: ['a'], parts: [] } }, { s: { parts: [{ use: 'p', with: { b: 1 } }] } }), /takes exactly a/));
+  C.ok('a piece that uses itself, however far down, fails', fails(file({ p: { args: [], parts: [{ use: 'q', with: {} }] }, q: { args: [], parts: [{ if: 'x', then: [{ use: 'p', with: {} }] }] } }), /uses itself/));
+  C.ok('a screen that is not exactly { parts } fails', fails(file({}, { s: { parts: [], at: 1 } }), /screen s/));
+  C.ok('a component with no key fails', fails(one([{ c: 'Note' }]), /no key/));
+  C.ok('an object value that is not $, $t or $if fails', fails(one([{ c: 'Note', key: 'k', text: { a: 1 } }]), /not \$, \$t or \$if/));
+  C.ok('a path that is not a path fails', fails(one([{ c: 'Note', key: 'k', text: { $: 'a..b' } }]), /not a path/));
+  C.ok('a $if with no else fails as a key or inside a value (only a prop other than key may leave out else)', fails(one([{ c: 'Note', key: { $if: 'a', then: 'x' } }]), /\$if/)
+    && fails(one([{ c: 'Note', key: 'k', text: { $t: [{ $if: 'a', then: 'x' }] } }]), /\$if/) && !read(one([{ c: 'Note', key: 'k', text: { $if: 'a', then: 'x' } }])).failed);
+  C.ok('a condition that is not one fails', fails(one([{ if: { xor: [] }, then: [] }]), /condition/) && fails(one([{ if: { eq: [1] }, then: [] }]), /eq takes two/));
+  C.ok('a part that is not a component, gap, each, if or use fails', fails(one([{ text: 'x' }]), /not a component/));
+  C.ok('each needs as, and as and index are two names', fails(one([{ each: 'l', parts: [] }]), /each has/) && fails(one([{ each: 'l', as: 'x', index: 'x', parts: [] }]), /two names/));
+
+  /* parts */
+  const parts = (f, scope, fmt, route) => attempt(W, 'test.screens', () => { const r = S.read('t', f); return r === F.FAIL ? F.FAIL : S.parts('t', r, route || 's', scope, fmt || {}); });
+  const p1 = parts(one([{ c: 'Row', key: { $t: ['r', { $: 'n' }] }, name: { $: 'who', fmt: 'up' }, on: { $if: { eq: [{ $: 'n' }, 2] }, then: true, else: false }, sub: { $if: 'sub?', then: { $: 'sub' } } },
+    { gap: 'g' }, { each: 'list', as: 'x', index: 'i', parts: [{ c: 'Item', key: { $t: ['i', { $: 'i' }] }, text: { $: 'x.t' } }] },
+    { if: { and: ['list', { not: 'none' }] }, then: [{ c: 'Yes', key: 'y' }], else: [{ c: 'No', key: 'n' }] }, { if: { or: [{ has: 'missing' }, { has: 'n' }] }, then: [{ c: 'Has', key: 'h', len: { $: 'list.length' } }] }]),
+    { n: 2, who: 'ann', list: [{ t: 'a' }, { t: 'b' }], none: '' }, { up: s => s.toUpperCase() });
+  C.ok('values, $t, formatters, $if, a prop left out, each with index, if/else and has fill a screen in', !p1.failed && JSON.stringify(p1.value) === JSON.stringify([{ c: 'Row', key: 'r2', name: 'ANN', on: true },
+    { gap: 'g' }, { c: 'Item', key: 'i0', text: 'a' }, { c: 'Item', key: 'i1', text: 'b' }, { c: 'Yes', key: 'y' }, { c: 'Has', key: 'h', len: 2 }]), JSON.stringify(p1));
+  const p2 = parts(file({ p: { args: ['a'], parts: [{ c: 'P', key: { $: 'a' }, seen: { $: 'outer?' } }] } }, { s: { parts: [{ use: 'p', with: { a: { $: 'v' } } }] } }), { v: 'k', outer: 'no' });
+  C.ok('a piece sees only its with', !p2.failed && JSON.stringify(p2.value) === JSON.stringify([{ c: 'P', key: 'k', seen: null }]), JSON.stringify(p2));
+  const miss = (f, scope, fmt, re, route) => { const r = parts(f, scope, fmt, route); return r.failed && r.records.some(x => x.code === 'DATA_MISSING' && re.test(x.detail)); };
+  C.ok('a path that is not there fails with DATA_MISSING', miss(one([{ c: 'N', key: { $: 'a.b' } }]), { a: {} }, {}, /^a\.b$/));
+  C.ok('a formatter the app does not give fails', miss(one([{ c: 'N', key: { $: 'a', fmt: 'f' } }]), { a: 1 }, {}, /formatter f/));
+  C.ok('each over something that is not a list fails', miss(one([{ each: 'a', as: 'x', parts: [] }]), { a: 1 }, {}, /not a list/));
+  C.ok('$t joins only text and numbers', miss(one([{ c: 'N', key: { $t: [{ $: 'a' }] } }]), { a: {} }, {}, /\$t joins/));
+  C.ok('a route the file does not have fails', miss(one([]), {}, {}, /no screen other/, 'other'));
+
+  /* Budget's screens */
+  const BF = attempt(W, 'test.screens', () => S.read('budget', JSON.parse(W.document.getElementById('screens-budget').textContent)));
+  C.ok('Budget\'s screens-budget block reads with no failure', !BF.failed, JSON.stringify(BF.records));
+  C.ok('...and has a screen for each of Budget\'s 19 routes besides Home\'s, and no other', !BF.failed && Object.keys(BF.value.screens).sort().join() === BUDGET_SCREEN_ROUTES.slice().sort().join(), Object.keys(BF.value.screens || {}).join());
+  const prev = prevPath(); C.info('previous release lean', prev);
+  const loadPrev = () => loadLean(prev, { patch: s => exposeEntries(s) });
+  let n = 0;
+  for (const variant of VARIANTS) for (const c of SCREEN_CASES.concat(MORE_CASES)) {
+    const out = [];
+    for (const L of [load, loadPrev]) { const { W: X, A, M } = await screenCase(L, variant, c);
+      const r = attempt(X, 'test.screen', () => X.Exp7Journal.screenModel(c.route, screenCtx(X, A, M, c.route)));
+      out.push(r.failed ? 'FAIL ' + JSON.stringify(r.records) : JSON.stringify(canon(r.value))); }
+    n++; C.ok(variant + ' / ' + c.name + ': the same parts as when the screens were code', out[0] === out[1] && !out[0].startsWith('FAIL'), out[0].slice(0, 300) + ' | ' + out[1].slice(0, 300));
+  }
+  C.info('screen cases compared', n);
+  return C;
+}
