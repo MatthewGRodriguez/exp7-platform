@@ -12093,6 +12093,174 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     defined: function () { return Array.from(defs.keys()); }, opened: function () { return Array.from(opened.keys()); } });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script data-exp7-shared="design-screens">/* Exp7 design system: screens as data (1.8.166, Matthew 2026-12-06: "You should be able to change everything, including
+ * the logic of things", and, asked whether to move the layouts first, "2"). An app's screens are a data file, exp7-screens/1:
+ * exactly { format, pieces, screens }. screens has one entry per route, { parts }; pieces are named part lists a screen (or
+ * another piece) uses, each { args, parts }. A screen's parts are laid out top to bottom by the app's layout; what fills them
+ * in comes from the screen's scope, the facts the app gives for that route.
+ * A part is exactly one of:
+ * - { c, key, ...props }: a component from the catalog, each prop a value;
+ * - { gap }: a named gap (a token), its value a value;
+ * - { each, as, parts } (and index, a name): parts once for each item of the list at path each, the item named as;
+ * - { if, then } or { if, then, else }: then's parts when the condition holds, else's otherwise;
+ * - { use, with }: piece use's parts, its scope exactly with's values, one for each of its args.
+ * A value is a string, number, true, false or null as written; a list of values; or exactly one of:
+ * - { $: PATH } or { $: PATH, fmt: NAME }: what is at the path, through the app's formatter NAME;
+ * - { $t: [VALUES] } or { $t: [VALUES], fmt: NAME }: the values joined as text (each a string or a number);
+ * - { $if: COND, then: VALUE, else: VALUE }; in a prop, else may be left out, and the prop is then left out when COND fails.
+ * A condition is a PATH (it holds for anything but false, null, '', 0 and an empty list), { not: COND }, { and: [CONDS] },
+ * { or: [CONDS] }, { eq: [VALUE, VALUE] } or { has: PATH }.
+ * A PATH is names joined by dots; a name is a field of an object, a place in a list or the length of a list or text. A
+ * path that ends in ? reads null where the last name is missing; any other missing name fails with DATA_MISSING.
+ * read(id, value) checks a file and gives { pieces, screens }, or FAIL (APP_INVALID) for a file that is not exactly in this
+ * shape: each screen and each piece is checked as a whole, and one that is wrong fails the file. parts(app, file, route,
+ * scope, fmt) gives the route's parts, or FAIL: a screen the file does not have, a path that is not there, a formatter the
+ * app does not give, a piece used with other args than it has. Nothing is defaulted. */
+(function (root) {
+  'use strict';
+  var F = root.Exp7Fail, FAIL = F.FAIL, FORMAT = 'exp7-screens/1', NAME = /^[A-Za-z_][A-Za-z0-9_]*$/,
+    PATH = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*\??$/, OMIT = {};
+  function isObj(o) { return o !== null && typeof o === 'object' && !Array.isArray(o); }
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function keysAre(o, keys) { var k = Object.keys(o); return k.length === keys.length && keys.every(function (x) { return own(o, x); }); }
+  function bad(app, detail) { return F.with('APP_INVALID', { app: app, detail: detail }); }
+
+  /* the shape of a value, a condition, a part: '' when it is right, or what is wrong */
+  function valueWhy(v, prop) {
+    if (v === null || typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v))) return '';
+    if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) { var w = valueWhy(v[i], false); if (w) return w; } return ''; }
+    if (!isObj(v)) return 'a value that is not a value';
+    if (own(v, '$')) { if (!(keysAre(v, ['$']) || keysAre(v, ['$', 'fmt']))) return 'a $ value has only $ and fmt';
+      if (typeof v.$ !== 'string' || !PATH.test(v.$)) return 'a path that is not a path: ' + JSON.stringify(v.$);
+      return own(v, 'fmt') && (typeof v.fmt !== 'string' || !NAME.test(v.fmt)) ? 'a formatter that is not a name' : ''; }
+    if (own(v, '$t')) { if (!(keysAre(v, ['$t']) || keysAre(v, ['$t', 'fmt']))) return 'a $t value has only $t and fmt';
+      if (!Array.isArray(v.$t) || !v.$t.length) return '$t is a list of values';
+      if (own(v, 'fmt') && (typeof v.fmt !== 'string' || !NAME.test(v.fmt))) return 'a formatter that is not a name';
+      return valueWhy(v.$t, false); }
+    if (own(v, '$if')) { if (!(keysAre(v, ['$if', 'then', 'else']) || (prop && keysAre(v, ['$if', 'then'])))) return 'a $if value has $if, then and else' + (prop ? ' (or, in a prop, $if and then)' : '');
+      return condWhy(v.$if) || valueWhy(v.then, prop) || (own(v, 'else') ? valueWhy(v.else, prop) : ''); }
+    return 'an object value that is not $, $t or $if';
+  }
+  function condWhy(c) {
+    if (typeof c === 'string') return PATH.test(c) ? '' : 'a condition path that is not a path: ' + JSON.stringify(c);
+    if (!isObj(c) || Object.keys(c).length !== 1) return 'a condition that is not a path, not, and, or, eq or has';
+    if (own(c, 'not')) return condWhy(c.not);
+    if (own(c, 'and') || own(c, 'or')) { var l = own(c, 'and') ? c.and : c.or; if (!Array.isArray(l) || !l.length) return 'and and or take a list of conditions';
+      for (var i = 0; i < l.length; i++) { var w = condWhy(l[i]); if (w) return w; } return ''; }
+    if (own(c, 'eq')) return Array.isArray(c.eq) && c.eq.length === 2 ? valueWhy(c.eq, false) : 'eq takes two values';
+    if (own(c, 'has')) return typeof c.has === 'string' && PATH.test(c.has) && c.has.slice(-1) !== '?' ? '' : 'has takes a path';
+    return 'a condition that is not a path, not, and, or, eq or has';
+  }
+  function partsWhy(list, pieces) {
+    if (!Array.isArray(list)) return 'parts is not a list';
+    for (var i = 0; i < list.length; i++) { var p = list[i], w = '';
+      if (!isObj(p)) return 'a part that is not an object';
+      if (own(p, 'c')) { if (typeof p.c !== 'string' || !NAME.test(p.c)) return 'a component that is not a name';
+        if (!own(p, 'key')) return 'a ' + p.c + ' with no key';
+        Object.keys(p).forEach(function (k) { if (!w && k !== 'c') w = NAME.test(k) ? valueWhy(p[k], k !== 'key') : 'a prop that is not a name: ' + k; }); }
+      else if (own(p, 'gap')) w = keysAre(p, ['gap']) ? valueWhy(p.gap, false) : 'a gap has only gap';
+      else if (own(p, 'each')) { if (!(keysAre(p, ['each', 'as', 'parts']) || keysAre(p, ['each', 'as', 'index', 'parts']))) return 'each has each, as, parts and maybe index';
+        if (typeof p.each !== 'string' || !PATH.test(p.each)) return 'each takes a path';
+        if (typeof p.as !== 'string' || !NAME.test(p.as) || (own(p, 'index') && (typeof p.index !== 'string' || !NAME.test(p.index) || p.index === p.as))) return 'as and index are two names';
+        w = partsWhy(p.parts, pieces); }
+      else if (own(p, 'if')) { if (!(keysAre(p, ['if', 'then']) || keysAre(p, ['if', 'then', 'else']))) return 'if has if, then and maybe else';
+        w = condWhy(p.if) || partsWhy(p.then, pieces) || (own(p, 'else') ? partsWhy(p.else, pieces) : ''); }
+      else if (own(p, 'use')) { if (!keysAre(p, ['use', 'with']) || !isObj(p.with)) return 'use has use and with, an object';
+        if (!own(pieces, p.use)) return 'a use of ' + p.use + ', which is not a piece';
+        var args = pieces[p.use].args; if (!keysAre(p.with, args)) return 'piece ' + p.use + ' takes exactly ' + args.join(', ');
+        args.forEach(function (a) { if (!w) w = valueWhy(p.with[a], false); }); }
+      else return 'a part that is not a component, gap, each, if or use';
+      if (w) return w; }
+    return '';
+  }
+  /* uses(list) -> every piece name list uses, deep */
+  function uses(list, out) { list.forEach(function (p) { if (own(p, 'c') || own(p, 'gap')) return; if (own(p, 'use')) out.push(p.use);
+    if (own(p, 'each')) uses(p.parts, out); if (own(p, 'if')) { uses(p.then, out); if (own(p, 'else')) uses(p.else, out); } }); return out; }
+
+  /* read(app, value) -> { pieces, screens }, or FAIL */
+  function read(app, value) {
+    if (!isObj(value) || !keysAre(value, ['format', 'pieces', 'screens'])) return bad(app, 'a screens file is exactly { format, pieces, screens }');
+    if (value.format !== FORMAT) return bad(app, 'a screens file is ' + FORMAT + ', not ' + value.format);
+    if (!isObj(value.pieces) || !isObj(value.screens)) return bad(app, 'pieces and screens are objects');
+    var P = value.pieces, names = Object.keys(P), i, w;
+    for (i = 0; i < names.length; i++) { var pc = P[names[i]];
+      if (!NAME.test(names[i]) || !isObj(pc) || !keysAre(pc, ['args', 'parts']) || !Array.isArray(pc.args) || !pc.args.every(function (a, j, l) { return typeof a === 'string' && NAME.test(a) && l.indexOf(a) === j; }))
+        return bad(app, 'piece ' + names[i] + ' is exactly { args, parts }, args a list of names'); }
+    for (i = 0; i < names.length; i++) { w = partsWhy(P[names[i]].parts, P); if (w) return bad(app, 'piece ' + names[i] + ': ' + w); }
+    /* no piece uses itself, however far down */
+    for (i = 0; i < names.length; i++) { var seen = {}, todo = [names[i]];
+      while (todo.length) { var n = todo.pop(); var u = uses(P[n].parts, []);
+        for (var k = 0; k < u.length; k++) { if (u[k] === names[i]) return bad(app, 'piece ' + names[i] + ' uses itself'); if (!seen[u[k]]) { seen[u[k]] = 1; todo.push(u[k]); } } } }
+    var routes = Object.keys(value.screens);
+    for (i = 0; i < routes.length; i++) { var s = value.screens[routes[i]];
+      if (!isObj(s) || !keysAre(s, ['parts'])) return bad(app, 'screen ' + routes[i] + ' is exactly { parts }');
+      w = partsWhy(s.parts, P); if (w) return bad(app, 'screen ' + routes[i] + ': ' + w); }
+    return { pieces: P, screens: value.screens };
+  }
+
+  /* what a part, a value or a condition comes to in a scope; where says which app and screen, for failures */
+  function at(scope, path, where) {
+    var opt = path.slice(-1) === '?', names = (opt ? path.slice(0, -1) : path).split('.'), v = scope;
+    for (var i = 0; i < names.length; i++) { var n = names[i];
+      if (n === 'length' && (Array.isArray(v) || typeof v === 'string')) { v = v.length; continue; }
+      if (v !== null && typeof v === 'object' && own(v, n) && v[n] !== undefined) { v = v[n]; continue; }
+      if (opt && i === names.length - 1) return null;
+      return F.with('DATA_MISSING', Object.assign({ detail: path }, where)); }
+    return v;
+  }
+  function format(v, fmt, ctx) { if (!own(ctx.fmt, fmt)) return F.with('DATA_MISSING', Object.assign({ detail: 'the formatter ' + fmt + ', which the app does not give' }, ctx.where));
+    return ctx.fmt[fmt](v); }
+  function holds(v) { return !(v === false || v === null || v === '' || v === 0 || (Array.isArray(v) && !v.length)); }
+  function value(v, scope, ctx, prop) {
+    if (v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) { var out = []; for (var i = 0; i < v.length; i++) { var x = value(v[i], scope, ctx, false); if (x === FAIL) return FAIL; out.push(x); } return out; }
+    if (own(v, '$')) { var r = at(scope, v.$, ctx.where); if (r === FAIL || !own(v, 'fmt')) return r; return format(r, v.fmt, ctx); }
+    if (own(v, '$t')) { var s = '';
+      for (var j = 0; j < v.$t.length; j++) { var y = value(v.$t[j], scope, ctx, false); if (y === FAIL) return FAIL;
+        if (typeof y !== 'string' && typeof y !== 'number') return F.with('DATA_MISSING', Object.assign({ detail: '$t joins text and numbers, not ' + JSON.stringify(y) }, ctx.where));
+        s += String(y); }
+      return own(v, 'fmt') ? format(s, v.fmt, ctx) : s; }
+    var c = cond(v.$if, scope, ctx); if (c === FAIL) return FAIL;
+    if (c) return value(v.then, scope, ctx, prop);
+    return own(v, 'else') ? value(v.else, scope, ctx, prop) : OMIT;
+  }
+  function cond(c, scope, ctx) {
+    if (typeof c === 'string') { var v = at(scope, c, ctx.where); return v === FAIL ? FAIL : holds(v); }
+    var i, r;
+    if (own(c, 'not')) { r = cond(c.not, scope, ctx); return r === FAIL ? FAIL : !r; }
+    if (own(c, 'and')) { for (i = 0; i < c.and.length; i++) { r = cond(c.and[i], scope, ctx); if (r === FAIL || !r) return r; } return true; }
+    if (own(c, 'or')) { for (i = 0; i < c.or.length; i++) { r = cond(c.or[i], scope, ctx); if (r === FAIL || r) return r; } return false; }
+    if (own(c, 'has')) { var h = at(scope, c.has + '?', ctx.where); return h === FAIL ? FAIL : h !== null; }
+    var a = value(c.eq[0], scope, ctx, false); if (a === FAIL) return FAIL; var b = value(c.eq[1], scope, ctx, false); if (b === FAIL) return FAIL;
+    return a === b;
+  }
+  function expand(list, scope, ctx, out) {
+    for (var i = 0; i < list.length; i++) { var p = list[i], r;
+      if (own(p, 'c')) { var part = { c: p.c }, ks = Object.keys(p);
+        for (var k = 0; k < ks.length; k++) { if (ks[k] === 'c') continue; var v = value(p[ks[k]], scope, ctx, true); if (v === FAIL) return FAIL; if (v !== OMIT) part[ks[k]] = v; }
+        out.push(part); }
+      else if (own(p, 'gap')) { var g = value(p.gap, scope, ctx, false); if (g === FAIL) return FAIL; out.push({ gap: g }); }
+      else if (own(p, 'each')) { var list2 = at(scope, p.each, ctx.where); if (list2 === FAIL) return FAIL;
+        if (!Array.isArray(list2)) return F.with('DATA_MISSING', Object.assign({ detail: p.each + ' is not a list' }, ctx.where));
+        for (var n = 0; n < list2.length; n++) { var sc = Object.assign({}, scope); sc[p.as] = list2[n]; if (own(p, 'index')) sc[p.index] = n;
+          if (expand(p.parts, sc, ctx, out) === FAIL) return FAIL; } }
+      else if (own(p, 'if')) { r = cond(p.if, scope, ctx); if (r === FAIL) return FAIL;
+        if (r) { if (expand(p.then, scope, ctx, out) === FAIL) return FAIL; } else if (own(p, 'else') && expand(p.else, scope, ctx, out) === FAIL) return FAIL; }
+      else { var ws = {}, args = ctx.pieces[p.use].args;
+        for (var a = 0; a < args.length; a++) { var av = value(p.with[args[a]], scope, ctx, false); if (av === FAIL) return FAIL; ws[args[a]] = av; }
+        if (expand(ctx.pieces[p.use].parts, ws, ctx, out) === FAIL) return FAIL; } }
+    return out;
+  }
+  /* parts(app, file, route, scope, fmt) -> the route's parts, or FAIL */
+  function parts(app, file, route, scope, fmt) {
+    var where = { app: app, screen: route };
+    if (!own(file.screens, route)) return F.with('DATA_MISSING', Object.assign({ detail: 'the screens file has no screen ' + route }, where));
+    return expand(file.screens[route].parts, scope, { pieces: file.pieces, fmt: fmt, where: where }, []);
+  }
+  root.Exp7Screens = Object.freeze({ FORMAT: FORMAT, read: read, parts: parts });
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script type="text/plain" id="screens-budget" data-exp7-shared="screens-budget">{"format":"exp7-screens/1","pieces":{"note":{"args":["key","text","role","ink"],"parts":[{"c":"Note","key":{"$":"key"},"text":{"$":"text"},"role":{"$":"role"},"ink":{"$":"ink"},"drop":"noteDrop","step":"noteStep","grow":true}]},"bar":{"args":["back","backAct"],"parts":[{"c":"BackBar","key":"bar","back":{"$":"back"},"backAct":{"$":"backAct"}}]},"barRight":{"args":["back","backAct","right","rightAct"],"parts":[{"c":"BackBar","key":"bar","back":{"$":"back"},"backAct":{"$":"backAct"},"right":{"$":"right"},"rightAct":{"$":"rightAct"},"rightBold":true}]},"title":{"args":["text","right"],"parts":[{"c":"Title","key":"title","text":{"$":"text"},"right":{"$if":"right","then":{"$":"right"}},"room":{"$if":"right","then":"titleRightRoom"}}]},"section":{"args":["key","text"],"parts":[{"c":"Section","key":{"$":"key"},"text":{"$":"text"}}]},"link":{"args":["key","text","act"],"parts":[{"c":"Choice","key":{"$":"key"},"text":{"$":"text"},"mark":"none","on":false,"act":{"$":"act"},"height":"row","chevron":true}]},"action":{"args":["key","text","act"],"parts":[{"c":"Choice","key":{"$":"key"},"text":{"$":"text"},"mark":"none","on":false,"act":{"$":"act"},"height":"row","chevron":false}]},"radio":{"args":["key","text","on","act"],"parts":[{"c":"Choice","key":{"$":"key"},"text":{"$":"text"},"mark":"radio","on":{"$if":"on","then":true,"else":false},"bold":{"$if":"on","then":true,"else":false},"act":{"$":"act"},"height":"target"}]},"field":{"args":["key","style","label","value","placeholder","act","bold"],"parts":[{"c":"Field","key":{"$":"key"},"style":{"$":"style"},"label":{"$":"label"},"value":{"$":"value","fmt":"text"},"placeholder":{"$":"placeholder"},"act":{"$":"act"},"bold":{"$if":"bold","then":true,"else":false}}]},"linkRow":{"args":["key","label","act","chevron"],"parts":[{"c":"LinkRow","key":{"$":"key"},"label":{"$":"label"},"act":{"$":"act"},"chevron":{"$":"chevron"},"height":"target","role":"body"}]},"repeatGroup":{"args":["d","style"],"parts":[{"use":"section","with":{"key":"repeat","text":"Repeat"}},{"use":"radio","with":{"key":"repeat:none","text":"Does not repeat","on":{"$if":{"eq":[{"$":"d.repeat"},"none"]},"then":true,"else":false},"act":"repeat:none"}},{"use":"radio","with":{"key":"repeat:mdays","text":"Specific dates each month","on":{"$if":{"eq":[{"$":"d.repeat"},"mdays"]},"then":true,"else":false},"act":"repeat:mdays"}},{"if":{"eq":[{"$":"d.repeat"},"mdays"]},"then":[{"gap":"controlGap"},{"use":"field","with":{"key":"f:mdays","style":{"$":"style"},"label":"Days of the month","value":{"$":"d.mdays"},"placeholder":"Add days","act":"field:mdays","bold":false}}]},{"use":"radio","with":{"key":"repeat:every","text":{"$t":["Every ",{"$":"d.every"}," days"]},"on":{"$if":{"eq":[{"$":"d.repeat"},"every"]},"then":true,"else":false},"act":"repeat:every"}},{"if":{"eq":[{"$":"d.repeat"},"every"]},"then":[{"gap":"controlGap"},{"c":"Every","key":"every","value":{"$":"d.every","fmt":"text"},"act":"field:every"}]},{"gap":"groupGap"}]},"dateField":{"args":["key","label","value","style","open","fp","today","risk"],"parts":[{"use":"field","with":{"key":{"$t":["f:",{"$":"key"}]},"style":{"$":"style"},"label":{"$":"label"},"value":{"$":"value"},"placeholder":"Add a date","act":{"$t":["field:",{"$":"key"}]},"bold":false}},{"if":"open","then":[{"c":"FieldDatePicker","key":{"$t":["fp:",{"$":"key"}]},"prefix":{"$t":["fp",{"$":"key"}]},"month":{"$":"fp.month"},"monthTitle":{"$":"fp.monthTitle"},"sel":{"$":"fp.sel"},"today":{"$":"today"},"days":{"$":"fp.days"},"risk":{"$":"risk"}},{"gap":"groupGap"}]}]},"timeField":{"args":["time","placeholder","open"],"parts":[{"use":"field","with":{"key":"f:time","style":"box","label":"Time","value":{"$":"time"},"placeholder":{"$":"placeholder"},"act":"field:time","bold":false}},{"if":"open","then":[{"c":"TimePicker","key":"tp","value":{"$":"time"}},{"gap":"groupGap"}]}]},"cashGroup":{"args":["gi","title","rows"],"parts":[{"use":"section","with":{"key":{"$t":["cg",{"$":"gi"}]},"text":{"$":"title"}}},{"if":"rows","then":[{"each":"rows","as":"r","index":"i","parts":[{"if":"r.asOf?","then":[{"c":"AmountRow","key":{"$t":["crow:",{"$":"gi"},":",{"$":"i"}]},"name":{"$":"r.name","fmt":"plain"},"sub":{"$t":["as of ",{"$":"r.asOf","fmt":"shortAsOf"}]},"amount":{"$":"r.amount","fmt":"money"},"act":{"$t":["date:",{"$":"r.asOf"}]},"height":"cashRow"}],"else":[{"c":"AmountRow","key":{"$t":["crow:",{"$":"gi"},":",{"$":"i"}]},"name":{"$":"r.name","fmt":"plain"},"amount":{"$":"r.amount","fmt":"money"},"act":"cash:view","height":"cashRow"}]}]},{"gap":"controlGap"}],"else":[{"use":"note","with":{"key":{"$t":["cempty",{"$":"gi"}]},"text":"None yet.","role":"body","ink":"muted"}},{"gap":"controlGap"}]}]}},"screens":{"schedule":{"parts":[{"use":"bar","with":{"back":"Home","backAct":"nav:home"}},{"use":"title","with":{"text":{"$if":"isToday","then":"Today's schedule","else":"Schedule"},"right":""}},{"use":"note","with":{"key":"ag-date","text":{"$":"dayLong"},"role":"secondary","ink":"muted"}},{"use":"note","with":{"key":"ag-note","text":"Amounts in USD.","role":"caption","ink":"captionInk"}},{"gap":"labelGap"},{"c":"LinkRow","key":"add-day","label":{"$t":["Add to ",{"$if":"isToday","then":"today","else":{"$":"dayShort"}}],"fmt":"plain"},"act":"add:item","chevron":true,"height":"target","role":"body"},{"if":"untimed","then":[{"c":"Note","key":"allday-title","text":"All day","role":"caption","ink":"muted","drop":"captionDrop","step":"captionStep"},{"c":"HourRow","key":"allday","hour":"","events":{"$":"untimed"}}]},{"each":"hours","as":"h","parts":[{"c":"HourRow","key":{"$t":["hour",{"$":"h.hour"}]},"hour":{"$":"h.label"},"events":{"$":"h.events"}}]},{"use":"note","with":{"key":"ag-cap","text":"Tap an item to change it or record what happened.","role":"caption","ink":"captionInk"}}]},"monthly":{"parts":[{"use":"bar","with":{"back":"Home","backAct":"nav:home"}},{"c":"MonthHeading","key":"ledger-date","title":{"$":"month","fmt":"monthTitle"}},{"use":"note","with":{"key":"led-note0","text":"Read-only. Amounts come from the calendar.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"led-note1","text":"Dated rows open that day.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"each":"groups","as":"g","parts":[{"use":"section","with":{"key":{"$t":["section",{"$":"g.gi"}]},"text":{"$":"g.title"}}},{"each":"g.rows","as":"r","index":"i","parts":[{"c":"AmountRow","key":{"$t":["row:",{"$":"g.gi"},":",{"$":"i"}]},"lead":{"$":"r.lead"},"name":{"$":"r.name","fmt":"plain"},"amount":{"$":"r.amount"},"act":{"$":"r.act"},"height":"ledgerRow"}]},{"if":"g.dating","then":[{"use":"note","with":{"key":{"$t":["dating-note",{"$":"g.gi"}]},"text":"Give each of these a date. They are not listed in the month total.","role":"secondary","ink":"muted"}},{"gap":"groupGap"}],"else":[{"c":"Pair","key":{"$t":["total",{"$":"g.gi"}]},"left":{"$if":"g.mixed","then":"Pay less costs","else":"Subtotal"},"right":{"$":"g.total"},"role":"secondary","rightRole":"body","leftInk":"muted","height":"pairH"},{"gap":"controlGap"}]}]},{"if":"dated","then":[{"c":"Divider","key":"summary-rule","ink":"divider","top":"dividerTop","step":"dividerH"},{"c":"Pair","key":"month-total","left":{"$t":[{"$":"monthName"}," total"]},"right":{"$":"monthTotal"},"role":"body","height":"pairH"},{"use":"note","with":{"key":"month-cap","text":"Pay less costs for items this month.","role":"secondary","ink":"captionInk"}}],"else":[{"use":"note","with":{"key":"empty","text":"No monthly expenses yet.","role":"body","ink":"muted"}}]}]},"cash-list":{"parts":[{"use":"bar","with":{"back":"Home","backAct":"nav:home"}},{"use":"title","with":{"text":"Cash and owned items","right":""}},{"use":"note","with":{"key":"cash-note0","text":"Cash is spendable. Owned items count toward net worth only.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"cash-note1","text":"Read-only. Add or update from a calendar day.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"cashGroup","with":{"gi":0,"title":"Cash - spendable","rows":{"$":"cash.rows.cash"}}},{"use":"cashGroup","with":{"gi":1,"title":"Owned - net worth only","rows":{"$":"cash.rows.owned"}}},{"if":"cash.rows.unmarked","then":[{"use":"cashGroup","with":{"gi":2,"title":"Needs a kind","rows":{"$":"cash.rows.unmarked"}}}]}]},"day-actions":{"parts":[{"use":"bar","with":{"back":"Today","backAct":"nav:agenda"}},{"use":"title","with":{"text":{"$":"d.name","fmt":"plain"},"right":{"$":"d.amount","fmt":"moneyOf"}}},{"use":"note","with":{"key":"day","text":{"$":"d.date","fmt":"dateLabel"},"role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"when","text":{"$t":[{"$if":{"not":{"eq":[{"$":"d.time","fmt":"time24"},""]}},"then":{"$":"d.time","fmt":"time24"},"else":"All day"},{"$if":{"not":{"eq":[{"$if":{"eq":[{"$":"d.repeat"},"every"]},"then":{"$t":["Every ",{"$":"d.every"}," days"]},"else":{"$if":{"eq":[{"$":"d.repeat"},"mdays"]},"then":{"$if":"d.mdays","then":{"$t":["Monthly on ",{"$":"d.mdays"}]},"else":"Monthly"},"else":""}},""]}},"then":{"$t":["  -  ",{"$if":{"eq":[{"$":"d.repeat"},"every"]},"then":{"$t":["Every ",{"$":"d.every"}," days"]},"else":{"$if":{"eq":[{"$":"d.repeat"},"mdays"]},"then":{"$if":"d.mdays","then":{"$t":["Monthly on ",{"$":"d.mdays"}]},"else":"Monthly"},"else":""}}]},"else":""}]},"role":"secondary","ink":"muted"}},{"gap":"labelGap"},{"use":"link","with":{"key":"entry:change","text":"Change","act":"entry:change"}},{"use":"link","with":{"key":"entry:alts","text":"Alternatives and requirements","act":"entry:alts"}},{"if":{"and":["mark",{"not":"mark.off"}]},"then":[{"use":"action","with":{"key":"entry:pref","text":{"$if":"mark.pref","then":"Clear preferred","else":"Mark preferred"},"act":"entry:pref"}}]},{"if":"mark","then":[{"use":"action","with":{"key":"entry:unavail","text":{"$if":"mark.off","then":"Mark available","else":"Mark unavailable"},"act":"entry:unavail"}}]},{"use":"link","with":{"key":"entry:record","text":"Record what happened","act":"entry:record"}},{"gap":"labelGap"},{"if":"mark","then":[{"use":"note","with":{"key":"day-note0","text":"Change edits the scheduled item.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"day-note1","text":"Preferred is a mark, not a selection.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"day-note2","text":"Record says what happened on this day.","role":"secondary","ink":"captionInk"}}],"else":[{"use":"note","with":{"key":"day-note0","text":"Change edits the scheduled item.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"day-note1","text":"Record says what happened on this day.","role":"secondary","ink":"captionInk"}}]}]},"add-item-choose":{"parts":[{"use":"bar","with":{"back":{"$":"dayShort"},"backAct":"nav:home"}},{"use":"title","with":{"text":"Add an item","right":""}},{"use":"note","with":{"key":"day","text":{"$":"dayLong"},"role":"body","ink":"ink"}},{"use":"note","with":{"key":"from","text":"The date comes from the selected day.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"link","with":{"key":"add:activity","text":"Activity or cost","act":"add:activity"}},{"use":"link","with":{"key":"add:pay","text":"Pay","act":"add:pay"}},{"use":"link","with":{"key":"add:debt","text":"Debt","act":"add:debt"}},{"use":"link","with":{"key":"add:cash","text":"Cash or owned item","act":"add:cash"}}]},"cash-entry":{"parts":[{"use":"barRight","with":{"back":{"$":"dayShort"},"backAct":"nav:agenda","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"Add cash or owned item","right":""}},{"use":"note","with":{"key":"asof","text":{"$t":["As of ",{"$":"d.asOf","fmt":"dayTitle"}]},"role":"body","ink":"ink"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:name","style":"box","label":"Name","value":{"$":"d.name"},"placeholder":"Add a name","act":"field:name","bold":false}},{"use":"field","with":{"key":"f:amount","style":"amount","label":"Amount (USD)","value":{"$":"d.amount"},"placeholder":"0.00","act":"field:amount","bold":true}},{"use":"note","with":{"key":"kind","text":"Kind (required)","role":"secondary","ink":"captionInk"}},{"gap":"controlGap"},{"c":"Choice","key":"kind:cash","text":"Cash","mark":"radio","on":{"$if":{"eq":[{"$":"d.kind"},"cash"]},"then":true,"else":false},"bold":{"$if":{"eq":[{"$":"d.kind"},"cash"]},"then":true,"else":false},"act":"kind:cash","height":"target","tag":"Spendable"},{"c":"Choice","key":"kind:owned","text":"Owned","mark":"radio","on":{"$if":{"eq":[{"$":"d.kind"},"owned"]},"then":true,"else":false},"bold":{"$if":{"eq":[{"$":"d.kind"},"owned"]},"then":true,"else":false},"act":"kind:owned","height":"target","tag":"Net worth only"},{"gap":"labelGap"},{"use":"note","with":{"key":"kind-note","text":"Kind is required. It is not inferred from the name.","role":"secondary","ink":"captionInk"}}]},"pay-entry":{"parts":[{"use":"barRight","with":{"back":"Add an item","backAct":"add:choose","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"Add pay","right":""}},{"use":"note","with":{"key":"n0","text":"A scheduled payday. Take-home is calculated.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:payee","style":"line","label":"Payee","value":{"$":"d.payee"},"placeholder":"Add a payee","act":"field:payee","bold":true}},{"use":"dateField","with":{"key":"date","label":"Pay date","value":{"$":"d.date","fmt":"dateText"},"style":"line","open":{"$if":{"eq":[{"$":"ui.picking?"},"date"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"gap":"labelGap"},{"use":"repeatGroup","with":{"d":{"$":"d"},"style":"line"}},{"use":"field","with":{"key":"f:gross","style":"line","label":"Gross pay","value":{"$":"gross"},"placeholder":"0.00","act":"field:gross","bold":true}},{"use":"section","with":{"key":"deductions","text":"Deductions"}},{"each":"deductions","as":"x","index":"i","parts":[{"c":"Pair","key":{"$t":["ded",{"$":"i"}]},"left":{"$":"x.name","fmt":"plain"},"right":{"$":"x.right"},"role":"body","bold":true,"rightBold":true,"height":"deductionH","toggle":{"$":"x.toggle"},"idx":{"$":"i"},"valueAct":{"$t":["ded:value:",{"$":"i"}]},"nameAct":{"$t":["ded:name:",{"$":"i"}]}}]},{"use":"linkRow","with":{"key":"ded:add","label":"+ Add deduction","act":"ded:add","chevron":false}},{"gap":"groupGap"},{"use":"section","with":{"key":"calc","text":"Calculated"}},{"use":"note","with":{"key":"calc-note","text":"Resolved dollar amounts. This group is not editable.","role":"secondary","ink":"captionInk"}},{"gap":"controlGap"},{"each":"lines","as":"ln","index":"i","parts":[{"c":"Pair","key":{"$t":["line",{"$":"i"}]},"left":{"$":"ln.name","fmt":"plain"},"right":{"$":"ln.amount"},"role":"secondary","height":"pairH"}]},{"c":"Pair","key":"net","left":"Take-home pay","right":{"$":"net"},"role":"body","bold":true,"rightBold":true,"height":"pairH"},{"use":"note","with":{"key":"net-note","text":"Take-home is gross pay minus these deductions.","role":"secondary","ink":"captionInk"}}]},"debt-entry":{"parts":[{"use":"barRight","with":{"back":"Add an item","backAct":"add:choose","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"Add a debt","right":""}},{"use":"note","with":{"key":"n0","text":"Amount still owed on the as-of date.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:creditor","style":"line","label":"Creditor","value":{"$":"d.creditor"},"placeholder":"Add a creditor","act":"field:creditor","bold":false}},{"use":"field","with":{"key":"f:purpose","style":"line","label":"Purpose","value":{"$":"d.purpose"},"placeholder":"Add a purpose","act":"field:purpose","bold":false}},{"use":"field","with":{"key":"f:balance","style":"line","label":"Balance owed","value":{"$if":{"eq":[{"$":"d.balance"},""]},"then":"","else":{"$":"d.balance","fmt":"moneyOf"}},"placeholder":"0.00","act":"field:balance","bold":true}},{"use":"dateField","with":{"key":"asOf","label":"As-of date","value":{"$":"d.asOf","fmt":"dateText"},"style":"line","open":{"$if":{"eq":[{"$":"ui.picking?"},"asOf"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"use":"field","with":{"key":"f:apr","style":"line","label":"APR (%)","value":{"$":"d.apr"},"placeholder":"0","act":"field:apr","bold":false}},{"use":"field","with":{"key":"f:terms","style":"line","label":"Payments remaining","value":{"$":"d.terms"},"placeholder":"Add a number","act":"field:terms","bold":false}},{"use":"field","with":{"key":"f:every","style":"line","label":"Days between payments","value":{"$":"d.every"},"placeholder":"Add a number","act":"field:every","bold":false}},{"gap":"controlGap"},{"use":"section","with":{"key":"calc","text":"Calculated"}},{"use":"field","with":{"key":"f:payment","style":"line","label":"Payment amount","value":{"$":"payment"},"placeholder":"Not calculated yet","act":"","bold":true}},{"if":"error","then":[{"use":"note","with":{"key":"err","text":{"$":"error"},"role":"secondary","ink":"muted"}}]},{"use":"note","with":{"key":"calc-note","text":"This amount is calculated. It is not an editable field.","role":"secondary","ink":"captionInk"}},{"if":"first","then":[{"gap":"controlGap"},{"use":"field","with":{"key":"f:first","style":"line","label":"First payment date","value":{"$":"first","fmt":"dateLabel"},"placeholder":"","act":"","bold":false}},{"use":"note","with":{"key":"then","text":{"$t":["Then every ",{"$":"d.every"}," days."]},"role":"secondary","ink":"captionInk"}},{"each":"next","as":"nd","index":"i","parts":[{"use":"note","with":{"key":{"$t":["next",{"$":"i"}]},"text":{"$":"nd","fmt":"dateLabel"},"role":"secondary","ink":"captionInk"}}]}]}]},"add-item-form":{"parts":[{"use":"barRight","with":{"back":"Add an item","backAct":"add:choose","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"Add activity or cost","right":""}},{"use":"note","with":{"key":"n0","text":{"$t":["The date comes from ",{"$":"dayShort"},"."]},"role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"section","with":{"key":"item","text":"Item"}},{"use":"field","with":{"key":"f:name","style":"box","label":"Name","value":{"$":"d.name"},"placeholder":"Add a name","act":"field:name","bold":false}},{"use":"section","with":{"key":"timing","text":"Timing"}},{"use":"dateField","with":{"key":"date","label":"Date","value":{"$":"d.date","fmt":"dateText"},"style":"box","open":{"$if":{"eq":[{"$":"ui.picking?"},"date"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"use":"timeField","with":{"time":{"$":"d.time","fmt":"time24"},"placeholder":"Add a time","open":{"$if":{"eq":[{"$":"ui.picking?"},"time"]},"then":true,"else":false}}},{"use":"repeatGroup","with":{"d":{"$":"d"},"style":"box"}},{"use":"field","with":{"key":"f:amount","style":"amount","label":"Amount (USD)","value":{"$":"d.amount"},"placeholder":"0.00","act":"field:amount","bold":true}}]},"schedule-editor":{"parts":[{"use":"barRight","with":{"back":"Today","backAct":"nav:agenda","right":"Save changes","rightAct":"save"}},{"use":"title","with":{"text":"Edit scheduled item","right":""}},{"use":"note","with":{"key":"n0","text":"This saves the scheduled entry.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"section","with":{"key":"item","text":"Item"}},{"use":"field","with":{"key":"f:name","style":"box","label":"Name","value":{"$":"d.name"},"placeholder":"Add a name","act":"field:name","bold":false}},{"use":"section","with":{"key":"timing","text":"Timing"}},{"use":"dateField","with":{"key":"date","label":"Date","value":{"$":"d.date","fmt":"dateText"},"style":"box","open":{"$if":{"eq":[{"$":"ui.picking?"},"date"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"use":"timeField","with":{"time":{"$":"d.time","fmt":"time24"},"placeholder":"Add a time","open":{"$if":{"eq":[{"$":"ui.picking?"},"time"]},"then":true,"else":false}}},{"use":"repeatGroup","with":{"d":{"$":"d"},"style":"box"}},{"use":"field","with":{"key":"f:amount","style":"amount","label":"Amount (USD)","value":{"$":"d.amount"},"placeholder":"0.00","act":"field:amount","bold":true}},{"use":"section","with":{"key":"scope","text":"Scope of this edit"}},{"use":"radio","with":{"key":"scope:one","text":"This time only","on":{"$if":{"eq":[{"$":"d.scope"},"one"]},"then":true,"else":false},"act":"scope:one"}},{"use":"radio","with":{"key":"scope:future","text":"This and future","on":{"$if":{"not":{"eq":[{"$":"d.scope"},"one"]}},"then":true,"else":false},"act":"scope:future"}},{"gap":"labelGap"},{"use":"note","with":{"key":"past","text":"Past occurrences stay as they are.","role":"secondary","ink":"captionInk"}}]},"day-record":{"parts":[{"use":"barRight","with":{"back":{"$":"d.name","fmt":"plain"},"backAct":"entry:actions","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"Record what happened","right":""}},{"use":"note","with":{"key":"n0","text":{"$t":[{"$":"d.name","fmt":"plain"},"  -  ",{"$":"d.date","fmt":"dateLabel"},"  -  ",{"$":"d.amount","fmt":"moneyOf"}]},"role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"section","with":{"key":"what","text":"What happened"}},{"use":"radio","with":{"key":"rec:planned","text":"As planned","on":{"$if":{"eq":[{"$":"d.rec"},"planned"]},"then":true,"else":false},"act":"rec:planned"}},{"use":"radio","with":{"key":"rec:diff","text":"Different cost","on":{"$if":{"eq":[{"$":"d.rec"},"diff"]},"then":true,"else":false},"act":"rec:diff"}},{"if":{"eq":[{"$":"d.rec"},"diff"]},"then":[{"gap":"controlGap"},{"use":"field","with":{"key":"f:actual","style":"amount","label":"Actual amount (USD)","value":{"$":"d.actual"},"placeholder":"0.00","act":"field:actual","bold":true}}]},{"use":"radio","with":{"key":"rec:none","text":"Did not happen","on":{"$if":{"eq":[{"$":"d.rec"},"none"]},"then":true,"else":false},"act":"rec:none"}},{"gap":"groupGap"},{"use":"section","with":{"key":"scope","text":"Scope"}},{"use":"radio","with":{"key":"scope:one","text":"This occurrence only","on":{"$if":{"eq":[{"$":"d.recScope"},"one"]},"then":true,"else":false},"act":"scope:one"}},{"use":"radio","with":{"key":"scope:future","text":"This and future","on":{"$if":{"eq":[{"$":"d.recScope"},"future"]},"then":true,"else":false},"act":"scope:future"}},{"gap":"labelGap"},{"use":"note","with":{"key":"past","text":"Past occurrences stay as they are.","role":"secondary","ink":"captionInk"}}]},"add-alt-form":{"parts":[{"use":"barRight","with":{"back":"Alternatives","backAct":"add-alt:list","right":"Continue","rightAct":"save"}},{"use":"title","with":{"text":{"$if":"category","then":{"$t":["New alternative in ",{"$":"category","fmt":"plain"}]},"else":"New alternative"},"right":""}},{"use":"note","with":{"key":"n0","text":"Preferred is a mark, not a selection. New alternatives start preferred.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:aname","style":"box","label":"Name","value":{"$":"d.aname"},"placeholder":"Add a name","act":"field:aname","bold":true}},{"c":"Choice","key":"pref:star","text":"Preferred","mark":"star","on":{"$if":{"not":{"eq":[{"$":"d.preferred"},false]}},"then":true,"else":false},"bold":false,"act":"pref:star","height":"row","tag":"Star marks preferred"},{"gap":"controlGap"},{"use":"section","with":{"key":"timing","text":"Timing"}},{"use":"dateField","with":{"key":"date","label":"Date","value":{"$":"d.date","fmt":"dateText"},"style":"box","open":{"$if":{"eq":[{"$":"ui.picking?"},"date"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"use":"timeField","with":{"time":{"$":"d.time","fmt":"time24"},"placeholder":"Add a time","open":{"$if":{"eq":[{"$":"ui.picking?"},"time"]},"then":true,"else":false}}},{"use":"repeatGroup","with":{"d":{"$":"d"},"style":"box"}},{"use":"field","with":{"key":"f:amount","style":"amount","label":"Amount (USD)","value":{"$":"d.amount"},"placeholder":"0.00","act":"field:amount","bold":true}},{"use":"note","with":{"key":"cont","text":"Continue to requirements review.","role":"secondary","ink":"captionInk"}}]},"add-req-form":{"parts":[{"use":"barRight","with":{"back":"Requirements","backAct":"nav:plan-c","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"New requirement","right":""}},{"use":"note","with":{"key":"n0","text":"This requirement is added to the review list.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:rname","style":"box","label":"Name","value":{"$":"d.rname"},"placeholder":"Add a name","act":"field:rname","bold":true}},{"gap":"controlGap"},{"use":"section","with":{"key":"timing","text":"Timing"}},{"use":"dateField","with":{"key":"date","label":"Date","value":{"$":"d.date","fmt":"dateText"},"style":"box","open":{"$if":{"eq":[{"$":"ui.picking?"},"date"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"use":"timeField","with":{"time":{"$":"d.time","fmt":"time24"},"placeholder":"Add a time","open":{"$if":{"eq":[{"$":"ui.picking?"},"time"]},"then":true,"else":false}}},{"use":"repeatGroup","with":{"d":{"$":"d"},"style":"box"}},{"use":"field","with":{"key":"f:amount","style":"amount","label":"Amount (USD)","value":{"$":"d.amount"},"placeholder":"0.00","act":"field:amount","bold":true}}]},"add-alt-category":{"parts":[{"use":"barRight","with":{"back":{"$":"step.name","fmt":"plain"},"backAct":"add-alt:list","right":"Next","rightAct":"add-alt:form"}},{"use":"title","with":{"text":"Name the category","right":""}},{"use":"note","with":{"key":"n0","text":{"$t":[{"$":"step.name","fmt":"plain"}," and its alternatives are choices for the same need. Name that need."]},"role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:category","style":"box","label":"What do these choices have in common?","value":{"$":"d.category"},"placeholder":"Add a name","act":"field:category","bold":true}},{"use":"note","with":{"key":"n1","text":"You name the category. This step is only for the first alternative.","role":"secondary","ink":"captionInk"}}]},"add-alt-list":{"parts":[{"use":"bar","with":{"back":"Home","backAct":"nav:home"}},{"use":"title","with":{"text":{"$":"step.name","fmt":"plain"},"right":""}},{"use":"note","with":{"key":"n0","text":{"$if":"step.selectedName?","then":{"$t":[{"$":"step.selectedName","fmt":"plain"}," is in use."]},"else":"No alternative is in use yet."},"role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"n1","text":"Preferred is a mark, not a selection.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"each":"choices","as":"ch","parts":[{"c":"Choice","key":{"$t":["alt:",{"$":"ch.ref"}]},"text":{"$":"ch.name","fmt":"plain"},"mark":{"$if":"ch.off","then":"none","else":{"$if":"ch.preferred","then":"star","else":"check"}},"on":{"$":"ch.on"},"bold":{"$":"ch.inUse"},"act":{"$if":"ch.off","then":"","else":{"$t":["choose:",{"$":"ch.ref"}]}},"height":"row","quiet":{"$":"ch.off"},"tag":{"$if":"ch.off","then":"Unavailable","else":{"$if":"ch.inUse","then":"in use","else":{"$if":"ch.preferred","then":"Preferred","else":""}}},"tagInk":{"$if":{"and":["ch.preferred",{"not":"ch.inUse"},{"not":"ch.off"}]},"then":"mintInk","else":"captionInk"}}]},{"use":"linkRow","with":{"key":"add:alt","label":"+ Add an alternative","act":"add:alt","chevron":false}},{"gap":"labelGap"},{"use":"note","with":{"key":"n2","text":"Unavailable choices stay visible and are not selected.","role":"secondary","ink":"captionInk"}}]},"plan-b":{"parts":[{"use":"bar","with":{"back":"Home","backAct":"nav:home"}},{"use":"title","with":{"text":{"$":"step.name","fmt":"plain"},"right":""}},{"use":"note","with":{"key":"n0","text":{"$if":"step.selectedName?","then":{"$t":[{"$":"step.selectedName","fmt":"plain"}," is in use."]},"else":"No alternative is in use yet."},"role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"n1","text":"Preferred is a mark, not a selection.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"each":"choices","as":"ch","parts":[{"c":"Choice","key":{"$t":["alt:",{"$":"ch.ref"}]},"text":{"$":"ch.name","fmt":"plain"},"mark":{"$if":"ch.off","then":"none","else":{"$if":"ch.preferred","then":"star","else":"check"}},"on":{"$":"ch.on"},"bold":{"$":"ch.inUse"},"act":{"$if":"ch.off","then":"","else":{"$t":["choose:",{"$":"ch.ref"}]}},"height":"row","quiet":{"$":"ch.off"},"tag":{"$if":"ch.off","then":"Unavailable","else":{"$if":"ch.inUse","then":"in use","else":{"$if":"ch.preferred","then":"Preferred","else":""}}},"tagInk":{"$if":{"and":["ch.preferred",{"not":"ch.inUse"},{"not":"ch.off"}]},"then":"mintInk","else":"captionInk"}}]},{"use":"linkRow","with":{"key":"add:alt","label":"+ Add an alternative","act":"add:alt","chevron":false}},{"gap":"labelGap"},{"use":"note","with":{"key":"n2","text":"Unavailable choices stay visible and are not selected.","role":"secondary","ink":"captionInk"}}]},"plan-c":{"parts":[{"use":"bar","with":{"back":"New alternative","backAct":"add-alt:form"}},{"use":"title","with":{"text":{"$t":["Requirements for ",{"$":"ui.choiceName","fmt":"plain"}]},"right":""}},{"use":"note","with":{"key":"n0","text":"Carried over from the choice in use.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"n1","text":"The current plan stays until you accept.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"each":"reqs","as":"q","parts":[{"c":"Section","key":{"$t":["req:",{"$":"q.key"}]},"text":{"$":"q.name","fmt":"plain"},"status":{"$":"q.status"}},{"each":"q.options","as":"o","parts":[{"use":"radio","with":{"key":{"$t":["req:",{"$":"q.key"},":",{"$":"o.v"}]},"text":{"$":"o.word"},"on":{"$":"o.on"},"act":{"$t":["req:",{"$":"q.key"},":",{"$":"o.v"}]}}}]},{"gap":"controlGap"}]},{"use":"linkRow","with":{"key":"req:add","label":"+ Add requirement","act":"req:add","chevron":false}},{"gap":"controlGap"},{"c":"PrimaryBand","key":"accept","label":"Accept","act":"accept","enabled":{"$":"resolved"}},{"if":{"not":"resolved"},"then":[{"gap":"controlGap"},{"use":"note","with":{"key":"n2","text":"Accept is unavailable until every requirement is resolved.","role":"secondary","ink":"captionInk"}}]}]},"plan-switch-before":{"parts":[{"use":"bar","with":{"back":"Requirements","backAct":"nav:plan-c"}},{"use":"title","with":{"text":"Review the switch","right":""}},{"use":"note","with":{"key":"n0","text":{"$t":[{"$":"step.name","fmt":"plain"}," switches from ",{"$":"from","fmt":"plain"}," to ",{"$":"to"}," from ",{"$":"dayLong"},"."]},"role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"n1","text":"The current plan is unchanged until you accept.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"c":"BeforeAfter","key":"before","label":"Before","tint":"wash","steps":{"$":"before"}},{"gap":"controlGap"},{"if":{"not":"after"},"then":[{"use":"note","with":{"key":"n2","text":{"$":"afterNote"},"role":"body","ink":"ink"}},{"gap":"labelGap"},{"use":"linkRow","with":{"key":"keep","label":"Keep current","act":"keep","chevron":false}}],"else":[{"c":"BeforeAfter","key":"after","label":"After","tint":"mint","steps":{"$":"after"}},{"gap":"controlGap"},{"use":"note","with":{"key":"n2","text":"Lavender is the step now; green is the step after you accept.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"c":"PrimaryBand","key":"accept","label":"Accept","act":"accept","enabled":true},{"gap":"controlGap"},{"use":"linkRow","with":{"key":"keep","label":"Keep current","act":"keep","chevron":false}},{"gap":"labelGap"},{"use":"note","with":{"key":"n3","text":{"$t":["Accept makes ",{"$":"to"}," the choice in use."]},"role":"secondary","ink":"captionInk"}}]}]},"plan-switch-after":{"parts":[{"use":"bar","with":{"back":"Requirements","backAct":"nav:plan-c"}},{"use":"title","with":{"text":"Review the switch","right":""}},{"use":"note","with":{"key":"n0","text":{"$t":[{"$":"step.name","fmt":"plain"}," switches from ",{"$":"from","fmt":"plain"}," to ",{"$":"to"}," from ",{"$":"dayLong"},"."]},"role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"n1","text":"The current plan is unchanged until you accept.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"c":"BeforeAfter","key":"before","label":"Before","tint":"wash","steps":{"$":"before"}},{"gap":"controlGap"},{"if":{"not":"after"},"then":[{"use":"note","with":{"key":"n2","text":{"$":"afterNote"},"role":"body","ink":"ink"}},{"gap":"labelGap"},{"use":"linkRow","with":{"key":"keep","label":"Keep current","act":"keep","chevron":false}}],"else":[{"c":"BeforeAfter","key":"after","label":"After","tint":"mint","steps":{"$":"after"}},{"gap":"controlGap"},{"use":"note","with":{"key":"n2","text":"Lavender is the step now; green is the step after you accept.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"c":"PrimaryBand","key":"accept","label":"Accept","act":"accept","enabled":true},{"gap":"controlGap"},{"use":"linkRow","with":{"key":"keep","label":"Keep current","act":"keep","chevron":false}},{"gap":"labelGap"},{"use":"note","with":{"key":"n3","text":{"$t":["Accept makes ",{"$":"to"}," the choice in use."]},"role":"secondary","ink":"captionInk"}}]}]}}}</script>
 <script data-exp7-shared="journal-views">
 /* Reusable journal presentations of the existing Exp7 Calendar, Plan and Board.
  * Emits the same JRViews layout / JRDL used by the standard views. No alternate renderer.
@@ -12634,40 +12802,9 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   /* the draft a screen shows: a form's from FORM_START with what was typed over it; the item page's as draftEntry made it */
   function screenDraft(route, day, ui){ return FORM_ROUTES.indexOf(route)>=0?Object.assign(formStart(route,day),ui.draft):ui.draft; }
   function shortAsOf(s){ s=String(s); if(/^\d{4}-\d{2}-\d{2}/.test(s)) return BUDGET_MONTHS[+s.slice(5,7)-1].slice(0,3)+' '+(+s.slice(8)); return s.replace(/,\s*\d{4}$/,''); }
-  /* parts: the small constructors screenModel uses */
-  function bar(back,backAct,right,rightAct){ return right?{c:'BackBar',key:'bar',back:back,backAct:backAct,right:right,rightAct:rightAct,rightBold:true}:{c:'BackBar',key:'bar',back:back,backAct:backAct}; }
-  function title(text,right){ return right?{c:'Title',key:'title',text:text,right:right,room:'titleRightRoom'}:{c:'Title',key:'title',text:text}; }
+  /* note: the Note a save's ask shows in (screenModel); dateText: a date as a field shows it (the dateText formatter) */
   function note(key,text,role,ink){ return {c:'Note',key:key,text:text,role:role,ink:ink,drop:'noteDrop',step:'noteStep',grow:true}; }
-  function notes(key,list){ return list.map(function(t,i){ return note(key+i,t,'secondary','captionInk'); }); }
-  function section(key,text,status){ return status?{c:'Section',key:key,text:text,status:status}:{c:'Section',key:key,text:text}; }
-  function gap(name){ return {gap:name}; }
-  function choice(key,text,mark,on,act,height,extra){ return Object.assign({c:'Choice',key:key,text:text,mark:mark,on:!!on,bold:mark==='radio'&&!!on,act:act,height:height},extra); }
-  function link(key,text,act){ return {c:'Choice',key:key,text:text,mark:'none',on:false,act:act,height:'row',chevron:true}; }
-  function action(key,text,act){ return {c:'Choice',key:key,text:text,mark:'none',on:false,act:act,height:'row',chevron:false}; }
-  function fld(key,style,label,value,placeholder,act,bold){ return {c:'Field',key:key,style:style,label:label,value:String(value),placeholder:placeholder,act:act,bold:!!bold}; }
   function dateText(v){ return v===''?'':dateLabel(v); }
-  /* the Repeat group every dated form shares; p.every and p.mdays open their own fields under the option in effect */
-  function repeatGroup(parts,d,style){
-    parts.push(section('repeat','Repeat'));
-    parts.push(choice('repeat:none','Does not repeat','radio',d.repeat==='none','repeat:none','target'));
-    parts.push(choice('repeat:mdays','Specific dates each month','radio',d.repeat==='mdays','repeat:mdays','target'));
-    if(d.repeat==='mdays'){ parts.push(gap('controlGap')); parts.push(fld('f:mdays',style,'Days of the month',d.mdays,'Add days','field:mdays',false)); }
-    parts.push(choice('repeat:every','Every '+d.every+' days','radio',d.repeat==='every','repeat:every','target'));
-    if(d.repeat==='every'){ parts.push(gap('controlGap')); parts.push({c:'Every',key:'every',value:String(d.every),act:'field:every'}); }
-    parts.push(gap('groupGap'));
-  }
-  /* a date field, and the month picker under it while it is open */
-  function dateField(parts,key,label,d,ctx,style){
-    parts.push(fld('f:'+key,style,label,dateText(d[key]),'Add a date','field:'+key,false));
-    if(ctx.ui.picking!==key) return;
-    var month=ctx.ui.formPick?ctx.ui.formPick:(d[key]!==''?d[key]:ctx.day).slice(0,7);
-    parts.push({c:'FieldDatePicker',key:'fp:'+key,prefix:'fp'+key,month:month,monthTitle:monthTitle(month),sel:d[key],today:ctx.today,days:root.JAtlasEval.monthDays(month),risk:ctx.risk});
-    parts.push(gap('groupGap'));
-  }
-  function timeField(parts,d,ctx,placeholder){
-    parts.push(fld('f:time','box','Time',formatTime24(d.time),placeholder,'field:time',false));
-    if(ctx.ui.picking==='time'){ parts.push({c:'TimePicker',key:'tp',value:formatTime24(d.time)}); parts.push(gap('groupGap')); }
-  }
   /* screenModel(route, ctx) -> { route, parts }, or FAIL.
    * ctx: { day, today, ui (window.__budgetUi), draft (the form's draft from FORM_START and what was typed), atlas, plan, agenda, ledger, cash, risk } */
   /* 1.8.99: what a save asked for (a name, an amount) shows under the form's title until the next step, so it is seen, not
@@ -12677,26 +12814,48 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     if(m&&m.parts&&k&&k.route===route&&k.text){ var at=m.parts.findIndex(function(p){ return p&&p.c==='Title'; }); m.parts.splice(at+1,0,note('ask',k.text,'secondary','ink')); }
     return m;
   }
+  /* 1.8.166 (screens as data): Budget's 19 screens besides Home are the screens-budget block, exp7-screens/1, read by
+   * Exp7Screens. screenParts gives a route's parts from that file and the route's facts (screenFacts): what the app knows
+   * for that screen, each list and computed amount ready to show. The file says which components go where, their text and
+   * their tokens; the formatters it can name are BUDGET_SCREEN_FMT's. */
+  var BUDGET_SCREEN_FMT={plain:plain,text:function(v){ return String(v); },dateLabel:dateLabel,dateText:dateText,dayTitle:dayTitle,time24:formatTime24,
+    moneyOf:function(v){ return fmtMoney(parseMoney(v)); },money:function(v){ return money(+v); },shortAsOf:shortAsOf,monthTitle:monthTitle};
+  var budgetScreensRead=null;
+  /* budgetScreens() -> Budget's screens file as Exp7Screens.read gives it, or FAIL: the block missing or not a screens file */
+  function budgetScreens(){ var F=root.Exp7Fail; if(budgetScreensRead) return budgetScreensRead;
+    var el=root.document&&root.document.getElementById('screens-budget'); if(!el) return F.with('DATA_MISSING',{app:'budget',detail:'the screens-budget block is missing'});
+    var r=root.Exp7Screens.read('budget',JSON.parse(el.textContent)); if(r===F.FAIL) return r; budgetScreensRead=r; return r; }
   function screenParts(route, ctx){
-    var F=root.Exp7Fail, D=root.Exp7Components, FAIL=F.FAIL, where={screen:route};
+    var F=root.Exp7Fail, FAIL=F.FAIL;
     var app=budgetApp(); if(app===FAIL) return FAIL; if(root.Exp7Apps.route(app,route)===FAIL) return FAIL;
-    var day=ctx.day, dayLong=dayTitle(day), dayShort=dateLabel(day), d=ctx.draft, ui=ctx.ui, parts=[];
-    ctx=Object.assign({},ctx,{route:route});
-    function need(o,keys){ for(var i=0;i<keys.length;i++) if(D.field(o,keys[i],where)===FAIL) return FAIL; return true; }
+    var file=budgetScreens(); if(file===FAIL) return FAIL;
+    var facts=screenFacts(route, Object.assign({},ctx,{route:route})); if(facts===FAIL) return FAIL;
+    var parts=root.Exp7Screens.parts('budget',file,route,facts,BUDGET_SCREEN_FMT); if(parts===FAIL) return FAIL;
+    return {route:route,parts:parts};
+  }
+  /* screenFacts(route, ctx) -> the scope a route's screen reads, or FAIL (DATA_MISSING) when what it needs is not there:
+   * { route, day, today, dayLong, dayShort, isToday, d (the draft), ui, risk, fp (the open date field's month picker, or
+   * false) } and the route's own facts */
+  function screenFacts(route, ctx){
+    var F=root.Exp7Fail, D=root.Exp7Components, FAIL=F.FAIL, where={screen:route};
+    var day=ctx.day, d=ctx.draft, ui=ctx.ui;
+    var o={route:route,day:day,today:ctx.today,dayLong:dayTitle(day),dayShort:dateLabel(day),isToday:day===ctx.today,d:d,ui:ui,risk:ctx.risk,fp:false};
+    function need(x,keys){ for(var i=0;i<keys.length;i++) if(D.field(x,keys[i],where)===FAIL) return FAIL; return true; }
+    /* the open date field's picker: the month it shows, from formPick, the field's date or the selected day */
+    if(d&&typeof d==='object'&&typeof ui.picking==='string'&&ui.picking!=='time'&&Object.prototype.hasOwnProperty.call(d,ui.picking)){
+      var pk=ui.picking, month=ui.formPick?ui.formPick:(d[pk]!==''?d[pk]:day).slice(0,7);
+      o.fp={month:month,monthTitle:monthTitle(month),sel:d[pk],days:root.JAtlasEval.monthDays(month)}; }
     if(route==='schedule'){
       var ag=D.field(ctx.agenda,'entries',where); if(ag===FAIL) return FAIL;
       var entries=entriesForDay(ctx.atlas,day,ag);
       for(var vi=0;vi<entries.length;vi++) if(need(entries[vi],['name','values'])===FAIL) return FAIL;
-      var isToday=day===ctx.today, untimed=[], timed={}, sel=ui.entry;
+      var untimed=[], timed={}, sel=ui.entry;
       entries.forEach(function(e){ var s=e.values.time==null?'':String(e.values.time), mt=/^(\d{1,2}):(\d{2})$/.exec(s); if(mt&&+mt[1]<DAY_HOURS&&+mt[2]<HOUR_MINUTES){ var h=+mt[1]; if(!timed[h]) timed[h]=[]; timed[h].push(e); } else untimed.push(e); });
       function ev(e){ return {id:e.id,name:plain(e.name),time:formatTime24(e.values.time),amount:entryAmount(e),cadence:entryCadence(e),on:e.id===sel}; }
-      parts.push(bar('Home','nav:home'),title(isToday?"Today's schedule":'Schedule'),note('ag-date',dayLong,'secondary','muted'),note('ag-note','Amounts in USD.','caption','captionInk'),gap('labelGap'));
-      parts.push({c:'LinkRow',key:'add-day',label:plain('Add to '+(isToday?'today':dayShort)),act:'add:item',chevron:true,height:'target',role:'body'});
-      if(untimed.length){ parts.push({c:'Note',key:'allday-title',text:'All day',role:'caption',ink:'muted',drop:'captionDrop',step:'captionStep'}); parts.push({c:'HourRow',key:'allday',hour:'',events:untimed.map(ev)}); }
       var hours=Object.keys(timed).map(Number), first=Math.min.apply(null,[SCHEDULE_HOURS.first].concat(hours)), last=Math.max.apply(null,[SCHEDULE_HOURS.last].concat(hours));
-      for(var h=first;h<=last;h++) parts.push({c:'HourRow',key:'hour'+h,hour:hourLabel24(h),events:(timed[h]?timed[h]:[]).map(ev)});
-      parts.push(note('ag-cap','Tap an item to change it or record what happened.','caption','captionInk'));
-      return {route:route,parts:parts};
+      o.untimed=untimed.map(ev); o.hours=[];
+      for(var h=first;h<=last;h++) o.hours.push({hour:h,label:hourLabel24(h),events:(timed[h]?timed[h]:[]).map(ev)});
+      return o;
     }
     if(route==='monthly'){
       var lm=ctx.ledger; if(need(lm,['rows','month'])===FAIL) return FAIL;
@@ -12704,182 +12863,94 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       function amt(r){ return r.type==='income'?money(r.amount,'+'):money(r.amount,'abs'); }
       function tot(n){ return n>0?money(n,'+'):money(n,'abs'); }
       function net(list){ return list.reduce(function(t,r){return t+(r.type==='income'?+r.amount:-Math.abs(r.amount));},0); }
-      parts.push(bar('Home','nav:home'),{c:'MonthHeading',key:'ledger-date',title:monthTitle(lm.month)});
-      parts=parts.concat(notes('led-note',['Read-only. Amounts come from the calendar.','Dated rows open that day.'])); parts.push(gap('labelGap'));
+      o.month=lm.month; o.groups=[];
       groups.forEach(function(g,gi){ var list=g[1], dating=gi===groups.length-1; if(!list.length) return;
-        parts.push(section('section'+gi,g[0]));
-        list.forEach(function(r,i){ parts.push({c:'AmountRow',key:'row:'+gi+':'+i,lead:r.date?shortAsOf(r.date):(dating?'Date?':'-'),name:plain(r.name),amount:amt(r),act:r.date?('date:'+r.date):('date-needed:'+r.id),height:'ledgerRow'}); });
-        if(dating){ parts.push(note('dating-note'+gi,'Give each of these a date. They are not listed in the month total.','secondary','muted')); parts.push(gap('groupGap')); return; }
         var mixed=list.some(function(r){return r.type==='income';})&&list.some(function(r){return r.type!=='income';});
         var total=mixed?net(list):list.reduce(function(t,r){return t+Math.abs(r.amount);},0);
-        parts.push({c:'Pair',key:'total'+gi,left:mixed?'Pay less costs':'Subtotal',right:mixed?tot(total):amt({type:list[0].type,amount:total}),role:'secondary',rightRole:'body',leftInk:'muted',height:'pairH'});
-        parts.push(gap('controlGap')); });
+        o.groups.push({gi:gi,title:g[0],dating:dating,mixed:!dating&&mixed,total:dating?'':(mixed?tot(total):amt({type:list[0].type,amount:total})),
+          rows:list.map(function(r){ return {lead:r.date?shortAsOf(r.date):(dating?'Date?':'-'),name:r.name,amount:amt(r),act:r.date?('date:'+r.date):('date-needed:'+r.id)}; })}); });
       var dated=rows.filter(function(r){return !r.undated;});
-      if(!dated.length) parts.push(note('empty','No monthly expenses yet.','body','muted'));
-      else { parts.push({c:'Divider',key:'summary-rule',ink:'divider',top:'dividerTop',step:'dividerH'});
-        parts.push({c:'Pair',key:'month-total',left:BUDGET_MONTHS[+lm.month.slice(5,7)-1]+' total',right:tot(net(dated)),role:'body',height:'pairH'});
-        parts.push(note('month-cap','Pay less costs for items this month.','secondary','captionInk')); }
-      return {route:route,parts:parts};
+      o.dated=dated.length>0; o.monthName=BUDGET_MONTHS[+lm.month.slice(5,7)-1]; o.monthTotal=dated.length?tot(net(dated)):'';
+      return o;
     }
     if(route==='cash-list'){
       var cm=ctx.cash; if(need(cm,['rows'])===FAIL) return FAIL; if(need(cm.rows,['cash','owned','unmarked'])===FAIL) return FAIL;
-      parts.push(bar('Home','nav:home'),title('Cash and owned items'));
-      parts=parts.concat(notes('cash-note',['Cash is spendable. Owned items count toward net worth only.','Read-only. Add or update from a calendar day.'])); parts.push(gap('labelGap'));
-      [['Cash - spendable',cm.rows.cash],['Owned - net worth only',cm.rows.owned],['Needs a kind',cm.rows.unmarked]].forEach(function(g,gi){ var list=g[1]; if(!list.length&&gi===2) return;
-        parts.push(section('cg'+gi,g[0]));
-        if(!list.length){ parts.push(note('cempty'+gi,'None yet.','body','muted')); parts.push(gap('controlGap')); return; }
-        list.forEach(function(r,i){ parts.push(r.asOf?{c:'AmountRow',key:'crow:'+gi+':'+i,name:plain(r.name),sub:'as of '+shortAsOf(r.asOf),amount:money(+r.amount),act:'date:'+r.asOf,height:'cashRow'}:{c:'AmountRow',key:'crow:'+gi+':'+i,name:plain(r.name),amount:money(+r.amount),act:'cash:view',height:'cashRow'}); });
-        parts.push(gap('controlGap')); });
-      return {route:route,parts:parts};
+      o.cash=cm; return o;
     }
     if(route==='day-actions'){
       if(D.field(ui,'entry',where)===FAIL) return FAIL;
       if(need(d,['name','date','time','repeat','every','mdays','amount'])===FAIL) return FAIL;
-      var rep=d.repeat==='every'?'Every '+d.every+' days':d.repeat==='mdays'?(d.mdays?'Monthly on '+d.mdays:'Monthly'):'', tm=formatTime24(d.time);
-      parts.push(bar('Today','nav:agenda'),title(plain(d.name),fmtMoney(parseMoney(d.amount))),note('day',dateLabel(d.date),'secondary','captionInk'),note('when',(tm?tm:'All day')+(rep?'  -  '+rep:''),'secondary','muted'),gap('labelGap'));
-      parts.push(link('entry:change','Change','entry:change'),link('entry:alts','Alternatives and requirements','entry:alts'));
-      /* 1.8.124: Mark preferred and Mark unavailable (day-item-path study, State A): actions, so no chevron. They mark this item among its
-         alternatives; an item with none has nothing to mark, so both are left out. An unavailable choice is not marked preferred. */
-      var mk=markOf(ctx.atlas,ui.entry);
-      if(mk&&!mk.off) parts.push(action('entry:pref',mk.pref?'Clear preferred':'Mark preferred','entry:pref'));
-      if(mk) parts.push(action('entry:unavail',mk.off?'Mark available':'Mark unavailable','entry:unavail'));
-      parts.push(link('entry:record','Record what happened','entry:record'),gap('labelGap'));
-      return {route:route,parts:parts.concat(notes('day-note',mk?['Change edits the scheduled item.','Preferred is a mark, not a selection.','Record says what happened on this day.']:['Change edits the scheduled item.','Record says what happened on this day.']))};
+      /* 1.8.124: Mark preferred and Mark unavailable (day-item-path study, State A) mark this item among its alternatives; an
+         item with none has nothing to mark (mark is false) */
+      var mk=markOf(ctx.atlas,ui.entry); o.mark=mk?{pref:!!mk.pref,off:!!mk.off}:false;
+      return o;
     }
-    if(route==='add-item-choose'){
-      parts.push(bar(dayShort,'nav:home'),title('Add an item'),note('day',dayLong,'body','ink'),note('from','The date comes from the selected day.','secondary','captionInk'),gap('labelGap'));
-      parts.push(link('add:activity','Activity or cost','add:activity'),link('add:pay','Pay','add:pay'),link('add:debt','Debt','add:debt'),link('add:cash','Cash or owned item','add:cash'));
-      return {route:route,parts:parts};
-    }
-    if(route==='cash-entry'){
-      if(need(d,['name','amount','asOf','kind'])===FAIL) return FAIL;
-      parts.push(bar(dayShort,'nav:agenda','Save','save'),title('Add cash or owned item'),note('asof','As of '+dayTitle(d.asOf),'body','ink'),gap('labelGap'));
-      parts.push(fld('f:name','box','Name',d.name,'Add a name','field:name',false),fld('f:amount','amount','Amount (USD)',d.amount,'0.00','field:amount',true),note('kind','Kind (required)','secondary','captionInk'),gap('controlGap'));
-      parts.push(choice('kind:cash','Cash','radio',d.kind==='cash','kind:cash','target',{tag:'Spendable'}),choice('kind:owned','Owned','radio',d.kind==='owned','kind:owned','target',{tag:'Net worth only'}),gap('labelGap'));
-      parts.push(note('kind-note','Kind is required. It is not inferred from the name.','secondary','captionInk'));
-      return {route:route,parts:parts};
-    }
+    if(route==='cash-entry'){ if(need(d,['name','amount','asOf','kind'])===FAIL) return FAIL; return o; }
     if(route==='pay-entry'){
       if(need(d,['payee','date','repeat','mdays','every','gross','deductions'])===FAIL) return FAIL;
       if(!root.BudgetRules) return F.with('DATA_MISSING',{screen:route,detail:'BudgetRules'});
       var gross=parseMoney(d.gross), dens=d.deductions.map(function(x){ return {name:x.name,kind:x.kind==='fixed'?'fixed':'percent',value:parseMoney(x.value)}; });
       var th=root.BudgetRules.takeHome({gross:gross,deductions:dens});
-      parts.push(bar('Add an item','add:choose','Save','save'),title('Add pay'),note('n0','A scheduled payday. Take-home is calculated.','secondary','captionInk'),gap('labelGap'));
-      parts.push(fld('f:payee','line','Payee',d.payee,'Add a payee','field:payee',true));
-      dateField(parts,'date','Pay date',d,ctx,'line'); parts.push(gap('labelGap'));
-      repeatGroup(parts,d,'line');
-      parts.push(fld('f:gross','line','Gross pay',d.gross===''?'':fmtMoney(gross),'0.00','field:gross',true),section('deductions','Deductions'));
-      d.deductions.forEach(function(x,i){ parts.push({c:'Pair',key:'ded'+i,left:plain(x.name),right:x.kind==='percent'?String(x.value)+'%':(isFinite(parseMoney(x.value))?fmtMoney(parseMoney(x.value)):''),role:'body',bold:true,rightBold:true,height:'deductionH',toggle:x.kind==='fixed'?'fixed':'percent',idx:i,valueAct:'ded:value:'+i,nameAct:'ded:name:'+i}); });
-      parts.push({c:'LinkRow',key:'ded:add',label:'+ Add deduction',act:'ded:add',chevron:false,height:'target',role:'body'},gap('groupGap'),section('calc','Calculated'),note('calc-note','Resolved dollar amounts. This group is not editable.','secondary','captionInk'),gap('controlGap'));
-      th.lines.forEach(function(ln,i){ parts.push({c:'Pair',key:'line'+i,left:plain(ln.name),right:fmtMoney(ln.amount),role:'secondary',height:'pairH'}); });
-      parts.push({c:'Pair',key:'net',left:'Take-home pay',right:fmtMoney(th.net),role:'body',bold:true,rightBold:true,height:'pairH'},note('net-note','Take-home is gross pay minus these deductions.','secondary','captionInk'));
-      return {route:route,parts:parts};
+      o.gross=d.gross===''?'':fmtMoney(gross);
+      o.deductions=d.deductions.map(function(x){ return {name:x.name,right:x.kind==='percent'?String(x.value)+'%':(isFinite(parseMoney(x.value))?fmtMoney(parseMoney(x.value)):''),toggle:x.kind==='fixed'?'fixed':'percent'}; });
+      o.lines=th.lines.map(function(ln){ return {name:ln.name,amount:fmtMoney(ln.amount)}; }); o.net=fmtMoney(th.net);
+      return o;
     }
     if(route==='debt-entry'){
       if(need(d,['creditor','purpose','balance','asOf','apr','terms','every'])===FAIL) return FAIL;
       if(!root.BudgetRules) return F.with('DATA_MISSING',{screen:route,detail:'BudgetRules'});
       var sch=root.BudgetRules.debtSchedule({balance:parseMoney(d.balance),apr:parseMoney(d.apr),terms:parseMoney(d.terms),every:parseMoney(d.every),asOf:d.asOf});
-      parts.push(bar('Add an item','add:choose','Save','save'),title('Add a debt'),note('n0','Amount still owed on the as-of date.','secondary','captionInk'),gap('labelGap'));
-      parts.push(fld('f:creditor','line','Creditor',d.creditor,'Add a creditor','field:creditor',false),fld('f:purpose','line','Purpose',d.purpose,'Add a purpose','field:purpose',false),fld('f:balance','line','Balance owed',d.balance===''?'':fmtMoney(parseMoney(d.balance)),'0.00','field:balance',true));
-      dateField(parts,'asOf','As-of date',d,ctx,'line');
-      parts.push(fld('f:apr','line','APR (%)',d.apr,'0','field:apr',false),fld('f:terms','line','Payments remaining',d.terms,'Add a number','field:terms',false),fld('f:every','line','Days between payments',d.every,'Add a number','field:every',false),gap('controlGap'));
-      parts.push(section('calc','Calculated'),fld('f:payment','line','Payment amount',sch.ok?fmtMoney(sch.payment):'','Not calculated yet','',true));
-      if(!sch.ok&&sch.errors&&sch.errors.length) parts.push(note('err',sch.errors[0],'secondary','muted'));
-      parts.push(note('calc-note','This amount is calculated. It is not an editable field.','secondary','captionInk'));
-      if(sch.ok&&sch.rows.length){ parts.push(gap('controlGap'),fld('f:first','line','First payment date',dateLabel(sch.rows[0].date),'','',false),note('then','Then every '+d.every+' days.','secondary','captionInk'));
-        sch.rows.slice(1,4).forEach(function(r,i){ parts.push(note('next'+i,dateLabel(r.date),'secondary','captionInk')); }); }
-      return {route:route,parts:parts};
+      o.payment=sch.ok?fmtMoney(sch.payment):''; o.error=!sch.ok&&sch.errors&&sch.errors.length?sch.errors[0]:false;
+      o.first=sch.ok&&sch.rows.length?sch.rows[0].date:false; o.next=sch.ok&&sch.rows.length?sch.rows.slice(1,4).map(function(r){ return r.date; }):[];
+      return o;
     }
     if(route==='add-item-form'||route==='schedule-editor'){
-      var edit=route==='schedule-editor';
       if(need(d,['name','date','time','repeat','mdays','every','amount'])===FAIL) return FAIL;
-      if(edit&&need(d,['scope'])===FAIL) return FAIL;
-      parts.push(bar(edit?'Today':'Add an item',edit?'nav:agenda':'add:choose',edit?'Save changes':'Save','save'),title(edit?'Edit scheduled item':'Add activity or cost'));
-      parts.push(note('n0',edit?'This saves the scheduled entry.':'The date comes from '+dayShort+'.','secondary','captionInk'),gap('labelGap'),section('item','Item'),fld('f:name','box','Name',d.name,'Add a name','field:name',false),section('timing','Timing'));
-      dateField(parts,'date','Date',d,ctx,'box');
-      timeField(parts,d,ctx,'Add a time');
-      repeatGroup(parts,d,'box');
-      parts.push(fld('f:amount','amount','Amount (USD)',d.amount,'0.00','field:amount',true));
-      if(edit){ parts.push(section('scope','Scope of this edit'),choice('scope:one','This time only','radio',d.scope==='one','scope:one','target'),choice('scope:future','This and future','radio',d.scope!=='one','scope:future','target'),gap('labelGap'),note('past','Past occurrences stay as they are.','secondary','captionInk')); }
-      return {route:route,parts:parts};
+      if(route==='schedule-editor'&&need(d,['scope'])===FAIL) return FAIL;
+      return o;
     }
-    if(route==='day-record'){
-      if(need(d,['name','date','amount','rec','recScope','actual'])===FAIL) return FAIL;
-      parts.push(bar(plain(d.name),'entry:actions','Save','save'),title('Record what happened'),note('n0',plain(d.name)+'  -  '+dateLabel(d.date)+'  -  '+fmtMoney(parseMoney(d.amount)),'secondary','captionInk'),gap('labelGap'));
-      parts.push(section('what','What happened'),choice('rec:planned','As planned','radio',d.rec==='planned','rec:planned','target'),choice('rec:diff','Different cost','radio',d.rec==='diff','rec:diff','target'));
-      if(d.rec==='diff') parts.push(gap('controlGap'),fld('f:actual','amount','Actual amount (USD)',d.actual,'0.00','field:actual',true));
-      parts.push(choice('rec:none','Did not happen','radio',d.rec==='none','rec:none','target'),gap('groupGap'),section('scope','Scope'));
-      parts.push(choice('scope:one','This occurrence only','radio',d.recScope==='one','scope:one','target'),choice('scope:future','This and future','radio',d.recScope==='future','scope:future','target'),gap('labelGap'),note('past','Past occurrences stay as they are.','secondary','captionInk'));
-      return {route:route,parts:parts};
-    }
+    if(route==='day-record'){ if(need(d,['name','date','amount','rec','recScope','actual'])===FAIL) return FAIL; return o; }
     if(route==='add-alt-form'||route==='add-req-form'){
       var isReq=route==='add-req-form';
       if(need(d,isReq?['rname','date','time','repeat','mdays','every','amount']:['aname','preferred','cname','date','time','repeat','mdays','every','amount'])===FAIL) return FAIL;
-      var cat=isReq?'':(d.cname?d.cname:d.category);
-      parts.push(bar(isReq?'Requirements':'Alternatives',isReq?'nav:plan-c':'add-alt:list',isReq?'Save':'Continue','save'),title(isReq?'New requirement':(cat?'New alternative in '+plain(cat):'New alternative')));
-      parts.push(note('n0',isReq?'This requirement is added to the review list.':'Preferred is a mark, not a selection. New alternatives start preferred.','secondary','captionInk'),gap('labelGap'));
-      if(isReq) parts.push(fld('f:rname','box','Name',d.rname,'Add a name','field:rname',true));
-      else parts.push(fld('f:aname','box','Name',d.aname,'Add a name','field:aname',true),choice('pref:star','Preferred','star',d.preferred!==false,'pref:star','row',{tag:'Star marks preferred'}));
-      parts.push(gap('controlGap'),section('timing','Timing'));
-      dateField(parts,'date','Date',d,ctx,'box');
-      timeField(parts,d,ctx,'Add a time');
-      repeatGroup(parts,d,'box');
-      parts.push(fld('f:amount','amount','Amount (USD)',d.amount,'0.00','field:amount',true));
-      if(!isReq) parts.push(note('cont','Continue to requirements review.','secondary','captionInk'));
-      return {route:route,parts:parts};
+      o.category=isReq?'':(d.cname?d.cname:d.category); return o;
     }
     if(route==='add-alt-category'){
       if(need(d,['category'])===FAIL) return FAIL;
-      var crow=planStep(ctx); if(crow===FAIL) return FAIL;
-      parts.push(bar(plain(crow.name),'add-alt:list','Next','add-alt:form'),title('Name the category'),note('n0',plain(crow.name)+' and its alternatives are choices for the same need. Name that need.','secondary','captionInk'),gap('labelGap'));
-      parts.push(fld('f:category','box','What do these choices have in common?',d.category,'Add a name','field:category',true),note('n1','You name the category. This step is only for the first alternative.','secondary','captionInk'));
-      return {route:route,parts:parts};
+      var crow=planStep(ctx); if(crow===FAIL) return FAIL; o.step=crow; return o;
     }
     if(route==='add-alt-list'||route==='plan-b'){
-      var r=planStep(ctx); if(r===FAIL) return FAIL;
-      parts.push(bar('Home','nav:home'),title(plain(r.name)));
-      parts=parts.concat(notes('n',[r.selectedName?plain(r.selectedName)+' is in use.':'No alternative is in use yet.','Preferred is a mark, not a selection.'])); parts.push(gap('labelGap'));
-      r.choices.forEach(function(c){ var on=c.ref===r.selected||c.id===r.selected, un=!!c.unavailable||c.tag==='Unavailable', ref=c.ref?c.ref:c.id;
-        parts.push(choice('alt:'+ref,plain(c.name?c.name:c.ref),un?'none':(c.preferred?'star':'check'),c.preferred?!!c.preferred:on&&!un,un?'':'choose:'+ref,'row',{bold:on&&!un,quiet:un,tag:un?'Unavailable':(on?'in use':(c.preferred?'Preferred':'')),tagInk:c.preferred&&!on&&!un?'mintInk':'captionInk'})); });
-      parts.push({c:'LinkRow',key:'add:alt',label:'+ Add an alternative',act:'add:alt',chevron:false,height:'target',role:'body'},gap('labelGap'),note('n2','Unavailable choices stay visible and are not selected.','secondary','captionInk'));
-      return {route:route,parts:parts};
+      var r=planStep(ctx); if(r===FAIL) return FAIL; o.step=r;
+      o.choices=r.choices.map(function(c){ var on=c.ref===r.selected||c.id===r.selected, un=!!c.unavailable||c.tag==='Unavailable', ref=c.ref?c.ref:c.id;
+        return {ref:ref,name:c.name?c.name:c.ref,off:un,preferred:!!c.preferred,on:c.preferred?!!c.preferred:on&&!un,inUse:on&&!un}; });
+      return o;
     }
     if(route==='plan-c'){
       if(D.field(ui,'choiceName',where)===FAIL) return FAIL;
       var RL=reviewReqs(ctx.atlas,ui), reqs=reqAnswers(ui), word={own:'Needs its own',reuse:'Reuse a copy',none:'Not needed'};
-      parts.push(bar('New alternative','add-alt:form'),title('Requirements for '+plain(ui.choiceName)));
-      parts=parts.concat(notes('n',['Carried over from the choice in use.','The current plan stays until you accept.'])); parts.push(gap('labelGap'));
-      RL.forEach(function(q){ var k=q.key, dv=reqs[k];
-        parts.push(section('req:'+k,plain(q.name),word[dv]?word[dv]:'Not decided'));
-        ['own','reuse','none'].forEach(function(v){ parts.push(choice('req:'+k+':'+v,word[v],'radio',dv===v,'req:'+k+':'+v,'target')); });
-        parts.push(gap('controlGap')); });
-      var resolved=RL.every(function(q){ return !!reqs[q.key]; });
-      parts.push({c:'LinkRow',key:'req:add',label:'+ Add requirement',act:'req:add',chevron:false,height:'target',role:'body'},gap('controlGap'),{c:'PrimaryBand',key:'accept',label:'Accept',act:'accept',enabled:resolved});
-      if(!resolved) parts.push(gap('controlGap'),note('n2','Accept is unavailable until every requirement is resolved.','secondary','captionInk'));
-      return {route:route,parts:parts};
+      o.reqs=RL.map(function(q){ var dv=reqs[q.key]; return {key:q.key,name:q.name,status:word[dv]?word[dv]:'Not decided',
+        options:['own','reuse','none'].map(function(v){ return {v:v,word:word[v],on:dv===v}; })}; });
+      o.resolved=RL.every(function(q){ return !!reqs[q.key]; });
+      return o;
     }
     if(route==='plan-switch-before'||route==='plan-switch-after'){
       if(D.field(ui,'choiceName',where)===FAIL) return FAIL;
       var prow=D.field(ctx.plan,'rows',where); if(prow===FAIL) return FAIL;
       var sr=prow.filter(function(q){return q.id===ui.step;})[0]; if(!sr) return F.with('DATA_MISSING',{screen:route,detail:'step '+ui.step});
       function inUse(q){ return q.selectedName&&q.selectedName!=='No alternative'?q.selectedName:q.name; }
-      var SRL=reviewReqs(ctx.atlas,ui), sreqs=reqAnswers(ui), sw={own:'Needs its own',reuse:'Reuse a copy',none:'Not needed'}, toNm=plain(ui.choiceName);
+      var SRL=reviewReqs(ctx.atlas,ui), sreqs=reqAnswers(ui), sw={own:'Needs its own',reuse:'Reuse a copy',none:'Not needed'};
       /* 1.8.124: After is the plan as Accept would leave it: the same switch Accept saves, applied to a copy of the atlas, so a requirement
          of the choice being left (a Reuse copy such as "Gas (Tesla)") is no longer a step, and one the switch adds is. A switch that cannot
          be prepared has no After and no Accept; its note says why. */
       var arow=afterPlan(ctx.atlas,ui,ctx.plan), before={}; prow.forEach(function(q){ before[q.id]=1; });
       function step(q,after){ var changed=q.id===sr.id||(after&&!before[q.id]); return {id:q.id,name:plain(q.name),use:plain(inUse(q)),changed:changed,
         reqs:after&&q.id===sr.id?SRL.map(function(x){ return plain(x.name)+': '+(sw[sreqs[x.key]]?sw[sreqs[x.key]]:'Not decided'); }):[]}; }
-      parts.push(bar('Requirements','nav:plan-c'),title('Review the switch'));
-      parts=parts.concat(notes('n',[plain(sr.name)+' switches from '+plain(inUse(sr))+' to '+toNm+' from '+dayLong+'.','The current plan is unchanged until you accept.'])); parts.push(gap('labelGap'));
-      parts.push({c:'BeforeAfter',key:'before',label:'Before',tint:'wash',steps:prow.map(function(q){ return step(q,false); })},gap('controlGap'));
-      if(!arow.ok){ parts.push(note('n2',arow.note,'body','ink'),gap('labelGap'),{c:'LinkRow',key:'keep',label:'Keep current',act:'keep',chevron:false,height:'target',role:'body'}); return {route:route,parts:parts}; }
-      parts.push({c:'BeforeAfter',key:'after',label:'After',tint:'mint',steps:arow.rows.map(function(q){ return step(q,true); })},gap('controlGap'));
-      parts.push(note('n2','Lavender is the step now; green is the step after you accept.','secondary','captionInk'),gap('labelGap'),{c:'PrimaryBand',key:'accept',label:'Accept',act:'accept',enabled:true},gap('controlGap'));
-      parts.push({c:'LinkRow',key:'keep',label:'Keep current',act:'keep',chevron:false,height:'target',role:'body'},gap('labelGap'),note('n3','Accept makes '+toNm+' the choice in use.','secondary','captionInk'));
-      return {route:route,parts:parts};
+      o.step=sr; o.from=inUse(sr); o.to=plain(ui.choiceName);
+      o.before=prow.map(function(q){ return step(q,false); });
+      o.after=arow.ok?arow.rows.map(function(q){ return step(q,true); }):false; o.afterNote=arow.ok?'':arow.note;
+      return o;
     }
-    return F.with('DATA_MISSING',{screen:route,detail:'no screen is built for '+route});
+    return o;
   }
   /* the plan step a screen is about: the one the person opened, from the plan model */
   function planStep(ctx){ var F=root.Exp7Fail, D=root.Exp7Components, FAIL=F.FAIL, where={screen:ctx.route};
