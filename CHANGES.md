@@ -623,3 +623,14 @@
 - `tests/layer-screens-data.mjs`: `Exp7Journal.run` refuses anything but Budget's run or an instance's `{ app, circuit,
   screens }`; with an instance's run its screens file is what a screen shows and its circuit is what a change comes from; an
   instance whose screens file isn't one fails alone; run back to Budget shows Budget's screens again.
+
+## 2026-12-06 — an instance's circuit and screens through the agent (branch `claude/project-thread-18ld30`, Exp7 1.8.168)
+
+- `tests/layer-composer.mjs`: composer 8 and the `app` route; Your instances lists each instance with where its run stands;
+  a brief writes the instance's app draft (`exp7-app-draft/1`) with the repo's circuit and screens; each draft is its own
+  fail point and the person's ask is kept over an older file; a result is checked (its screens read, its circuit loads with
+  no part left out) and one that fails says why and can be sent back as the ask; Try it and Approve give the record and
+  screens; an approved result in the repo reads as done; the app screen lays out at 390 and 1240.
+- The real bridge: `/apps` keeps app drafts in `FOLDER/apps`, apart from view drafts (`/drafts` never lists them, each
+  format refused at the other's path), an app draft for another id is refused, and `DELETE /apps/ID` is 405.
+- The Move test allows `1e-6` past the stage's edge (a float error the taller layout showed).
