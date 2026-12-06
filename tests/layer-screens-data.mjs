@@ -15,6 +15,12 @@
  *   circuit is what the changes come from; run back to Budget, Budget's own again.
  * - an instance's own art (1.8.169): its run carries its art pack, which Budget's screens draw; its gaps fail alone; with no
  *   art of its own (null, or not a pack) it has no pack at all, never Budget's; run back to Budget, Budget's art again.
+ * - free boxes (1.8.170, Matthew 2026-12-06: "Free boxes", and "it should change every copy of budget"): an app's layout view
+ *   puts each of Home's views in a box of its own; a box where the column puts it lays out the same views at the same places;
+ *   a view in a narrower box is laid out at the column's width and shrunk to fit its box, turned about its centre; a view with
+ *   no box is left out with nothing recorded; the views are drawn by depth; the boxes scale with the column; Exp7Journal.run
+ *   takes the layout view (a composer view of the app's sections) and Home is laid out from it, a layout that is not one fails
+ *   the run; Exp7Journal.preview lays Home out away from its page, as the composer draws an app's sections.
  * Made-up data only. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -137,29 +143,79 @@ export async function layerScreensData(load) {
     C.ok('the test instance loads (made-up circuit, the instance owning items of its own atlas)', circ !== FX.FAIL && !!circ.apps.app5, JSON.stringify(FX.records()));
     const art = JSON.parse(X.document.getElementById('art-budget-journal').textContent), AR = X.Exp7Art, budgetPack = AR.pack('budget');
     const ships = model(), bad = [null, {}, { app: 'budget', circuit: 1 }, { app: 'app5', circuit: circ.apps.app5.circuit }, { app: 'budget', circuit: circ.apps.app5.circuit, screens: mine, art: art },
-      { app: '1x', circuit: circ.apps.app5.circuit, screens: mine, art: art }, { app: 'app5', circuit: circ.apps.app5.circuit, screens: mine }, { app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: [] }];
-    C.ok('run refuses anything but { app: \'budget\' } or an instance\'s { app, circuit, screens, art } (APP_INVALID), and the run stays', bad.every(r => { const x = attempt(X, 'test.instance', () => J.run(r)); return x.failed && x.records.some(f => f.code === 'APP_INVALID'); }) && J.running() === 'budget');
+      { app: '1x', circuit: circ.apps.app5.circuit, screens: mine, art: art }, { app: 'app5', circuit: circ.apps.app5.circuit, screens: mine }, { app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: [] }, { app: 'budget' }, { app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: art }];
+    C.ok('run refuses anything but { app: \'budget\', layout } or an instance\'s { app, circuit, screens, art, layout } (APP_INVALID), and the run stays', bad.every(r => { const x = attempt(X, 'test.instance', () => J.run(r)); return x.failed && x.records.some(f => f.code === 'APP_INVALID'); }) && J.running() === 'budget');
     C.ok('Budget as it ships shows its own text (' + changed + ')', !!changed && !ships.failed && JSON.stringify(ships.value).includes(JSON.stringify(changed)) && !JSON.stringify(ships.value).includes('Changed in the instance'), JSON.stringify(ships.records));
     /* the instance's own art (1.8.169): a made-up pack name on a copy of Budget's art */
     const mineArt = JSON.parse(JSON.stringify(art)); mineArt.pack = 'made-up-instance';
-    const r1 = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: mineArt }));
+    const r1 = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: mineArt, layout: null }));
     const inst = model(), made = attempt(X, 'test.instance', () => J.budgetChange({ items: {} }, 'NewCost', { Item: 'x' }));
     C.ok('with the instance\'s run, its screens file is what the screen shows', !r1.failed && J.running() === 'app5' && !inst.failed && JSON.stringify(inst.value).includes('Changed in the instance'), JSON.stringify(inst.records));
     C.ok('...its art is what Budget\'s screens draw, assigned whole with nothing recorded', !r1.failed && r1.records.length === 0 && AR.pack('budget') !== budgetPack && AR.pack('budget').name === 'made-up-instance', JSON.stringify(r1.records));
     C.ok('...and its circuit is what a change comes from', !made.failed && JSON.stringify(made.value) === JSON.stringify([{ path: 'items/x', op: 'set', value: 7 }]), JSON.stringify(made));
     const gap = JSON.parse(JSON.stringify(mineArt)); gap.pieces.pop();
-    const rg = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: gap }));
+    const rg = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: gap, layout: null }));
     C.ok('an instance whose art leaves a slot undrawn runs, each gap recorded alone (ART_MISSING), never filled from Budget\'s art', !rg.failed && rg.records.length > 0 && rg.records.every(f => f.code === 'ART_MISSING' && /^art\.assign:budget:/.test(f.context))
       && AR.pack('budget').name === 'made-up-instance' && AR.pack('budget').pieces.size === art.pieces.length - 1, JSON.stringify(rg.records.slice(0, 2)));
-    const rn = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: null }));
+    const rn = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: null, layout: null }));
     C.ok('an instance with no art of its own runs with no pack at all (ART_MISSING, in context art.run:app5): Budget\'s art is not drawn in its place', !rn.failed && AR.pack('budget') === null
       && rn.records.length === 1 && rn.records[0].code === 'ART_MISSING' && rn.records[0].context === 'art.run:app5', JSON.stringify(rn.records));
-    const rx = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: { format: 'exp7-art-pack/2' } }));
+    const rx = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: { format: 'exp7-art-pack/2' }, layout: null }));
     C.ok('...and so does one whose art is not a pack', !rx.failed && AR.pack('budget') === null && rx.records.some(f => f.context === 'art.run:app5'), JSON.stringify(rx.records));
-    const badFile = attempt(X, 'test.instance', () => { J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: { format: 'exp7-screens/2' }, art: mineArt }); return J.screenModel(c.route, screenCtx(X, A, M, c.route)); });
+    const badFile = attempt(X, 'test.instance', () => { J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: { format: 'exp7-screens/2' }, art: mineArt, layout: null }); return J.screenModel(c.route, screenCtx(X, A, M, c.route)); });
     C.ok('an instance whose screens file is not one fails its screens alone (APP_INVALID, in context budget:screens:app5)', badFile.failed && badFile.records.some(f => f.code === 'APP_INVALID' && /budget:screens:app5/.test(f.context)), JSON.stringify(badFile.records));
-    const rb = attempt(X, 'test.instance', () => J.run({ app: 'budget' })), back = model();
+    const rb = attempt(X, 'test.instance', () => J.run({ app: 'budget', layout: null })), back = model();
     C.ok('run back to Budget shows Budget\'s own screens again', J.running() === 'budget' && !back.failed && JSON.stringify(canon(back.value)) === JSON.stringify(canon(ships.value)));
     C.ok('...and draws Budget\'s own art again, with nothing recorded', !rb.failed && rb.records.length === 0 && AR.pack('budget').name === art.pack && AR.pack('budget').pieces.size === art.pieces.length, JSON.stringify(rb.records)); }
+
+  /* free boxes (1.8.170): an app's sections in boxes of their own */
+  { const { W: X, A, M } = await homeCase(load, VARIANTS[0], HOME_STATES[0]), J = X.Exp7Journal, FX = X.Exp7Fail, SC = X.Exp7Screens;
+    const home = (w, sections) => attempt(X, 'test.boxes', () => J.homeLayout(Object.assign(homeInput(X, A, M, w), sections === undefined ? {} : { sections })));
+    const col = home(390, null);
+    C.ok('with no layout (sections null) Home is the column: the views at their places, drawn in place order', !col.failed && col.value.order === null && Object.keys(col.value.positions).join() === 'page,calendar,agenda,plan,links', JSON.stringify(col.records));
+    const BX = (x, y, w, h, turn) => ({ x, y, w, h, turn });
+    const asColumn = {}; Object.keys(col.value.positions).forEach((k, i) => { const q = col.value.positions[k]; asColumn[k] = { box: BX(q[0], q[1], q[2], q[3], 0), depth: i + 1 }; });
+    const same = home(390, asColumn);
+    C.ok('a box for each view where the column puts it lays out the same views at the same places, each only moved', !same.failed && JSON.stringify(same.value.positions) === JSON.stringify(col.value.positions)
+      && Object.keys(same.value.Ls).every(k => same.value.Ls[k].W === col.value.Ls[k].W && same.value.Ls[k].H === col.value.Ls[k].H && same.value.xf[k].slice(0, 4).join() === '1,0,0,1'), JSON.stringify(same.records));
+    const lowest = Math.max(...Object.values(col.value.positions).map(q => q[1] + q[3]));
+    /* viewPad is 8 in Budget's journal tokens; the column's page ends at the screens file's height instead */
+    C.ok('...and the page ends viewPad below the lowest box', !same.failed && same.value.H === Math.ceil(lowest + 8), same.value && [same.value.H, lowest].join());
+    const free = { page: { box: BX(0, 0, 390, 76, 0), depth: 1 }, calendar: { box: BX(20, 100, 200, 220, 10), depth: 3 }, links: { box: BX(0, 400, 390, 175, 0), depth: 2 } };
+    const fr = home(390, free), cal = fr.value && fr.value.Ls.calendar, M0 = fr.value && fr.value.xf.calendar, k0 = cal ? Math.min(200 / cal.W, 220 / cal.H) : 0;
+    C.ok('a view with no box is left out, with nothing recorded', !fr.failed && fr.records.length === 0 && Object.keys(fr.value.Ls).sort().join() === 'calendar,links,page', JSON.stringify(fr.records));
+    C.ok('a view in a box narrower than the column is laid out at the column\'s width and shrunk to fit its box, wide and high (never grown)', !fr.failed && cal.W === 390 && Math.abs(Math.hypot(M0[0], M0[1]) - k0) < 1e-9 && k0 < 1
+      && Math.abs(Math.atan2(M0[1], M0[0]) * 180 / Math.PI - 10) < 1e-9, JSON.stringify(M0));
+    const ctr = [M0[0] * cal.W / 2 + M0[2] * cal.H / 2 + M0[4], M0[1] * cal.W / 2 + M0[3] * cal.H / 2 + M0[5]];
+    C.ok('...centred across its box and turned about the box\'s centre', Math.abs(ctr[0] - 120) < 1e-6 && Math.abs(ctr[1] - (100 + cal.H * k0 / 2)) < 1e-6, JSON.stringify(ctr));
+    C.ok('...its place on the page is the bounds of its turned box, and its hits are mapped with it', JSON.stringify(fr.value.positions.calendar) === JSON.stringify(SC.mapRect(M0, [0, 0, cal.W, cal.H])));
+    C.ok('the views are drawn by depth, lowest first', !fr.failed && fr.value.order.join() === 'page,links,calendar', fr.value && fr.value.order.join());
+    const wide = home(1440, free);
+    C.ok('the boxes scale with the column: at 1440 the column is wider, and so is every box', !wide.failed && wide.value.colW > 390 && Math.abs(wide.value.positions.links[2] - wide.value.colW) < 1e-9 && wide.value.positions.links[0] === wide.value.padX, JSON.stringify(wide.value && wide.value.positions.links));
+    /* the run takes the layout view */
+    const CO = X.Exp7Composer, view = (layers) => ({ format: CO.REPO.format, id: 'budget', name: 'Budget (every copy)', layers });
+    const lv = view([{ id: 'calendar', name: 'Calendar', box: BX(20, 100, 200, 220, 10), depth: 3, section: 'calendar' }, { id: 'links', name: 'Links', box: BX(0, 400, 390, 175, 0), depth: 2, section: 'links' }, { id: 'page', name: 'Page', box: BX(0, 0, 390, 76, 0), depth: 1, section: 'page' }]);
+    const rl = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: lv })), byRun = home(390);
+    C.ok('a run with a layout lays Home out in its boxes', !rl.failed && rl.records.length === 0 && !byRun.failed && JSON.stringify(byRun.value.positions) === JSON.stringify(fr.value.positions) && byRun.value.order.join() === 'page,links,calendar', JSON.stringify(rl.records.concat(byRun.records)));
+    const art = { id: 'sky', name: 'Sky', box: BX(0, 0, 10, 10, 0), depth: 4, art: [{ name: 'sky.json', sha256: 'a'.repeat(64) }] };
+    const badRuns = [view([]), view([lv.layers[0], art]), { format: 'exp7-view/4', id: 'budget', name: 'x', layers: lv.layers }, 'layout'];
+    C.ok('a layout that is not a view of the app\'s sections fails the run, and the run stays', badRuns.every(b => { const x = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: b })); return x.failed; })
+      && JSON.stringify(home(390).value.positions) === JSON.stringify(fr.value.positions));
+    const back = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: null })), colAgain = home(390);
+    C.ok('run with no layout: the column again', !back.failed && !colAgain.failed && colAgain.value.order === null && JSON.stringify(colAgain.value.positions) === JSON.stringify(col.value.positions));
+    /* the preview the composer draws */
+    FX.clear(); const pv = await J.preview({ atlas: A, file: null, sections: free, hostW: 390, day: HOME_STATES[0].day });
+    C.ok('preview lays Home out away from its page, in the boxes given, as the page would', pv !== FX.FAIL && JSON.stringify(pv.positions) === JSON.stringify(fr.value.positions) && pv.order.join() === 'page,links,calendar', JSON.stringify(FX.records()));
+    const pc = await J.preview({ atlas: A, file: null, sections: null, hostW: 390, day: HOME_STATES[0].day });
+    C.ok('...and with no sections, the column as it ships', pc !== FX.FAIL && JSON.stringify(pc.positions) === JSON.stringify(col.value.positions));
+    /* the renderer shipped turns a group with groups inside it only by half turns, and every view has its scroll group: a section
+       turned any other way fails alone where it is drawn (poseView), scaled, moved and half-turned sections draw */
+    const JV = X.JRViews, core = await JV.core(), L0 = fr.value.Ls.calendar, sc = core.createScene(L0.W, L0.H, 1); sc.load(JV.fullDL(L0, L0.W, L0.H));
+    const pose = (m, t) => attempt(X, 'test.pose', () => JV.poseView(sc, m, t, { app: 'budget', component: 'calendar' }));
+    const pq = pose([0.5, 0, 0, 0.5], [10, 20]), ph = pose([-1, 0, 0, -1], [L0.W, L0.H]), pt = pose([M0[0], M0[1], M0[2], M0[3]], [0, 0]);
+    C.ok('poseView scales, moves and half-turns a whole view', !pq.failed && pq.value === true && !ph.failed && ph.value === true, JSON.stringify([pq.records, ph.records]));
+    C.ok('...and a view turned any other way fails as its section\'s own failure (COMPONENT_INVALID, saying the turn), changing nothing', pt.failed && pt.records.length === 1
+      && pt.records[0].code === 'COMPONENT_INVALID' && pt.records[0].component === 'calendar' && /half turns/.test(pt.records[0].detail) && /turned 10 degrees/.test(pt.records[0].detail), JSON.stringify(pt.records));
+    sc.free(); }
   return C;
 }
