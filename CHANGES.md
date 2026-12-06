@@ -647,3 +647,22 @@
 - `tests/layer-screens-data.mjs`: an instance's run assigns its own pack to Budget's screens; a slot it leaves undrawn fails
   alone; no art, or art that is not a pack, leaves no pack (`ART_MISSING` in `art.run:ID`), never Budget's; running Budget
   again restores Budget's pack.
+
+## 2026-12-06 — tests for Exp7 1.8.170 (an app's layout: its sections as layers in free boxes)
+
+- `tests/layer-screens-data.mjs`: runs carry `layout` (exactly; a run without it fails). Free boxes: a box for each view where
+  the column puts it lays out the same places; the page ends viewPad below the lowest box; a view with no box is left out;
+  a box narrower than the column lays its view out at the column's width and shrinks it to fit; turns and centring; places
+  mapped through each view's transform; drawing order by depth; boxes scale with the column at 1440. A run with a layout of
+  sections lays Home in it; layouts that are not views of the sections fail; running with `null` gives the column back.
+  `Exp7Journal.preview` with and without sections.
+- `tests/layer-composer.mjs`: Your apps has Layout for a copy and an instance; an empty layout is refused; `AppView` makes a
+  layer per section, bottom first, established and pushed as made, and round trips through `fromRepo`; sections that repeat,
+  are not named, have art or are in a group fail; the Sections view has no Add layer, Tick, Open or groups, and the composer
+  refuses each; Layout again opens the view; Move; `onStage` gives the sections to draw, and null for a view of art layers.
+  Deleting an instance now also names its layout.
+- `tests/layer-screens-data.mjs`: `JRViews.poseView` scales, moves and half-turns a whole view; any other turn fails as that
+  section's own failure (`COMPONENT_INVALID`, saying the turn), because the renderer the lean ships turns a group with groups
+  inside it only by half turns.
+- `tests/layer-composer.mjs`: an instance's layout is its own view next to every copy's; deleting the instance takes it out of
+  the composer and closes it, and every copy's stays.

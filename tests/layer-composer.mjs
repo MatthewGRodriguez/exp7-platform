@@ -76,6 +76,13 @@
  *   covers before it can be tried or approved; what it changes is counted by piece; Try it and Approve carry it.
  * - deleting an app of the person's own (1.8.169): Your apps lists every copy, instance and app made from views with Delete;
  *   Delete it only after Delete; appGone forgets the app, its run and its app screen; the bridge deletes an app draft.
+ * - an app's layout (1.8.170, Matthew 2026-12-06: "Whether making a copy or instance in the composer the app itself will show
+ *   as a view ... everything can be edited as layers", "it should change every copy of budget", "Free boxes"): a section layer
+ *   is { id, name, box, depth, section } (exp7-view/5), with no art and no stages; the circuit's AppView makes the view from the
+ *   app's sections, each a layer at its own depth; it is established at once and goes to the atlas repo; Your apps has Layout
+ *   for a copy and an instance, a copy's layout is the view budget, shared by every copy, an instance's its own id; the layers
+ *   view of an app's layout lists its sections with no Tick, Open, Add layer, Save as app or groups, and refuses them; onStage
+ *   gives the shell what to draw under the stage.
  * Made-up data only. */
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
@@ -985,7 +992,7 @@ export async function layerComposer(load) {
     C.ok('Keep it leaves the app as it is', CO.act(ia, 'composer:appkeep') === true && ia.deleting === null && !!ia.yours.app4);
     CO.act(ia, 'composer:appdrop:app3');
     const li = await lay(ia, 1240);
-    C.ok('for an instance it says its screens, art and entries go too', !li.failed && texts(li.L).some(t => /^Delete Mine\? Its app record, screens and art go from your atlas repo, and its entries from this computer\./.test(t)), JSON.stringify(li.records));
+    C.ok('for an instance it says its screens, art, layout and entries go too', !li.failed && texts(li.L).some(t => /^Delete Mine\? Its app record, screens, art and layout go from your atlas repo, and its entries from this computer\./.test(t)), JSON.stringify(li.records));
     C.ok('Delete it, after Delete, passes (the shell then deletes the files)', CO.act(ia, 'composer:appdelete:app3') === true && ia.deleting === null);
     { const g = CO.start(); CO.act(g, 'composer:dismiss'); CO.yours(g, YO); CO.mine(g, [{ id: 'app3', name: 'Mine' }]); CO.act(g, 'composer:appedit:app3'); g.apps.app3 = { name: 'Mine', run: null }; g.appLeft.app3 = 'x';
       CO.appGone(g, 'app3');
@@ -1092,6 +1099,48 @@ export async function layerComposer(load) {
     C.ok('the prompt tells the agent about app drafts: where they are, what it writes and what it never writes', /8\. Instances\./.test(CO.steps()) && /~\/Exp7\/drafts\/apps\/ID\.json, exp7-app-draft\/2/.test(CO.steps())
       && /result is yours: null until you write \{ round, text, circuit, screens, art \}/.test(CO.steps().replace(/\s+/g, ' ')) && /When from\.art is null, make the whole pack/.test(CO.steps().replace(/\s+/g, ' '))
       && /round is the round of the ask you answer: 0 for the brief, then asked\.round/.test(CO.steps().replace(/\s+/g, ' ')) && /Never copy app drafts into the atlas repo yourself/.test(CO.steps())); }
+
+  /* an app's layout (1.8.170): its sections as layers */
+  { const BX = (x, y, w, h, turn) => ({ x, y, w, h, turn }), sec = (k, y, h) => ({ section: k, name: k[0].toUpperCase() + k.slice(1), box: BX(0, y, 390, h, 0) });
+    const SECS = [sec('page', 0, 76), sec('calendar', 60, 448), sec('agenda', 520, 168), sec('plan', 730, 112), sec('links', 860, 175)];
+    const s = CO.start(); CO.act(s, 'composer:dismiss'); CO.yours(s, [{ id: 'app5', name: 'My copy', kind: 'copy' }, { id: 'app6', name: 'Mine', kind: 'instance' }, { id: 'app7', name: 'Views', kind: 'views' }]);
+    const y0 = await lay(s, 760);
+    C.ok('Your apps has Layout for a copy and an instance, and none for an app made from views', !y0.failed && y0.hits.includes('composer:applayout:app5') && y0.hits.includes('composer:applayout:app6') && !y0.hits.includes('composer:applayout:app7'), JSON.stringify(y0.records));
+    F.clear();
+    C.ok('a layout with no sections is not made, and the note says why', CO.layout(s, 'budget', 'Budget (every copy)', []) === F.FAIL && !s.atlas.views.budget && /no sections to lay out/.test(s.note.text));
+    F.clear(); const made = CO.layout(s, 'budget', 'Budget (every copy)', SECS), v = s.atlas.views.budget;
+    C.ok('the circuit\'s AppView makes the view from the app\'s sections: one layer each, bottom first at depths 1 to 5, top first in the list, each its section', made === true && F.records().length === 0 && !!v
+      && v.layers.map(l => [l.id, l.section, l.depth].join(':')).join() === 'links:links:5,plan:plan:4,agenda:agenda:3,calendar:calendar:2,page:page:1' && CO.appView(v) && s.view === 'budget' && s.route === 'layers', JSON.stringify(F.records()));
+    CO.repo(s, []); const tp = CO.toPush(s), est = CO.established(s, 'budget');
+    C.ok('it is established as made (a section has no art and no stages) and goes to the atlas repo as views/budget.json', !!est && tp.length === 1 && tp[0].id === 'budget' && tp[0].send.length === 0
+      && tp[0].file.format === 'exp7-view/5' && tp[0].file.layers.every(l => Object.keys(l).sort().join() === 'box,depth,id,name,section'), JSON.stringify(tp));
+    const back = CO.fromRepo('budget', JSON.parse(JSON.stringify(tp[0].file)));
+    C.ok('...and reads back from the repo as it was', back !== F.FAIL && JSON.stringify(back.layers) === JSON.stringify(v.layers));
+    const f0 = tp[0].file, L1 = (o) => Object.assign({}, f0, { layers: [Object.assign({}, f0.layers[0], o)].concat(f0.layers.slice(1)) });
+    const badSec = { 'a section named twice': L1({ section: 'plan' }), 'a section that is not a name': L1({ section: 'a b' }), 'a section with art': L1({ art: JS('x') }), 'a section in a group': L1({ group: 'group1' }) };
+    const through = Object.keys(badSec).filter(k => F.context('t', () => CO.fromRepo('budget', badSec[k]), () => {}) !== F.FAIL);
+    C.ok('each wrong section fails the file: named twice, not a name, with art, in a group', through.length === 0, through.join());
+    const y1 = await lay(s, 760);
+    C.ok('its layers view lists the sections, each with no Tick and no Open, and has no Add layer, Save as app or groups', !y1.failed && y1.records.length === 0 && ['links', 'plan', 'agenda', 'calendar', 'page'].every(k => y1.hits.includes('composer:pick:' + k) && y1.hits.includes('composer:remove:' + k) && !y1.hits.includes('composer:tick:' + k) && !y1.hits.includes('composer:open:' + k))
+      && !y1.hits.includes('composer:add') && !y1.hits.includes('composer:app') && !y1.L.nodes.some(n => n.tf === 'layer' || n.tf === 'app') && texts(y1.L).includes('Sections') && texts(y1.L).some(t => /^Depth 2 of 5\. A section of the app/.test(t)), JSON.stringify(y1.records));
+    F.clear(); const ad = CO.act(s, 'composer:add'), adn = s.note.text; F.clear(); const tk = CO.act(s, 'composer:tick:plan'), tkn = s.note.text; F.clear(); const op = CO.act(s, 'composer:open:plan'), opn = s.note.text;
+    C.ok('no layer is added to it, and a section is not ticked or opened: each says why', ad === F.FAIL && /only its sections/.test(adn) && tk === F.FAIL && /does not go in a group/.test(tkn) && op === F.FAIL && /has no stages/.test(opn) && s.route === 'layers');
+    s.note = null; F.clear(); const again = CO.layout(s, 'budget', 'other', null);
+    C.ok('Layout again opens the view it has, made from nothing new', again === true && s.atlas.views.budget.name === 'Budget (every copy)' && s.atlas.views.budget.layers.length === 5);
+    s.pick = 'calendar'; F.clear(); s.fields.x = '30'; s.fields.y = '90'; const mv = CO.act(s, 'composer:xy');
+    C.ok('a section moves like any layer, and the move goes to the atlas repo at once', mv !== F.FAIL && s.atlas.views.budget.layers.find(l => l.id === 'calendar').box.x === 30 && CO.toPush(s).length === 1, JSON.stringify(F.records()));
+    s.hidden.budget = { agenda: true }; await lay(s, 760); const on = CO.onStage(s);
+    C.ok('onStage gives the shell each section bottom first with its box as it is now, its kept box, depth and whether it is hidden', !!on && on.view === 'budget' && on.sections.map(x => x.section).join() === 'page,calendar,agenda,plan,links'
+      && on.sections[1].box.x === 30 && on.sections[2].hidden === true && on.sections[0].hidden === false && on.frame.s > 0, JSON.stringify(on).slice(0, 300));
+    const art = CO.start(); CO.act(art, 'composer:dismiss'); CO.repo(art, [{ id: 'home', value: gview() }]); art.view = 'home'; await lay(art, 760);
+    C.ok('a view of art layers has no onStage', CO.onStage(art) === null);
+    /* an instance's layout is views/ID.json, and goes with the instance */
+    F.clear(); CO.layout(s, 'app6', 'Mine', SECS); CO.repo(s, []);
+    C.ok('an instance\'s layout is its own view, named by its id, alongside every copy\'s', s.view === 'app6' && !!s.atlas.views.app6 && !!s.atlas.views.budget && CO.toPush(s).some(p => p.id === 'app6'), JSON.stringify(F.records()));
+    F.clear(); CO.appGone(s, 'app6');
+    C.ok('deleting the instance takes its layout view out of the composer and closes it, and every copy\'s stays', F.records().length === 0 && !s.atlas.views.app6 && s.removed.app6 === true && s.view === null && s.route === 'layers'
+      && !!s.atlas.views.budget && !s.yours.app6 && CO.onStage(s) === null, JSON.stringify(F.records()));
+  }
 
   /* the real bridge script, on a made-up folder */
   const dir = mkdtempSync(join(tmpdir(), 'exp7-bridge-')), py = join(dir, 'exp7-bridge.py'), drafts = join(dir, 'drafts');
