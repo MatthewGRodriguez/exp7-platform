@@ -1147,6 +1147,11 @@ that copy alone: "it should change every copy of budget". Asked how Budget's sec
   A view with no box is left out, with nothing recorded. The views are drawn by depth, lowest first. The page is the lowest
   box's bottom plus `viewPad`. `xf[name]` is each view's affine map to the page, which the page draws with
   (`scene.setGroupPose`) and hits through.
+- **Turns wait on the renderer.** The renderer Exp7 ships turns a group that has groups inside it only by half turns (0 or 180
+  degrees), and every view has its scroll group, so a section turned any other way fails alone where it is drawn, on Home and on
+  the composer's stage (`JRViews.poseView`, `COMPONENT_INVALID` saying the turn, contexts `home.section:NAME` and
+  `composer.sections`), and the rest draws. The turn stays in the layout. The renderer in exp7-jrender that turns any group
+  (projective groups) lifts this once it ships in the lean.
 - **When a copy or an instance opens**, the shell reads its layout and `Exp7Journal.run` takes
   `{ app: 'budget', layout }` or `{ app, circuit, screens, art, layout }` (exactly). A layout file that is not there is
   `null`: the column. One that can't be read, or is not a view of the app's sections, fails alone (recorded, context

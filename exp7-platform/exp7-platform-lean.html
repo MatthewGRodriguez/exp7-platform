@@ -6416,7 +6416,15 @@ async function selfTest(){ await boot(); const out={};
   const Lr=layout(d1,220); const rb=Lr.tboxes.find(t=>t.kind==='rich'); const rLay=rb?CORE.richLayout([{text:'Plan risk: ',size:rb.size,color:0xffffffff},{text:'CRITICAL',size:rb.size,color:0xffffffff,bold:true},{text:' days and ',size:rb.size,color:0xffffffff},{text:'MODERATE',size:rb.size,color:0xffffffff,italic:true},{text:' slack use the same legend.',size:rb.size,color:0xffffffff}],{maxw:rb.maxw,lineHeight:rb.lh,font:FONT,boldFont:FONTB}):null;
   out.rich={boxes:Lr.tboxes.length,kinds:Lr.tboxes.map(t=>t.kind),hasRich:!!rb,height:rb&&rb.height,count:rb&&rb.count,lh:rb&&rb.lh,coreHeight:rLay&&rLay.height,sane:!!(rb&&rb.lh<=3&&rb.height<=rb.size*rb.lh*rb.count+2&&rb.height<80)};
   out.pipelines=GC.builds||0; out.users=GC.users; out.boldFont=FONTB; out.MOD=!!MOD; out.RS=!!RS; out.TextField=typeof TextField==='function'; return out; }
-window.JRViews={layout,items,View,boot,core,__core:()=>CORE,fontId,fontIds,fullDL,diff,unitsOf,units,fillState,GID,selfTest,gc:()=>GC,metrics:name=>CORE.metrics(fontId(name)),mem:()=>CORE?CORE.wasmBytes():0,viewStore:()=>window.Exp7ViewStore,MOD,RS,ViewStates:()=>window.JRender&&window.JRender.ViewStates,ID_BANDS:{textFieldHigh:[0x1,0x2,0x4,0x5,0x7],hostFields:0x50000000,tfXor:{group:0x40000000,content:0x20000000,caret:0x10000000}}};
+/* poseView(scene, m, t, where) -> true, or FAIL (1.8.170, free boxes): a whole view scaled, turned and moved in its scene (group 0).
+ * The renderer turns a group only by half turns while it has groups inside it, as every view does (its scroll group), so any
+ * other turn fails here, as its section's own failure, and the caller leaves that view out; the rest draws (strict fail and
+ * carry on). Shipping the renderer that turns any group (exp7-jrender, projective groups) lifts it. */
+function poseView(scene,m,t,where){ const F=window.Exp7Fail, r=scene.x.jrd_group_pose(scene.h,0,m[0],m[1],m[2],m[3],0,0,t[0],t[1],1);
+  if(r===-3) return F.with('COMPONENT_INVALID',Object.assign({detail:'this renderer turns a view only by half turns (0 or 180 degrees); this one is turned '+Math.round(Math.atan2(m[1],m[0])*180/Math.PI)+' degrees'},where));
+  if(r<0) return F.with('COMPONENT_INVALID',Object.assign({detail:'the renderer refused its place ('+r+')'},where));
+  scene.kick(); return true; }
+window.JRViews={layout,items,View,boot,poseView,core,__core:()=>CORE,fontId,fontIds,fullDL,diff,unitsOf,units,fillState,GID,selfTest,gc:()=>GC,metrics:name=>CORE.metrics(fontId(name)),mem:()=>CORE?CORE.wasmBytes():0,viewStore:()=>window.Exp7ViewStore,MOD,RS,ViewStates:()=>window.JRender&&window.JRender.ViewStates,ID_BANDS:{textFieldHigh:[0x1,0x2,0x4,0x5,0x7],hostFields:0x50000000,tfXor:{group:0x40000000,content:0x20000000,caret:0x10000000}}};
 })();
 
 
@@ -13318,7 +13326,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       if(k!=='selector') JV.units(v.scene).sync(Ls[k],true); /* 1.8.123: its looping nodes posed at their still phase */
       var p=k==='selector'?[0,0,colW,H]:positions[k];
       /* 1.8.170: a view in a free box is scaled and turned in its scene (the whole scene, group 0), its scene the box's bounds */
-      if(k!=='selector'){ var M=xf[k]; if(!(M[0]===1&&M[1]===0&&M[2]===0&&M[3]===1&&M[4]===p[0]&&M[5]===p[1])) v.scene.setGroupPose(0,[M[0],M[1],M[2],M[3]],[0,0],[M[4]-p[0],M[5]-p[1]],1); }v.scene.onevent=function(e){var nodes=k==='selector'?self.overlayNodes:Ls[k].nodes,n=nodes.find(function(q){return q.id===e.id;});if(!n)return;
+      if(k!=='selector'){ var M=xf[k]; if(!(M[0]===1&&M[1]===0&&M[2]===0&&M[3]===1&&M[4]===p[0]&&M[5]===p[1])&&root.Exp7Fail.context('home.section:'+k,function(){ return JV.poseView(v.scene,[M[0],M[1],M[2],M[3]],[M[4]-p[0],M[5]-p[1]],{app:'budget',screen:'home',component:k}); },function(f){ root.Exp7Fail.record(f); })===root.Exp7Fail.FAIL) return; }v.scene.onevent=function(e){var nodes=k==='selector'?self.overlayNodes:Ls[k].nodes,n=nodes.find(function(q){return q.id===e.id;});if(!n)return;
         if(n.looks){self.pointer(k,n,e.kind);}else if((e.kind===J.EV.ENTER||e.kind===J.EV.LEAVE)&&n.hov!=null){v.scene.patch(new J.Patch().colorItem(n.id,0,e.kind===J.EV.ENTER?n.hov:n.base));self.r.draw();}if(e.kind===J.EV.CLICK&&n.vm)Promise.resolve(self.act(n.vm.act,k,n)).catch(function(err){self.status.textContent='Selection failed: '+String(err.message?err.message:err);});
       };list.push([v,p[0],p[1]-self.scrollY,p[2],p[3]]);});
     this.drawOrder=order;this.entries=this.store.compose(this.r,list);
@@ -16999,7 +17007,7 @@ async function composerUnder(){const C=window.Exp7Composer,F=window.Exp7Fail,V=C
  const f=on.frame,q=on.rect,list=[];
  on.sections.forEach(x=>{const L=CM.under.Ls[x.section],sc=CM.under.scenes[x.section];if(!L||!sc||x.hidden)return;
   const B=window.Exp7Screens.boxMap(x.box,1,0,L);
-  sc.setGroupPose(0,[f.s*B[0],f.s*B[1],f.s*B[2],f.s*B[3]],[0,0],[f.s*B[4]+f.ox-q[0],f.s*B[5]+f.oy-q[1]],1);
+  if(F.context("composer.sections",()=>window.JRViews.poseView(sc,[f.s*B[0],f.s*B[1],f.s*B[2],f.s*B[3]],[f.s*B[4]+f.ox-q[0],f.s*B[5]+f.oy-q[1]],{app:on.view,component:x.section}),g=>{if(CM.underRefused!==CM.under.key+"|"+x.section+"|"+x.box.turn)F.record(g);CM.underRefused=CM.under.key+"|"+x.section+"|"+x.box.turn})===F.FAIL)return;
   list.push({id:"section:"+x.section,scene:sc,rect:q})});
  V.setUnder(list);V.r.draw();underFollow()}
 /* the sections follow the composer's page as it scrolls */
@@ -17668,7 +17676,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.169",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.170",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
