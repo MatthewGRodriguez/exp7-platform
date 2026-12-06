@@ -612,6 +612,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-06 04:50 CT, Claude (a view saved as an app, 1.8.164)
+
+- Matthew: "next we need to make it so we can save a view as a user app, and also make it so that the platform apps can be opened and edited in the composer app, then saved as a new user app". Then: "You should be able to change everything, including the logic of things..etc", and "Also we need to be able to save groups in a way where we can instance them or simply copy them, we need a way to group layers".
+- Done in 1.8.164, the first of three steps: on an established view the composer shows App name and Save as app, which writes apps/ID.json in the person's atlas repo. App records are now exp7-app/2 with a views list (view ids in the atlas repo, each once, at most 64); an exp7-app/1 record fails with no hint and is left out. Apps lists the person's apps after the built-ins, and opening one draws its views live from the atlas repo, each layer and each view its own fail point. The built-ins (Budget, composer) list no views and are unchanged.
+- Next: grouping layers, with a saved group placed again as a linked instance or as a plain copy; then opening a built-in in the composer as a copy where layout, art and logic all change, saved as a new user app, with the built-in left as it ships.
+- Chrome check on Matthew's Mac (2026-12-06), made-up data through a stand-in atlas repo: saving "Sunny hill app" wrote an exp7-app/2 record with views ["home"]; Apps listed it and left the old /1 record out; it drew all three layers at 1080 and 390 wide. The check found the app page 32 pixels wider than its padding, fixed in the same version. Tests in exp7-jrender `tests/layer-composer.mjs`.
+
 ### 2026-12-05 15:13 CT, Claude (Move moves the layer, and a drag on the stage never scrolls the page, 1.8.163)
 
 - Matthew: "When I drag vertically the scroll jumps then resets the position", "just moving horizontally it scrolls vertically", "I think the move button moves the grid not the layer", "it should move the layer".
