@@ -9,6 +9,10 @@
  * - Budget's screens (the screens-budget block) read with no failure, cover every one of Budget's 19 routes besides Home's,
  *   and every screen case of fixtures/screens.mjs, on each made-up atlas, gives the same parts as the previous release did
  *   when its screens were code (8793766, 1.8.164; EXP7_SCREENS_PREV or EXP7_SCREENS_PREV_REF pick another).
+ * - an instance of Budget (1.8.167, Matthew 2026-12-06: "make it so that the platform apps can be opened and edited in the
+ *   composer app, then saved as a new user app"): Exp7Journal.run takes Budget as it ships or an instance's own circuit and
+ *   screens file, and refuses anything else; with an instance's run, its screens file is what the screens show and its
+ *   circuit is what the changes come from; run back to Budget, Budget's own again.
  * Made-up data only. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -119,5 +123,26 @@ export async function layerScreensData(load) {
     hn++; C.ok(variant + ' / Home ' + st.name + ' at ' + width + ': the same layout as when Home was code', out[0] === out[1] && !out[0].startsWith('FAIL'), out[0].slice(0, 200) + ' | ' + out[1].slice(0, 200));
   }
   C.info('Home cases compared', hn);
+
+  /* an instance of Budget (1.8.167): its own screens file and circuit */
+  { const c = SCREEN_CASES[0], { W: X, A, M } = await screenCase(load, VARIANTS[0], c), J = X.Exp7Journal, FX = X.Exp7Fail;
+    const block = JSON.parse(X.document.getElementById('screens-budget').textContent), mine = JSON.parse(JSON.stringify(block));
+    const changed = 'Tap an item to change it or record what happened.', at = JSON.stringify(mine.screens[c.route]);
+    mine.screens[c.route] = JSON.parse(at.split(JSON.stringify(changed)).join(JSON.stringify('Changed in the instance')));
+    const model = () => attempt(X, 'test.instance', () => J.screenModel(c.route, screenCtx(X, A, M, c.route)));
+    const circ = X.Exp7AtlasApps.load({ builtIn: JSON.parse(X.document.getElementById('builtin-apps').textContent).apps, atlas: [{ format: 'exp7-app/3', id: 'app5', name: 'Mine', language: X.Exp7Lang.version(), owns: ['items'], using: [], uses: [], views: [],
+      circuit: 'atlas := struct{items:[string]int}\nPut(Item:string)<transacts><decides>:void = { set Atlas.items[Item] = 7 }\nNewCost.Subscribe(Put)\n', base: { app: 'budget', as: 'instance' } }] });
+    C.ok('the test instance loads (made-up circuit, the instance owning items of its own atlas)', circ !== FX.FAIL && !!circ.apps.app5, JSON.stringify(FX.records()));
+    const ships = model(), bad = [null, {}, { app: 'budget', circuit: 1 }, { app: 'app5', circuit: circ.apps.app5.circuit }, { app: 'budget', circuit: circ.apps.app5.circuit, screens: mine }, { app: '1x', circuit: circ.apps.app5.circuit, screens: mine }];
+    C.ok('run refuses anything but { app: \'budget\' } or an instance\'s { app, circuit, screens } (APP_INVALID), and the run stays', bad.every(r => { const x = attempt(X, 'test.instance', () => J.run(r)); return x.failed && x.records.some(f => f.code === 'APP_INVALID'); }) && J.running() === 'budget');
+    C.ok('Budget as it ships shows its own text (' + changed + ')', !!changed && !ships.failed && JSON.stringify(ships.value).includes(JSON.stringify(changed)) && !JSON.stringify(ships.value).includes('Changed in the instance'), JSON.stringify(ships.records));
+    const r1 = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine }));
+    const inst = model(), made = attempt(X, 'test.instance', () => J.budgetChange({ items: {} }, 'NewCost', { Item: 'x' }));
+    C.ok('with the instance\'s run, its screens file is what the screen shows', !r1.failed && J.running() === 'app5' && !inst.failed && JSON.stringify(inst.value).includes('Changed in the instance'), JSON.stringify(inst.records));
+    C.ok('...and its circuit is what a change comes from', !made.failed && JSON.stringify(made.value) === JSON.stringify([{ path: 'items/x', op: 'set', value: 7 }]), JSON.stringify(made));
+    const badFile = attempt(X, 'test.instance', () => { J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: { format: 'exp7-screens/2' } }); return J.screenModel(c.route, screenCtx(X, A, M, c.route)); });
+    C.ok('an instance whose screens file is not one fails its screens alone (APP_INVALID, in context budget:screens:app5)', badFile.failed && badFile.records.some(f => f.code === 'APP_INVALID' && /budget:screens:app5/.test(f.context)), JSON.stringify(badFile.records));
+    J.run({ app: 'budget' }); const back = model();
+    C.ok('run back to Budget shows Budget\'s own screens again', J.running() === 'budget' && !back.failed && JSON.stringify(canon(back.value)) === JSON.stringify(canon(ships.value))); }
   return C;
 }
