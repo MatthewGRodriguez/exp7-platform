@@ -1162,8 +1162,9 @@ that copy alone: "it should change every copy of budget". Asked how Budget's sec
   into its moving box; on the drop the app lays it out again. What fails is recorded (context `composer.sections`) and the
   stage shows the layers without their sections. The views host draws scenes under its document (`View.setUnder`), moved with
   its scroll (`View.followScroll`).
-- **Deleting an instance** now deletes its `views/ID.json` first. Deleting a copy leaves `views/budget.json`, which the other
-  copies share.
+- **Deleting an instance** now deletes its `views/ID.json` first and takes its layout out of the composer (closed if it was
+  open). Deleting a copy leaves `views/budget.json`, which the other copies share. A new copy or instance never takes the id of
+  a view in the composer, so an instance's layout never meets a view of the same name.
 - Composer 9 (the bridge is unchanged), language 14. Budget's facts and page are still JavaScript; a section's own parts as
   layers, and art layers in an app's layout, come later.
 

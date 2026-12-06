@@ -15849,8 +15849,13 @@ if __name__ == '__main__':
     st.yours = next;
     if (st.deleting !== null && !own(st.yours, st.deleting)) st.deleting = null;
   }
-  /* appGone(st, id): app id is deleted from the atlas repo: the composer forgets it, its run and its app screen */
+  /* appGone(st, id): app id is deleted from the atlas repo: the composer forgets it, its run, its app screen and (an instance)
+   * its layout view */
   function appGone(st, id) {
+    /* an instance's layout view goes with it (1.8.170): the shell has already deleted views/ID.json from the atlas repo */
+    if (viewOf(st, id)) F.context('composer:appgone:' + id, function (tx) { if (fire(st, 'RemoveView', { View: id }) === FAIL) return FAIL;
+      tx.stage(function () { gone(st, id); if (st.dropping === id) st.dropping = null;
+        if (st.view === id) { st.view = null; st.route = 'layers'; st.layer = null; st.pick = null; st.drag = null; } }); return true; }, function (f) { F.record(f); });
     delete st.yours[id]; delete st.mine[id]; delete st.apps[id]; delete st.appLeft[id]; delete st.checks[id];
     if (st.deleting === id) st.deleting = null;
     if (st.route === 'app' && st.app === id) { st.route = 'layers'; st.app = null; }
@@ -17320,7 +17325,7 @@ async function composerMakeFromBase(appId,as){const C=window.Exp7Composer,A=wind
  const what=as==="copy"?"copy":"instance";
  if(!L)return composerNote("That "+what+" was not made: apps go to your atlas repo, and GitHub is not connected here.",true);
  if(AA.names===null)return composerNote("That "+what+" was not made: your atlas repo's apps folder has not been read yet. Try again after the next sync.",true);
- const built=builtInApps(),taken=AA.names.map(n=>n.replace(/\.json$/,"")).concat(built?built.map(r=>r&&r.id):[]),one=built?built.filter(r=>r&&r.id===appId):[];
+ const built=builtInApps(),taken=AA.names.map(n=>n.replace(/\.json$/,"")).concat(built?built.map(r=>r&&r.id):[],Object.keys(CM.st.atlas.views),Object.keys(CM.st.left),Object.keys(CM.st.removed)),one=built?built.filter(r=>r&&r.id===appId):[];
  const got=C.fromBase(CM.st,one.length===1?one[0]:null,as,taken);if(got===F.FAIL){rec("composer_base","fail",{note:CM.st.note&&CM.st.note.text});return composerDraw()}
  if(as==="instance"){const el=document.getElementById("screens-"+appId);
   if(!el)return composerNote("That instance was not made: this platform ships no screens file for "+appId+".",true);
@@ -17404,7 +17409,7 @@ async function composerDeleteApp(id){const C=window.Exp7Composer,A=window.Exp7At
  for(const f of files){const w=await repoDel(L,f,"exp7 app "+id+" deleted");if(S.cfg!==L)return;
   if(!w.ok){rec("composer_appdelete","fail",{app:id,file:f,why:w.cat});AA.key=null;await readAtlasApps(L);
    return composerNote(y.name+" was not deleted: "+f+" did not go from your atlas repo ("+w.cat+")."+(f===files[0]?" Nothing was deleted.":" What went before it is gone; the rest stays."),true)}}
- C.appGone(CM.st,id);const left=[];
+ const hadView=!!CM.st.atlas.views[id];C.appGone(CM.st,id);const left=[];if(hadView){kvPut("global|composerDecisions",C.decisions(CM.st)).catch(()=>rec("composer_decisions","fail",{why:"not kept"}));await composerSave();await composerPush()}
  if(y.kind==="instance"){for(const n of [instanceDb(id),tryDb(id)])if(!(await dbDrop(n)))left.push(n);
   if(CM.st.bridge&&CB.ashas[id]!==undefined){const r=await bridgeAsk("/apps/"+id,"DELETE");if(r.ok||r.status===404){delete CB.ashas[id];delete CB.asent[id]}else left.push("its draft through the bridge ("+r.why+")")}}
  rec("composer_appdelete",left.length?"fail":"pass",{app:id,left});AA.key=null;await readAtlasApps(L);
