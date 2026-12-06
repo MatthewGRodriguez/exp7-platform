@@ -2015,3 +2015,15 @@ art in the repo, at 1080 and at 390 pixels wide. The check found the app's page 
 (the page scrolled sideways at 1080); the canvas now sits in its own box inside the padding, and on the fixed lean the page
 no longer scrolled sideways at either width. No failure was recorded. The iframe, the budget-app-v1 and
 exp7-platform-app-v1 databases and the page's storage were removed and the tab closed afterwards.
+
+1.8.165 (Groups of layers) was checked in Chrome on Matthew's Mac on 2026-12-06, the lean fetched at its commit and its
+SHA-256 matched, with a stand-in atlas repo and made-up data (view Sunny hill with three layers, Sun, Hill and Sky, each with
+its own art in the repo). Ticking Sun and Hill and pressing Group with the name "Sunny hill pair" wrote groups/group1.json
+with the two layers' boxes moved into the group's 320 by 190 space, and the view in the repo became one copy of group1 above
+Sky. The check found the stage then drawing only Sky: once a copy was in the repo, reading the layers' art stopped at the
+copy, which has no art of its own. On the fixed lean the group's Sun and Hill drew in the copy. Place copy added a second copy
+on top and Place instance added Sun and Hill as the view's own layers, each with its art loaded. Changing group1.json in the
+repo (named "Pair two", Sun taken out) and reading the groups again made both copies read "A copy of Pair two" and draw only
+Hill, while the instance's Sun stayed. Ungroup on the first copy put an instance of the group as it now is (Hill) in its
+place, and the repo file matched the view. No failure was recorded. The iframe, the budget-app-v1 and
+exp7-platform-app-v1 databases and the page's storage were removed and the tab closed afterwards.
