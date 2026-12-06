@@ -676,3 +676,16 @@
   brief with no bridge, and with one starts the instance's run carrying the section (`{ id, name, part, acts }`); the app
   screen names the section, and See the change opens it. The plan section fires no act of its own; a layout whose screens file
   has no links section shows that and fails its brief. Wrong `section` values fail the draft. The setup prompt has step 9.
+
+## 2026-12-06 — tests for Exp7 1.8.172 (art layers of your own in an app's layout)
+
+- `tests/layer-composer.mjs`: the layers view of an app's layout is titled Layers and has New layer name and Add layer, with a
+  line that its sections are drawn live and added layers are your own art. Add layer puts an art layer on top at a depth of its
+  own, picked; its row has Open and no Tick, and ticking it is refused (never a group). It waits for its stages: the layout
+  goes to the repo without it until it is released. `onStage` gives `layers` (empty with none), and an art layer with its live
+  view (key, piece, box, kept box, depth), and leaves out one with no live view yet.
+- `tests/layer-screens-data.mjs`: free boxes with `layers` draw each art layer as view `layer:ID` by depth among the
+  sections, in its box, the sections where they were; one that does not draw fails alone (`screens.layer:budget:ID`); free
+  boxes without `layers` fail. Runs now need `packs`: a layout with an art layer and its pack draws it; a missing, unread or
+  pieceless pack, and a copy of a group in a layout, fail alone (`budget.layer:budget:ID`) and the sections run; runs with no
+  or wrong `packs` are refused. `Exp7Journal.preview` takes `layers` and draws them as the page does.

@@ -148,23 +148,23 @@ export async function layerScreensData(load) {
     C.ok('Budget as it ships shows its own text (' + changed + ')', !!changed && !ships.failed && JSON.stringify(ships.value).includes(JSON.stringify(changed)) && !JSON.stringify(ships.value).includes('Changed in the instance'), JSON.stringify(ships.records));
     /* the instance's own art (1.8.169): a made-up pack name on a copy of Budget's art */
     const mineArt = JSON.parse(JSON.stringify(art)); mineArt.pack = 'made-up-instance';
-    const r1 = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: mineArt, layout: null }));
+    const r1 = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: mineArt, layout: null, packs: {} }));
     const inst = model(), made = attempt(X, 'test.instance', () => J.budgetChange({ items: {} }, 'NewCost', { Item: 'x' }));
     C.ok('with the instance\'s run, its screens file is what the screen shows', !r1.failed && J.running() === 'app5' && !inst.failed && JSON.stringify(inst.value).includes('Changed in the instance'), JSON.stringify(inst.records));
     C.ok('...its art is what Budget\'s screens draw, assigned whole with nothing recorded', !r1.failed && r1.records.length === 0 && AR.pack('budget') !== budgetPack && AR.pack('budget').name === 'made-up-instance', JSON.stringify(r1.records));
     C.ok('...and its circuit is what a change comes from', !made.failed && JSON.stringify(made.value) === JSON.stringify([{ path: 'items/x', op: 'set', value: 7 }]), JSON.stringify(made));
     const gap = JSON.parse(JSON.stringify(mineArt)); gap.pieces.pop();
-    const rg = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: gap, layout: null }));
+    const rg = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: gap, layout: null, packs: {} }));
     C.ok('an instance whose art leaves a slot undrawn runs, each gap recorded alone (ART_MISSING), never filled from Budget\'s art', !rg.failed && rg.records.length > 0 && rg.records.every(f => f.code === 'ART_MISSING' && /^art\.assign:budget:/.test(f.context))
       && AR.pack('budget').name === 'made-up-instance' && AR.pack('budget').pieces.size === art.pieces.length - 1, JSON.stringify(rg.records.slice(0, 2)));
-    const rn = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: null, layout: null }));
+    const rn = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: null, layout: null, packs: {} }));
     C.ok('an instance with no art of its own runs with no pack at all (ART_MISSING, in context art.run:app5): Budget\'s art is not drawn in its place', !rn.failed && AR.pack('budget') === null
       && rn.records.length === 1 && rn.records[0].code === 'ART_MISSING' && rn.records[0].context === 'art.run:app5', JSON.stringify(rn.records));
-    const rx = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: { format: 'exp7-art-pack/2' }, layout: null }));
+    const rx = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: { format: 'exp7-art-pack/2' }, layout: null, packs: {} }));
     C.ok('...and so does one whose art is not a pack', !rx.failed && AR.pack('budget') === null && rx.records.some(f => f.context === 'art.run:app5'), JSON.stringify(rx.records));
-    const badFile = attempt(X, 'test.instance', () => { J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: { format: 'exp7-screens/2' }, art: mineArt, layout: null }); return J.screenModel(c.route, screenCtx(X, A, M, c.route)); });
+    const badFile = attempt(X, 'test.instance', () => { J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: { format: 'exp7-screens/2' }, art: mineArt, layout: null, packs: {} }); return J.screenModel(c.route, screenCtx(X, A, M, c.route)); });
     C.ok('an instance whose screens file is not one fails its screens alone (APP_INVALID, in context budget:screens:app5)', badFile.failed && badFile.records.some(f => f.code === 'APP_INVALID' && /budget:screens:app5/.test(f.context)), JSON.stringify(badFile.records));
-    const rb = attempt(X, 'test.instance', () => J.run({ app: 'budget', layout: null })), back = model();
+    const rb = attempt(X, 'test.instance', () => J.run({ app: 'budget', layout: null, packs: {} })), back = model();
     C.ok('run back to Budget shows Budget\'s own screens again', J.running() === 'budget' && !back.failed && JSON.stringify(canon(back.value)) === JSON.stringify(canon(ships.value)));
     C.ok('...and draws Budget\'s own art again, with nothing recorded', !rb.failed && rb.records.length === 0 && AR.pack('budget').name === art.pack && AR.pack('budget').pieces.size === art.pieces.length, JSON.stringify(rb.records)); }
 
@@ -195,18 +195,51 @@ export async function layerScreensData(load) {
     /* the run takes the layout view */
     const CO = X.Exp7Composer, view = (layers) => ({ format: CO.REPO.format, id: 'budget', name: 'Budget (every copy)', layers });
     const lv = view([{ id: 'calendar', name: 'Calendar', box: BX(20, 100, 200, 220, 10), depth: 3, section: 'calendar' }, { id: 'links', name: 'Links', box: BX(0, 400, 390, 175, 0), depth: 2, section: 'links' }, { id: 'page', name: 'Page', box: BX(0, 0, 390, 76, 0), depth: 1, section: 'page' }]);
-    const rl = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: lv })), byRun = home(390);
+    const rl = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: lv, packs: {} })), byRun = home(390);
     C.ok('a run with a layout lays Home out in its boxes', !rl.failed && rl.records.length === 0 && !byRun.failed && JSON.stringify(byRun.value.positions) === JSON.stringify(fr.value.positions) && byRun.value.order.join() === 'page,links,calendar', JSON.stringify(rl.records.concat(byRun.records)));
     const art = { id: 'sky', name: 'Sky', box: BX(0, 0, 10, 10, 0), depth: 4, art: [{ name: 'sky.json', sha256: 'a'.repeat(64) }] };
-    const badRuns = [view([]), view([lv.layers[0], art]), { format: 'exp7-view/4', id: 'budget', name: 'x', layers: lv.layers }, 'layout'];
-    C.ok('a layout that is not a view of the app\'s sections fails the run, and the run stays', badRuns.every(b => { const x = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: b })); return x.failed; })
+    const badRuns = [view([]), { format: 'exp7-view/4', id: 'budget', name: 'x', layers: lv.layers }, 'layout'];
+    C.ok('a layout that is not a view, or has no layers, fails the run, and the run stays', badRuns.every(b => { const x = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: b, packs: {} })); return x.failed; })
       && JSON.stringify(home(390).value.positions) === JSON.stringify(fr.value.positions));
-    const back = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: null })), colAgain = home(390);
+    const back = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: null, packs: {} })), colAgain = home(390);
+    /* 1.8.172 (Matthew 2026-12-06: "it's missing the add layer button and title"): a layout holds the person's own art layers
+       too, drawn by depth among the sections, each its own fail point */
+    const skyPack = { format: 'exp7-art-pack/1', pack: 'sky', version: 1, pieces: [{ component: 'Layer', slot: 'layer.art', pack: 'sky', version: 1, viewBox: [0, 0, 10, 10], fit: 'stretch', supports: { w: [1, 100000], h: [1, 100000] },
+      variants: { layer: { idle: [['rect', 0, 0, 10, 10, '#336699']] } }, motion: { loop: null, transitions: 'state-table' }, references: ['made-up test art'], source: 'sky.svg' }] };
+    const skyPiece = CO.pieceOf(skyPack), sky = { box: BX(240, 100, 120, 60, 0), depth: 2 };
+    const withSky = attempt(X, 'test.boxes', () => J.homeLayout(Object.assign(homeInput(X, A, M, 390), { sections: free, layers: { sky: Object.assign({ piece: skyPiece }, sky) } })));
+    const skyL = withSky.value && withSky.value.Ls['layer:sky'];
+    C.ok('an art layer in a layout is drawn as a view of its own, layer:ID, by depth among the sections (beside Links on depth 2)', !withSky.failed && withSky.records.length === 0 && withSky.value.order.join() === 'page,links,layer:sky,calendar'
+      && !!skyL && skyL.nodes.length === 1 && skyL.nodes[0].items.length === 1, JSON.stringify(withSky.records) + (withSky.value ? withSky.value.order.join() : ''));
+    C.ok('...in its box, and the sections stay where they were', !withSky.failed && ['page', 'links', 'calendar'].every(k => JSON.stringify(withSky.value.positions[k]) === JSON.stringify(fr.value.positions[k]))
+      && withSky.value.positions['layer:sky'][2] > 0 && withSky.value.positions['layer:sky'][0] > withSky.value.positions.calendar[0], JSON.stringify(withSky.value && withSky.value.positions['layer:sky']));
+    const noDraw = Object.assign({}, skyPiece, { variants: { other: skyPiece.variants.layer } });
+    const oneBad = attempt(X, 'test.boxes', () => J.homeLayout(Object.assign(homeInput(X, A, M, 390), { sections: free, layers: { sky: Object.assign({ piece: skyPiece }, sky), dim: { box: BX(0, 600, 50, 50, 0), depth: 1, piece: noDraw } } })));
+    C.ok('an art layer that does not draw fails alone (screens.layer:budget:ID), recorded, and the rest is laid out', !oneBad.failed && oneBad.value.order.join() === 'page,links,layer:sky,calendar'
+      && oneBad.records.length === 1 && oneBad.records[0].context === 'screens.layer:budget:dim' && oneBad.records[0].code === 'ART_MISSING', JSON.stringify(oneBad.records));
+    const noLayers = attempt(X, 'test.boxes', () => J.homeLayout(Object.assign(homeInput(X, A, M, 390), { sections: free, layers: null })));
+    C.ok('free boxes need their art layers by id ({} for none): none implied', noLayers.failed, JSON.stringify(noLayers.records));
+    const skyLayer = { id: 'sky', name: 'Sky', box: sky.box, depth: 2, art: [{ name: 'sky.json', sha256: 'a'.repeat(64) }] };
+    const lvSky = view([lv.layers[0], skyLayer, lv.layers[1], lv.layers[2]]);
+    const rs = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: lvSky, packs: { sky: { value: skyPack } } })), bySky = home(390);
+    C.ok('a run whose layout has an art layer and its pack draws it, by depth', !rs.failed && rs.records.length === 0 && !bySky.failed && bySky.value.order.join() === 'page,links,layer:sky,calendar', JSON.stringify(rs.records.concat(bySky.records)));
+    const missing = [[{}, 'its art pack was not read'], [{ sky: { why: 'made-up read failure' } }, 'made-up read failure'], [{ sky: { value: { format: 'exp7-art-pack/1', pack: 'sky', version: 1, pieces: [] } } }, 'no Layer / layer.art piece']];
+    C.ok('an art layer with no pack, an unread one or one with no Layer piece fails alone (budget.layer:budget:sky), recorded, and the app runs without it', missing.every(([packs, why]) => {
+      const x = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: lvSky, packs })), h = home(390);
+      return !x.failed && x.records.length === 1 && x.records[0].context === 'budget.layer:budget:sky' && x.records[0].detail.includes(why) && !h.failed && h.value.order.join() === 'page,links,calendar'
+        && JSON.stringify(h.value.positions) === JSON.stringify(fr.value.positions); }));
+    const lvGroup = view([lv.layers[0], { id: 'g1', name: 'Copy', box: sky.box, depth: 2, group: 'stars' }, lv.layers[1], lv.layers[2]]);
+    const rgp = attempt(X, 'test.boxes', () => J.run({ app: 'budget', layout: lvGroup, packs: {} })), byG = home(390);
+    C.ok('a copy of a group in an app\'s layout fails alone, and the sections run', !rgp.failed && rgp.records.length === 1 && rgp.records[0].context === 'budget.layer:budget:g1' && !byG.failed && byG.value.order.join() === 'page,links,calendar', JSON.stringify(rgp.records));
+    const noPacks = [{ app: 'budget', layout: null }, { app: 'budget', layout: null, packs: [] }, { app: 'budget', layout: null, packs: null }];
+    C.ok('a run with no packs (or packs that are not by layer id) is refused (APP_INVALID)', noPacks.every(r => { const x = attempt(X, 'test.boxes', () => J.run(r)); return x.failed && x.records.some(f => f.code === 'APP_INVALID'); }));
     C.ok('run with no layout: the column again', !back.failed && !colAgain.failed && colAgain.value.order === null && JSON.stringify(colAgain.value.positions) === JSON.stringify(col.value.positions));
     /* the preview the composer draws */
-    FX.clear(); const pv = await J.preview({ atlas: A, file: null, sections: free, hostW: 390, day: HOME_STATES[0].day });
+    FX.clear(); const pv = await J.preview({ atlas: A, file: null, sections: free, layers: {}, hostW: 390, day: HOME_STATES[0].day });
     C.ok('preview lays Home out away from its page, in the boxes given, as the page would', pv !== FX.FAIL && JSON.stringify(pv.positions) === JSON.stringify(fr.value.positions) && pv.order.join() === 'page,links,calendar', JSON.stringify(FX.records()));
-    const pc = await J.preview({ atlas: A, file: null, sections: null, hostW: 390, day: HOME_STATES[0].day });
+    const pc = await J.preview({ atlas: A, file: null, sections: null, layers: {}, hostW: 390, day: HOME_STATES[0].day });
+    const pvSky = await J.preview({ atlas: A, file: null, sections: free, layers: { sky: Object.assign({ piece: skyPiece }, sky) }, hostW: 390, day: HOME_STATES[0].day });
+    C.ok('preview draws the layout\'s art layers by depth among the sections, as the page does (1.8.172)', pvSky !== FX.FAIL && pvSky.order.join() === 'page,links,layer:sky,calendar' && JSON.stringify(pvSky.positions) === JSON.stringify(withSky.value.positions), JSON.stringify(FX.records()));
     C.ok('...and with no sections, the column as it ships', pc !== FX.FAIL && JSON.stringify(pc.positions) === JSON.stringify(col.value.positions));
     /* the renderer shipped turns a group with groups inside it only by half turns, and every view has its scroll group: a section
        turned any other way fails alone where it is drawn (poseView), scaled, moved and half-turned sections draw */

@@ -81,8 +81,12 @@
  *   is { id, name, box, depth, section } (exp7-view/5), with no art and no stages; the circuit's AppView makes the view from the
  *   app's sections, each a layer at its own depth; it is established at once and goes to the atlas repo; Your apps has Layout
  *   for a copy and an instance, a copy's layout is the view budget, shared by every copy, an instance's its own id; the layers
- *   view of an app's layout lists its sections with no Tick, Open, Add layer, Save as app or groups, and refuses them; onStage
- *   gives the shell what to draw under the stage.
+ *   view of an app's layout lists its sections with no Tick, Save as app or groups, and refuses them; onStage gives the shell
+ *   what to draw under the stage.
+ * - art layers in an app's layout (1.8.172, Matthew 2026-12-06: "it's missing the add layer button and title"): the layers view
+ *   of an app's layout has its Layers title and Add layer; a layer added there is the person's own art, made through the
+ *   stages, never ticked into a group; it goes to the atlas repo once released, and onStage gives the shell its live view to
+ *   draw by depth among the sections.
  * - a section opened from an app's layout (1.8.171, composer 10, Matthew 2026-12-06: "There needs to be a open button for each
  *   of the layers of the copy or instance when editing the layout", "There logic will also be part of the prompt"): each
  *   section has Open; its page says what it is and the acts it fires; a copy's takes no brief (a copy runs Budget as it
@@ -1126,17 +1130,38 @@ export async function layerComposer(load) {
     const through = Object.keys(badSec).filter(k => F.context('t', () => CO.fromRepo('budget', badSec[k]), () => {}) !== F.FAIL);
     C.ok('each wrong section fails the file: named twice, not a name, with art, in a group', through.length === 0, through.join());
     const y1 = await lay(s, 760);
-    C.ok('its layers view lists the sections, each with Open and no Tick (1.8.171), and has no Add layer, Save as app or groups', !y1.failed && y1.records.length === 0 && ['links', 'plan', 'agenda', 'calendar', 'page'].every(k => y1.hits.includes('composer:pick:' + k) && y1.hits.includes('composer:remove:' + k) && !y1.hits.includes('composer:tick:' + k) && y1.hits.includes('composer:open:' + k))
-      && !y1.hits.includes('composer:add') && !y1.hits.includes('composer:app') && !y1.L.nodes.some(n => n.tf === 'layer' || n.tf === 'app') && texts(y1.L).includes('Sections') && texts(y1.L).some(t => /^Depth 2 of 5\. A section of the app/.test(t)), JSON.stringify(y1.records));
-    F.clear(); const ad = CO.act(s, 'composer:add'), adn = s.note.text; F.clear(); const tk = CO.act(s, 'composer:tick:plan'), tkn = s.note.text;
-    C.ok('no layer is added to it, and a section is not ticked: each says why', ad === F.FAIL && /only its sections/.test(adn) && tk === F.FAIL && /does not go in a group/.test(tkn) && s.route === 'layers');
+    C.ok('its layers view lists the sections, each with Open and no Tick (1.8.171), and has no Save as app or groups', !y1.failed && y1.records.length === 0 && ['links', 'plan', 'agenda', 'calendar', 'page'].every(k => y1.hits.includes('composer:pick:' + k) && y1.hits.includes('composer:remove:' + k) && !y1.hits.includes('composer:tick:' + k) && y1.hits.includes('composer:open:' + k))
+      && !y1.hits.includes('composer:app') && !y1.L.nodes.some(n => n.tf === 'app') && !texts(y1.L).includes('Sections') && texts(y1.L).some(t => /^Depth 2 of 5\. A section of the app/.test(t)), JSON.stringify(y1.records));
+    C.ok('...and its Layers title and New layer name with Add layer, like any view (1.8.172, "it\'s missing the add layer button and title")', texts(y1.L).includes('Layers') && y1.hits.includes('composer:add') && y1.L.nodes.some(n => n.tf === 'layer')
+      && texts(y1.L).some(t => /the layers you add are your own art, drawn by depth among them/.test(t)));
+    F.clear(); const tk = CO.act(s, 'composer:tick:plan'), tkn = s.note.text;
+    C.ok('a section is not ticked, and says why', tk === F.FAIL && /does not go in a group/.test(tkn) && s.route === 'layers');
+    s.note = null; F.clear(); s.fields.layer = 'Sky'; const ad = CO.act(s, 'composer:add'), skyL = s.atlas.views.budget.layers[0];
+    C.ok('Add layer puts a layer of your own on top of the sections, picked, at a depth of its own', ad === true && F.records().length === 0 && skyL.name === 'Sky' && skyL.depth === 6 && !Object.prototype.hasOwnProperty.call(skyL, 'section')
+      && s.pick === skyL.id && s.atlas.views.budget.layers.length === 6 && CO.appView(s.atlas.views.budget), JSON.stringify(F.records()));
+    const y2 = await lay(s, 760);
+    C.ok('...listed with Open and its stages, and no Tick: an app\'s layout never holds a group', !y2.failed && y2.hits.includes('composer:open:' + skyL.id) && !y2.hits.includes('composer:tick:' + skyL.id) && !y2.hits.includes('composer:groupcopy:x'), JSON.stringify(y2.records));
+    F.clear(); const tk2 = CO.act(s, 'composer:tick:' + skyL.id), tk2n = s.note.text;
+    C.ok('...and refused if ticked, saying why', tk2 === F.FAIL && /never a group/.test(tk2n) && !(s.ticked.budget && s.ticked.budget[skyL.id]));
+    CO.repo(s, [{ id: 'budget', value: JSON.parse(JSON.stringify(tp[0].file)) }]);
+    const est2 = CO.established(s, 'budget');
+    C.ok('...and it waits for its stages: the layout goes to the atlas repo without it until its art is released', !!est2 && est2.layers.length === 5 && est2.layers.every(l => typeof l.section === 'string') && CO.toPush(s).length === 0, JSON.stringify(CO.toPush(s)).slice(0, 300));
+    s.note = null; F.clear(); CO.act(s, 'composer:remove:' + skyL.id);
     s.note = null; F.clear(); const again = CO.layout(s, 'budget', 'other', null);
     C.ok('Layout again opens the view it has, made from nothing new', again === true && s.atlas.views.budget.name === 'Budget (every copy)' && s.atlas.views.budget.layers.length === 5);
     s.pick = 'calendar'; F.clear(); s.fields.x = '30'; s.fields.y = '90'; const mv = CO.act(s, 'composer:xy');
     C.ok('a section moves like any layer, and the move goes to the atlas repo at once', mv !== F.FAIL && s.atlas.views.budget.layers.find(l => l.id === 'calendar').box.x === 30 && CO.toPush(s).length === 1, JSON.stringify(F.records()));
     s.hidden.budget = { agenda: true }; await lay(s, 760); const on = CO.onStage(s);
     C.ok('onStage gives the shell each section bottom first with its box as it is now, its kept box, depth and whether it is hidden', !!on && on.view === 'budget' && on.sections.map(x => x.section).join() === 'page,calendar,agenda,plan,links'
-      && on.sections[1].box.x === 30 && on.sections[2].hidden === true && on.sections[0].hidden === false && on.frame.s > 0, JSON.stringify(on).slice(0, 300));
+      && on.sections[1].box.x === 30 && on.sections[2].hidden === true && on.sections[0].hidden === false && on.frame.s > 0 && Array.isArray(on.layers) && on.layers.length === 0, JSON.stringify(on).slice(0, 300));
+    /* 1.8.172: an art layer of the layout with its live view goes to the shell too, bottom first with the sections' fields */
+    s.fields.layer = 'Sky'; CO.act(s, 'composer:add'); const sk = s.atlas.views.budget.layers[0], pc = CO.pieceOf(pack([piece()]));
+    s.art.budget = Object.assign({}, s.art.budget, { [sk.id]: { key: 'budget:' + sk.id + ':made-up', piece: pc } }); await lay(s, 760); const on2 = CO.onStage(s);
+    C.ok('onStage gives an art layer of the layout with its live view (key, piece), its box, kept box and depth, for the shell to draw by depth among the sections', !!on2 && on2.layers.length === 1 && on2.layers[0].id === sk.id
+      && on2.layers[0].depth === 6 && on2.layers[0].key === 'budget:' + sk.id + ':made-up' && on2.layers[0].piece === pc && on2.layers[0].hidden === false && JSON.stringify(on2.layers[0].kept) === JSON.stringify(sk.box), JSON.stringify(on2 && on2.layers).slice(0, 300));
+    delete s.art.budget[sk.id]; await lay(s, 760);
+    C.ok('...and one with no live view yet is not in it (it shows nothing)', CO.onStage(s).layers.length === 0);
+    CO.act(s, 'composer:remove:' + sk.id);
     const art = CO.start(); CO.act(art, 'composer:dismiss'); CO.repo(art, [{ id: 'home', value: gview() }]); art.view = 'home'; await lay(art, 760);
     C.ok('a view of art layers has no onStage', CO.onStage(art) === null);
     /* an instance's layout is views/ID.json, and goes with the instance */
