@@ -990,6 +990,15 @@ circuit and art in the composer comes next.
 - Still JavaScript: Budget's facts (what each screen reads) and its page. Budget's art pack is still the built-in's.
 - Composer 7, language 14, drafts and view files unchanged.
 
+1.8.167 was checked in Chrome on Matthew's Mac on 2026-12-06, the lean fetched at its commit with its SHA-256 matching,
+made-up data only and a stand-in atlas repo in the page. In Budget a made-up activity, "Made-up lunch", was added through
+Add to today. The composer's Built-in apps made "Test instance" (apps/app1.json and screens/app1.json) and "Test copy"
+(apps/app2.json), and Apps listed both after the built-ins, with an old exp7-app/2 record left out. The instance opened on
+its own database, seeded with "Made-up lunch"; "Instance-only snack" added there reached that database only, never
+budget-app-v1 or the vault's file in the atlas repo. The copy and Budget opened on budget-app-v1. No failure was recorded
+but the old record's. The iframe, the budget-app-v1, exp7-platform-app-v1 and exp7-app-app1-v1 databases and the page's
+storage were removed and the tab closed afterwards.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
