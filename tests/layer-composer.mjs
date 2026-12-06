@@ -95,8 +95,8 @@ export async function layerComposer(load) {
   const block = W.__blocks.find(b => b.key === 'builtin-apps'), built = block ? JSON.parse(block.code) : null;
   C.ok('the builtin-apps block holds the composer once, first (Budget follows it since 1.8.139)', !!built && built.format === 'exp7-builtin-apps/1' && built.apps[0].id === 'composer' && built.apps.filter(a => a.id === 'composer').length === 1);
   const r = built.apps[0];
-  C.ok('its record: exp7-app/2, named Composer, for the running language, owning views, using, listing and showing nothing',
-    r.format === 'exp7-app/2' && r.name === 'Composer' && r.language === L.version() && r.owns.join() === 'views' && r.using.length === 0 && r.uses.length === 0 && Array.isArray(r.views) && r.views.length === 0, JSON.stringify(Object.assign({}, r, { circuit: r.circuit.length })));
+  C.ok('its record: exp7-app/3, named Composer, for the running language, owning views, using, listing and showing nothing, its base null',
+    r.format === 'exp7-app/3' && r.base === null && r.name === 'Composer' && r.language === L.version() && r.owns.join() === 'views' && r.using.length === 0 && r.uses.length === 0 && Array.isArray(r.views) && r.views.length === 0, JSON.stringify(Object.assign({}, r, { circuit: r.circuit.length })));
   F.clear();
   const got = A.load({ builtIn: built.apps, atlas: [] });
   C.ok('it loads through Exp7AtlasApps with no failure and owns views', got !== F.FAIL && got.apps.composer.builtIn && got.owners.views === 'composer' && F.records().length === 0, JSON.stringify(F.records()));
@@ -169,14 +169,14 @@ export async function layerComposer(load) {
 
   /* another app writes views only through the composer's shared write function */
   F.clear();
-  const mine = { format: 'exp7-app/2', id: 'scenes', name: 'Scenes', language: 14, owns: [], using: ['composer'], uses: ['/composer/Layers.Add'], views: [],
+  const mine = { format: 'exp7-app/3', base: null, id: 'scenes', name: 'Scenes', language: 14, owns: [], using: ['composer'], uses: ['/composer/Layers.Add'], views: [],
     circuit: 'using { /composer/Layers }\natlas := struct{views:[string]view}\n'
       + 'Place(V:string, I:string, N:string)<transacts><decides>:void = Add[V, I, N, 0.0, 0.0, 100.0, 100.0, 0.0]\nPlaceIt.Subscribe(Place)\n' };
   const both = A.load({ builtIn: built.apps, atlas: [mine] });
   const at = { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, depth: 1 }] } } };
   const n = both === F.FAIL ? null : L.fire(both.apps.scenes.circuit, 'PlaceIt', { V: 'home', I: 'moon', N: 'Moon' }, at, L.apply(at));
   C.ok('a person\'s app that lists /composer/Layers.Add adds a layer on top, as the composer does', !!n && n.done === 1 && at.views.home.layers.map(l => l.id).join() === 'moon,sky' && F.records().length === 0, JSON.stringify(F.records()));
-  const sets = { format: 'exp7-app/2', id: 'grabber', name: 'Grabber', language: 14, owns: ['views'], using: [], uses: [], views: [], circuit: 'atlas := struct{views:[string]int}\nWipe()<transacts><decides>:void = { set Atlas.views = map{} }\nW.Subscribe(Wipe)\n' };
+  const sets = { format: 'exp7-app/3', base: null, id: 'grabber', name: 'Grabber', language: 14, owns: ['views'], using: [], uses: [], views: [], circuit: 'atlas := struct{views:[string]int}\nWipe()<transacts><decides>:void = { set Atlas.views = map{} }\nW.Subscribe(Wipe)\n' };
   F.clear(); const grab = A.load({ builtIn: built.apps, atlas: [sets] });
   C.ok('a person\'s app that claims views is refused the claim: the composer owns it', grab !== F.FAIL && grab.owners.views === 'composer' && F.records().some(x => x.context === 'apps:grabber:owns:views'), JSON.stringify(F.records()));
   /* the bridge (phase 4) */
@@ -749,14 +749,14 @@ export async function layerComposer(load) {
 
   /* a view saved as an app of the person's own (1.8.164, Matthew 2026-12-06: "make it so we can save a view as a user app") */
   F.clear();
-  const ar = (id, more) => Object.assign({ format: 'exp7-app/2', id, name: id, language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '' }, more);
+  const ar = (id, more) => Object.assign({ format: 'exp7-app/3', id, name: id, language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '', base: null }, more);
   const old = { format: 'exp7-app/1', id: 'oldapp', name: 'Old', language: L.version(), owns: [], using: [], uses: [], circuit: '' };
-  const ga = A.load({ builtIn: [], atlas: [ar('app1'), old, Object.assign({}, old, { id: 'old1', views: ['home'] }), ar('nov', { views: undefined }), ar('twice', { views: ['a', 'a'] }), ar('many', { views: Array.from({ length: 65 }, (_, i) => 'v' + i) }), ar('odd', { views: ['1x'] })] });
+  const ga = A.load({ builtIn: [], atlas: [ar('app1'), old, Object.assign({}, old, { id: 'old1', views: ['home'] }), ar('nov', { views: undefined }), ar('twice', { views: ['a', 'a'] }), ar('many', { views: Array.from({ length: 65 }, (_, i) => 'v' + i) }), ar('odd', { views: ['1x'] }), Object.assign(ar('two'), { format: 'exp7-app/2' }), (() => { const x = ar('nobase'); delete x.base; return x; })()] });
   const gctx = F.records().map(r => r.context + ':' + r.detail);
-  C.ok('apps are exp7-app/2: each lists the views it shows; an exp7-app/1 record fails with no hint, and views that are not a list of ids, each once, at most 64, fail',
-    Object.keys(ga.apps).join() === 'app1' && ga.apps.app1.views.join() === 'home' && A.FORMAT === 'exp7-app/2' && A.MAX_VIEWS === 64
-    && gctx.includes('apps:oldapp:missing views') && gctx.includes('apps:old1:format is not exp7-app/2') && ['nov', 'twice', 'many', 'odd'].every(id => gctx.some(c => c.indexOf('apps:' + id + ':') === 0)), JSON.stringify(gctx));
-  C.ok('the built-in apps list no views (they draw their own screens)', JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps.every(r => r.format === 'exp7-app/2' && Array.isArray(r.views) && r.views.length === 0));
+  C.ok('apps are exp7-app/3: each lists the views it shows; exp7-app/1 and /2 records fail with no hint, and views that are not a list of ids, each once, at most 64, fail',
+    Object.keys(ga.apps).join() === 'app1' && ga.apps.app1.views.join() === 'home' && ga.apps.app1.base === null && A.FORMAT === 'exp7-app/3' && A.MAX_VIEWS === 64
+    && gctx.includes('apps:oldapp:missing views') && gctx.includes('apps:old1:missing base') && gctx.includes('apps:nobase:missing base') && gctx.includes('apps:two:format is not exp7-app/3') && ['nov', 'twice', 'many', 'odd'].every(id => gctx.some(c => c.indexOf('apps:' + id + ':') === 0)), JSON.stringify(gctx));
+  C.ok('the built-in apps list no views (they draw their own screens)', JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps.every(r => r.format === 'exp7-app/3' && r.base === null && Array.isArray(r.views) && r.views.length === 0));
   const sa = CO.start(); CO.act(sa, 'composer:dismiss'); sa.fields.view = 'Draft'; CO.act(sa, 'composer:newview');
   const homeFile = () => ({ format: 'exp7-view/5', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, depth: 2, art: JS('a') }, { id: 'b', name: 'B', box: Object.assign({}, B0, { x: 40 }), depth: 1, art: AR('b') }] });
   CO.repo(sa, [{ id: 'home', value: homeFile() }]);
@@ -772,9 +772,46 @@ export async function layerComposer(load) {
   sa.fields.app = 'My scene'; F.clear();
   const sv1 = CO.app(sa, ['app1', 'composer', 'budget']);
   C.ok('Save as app makes the record: the next free appN, its name, the running language, no parts, uses or circuit, and the view it shows',
-    sv1 !== F.FAIL && sv1.id === 'app2' && JSON.stringify(sv1.file) === JSON.stringify({ format: 'exp7-app/2', id: 'app2', name: 'My scene', language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '' }) && sa.note === null, JSON.stringify(sv1));
+    sv1 !== F.FAIL && sv1.id === 'app2' && JSON.stringify(sv1.file) === JSON.stringify({ format: 'exp7-app/3', id: 'app2', name: 'My scene', language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '', base: null }) && sa.note === null, JSON.stringify(sv1));
   const gl = A.load({ builtIn: JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps, atlas: A.fromFiles([{ name: 'app2.json', value: JSON.parse(JSON.stringify(sv1.file)), why: null }]) });
   C.ok('the saved app loads beside the built-ins with no failure, as the person\'s, showing its view', gl !== F.FAIL && gl.apps.app2.builtIn === false && gl.apps.app2.views.join() === 'home' && F.records().length === 0, JSON.stringify(F.records()));
+
+  /* a copy or an instance of a built-in (1.8.167, Matthew 2026-12-06: "make it so that the platform apps can be opened and edited
+   * in the composer app, then saved as a new user app"; a copy has the built-in's data, an instance its own, "Copy my entries") */
+  { const BA = JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps, bud = BA.find(x => x.id === 'budget'), comp = BA.find(x => x.id === 'composer');
+  C.ok('the composer offers Budget alone as a built-in to make an app from', CO.BASES.length === 1 && CO.BASES[0].id === 'budget' && CO.BASES[0].name === 'Budget');
+  for (const w of [390, 1240]) { const bl = await lay(sa, w);
+    C.ok('Built-in apps shows at ' + w + ' under the view: a name field, Make a copy and Make an instance of Budget', !bl.failed && bl.records.length === 0 && bl.hits.includes('composer:base:budget:copy') && bl.hits.includes('composer:base:budget:instance')
+      && bl.L.nodes.some(n => n.tf === 'base') && texts(bl.L).includes('Built-in apps'), JSON.stringify(bl.records)); }
+  { const sb = CO.start(); CO.act(sb, 'composer:dismiss'); const bl = await lay(sb, 390);
+    C.ok('...and with no view yet', !bl.failed && bl.records.length === 0 && bl.hits.includes('composer:base:budget:instance'), JSON.stringify(bl.records)); }
+  sa.fields.base = ''; F.clear();
+  C.ok('a new app from a built-in needs a name of 1 to 60 characters', CO.fromBase(sa, bud, 'copy', []) === F.FAIL && /That app was not made: a new app needs a name of 1 to 60 characters/.test(sa.note.text), sa.note && sa.note.text);
+  sa.fields.base = 'Budget two'; sa.note = null;
+  C.ok('the composer makes copies and instances of Budget only, as copy or instance', CO.fromBase(sa, comp, 'copy', []) === F.FAIL && /of Budget only/.test(sa.note.text)
+    && CO.fromBase(sa, bud, 'clone', []) === F.FAIL && CO.fromBase(sa, null, 'copy', []) === F.FAIL, sa.note && sa.note.text);
+  sa.note = null; const taken = ['app1', 'app2', 'composer', 'budget'];
+  const cp = CO.fromBase(sa, bud, 'copy', taken), ins = CO.fromBase(sa, bud, 'instance', taken.concat('app3'));
+  C.ok('Make a copy makes an exp7-app/3 record: the next free appN, its name, no parts, uses, views or circuit, its base Budget as a copy',
+    cp !== F.FAIL && JSON.stringify(cp.file) === JSON.stringify({ format: 'exp7-app/3', id: 'app3', name: 'Budget two', language: L.version(), owns: [], using: [], uses: [], views: [], circuit: '', base: { app: 'budget', as: 'copy' } }) && sa.note === null, JSON.stringify(cp));
+  C.ok('Make an instance makes one with Budget\'s circuit and the parts Budget owns (of its own atlas), its base Budget as an instance',
+    ins !== F.FAIL && ins.id === 'app4' && ins.file.circuit === bud.circuit && ins.file.owns.join() === bud.owns.join() && ins.file.views.length === 0 && JSON.stringify(ins.file.base) === '{"app":"budget","as":"instance"}', JSON.stringify(ins && ins.id));
+  F.clear();
+  const gb = A.load({ builtIn: BA, atlas: A.fromFiles([{ name: 'app3.json', value: JSON.parse(JSON.stringify(cp.file)), why: null }, { name: 'app4.json', value: JSON.parse(JSON.stringify(ins.file)), why: null }]) });
+  C.ok('both load beside the built-ins with no failure; the instance owns its own atlas\'s parts, and Budget still owns the shared atlas\'s',
+    gb !== F.FAIL && F.records().length === 0 && gb.apps.app3.base.as === 'copy' && gb.apps.app4.base.as === 'instance' && gb.apps.app4.owns.join() === bud.owns.join()
+    && gb.apps.app4.circuit.owns.join() === bud.owns.join() && bud.owns.every(p => gb.owners[p] === 'budget') && gb.apps.budget.base === null, JSON.stringify(F.records()));
+  F.clear();
+  const bb = (id, more) => Object.assign(JSON.parse(JSON.stringify(cp.file)), { id }, more);
+  const gx = A.load({ builtIn: BA.concat([Object.assign({}, bb('made'), { name: 'Made' })]), atlas: [bb('nope', { base: { app: 'nothere', as: 'copy' } }), bb('clone', { base: { app: 'budget', as: 'clone' } }),
+    bb('extra', { base: { app: 'budget', as: 'copy', more: 1 } }), bb('busy', { circuit: 'A()<computes>:int = 1\n' }), bb('owner', { owns: ['items'] }), bb('shows', { views: ['home'] }), bb('self', { base: { app: 'self', as: 'copy' } }),
+    bb('fromapp', { base: { app: 'app1', as: 'instance' } }), bb('ok1')] });
+  const xc = F.records().map(r => r.context + ':' + r.detail);
+  C.ok('a base must be a built-in that loaded, as copy or instance, exactly { app, as }; a copy owns, uses and runs nothing of its own; neither shows views; a built-in has none; each fails alone',
+    gx !== F.FAIL && Object.keys(gx.apps).filter(id => !gx.apps[id].builtIn).join() === 'ok1' && !gx.apps.made
+    && ['nope', 'clone', 'extra', 'busy', 'owner', 'shows', 'self', 'fromapp', 'made'].every(id => xc.some(c => c.indexOf('apps:' + id + ':') === 0))
+    && xc.some(c => /^apps:nope:its base nothere is not a built-in app/.test(c)) && xc.some(c => /^apps:made:a built-in app's base is null/.test(c)), JSON.stringify(xc));
+  }
   const hv = CO.fromRepo('home', homeFile()), va = CO.viewArt('home', hv);
   C.ok('its view\'s live views come from the repo\'s art folder: a layer with one pack is read, one with none says why',
     va.length === 2 && va[0].layer === 'a' && va[0].path === 'art/' + sha('ajson') + '.json' && va[0].sha256 === sha('ajson') && va[1].layer === 'b' && va[1].why === 'its art has no .json art pack', JSON.stringify(va));

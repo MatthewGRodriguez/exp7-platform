@@ -608,3 +608,18 @@
   1.8.164 (commit 8793766; `EXP7_SCREENS_PREV` or `EXP7_SCREENS_PREV_REF` picks another).
 - `tests/layer5-app.mjs`: every route is a screen in Budget's screens file, and the file has no screen that is not a route.
 - `tests/layer1-static.mjs`: Home's risk legend is now a `{ if: 'hasRisk' }` in the calendar view of the screens file.
+
+## 2026-12-06 — copies and instances of Budget (branch `claude/project-thread-18ld30`, Exp7 1.8.167)
+
+- Matthew: "make it so that the platform apps can be opened and edited in the composer app, then saved as a new user app",
+  copy and instance in his words for groups, and "Copy my entries" for what a new instance holds.
+- App records are `exp7-app/3` (a new key, `base`). `tests/layer-lang.mjs` and `tests/layer-composer.mjs` use it; an
+  `exp7-app/2` record now fails with no hint, as `exp7-app/1` did.
+- `tests/layer-composer.mjs`: the composer offers Budget alone; Built-in apps shows with and without a view at 390 and 1240;
+  Make a copy and Make an instance make the records (a name of 1 to 60 characters, the next free `appN`, Budget only, copy or
+  instance); both load beside the built-ins with no failure, the instance owning its own atlas's parts while Budget keeps
+  the shared atlas's; each wrong base fails alone (a base that isn't a loaded built-in, another `as`, a key too many, a copy
+  with a circuit or parts, one that shows views, a base that is itself, a built-in with a base).
+- `tests/layer-screens-data.mjs`: `Exp7Journal.run` refuses anything but Budget's run or an instance's `{ app, circuit,
+  screens }`; with an instance's run its screens file is what a screen shows and its circuit is what a change comes from; an
+  instance whose screens file isn't one fails alone; run back to Budget shows Budget's screens again.
