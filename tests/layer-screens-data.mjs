@@ -13,6 +13,8 @@
  *   composer app, then saved as a new user app"): Exp7Journal.run takes Budget as it ships or an instance's own circuit and
  *   screens file, and refuses anything else; with an instance's run, its screens file is what the screens show and its
  *   circuit is what the changes come from; run back to Budget, Budget's own again.
+ * - an instance's own art (1.8.169): its run carries its art pack, which Budget's screens draw; its gaps fail alone; with no
+ *   art of its own (null, or not a pack) it has no pack at all, never Budget's; run back to Budget, Budget's art again.
  * Made-up data only. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -133,16 +135,31 @@ export async function layerScreensData(load) {
     const circ = X.Exp7AtlasApps.load({ builtIn: JSON.parse(X.document.getElementById('builtin-apps').textContent).apps, atlas: [{ format: 'exp7-app/3', id: 'app5', name: 'Mine', language: X.Exp7Lang.version(), owns: ['items'], using: [], uses: [], views: [],
       circuit: 'atlas := struct{items:[string]int}\nPut(Item:string)<transacts><decides>:void = { set Atlas.items[Item] = 7 }\nNewCost.Subscribe(Put)\n', base: { app: 'budget', as: 'instance' } }] });
     C.ok('the test instance loads (made-up circuit, the instance owning items of its own atlas)', circ !== FX.FAIL && !!circ.apps.app5, JSON.stringify(FX.records()));
-    const ships = model(), bad = [null, {}, { app: 'budget', circuit: 1 }, { app: 'app5', circuit: circ.apps.app5.circuit }, { app: 'budget', circuit: circ.apps.app5.circuit, screens: mine }, { app: '1x', circuit: circ.apps.app5.circuit, screens: mine }];
-    C.ok('run refuses anything but { app: \'budget\' } or an instance\'s { app, circuit, screens } (APP_INVALID), and the run stays', bad.every(r => { const x = attempt(X, 'test.instance', () => J.run(r)); return x.failed && x.records.some(f => f.code === 'APP_INVALID'); }) && J.running() === 'budget');
+    const art = JSON.parse(X.document.getElementById('art-budget-journal').textContent), AR = X.Exp7Art, budgetPack = AR.pack('budget');
+    const ships = model(), bad = [null, {}, { app: 'budget', circuit: 1 }, { app: 'app5', circuit: circ.apps.app5.circuit }, { app: 'budget', circuit: circ.apps.app5.circuit, screens: mine, art: art },
+      { app: '1x', circuit: circ.apps.app5.circuit, screens: mine, art: art }, { app: 'app5', circuit: circ.apps.app5.circuit, screens: mine }, { app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: [] }];
+    C.ok('run refuses anything but { app: \'budget\' } or an instance\'s { app, circuit, screens, art } (APP_INVALID), and the run stays', bad.every(r => { const x = attempt(X, 'test.instance', () => J.run(r)); return x.failed && x.records.some(f => f.code === 'APP_INVALID'); }) && J.running() === 'budget');
     C.ok('Budget as it ships shows its own text (' + changed + ')', !!changed && !ships.failed && JSON.stringify(ships.value).includes(JSON.stringify(changed)) && !JSON.stringify(ships.value).includes('Changed in the instance'), JSON.stringify(ships.records));
-    const r1 = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine }));
+    /* the instance's own art (1.8.169): a made-up pack name on a copy of Budget's art */
+    const mineArt = JSON.parse(JSON.stringify(art)); mineArt.pack = 'made-up-instance';
+    const r1 = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: mineArt }));
     const inst = model(), made = attempt(X, 'test.instance', () => J.budgetChange({ items: {} }, 'NewCost', { Item: 'x' }));
     C.ok('with the instance\'s run, its screens file is what the screen shows', !r1.failed && J.running() === 'app5' && !inst.failed && JSON.stringify(inst.value).includes('Changed in the instance'), JSON.stringify(inst.records));
+    C.ok('...its art is what Budget\'s screens draw, assigned whole with nothing recorded', !r1.failed && r1.records.length === 0 && AR.pack('budget') !== budgetPack && AR.pack('budget').name === 'made-up-instance', JSON.stringify(r1.records));
     C.ok('...and its circuit is what a change comes from', !made.failed && JSON.stringify(made.value) === JSON.stringify([{ path: 'items/x', op: 'set', value: 7 }]), JSON.stringify(made));
-    const badFile = attempt(X, 'test.instance', () => { J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: { format: 'exp7-screens/2' } }); return J.screenModel(c.route, screenCtx(X, A, M, c.route)); });
+    const gap = JSON.parse(JSON.stringify(mineArt)); gap.pieces.pop();
+    const rg = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: gap }));
+    C.ok('an instance whose art leaves a slot undrawn runs, each gap recorded alone (ART_MISSING), never filled from Budget\'s art', !rg.failed && rg.records.length > 0 && rg.records.every(f => f.code === 'ART_MISSING' && /^art\.assign:budget:/.test(f.context))
+      && AR.pack('budget').name === 'made-up-instance' && AR.pack('budget').pieces.size === art.pieces.length - 1, JSON.stringify(rg.records.slice(0, 2)));
+    const rn = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: null }));
+    C.ok('an instance with no art of its own runs with no pack at all (ART_MISSING, in context art.run:app5): Budget\'s art is not drawn in its place', !rn.failed && AR.pack('budget') === null
+      && rn.records.length === 1 && rn.records[0].code === 'ART_MISSING' && rn.records[0].context === 'art.run:app5', JSON.stringify(rn.records));
+    const rx = attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: mine, art: { format: 'exp7-art-pack/2' } }));
+    C.ok('...and so does one whose art is not a pack', !rx.failed && AR.pack('budget') === null && rx.records.some(f => f.context === 'art.run:app5'), JSON.stringify(rx.records));
+    const badFile = attempt(X, 'test.instance', () => { J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: { format: 'exp7-screens/2' }, art: mineArt }); return J.screenModel(c.route, screenCtx(X, A, M, c.route)); });
     C.ok('an instance whose screens file is not one fails its screens alone (APP_INVALID, in context budget:screens:app5)', badFile.failed && badFile.records.some(f => f.code === 'APP_INVALID' && /budget:screens:app5/.test(f.context)), JSON.stringify(badFile.records));
-    J.run({ app: 'budget' }); const back = model();
-    C.ok('run back to Budget shows Budget\'s own screens again', J.running() === 'budget' && !back.failed && JSON.stringify(canon(back.value)) === JSON.stringify(canon(ships.value))); }
+    const rb = attempt(X, 'test.instance', () => J.run({ app: 'budget' })), back = model();
+    C.ok('run back to Budget shows Budget\'s own screens again', J.running() === 'budget' && !back.failed && JSON.stringify(canon(back.value)) === JSON.stringify(canon(ships.value)));
+    C.ok('...and draws Budget\'s own art again, with nothing recorded', !rb.failed && rb.records.length === 0 && AR.pack('budget').name === art.pack && AR.pack('budget').pieces.size === art.pieces.length, JSON.stringify(rb.records)); }
   return C;
 }
