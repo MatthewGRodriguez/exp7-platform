@@ -576,3 +576,24 @@
   folder, and its screen lays out at 390 and 1240 with the live views on a stage, a tab for each of several views, and a
   line saying why a layer, or a gone view, shows nothing. These checks fail on 1.8.163 and pass on 1.8.164.
 - `tests/layer-lang.mjs`: the app records it makes are `exp7-app/2` with `views: []`.
+
+## 2026-12-06 — groups of layers (branch `claude/project-thread-18ld30`, Exp7 1.8.165)
+
+- Matthew: "we need to be able to save groups in a way where we can instance them or simply copy them, we need a way to group
+  layers", and "copy would be with the same data and if you change something once it changes it everywhere because it's the
+  same, instancing would be where it will have it's own data."
+- `tests/layer-composer.mjs`: drafts are `exp7-view-draft/5`, repo files `exp7-view/5`, composer 7. A group file
+  (`exp7-group/1`) is exactly `{ format, id, name, w, h, layers }`, art layers only, and each wrong one fails; each group
+  file is its own fail point. Grouping needs two or more ticked layers, a name, and each layer's art in the atlas repo; it
+  makes the next free `groupN` with the layers' bounds and their boxes moved into it; `gathered` puts one copy on top of
+  C in their place and sends it at once with its group and no art. The group's live views are read from the repo, each its
+  own fail point, and drawn on the stage; the copy's row has Ungroup and no Tick, and the groups list Place copy and Place
+  instance; a copy can't go in a group, takes no brief, and opened shows its group instead of stages. A change to the group
+  changes both copies. Place copy adds a copy; Place instance and Ungroup add an instance (the group's layers with fresh ids,
+  their own data and the group's art) where expected; `within` scales and turns a group box; a copy of a failed group says
+  why. A draft or repo file holds a copy; a person's app reads and draws a copy's group and says why a group layer shows
+  nothing. These checks fail on 1.8.164 and pass on 1.8.165.
+- Found in the Chrome check: once the copy is in the repo (`pushed`), `artWant` asks for no art for it. 9e0f7c6 threw here
+  (`artSource` read the copy's missing `art`), so no layer's art loaded on the stage; it passes on the fixed lean.
+- `tests/idle.mjs` "the lean ships the src/ host" fails on main's lean too (its jrender script is older than `src/jrender.js`);
+  not from this change.
