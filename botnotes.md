@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-06 13:44 CT, Claude (Add layer and its title in an app's layout, 1.8.172)
+
+- Matthew: "it's missing the add layer button and title".
+- Meaning chosen: a copy's or an instance's layout in the composer was titled Sections and had no New layer name or Add layer. Now it is titled Layers and has Add layer, like any view. A layer added there is his own art, made through the stages, drawn by depth among the sections.
+- Done in 1.8.172 (composer 10, language 14, no Rust change): the composer draws the art under the stage with the sections by depth (onStage gives layers). When the app runs it draws them the same way: the shell reads each art layer's pack from the atlas repo, Exp7Journal.run takes packs, and Exp7Screens.lay draws each as view layer:ID. Each art layer fails alone (missing, unread or pieceless pack; a group copy in a layout) and the rest of the layout runs. An app's layout still never holds a group.
+- Honest limit: Budget's facts are still JS; this only adds art layers around its sections.
+- Shown: jrender composer and screens-data tests. Chrome check on Matthew's Mac with made-up data, a stand-in repo and a stand-in bridge.
+
 ### 2026-12-06 13:05 CT, Claude (open a section of an app's layout; its logic in the agent's prompt, 1.8.171)
 
 - Matthew: "There needs to be a open button for each of the layers of the copy or instance when editing the layout" and "There logic will also be part of the prompt".
