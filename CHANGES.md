@@ -564,3 +564,15 @@
   so the layer is not put back in the middle and the view's origin stays on the stage. The drag-node, scroll and window
   checks fail on 1.8.162 and pass on 1.8.163; the 1.8.162 check that a layer leaving the window reframes the stage now
   checks that it grows the window.
+
+## 2026-12-06 — a view saved as an app (branch `claude/project-thread-18ld30`, Exp7 1.8.164)
+
+- Matthew: "make it so we can save a view as a user app".
+- `tests/layer-composer.mjs`: apps are `exp7-app/2`, each listing the views it shows; an `exp7-app/1` record fails with no
+  hint, and `views` that is not a list of view ids, each once, at most 64, fails; the built-ins list none. A view not in the
+  atlas repo has no Save as app and saving it anyway says why; a view in the repo has it, with a name field; a blank name
+  fails; Save as app makes the next free `appN` with the person's name, the running language, no parts, uses or circuit and
+  the view, and it loads beside the built-ins with no failure. The app's view reads its live views from the repo's art
+  folder, and its screen lays out at 390 and 1240 with the live views on a stage, a tab for each of several views, and a
+  line saying why a layer, or a gone view, shows nothing. These checks fail on 1.8.163 and pass on 1.8.164.
+- `tests/layer-lang.mjs`: the app records it makes are `exp7-app/2` with `views: []`.

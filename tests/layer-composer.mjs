@@ -1,6 +1,6 @@
 /* Layer composer (apps platform phase 3, 1.8.134; the apps talk, Matthew 2026-11-29; docs/circuit-language.md "The composer"):
  * the composer is a built-in app like any other.
- * - its record is the builtin-apps block's one entry (exp7-app/1, language 9, owns views), and it loads through
+ * - its record is the builtin-apps block's one entry (exp7-app/2 since 1.8.164, owns views, shows no views), and it loads through
  *   Exp7AtlasApps with no failure; its layer operations are the shared write functions of its Layers module;
  * - it is an Exp7 app (Exp7Apps): the platform's view tokens and the exp7-views pack, its three routes setup, layers and layer;
  * - it opens on the setup prompt (version, steps; the bridge never touches the repo); Dismiss leaves the layers view;
@@ -51,6 +51,11 @@
  *   to take the layer in, so the layer is not put back in the middle and the view's origin stays on the stage.
  * - a drag on the stage never scrolls the page (1.8.163): the stage is a drag node with no act; on a real scene a drag on it in any
  *   direction leaves the page's scroll where it was, and a drag below it still scrolls.
+ * - a view saved as an app (1.8.164, Matthew 2026-12-06: "make it so we can save a view as a user app"): apps are exp7-app/2, each
+ *   listing the views it shows (an exp7-app/1 record fails with no hint); a view in the atlas repo has Save as app, which makes
+ *   the next free appN, named by the person, showing that view, with an empty circuit, that loads beside the built-ins; the app
+ *   shows its view from the repo, its layers' live views on a stage, a tab for each of several views, and says why one shows
+ *   nothing.
  * - the stage stays put, whole grid cells (1.8.162, Matthew 2026-12-05): after a drag the stage keeps the window it showed, so the
  *   dropped layer stays where it was let go; a layer that leaves the window, or another view, frames it to fit again; the grid
  *   draws whole cells only, no line past the stage and each line from the first line across to the last.
@@ -83,8 +88,8 @@ export async function layerComposer(load) {
   const block = W.__blocks.find(b => b.key === 'builtin-apps'), built = block ? JSON.parse(block.code) : null;
   C.ok('the builtin-apps block holds the composer once, first (Budget follows it since 1.8.139)', !!built && built.format === 'exp7-builtin-apps/1' && built.apps[0].id === 'composer' && built.apps.filter(a => a.id === 'composer').length === 1);
   const r = built.apps[0];
-  C.ok('its record: exp7-app/1, named Composer, for the running language, owning views, using and listing nothing',
-    r.format === 'exp7-app/1' && r.name === 'Composer' && r.language === L.version() && r.owns.join() === 'views' && r.using.length === 0 && r.uses.length === 0, JSON.stringify(Object.assign({}, r, { circuit: r.circuit.length })));
+  C.ok('its record: exp7-app/2, named Composer, for the running language, owning views, using, listing and showing nothing',
+    r.format === 'exp7-app/2' && r.name === 'Composer' && r.language === L.version() && r.owns.join() === 'views' && r.using.length === 0 && r.uses.length === 0 && Array.isArray(r.views) && r.views.length === 0, JSON.stringify(Object.assign({}, r, { circuit: r.circuit.length })));
   F.clear();
   const got = A.load({ builtIn: built.apps, atlas: [] });
   C.ok('it loads through Exp7AtlasApps with no failure and owns views', got !== F.FAIL && got.apps.composer.builtIn && got.owners.views === 'composer' && F.records().length === 0, JSON.stringify(F.records()));
@@ -157,14 +162,14 @@ export async function layerComposer(load) {
 
   /* another app writes views only through the composer's shared write function */
   F.clear();
-  const mine = { format: 'exp7-app/1', id: 'scenes', name: 'Scenes', language: 14, owns: [], using: ['composer'], uses: ['/composer/Layers.Add'],
+  const mine = { format: 'exp7-app/2', id: 'scenes', name: 'Scenes', language: 14, owns: [], using: ['composer'], uses: ['/composer/Layers.Add'], views: [],
     circuit: 'using { /composer/Layers }\natlas := struct{views:[string]view}\n'
       + 'Place(V:string, I:string, N:string)<transacts><decides>:void = Add[V, I, N, 0.0, 0.0, 100.0, 100.0, 0.0]\nPlaceIt.Subscribe(Place)\n' };
   const both = A.load({ builtIn: built.apps, atlas: [mine] });
   const at = { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, depth: 1 }] } } };
   const n = both === F.FAIL ? null : L.fire(both.apps.scenes.circuit, 'PlaceIt', { V: 'home', I: 'moon', N: 'Moon' }, at, L.apply(at));
   C.ok('a person\'s app that lists /composer/Layers.Add adds a layer on top, as the composer does', !!n && n.done === 1 && at.views.home.layers.map(l => l.id).join() === 'moon,sky' && F.records().length === 0, JSON.stringify(F.records()));
-  const sets = { format: 'exp7-app/1', id: 'grabber', name: 'Grabber', language: 14, owns: ['views'], using: [], uses: [], circuit: 'atlas := struct{views:[string]int}\nWipe()<transacts><decides>:void = { set Atlas.views = map{} }\nW.Subscribe(Wipe)\n' };
+  const sets = { format: 'exp7-app/2', id: 'grabber', name: 'Grabber', language: 14, owns: ['views'], using: [], uses: [], views: [], circuit: 'atlas := struct{views:[string]int}\nWipe()<transacts><decides>:void = { set Atlas.views = map{} }\nW.Subscribe(Wipe)\n' };
   F.clear(); const grab = A.load({ builtIn: built.apps, atlas: [sets] });
   C.ok('a person\'s app that claims views is refused the claim: the composer owns it', grab !== F.FAIL && grab.owners.views === 'composer' && F.records().some(x => x.context === 'apps:grabber:owns:views'), JSON.stringify(F.records()));
   /* the bridge (phase 4) */
@@ -734,6 +739,51 @@ export async function layerComposer(load) {
     C.ok('the page can scroll (its content is taller than the scene), and a drag on the stage, up, down, across or diagonal, never scrolls it', s8.L.H > vh && scrolls.every(p => p[0] === 0 && p[1] === 0), sj([s8.L.H, vh, scrolls]));
     const oy = st8.stage[1] + st8.stage[3] + 40; sc.scroll(JV.GID, 0, 0); sc.pointer(1, px, oy, 1); for (let k = 1; k <= 6; k++) sc.pointer(0, px, oy - 5 * k, 1); sc.pointer(2, px, oy - 30, 0);
     C.ok('...while a drag below the stage still scrolls the page', sc.scrollPos(JV.GID)[1] > 0, sj(sc.scrollPos(JV.GID))); }
+
+  /* a view saved as an app of the person's own (1.8.164, Matthew 2026-12-06: "make it so we can save a view as a user app") */
+  F.clear();
+  const ar = (id, more) => Object.assign({ format: 'exp7-app/2', id, name: id, language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '' }, more);
+  const old = { format: 'exp7-app/1', id: 'oldapp', name: 'Old', language: L.version(), owns: [], using: [], uses: [], circuit: '' };
+  const ga = A.load({ builtIn: [], atlas: [ar('app1'), old, Object.assign({}, old, { id: 'old1', views: ['home'] }), ar('nov', { views: undefined }), ar('twice', { views: ['a', 'a'] }), ar('many', { views: Array.from({ length: 65 }, (_, i) => 'v' + i) }), ar('odd', { views: ['1x'] })] });
+  const gctx = F.records().map(r => r.context + ':' + r.detail);
+  C.ok('apps are exp7-app/2: each lists the views it shows; an exp7-app/1 record fails with no hint, and views that are not a list of ids, each once, at most 64, fail',
+    Object.keys(ga.apps).join() === 'app1' && ga.apps.app1.views.join() === 'home' && A.FORMAT === 'exp7-app/2' && A.MAX_VIEWS === 64
+    && gctx.includes('apps:oldapp:missing views') && gctx.includes('apps:old1:format is not exp7-app/2') && ['nov', 'twice', 'many', 'odd'].every(id => gctx.some(c => c.indexOf('apps:' + id + ':') === 0)), JSON.stringify(gctx));
+  C.ok('the built-in apps list no views (they draw their own screens)', JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps.every(r => r.format === 'exp7-app/2' && Array.isArray(r.views) && r.views.length === 0));
+  const sa = CO.start(); CO.act(sa, 'composer:dismiss'); sa.fields.view = 'Draft'; CO.act(sa, 'composer:newview');
+  const homeFile = () => ({ format: 'exp7-view/4', id: 'home', name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, depth: 2, art: JS('a') }, { id: 'b', name: 'B', box: Object.assign({}, B0, { x: 40 }), depth: 1, art: AR('b') }] });
+  CO.repo(sa, [{ id: 'home', value: homeFile() }]);
+  const sl1 = await lay(sa, 390);
+  C.ok('a view not in the atlas repo has no Save as app', !sl1.failed && !sl1.hits.includes('composer:app'));
+  F.clear(); sa.fields.app = 'Mine';
+  C.ok('saving it anyway says it becomes an app once it is in the atlas repo', CO.app(sa, []) === F.FAIL && /once it is in your atlas repo/.test(sa.note.text));
+  sa.view = 'home'; sa.note = null;
+  const sl2 = await lay(sa, 390);
+  C.ok('a view in the atlas repo has Save as app, with a field for its name', !sl2.failed && sl2.records.length === 0 && sl2.hits.includes('composer:app') && sl2.L.nodes.some(n => n.tf === 'app'), JSON.stringify(sl2.records));
+  sa.fields.app = '  ';
+  C.ok('an app needs a name of 1 to 60 characters', CO.app(sa, []) === F.FAIL && /a name of 1 to 60 characters/.test(sa.note.text));
+  sa.fields.app = 'My scene'; F.clear();
+  const sv1 = CO.app(sa, ['app1', 'composer', 'budget']);
+  C.ok('Save as app makes the record: the next free appN, its name, the running language, no parts, uses or circuit, and the view it shows',
+    sv1 !== F.FAIL && sv1.id === 'app2' && JSON.stringify(sv1.file) === JSON.stringify({ format: 'exp7-app/2', id: 'app2', name: 'My scene', language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '' }) && sa.note === null, JSON.stringify(sv1));
+  const gl = A.load({ builtIn: JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps, atlas: A.fromFiles([{ name: 'app2.json', value: JSON.parse(JSON.stringify(sv1.file)), why: null }]) });
+  C.ok('the saved app loads beside the built-ins with no failure, as the person\'s, showing its view', gl !== F.FAIL && gl.apps.app2.builtIn === false && gl.apps.app2.views.join() === 'home' && F.records().length === 0, JSON.stringify(F.records()));
+  const hv = CO.fromRepo('home', homeFile()), va = CO.viewArt('home', hv);
+  C.ok('its view\'s live views come from the repo\'s art folder: a layer with one pack is read, one with none says why',
+    va.length === 2 && va[0].layer === 'a' && va[0].path === 'art/' + sha('ajson') + '.json' && va[0].sha256 === sha('ajson') && va[1].layer === 'b' && va[1].why === 'its art has no .json art pack', JSON.stringify(va));
+  const pc = CO.pieceOf(pack([piece()])), nopc = F.context('t', () => CO.pieceOf(pack([piece({ slot: 'other' })])), () => {});
+  C.ok('pieceOf takes a pack\'s Layer piece, and fails for a pack without one', pc !== F.FAIL && pc.slot === 'layer.art' && nopc === F.FAIL);
+  const u = { id: 'app2', name: 'My scene', views: ['home'], names: { home: 'Home' }, view: 'home', v: hv, why: null, art: { a: { key: 'k', piece: pc }, b: { key: 'k2', why: 'its art has no .json art pack' } } };
+  const show = async (u, w) => { F.clear(); const m = CO.show(u); if (m === F.FAIL) return { failed: true, records: F.records() };
+    const out = await new W.JRViews.View().show({}, m, w, { displayListOnly: true });
+    return { failed: out.mode === 'failed', L: out.L, records: F.records(), hits: out.L ? out.L.nodes.filter(n => n.hit && n.vm && n.vm.act).map(n => n.vm.act) : [] }; };
+  for (const w of [390, 1240]) { const sh = await show(u, w), stg = sh.L && sh.L.nodes.find(n => Array.isArray(n.stage));
+    C.ok('the app shows its view at ' + w + ': its name, the live views drawn on a stage, and a layer with none says why', !sh.failed && sh.records.length === 0 && texts(sh.L).includes('My scene')
+      && !!stg && stg.items.filter(it => it[0] === 'path').length >= 1 && texts(sh.L).includes('B shows nothing: its art has no .json art pack.'), JSON.stringify(sh.records)); }
+  const sh2 = await show(Object.assign({}, u, { views: ['home', 'park'], names: { home: 'Home' } }), 390);
+  C.ok('an app with two views has a tab for each, by the repo\'s name where it has one', !sh2.failed && sh2.hits.includes('userapp:view:home') && sh2.hits.includes('userapp:view:park') && sh2.L.nodes.some(n => n.vm && n.vm.text === 'Home'));
+  const sh3 = await show(Object.assign({}, u, { v: null, why: 'Its view home is not in your atlas repo.' }), 390);
+  C.ok('an app whose view is gone shows its name and says why, with no stage', !sh3.failed && sh3.records.length === 0 && texts(sh3.L).includes('Its view home is not in your atlas repo.') && !sh3.L.nodes.some(n => Array.isArray(n.stage)));
 
   /* the real bridge script, on a made-up folder */
   const dir = mkdtempSync(join(tmpdir(), 'exp7-bridge-')), py = join(dir, 'exp7-bridge.py'), drafts = join(dir, 'drafts');
