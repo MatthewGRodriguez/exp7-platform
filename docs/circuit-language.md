@@ -464,7 +464,7 @@ A record has exactly these keys, none implied:
 
 | Key | What |
 |---|---|
-| `format` | `exp7-app/2` (since 1.8.164; an `exp7-app/1` record fails with no hint) |
+| `format` | `exp7-app/3` (since 1.8.167; `exp7-app/1` and `exp7-app/2` records fail with no hint) |
 | `id` | a letter, then letters, digits and `_`, at most 40, not a keyword; the circuit loads under it, so other apps reach its public modules as `/id/Module` |
 | `name` | what the app is called, 1 to 60 characters |
 | `language` | the language version it was written for; it must be the running one (no upgrade, no hint) |
@@ -473,6 +473,7 @@ A record has exactly these keys, none implied:
 | `uses` | the other apps' shared write functions it calls, as `/app/Module.Function` |
 | `views` | the composer views it shows, by their ids in the atlas repo's `views/` folder, each once, at most 64; the first is the one it opens on. A built-in lists none (since 1.8.164) |
 | `circuit` | its circuit's text |
+| `base` | `null`, or the built-in it was made from, `{ app, as }`, `as` being `copy` or `instance` (since 1.8.167; see "Copies and instances of a built-in") |
 
 Strict fail and carry on, each app its own fail point, recorded as `APP_INVALID` in the context `apps:ID` (or a narrower
 one, `apps:ID:owns:PART`, `apps:ID:using:APP`, `apps:ID:uses:FUNCTION`):
@@ -955,6 +956,48 @@ changes it everywhere because it's the same, instancing would be where it will h
 - A person's app shows copies too: a copy's group's layers are read as `COPY:LAYER` (`viewArt` with the groups), and one
   whose art shows nothing says why.
 - Composer 7, the bridge for composer 7 keeps only `exp7-view-draft/5`, language 14.
+
+### Copies and instances of a built-in (1.8.167)
+
+Matthew, 2026-12-06: "make it so that the platform apps can be opened and edited in the composer app, then saved as a new
+user app", with copy and instance as he gave them for groups ("copy would be with the same data and if you change something
+once it changes it everywhere because it's the same, instancing would be where it will have it's own data"), and, asked what
+a new instance of Budget holds: "Copy my entries". This is the first step: making the app. Editing an instance's screens,
+circuit and art in the composer comes next.
+
+- App records are `exp7-app/3`: a new key, `base`. A built-in's base and the base of an app that shows views are `null`;
+  `exp7-app/1` and `exp7-app/2` files fail with no hint, and the other apps carry on. Apps saved as `exp7-app/2` in 1.8.164
+  have to be saved again.
+- A base is exactly `{ app, as }`: the built-in that loaded beside it, never itself. A copy (`as: 'copy'`) owns, uses, lists
+  and shows nothing and its circuit is empty: it runs the built-in as it ships, on the built-in's own data. An instance
+  (`as: 'instance'`) has its own circuit, made from the built-in's, and the parts it owns are parts of its own atlas, so it
+  makes no claim on the shared atlas's parts and its circuit loads owning them. Neither shows views. Each rule fails alone in
+  `apps:ID`.
+- In the composer, Built-in apps (on the Views screen, with or without a view) has a field for the new app's name and, for
+  Budget, Make a copy and Make an instance (`Exp7Composer.BASES`, `fromBase`). The record's id is the first free `appN`. An
+  instance's record holds Budget's circuit and the parts Budget owns.
+- The shell writes `apps/appN.json` to the atlas repo, then reads the apps folder again. Before it does, an instance gets
+  its own database on this computer, `exp7-app-appN-v1`, holding a copy of Budget's entries as they are on this computer (its
+  atlas and proposals), and its own screens file, `screens/appN.json`, Budget's screens file as this platform ships it. When
+  either fails, nothing more is written and the composer says why.
+- Apps lists each copy and instance of Budget after the person's other apps. Budget, a copy and each instance all run Budget's
+  page in Budget's place, one at a time. The shell tells the page which run it is (`window.Exp7BudgetRun`, `{ app, db, vault }`;
+  the page fails to boot without one) and tells `Exp7Journal.run` what the screens and the circuit are: `{ app: 'budget' }`
+  for Budget and a copy, `{ app, circuit, screens }` for an instance, its circuit as `Exp7AtlasApps` loaded it and its screens
+  file as the atlas repo holds it. Budget and a copy keep `budget-app-v1`, which the vault syncs; an instance's entries stay
+  in its own database on this computer and are not synced (on another computer it starts empty). An instance whose screens
+  file can't be read, or isn't one, doesn't open and says why.
+- Still JavaScript: Budget's facts (what each screen reads) and its page. Budget's art pack is still the built-in's.
+- Composer 7, language 14, drafts and view files unchanged.
+
+1.8.167 was checked in Chrome on Matthew's Mac on 2026-12-06, the lean fetched at its commit with its SHA-256 matching,
+made-up data only and a stand-in atlas repo in the page. In Budget a made-up activity, "Made-up lunch", was added through
+Add to today. The composer's Built-in apps made "Test instance" (apps/app1.json and screens/app1.json) and "Test copy"
+(apps/app2.json), and Apps listed both after the built-ins, with an old exp7-app/2 record left out. The instance opened on
+its own database, seeded with "Made-up lunch"; "Instance-only snack" added there reached that database only, never
+budget-app-v1 or the vault's file in the atlas repo. The copy and Budget opened on budget-app-v1. No failure was recorded
+but the old record's. The iframe, the budget-app-v1, exp7-platform-app-v1 and exp7-app-app1-v1 databases and the page's
+storage were removed and the tab closed afterwards.
 
 ### Budget in the app format (1.8.139, phase A7)
 
