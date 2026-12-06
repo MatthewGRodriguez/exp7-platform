@@ -612,6 +612,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-06 18:40 CT, Claude (an app's layout: its sections as layers in free boxes, 1.8.170)
+
+- Matthew: "Whether making a copy or instance in the composer the app itself will show as a view, and get the full treatment of the layers ..etc". Asked whether one copy's layer edits change only that copy: "it should change every copy of budget". Asked how sections move: "Free boxes".
+- Done in 1.8.170 (composer 9): Your apps has Layout for a copy and an instance. A copy's layout is views/budget.json in the atlas repo, shared by every copy; an instance's is views/ID.json; Budget itself keeps its column. The view's layers are Budget's five sections (page, calendar, agenda, plan, links), made where the column puts them, established at once; every move, resize, Up, Down and Remove goes live.
+- Each section is laid out in its own box: at the box's width or the column's, whichever is wider, shrunk to fit, centred. The composer's stage draws each section live from the app under its layers.
+- Turns wait on the renderer: the renderer the lean ships turns a view only by half turns, so a section turned any other way fails alone where it is drawn (COMPONENT_INVALID) and the rest draws. Ash's projective-groups renderer in exp7-jrender lifts this once it ships in the lean.
+- Deleting an instance also deletes its layout and takes it out of the composer.
+- Shown: jrender layer-composer and layer-screens-data tests. Chrome check on Matthew's Mac with made-up data, a stand-in repo and a stand-in bridge: Layout, live sections, move and resize, a copy opening with its moved and shrunk calendar (taps land on the right day), a turned calendar failing alone, an instance's own layout, and deleting it.
+- Still code: Budget's facts and page.
+
 ### 2026-12-06 10:03 CT, Claude (an instance's own art, and deleting your apps, 1.8.169)
 
 - Build task step: "Give an instance its own art in the composer". Matthew also asked: "we also need a way to delete these user apps".
