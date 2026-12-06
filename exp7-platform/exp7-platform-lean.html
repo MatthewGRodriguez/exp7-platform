@@ -16231,7 +16231,7 @@ function userApps(){const r=AA.result;return r?Object.keys(r.apps).map(id=>r.app
 async function userAppMount(id){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"App "+id,mode:"direct",appId:"user:"+id};
  setMountStatus("Mounting your app…");hideAppsOverlay();$("appShell").style.visibility="";showOnlySlot("user");
- slotEl("user").innerHTML='<div class="userAppPage"><canvas></canvas></div>';UI.mountedAppId="user:"+id;
+ slotEl("user").innerHTML='<div class="userAppPage"><div class="userAppBox"><canvas></canvas></div></div>';UI.mountedAppId="user:"+id;
  if(!(await userAppDraw())){M.appMount.error="its screen did not draw (see the failure records)";rec("app_mount","fail",{appId:"user:"+id,error:M.appMount.error});return setMountStatus("Your app: "+M.appMount.error)}
  M.appMount.renderReady=true;M.appMount.readyMs=Math.round(performance.now()-t0);rec("app_mount","pass",{appId:"user:"+id,readyMs:M.appMount.readyMs});
  setMountStatus(`App render-ready in ${M.appMount.readyMs} ms`);layoutReservedChrome()}
