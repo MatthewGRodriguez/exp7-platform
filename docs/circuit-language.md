@@ -1112,7 +1112,13 @@ Exp7Composer.yours(st, [{ id, name, kind }])      // Your apps: kind 'copy', 'in
 Exp7Composer.appGone(st, id)                      // the app's files are gone: forget it, its run and its app screen
 ```
 
-CHROMECHECK169
+Checked in Chrome on Matthew's Mac (2026-12-06) with made-up data, a stand-in atlas repo and a stand-in bridge: a new
+instance wrote `screens/app1.json`, `packs/app1.json` and `apps/app1.json` and opened drawing its own art with no
+`ART_MISSING`; with its `packs/app1.json` gone it opened drawing no art, each draw failing alone (`art.run:app1`, then each
+slot), and Budget opened again drawing its own. Your apps listed the instance and a copy with their kinds; Delete asked
+first, Keep it left the app, and Delete it removed the copy's record, then the instance's screens, art and record, its
+database on this computer and its draft through the bridge. A new instance made after took the same id with no old draft.
+The page was cleaned up after (its databases, local storage and tab).
 
 ### Budget in the app format (1.8.139, phase A7)
 
