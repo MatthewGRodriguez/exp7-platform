@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06); copies and instances of a built-in in 1.8.167 (2026-12-06); an instance's circuit and screens changed through the person's agent (composer 8) in 1.8.168 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06); copies and instances of a built-in in 1.8.167 (2026-12-06); an instance's circuit and screens changed through the person's agent (composer 8) in 1.8.168 (2026-12-06); an instance's own art, changed the same way (composer 9), in 1.8.169 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -583,7 +583,8 @@ the rest carries on.
   `{ drafts: [{ id, sha }], left }`, at most 64 in name order; `GET /drafts/ID` gives the file; `PUT /drafts/ID` writes it
   (a draft for that id, at most 1 MiB, at most 64 files) and gives its sha. Nothing deletes a draft; the agent can.
   Since composer 8 (1.8.168) the same calls under `/apps` read and write an instance's app drafts, `FOLDER/apps/ID.json`
-  (see "An instance's circuit and screens, through the agent"), which `/drafts` never lists.
+  (see "An instance's circuit and screens, through the agent"), which `/drafts` never lists; since composer 9 (1.8.169)
+  they are `exp7-app-draft/2`, carrying the instance's art too (see "An instance's own art").
 - **In the composer**, every 2 seconds while it is open the shell reads the list and reads again only the drafts whose sha
   changed; `Exp7Composer.take` checks each one alone (`composer:draft:ID`): one that fails is left out and the composer
   says so, and since 1.8.158 the view it held leaves the screen with it (what shows is what the file holds, the same
@@ -1055,6 +1056,69 @@ database, while the atlas repo's files were unchanged, and Approve wrote screens
 Apps, the instance showed the new wording and Budget still showed its own. The iframe, the budget-app-v1,
 exp7-platform-app-v1, exp7-app-app1-v1 and exp7-app-app1-try-v1 databases and the page's storage were removed and the tab
 closed afterwards.
+
+### An instance's own art (1.8.169, composer 9)
+
+The next step on the build task: "Give an instance its own art in the composer". An instance of Budget has its own art pack,
+changed through the person's agent with its circuit and screens, and it draws only its own art: never Budget's in its place.
+
+- **In the atlas repo**, an instance's art is `packs/ID.json`, an `exp7-art-pack/1` pack, the same format as Budget's
+  `art-budget-journal` block and a layer's art pack. Make an instance writes it, Budget's art as this platform ships it,
+  after `screens/ID.json` and before `apps/ID.json`; when it fails nothing more is written and the note says why.
+- **When an instance opens** the shell reads `packs/ID.json` with its screens, and `Exp7Journal.run` takes
+  `{ app, circuit, screens, art }` (exactly; `art` is the pack, or `null` when there is no file there). The pack is loaded and
+  assigned to Budget's screens (`Exp7Art.assign('budget', …)` over the components `Exp7Apps.pack('budget')` names): a piece
+  that fails its check is left out (`art.load`) and each slot it leaves undrawn fails alone when drawn (`art.assign`, then
+  `art.draw`). With no art of its own (`null`, a file that can't be read, or one that is not a pack) the instance has no
+  pack at all (`Exp7Art.drop`), recorded as `ART_MISSING` in context `art.run:ID`: each draw fails alone and the rest of
+  the app carries on. Budget's own run assigns its block again, so Budget never draws an instance's art either.
+- **An instance made before 1.8.169** has no `packs/ID.json`: it opens drawing no art, with no hint and no migration. Its app
+  screen in the composer says it has no art there and that a brief to the agent can make it.
+- **App drafts** are `exp7-app-draft/2` (a `/1` draft fails with no hint, and the bridge refuses it): `from` is exactly
+  `{ circuit, screens, art }`, `art` the pack the repo holds or `null`; `result` is exactly
+  `{ round, text, circuit, screens, art }`, `art` always the whole pack. When `from.art` is `null` the agent makes the whole
+  pack. Budget's circuit, screens and art, from and result, come to about 420 KB, inside a draft's 1 MiB. The setup
+  prompt's step 8 says this.
+- **Checks.** A result's art must pass before it can be tried or approved (`Exp7Composer.packWhy`): it is an
+  `exp7-art-pack/1` pack, every piece passes its check (none left out by `Exp7Art.load`), and it draws every slot, variant
+  and state of every component Budget's pack covers (`Exp7Art.gaps`, which records nothing). Art with a piece that does not
+  load or a slot left undrawn would draw with those parts missing, so it is refused, says why, and Send this to your agent
+  sends the reason.
+- **What it changes** gains a line on the art, counted by piece (a piece is its component and slot): pieces added, changed
+  and taken out; new art when the repo had none; or unchanged. A result is done only when the repo holds its art too.
+- **Try it** runs the result's art with its circuit and screens on the try database; **Approve** writes `screens/ID.json`,
+  then `packs/ID.json`, then `apps/ID.json`, each only when it differs from what the repo holds; when one fails the note
+  says what reached the repo and Approve again sends the rest.
+- **Deleting an app of your own** (Matthew 2026-12-06: "we also need a way to delete these user apps"). The composer's
+  Your instances is now **Your apps**: every copy, instance and app made from views in the atlas repo, each with its kind
+  and **Delete** (an instance also with where its run stands and Edit). Delete asks first, saying what goes and that it
+  can't be undone, with **Delete it** and **Keep it**. Delete it deletes, in order: an instance's `screens/ID.json` and
+  `packs/ID.json`, then `apps/ID.json` (a file already gone counts as gone); when one fails nothing after it runs and the note
+  says what is left. Then, for an instance, its databases on this computer (`exp7-app-ID-v1` and its try database) and its
+  app draft through the bridge, when one is connected (the bridge now takes `DELETE /apps/ID`). A copy or an app made from
+  views is its app record alone: Budget's entries and the views stay. A draft the bridge holds while it is not connected
+  stays in its apps folder.
+- Composer 9 (the bridge for composer 8 is out of date: the composer shows the new prompt), language 14, view drafts and
+  repo files unchanged, app records still `exp7-app/3`. Budget's facts and page are still JavaScript.
+
+```js
+Exp7Journal.run({ app, circuit, screens, art })   // an instance's run: art the pack from packs/ID.json, or null
+Exp7Art.drop(app)                                 // the app has no pack: each draw fails alone (ART_MISSING)
+Exp7Art.gaps(pack, components)                    // each slot, variant and state the pack does not draw, recording nothing
+Exp7Apps.pack(id)                                 // { block, components }: the pack a defined app is drawn from
+Exp7Composer.packWhy(base, art)                   // null, or why art is not a whole pack for an instance of base
+Exp7Composer.artChanges(from, to)                 // the art's line in what a result changes
+Exp7Composer.yours(st, [{ id, name, kind }])      // Your apps: kind 'copy', 'instance' or 'views'
+Exp7Composer.appGone(st, id)                      // the app's files are gone: forget it, its run and its app screen
+```
+
+Checked in Chrome on Matthew's Mac (2026-12-06) with made-up data, a stand-in atlas repo and a stand-in bridge: a new
+instance wrote `screens/app1.json`, `packs/app1.json` and `apps/app1.json` and opened drawing its own art with no
+`ART_MISSING`; with its `packs/app1.json` gone it opened drawing no art, each draw failing alone (`art.run:app1`, then each
+slot), and Budget opened again drawing its own. Your apps listed the instance and a copy with their kinds; Delete asked
+first, Keep it left the app, and Delete it removed the copy's record, then the instance's screens, art and record, its
+database on this computer and its draft through the bridge. A new instance made after took the same id with no old draft.
+The page was cleaned up after (its databases, local storage and tab).
 
 ### Budget in the app format (1.8.139, phase A7)
 
