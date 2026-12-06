@@ -313,6 +313,13 @@ What stays code for now: each route's **facts**, the scope a screen reads (Budge
 
 The test layer `screensdata` in exp7-jrender checks the format, each kind of wrong file, and that every Budget screen case (102) and every Home state at three widths (54) lays out exactly as it did when the screens were code.
 
+1.8.166 was checked in Chrome on Matthew's Mac on 2026-12-06, each lean fetched at its commit and its SHA-256 matched, with
+made-up data only. On 1.8.165 (main) a made-up activity, "Made-up groceries" at 42.50 today, was added through Add to
+today. Then, with the same data, 1.8.166 drew Home (the month, the legend, Today with the activity and Plan), Monthly
+expenses and Cash and owned items the same as 1.8.165 did at 1080 pixels wide, and Home at 390 wide. No failure was
+recorded. The iframe, the budget-app-v1 and exp7-platform-app-v1 databases and the page's storage were removed and the tab
+closed afterwards.
+
 ---
 
 ## 7. Art slots
