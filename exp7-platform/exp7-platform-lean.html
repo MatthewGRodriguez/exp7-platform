@@ -14847,7 +14847,7 @@ if __name__ == '__main__':
     var rel = releasedOf(st, vid, lid), rv = inRepo(st, vid) ? st.repo.views[vid].layers.filter(function (x) { return x.id === lid; })[0] : undefined, r = runOf(st, vid, lid);
     var src = null;
     if (rel) src = { files: rel.files, from: 'bridge', run: rel.run };
-    else if (rv) src = { files: rv.art, from: 'repo', run: null };
+    else if (rv && !isCopy(rv)) src = { files: rv.art, from: 'repo', run: null }; /* a copy of a group has no art of its own: groupArtWant reads the group's */
     else if (r) { for (var k = STAGES.length - 1; k >= 0 && src === null; k--) if (r.stages[k] !== null && r.stages[k].result.files.length) src = { files: r.stages[k].result.files, from: 'bridge', run: r.id }; }
     if (src === null) return null;
     var packs = src.files.filter(function (f) { return typeOf(f.name) === 'json'; });
