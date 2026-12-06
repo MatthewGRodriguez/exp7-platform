@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06); copies and instances of a built-in in 1.8.167 (2026-12-06); an instance's circuit and screens changed through the person's agent (composer 8) in 1.8.168 (2026-12-06); an instance's own art, changed the same way (composer 9), in 1.8.169 (2026-12-06); an app's layout, its sections as layers in free boxes, in 1.8.170 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06); copies and instances of a built-in in 1.8.167 (2026-12-06); an instance's circuit and screens changed through the person's agent (composer 8) in 1.8.168 (2026-12-06); an instance's own art, changed the same way (composer 9), in 1.8.169 (2026-12-06); an app's layout, its sections as layers in free boxes, in 1.8.170 (2026-12-06); a section opened from the layout, its logic in the agent's brief (composer 10), in 1.8.171 (2026-12-06). Language version 14, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -1138,8 +1138,9 @@ that copy alone: "it should change every copy of budget". Asked how Budget's sec
   `Layers.AddApp(View, Name, Ks)` makes it (the `AppView` event), refusing a view that is there, more than 64 views or layers,
   a layer that is not named, does not fit, is in a group or is not a section. `Layers.Add` and the group functions refuse
   sections. Layout again opens the view.
-- **The layers view of an app's layout** is titled Sections. Its rows have no Tick and no Open, and it has no Add layer, Save
-  as app or groups; the composer refuses each (`composer:add`, `tick`, `open`, `groupcopy`, `groupinst`) and says why.
+- **The layers view of an app's layout** is titled Sections. Its rows have no Tick, and it has no Add layer, Save as app or
+  groups; the composer refuses each (`composer:add`, `tick`, `groupcopy`, `groupinst`) and says why. From 1.8.171 each row has
+  Open (below).
 - **Free boxes.** `Exp7Screens.lay(..., boxes)` lays each view out in its own box when boxes are given
   (`{ width, sections: { name: { box, depth } } }`, the layout's boxes at `width` = `columnMin`): the boxes scale with the
   column (`k = colW / width`), each view is laid out at its box's width or at the column's width when its box is narrower,
@@ -1174,6 +1175,36 @@ Exp7Journal.preview({ atlas, file, sections, hostW, day }) // Promise: Home laid
 Exp7Screens.lay(app, file, route, scope, fmt, S, colW, padX, boxes) // { Ls, positions, xf, order, H }
 Exp7Composer.layout(st, vid, name, sections)         // open the app's layout view, made from sections when it is not there
 Exp7Composer.onStage(st)                             // what the shell draws under the stage of an app's layout, or null
+```
+
+### A section opened from an app's layout (1.8.171, composer 10)
+
+Matthew, 2026-12-06: "There needs to be a open button for each of the layers of the copy or instance when editing the
+layout", and "There logic will also be part of the prompt".
+
+- **Open** is on every section of an app's layout, a copy's and an instance's. It opens the section's page (the composer's
+  `layer` route): what the section is and what it does, its part of the app's screens file (the view in
+  `screens.home.views` whose name is the section's id) and the acts its parts fire (`budget:pickday:` for the calendar,
+  `add:item` for the agenda, `nav:cash` and `nav:ledger` for the links; the plan fires none of its own, and the page's acts
+  come from its data).
+- **In an instance's layout** the page takes a brief. It starts the instance's run, the same run the app screen starts, with
+  the section in it, and opens the app screen, which says the brief is for that section. The app draft is
+  **`exp7-app-draft/3`**: the run is exactly `{ id, brief, section, from, asked, result }`, `section` null (a brief for the
+  whole instance) or exactly `{ id, name, part, acts }`, `part` the section as `from.screens` holds it. So the section's logic
+  is in what the agent reads, beside the whole circuit, screens file and art pack. The agent changes the section wherever it
+  lives and leaves the other sections and the layout as they are; the person tries it and approves it as for any change to
+  the instance. A `/2` draft fails with no hint and is left out.
+- **A copy's section page takes no brief.** A copy runs Budget as it ships, so its logic and screens are Budget's own and the
+  same for every copy; the page says so and that an instance is the way to change them. A brief there fails alone.
+- A section the instance's screens file no longer has says so on its page, with nothing recorded, and its brief fails alone
+  (`its screens file has no section NAME`).
+- Budget's facts, and the way its acts reach its circuit, are still JavaScript, so the agent gets the whole circuit with the
+  section rather than a circuit cut to the section. Composer 10: the bridge script is for composer 10 and takes
+  `exp7-app-draft/3`, so an older bridge brings the setup prompt back. Language 14, no Rust change.
+
+```js
+Exp7Composer.act(st, 'composer:open:SECTION')        // the section's page, in a copy's or an instance's layout
+Exp7Composer.act(st, 'composer:brief')               // on an instance's section: its run, with { id, name, part, acts }
 ```
 
 ### Budget in the app format (1.8.139, phase A7)
