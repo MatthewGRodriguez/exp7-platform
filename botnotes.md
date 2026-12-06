@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-06 08:05 CT, Claude (copies and instances of Budget, 1.8.167)
+
+- Matthew: "make it so that the platform apps can be opened and edited in the composer app, then saved as a new user app". For a new instance he chose "Copy my entries".
+- Done in 1.8.167: the composer's Built-in apps section makes a copy or an instance of Budget as apps/appN.json in the person's atlas repo. App records are exp7-app/3 with base { app, as }; an exp7-app/2 record fails with no hint and is left out.
+- A copy runs Budget's circuit and screens on Budget's own entries. An instance has its own circuit (Budget's, copied), its own screens file (screens/appN.json) and its own entries: a copy of Budget's when it was made, kept in a database of its own on that computer and not synced.
+- Shown: new tests in jrender layer-composer and layer-screens-data. Chrome check on Matthew's Mac with made-up data: an entry added in the instance reached only the instance's database, never Budget's or the vault file.
+- Still code: Budget's facts and page; Budget's art pack is still the built-in's.
+- Next: editing an instance's screens, circuit and art in the composer.
+
 ### 2026-12-06 07:05 CT, Claude (screens as data, 1.8.166)
 
 - Matthew: "You should be able to change everything, including the logic of things"; asked layouts first or copies of built-ins first, he chose layouts first.
