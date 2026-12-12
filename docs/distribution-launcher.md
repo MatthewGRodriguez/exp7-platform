@@ -30,6 +30,8 @@ Release format: `exp7-platform-release/1` with `version`, `file`, `sha256`, `min
 | `launcher/budget-launcher.html` | Budget | No |
 | `launcher/demo-launcher.html` | Demo | No |
 
+**Public Viewer (1.8.173):** [`launcher/exp7-viewer.html`](../launcher/exp7-viewer.html) — no GitHub key; content identifier only; live fetch from a public atlas repo. See [distribution-viewer.md](./distribution-viewer.md).
+
 - The dedicated launchers are generated from the universal launcher and differ only in the title, an About line, and the launch step.
 - A dedicated launcher sets `window.__exp7Launch = {app, only: true}` before it writes the platform. It refuses a platform older than 1.8.60, which could not honour the limit, and closes the page if the platform does not acknowledge it (`window.__exp7LaunchAck`).
 - The platform applies the limit where apps mount, so it holds for navigation routes and not only for visible buttons: the picker, the saved last app, app routes and direct mounts are refused and recorded as `app_boundary`.

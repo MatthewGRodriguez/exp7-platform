@@ -16629,6 +16629,17 @@ const DEFAULT_APP_ID="budget";
 /* 1.8.60: a dedicated launcher sets window.__exp7Launch={app,only:true} before it writes the platform. The platform then serves that one app:
    it is the only available app, the default, and the only one that can be mounted. The acknowledgement lets the launcher refuse a platform too old to do this. */
 const LAUNCH=(()=>{const m=window.__exp7Launch;if(m&&typeof m==="object"&&m.only===true&&(m.app==="budget"||m.app==="exp7")){try{window.__exp7LaunchAck=m.app}catch(e){}return Object.freeze({app:m.app})}return null})();
+/* 1.8.173: public viewer sets window.__exp7Viewer={format:"exp7-viewer/1",owner,repo,kind,id,ref?,path?} before writing the platform.
+   No GitHub key: content is fetched from a public atlas repo via raw.githubusercontent.com (null-origin CORS-safe). */
+const VIEWER=(()=>{const m=window.__exp7Viewer;if(!m||typeof m!=="object"||m.format!=="exp7-viewer/1")return null;
+ if(!/^[A-Za-z0-9-]{1,39}$/.test(m.owner||"")||!/^[A-Za-z0-9._-]{1,100}$/.test(m.repo||""))return null;
+ if(m.kind!=="view"&&m.kind!=="pack"&&m.kind!=="scene")return null;
+ const ref=typeof m.ref==="string"&&/^[A-Za-z0-9._\/-]{1,200}$/.test(m.ref)?m.ref:"main";
+ const path=typeof m.path==="string"&&m.path&&!m.path.includes("..")&&m.path.charAt(0)!=="/"&&/^[A-Za-z0-9._\/-]{1,300}$/.test(m.path)?m.path:null;
+ const id=typeof m.id==="string"&&/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(m.id)?m.id:null;
+ if(!path&&!id)return null;if(m.kind==="scene"&&!path)return null;
+ const ack=path||id;try{window.__exp7ViewerAck=ack}catch(e){}
+ return Object.freeze({owner:m.owner,repo:m.repo,kind:m.kind,id:id,ref:ref,path:path})})();
 function defaultAppId(){return LAUNCH?LAUNCH.app:DEFAULT_APP_ID}
 const $=id=>document.getElementById(id);
 let gen=0,ctrl=null,deb=null,busy=false,DB=null,NS="unscoped",syncTimer=null,readyTimer=null;
@@ -17683,7 +17694,7 @@ function dbgChrome(kind){const ov=$("appsOverlay"), sh=$("appShell");
  dbgPush(kind,{appsOpen:!!UI.appsOpen,mounted:UI.mountedAppId||null,overlayHidden:!(ov&&!ov.hidden),overlayClass:ov?String(ov.className):"",shellClass:sh?String(sh.className):"",
   slots:["exp7","budget","composer","user"].map(function(id){const el=slotEl(id);if(!el)return{id:id,missing:true};var cs;try{cs=getComputedStyle(el)}catch(e){cs={opacity:"",display:""}}
    return{id:id,active:el.classList.contains("is-active"),dormant:el.classList.contains("is-dormant"),opacity:cs.opacity,display:cs.display}})})}
-function showAppsOverlay(){if(LAUNCH){rec("app_boundary","rejected",{route:"picker"});return}UI.appsOpen=true;try{window.__platUi={mountedAppId:UI.mountedAppId,appsOpen:true}}catch(e){}
+function showAppsOverlay(){if(LAUNCH||VIEWER){rec("app_boundary","rejected",{route:"picker"});return}UI.appsOpen=true;try{window.__platUi={mountedAppId:UI.mountedAppId,appsOpen:true}}catch(e){}
  const o=$("appsOverlay");if(o)o.hidden=false;
  /* Keep shell laid out (no visibility:hidden / display:none). Opacity 0 + opaque overlay so the old WebGPU scene cannot show through Back. */
  const sh=$("appShell"); if(sh){sh.classList.add("is-apps-covered"); sh.style.pointerEvents="none"; sh.setAttribute("aria-hidden","true")}
@@ -17816,7 +17827,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.172",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.173",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
@@ -18072,10 +18083,99 @@ async function revert(reason){const st=await pkgState();if(!st.previous)return;a
 async function pkgStatus(){const st=await pkgState();const bsha=await sha256bytes(document.getElementById("apppkg").textContent.trim());M.builtinDigestOK=bsha===BUILTIN_SHA;
  const el=$("pkginfo");if(el)el.textContent=`Active: ${st.active.label}${st.trial?" (TRIAL)":""} · fingerprint ${M.builtinDigestOK?"ok":"MISMATCH"}`;return st}
 
+/* ---- public Exp7 Viewer (1.8.173): no key; raw.githubusercontent.com + tip commit pin ---- */
+const VV={tip:null,art:{},busy:{},vm:null,drawing:false,again:false,v:null,name:null,id:null};
+function viewerStat(t){const el=$("viewerStat");if(el)el.textContent=t;setMountStatus(t)}
+async function viewerTip(V){const r=await fetch(API+"/repos/"+V.owner+"/"+V.repo+"/commits/"+encodeURIComponent(V.ref),{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"}).then(x=>x,()=>null);
+ if(!r||!r.ok)return{err:!r||r.status===0?"Could not reach GitHub.":"Public repo unavailable ("+(r&&r.status||0)+")."};
+ const j=await r.json().then(x=>x,()=>null);const sha=j&&j.sha;return/^[0-9a-f]{40}$/.test(sha||"")?{sha}:{err:"Bad commit from public repo."}}
+function viewerRaw(V,sha,path){return "https://raw.githubusercontent.com/"+V.owner+"/"+V.repo+"/"+sha+"/"+path.split("/").map(encodeURIComponent).join("/")}
+async function viewerGetText(url){const r=await fetch(url,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"}).then(x=>x,()=>null);
+ if(!r)return{ok:false,status:0};return{ok:r.ok,status:r.status,text:await r.text()}}
+function viewerContentPath(V){if(V.path)return V.path;if(V.kind==="pack")return"packs/"+V.id+".json";return"views/"+V.id+".json"}
+/* Normalize published atlas views (exp7-view/3..5) into the composer's live { name, layers } shape for drawing only. */
+function viewerParseView(id,raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return{why:"content is not a JSON object"};
+ if(!/^exp7-view\/[345]$/.test(raw.format||""))return{why:"content format must be exp7-view/3, /4, or /5"};
+ if(typeof raw.id!=="string"||raw.id!==id)return{why:"view id must match the file name"};
+ if(typeof raw.name!=="string"||!raw.name.trim()||raw.name.length>60)return{why:"view name is 1 to 60 characters"};
+ if(!Array.isArray(raw.layers)||raw.layers.length>64)return{why:"a view holds at most 64 layers"};
+ const layers=[];for(let i=0;i<raw.layers.length;i++){const l=raw.layers[i];
+  if(!l||typeof l!=="object"||Array.isArray(l))return{why:"layer "+i+" is not an object"};
+  if(typeof l.id!=="string"||!/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(l.id))return{why:"layer "+i+" needs an id"};
+  if(typeof l.name!=="string"||!l.name.trim()||l.name.length>60)return{why:"layer "+l.id+" needs a name"};
+  const box=l.box;
+  if(!box||typeof box!=="object"||!["x","y","w","h","turn"].every(k=>typeof box[k]==="number"&&isFinite(box[k])))return{why:"layer "+l.id+" needs box { x, y, w, h, turn }"};
+  if(Math.abs(box.x)>100000||Math.abs(box.y)>100000||!(box.w>0&&box.w<=100000&&box.h>0&&box.h<=100000)||!(box.turn>-180&&box.turn<=180))return{why:"layer "+l.id+" box is out of bounds"};
+  if(l.section){layers.push({id:l.id,name:l.name,box:{x:box.x,y:box.y,w:box.w,h:box.h,turn:box.turn},depth:typeof l.depth==="number"?l.depth:0,section:l.section});continue}
+  if(l.group){layers.push({id:l.id,name:l.name,box:{x:box.x,y:box.y,w:box.w,h:box.h,turn:box.turn},depth:typeof l.depth==="number"?l.depth:0,group:l.group});continue}
+  if(!Array.isArray(l.art)||!l.art.length)return{why:"layer "+l.id+" needs art files"};
+  layers.push({id:l.id,name:l.name,box:{x:box.x,y:box.y,w:box.w,h:box.h,turn:box.turn},depth:typeof l.depth==="number"?l.depth:0,art:l.art.map(f=>({name:f.name,sha256:f.sha256}))})}
+ if(layers.some(l=>!l.depth)){const n=layers.length;layers.forEach((l,i)=>{if(!l.depth)l.depth=n-i})}
+ return{name:raw.name,layers:layers}}
+function viewerParsePack(id,raw){if(!raw||typeof raw!=="object"||raw.format!=="exp7-art-pack/1")return{why:"content format must be exp7-art-pack/1"};
+ const piece=(raw.pieces||[]).filter(p=>p&&p.component==="Layer"&&p.slot==="layer.art")[0];
+ const vb=piece&&Array.isArray(piece.viewBox)?piece.viewBox:[0,0,390,390];
+ const w=Math.max(1,Number(vb[2])||390),h=Math.max(1,Number(vb[3])||390);
+ return{name:typeof raw.pack==="string"?raw.pack:id,layers:[{id:"layer1",name:"Layer",box:{x:0,y:0,w:w,h:h,turn:0},depth:1,art:[{name:id+".json",sha256:null}]}],packValue:raw}}
+async function viewerLoad(V){const tip=await viewerTip(V);if(tip.err)return{why:tip.err};VV.tip=tip.sha;
+ const path=viewerContentPath(V),got=await viewerGetText(viewerRaw(V,tip.sha,path));
+ if(!got.ok)return{why:path+" could not be read ("+got.status+")"};
+ let raw;try{raw=JSON.parse(got.text)}catch{return{why:path+" is not JSON"}}
+ const id=V.id||(path.split("/").pop()||"").replace(/\.json$/,"");
+ if(V.kind==="pack"||(V.kind==="scene"&&raw&&raw.format==="exp7-art-pack/1")){const p=viewerParsePack(id,raw);if(p.why)return p;return{id:id,name:p.name,v:{name:p.name,layers:p.layers},packValue:p.packValue,path:path,tip:tip.sha}}
+ if(V.kind==="view"||(V.kind==="scene"&&raw&&/^exp7-view\//.test(raw.format||""))){const v=viewerParseView(id,raw);if(v.why)return v;return{id:id,name:v.name,v:v,path:path,tip:tip.sha}}
+ return{why:path+" is not an Exp7 view or art pack the viewer reads"}}
+async function viewerArtFetch(V,want){const path="art/"+want+".json",got=await viewerGetText(viewerRaw(V,VV.tip,path));
+ if(!got.ok)return{why:path+" could not be read ("+got.status+")"};
+ if(await sha256(got.text)!==want)return{why:path+" sha256 mismatch"};
+ let v;try{v=JSON.parse(got.text)}catch{return{why:path+" is not JSON"}}return{value:v}}
+async function viewerFillArt(V,view){const C=window.Exp7Composer,F=window.Exp7Fail,art=VV.art;let took=false;
+ if(VV.packValue){const p=F.context("viewer:art:pack",()=>C.pieceOf(VV.packValue),()=>{});const lid=view.layers[0]&&view.layers[0].id;
+  if(lid){if(p===F.FAIL)art[lid]={key:"pack",why:"art pack has no Layer / layer.art piece"};else art[lid]={key:"pack",piece:p};took=true}return took}
+ for(const w of C.viewArt(VV.id,view,null)){const had=art[w.layer];if((had&&had.key===w.key)||VV.busy[w.key])continue;
+  if(w.why){art[w.layer]={key:w.key,why:w.why};took=true;continue}
+  VV.busy[w.key]=true;const got=await viewerArtFetch(V,w.sha256);delete VV.busy[w.key];
+  if(got.why){art[w.layer]={key:w.key,why:got.why};took=true;continue}
+  const p=F.context("viewer:art:"+w.layer,()=>C.pieceOf(got.value),f=>{art[w.layer]={key:w.key,why:String(f.detail)}});
+  if(p!==F.FAIL)art[w.layer]={key:w.key,piece:p};took=true}
+ return took}
+async function viewerDraw(){if(VV.drawing){VV.again=true;return true}VV.drawing=true;let ok=false;
+ do{VV.again=false;ok=await viewerPass()}while(VV.again);VV.drawing=false;return ok}
+async function viewerPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host=slotEl("user"),cv=host&&host.querySelector("canvas");
+ if(!cv||UI.mountedAppId!=="viewer"||!VV.v)return false;
+ await window.JRViews.boot();
+ const u={id:"viewer",name:VV.name||"View",views:[VV.id],names:{},view:VV.id,v:VV.v,why:null,art:VV.art,groups:null};
+ const m=C.show(u);if(m===F.FAIL){viewerStat("Could not lay out this view (see failure records).");return false}
+ if(!VV.vm){VV.vm=new window.JRViews.View();VV.vm.onact=function(){}}
+ const r=await VV.vm.show(cv,m,Math.max(1,cv.parentElement.clientWidth));if(r.mode==="failed"){viewerStat("JRender could not draw this view.");return false}
+ return true}
+async function viewerOpen(){const V=VIEWER,t0=performance.now();
+ try{const ba=$("btnAvatar"),bb=$("btnBack"),am=$("accountMenu"),ka=$("keyArea");if(ba)ba.hidden=true;if(bb){bb.disabled=true;bb.setAttribute("aria-label","Viewer")}if(am)am.hidden=true;if(ka)ka.hidden=true}catch(e){}
+ clearSlot("user");VV.art={};VV.busy={};VV.vm=null;VV.v=null;VV.packValue=null;VV.id=null;VV.name=null;
+ M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"Exp7 Viewer",mode:"viewer",appId:"viewer"};
+ viewerStat("Fetching public content...");hideAppsOverlay();$("appShell").style.visibility="";showOnlySlot("user");
+ slotEl("user").innerHTML='<div class="userAppPage"><div class="userAppBox"><p id="viewerStat" class="na" aria-live="polite">Fetching...</p><canvas></canvas></div></div>';
+ UI.mountedAppId="viewer";
+ const loaded=await viewerLoad(V);if(loaded.why){M.appMount.error=loaded.why;viewerStat(loaded.why);rec("viewer","fail",{why:loaded.why});return}
+ VV.id=loaded.id;VV.name=loaded.name;VV.v=loaded.v;VV.packValue=loaded.packValue||null;
+ viewerStat("Drawing "+VV.name+"...");
+ await viewerFillArt(V,VV.v);
+ const drew=await viewerDraw();
+ const again=await viewerFillArt(V,VV.v);if(again)await viewerDraw();
+ M.appMount.readyMs=Math.round(performance.now()-t0);
+ const tipLine=VV.name+" | "+V.owner+"/"+V.repo+"@"+String(VV.tip).slice(0,7)+" | live";
+ if(!drew){M.appMount.error="draw failed";viewerStat(tipLine+" (content fetched; JRender could not draw)");rec("viewer","fail",{why:"draw",tip:VV.tip,readyMs:M.appMount.readyMs});layoutReservedChrome();return}
+ M.appMount.renderReady=true;viewerStat(tipLine);
+ rec("viewer","pass",{owner:V.owner,repo:V.repo,kind:V.kind,id:VV.id,path:loaded.path,tip:VV.tip,readyMs:M.appMount.readyMs});
+ layoutReservedChrome()}
+addEventListener("resize",()=>{if(VIEWER&&UI.mountedAppId==="viewer")viewerDraw()});
+
 wireCommon();wireChrome();
 markShellSharedScripts();
 /* JRViews chrome hit routing (bar + apps picker). Account/key UI stays DOM. */
 window.__platformChromeAct=function(a){
+ if(VIEWER)return;
  if(a==="plat:back"){$("btnBack").click();return}
  if(a==="plat:avatar"){$("btnAvatar").click();return}
  if(a&&a.indexOf("plat:app:")===0){const id=a.slice(9);hideAppsOverlay();openApp(id,{fromPicker:true});return}
@@ -18089,10 +18189,11 @@ $("imp").onclick=lock(importPkg);$("act").onclick=lock(activateTrial);$("keep").
  setAvatar(null,null);await pkgStatus();await showProfiles();await renderUI();
  /* Platform bar on JRViews+Exp7Slabs when GPU available; DOM hits remain as fallback. */
  try{if(window.PlatformChromeJR){await PlatformChromeJR.start();rec("chrome_jr",PlatformChromeJR.active()?"pass":"info",{active:!!PlatformChromeJR.active(),slabs:!!window.Exp7Slabs,error:PlatformChromeJR.error()||null})}}catch(e){rec("chrome_jr","fail",String(e&&e.message||e))}
+ if(VIEWER){await viewerOpen();rec("startup","info",{shellVersion:SHELL_VERSION,mode:"viewer",viewer:VIEWER.owner+"/"+VIEWER.repo,kind:VIEWER.kind,id:VIEWER.id||VIEWER.path});return}
  const appId=await resolveLastAppId();
  await openApp(appId,{auto:true});
  rec("startup","info",{shellVersion:SHELL_VERSION,builtinFingerprintOK:M.builtinDigestOK,lastAppId:appId,chromeJr:!!(window.PlatformChromeJR&&PlatformChromeJR.active()),syncScope:"exp7 proposal-ops only; budget local-IDB only"})}
- catch(e){rec("startup","fail",String(e&&e.message||e));showAppsOverlay()}})();
+ catch(e){rec("startup","fail",String(e&&e.message||e));if(!VIEWER)showAppsOverlay();else viewerStat(String(e&&e.message||e))}})();
 
 /* launcher handoff (shell 1.8.3): same-window key only; never stored beyond session memory. One-shot — sign-out cannot silently reauth from a stale handoff. */
 (function(){let used=false;const t0=Date.now();addEventListener("message",function h(e){if(used||UI.handoffConsumed||e.source!==window||!e.data||e.data.type!=="exp7-launcher-handoff")return;used=true;UI.handoffConsumed=true;removeEventListener("message",h);if(Date.now()-t0>15000)return;const k=typeof e.data.key==="string"?e.data.key:"";if(!k)return;S.token=k;rec("launcher_handoff","pass",{fromLauncher:true,release:String(e.data.release||"").slice(0,16)});validate()})})();
