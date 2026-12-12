@@ -97,7 +97,15 @@ input[type=text],input[type=password],textarea{font:inherit;width:100%;max-width
 .jrerr.bad{color:#a00}
 .empty,.ja-section-empty{color:var(--muted)}
 /* Budget has its own #appSlot-budget with direct HTML views (not Exp7 demo base) */
-</style></head>
+</style><style id="exp7ViewerCss">html.exp7-viewer,html.exp7-viewer body{margin:0;padding:0;background:#fff;overflow:hidden}
+html.exp7-viewer #topChrome,html.exp7-viewer #btnDebug,html.exp7-viewer #exp7DbgPanel,html.exp7-viewer #appsOverlay,html.exp7-viewer #accountMenu,html.exp7-viewer #accountScrim,html.exp7-viewer #out,html.exp7-viewer #syncstatBar,html.exp7-viewer #budgetSyncBar{display:none!important}
+html.exp7-viewer #appShell{top:0!important;left:0!important;right:0!important;bottom:0!important;overflow:hidden}
+html.exp7-viewer #appSlot-user{overflow:hidden}
+html.exp7-viewer .viewerPage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+html.exp7-viewer .viewerPage canvas{display:block}
+html.exp7-viewer #viewerStat{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;padding:0 16px;text-align:center;font:14px ui-monospace,Menlo,Consolas,monospace;color:#667;overflow-wrap:anywhere}
+html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}</style>
+</head>
 <body>
 <header id="topChrome" aria-label="Platform">
 <div id="jrChromeHost" aria-hidden="true"><canvas id="jrChromeCanvas"></canvas></div>
@@ -6323,12 +6331,12 @@ function layoutFor(doc){ return doc.__chrome?window.Exp7Chrome.layout:doc.__vm?w
 View.prototype.show=async function(canvas,root,W,opt){ opt=opt||{};
   /* Same layout call the GPU path uses, without a device. Regression tests go through show() so a local-layout bypass fails. */
   if(opt.displayListOnly){ const useLayout=layoutFor(root); const t0=performance.now(), L=useLayout(root,W); if(L===window.Exp7Fail.FAIL) return {mode:'failed',L:this.L}; const VH=Math.min(L.H,MAXVH); L.W=W; L.VH=VH; this.c=canvas; this.L=L; this.byId=new Map((L.nodes||[]).map(n=>[n.id,n])); this.ms=performance.now()-t0; return {ms:this.ms,mode:'display-list',L:L,VH:VH,gpu:false}; }
-  await boot(); if(INITERR) throw new Error(INITERR);
+  await boot(); if(INITERR) throw new Error(INITERR); const MAXV=opt.maxVH>0?opt.maxVH:MAXVH;
   /* Call the exported layout so jrviews-ux-states (assigned after this script) actually runs. A direct call to the local layout skipped the state-table pass, which is why styling never appeared. */
   const useLayout=layoutFor(root);
   /* phase 4: a view layout that fails (Exp7Fail) shows nothing new: the frame on screen stays, its fields too, and the failure is in Exp7Fail.records() */
   const t0=performance.now(), L=useLayout(root,W); if(L===window.Exp7Fail.FAIL) return {mode:'failed',L:this.L};
-  this.clearFields(); const VH=Math.min(L.H,MAXVH); L.W=W; L.VH=VH;
+  this.clearFields(); const VH=Math.min(L.H,MAXV); L.W=W; L.VH=VH;
   if(this.c!==canvas){ if(this.s) this.s.free(); this.r=null; this.s=null; this.L=null; this.c=canvas; if(this._auto){ try{ this._auto(); }catch(e){} this._auto=null; } }
   if(!this.r){ this.r=await Renderer.init({canvas,core:CORE,context:GC,clear:[0,0,0,0],readback:true,budgetMs:4}); }
   /* actual CSS size = layout size (no 560 clamp, no maxWidth shrink). Host ResizeObserver + V.w drives re-layout; backing = css×dpr via resize(). */
@@ -6424,7 +6432,7 @@ function poseView(scene,m,t,where){ const F=window.Exp7Fail, r=scene.x.jrd_group
   if(r===-3) return F.with('COMPONENT_INVALID',Object.assign({detail:'this renderer turns a view only by half turns (0 or 180 degrees); this one is turned '+Math.round(Math.atan2(m[1],m[0])*180/Math.PI)+' degrees'},where));
   if(r<0) return F.with('COMPONENT_INVALID',Object.assign({detail:'the renderer refused its place ('+r+')'},where));
   scene.kick(); return true; }
-window.JRViews={layout,items,View,boot,poseView,core,__core:()=>CORE,fontId,fontIds,fullDL,diff,unitsOf,units,fillState,GID,selfTest,gc:()=>GC,metrics:name=>CORE.metrics(fontId(name)),mem:()=>CORE?CORE.wasmBytes():0,viewStore:()=>window.Exp7ViewStore,MOD,RS,ViewStates:()=>window.JRender&&window.JRender.ViewStates,ID_BANDS:{textFieldHigh:[0x1,0x2,0x4,0x5,0x7],hostFields:0x50000000,tfXor:{group:0x40000000,content:0x20000000,caret:0x10000000}}};
+window.JRViews={reset:function(){BOOT=null;INITERR=null;GC=null;},lostError:function(){return INITERR},layout,items,View,boot,poseView,core,__core:()=>CORE,fontId,fontIds,fullDL,diff,unitsOf,units,fillState,GID,selfTest,gc:()=>GC,metrics:name=>CORE.metrics(fontId(name)),mem:()=>CORE?CORE.wasmBytes():0,viewStore:()=>window.Exp7ViewStore,MOD,RS,ViewStates:()=>window.JRender&&window.JRender.ViewStates,ID_BANDS:{textFieldHigh:[0x1,0x2,0x4,0x5,0x7],hostFields:0x50000000,tfXor:{group:0x40000000,content:0x20000000,caret:0x10000000}}};
 })();
 
 
@@ -16639,6 +16647,7 @@ const VIEWER=(()=>{const m=window.__exp7Viewer;if(!m||typeof m!=="object"||m.for
  const id=typeof m.id==="string"&&/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(m.id)?m.id:null;
  if(!path&&!id)return null;if(m.kind==="scene"&&!path)return null;
  const ack=path||id;try{window.__exp7ViewerAck=ack}catch(e){}
+ try{document.documentElement.classList.add("exp7-viewer");document.documentElement.style.setProperty("--bar-h","0px")}catch(e){}
  return Object.freeze({owner:m.owner,repo:m.repo,kind:m.kind,id:id,ref:ref,path:path})})();
 function defaultAppId(){return LAUNCH?LAUNCH.app:DEFAULT_APP_ID}
 const $=id=>document.getElementById(id);
@@ -16670,7 +16679,11 @@ async function gh(path,{method="GET",tok=null,signal=null,body=null,raw=false}={
  return{ok:r.ok,status:r.status,data,rate:rate(r.headers),cat:r.ok?"ok":classify(r.status),sha:(!raw&&data&&data.sha)||null}}
 function b64(s){return btoa(unescape(encodeURIComponent(s)))}
 function hex(n){return Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,"0")).join("")}
-async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("")}
+/* 1.8.174: crypto.subtle is missing in null-origin / insecure WebKit (Shortcuts WKWebView, data:, file:); pure-JS SHA-256 fallback */
+function sha256js(u){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];const n=u.length,L=((n+9+63)>>6)<<6,m=new Uint8Array(L);m.set(u);m[n]=0x80;const bl=n*8,dv=new DataView(m.buffer);dv.setUint32(L-4,bl>>>0);dv.setUint32(L-8,Math.floor(bl/4294967296));const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],w=new Uint32Array(64);for(let o=0;o<L;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2];w[i]=(((a>>>7|a<<25)^(a>>>18|a<<14)^(a>>>3))+w[i-7]+((b>>>17|b<<15)^(b>>>19|b<<13)^(b>>>10))+w[i-16])>>>0}let A=H[0],B=H[1],C=H[2],D=H[3],E=H[4],F=H[5],G=H[6],Hh=H[7];for(let i=0;i<64;i++){const t1=(Hh+((E>>>6|E<<26)^(E>>>11|E<<21)^(E>>>25|E<<7))+((E&F)^(~E&G))+K[i]+w[i])>>>0,t2=(((A>>>2|A<<30)^(A>>>13|A<<19)^(A>>>22|A<<10))+((A&B)^(A&C)^(B&C)))>>>0;Hh=G;G=F;F=E;E=(D+t1)>>>0;D=C;C=B;B=A;A=(t1+t2)>>>0}H[0]=(H[0]+A)>>>0;H[1]=(H[1]+B)>>>0;H[2]=(H[2]+C)>>>0;H[3]=(H[3]+D)>>>0;H[4]=(H[4]+E)>>>0;H[5]=(H[5]+F)>>>0;H[6]=(H[6]+G)>>>0;H[7]=(H[7]+Hh)>>>0}return H.map(x=>x.toString(16).padStart(8,"0")).join("")}
+function hasSubtle(){try{return!!(window.crypto&&crypto.subtle&&typeof crypto.subtle.digest==="function")}catch(e){return false}}
+async function digestHex(u){if(hasSubtle()){try{const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}catch(e){}}return sha256js(u)}
+async function sha256(s){return digestHex(new TextEncoder().encode(s))}
 const TOP_IDS=new Set(["btnBack","btnAvatar"]);
 const CTL=()=>[...document.querySelectorAll("button,input,textarea:not([readonly])")].filter(el=>!TOP_IDS.has(el.id));
 function lock(f){return async()=>{if(busy)return;busy=true;CTL().forEach(b=>b.disabled=true);try{await f()}catch(e){rec("internal","fail",String(e&&e.message||e))}finally{busy=false;CTL().forEach(b=>b.disabled=false);await renderUI()}}}
@@ -17801,6 +17814,7 @@ function wireChrome(){
 /** Keep app shell / overlays strictly below the solid reserved bar; expose hit-test proof. */
 function barHeightPx(){ const c=$("topChrome"); if(!c) return 44; const r=c.getBoundingClientRect(); return Math.max(44, Math.round(r.height)); }
 function layoutReservedChrome(){
+ if(VIEWER){document.documentElement.style.setProperty("--bar-h","0px");const sh=$("appShell");if(sh)sh.style.top="0px";return}
  const h=barHeightPx();
  document.documentElement.style.setProperty("--bar-h", h+"px");
  const shell=$("appShell"), ov=$("appsOverlay"), scrim=$("accountScrim");
@@ -17827,9 +17841,9 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.173",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.174",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
-async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,"0")).join("")}
+async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
 async function pkgText(p){if(p.kind==="builtin")return builtinText();return await kvGet("global|pkgdata:"+p.sha)}
 function setMountStatus(t){for(const id of["appmount","appmountBar"]){const el=$(id);if(el)el.textContent=t}}
@@ -18085,7 +18099,12 @@ async function pkgStatus(){const st=await pkgState();const bsha=await sha256byte
 
 /* ---- public Exp7 Viewer (1.8.173): no key; raw.githubusercontent.com + tip commit pin ---- */
 const VV={tip:null,art:{},busy:{},vm:null,drawing:false,again:false,v:null,name:null,id:null};
-function viewerStat(t){const el=$("viewerStat");if(el)el.textContent=t;setMountStatus(t)}
+function viewerStat(t){const el=$("viewerStat");if(el){el.hidden=false;el.className="";el.textContent=t}}
+function viewerFail(t){const el=$("viewerStat");if(el){el.hidden=false;el.className="bad";el.textContent=t}const cv=slotEl("user")&&slotEl("user").querySelector("canvas");if(cv&&!VV.drawn)cv.style.display="none";setMountStatus(t)}
+function viewerDone(){const el=$("viewerStat");if(el)el.remove()}
+function viewerLabel(V,sha){return(V.id||V.path)+" | "+V.owner+"/"+V.repo+(sha?"@"+String(sha).slice(0,7)+" | live":"")}
+/* viewer: only the content - drop the app title, view name and tab row; keep the stage and fit it to the viewport */
+function viewerStrip(m,aspect){const out=[];const walk=n=>{if(!n||typeof n!=="object")return n;if(Array.isArray(n.kids)){const k=[];for(const c of n.kids){if(!c)continue;if(c.t==="stage"){const s=Object.assign({},c,{maxH:Math.max(1,innerHeight)});k.push(s)}else if(c.t==="text"){if(/^why:/.test(String(c.k||"")))out.push(c)}else if(c.t==="row"){}else k.push(walk(c))}const o=Object.assign({},n,{kids:k,gap:0,pad:0});delete o.role;delete o.slab;delete o.bar;delete o.act;delete o.minH;return o}return n};const mm=Object.assign({},m,{kids:(m.kids||[]).map(walk)});return{m:mm,why:out}}
 async function viewerTip(V){const r=await fetch(API+"/repos/"+V.owner+"/"+V.repo+"/commits/"+encodeURIComponent(V.ref),{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"}).then(x=>x,()=>null);
  if(!r||!r.ok)return{err:!r||r.status===0?"Could not reach GitHub.":"Public repo unavailable ("+(r&&r.status||0)+")."};
  const j=await r.json().then(x=>x,()=>null);const sha=j&&j.sha;return/^[0-9a-f]{40}$/.test(sha||"")?{sha}:{err:"Bad commit from public repo."}}
@@ -18146,30 +18165,39 @@ async function viewerPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host=s
  if(!cv||UI.mountedAppId!=="viewer"||!VV.v)return false;
  await window.JRViews.boot();
  const u={id:"viewer",name:VV.name||"View",views:[VV.id],names:{},view:VV.id,v:VV.v,why:null,art:VV.art,groups:null};
- const m=C.show(u);if(m===F.FAIL){viewerStat("Could not lay out this view (see failure records).");return false}
+ const m0=C.show(u);if(m0===F.FAIL){viewerFail("Could not lay out this view.");return false}
+ const st=viewerStrip(m0);const m=st.m;
  if(!VV.vm){VV.vm=new window.JRViews.View();VV.vm.onact=function(){}}
- const r=await VV.vm.show(cv,m,Math.max(1,cv.parentElement.clientWidth));if(r.mode==="failed"){viewerStat("JRender could not draw this view.");return false}
- return true}
+ const L0=VV.v&&VV.v.layers&&VV.v.layers[0];let asp=1;try{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const l of VV.v.layers){x0=Math.min(x0,l.box.x);y0=Math.min(y0,l.box.y);x1=Math.max(x1,l.box.x+l.box.w);y1=Math.max(y1,l.box.y+l.box.h)}asp=(x1-x0)/(y1-y0)}catch(e){}
+ if(!(asp>0&&isFinite(asp)))asp=1;
+ const vw=Math.max(1,host.clientWidth||innerWidth),vh=Math.max(1,host.clientHeight||innerHeight);
+ const W=Math.max(1,Math.floor(Math.min(vw,vh*asp)));
+ let r;try{r=await VV.vm.show(cv,m,W,{maxVH:vh})}catch(e){const lost=/device lost|device-lost/i.test(String(e&&e.message||e));if(lost&&!VV.recovered){VV.recovered=true;try{window.JRViews.reset()}catch(_){}VV.vm=null;return viewerPass()}throw e}
+ if(r.mode==="failed"){viewerFail("JRender could not draw this view.");return false}
+ VV.drawn=true;return true}
 async function viewerOpen(){const V=VIEWER,t0=performance.now();
- try{const ba=$("btnAvatar"),bb=$("btnBack"),am=$("accountMenu"),ka=$("keyArea");if(ba)ba.hidden=true;if(bb){bb.disabled=true;bb.setAttribute("aria-label","Viewer")}if(am)am.hidden=true;if(ka)ka.hidden=true}catch(e){}
- clearSlot("user");VV.art={};VV.busy={};VV.vm=null;VV.v=null;VV.packValue=null;VV.id=null;VV.name=null;
+ try{document.documentElement.classList.add("exp7-viewer");document.title=(V.id||V.path||"Exp7 Viewer");const tc=$("topChrome");if(tc)tc.hidden=true;const ba=$("btnAvatar"),bb=$("btnBack"),am=$("accountMenu"),ka=$("keyArea"),bd=$("btnDebug"),dp=$("exp7DbgPanel");if(ba)ba.hidden=true;if(bb){bb.disabled=true;bb.hidden=true}if(am)am.hidden=true;if(ka)ka.hidden=true;if(bd)bd.hidden=true;if(dp)dp.hidden=true}catch(e){}
+ layoutReservedChrome();
+ try{clearSlot("user")}catch(e){}VV.art={};VV.busy={};VV.vm=null;VV.v=null;VV.packValue=null;VV.id=null;VV.name=null;VV.drawn=false;VV.recovered=false;
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"Exp7 Viewer",mode:"viewer",appId:"viewer"};
- viewerStat("Fetching public content...");hideAppsOverlay();$("appShell").style.visibility="";showOnlySlot("user");
- slotEl("user").innerHTML='<div class="userAppPage"><div class="userAppBox"><p id="viewerStat" class="na" aria-live="polite">Fetching...</p><canvas></canvas></div></div>';
+ try{hideAppsOverlay({skipReveal:true})}catch(e){}$("appShell").style.visibility="";showOnlySlot("user");
+ slotEl("user").innerHTML='<div class="viewerPage"><p id="viewerStat" aria-live="polite"></p><canvas></canvas></div>';viewerStat(viewerLabel(V,null));
  UI.mountedAppId="viewer";
- const loaded=await viewerLoad(V);if(loaded.why){M.appMount.error=loaded.why;viewerStat(loaded.why);rec("viewer","fail",{why:loaded.why});return}
+ const loaded=await viewerLoad(V);if(loaded.why){M.appMount.error=loaded.why;viewerFail(loaded.why);rec("viewer","fail",{why:loaded.why});return}
  VV.id=loaded.id;VV.name=loaded.name;VV.v=loaded.v;VV.packValue=loaded.packValue||null;
- viewerStat("Drawing "+VV.name+"...");
+ viewerStat(viewerLabel(V,VV.tip));
  await viewerFillArt(V,VV.v);
  const drew=await viewerDraw();
  const again=await viewerFillArt(V,VV.v);if(again)await viewerDraw();
  M.appMount.readyMs=Math.round(performance.now()-t0);
  const tipLine=VV.name+" | "+V.owner+"/"+V.repo+"@"+String(VV.tip).slice(0,7)+" | live";
- if(!drew){M.appMount.error="draw failed";viewerStat(tipLine+" (content fetched; JRender could not draw)");rec("viewer","fail",{why:"draw",tip:VV.tip,readyMs:M.appMount.readyMs});layoutReservedChrome();return}
- M.appMount.renderReady=true;viewerStat(tipLine);
+ if(!drew){M.appMount.error="draw failed";if(!$("viewerStat")||$("viewerStat").className!=="bad")viewerFail("This view could not be drawn.");rec("viewer","fail",{why:"draw",tip:VV.tip,readyMs:M.appMount.readyMs});return}
+ M.appMount.renderReady=true;M.appMount.status=tipLine;viewerDone();
  rec("viewer","pass",{owner:V.owner,repo:V.repo,kind:V.kind,id:VV.id,path:loaded.path,tip:VV.tip,readyMs:M.appMount.readyMs});
  layoutReservedChrome()}
-addEventListener("resize",()=>{if(VIEWER&&UI.mountedAppId==="viewer")viewerDraw()});
+{let rz=0;addEventListener("resize",()=>{if(VIEWER&&UI.mountedAppId==="viewer"&&VV.drawn){clearTimeout(rz);rz=setTimeout(()=>viewerDraw(),120)}})}
+/* 1.8.174: a WebGPU device lost while the viewer is in the background (iOS / Shortcuts) is reopened on return */
+document.addEventListener("visibilitychange",()=>{if(VIEWER&&document.visibilityState==="visible"&&VV.drawn){let e=null;try{e=window.JRViews.lostError()}catch(_){}if(e){try{window.JRViews.reset()}catch(_){}VV.vm=null;VV.recovered=false;viewerDraw()}}});
 
 wireCommon();wireChrome();
 markShellSharedScripts();
@@ -18184,16 +18212,16 @@ $("btnAdd").onclick=lock(addUser);$("btnShare").onclick=lock(shareInvite);$("vau
 $("imp").onclick=lock(importPkg);$("act").onclick=lock(activateTrial);$("keep").onclick=lock(keep);$("rev").onclick=lock(async()=>{await revert("user");await pkgStatus()});
 
 (async()=>{try{
+ if(VIEWER){await viewerOpen();rec("startup","info",{shellVersion:SHELL_VERSION,mode:"viewer",viewer:VIEWER.owner+"/"+VIEWER.repo,kind:VIEWER.kind,id:VIEWER.id||VIEWER.path});return}
  BUILTIN_SHA=await sha256bytes(document.getElementById("apppkg").textContent.trim());
  await dbOpen();let st=await pkgState();if(st.trial){await revert("trial was not kept");st=await pkgState()}
  setAvatar(null,null);await pkgStatus();await showProfiles();await renderUI();
  /* Platform bar on JRViews+Exp7Slabs when GPU available; DOM hits remain as fallback. */
  try{if(window.PlatformChromeJR){await PlatformChromeJR.start();rec("chrome_jr",PlatformChromeJR.active()?"pass":"info",{active:!!PlatformChromeJR.active(),slabs:!!window.Exp7Slabs,error:PlatformChromeJR.error()||null})}}catch(e){rec("chrome_jr","fail",String(e&&e.message||e))}
- if(VIEWER){await viewerOpen();rec("startup","info",{shellVersion:SHELL_VERSION,mode:"viewer",viewer:VIEWER.owner+"/"+VIEWER.repo,kind:VIEWER.kind,id:VIEWER.id||VIEWER.path});return}
  const appId=await resolveLastAppId();
  await openApp(appId,{auto:true});
  rec("startup","info",{shellVersion:SHELL_VERSION,builtinFingerprintOK:M.builtinDigestOK,lastAppId:appId,chromeJr:!!(window.PlatformChromeJR&&PlatformChromeJR.active()),syncScope:"exp7 proposal-ops only; budget local-IDB only"})}
- catch(e){rec("startup","fail",String(e&&e.message||e));if(!VIEWER)showAppsOverlay();else viewerStat(String(e&&e.message||e))}})();
+ catch(e){rec("startup","fail",String(e&&e.message||e));if(!VIEWER)showAppsOverlay();else viewerFail("This view could not be opened: "+String(e&&e.message||e))}})();
 
 /* launcher handoff (shell 1.8.3): same-window key only; never stored beyond session memory. One-shot — sign-out cannot silently reauth from a stale handoff. */
 (function(){let used=false;const t0=Date.now();addEventListener("message",function h(e){if(used||UI.handoffConsumed||e.source!==window||!e.data||e.data.type!=="exp7-launcher-handoff")return;used=true;UI.handoffConsumed=true;removeEventListener("message",h);if(Date.now()-t0>15000)return;const k=typeof e.data.key==="string"?e.data.key:"";if(!k)return;S.token=k;rec("launcher_handoff","pass",{fromLauncher:true,release:String(e.data.release||"").slice(0,16)});validate()})})();

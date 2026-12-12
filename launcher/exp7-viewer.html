@@ -1,17 +1,12 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
 <title>Exp7 Viewer</title>
-<style>body{font:16px system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;line-height:1.45;color:#1c2333}button{font:inherit;padding:.4rem .8rem;margin:.2rem}.na{color:#555}.bad{color:#a00}code{font:14px ui-monospace,Menlo,Consolas,monospace}</style></head>
-<body><main id="gate">
-<h1>Exp7 Viewer</h1>
-<p class="na">Public view. No GitHub account or key. Content is fetched live from a public atlas repo; this file holds only the content identifier.</p>
-<p id="st" aria-live="polite">Loading platform and content...</p>
-<p id="off"></p>
-<details><summary>About</summary>
-<p class="na">Configure <code>CONTENT</code> below (owner, repo, kind, id). Optional <code>ref</code> and <code>path</code> overrides. Place a copy of this HTML anywhere (including a public repo or a Shortcuts WKWebView). On open it downloads the Exp7 platform from MatthewGRodriguez/exp7-platform (read-only, no key) and loads the identified content from the public atlas repo with cache-busting. Updating the content file on that repo updates what this viewer shows on the next open - no need to re-download this HTML.</p>
-<p class="na">Identifier kinds: <code>view</code> reads <code>views/ID.json</code> (+ <code>art/</code> packs); <code>pack</code> reads <code>packs/ID.json</code> as a single full-bleed layer; <code>scene</code> needs <code>path</code> to a view file or art-pack JSON. See <code>docs/distribution-viewer.md</code>.</p>
-</details>
-</main><script>
-window.addEventListener("error",function(){var s=document.getElementById("st");if(s&&document.getElementById("gate"))s.textContent="Viewer error - reload the page."});
+<style>html,body{margin:0;height:100%;background:#fff}#st{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;padding:0 16px;text-align:center;font:14px ui-monospace,Menlo,Consolas,monospace;color:#667;overflow-wrap:anywhere}#st.bad{color:#a00;font:15px system-ui,sans-serif}#off button{font:15px system-ui,sans-serif;padding:.4rem .8rem}#off{position:fixed;left:0;right:0;top:calc(50% + 2.5rem);text-align:center}</style></head>
+<body><main id="gate"><p id="st" aria-live="polite"></p><p id="off"></p></main><script>
+/* Exp7 Viewer (exp7-viewer/1, launcher 1.8.174). Public, no GitHub account or key. Pure ASCII single file (base64-safe for Siri Shortcuts).
+   This file holds only a content identifier. On open it fetches the Exp7 platform from the public software repo (commit-pinned,
+   SHA-256 checked) and the identified content from the public atlas repo, so editing the content there updates this view on the
+   next open. Works on https:, file: and null-origin pages (data: URLs, Shortcuts WKWebView): IndexedDB and crypto.subtle are optional. */
+window.addEventListener("error",function(){var s=document.getElementById("st");if(s&&document.getElementById("gate")){s.className="bad";s.textContent="Viewer error - reload the page."}});
 (function(){"use strict";
 /* ---- configure the content identifier (only; never embed the payload) ---- */
 const CONTENT=Object.freeze({
@@ -24,17 +19,28 @@ const CONTENT=Object.freeze({
   /* optional: path:"views/view1.json" */
 });
 const PLATFORM=Object.freeze({owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"main",manifest:"exp7-platform/release.json"});
-const MIN=[1,8,173],API="https://api.github.com",RAW="https://raw.githubusercontent.com",$=id=>document.getElementById(id);
+const MIN=[1,8,174],API="https://api.github.com",RAW="https://raw.githubusercontent.com",$=id=>document.getElementById(id);
 let busy=false;
-function idb(){return new Promise((res,rej)=>{const q=indexedDB.open("exp7-viewer",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-async function kv(op,k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("kv",op==="get"?"readonly":"readwrite"),s=t.objectStore("kv");let r;const q=op==="get"?s.get(k):s.put(v,k);q.onsuccess=()=>r=q.result;t.oncomplete=()=>{d.close();res(r)};t.onerror=()=>{d.close();rej(t.error)}})}
-async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("")}
-/* Public fetch: no Authorization, no custom Accept (null-origin / WKWebView CORS-safe). cache:no-store + commit pin for freshness. */
-async function getJson(url){let r;try{r=await fetch(url,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"})}catch{return{ok:false,status:0}}const t=await r.text();let d=null;try{d=JSON.parse(t)}catch{}return{ok:r.ok,status:r.status,data:d,text:t}}
-async function getText(url){let r;try{r=await fetch(url,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"})}catch{return{ok:false,status:0}}return{ok:r.ok,status:r.status,text:await r.text()}}
-async function tipSha(owner,repo,ref){const r=await getJson(API+"/repos/"+owner+"/"+repo+"/commits/"+encodeURIComponent(ref));
- if(!r.ok)return{err:r.status===0?"offline":"repo unavailable ("+r.status+")",net:r.status===0};
- const sha=r.data&&r.data.sha;return/^[0-9a-f]{40}$/.test(sha||"")?{sha}: {err:"bad commit"}}
+function label(sha){return(CONTENT.path||CONTENT.id)+" | "+CONTENT.owner+"/"+CONTENT.repo+(sha?"@"+String(sha).slice(0,7)+" | live":"")}
+function say(t){const s=$("st");if(s){s.className="";s.textContent=t}}
+function bad(t){const s=$("st");if(s){s.className="bad";s.textContent=t}}
+/* ---- optional cache: IndexedDB throws SecurityError in null-origin WebKit (Shortcuts, data:) and Safari file:; never required ---- */
+function idb(){return new Promise((res,rej)=>{try{if(!window.indexedDB)return rej(new Error("no indexedDB"));const q=indexedDB.open("exp7-viewer",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
+async function kv(op,k,v){try{const d=await idb();return await new Promise((res,rej)=>{try{const t=d.transaction("kv",op==="get"?"readonly":"readwrite"),s=t.objectStore("kv");let r;const q=op==="get"?s.get(k):s.put(v,k);q.onsuccess=()=>r=q.result;t.oncomplete=()=>{d.close();res(r)};t.onerror=()=>{d.close();rej(t.error)}}catch(e){try{d.close()}catch(_){}rej(e)}})}catch(e){return null}}
+/* ---- SHA-256: crypto.subtle when present (secure contexts), else a pure-JS digest (null origin / insecure WebKit) ---- */
+function sha256js(u){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const n=u.length,L=((n+9+63)>>6)<<6,m=new Uint8Array(L);m.set(u);m[n]=0x80;const bl=n*8,dv=new DataView(m.buffer);dv.setUint32(L-4,bl>>>0);dv.setUint32(L-8,Math.floor(bl/4294967296));
+ const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],w=new Uint32Array(64);
+ for(let o=0;o<L;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2];w[i]=(((a>>>7|a<<25)^(a>>>18|a<<14)^(a>>>3))+w[i-7]+((b>>>17|b<<15)^(b>>>19|b<<13)^(b>>>10))+w[i-16])>>>0}
+  let A=H[0],B=H[1],C=H[2],D=H[3],E=H[4],F=H[5],G=H[6],Hh=H[7];for(let i=0;i<64;i++){const t1=(Hh+((E>>>6|E<<26)^(E>>>11|E<<21)^(E>>>25|E<<7))+((E&F)^(~E&G))+K[i]+w[i])>>>0,t2=(((A>>>2|A<<30)^(A>>>13|A<<19)^(A>>>22|A<<10))+((A&B)^(A&C)^(B&C)))>>>0;Hh=G;G=F;F=E;E=(D+t1)>>>0;D=C;C=B;B=A;A=(t1+t2)>>>0}
+  H[0]=(H[0]+A)>>>0;H[1]=(H[1]+B)>>>0;H[2]=(H[2]+C)>>>0;H[3]=(H[3]+D)>>>0;H[4]=(H[4]+E)>>>0;H[5]=(H[5]+F)>>>0;H[6]=(H[6]+G)>>>0;H[7]=(H[7]+Hh)>>>0}
+ return H.map(x=>x.toString(16).padStart(8,"0")).join("")}
+async function sha256(t){const u=new TextEncoder().encode(t);try{if(window.crypto&&crypto.subtle&&typeof crypto.subtle.digest==="function"){const b=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}return sha256js(u)}
+/* ---- public fetch: no Authorization, no custom headers (CORS-simple from any origin, including null) ---- */
+async function getText(url){let r;try{r=await fetch(url,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"})}catch(e){return{ok:false,status:0}}let t="";try{t=await r.text()}catch(e){return{ok:false,status:0}}return{ok:r.ok,status:r.status,text:t}}
+async function tipSha(owner,repo,ref){const r=await getText(API+"/repos/"+owner+"/"+repo+"/commits/"+encodeURIComponent(ref));
+ if(!r.ok)return{err:r.status===0?"offline":r.status===403||r.status===429?"GitHub rate limit reached - try again in a few minutes":"repo unavailable ("+r.status+")",net:r.status===0};
+ let d=null;try{d=JSON.parse(r.text)}catch(e){}const sha=d&&d.sha;return/^[0-9a-f]{40}$/.test(sha||"")?{sha}:{err:"bad commit"}}
 function rawUrl(owner,repo,sha,path){return RAW+"/"+owner+"/"+repo+"/"+sha+"/"+path.split("/").map(encodeURIComponent).join("/")}
 function badManifest(m){return!m||m.format!=="exp7-platform-release/1"||!/^\d+\.\d+\.\d+$/.test(m.version||"")||!/^[0-9a-f]{64}$/.test(m.sha256||"")||!/^[A-Za-z0-9._\/-]{1,200}\.html$/.test(m.file||"")||m.file.includes("..")||!(+m.minLauncherMajor<=1)}
 async function okBytes(t,sha){return typeof t==="string"&&/<!doctype html|<html/i.test(t.slice(0,4096))&&await sha256(t)===sha}
@@ -48,29 +54,37 @@ function badContent(c){if(!c||c.format!=="exp7-viewer/1")return"CONTENT.format m
  else if(!/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(c.id||""))return"CONTENT.id is required unless path is set";
  if(c.kind==="scene"&&!c.path)return"CONTENT.kind scene needs path";
  return null}
+/* fetchRelease() -> { meta, text } in memory (checked), or { err, net }. Caching is best-effort only. */
 async function fetchRelease(){const tip=await tipSha(PLATFORM.owner,PLATFORM.repo,PLATFORM.ref);if(tip.err)return{err:tip.err,net:tip.net};
- const mr=await getText(rawUrl(PLATFORM.owner,PLATFORM.repo,tip.sha,PLATFORM.manifest));if(!mr.ok)return{err:"release.json not published yet ("+mr.status+")"};
- let m;try{m=JSON.parse(mr.text)}catch{return{err:"release.json invalid"}}if(badManifest(m))return{err:"release.json invalid"};
- const cur=await kv("get","current").catch(()=>null);if(cur&&cur.sha256===m.sha256&&await okBytes(await kv("get","pkg:"+m.sha256),m.sha256))return{meta:cur};
- const fr=await getText(rawUrl(PLATFORM.owner,PLATFORM.repo,tip.sha,m.file));if(!fr.ok)return{err:"platform file missing ("+fr.status+")"};
- if(!await okBytes(fr.text,m.sha256))return{err:"platform checksum mismatch - not installed"};
+ const mr=await getText(rawUrl(PLATFORM.owner,PLATFORM.repo,tip.sha,PLATFORM.manifest));if(!mr.ok)return{err:mr.status===0?"offline":"release.json not published yet ("+mr.status+")",net:mr.status===0};
+ let m;try{m=JSON.parse(mr.text)}catch(e){return{err:"release.json invalid"}}if(badManifest(m))return{err:"release.json invalid"};
+ const cur=await kv("get","current");if(cur&&cur.sha256===m.sha256){const t=await kv("get","pkg:"+m.sha256);if(await okBytes(t,m.sha256))return{meta:cur,text:t}}
+ const fr=await getText(rawUrl(PLATFORM.owner,PLATFORM.repo,tip.sha,m.file));if(!fr.ok)return{err:fr.status===0?"offline":"platform file missing ("+fr.status+")",net:fr.status===0};
+ if(!await okBytes(fr.text,m.sha256))return{err:"platform checksum mismatch - not opened"};
  const meta={version:m.version,sha256:m.sha256,commit:tip.sha,source:PLATFORM.owner+"/"+PLATFORM.repo,at:new Date().toISOString()};
- await kv("put","pkg:"+m.sha256,fr.text);if(cur&&cur.sha256!==m.sha256)await kv("put","previous",cur);await kv("put","current",meta);return{meta}}
-async function cached(){for(const w of["current","previous"]){const m=await kv("get",w).catch(()=>null);if(m){const t=await kv("get","pkg:"+m.sha256).catch(()=>null);if(await okBytes(t,m.sha256))return{meta:m,text:t}}}return null}
-function refuse(msg){document.open();document.write('<!doctype html><meta charset="utf-8"><title>Exp7 Viewer</title><body style="font:16px system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem"><h1>Exp7 Viewer</h1><p id="refused">'+msg+'</p></body>');document.close()}
-function launch(text,meta){if(tooOld(meta.version)){$("st").className="bad";$("st").textContent="This viewer needs platform 1.8.173 or later (got "+meta.version+"). Nothing was opened.";return}
- const why=badContent(CONTENT);if(why){$("st").className="bad";$("st").textContent=why;return}
- try{window.__exp7ViewerAck=null;window.__exp7Viewer=Object.freeze({format:CONTENT.format,owner:CONTENT.owner,repo:CONTENT.repo,kind:CONTENT.kind,id:CONTENT.id||null,ref:CONTENT.ref||"main",path:CONTENT.path||null})}catch(e){}
- document.open();document.write(text);document.close();
- if(!window.__exp7ViewerAck){let n=0;const t=setInterval(function(){if(window.__exp7ViewerAck){clearInterval(t);return}if(++n>=40){clearInterval(t);refuse("The platform did not confirm public viewer mode, so it was closed. Reload to try again.")}},100)}}
-async function showOffline(){const c=await cached();$("off").textContent="";if(!c)return;const b=document.createElement("button");b.textContent="Open last working platform "+c.meta.version+" (still fetches content live)";b.onclick=()=>launch(c.text,c.meta);$("off").append(b)}
-async function start(){if(busy)return;busy=true;const why=badContent(CONTENT);if(why){$("st").className="bad";$("st").textContent=why;busy=false;return}
- $("st").className="";$("st").textContent="Getting the platform (no account)...";
+ try{await kv("put","pkg:"+m.sha256,fr.text);if(cur&&cur.sha256!==m.sha256)await kv("put","previous",cur);await kv("put","current",meta)}catch(e){}
+ return{meta,text:fr.text}}
+async function cached(){for(const w of["current","previous"]){const m=await kv("get",w);if(m&&m.sha256){const t=await kv("get","pkg:"+m.sha256);if(await okBytes(t,m.sha256))return{meta:m,text:t}}}return null}
+function refuse(msg){document.open();document.write('<!doctype html><meta charset="utf-8"><title>Exp7 Viewer</title><body style="margin:0"><p id="refused" style="position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;padding:0 16px;text-align:center;font:15px system-ui,sans-serif;color:#a00"></p></body>');document.close();const p=document.getElementById("refused");if(p)p.textContent=msg}
+/* The config is written into the platform text itself (a script before the platform's own scripts), after its SHA-256 was checked,
+   so window.__exp7Viewer exists at parse time on every engine (WebKit's document.open() may clear window state). */
+function withConfig(text,cfg){const tag="<script>window.__exp7ViewerAck=null;window.__exp7Viewer=Object.freeze("+JSON.stringify(cfg).replace(/</g,"\\u003c")+");<\/script>";
+ const m=/<head[^>]*>/i.exec(text);if(m)return text.slice(0,m.index+m[0].length)+tag+text.slice(m.index+m[0].length);
+ const d=/<!doctype html[^>]*>/i.exec(text);if(d)return text.slice(0,d.index+d[0].length)+tag+text.slice(d.index+d[0].length);return tag+text}
+function launch(text,meta){if(tooOld(meta.version)){bad("This viewer needs platform "+MIN.join(".")+" or later (got "+meta.version+").");return}
+ const why=badContent(CONTENT);if(why){bad(why);return}
+ const cfg={format:CONTENT.format,owner:CONTENT.owner,repo:CONTENT.repo,kind:CONTENT.kind,id:CONTENT.id||null,ref:CONTENT.ref||"main",path:CONTENT.path||null};
+ try{window.__exp7ViewerAck=null;window.__exp7Viewer=Object.freeze(cfg)}catch(e){}
+ const page=withConfig(text,cfg);text=null;
+ document.open();document.write(page);document.close();
+ if(!window.__exp7ViewerAck){let n=0;const t=setInterval(function(){if(window.__exp7ViewerAck){clearInterval(t);return}if(++n>=60){clearInterval(t);refuse("The platform did not open the public viewer. Reload to try again.")}},100)}}
+async function showOffline(){const c=await cached();$("off").textContent="";if(!c)return;const b=document.createElement("button");b.textContent="Open the last working version";b.onclick=()=>launch(c.text,c.meta);$("off").append(b)}
+async function start(){if(busy)return;busy=true;const why=badContent(CONTENT);if(why){bad(why);busy=false;return}
+ say(label(null));
  try{const r=await fetchRelease();
-  if(r.err){const c=await cached();if(c&&r.net)return launch(c.text,c.meta);$("st").className="bad";$("st").textContent="Platform unavailable: "+r.err+(c?" (a cached version is available below)":"");return showOffline()}
-  const text=await kv("get","pkg:"+r.meta.sha256);if(!await okBytes(text,r.meta.sha256)){$("st").textContent="Cached platform failed its checksum.";return}
-  $("st").textContent="Opening viewer for "+CONTENT.owner+"/"+CONTENT.repo+" "+CONTENT.kind+" "+(CONTENT.path||CONTENT.id)+"...";
-  launch(text,r.meta)}
+  if(r.err){const c=await cached();if(c&&r.net)return launch(c.text,c.meta);bad("Could not open: "+r.err+".");return showOffline()}
+  launch(r.text,r.meta)}
+ catch(e){bad("Could not open: "+String(e&&e.message||e)+".");try{await showOffline()}catch(_){}}
  finally{busy=false}}
 start();
 })();
