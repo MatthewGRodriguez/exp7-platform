@@ -4,6 +4,7 @@ Software-only public repository for Exp7 Platform release artifacts.
 
 - **Personal data** lives in a separate user-owned repository (not here).
 - **Launcher sign-in** uses a fine-grained personal-repo key for that data repo; it does not need write permission on this software repo.
+- **Public Viewer** ([`launcher/exp7-viewer.html`](./launcher/exp7-viewer.html)) needs no account: it fetches live content from a public atlas repo by identifier only. See [`docs/distribution-viewer.md`](./docs/distribution-viewer.md).
 - Release layout: `exp7-platform/release.json` (manifest) and `exp7-platform/exp7-platform-lean.html` (payload).
 
 ## Documentation
