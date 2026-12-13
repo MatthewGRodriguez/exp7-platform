@@ -164,6 +164,21 @@ export async function layerScreensData(load) {
     C.ok('...and so does one whose art is not a pack', !rx.failed && AR.pack('budget') === null && rx.records.some(f => f.context === 'art.run:app5'), JSON.stringify(rx.records));
     const badFile = attempt(X, 'test.instance', () => { J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: { format: 'exp7-screens/2' }, art: mineArt, layout: null, packs: {} }); return J.screenModel(c.route, screenCtx(X, A, M, c.route)); });
     C.ok('an instance whose screens file is not one fails its screens alone (APP_INVALID, in context budget:screens:app5)', badFile.failed && badFile.records.some(f => f.code === 'APP_INVALID' && /budget:screens:app5/.test(f.context)), JSON.stringify(badFile.records));
+    /* 1.8.176: a part with a prop its component does not take fails its view; in free boxes that view is left out alone and the
+       rest of Home draws as if it were not there, in the column (where the views below are placed from it) Home fails with the
+       reason recorded. align on a Heading draws. */
+    const homeAt = sections => attempt(X, 'test.instance', () => J.homeLayout(Object.assign(homeInput(X, A, M, 390), sections === undefined ? {} : { sections })));
+    const withHeading = extra => { const f = JSON.parse(JSON.stringify(block)); Object.assign(f.screens.home.views.find(v => v.name === 'agenda').parts.find(q => q.c === 'Heading'), extra);
+      return attempt(X, 'test.instance', () => J.run({ app: 'app5', circuit: circ.apps.app5.circuit, screens: f, art: mineArt, layout: null, packs: {} })); };
+    const rc = withHeading({ align: 'center' }), hc = homeAt();
+    C.ok('an instance with align center on its agenda Heading draws Home whole, nothing recorded (1.8.176)', !rc.failed && !hc.failed && hc.records.length === 0 && Object.keys(hc.value.positions).join() === 'page,calendar,agenda,plan,links', JSON.stringify([rc.records, hc.records]));
+    const boxes = {}; Object.keys(hc.value.positions).forEach((k, n) => { const q = hc.value.positions[k]; boxes[k] = { box: { x: q[0], y: q[1], w: q[2], h: q[3], turn: 0 }, depth: n + 1 }; });
+    const hcb = homeAt(boxes);
+    const ro = withHeading({ colour: 'red' }), ho = homeAt(), hb = homeAt(boxes);
+    C.ok('...with a prop Heading does not take, in free boxes agenda is left out alone (screens.view:budget:agenda, which prop) and the other views draw where they did', !ro.failed && !hcb.failed && !hb.failed
+      && Object.keys(hb.value.positions).join() === 'page,calendar,plan,links' && ['page', 'calendar', 'plan', 'links'].every(k => JSON.stringify(hb.value.positions[k]) === JSON.stringify(hcb.value.positions[k]))
+      && hb.records.length === 1 && hb.records[0].code === 'COMPONENT_INVALID' && hb.records[0].context === 'screens.view:budget:agenda' && hb.records[0].detail === 'takes no prop colour', JSON.stringify([ro.records, hb.records, hb.value && Object.keys(hb.value.positions)]));
+    C.ok('...and in the column Home fails, saying which prop', ho.failed && ho.records.length === 1 && ho.records[0].code === 'COMPONENT_INVALID' && ho.records[0].detail === 'takes no prop colour', JSON.stringify(ho.records));
     const rb = attempt(X, 'test.instance', () => J.run({ app: 'budget', layout: null, packs: {} })), back = model();
     C.ok('run back to Budget shows Budget\'s own screens again', J.running() === 'budget' && !back.failed && JSON.stringify(canon(back.value)) === JSON.stringify(canon(ships.value)));
     C.ok('...and draws Budget\'s own art again, with nothing recorded', !rb.failed && rb.records.length === 0 && AR.pack('budget').name === art.pack && AR.pack('budget').pieces.size === art.pieces.length, JSON.stringify(rb.records)); }

@@ -703,3 +703,19 @@
   saves the copy's data and marks it stale without mounting it under the composer, and its next open mounts it again; an
   instance that is showing is mounted again at once when its own layout is read changed from the atlas repo; other views,
   and Budget itself, are untouched. Against the 1.8.174 lean these fail (no `layoutOf`, a copy kept its old layout).
+
+## 2026-12-13 — tests for Exp7 1.8.176 (text alignment and the props a component takes)
+
+- No change to `src/`, `rust/` or `tools/`.
+- `tests/layer1-static.mjs`: every component lists the props it takes (never `c` or `key`), and one registered without that
+  list is refused. `Exp7Components.takes` passes `c`, `key` and listed props and fails any other prop (`COMPONENT_INVALID`,
+  `takes no prop NAME`). Budget's own screens file passes `Exp7Screens.propsWhy`, which finds a bad prop in a piece, an
+  each, an if and a view and says where. Note, Heading and Title: no align draws exactly as align start did; start, center
+  and end put each line at the start, the centre and the end of the same box with the same lines; any other value fails the
+  part. A centred Note that wraps centres each line on its own.
+- `tests/layer-screens-data.mjs`: an instance whose agenda Heading has align center draws Home whole. With a prop Heading
+  does not take, in free boxes agenda is left out alone (`screens.view:budget:agenda`) and the other views draw where they
+  did; in the column Home fails, saying which prop.
+- `tests/layer-composer.mjs`: an agent's result whose screens give a Note a prop it does not take fails the composer's
+  checks and says which; Notes with align center pass them. The prompt's step 10 lists every component with its props and
+  says what align does.

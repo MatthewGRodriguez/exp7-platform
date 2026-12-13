@@ -1065,6 +1065,14 @@ export async function layerComposer(load) {
     C.ok('Send this to your agent asks the next round with the reason', CO.act(ia, 'composer:appbad') === true && ia.apps.app3.run.asked.round === 2 && /^The composer refused your result: its circuit has/.test(ia.apps.app3.run.asked.text) && CO.appState(ia, 'app3') === 'agent');
     CO.appTake(ia, [{ id: 'app3', value: draftWith({ result: { round: 2, text: 'Bad screens', circuit: bud.circuit, screens: { format: 'exp7-screens/2', pieces: {}, screens: {} }, art: AJ() } }) }], []);
     C.ok('screens that do not read as a screens file fail their checks too', CO.appState(ia, 'app3') === 'bad' && /^its screens: /.test(CO.checked(ia, 'app3')), CO.checked(ia, 'app3'));
+    /* 1.8.176: a part with a prop its component does not take fails the screens' checks; align on a Note passes them */
+    const notes = v => { const out = []; (function walk(x) { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (x.c === 'Note') out.push(x); Object.values(x).forEach(walk); } })(v); return out; };
+    const odd = JSON.parse(JSON.stringify(sblock)); notes(odd)[0].colour = 'red';
+    CO.appTake(ia, [{ id: 'app3', value: draftWith({ result: { round: 2, text: 'A red note', circuit: bud.circuit, screens: odd, art: AJ() } }) }], []);
+    C.ok('a Note with a prop Note does not take fails the checks and says which (1.8.176)', notes(odd).length > 0 && CO.appState(ia, 'app3') === 'bad' && /^its screens: .*a Note takes no prop colour$/.test(CO.checked(ia, 'app3')), CO.checked(ia, 'app3'));
+    const mid = JSON.parse(JSON.stringify(sblock)); notes(mid).forEach(n => { n.align = 'center'; });
+    CO.appTake(ia, [{ id: 'app3', value: draftWith({ result: { round: 2, text: 'Centred notes', circuit: bud.circuit, screens: mid, art: AJ() } }) }], []);
+    C.ok('...and Notes with align center pass them', CO.checked(ia, 'app3') === null && CO.appState(ia, 'app3') === 'review', CO.checked(ia, 'app3'));
     /* the art's checks (1.8.169): it loads whole and draws every slot Budget's screens draw */
     const gap = AJ(); gap.pieces.pop(); const broke = AJ(); broke.pieces[1].viewBox = 'no';
     C.ok('Budget\'s own art passes the art\'s checks: every piece loads and nothing is left undrawn', CO.packWhy('budget', AJ()) === null, CO.packWhy('budget', AJ()));
@@ -1107,7 +1115,11 @@ export async function layerComposer(load) {
         && CO.appApprove(s).art.pieces.length === ablock.pieces.length, JSON.stringify(n1.records)); }
     C.ok('the prompt tells the agent about app drafts: where they are, what it writes and what it never writes', /8\. Instances\./.test(CO.steps()) && /~\/Exp7\/drafts\/apps\/ID\.json, exp7-app-draft\/3/.test(CO.steps())
       && /result is yours: null until you write \{ round, text, circuit, screens, art \}/.test(CO.steps().replace(/\s+/g, ' ')) && /When from\.art is null, make the whole pack/.test(CO.steps().replace(/\s+/g, ' '))
-      && /round is the round of the ask you answer: 0 for the brief, then asked\.round/.test(CO.steps().replace(/\s+/g, ' ')) && /Never copy app drafts into the atlas repo yourself/.test(CO.steps())); }
+      && /round is the round of the ask you answer: 0 for the brief, then asked\.round/.test(CO.steps().replace(/\s+/g, ' ')) && /Never copy app drafts into the atlas repo yourself/.test(CO.steps()));
+    const st10 = CO.steps().replace(/\s+/g, ' ');
+    C.ok('the prompt lists each component and the props it takes, and says align is start, center or end (1.8.176)', /10\. Components\./.test(st10)
+      && W.Exp7Components.names().every(n => st10.includes(n + ': ' + W.Exp7Components.get(n).props.join(', ') + '.')) && st10.includes('Note: text, role, ink, drop, step, grow, align.')
+      && /A part with any other prop fails, and the section it is in fails with it/.test(st10) && /align is where text sits across its part's box: start, center or end/.test(st10)); }
 
   /* an app's layout (1.8.170): its sections as layers */
   { const BX = (x, y, w, h, turn) => ({ x, y, w, h, turn }), sec = (k, y, h) => ({ section: k, name: k[0].toUpperCase() + k.slice(1), box: BX(0, y, 390, h, 0) });
