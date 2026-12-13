@@ -91,7 +91,7 @@ Before and after: see [perf-baseline.md](./perf-baseline.md), "Phase 3 re-run".
 
 ## Follow-up, 1.8.182: kept atlas, Exp7Lower demo, shared GPU device, host jobs, E7C1 opt-in
 
-Stacked on phase 4 (`upgrade/phase4-hygiene`, PRs #209 / #107), **not merged**; `main` stays at 1.8.176.
+Stacked on phase 4 (`upgrade/phase4-hygiene`, PRs #209 / #107) as a new stacked PR, **not merged**. `main` is at 1.8.177 (#205 merged 2026-12-13); #206–#209 were merged into their stacked bases, so phases 1–4 and this follow-up are not on `main`.
 
 | Piece | 1.8.182 |
 |---|---|

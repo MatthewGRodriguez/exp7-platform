@@ -10,11 +10,11 @@
 | Checked | 2026-12-13 (runtime upgrade phase 4 docs sync) [MEAS] |
 | Branch | `main` |
 | Commit | `7284cfc65890ee71291500d00c3c817149ed7e7e` |
-| Manifest version | **1.8.176** (composer 10, language 14) |
+| Manifest version | **1.8.177** on `main` (phase 0, PR #205 merged 2026-12-13; composer 10, language 14) |
 | Payload | `exp7-platform/exp7-platform-lean.html` |
 | Manifest SHA-256 | `7d76af5898e829964738e188e0cef2e51f38d80f7087af550178a8b4276fd65b` (matches file bytes) |
 | Lean bytes | **3 904 008** |
-| Open upgrade stack | 1.8.177–1.8.182, runtime upgrade phases 0–4 (PRs #205 → #206 → #207 → #208 → #209) and the 1.8.182 follow-up (stacked on #209), **not merged**. See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.182.md](./user-hw-1.8.182.md) |
+| Open upgrade stack | 1.8.177–1.8.182, runtime upgrade phases 0–4 (PRs #205 → #206 → #207 → #208 → #209). On 2026-12-13 #205 merged into `main` (1.8.177) and #206–#209 merged into their stacked bases, so phases 1–4 are not on `main` yet. The 1.8.182 follow-up is a new stacked PR on `upgrade/phase4-hygiene`, **not merged**. See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.182.md](./user-hw-1.8.182.md) |
 | Build provenance | [build-manifest.json](./build-manifest.json): every embedded block of the lean with its size, SHA-256 and upstream (exp7-jrender `tools/build_manifest.py`) |
 | Open PRs | Re-check with `gh pr list` |
 
