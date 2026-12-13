@@ -77,3 +77,13 @@ that throws SecurityError (exp7-jrender `tests/layer-exec.mjs`, [MOCK]). What We
 | Ints across JSON | Still capped at 2^53 at the circuit-wasm JSON boundary (`NUMBER`). The codec is storage-only. |
 
 Before and after: see [perf-baseline.md](./perf-baseline.md), "Phase 3 re-run".
+
+## Phase 4, 1.8.181: hygiene, provenance, viewer hardening, app-data audit
+
+| Piece | 1.8.181 |
+|---|---|
+| WASM size labels | The `jr-asset-sizes` block still said 208,675 / 22,193 / 22,173 B (core wasm and the two fonts), from an older build. The core is **302,784 B** (sha256 `7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0`). The block now reads 302,784 / 37,534 / 37,438 [MEAS], and so does the exp7-jrender `src/jrender.js` header. `tools/build_manifest.py --check` compares these labels with the bytes and fails if they drift. |
+| Build provenance | [build-manifest.json](./build-manifest.json) lists every embedded block of the lean: its key, size, SHA-256 and where it comes from. The 8 blocks built from exp7-jrender (`src/`, `rust/web/`) name their file and the exp7-jrender commit, and are checked byte-for-byte. Blocks authored in this repo are marked `authored-in-lean`. It is made by exp7-jrender `tools/build_manifest.py --out`. exp7-jrender's `provenance/manifest.json` (`tools/extract.py`) is regenerated against this lean, and the testpage layer passes against it. |
+| Viewer 403/429 | `launcher/exp7-viewer.html` 1.8.181: each tip is looked up at most every 3 minutes (cached in the viewer's IndexedDB). A 403 or 429 records GitHub's `x-ratelimit-reset` (or 60 s) and makes no more API calls until then. While rate-limited it uses the last tip it saw, and failing that, launches the cached verified platform and says so; it never launches unverified bytes. The content's tip is handed to the platform as `sha`, so the platform skips its own tip lookup. The platform's `viewerTip` names a 403/429 as a rate limit instead of a bare status. Tested with a stand-in fetch and IndexedDB in exp7-jrender `tests/layer-viewer.mjs` [MOCK]. WebKit and Shortcuts are [USER-HW]. |
+| exp7-app-data audit | exp7-jrender `tools/audit-app-data.mjs` reads a checkout of exp7-app-data and checks each file against the schema this lean reads. It is diagnostic only: it writes nothing and migrates nothing. Run against `a4fc63e` [MEAS]: 21 rows, 18 ok, 3 info, 0 warnings, 0 errors. The info rows: `views/view1.json` is the older `exp7-view/3` (still read), and `README.md` and `packs/christmasPartyFloorPlan.svg` have no schema to check. |
+| Docs | [README.md](./README.md), [architecture.md](./architecture.md) and [requirements-vs-main.md](./requirements-vs-main.md) now pin `main` at 1.8.176 (`7284cfc`) and point at this stack. The 1.8.3 text is kept as history. |

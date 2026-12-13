@@ -1,6 +1,23 @@
 # Architecture
 
-## Layers (as designed / shipped 1.8.3)
+
+## Current shape (1.8.176 on `main`; 1.8.177–1.8.181 in the open runtime-upgrade stack) [MEAS 2026-12-13]
+
+The sections below describe 1.8.3 and are kept as history. Since then:
+
+- **Apps in the atlas.** Each app is a record (`exp7-app/3`) with a circuit in the Exp7 circuit language and screens (`Exp7Screens`). Budget ships as a built-in app. Composer 10 lays out and edits apps. 1.8.176 checks component props (`COMPONENT_INVALID`) both before the try and at runtime, isolated as `screens.view:APP:NAME`.
+- **Exp7 circuit language** (language 14). It is written in Rust (exp7-jrender `rust/lang`) and embedded as `circuit-wasm`. It parses, checks at load (types, effects, ownership) and evaluates; `Exp7Lang` is the JS host ([circuit-language.md](./circuit-language.md)).
+- **Runtime upgrade** ([runtime-upgrade.md](./runtime-upgrade.md)):
+  - 1.8.177 adds timing probes (`Exp7Perf`).
+  - 1.8.178 adds bitwise built-ins, the node-graph to Exp7Lang lowering (`Exp7Lower`) and bounded view passes.
+  - 1.8.179 adds three execution tiers (`Exp7Exec`): the main thread, a Worker pool with Transferable columns, and WebGPU kernels on JRender's own device through `Renderer.prepass`.
+  - 1.8.180 adds resident circuits and atlas in circuit-wasm memory, Float64Array column scores, and the `Exp7Codec` binary codec (not wired into storage).
+  - 1.8.181 corrects the size labels and adds build provenance, viewer rate-limit hardening and the exp7-app-data schema audit.
+- **Public viewer** (`launcher/exp7-viewer.html`, [distribution-viewer.md](./distribution-viewer.md)). It needs no account and pins the platform to a commit with a SHA-256 check. From 1.8.181 it looks up the platform's tip at most every 3 minutes and hands the content's tip to the platform. A 403 or 429 is respected until GitHub's reset time, and the viewer falls back to the last tips seen and then to the cached verified platform.
+- **Renderer.** JRender's host and core wasm come from exp7-jrender `src/` (302,784 B core, sha256 `7df86ff6…`), packed by `tools/pack.py`. Provenance for every embedded block is in [build-manifest.json](./build-manifest.json).
+- Still [OPEN] / [USER-HW]: Mac Safari and Shortcuts acceptance of everything above, and real-GPU timings.
+
+## Layers (as designed / shipped 1.8.3; history)
 
 ```
 Launcher HTML (tiny, no platform embedded)

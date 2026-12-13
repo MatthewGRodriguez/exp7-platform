@@ -1,12 +1,31 @@
 # Requirements vs verified `main` vs claims
 
-**Verified tip [MEAS 2026-11-08]**
+**Verified tip [MEAS 2026-12-13]**
 
-- Ref: `origin/main` = `d8f6ccdc171b49385e0a738e7451714741f5dd99`  
-- Release: **1.8.3**  
-- SHA-256: `2033acab6ed923098b4ab37b52581a7490cb0da5b77ef05016593ff9015d6c98`  
-- Lean bytes: **1 868 344**  
-- Open PRs: re-check with `gh pr list` (docs pass expected empty or docs-only)
+- Ref: `origin/main` = `7284cfc65890ee71291500d00c3c817149ed7e7e`  
+- Release: **1.8.176** (composer 10, language 14)  
+- SHA-256: `7d76af5898e829964738e188e0cef2e51f38d80f7087af550178a8b4276fd65b`  
+- Lean bytes: **3 904 008**  
+- Open: the runtime-upgrade stack 1.8.177–1.8.181 (stacked PRs, not merged). The rows below marked "1.8.177+" are in that stack, not on `main`.
+
+The 1.8.3 matrix that follows is kept as history; its rows were not re-measured in this pass.
+
+## Runtime upgrade (2026-12-13) vs requirements
+
+| Requirement [REQ 2026-12-13] | State | Evidence |
+|---|---|---|
+| Measure before changing (timing probes, baseline) | 1.8.177+: `Exp7Perf`, [perf-baseline.md](./perf-baseline.md) | [MEAS] box only |
+| One computation engine (Exp7Lang) | 1.8.178+: graphs lower to Exp7Lang, equivalence tested; the demo still runs JBlueprint's evaluator | [MEAS]; the demo switch is [OPEN] |
+| Bounded pass loop | 1.8.178+: at most 64 passes in a row, recorded | [MEAS] |
+| Bitwise ops | 1.8.178+, language stays 14 (additive) | [MEAS]; a version bump is Matthew's call [OPEN] |
+| 3-tier execution, no SharedArrayBuffer, Worker fallback | 1.8.179+ | [MEAS] Chrome on the box; WebKit/Shortcuts [USER-HW] |
+| GPU compute on JRender's device, no per-frame mapAsync, no Atlas logic on GPU | 1.8.179+ (bit kernels, Life) | [MOCK] SwiftShader; real GPU [USER-HW] |
+| Resident circuit and atlas | 1.8.180+: Budget save 12.75 → 0.62 ms | [MEAS] box |
+| Binary codec, no 2^53 ceiling, per-entry skip | 1.8.180+: `Exp7Codec` | [MEAS]; wiring into IndexedDB/bsSeal [OPEN] |
+| Stale metadata reconciled, build provenance | 1.8.181+ | [MEAS] (`tools/build_manifest.py --check`) |
+| Viewer 403/429 hardening | 1.8.181+ | [MOCK] (stand-in fetch and IndexedDB); WebKit [USER-HW] |
+| exp7-app-data schema audit, no auto-migration | exp7-jrender `tools/audit-app-data.mjs` | [MEAS] against exp7-app-data `a4fc63e` |
+| COMPONENT_INVALID checks kept (pre-try and runtime) | unchanged through 1.8.181 | [MEAS] composer and screensdata layers |
 
 Older gap tables that pinned **1.5.0** / PR #7 are **historical**; this file is the living matrix.
 
