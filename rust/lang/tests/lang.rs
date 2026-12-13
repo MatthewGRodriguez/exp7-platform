@@ -2106,3 +2106,78 @@ fn a_full_adder_as_a_combinational_circuit() {
     } }
 }
 
+
+
+// ---------- resident circuits (runtime upgrade phase 3) ----------
+fn req(op: &str, rest: &str) -> Val { j(&handle(&format!("{{\"op\":\"{}\"{}}}", op, rest))) }
+fn esc(s: &str) -> String { let mut o = String::new(); json::string(s, &mut o); o }
+
+#[test]
+fn a_resident_circuit_answers_as_the_full_request_does() {
+    let src = "Twice(X:float)<computes><decides>:float =\n  X > 0.0\n  X * 2.0\nCash()<reads><decides>:int = Atlas.joys[\"cash\"].value\nSpend()<transacts><decides>:void =\n  set Atlas.joys[\"cash\"].spent += 5\nE.Subscribe(Spend)\n".to_string() + SHAPE;
+    let base = format!(",\"src\":{},\"owns\":[\"joys\"],\"listed\":[],\"libs\":{{}}", esc(&src));
+    let a = atlas(); let mut at = String::new(); json::write(&a, &mut at);
+    let o = req("open", &base);
+    assert_eq!(o.get("result"), Some(&Val::Str("done".into())), "{:?}", o);
+    let h = match o.get("handle") { Some(Val::Float(f)) => *f as u32, x => panic!("no handle: {:?}", x) };
+    for x in ["2.5", "-1.0"] {
+        let full = handle(&format!("{{\"op\":\"score\"{},\"name\":\"Twice\",\"args\":{{\"X\":{}}},\"atlas\":{}}}", base, x, at));
+        let res = handle(&format!("{{\"op\":\"score_open\",\"handle\":{},\"name\":\"Twice\",\"args\":{{\"X\":{}}},\"atlas\":{}}}", h, x, at));
+        assert_eq!(full, res);
+    }
+    // no atlas in the request: the kept one; before atlas_open the kept one is null, so the read fails
+    let none = req("score_open", &format!(",\"handle\":{},\"name\":\"Cash\",\"args\":{{}}", h));
+    assert_eq!(none.get("result"), Some(&Val::Str("failed".into())));
+    assert_eq!(req("atlas_open", &format!(",\"handle\":{},\"atlas\":{}", h, at)).get("result"), Some(&Val::Str("done".into())));
+    let cash = req("score_open", &format!(",\"handle\":{},\"name\":\"Cash\",\"args\":{{}}", h));
+    assert_eq!(cash.get("value"), Some(&Val::Float(100.0)), "{:?}", cash);
+    let full = handle(&format!("{{\"op\":\"fire\"{},\"event\":\"E\",\"args\":{{}},\"atlas\":{}}}", base, at));
+    let res = handle(&format!("{{\"op\":\"fire_open\",\"handle\":{},\"event\":\"E\",\"args\":{{}}}}", h));
+    assert_eq!(full, res);
+    assert_eq!(req("close", &format!(",\"handle\":{}", h)).get("result"), Some(&Val::Str("done".into())));
+    let gone = req("score_open", &format!(",\"handle\":{},\"name\":\"Cash\",\"args\":{{}}", h));
+    assert_eq!(gone.get("failure").and_then(|f| f.get("code")), Some(&Val::Str("HANDLE".into())));
+    assert_eq!(req("score_open", ",\"name\":\"Cash\",\"args\":{}").get("failure").and_then(|f| f.get("code")), Some(&Val::Str("REQUEST".into())));
+}
+
+#[test]
+fn resident_circuits_are_bounded_and_the_oldest_goes() {
+    let base = format!(",\"src\":{},\"owns\":[],\"listed\":[],\"libs\":{{}}", esc("One()<computes>:int = 1\n"));
+    let hs: Vec<u32> = (0..exp7_circuit::MAX_RESIDENT + 1).map(|_| match req("open", &base).get("handle") { Some(Val::Float(f)) => *f as u32, _ => panic!() }).collect();
+    assert!(exp7_circuit::resident() <= exp7_circuit::MAX_RESIDENT);
+    let first = req("score_open", &format!(",\"handle\":{},\"name\":\"One\",\"args\":{{}}", hs[0]));
+    assert_eq!(first.get("failure").and_then(|f| f.get("code")), Some(&Val::Str("HANDLE".into())));
+    let last = req("score_open", &format!(",\"handle\":{},\"name\":\"One\",\"args\":{{}}", hs[hs.len() - 1]));
+    assert_eq!(last.get("value"), Some(&Val::Float(1.0)));
+    for h in hs { exp7_circuit::close(h); }
+}
+
+#[test]
+fn score_cols_scores_each_row_alone_from_float_columns() {
+    let src = "Score(X:float, N:int)<computes><decides>:float =\n  X > 0.0\n  if (N > 3) then X * 2.0 + 1.0 else X * 2.0\nNot(X:float)<computes>:string = \"x\"\n";
+    let base = format!(",\"src\":{},\"owns\":[],\"listed\":[],\"libs\":{{}}", esc(src));
+    let h = match req("open", &base).get("handle") { Some(Val::Float(f)) => *f as u32, _ => panic!() };
+    let (xs, ns) = ([1.5, -1.0, 3.0, 0.5], [5.0, 1.0, 1.0, 9.0]);
+    let mut cols = xs.to_vec(); cols.extend_from_slice(&ns);
+    exp7_circuit::set_cols(&cols);
+    let a = req("score_cols", &format!(",\"handle\":{},\"name\":\"Score\",\"names\":[\"X\",\"N\"],\"rows\":4", h));
+    assert_eq!(a.get("result"), Some(&Val::Str("done".into())), "{:?}", a);
+    let v = exp7_circuit::vals();
+    assert_eq!(v[0], 4.0); assert!(v[1].is_nan()); assert_eq!(v[2], 6.0); assert_eq!(v[3], 2.0);
+    match a.get("failed") { Some(Val::List(l)) => { assert_eq!(l.len(), 1); assert_eq!(l[0].get("i"), Some(&Val::Float(1.0))); } x => panic!("{:?}", x) }
+    // the same rows, one score request each
+    for i in 0..4 {
+        let one = req("score_open", &format!(",\"handle\":{},\"name\":\"Score\",\"args\":{{\"X\":{},\"N\":{}}},\"atlas\":null", h, xs[i], ns[i]));
+        match one.get("value") { Some(Val::Float(f)) => assert_eq!(*f, v[i]), _ => assert!(v[i].is_nan()) }
+    }
+    // a function that gives a text: every row NaN, each failing alone (NUMBER)
+    exp7_circuit::set_cols(&[1.0, 2.0]);
+    let b = req("score_cols", &format!(",\"handle\":{},\"name\":\"Not\",\"names\":[\"X\"],\"rows\":2", h));
+    assert!(exp7_circuit::vals().iter().all(|x| x.is_nan()));
+    match b.get("failed") { Some(Val::List(l)) => assert!(l.len() == 2 && l.iter().all(|f| f.get("failure").and_then(|f| f.get("code")) == Some(&Val::Str("NUMBER".into())))), x => panic!("{:?}", x) }
+    // a column buffer that does not match rows x names is refused
+    exp7_circuit::set_cols(&[1.0]);
+    assert_eq!(req("score_cols", &format!(",\"handle\":{},\"name\":\"Score\",\"names\":[\"X\",\"N\"],\"rows\":4", h)).get("failure").and_then(|f| f.get("code")), Some(&Val::Str("REQUEST".into())));
+    exp7_circuit::close(h);
+}
+

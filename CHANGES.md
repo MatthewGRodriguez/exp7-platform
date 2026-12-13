@@ -745,3 +745,15 @@
   - bit kernels and Life on tier 1 when there is no GPU;
   - the prepass hook in the lean.
 - `tools/bench/chrome-exec.mjs`: real Workers and WebGPU in headless Chrome (SwiftShader). Covers tier 2 vs tier 1 batches, tier 3 bit kernels vs tier 1, a GPU-resident Life attached to the test page's renderer (0 mapAsync during frames, one read equal to the CPU's), and a data: URL page (origin null). Results are in `provenance/bench/phase2-1.8.179-chrome-exec.json`; [MEAS] box only, GPU [MOCK].
+
+## 2026-12-13 — runtime upgrade phase 3: resident circuits, column scores (exp7-platform 1.8.180)
+
+- `rust/lang/src/lib.rs`: resident circuits. New ops: `open` (parse, link and check once, keep under a handle), `atlas_open`, `score_open`, `fire_open`, `score_cols` and `close`.
+  - At most `MAX_RESIDENT` (64) are open; the one used longest ago is closed. A closed handle answers `HANDLE`.
+  - New wasm exports: `circuit_cols(n)` (the float64 column buffer) and `circuit_vals()` (the value buffer).
+  - `VERSION` stays 14.
+- `rust/lang/tests/lang.rs`: 3 tests (resident answers equal the full request's, the bound, `score_cols`). `cargo test`: 68 passed.
+- `rust/web/circuit.wasm`: rebuilt (rustc 1.97.0, wasm-opt 123), 396,889 B.
+- `tests/layer-resident.mjs` (layer `resident`, 18 checks): Budget's real circuit through its handle, handle sharing, the bound, `scoreRows`, `resident`, and `Exp7Codec`.
+- `tests/layer-exec.mjs`: tier-2 batches of 2,500 items (SMALL is now 2,048). `tests/layer-lang.mjs`: the one-try check follows the column buffer.
+- `provenance/bench/phase3-*.json`: the bench re-run back to back with 1.8.177, and the Chrome tier check.

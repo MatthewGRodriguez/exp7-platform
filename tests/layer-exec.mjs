@@ -44,13 +44,13 @@ export async function layerExec(load) {
   const C = Checks('exec');
   const fresh = async () => { const W = await load(); await W.Exp7Lang.ready; const c = W.Exp7Fail.context('t', () => W.Exp7Lang.load('ex', SRC, [], [], []), () => {}); return { W, F: W.Exp7Fail, L: W.Exp7Lang, X: W.Exp7Exec, c }; };
   let { W, F, L, X, c } = await fresh();
-  C.ok('the lean has Exp7Exec and says 1.8.179', !!X && typeof X.scoreColumns === 'function' && /SHELL_VERSION="1\.8\.179"/.test(require_text(W)));
+  C.ok('the lean has Exp7Exec and says 1.8.179 or later', !!X && typeof X.scoreColumns === 'function' && /SHELL_VERSION="1\.8\.(179|1[89]\d)"/.test(require_text(W)));
   C.ok('the test circuit loads', c !== F.FAIL, JSON.stringify(F.records()));
   const T = X.tiers();
   C.ok('tiers: 1 ready, 2 not started, 3 off with the reason (no JRender GPU in Node)', T[1].ok && T[2].state === 'unknown' && !T[3].ok && /no GPU context/.test(T[3].why), JSON.stringify(T));
   const R = [X.route('event', 1e6), X.route('score', 100), X.route('score', 5000), X.route('bits', 1e6), X.route('bits', 100), X.route('anything', 1)];
   C.ok('routes: events tier 1, a small batch tier 1, a large batch tier 1 until workers are up, bits tier 1 without a GPU, unknown work tier 1', R.every(r => r.tier === 1) && /in order/.test(R[0].why) && /small batch/.test(R[1].why) && /workers unknown/.test(R[2].why) && /no GPU context/.test(R[3].why) && /small kernel/.test(R[4].why), JSON.stringify(R));
-  const n = 600, [xs, ns] = cols(n), want = new Float64Array(n);
+  const n = 2500, [xs, ns] = cols(n), want = new Float64Array(n);
   F.clear();
   for (let i = 0; i < n; i++) { const v = F.context('t', () => L.score(c, 'Score', { X: xs[i], N: Math.trunc(ns[i]) }, {}), () => {}); want[i] = v === F.FAIL ? NaN : v; }
   const wantFails = F.records().length, wantNaN = Array.from(want).filter(Number.isNaN).length;
