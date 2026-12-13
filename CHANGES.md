@@ -727,3 +727,10 @@
 - `provenance/bench/phase0-1.8.177-*.json`: the baseline, also in exp7-platform `docs/perf-baseline.md`.
 - The two `testpage` failures (`src/jrender.js` and `src/jrender.wasm` against `provenance/manifest.json`) are on main already since 1.8.175 (stale manifest); phase 4 fixes them.
 - No change to `src/` or `rust/`.
+
+## 2026-12-13 — runtime upgrade phase 1: bitwise built-ins, lowering, bounded passes (exp7-platform 1.8.178)
+
+- `rust/lang/src/check.rs`, `rust/lang/src/eval.rs`: built-ins `BitAnd`, `BitOr`, `BitXor`, `BitNot`, `PopCount` (int to int) and the failable `ShiftLeft[]`, `ShiftRight[]` (arithmetic), `ShiftRightLogical[]`; a count outside 0..63 fails (`SHIFT`). `VERSION` stays 14 (additive; an app record must name the running language exactly).
+- `rust/lang/tests/lang.rs`: three tests (the operations, checked at load, a full adder as a combinational circuit). `cargo test`: 65 passed.
+- `rust/web/circuit.wasm`: rebuilt with `rust/tools/build_lang.sh` (rustc 1.97.0, wasm-opt 123), 387,194 B.
+- `tests/layer-lower.mjs` (layer `lower`): exp7-platform's `Exp7Lower` gives JBlueprint's score on 300 random graphs (1,800 scores, NaN where it gives NaN); graphs it can't lower fail alone; a 4-bit adder in the lean; the views runtime stops a pass cascade at 64 and records it.
