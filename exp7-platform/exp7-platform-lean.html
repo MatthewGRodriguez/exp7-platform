@@ -562,8 +562,21 @@ html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}</sty
     }
   }
 
+  /* 1.8.182 (follow-up step 2): the pipeline is built on the device it is given (JFEngine passes JRender's own,
+     JRViews.gc().dev, never a second device). A new device drops the old pipeline and the warm cache. */
+  async function initWith(device) {
+    if (gpuState.ready && gpuState.device === device) return true;
+    gpuState.ready = false; gpuState.device = null; gpuState.pipeline = null; gpuState.cacheKey = ''; gpuState.cacheScores = null;
+    var module = device.createShaderModule({ code: WGSL });
+    var pipeline = device.createComputePipeline({ layout: 'auto', compute: { module: module, entryPoint: 'main' } });
+    gpuState.device = device; gpuState.pipeline = pipeline; gpuState.ready = true;
+    return true;
+  }
+
   async function scoreGpuAsync(rows) {
-    if (!gpuState.ready || !gpuState.device) return scoreCpu(rows);
+    /* 1.8.182: no device is an error the caller sees (JFEngine records it and moves down its chain), not a CPU answer
+       passed off as the GPU's */
+    if (!gpuState.ready || !gpuState.device) throw new Error('JFExp6GPU has no device (initWith(JRViews.gc().dev) not done)');
     var device = gpuState.device;
     var n = rows.length;
     var stride = 8;
@@ -645,6 +658,7 @@ html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}</sty
   var api = {
     get ready() { return gpuState.ready; },
     init: init,
+    initWith: initWith,
     scoreSync: scoreSync,
     scoreGpuAsync: scoreGpuAsync,
     scoreCpu: scoreCpu,
@@ -653,9 +667,7 @@ html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}</sty
   };
 
   global.JFExp6GPU = api;
-  if (typeof navigator !== 'undefined' && navigator.gpu && typeof api.init === 'function') {
-    api.init().catch(function () { /* ignore */ });
-  }
+  /* 1.8.182: no init() at load: that asked for a second GPUDevice beside JRender's. JFEngine calls initWith(JRViews.gc().dev). */
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script data-exp7-shared="jf-engine">
@@ -665,6 +677,7 @@ html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}</sty
  * jf_engine.js: JEditor M2a engine wrapper around the Exp6 bundle (ADR 0018/0020/0021, doc 06).
  * - scoreAsync(rows, {prefer, gpuMinRows, workers, workerMinRows}) -> Promise<{scores, backend, workers, ms}>
  *   chain: webgpu > wasm-simd > wasm > js. Workers (browser Blob-URL) apply to CPU backends.
+ *   1.8.182: webgpu is JRender's own device (JRViews.gc().dev) or unavailable, with the reason in tried and gpuInfo().
  * - Does NOT patch the bundle; sync SimulatedBest/Best/jfBatchScore are untouched.
  * Rows: {methodId:0|1|2, x, y, xMax, yMax, scale, skip}.
  */
@@ -720,14 +733,30 @@ html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}</sty
 
   // ---- WebGPU (bundle JFExp6GPU, awaited directly, not the warm cache) ----
   function gpuApi() { return state.exp && state.exp.JFExp6GPU; }
+  /* 1.8.182 (follow-up step 2): WebGPU runs on JRender's own device (JRViews.gc().dev), never a second one. With no
+     JRender device (not booted, no WebGPU, lost) webgpu is unavailable and the chain goes on to wasm-simd, the reason in
+     tried and gpuInfo(). The answer is not kept across devices: a new or lost device is seen on the next call. */
+  function sharedDev() {
+    var jv = global.JRViews, gc = jv && typeof jv.gc === 'function' ? jv.gc() : null;
+    if (!gc) return { dev: null, why: 'JRender has no GPU context (JRViews.boot() not done, or no WebGPU)' };
+    if (gc.lost || gc.destroyed || !gc.dev) return { dev: null, why: 'JRender\'s GPU device is lost' };
+    return { dev: gc.dev, why: '' };
+  }
   function gpuReady() {
-    if (state.gpu) return state.gpu;
-    var g = gpuApi();
-    if (!g || !global.navigator || !navigator.gpu || typeof g.init !== 'function') { state.gpu = Promise.resolve(false); return state.gpu; }
+    var g = gpuApi(), s = sharedDev();
+    if (!g || typeof g.initWith !== 'function') { state.gpuNote = 'no JFExp6GPU in the page'; state.gpu = null; state.gpuDev = null; return Promise.resolve(false); }
+    if (!s.dev) { state.gpuNote = s.why; state.gpu = null; state.gpuDev = null; return Promise.resolve(false); }
+    if (state.gpu && state.gpuDev === s.dev) return state.gpu;
+    state.gpuDev = s.dev; state.gpuNote = '';
     var to = new Promise(function (res) { setTimeout(function () { res('timeout'); }, state.gpuTimeoutMs); });
-    state.gpu = Promise.race([Promise.resolve(g.ready ? true : g.init()), to]).then(function (ok) { if (ok === 'timeout') { state.gpuNote = 'init timeout'; return false; } return !!(ok || g.ready); }, function (e) { state.gpuNote = String(e && e.message || e); return false; });
+    state.gpu = Promise.race([Promise.resolve(s.dev).then(function (d) { return g.initWith(d); }), to]).then(function (ok) {
+      if (ok === 'timeout') { state.gpuNote = 'the JFactor pipeline on JRender\'s device timed out'; return false; }
+      if (ok !== true) { state.gpuNote = 'the JFactor pipeline did not build on JRender\'s device'; return false; }
+      return true;
+    }, function (e) { state.gpuNote = 'the JFactor pipeline did not build on JRender\'s device: ' + String(e && e.message || e); return false; });
     return state.gpu;
   }
+  function gpuInfo() { return { device: state.gpuDev ? 'JRViews.gc().dev' : null, note: state.gpuNote }; }
   function scoreGpu(rows) {
     return gpuApi().scoreGpuAsync(rows).then(function (f32) {
       var out = new Float64Array(rows.length);
@@ -857,7 +886,7 @@ html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}</sty
       function next(i) {
         if (i >= chain.length) return Promise.reject(new Error('no backend'));
         var be = chain[i];
-        if (!cap[be]) { tried.push(be + ':unavailable'); return next(i + 1); }
+        if (!cap[be]) { tried.push(be + ':unavailable' + (be === 'webgpu' && state.gpuNote ? ' (' + state.gpuNote + ')' : '')); return next(i + 1); }
         if (be === 'webgpu') {
           if (n < gpuMin && opts.prefer !== 'webgpu') { tried.push('webgpu:below gpuMinRows'); return next(i + 1); }
           return scoreGpu(rows).then(function (s) { return { scores: s, backend: 'webgpu', workers: 'sync' }; },
@@ -893,7 +922,7 @@ html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}</sty
   }
 
   var api = {
-    CHAIN: CHAIN, init: init, detect: detect, scoreAsync: scoreAsync, scoreWith: scoreWith,
+    CHAIN: CHAIN, init: init, detect: detect, scoreAsync: scoreAsync, scoreWith: scoreWith, gpuInfo: gpuInfo,
     workersReady: workersReady, scoreOnWorkers: scoreOnWorkers,
     pack: pack, unpack: unpack,
     /* Exp7 addition (1.8.33): synchronous entry for the evaluator's ranking passes, which cannot await.
