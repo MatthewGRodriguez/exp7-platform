@@ -2056,3 +2056,53 @@ fn minus_on_a_map_takes_entries_out_by_key() {
         assert_eq!(bad(&c)[0], ("H", "TYPE"), "{}", body);
     }
 }
+
+
+// ---------- runtime upgrade phase 1: bitwise and bit-vector operations ----------
+
+#[test]
+fn bitwise_operations_on_ints() {
+    let src = "A(X:int, Y:int)<computes>:int = BitAnd(X, Y)\nO(X:int, Y:int)<computes>:int = BitOr(X, Y)\nX(X:int, Y:int)<computes>:int = BitXor(X, Y)\nN(X:int)<computes>:int = BitNot(X)\nP(X:int)<computes>:int = PopCount(X)\nL(X:int, Y:int)<computes><decides>:int = ShiftLeft[X, Y]\nR(X:int, Y:int)<computes><decides>:int = ShiftRight[X, Y]\nU(X:int, Y:int)<computes><decides>:int = ShiftRightLogical[X, Y]\nTop(X:int)<computes><decides>:int = ShiftRightLogical[ShiftLeft[X, 63], 63]\nGone(X:int)<computes><decides>:int = ShiftRight[ShiftLeft[X, 62], 62]\n";
+    let c = load(src);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    let a = atlas();
+    let r = |name: &str, x: i64, y: i64| score(&c, name, &j(&format!(r#"{{"X":{},"Y":{}}}"#, x, y)), &a);
+    assert_eq!(r("A", 0b1100, 0b1010, ), Ok(Val::Int(0b1000)));
+    assert_eq!(r("O", 0b1100, 0b1010), Ok(Val::Int(0b1110)));
+    assert_eq!(r("X", 0b1100, 0b1010), Ok(Val::Int(0b0110)));
+    assert_eq!(r("N", 0, 0), Ok(Val::Int(-1)));
+    assert_eq!(r("P", -1, 0), Ok(Val::Int(64)));
+    assert_eq!(r("P", 0b1011, 0), Ok(Val::Int(3)));
+    assert_eq!(r("L", 3, 4), Ok(Val::Int(48)));
+    // inside the circuit an int is 64 bits; only an int given back across JSON is held to 2^53 (the JSON ceiling)
+    assert_eq!(r("Top", 3, 0), Ok(Val::Int(1)), "bits shifted past the top are gone");
+    assert_eq!(r("Gone", 7, 0), Ok(Val::Int(-1)), "and ShiftRight keeps the sign bit that came in");
+    assert_eq!(r("L", 1, 62).unwrap_err().code, "NUMBER", "2^62 given back across JSON is past 2^53");
+    assert_eq!(r("R", -8, 1), Ok(Val::Int(-4)), "ShiftRight keeps the sign");
+    assert_eq!(r("U", -8, 60), Ok(Val::Int(15)), "ShiftRightLogical fills with zeros");
+    for n in [-1, 64, 1000] {
+        for f in ["L", "R", "U"] { assert_eq!(r(f, 1, n).unwrap_err().code, "SHIFT", "{} by {}", f, n); }
+    }
+}
+
+#[test]
+fn bitwise_operations_are_checked_at_load() {
+    // a float, or a shift with no failure context, is refused when the circuit loads; the rest loads
+    let c = load("A(X:float)<computes>:int = BitAnd(X, 1)\nB(X:int)<computes>:int = ShiftLeft[X, 1]\nC(X:int)<computes>:int = BitXor(X, 5)\n");
+    let bad: Vec<&str> = c.invalid.iter().map(|b| b.name.as_str()).collect();
+    assert_eq!(bad, vec!["A", "B"], "{:?}", c.invalid);
+    assert_eq!(score(&c, "C", &j(r#"{"X":1}"#), &atlas()), Ok(Val::Int(4)));
+}
+
+#[test]
+fn a_full_adder_as_a_combinational_circuit() {
+    // a 4-bit ripple-carry adder over bit vectors, checked against + for every pair of 4-bit numbers
+    let src = "Bit(V:int, I:int)<computes><decides>:int = BitAnd(ShiftRight[V, I], 1)\nAdd4(A:int, B:int)<computes><decides>:int =\n  var C:int = 0\n  var S:int = 0\n  for (I := 0..3):\n    X := Bit[A, I]\n    Y := Bit[B, I]\n    set S = BitOr(S, ShiftLeft[BitXor(BitXor(X, Y), C), I])\n    set C = BitOr(BitAnd(X, Y), BitAnd(C, BitXor(X, Y)))\n  BitOr(S, ShiftLeft[C, 4])\n";
+    let c = load(src);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    let at = atlas();
+    for a in 0..16i64 { for b in 0..16i64 {
+        assert_eq!(score(&c, "Add4", &j(&format!(r#"{{"A":{},"B":{}}}"#, a, b)), &at), Ok(Val::Int(a + b)), "{} + {}", a, b);
+    } }
+}
+

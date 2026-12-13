@@ -51,6 +51,11 @@ pub const BUILTINS: &[(&str, usize, bool)] = &[
     ("Min", 2, false), ("Max", 2, false), ("Abs", 1, false), ("Clamp01", 1, false), ("Sum", 1, false), ("Keys", 1, false),
     ("ToString", 1, false), ("Sleep", 1, false),
     ("Floor", 1, true), ("Ceil", 1, true), ("Round", 1, true), ("Int", 1, true),
+    // Bitwise and bit-vector operations on 64-bit ints (runtime upgrade phase 1, for combinational-logic circuits). Verse
+    // has none, so they are Exp7 library functions named the Verse way. A shift by a count outside 0 to 63 fails, so the
+    // shifts are called with brackets.
+    ("BitAnd", 2, false), ("BitOr", 2, false), ("BitXor", 2, false), ("BitNot", 1, false), ("PopCount", 1, false),
+    ("ShiftLeft", 2, true), ("ShiftRight", 2, true), ("ShiftRightLogical", 2, true),
 ];
 
 /// A built-in's result for arguments of these types, or what is wrong.
@@ -71,6 +76,9 @@ pub fn builtin_ty(name: &str, a: &[Ty]) -> Result<Ty, String> {
         "Floor" | "Ceil" => if matches!(a[0], Ty::Float | Ty::Rat | Ty::Empty) { Ok(Ty::Int) } else { bad() },
         "Round" | "Int" => if fits(&a[0], &Ty::Float) { Ok(Ty::Int) } else { bad() },
         "Sleep" => if fits(&a[0], &Ty::Float) { Ok(Ty::Void) } else { bad() },
+        "BitAnd" | "BitOr" | "BitXor" | "ShiftLeft" | "ShiftRight" | "ShiftRightLogical" =>
+            if fits(&a[0], &Ty::Int) && fits(&a[1], &Ty::Int) { Ok(Ty::Int) } else { bad() },
+        "BitNot" | "PopCount" => if fits(&a[0], &Ty::Int) { Ok(Ty::Int) } else { bad() },
         _ => bad(),
     }
 }

@@ -1062,6 +1062,17 @@ fn builtin(name: &str, a: Vec<Val>, pos: Pos) -> R<Val> {
             } else { wrong() }
         }
         ("ToString", [x]) => Ok(Val::Str(to_text(x, "ToString", pos)?)),
+        ("BitAnd", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(x & y)),
+        ("BitOr", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(x | y)),
+        ("BitXor", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(x ^ y)),
+        ("BitNot", [Val::Int(x)]) => Ok(Val::Int(!x)),
+        ("PopCount", [Val::Int(x)]) => Ok(Val::Int(x.count_ones() as i64)),
+        // bits shifted past either end are gone; ShiftRight keeps the sign, ShiftRightLogical fills with zeros
+        ("ShiftLeft" | "ShiftRight" | "ShiftRightLogical", [Val::Int(_), Val::Int(n)]) if !(0..=63).contains(n) =>
+            soft("SHIFT", pos, format!("{} by {}: a shift is by 0 to 63", name, n)),
+        ("ShiftLeft", [Val::Int(x), Val::Int(n)]) => Ok(Val::Int(x.wrapping_shl(*n as u32))),
+        ("ShiftRight", [Val::Int(x), Val::Int(n)]) => Ok(Val::Int(x >> *n as u32)),
+        ("ShiftRightLogical", [Val::Int(x), Val::Int(n)]) => Ok(Val::Int(((*x as u64) >> *n as u32) as i64)),
         _ => wrong(),
     }
 }
