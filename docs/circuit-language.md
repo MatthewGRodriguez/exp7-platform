@@ -1796,6 +1796,15 @@ can't read it. A new routine keeps its own ops: Budget has no routines list for 
 view state, not a save. The tests keep 1.8.155's calendar copy to compare with
 (`tests/fixtures/budget-1.8.155-calendar.js` in exp7-jrender).
 
+### Bitwise and bit-vector built-ins (1.8.178, runtime upgrade phase 1)
+
+For combinational-logic circuits, on 64-bit ints: `BitAnd(A, B)`, `BitOr(A, B)`, `BitXor(A, B)`, `BitNot(A)`, `PopCount(A)`,
+and the failable shifts `ShiftLeft[A, N]` (bits past the top are gone), `ShiftRight[A, N]` (keeps the sign) and
+`ShiftRightLogical[A, N]` (fills with zeros); a count outside 0 to 63 fails (`SHIFT`), so a shift needs a failure context.
+Verse has none of these; they are Exp7 library functions named the Verse way. Language stays 14 (an addition; see
+[runtime-upgrade.md](./runtime-upgrade.md)). An int past 2^53 still can't be given back across JSON.
+
+
 ## Loading: each declaration fails alone
 
 When a circuit loads, each declaration is parsed and checked on its own. One that doesn't parse or fails a check is left
