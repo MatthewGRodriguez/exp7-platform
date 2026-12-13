@@ -21,6 +21,12 @@
  *   no box is left out with nothing recorded; the views are drawn by depth; the boxes scale with the column; Exp7Journal.run
  *   takes the layout view (a composer view of the app's sections) and Home is laid out from it, a layout that is not one fails
  *   the run; Exp7Journal.preview lays Home out away from its page, as the composer draws an app's sections.
+ * - a screen's facts (1.8.178): a one-column screen may be { parts, facts }, facts exactly { fn, args }; Exp7Screens.facts calls fn
+ *   in the app's circuit with its args worked out in the scope and joins the record it gives to the scope (a name the scope has
+ *   already fails, APP_INVALID; something other than a record or a failing function fails, CIRCUIT_FAILED); callsWhy says why a
+ *   screens file's facts call a function the circuit does not have, one that is not <computes> or <reads>, or with other args;
+ *   Budget's day actions screen takes its marks from Budget.Marks and gives the same parts as the code did for a choice, the
+ *   preferred one, an unavailable one and an item that is no choice.
  * Made-up data only. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +47,18 @@ const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' 
 /* the cases fixtures/screens.mjs has no case for: plan-b and plan-switch-before (each shares its screen with another route), and a save's ask */
 const MORE_CASES = [{ name: 'alternatives as plan-b', route: 'plan-b', day: '2026-08-14', ui: { step: 'drive' } },
   { name: 'the switch, before', route: 'plan-switch-before', day: '2026-08-14', ui: { step: 'drive', stepName: 'Drive to work', choice: 'item:bus', choiceName: 'Take the bus', reqs: { 'i.bus_pass': 'own' }, reqsFor: 'drive>item:bus' } },
-  { name: 'add cash, with an ask', route: 'cash-entry', day: '2026-11-14', ui: { ask: { route: 'cash-entry', text: 'Enter an amount.' }, draft: { date: '2026-11-14', asOf: '2026-11-14', kind: 'cash' } } }];
+  { name: 'add cash, with an ask', route: 'cash-entry', day: '2026-11-14', ui: { ask: { route: 'cash-entry', text: 'Enter an amount.' }, draft: { date: '2026-11-14', asOf: '2026-11-14', kind: 'cash' } } },
+  /* the day actions screen's marks (1.8.178: from Budget.Marks in Budget's circuit, before from the screen's code): a choice that lists
+   * itself, the preferred choice, one that is not a choice, and an unavailable one (the atlas changed before the screen is made).
+   * The made-up atlas saves an item with no choices as alts: null and its requirement as jreq: [], which fit no field of Budget's
+   * item (null fits no option, jreq is ?string), so to the circuit those items are not there (strict fail and carry on) and show
+   * no marks; these cases leave both out, as the app saves an item. */
+  { name: 'day item, the choices themselves', route: 'day-actions', day: '2026-11-14', entry: 'drive', ui: {}, tweak: A => fitItems(A) },
+  { name: 'day item, the preferred choice', route: 'day-actions', day: '2026-11-14', entry: 'bus', ui: {}, tweak: A => fitItems(A) },
+  { name: 'day item, not a choice', route: 'day-actions', day: '2026-11-14', entry: 'cash', ui: {}, tweak: A => fitItems(A) },
+  { name: 'day item, preferred and unavailable', route: 'day-actions', day: '2026-11-14', entry: 'bus', ui: {}, tweak: A => { fitItems(A); A.items.drive.alts.unavail = ['item:bus']; } },
+  { name: 'day item, unavailable', route: 'day-actions', day: '2026-11-14', entry: 'drive', ui: {}, tweak: A => { fitItems(A); A.items.drive.alts.unavail = ['item:drive']; } }];
+function fitItems(A) { for (const it of Object.values(A.items)) { if (it.alts === null) delete it.alts; if (Array.isArray(it.jreq)) delete it.jreq; } }
 export const BUDGET_SCREEN_ROUTES = ['home', 'schedule', 'monthly', 'cash-list', 'day-actions', 'add-item-choose', 'add-alt-list', 'plan-b', 'plan-c', 'plan-switch-before', 'plan-switch-after',
   'pay-entry', 'debt-entry', 'add-item-form', 'schedule-editor', 'day-record', 'add-alt-form', 'add-req-form', 'add-alt-category', 'cash-entry'];
 
@@ -74,7 +91,7 @@ export async function layerScreensData(load) {
   const vs = (views, place, extra) => file({}, { s: Object.assign({ views, place, height: 10, paper: 'a' }, extra || {}) });
   const va = { name: 'a', key: 'ka', parts: [] }, vb = { name: 'b', key: 'kb', when: 'x', start: { $tok: 'pageTop' }, parts: [{ c: 'N', key: 'n' }, { atLeast: { $add: [{ $tok: 'lineHeight.secondary' }, 2] } }] };
   C.ok('a screen with views, places, a height and its paper reads', !read(vs([va, vb], [{ view: 'a', y: 0 }, { view: 'b', y: { $if: 'x', then: { $max: [{ $h: 'a' }, 3] }, else: { $y: 'a' } } }])).failed);
-  C.ok('a screen with both parts and views fails', fails(file({}, { s: { parts: [], views: [va], place: [], height: 1, paper: 'a' } }), /exactly \{ parts \} or \{ views/));
+  C.ok('a screen with both parts and views fails', fails(file({}, { s: { parts: [], views: [va], place: [], height: 1, paper: 'a' } }), /exactly \{ parts \}, \{ parts, facts \} or \{ views/));
   C.ok('a view with no key, or two views with one name, fails', fails(vs([{ name: 'a', parts: [] }], []), /a view is exactly/) && fails(vs([va, va], []), /a name of its own/));
   C.ok('a place that names no view, or a view twice, fails', fails(vs([va], [{ view: 'z', y: 0 }]), /each place names a view/) && fails(vs([va], [{ view: 'a', y: 0 }, { view: 'a', y: 1 }]), /each place names a view/));
   C.ok('paper that names no view fails', fails(vs([va], [], { paper: 'z' }), /paper names a view/));
@@ -107,12 +124,59 @@ export async function layerScreensData(load) {
   const BF = attempt(W, 'test.screens', () => S.read('budget', JSON.parse(W.document.getElementById('screens-budget').textContent)));
   C.ok('Budget\'s screens-budget block reads with no failure', !BF.failed, JSON.stringify(BF.records));
   C.ok('...and has Home and a screen for each of Budget\'s 19 other routes, and no other', !BF.failed && Object.keys(BF.value.screens).sort().join() === BUDGET_SCREEN_ROUTES.slice().sort().join(), Object.keys(BF.value.screens || {}).join());
+  /* a screen's facts from the app's circuit (1.8.178, Matthew 2026-12-13: "keep going" toward the composer making Budget) */
+  C.ok('a one-column screen with facts { fn, args } reads', !read(file({}, { s: { parts: [], facts: { fn: 'M.Name', args: { Item: { $: 'ui.entry' }, N: 2 } } } })).failed);
+  C.ok('facts that are not exactly { fn, args }, name no function, have args that are not an object, a name that is not a parameter or a value that is not one fail',
+    fails(file({}, { s: { parts: [], facts: { fn: 'F' } } }), /facts is exactly \{ fn, args \}/) && fails(file({}, { s: { parts: [], facts: { fn: 'F', args: {}, x: 1 } } }), /facts is exactly/)
+    && fails(file({}, { s: { parts: [], facts: { fn: 'f', args: {} } } }), /facts name a function/) && fails(file({}, { s: { parts: [], facts: { fn: 'A.B.C', args: {} } } }), /facts name a function/)
+    && fails(file({}, { s: { parts: [], facts: { fn: 'F', args: [] } } }), /facts args is an object/) && fails(file({}, { s: { parts: [], facts: { fn: 'F', args: { 'a.b': 1 } } } }), /facts args are parameter names: a\.b/)
+    && fails(file({}, { s: { parts: [], facts: { fn: 'F', args: { X: { $: 'a..b' } } } } }), /facts arg X: a path that is not a path/));
+  C.ok('a screen with views can\'t have facts yet', fails(file({}, { s: { views: [va], place: [{ view: 'a', y: 0 }], height: 1, paper: 'a', facts: { fn: 'F', args: {} } } }), /screen s is exactly/));
+  { await W.Exp7Lang.ready;
+    const src = 'rec := struct{x:int, n:int}\nRec(N:int)<computes>:rec = rec{x := N, n := N + 1}\nNum(N:int)<computes>:int = N\nBig(N:int)<computes><decides>:rec =\n  N > 100\n  rec{x := N, n := 0}\n'
+      + 'Two(A:int, B:int)<reads><decides>:rec = rec{x := A + Atlas.a, n := B}\nPay()<transacts><decides>:void = { set Atlas.a = 1 }\natlas := struct{a:int}';
+    const T = W.Exp7Lang.load('t', src, [], ['a'], []);
+    C.ok('the facts circuit loads whole', T !== F.FAIL && T.invalid.length === 0, T === F.FAIL ? JSON.stringify(F.records()) : JSON.stringify(T.invalid));
+    const ff = fn => file({}, { s: { parts: [{ c: 'N', key: { $t: ['k', { $: 'x' }] } }], facts: { fn, args: fn === 'Two' ? { A: { $: 'm' }, B: 7 } : { N: { $: 'm' } } } }, plain: { parts: [] } });
+    const got = (fn, scope, route) => attempt(W, 'test.facts', () => { const f = S.read('t', ff(fn)); return f === F.FAIL ? F.FAIL : S.facts('t', f, route || 's', scope, {}, T, { a: 5 }); });
+    const g1 = got('Rec', { m: 3, keep: 'y' });
+    C.ok('the record the function gives joins the scope, its args worked out there', !g1.failed && JSON.stringify(g1.value) === '{"m":3,"keep":"y","x":3,"n":4}', JSON.stringify(g1));
+    const g2 = got('Two', { m: 1 });
+    C.ok('a <reads> function reads the atlas it is given, and a plain value is an arg too', !g2.failed && JSON.stringify(g2.value) === '{"m":1,"x":6,"n":7}', JSON.stringify(g2));
+    { const sc = { m: 3 }, g = got('Rec', sc, 'plain'); C.ok('a screen with no facts gives back the same scope', !g.failed && g.value === sc); }
+    const g3 = got('Rec', { m: 3, n: 0 });
+    C.ok('a record with a name the scope already has fails the screen (APP_INVALID)', g3.failed && g3.records.some(x => x.code === 'APP_INVALID' && /^Rec gives n, which the screen has already$/.test(x.detail) && x.screen === 's'), JSON.stringify(g3.records));
+    const g4 = got('Num', { m: 3 });
+    C.ok('a function that gives something other than a record fails the screen (CIRCUIT_FAILED)', g4.failed && g4.records.some(x => x.code === 'CIRCUIT_FAILED' && /^Num gave 3, not a record of facts$/.test(x.detail)), JSON.stringify(g4.records));
+    const g5 = got('Big', { m: 3 });
+    C.ok('a function that fails fails the screen (CIRCUIT_FAILED)', g5.failed && g5.records.some(x => x.code === 'CIRCUIT_FAILED'), JSON.stringify(g5.records));
+    const g6 = got('Rec', {});
+    C.ok('an arg whose path is not in the scope fails the screen (DATA_MISSING) and calls nothing', g6.failed && g6.records.some(x => x.code === 'DATA_MISSING' && /^m$/.test(x.detail)), JSON.stringify(g6.records));
+    const cw = fn => S.callsWhy(ff(fn), T.decls), cwArgs = args => S.callsWhy(file({}, { s: { parts: [], facts: { fn: 'Two', args } } }), T.decls);
+    C.ok('callsWhy passes facts that call a <computes> or <reads> function with exactly its parameters', cw('Rec') === '' && cw('Two') === '' && cw('Big') === '' && S.callsWhy(file({}, { s: { parts: [] } }), T.decls) === '');
+    C.ok('...and says why for a function the circuit does not have, one that is not <computes> or <reads>, and other args', /^screen s: its facts call Gone, which the circuit does not have$/.test(cw('Gone'))
+      && /^screen s: its facts call Pay, which is not <computes> or <reads>$/.test(S.callsWhy(file({}, { s: { parts: [], facts: { fn: 'Pay', args: {} } } }), T.decls))
+      && /^screen s: Two takes A, B, and its facts give A$/.test(cwArgs({ A: 1 })) && /^screen s: Two takes A, B, and its facts give A, B, C$/.test(cwArgs({ A: 1, B: 2, C: 3 })), cwArgs({ A: 1 }));
+    const apps = W.Exp7AtlasApps.load({ builtIn: JSON.parse(W.document.getElementById('builtin-apps').textContent).apps, atlas: [] });
+    C.ok('Budget\'s day actions screen takes its marks from Budget.Marks, and every facts call of Budget\'s screens is one its circuit has',
+      !BF.failed && apps !== F.FAIL && JSON.stringify(BF.value.screens['day-actions'].facts) === '{"fn":"Budget.Marks","args":{"Item":{"$":"ui.entry"}}}' && S.callsWhy(BF.value, apps.apps.budget.circuit.decls) === '',
+      apps === F.FAIL ? JSON.stringify(F.records()) : S.callsWhy(BF.value, apps.apps.budget.circuit.decls));
+    const bc = apps.apps.budget.circuit, marks = (at, id) => { const v = W.Exp7Lang.score(bc, 'Budget.Marks', { Item: id }, at); return v === F.FAIL ? 'FAIL' : [v.marked, v.pref, v.off].map(b => b ? 1 : 0).join(''); };
+    const at = { items: { cat: { name: 'Fun', alts: { members: ['item:cat', 'item:a', 'item:b', 'c'], pref: 'item:a', unavail: ['item:b', 'item:cat'] } }, a: { name: 'A' }, b: { name: 'B' }, c: { name: 'C' }, d: { name: 'D' },
+      own: { name: 'O', alts: { members: ['item:own'], pref: 'item:own' } }, odd: { name: 'Odd', jreq: [] } }, components: {}, meta: { calId: 'cal', boardIds: {} } };
+    C.ok('Budget.Marks: marked, preferred and unavailable among the choices an item is one of, or its own; a bare id, an item that is no choice or is not there has none',
+      ['cat', 'a', 'b', 'c', 'd', 'own', 'nope'].map(id => id + ':' + marks(at, id)).join() === 'cat:101,a:110,b:101,c:000,d:000,own:110,nope:000', ['cat', 'a', 'b', 'c', 'd', 'own', 'nope'].map(id => id + ':' + marks(at, id)).join());
+    at.items.cat.alts.members.push('item:odd');
+    C.ok('...an item whose saved fields are not Budget\'s (a requirement saved as a list) is not there to the circuit, so it has no marks', marks(at, 'odd') === '000' && marks(at, 'a') === '110', marks(at, 'odd'));
+    at.items.a.alts = null;
+    C.ok('...nor one with alts: null (null fits no option), while the rest keep theirs', marks(at, 'a') === '000' && marks(at, 'cat') === '101', marks(at, 'a')); }
+
   const prev = prevPath(); C.info('previous release lean', prev);
   const loadPrev = () => loadLean(prev, { patch: s => exposeEntries(s) });
   let n = 0;
   for (const variant of VARIANTS) for (const c of SCREEN_CASES.concat(MORE_CASES)) {
     const out = [];
-    for (const L of [load, loadPrev]) { const { W: X, A, M } = await screenCase(L, variant, c);
+    for (const L of [load, loadPrev]) { const { W: X, A, M } = await screenCase(L, variant, c); if (c.tweak) c.tweak(A);
       const r = attempt(X, 'test.screen', () => X.Exp7Journal.screenModel(c.route, screenCtx(X, A, M, c.route)));
       out.push(r.failed ? 'FAIL ' + JSON.stringify(r.records) : JSON.stringify(canon(r.value))); }
     n++; C.ok(variant + ' / ' + c.name + ': the same parts as when the screens were code', out[0] === out[1] && !out[0].startsWith('FAIL'), out[0].slice(0, 300) + ' | ' + out[1].slice(0, 300));

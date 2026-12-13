@@ -727,3 +727,11 @@
 - `provenance/bench/phase0-1.8.177-*.json`: the baseline, also in exp7-platform `docs/perf-baseline.md`.
 - The two `testpage` failures (`src/jrender.js` and `src/jrender.wasm` against `provenance/manifest.json`) are on main already since 1.8.175 (stale manifest); phase 4 fixes them.
 - No change to `src/` or `rust/`.
+
+## 2026-12-13 — tests for Exp7 1.8.178 (a screen's facts from the app's circuit)
+
+- `tests/layer-screens-data.mjs`: a one-column screen `{ parts, facts }` reads, and each wrong facts (`{ fn, args }` exactly, a function name, args an object of parameter names and values) fails; a screen of views can't have facts. `Exp7Screens.facts` joins the record a small test circuit gives to the scope, gives back the same scope for a screen with no facts, and fails the screen for a name the scope has (APP_INVALID), something other than a record or a failing function (CIRCUIT_FAILED) and an arg whose path is not there (DATA_MISSING). `Exp7Screens.callsWhy` passes `<computes>` and `<reads>` calls with exactly the parameters and says why for a missing function, a write and other args. Budget's day actions screen takes its marks from `Budget.Marks`, and Budget's screens pass `callsWhy` against Budget's circuit. `Budget.Marks` on a made-up atlas: marked, preferred and unavailable among the choices or its own; a bare id, no choice or no item has none; an item with a requirement saved as a list, or `alts: null`, is not there to the circuit.
+- Five new day actions cases (`drive`, the choices themselves; `bus`, the preferred one; `cash`, no choice; `bus` and `drive` unavailable) compared with the screens as code (1.8.164), each made-up atlas. The fixture saves items with `alts: null` and `jreq: []`, which fit no field of Budget's item, so these cases leave both out (`fitItems`), as the app saves an item.
+- `tests/layer-composer.mjs`: an agent's result whose facts call a function the circuit does not have, with other args or a write fails its checks and says which; Budget's own facts pass; the prompt has step 11, Facts.
+- The screens-data check for a screen with both parts and views now reads the new message (`exactly { parts }, { parts, facts } or { views`).
+- No change to `src/` or `rust/`.
