@@ -2,10 +2,15 @@
 <title>Exp7 Viewer</title>
 <style>html,body{margin:0;height:100%;background:#fff}#st{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;padding:0 16px;text-align:center;font:14px ui-monospace,Menlo,Consolas,monospace;color:#667;overflow-wrap:anywhere}#st.bad{color:#a00;font:15px system-ui,sans-serif}#off button{font:15px system-ui,sans-serif;padding:.4rem .8rem}#off{position:fixed;left:0;right:0;top:calc(50% + 2.5rem);text-align:center}</style></head>
 <body><main id="gate"><p id="st" aria-live="polite"></p><p id="off"></p></main><script>
-/* Exp7 Viewer (exp7-viewer/1, launcher 1.8.174). Public, no GitHub account or key. Pure ASCII single file (base64-safe for Siri Shortcuts).
+/* Exp7 Viewer (exp7-viewer/1, launcher 1.8.181; 1.8.174 onward). Public, no GitHub account or key. Pure ASCII single file (base64-safe for Siri Shortcuts).
    This file holds only a content identifier. On open it fetches the Exp7 platform from the public software repo (commit-pinned,
    SHA-256 checked) and the identified content from the public atlas repo, so editing the content there updates this view on the
-   next open. Works on https:, file: and null-origin pages (data: URLs, Shortcuts WKWebView): IndexedDB and crypto.subtle are optional. */
+   next open. Works on https:, file: and null-origin pages (data: URLs, Shortcuts WKWebView): IndexedDB and crypto.subtle are optional.
+   1.8.181 (rate limits): GitHub's API allows 60 unauthenticated calls an hour per address. The platform's tip is looked up at most
+   once every 3 minutes (kept in the cache), the content's tip once per open and handed to the platform (which then makes no lookup
+   of its own); a 403 or 429 is remembered until GitHub's reset time, with no API call before it; while limited, the last tip seen
+   is used (raw.githubusercontent.com is not rate limited, and every byte is still SHA-256 checked), and when there is none the
+   last verified platform in the cache opens. Without IndexedDB (null-origin WebKit) none of this is kept and a limit says so. */
 window.addEventListener("error",function(){var s=document.getElementById("st");if(s&&document.getElementById("gate")){s.className="bad";s.textContent="Viewer error - reload the page."}});
 (function(){"use strict";
 /* ---- configure the content identifier (only; never embed the payload) ---- */
@@ -37,10 +42,21 @@ function sha256js(u){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956
  return H.map(x=>x.toString(16).padStart(8,"0")).join("")}
 async function sha256(t){const u=new TextEncoder().encode(t);try{if(window.crypto&&crypto.subtle&&typeof crypto.subtle.digest==="function"){const b=await crypto.subtle.digest("SHA-256",u);return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}return sha256js(u)}
 /* ---- public fetch: no Authorization, no custom headers (CORS-simple from any origin, including null) ---- */
-async function getText(url){let r;try{r=await fetch(url,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"})}catch(e){return{ok:false,status:0}}let t="";try{t=await r.text()}catch(e){return{ok:false,status:0}}return{ok:r.ok,status:r.status,text:t}}
-async function tipSha(owner,repo,ref){const r=await getText(API+"/repos/"+owner+"/"+repo+"/commits/"+encodeURIComponent(ref));
- if(!r.ok)return{err:r.status===0?"offline":r.status===403||r.status===429?"GitHub rate limit reached - try again in a few minutes":"repo unavailable ("+r.status+")",net:r.status===0};
- let d=null;try{d=JSON.parse(r.text)}catch(e){}const sha=d&&d.sha;return/^[0-9a-f]{40}$/.test(sha||"")?{sha}:{err:"bad commit"}}
+async function getText(url){let r;try{r=await fetch(url,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"})}catch(e){return{ok:false,status:0}}let t="";try{t=await r.text()}catch(e){return{ok:false,status:0}}
+ let reset=0;try{reset=+(r.headers&&r.headers.get("x-ratelimit-reset"))||0}catch(e){}return{ok:r.ok,status:r.status,text:t,reset}}
+const TIP_TTL=180000,LIMITED="GitHub rate limit reached - try again in a few minutes",SHA40=/^[0-9a-f]{40}$/;
+/* tipSha(owner, repo, ref, ttl) -> { sha [, cached | stale] } or { err, net | rate }. ttl > 0: a tip looked up less than ttl ms ago
+   is used without a call. While GitHub's limit holds (a 403 or 429, until its reset time) no call is made and the last tip seen is
+   used, marked stale. */
+async function tipSha(owner,repo,ref,ttl){const key="tip:"+owner+"/"+repo+"@"+ref,now=Date.now(),last=await kv("get",key),until=+(await kv("get","rate:until"))||0;
+ const known=last&&SHA40.test(last.sha||"")?last.sha:null;
+ if(known&&ttl>0&&now-last.at>=0&&now-last.at<ttl)return{sha:known,cached:true};
+ if(now<until)return known?{sha:known,stale:true}:{err:LIMITED,rate:true};
+ const r=await getText(API+"/repos/"+owner+"/"+repo+"/commits/"+encodeURIComponent(ref));
+ if(!r.ok){if(r.status===403||r.status===429){await kv("put","rate:until",r.reset>0?r.reset*1000:now+60000);return known?{sha:known,stale:true}:{err:LIMITED,rate:true}}
+  return{err:r.status===0?"offline":"repo unavailable ("+r.status+")",net:r.status===0}}
+ let d=null;try{d=JSON.parse(r.text)}catch(e){}const sha=d&&d.sha;if(!SHA40.test(sha||""))return{err:"bad commit"};
+ await kv("put",key,{sha,at:now});return{sha}}
 function rawUrl(owner,repo,sha,path){return RAW+"/"+owner+"/"+repo+"/"+sha+"/"+path.split("/").map(encodeURIComponent).join("/")}
 function badManifest(m){return!m||m.format!=="exp7-platform-release/1"||!/^\d+\.\d+\.\d+$/.test(m.version||"")||!/^[0-9a-f]{64}$/.test(m.sha256||"")||!/^[A-Za-z0-9._\/-]{1,200}\.html$/.test(m.file||"")||m.file.includes("..")||!(+m.minLauncherMajor<=1)}
 async function okBytes(t,sha){return typeof t==="string"&&/<!doctype html|<html/i.test(t.slice(0,4096))&&await sha256(t)===sha}
@@ -55,7 +71,7 @@ function badContent(c){if(!c||c.format!=="exp7-viewer/1")return"CONTENT.format m
  if(c.kind==="scene"&&!c.path)return"CONTENT.kind scene needs path";
  return null}
 /* fetchRelease() -> { meta, text } in memory (checked), or { err, net }. Caching is best-effort only. */
-async function fetchRelease(){const tip=await tipSha(PLATFORM.owner,PLATFORM.repo,PLATFORM.ref);if(tip.err)return{err:tip.err,net:tip.net};
+async function fetchRelease(){const tip=await tipSha(PLATFORM.owner,PLATFORM.repo,PLATFORM.ref,TIP_TTL);if(tip.err)return{err:tip.err,net:tip.net,rate:tip.rate};
  const mr=await getText(rawUrl(PLATFORM.owner,PLATFORM.repo,tip.sha,PLATFORM.manifest));if(!mr.ok)return{err:mr.status===0?"offline":"release.json not published yet ("+mr.status+")",net:mr.status===0};
  let m;try{m=JSON.parse(mr.text)}catch(e){return{err:"release.json invalid"}}if(badManifest(m))return{err:"release.json invalid"};
  const cur=await kv("get","current");if(cur&&cur.sha256===m.sha256){const t=await kv("get","pkg:"+m.sha256);if(await okBytes(t,m.sha256))return{meta:cur,text:t}}
@@ -71,9 +87,11 @@ function refuse(msg){document.open();document.write('<!doctype html><meta charse
 function withConfig(text,cfg){const tag="<script>window.__exp7ViewerAck=null;window.__exp7Viewer=Object.freeze("+JSON.stringify(cfg).replace(/</g,"\\u003c")+");<\/script>";
  const m=/<head[^>]*>/i.exec(text);if(m)return text.slice(0,m.index+m[0].length)+tag+text.slice(m.index+m[0].length);
  const d=/<!doctype html[^>]*>/i.exec(text);if(d)return text.slice(0,d.index+d[0].length)+tag+text.slice(d.index+d[0].length);return tag+text}
-function launch(text,meta){if(tooOld(meta.version)){bad("This viewer needs platform "+MIN.join(".")+" or later (got "+meta.version+").");return}
+async function launch(text,meta){if(tooOld(meta.version)){bad("This viewer needs platform "+MIN.join(".")+" or later (got "+meta.version+").");return}
  const why=badContent(CONTENT);if(why){bad(why);return}
- const cfg={format:CONTENT.format,owner:CONTENT.owner,repo:CONTENT.repo,kind:CONTENT.kind,id:CONTENT.id||null,ref:CONTENT.ref||"main",path:CONTENT.path||null};
+ /* the content's tip, looked up here once and handed over (platform 1.8.181+ then makes no lookup of its own); none when it fails */
+ const ct=await tipSha(CONTENT.owner,CONTENT.repo,CONTENT.ref||"main",0);
+ const cfg={format:CONTENT.format,owner:CONTENT.owner,repo:CONTENT.repo,kind:CONTENT.kind,id:CONTENT.id||null,ref:CONTENT.ref||"main",path:CONTENT.path||null,sha:ct.sha||null};
  try{window.__exp7ViewerAck=null;window.__exp7Viewer=Object.freeze(cfg)}catch(e){}
  const page=withConfig(text,cfg);text=null;
  document.open();document.write(page);document.close();
@@ -82,7 +100,7 @@ async function showOffline(){const c=await cached();$("off").textContent="";if(!
 async function start(){if(busy)return;busy=true;const why=badContent(CONTENT);if(why){bad(why);busy=false;return}
  say(label(null));
  try{const r=await fetchRelease();
-  if(r.err){const c=await cached();if(c&&r.net)return launch(c.text,c.meta);bad("Could not open: "+r.err+".");return showOffline()}
+  if(r.err){const c=await cached();if(c&&(r.net||r.rate))return launch(c.text,c.meta);bad("Could not open: "+r.err+".");return showOffline()}
   launch(r.text,r.meta)}
  catch(e){bad("Could not open: "+String(e&&e.message||e)+".");try{await showOffline()}catch(_){}}
  finally{busy=false}}

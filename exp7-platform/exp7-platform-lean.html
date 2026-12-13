@@ -1784,7 +1784,7 @@ window.JA_RUNTIME_FACTORY=function(window,document,setTimeout,setInterval,Worker
 
 </script>
 <script data-exp7-shared="jrender">
-/* JRender: jrender-exp7/jrender.classic.js + dl-index host (JRender branch dl-index b9423a3 + paint/stroke; exp7-jrender group transforms + wrap baselines; group pose and opacity, shared frames, gradient transforms, tile paint; wasm 299098 B, sha256 815aff381b9ebac168e8f954433c17447e8c55ce04058e623e9906bf6578dd55) */
+/* JRender: jrender-exp7/jrender.classic.js + dl-index host (JRender branch dl-index b9423a3 + paint/stroke; exp7-jrender group transforms + wrap baselines; group pose and opacity, shared frames, gradient transforms, tile paint; wasm 302784 B, sha256 7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0) */
 /* jrender.classic.js: generated from jrender.js by tools/exp7/build_classic.py, then edited by hand for the indexed DL core
    (buffer growth by GPU copy, frame budget); jrender.js was not on this machine. See runtime/DL-INDEX.md. */
 (function (root) {
@@ -6064,7 +6064,7 @@ kZqiu*Q@AkUP+fhIyKjfhtDAAAOAFC5F=WTBAA"i8MJAuWIB(JAAU)|QBAAAAAJdAAv(&(2A{e5U1RlE
 4gqC6y*pAAgF3r&">CYA^XhNAA1A:JAAi:H7BqmuHAA
 </script>
 <script data-exp7-shared="jr-asset-sizes">
-window.JR_WASM_BYTES=208675;window.JR_FONT_BYTES=22193;window.JR_FONT_BOLD_BYTES=22173;
+window.JR_WASM_BYTES=302784;window.JR_FONT_BYTES=37534;window.JR_FONT_BOLD_BYTES=37438;
 </script>
 <script data-exp7-shared="jrviews">
 /* Exp7 views on JRender: layout of the runtime.js view HTML into draw lists, node-id patches, per-view renderers on one Core */
@@ -17351,9 +17351,11 @@ const VIEWER=(()=>{const m=window.__exp7Viewer;if(!m||typeof m!=="object"||m.for
  const path=typeof m.path==="string"&&m.path&&!m.path.includes("..")&&m.path.charAt(0)!=="/"&&/^[A-Za-z0-9._\/-]{1,300}$/.test(m.path)?m.path:null;
  const id=typeof m.id==="string"&&/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(m.id)?m.id:null;
  if(!path&&!id)return null;if(m.kind==="scene"&&!path)return null;
+ /* 1.8.181: the content tip the viewer already looked up (40 hex), so the platform makes no lookup of its own */
+ const sha=typeof m.sha==="string"&&/^[0-9a-f]{40}$/.test(m.sha)?m.sha:null;
  const ack=path||id;try{window.__exp7ViewerAck=ack}catch(e){}
  try{document.documentElement.classList.add("exp7-viewer");document.documentElement.style.setProperty("--bar-h","0px")}catch(e){}
- return Object.freeze({owner:m.owner,repo:m.repo,kind:m.kind,id:id,ref:ref,path:path})})();
+ return Object.freeze({owner:m.owner,repo:m.repo,kind:m.kind,id:id,ref:ref,path:path,sha:sha})})();
 function defaultAppId(){return LAUNCH?LAUNCH.app:DEFAULT_APP_ID}
 const $=id=>document.getElementById(id);
 let gen=0,ctrl=null,deb=null,busy=false,DB=null,NS="unscoped",syncTimer=null,readyTimer=null;
@@ -18547,7 +18549,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.180",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.181",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
@@ -18821,7 +18823,7 @@ function viewerLabel(V,sha){return(V.id||V.path)+" | "+V.owner+"/"+V.repo+(sha?"
 /* viewer: only the content - drop the app title, view name and tab row; keep the stage and fit it to the viewport */
 function viewerStrip(m,aspect){const out=[];const walk=n=>{if(!n||typeof n!=="object")return n;if(Array.isArray(n.kids)){const k=[];for(const c of n.kids){if(!c)continue;if(c.t==="stage"){const s=Object.assign({},c,{maxH:Math.max(1,innerHeight)});k.push(s)}else if(c.t==="text"){if(/^why:/.test(String(c.k||"")))out.push(c)}else if(c.t==="row"){}else k.push(walk(c))}const o=Object.assign({},n,{kids:k,gap:0,pad:0});delete o.role;delete o.slab;delete o.bar;delete o.act;delete o.minH;return o}return n};const mm=Object.assign({},m,{kids:(m.kids||[]).map(walk)});return{m:mm,why:out}}
 async function viewerTip(V){const r=await fetch(API+"/repos/"+V.owner+"/"+V.repo+"/commits/"+encodeURIComponent(V.ref),{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"}).then(x=>x,()=>null);
- if(!r||!r.ok)return{err:!r||r.status===0?"Could not reach GitHub.":"Public repo unavailable ("+(r&&r.status||0)+")."};
+ if(!r||!r.ok)return{err:!r||r.status===0?"Could not reach GitHub.":r.status===403||r.status===429?"GitHub rate limit reached - try again in a few minutes.":"Public repo unavailable ("+(r&&r.status||0)+")."};
  const j=await r.json().then(x=>x,()=>null);const sha=j&&j.sha;return/^[0-9a-f]{40}$/.test(sha||"")?{sha}:{err:"Bad commit from public repo."}}
 function viewerRaw(V,sha,path){return "https://raw.githubusercontent.com/"+V.owner+"/"+V.repo+"/"+sha+"/"+path.split("/").map(encodeURIComponent).join("/")}
 async function viewerGetText(url){const r=await fetch(url,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"}).then(x=>x,()=>null);
@@ -18852,7 +18854,7 @@ function viewerParsePack(id,raw){if(!raw||typeof raw!=="object"||raw.format!=="e
  const vb=piece&&Array.isArray(piece.viewBox)?piece.viewBox:[0,0,390,390];
  const w=Math.max(1,Number(vb[2])||390),h=Math.max(1,Number(vb[3])||390);
  return{name:typeof raw.pack==="string"?raw.pack:id,layers:[{id:"layer1",name:"Layer",box:{x:0,y:0,w:w,h:h,turn:0},depth:1,art:[{name:id+".json",sha256:null}]}],packValue:raw}}
-async function viewerLoad(V){const tip=await viewerTip(V);if(tip.err)return{why:tip.err};VV.tip=tip.sha;
+async function viewerLoad(V){const tip=V.sha?{sha:V.sha}:await viewerTip(V);if(tip.err)return{why:tip.err};VV.tip=tip.sha;
  const path=viewerContentPath(V),got=await viewerGetText(viewerRaw(V,tip.sha,path));
  if(!got.ok)return{why:path+" could not be read ("+got.status+")"};
  let raw;try{raw=JSON.parse(got.text)}catch{return{why:path+" is not JSON"}}

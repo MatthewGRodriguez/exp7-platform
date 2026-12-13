@@ -1,0 +1,747 @@
+{
+ "format": "exp7-build-manifest/1",
+ "lean": {
+  "version": "1.8.181",
+  "bytes": 3969649,
+  "sha256": "5e4fe488eae24a87626d16f8659b392417e32fb52ce668d57bdd23e8eed9342b"
+ },
+ "exp7_jrender_commit": "43a713c216859e247167136a32f276560c4e92ee",
+ "exp7_jrender_dirty": false,
+ "labels": {
+  "JR_WASM_BYTES": {
+   "label": 302784,
+   "embedded": 302784,
+   "ok": true
+  },
+  "JR_FONT_BYTES": {
+   "label": 37534,
+   "embedded": 37534,
+   "ok": true
+  },
+  "JR_FONT_BOLD_BYTES": {
+   "label": 37438,
+   "embedded": 37438,
+   "ok": true
+  },
+  "jrender header": {
+   "label": "302784 B, 7df86ff6fb78",
+   "embedded": "302784 B, 7df86ff6fb78",
+   "ok": true
+  }
+ },
+ "blocks": [
+  {
+   "block": "exp7-dbg-boot",
+   "type": "text/javascript",
+   "bytes": 372,
+   "sha256": "4366f7636368b011e7a8d506308849507b6a6ec0372998bdff60cf5372d03e32",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "exp7-perf",
+   "type": "text/javascript",
+   "bytes": 3603,
+   "sha256": "493b30172a756d22bac4278264031de00aca7a775e832d9f8551e39aed8a7f68",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "jfactor",
+   "type": "text/javascript",
+   "bytes": 15437,
+   "sha256": "59cead999dd1d563d342c8dd6686395f75edb0a9c108b5840019b1fdcc3aa14b",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "jf-engine",
+   "type": "text/javascript",
+   "bytes": 13659,
+   "sha256": "cc97606296a258ef7e9b6db58146b0bb9fb9645d6a4b208b515c0b12747c603b",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "exp7-rank",
+   "type": "text/javascript",
+   "bytes": 2159,
+   "sha256": "8b25e1fec557524c30b889bdb60636eb648b66b549c241d724be792c0dd3383b",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "jbp",
+   "type": "text/javascript",
+   "bytes": 11858,
+   "sha256": "2a5595e6f1c594624c40d4180cdd3e73d605d9c46213ebba70022b7a14e98983",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "atlas",
+   "type": "text/javascript",
+   "bytes": 23266,
+   "sha256": "e105fa94a9dd9ff12563db0d5db2ef81541aeeace33b171be2ed650a6e179a41",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "eval",
+   "type": "text/javascript",
+   "bytes": 51242,
+   "sha256": "123ecb8281c5f5996a31e3ba4739b5cd99b3c95dcdbce2677189614811cfd2e0",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "budget-rules",
+   "type": "text/javascript",
+   "bytes": 9454,
+   "sha256": "0e30c4d4903267d9c15d2a5dd0d7ba99db0004b55e477476b8e71f78438a7c56",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "runtime-factory",
+   "type": "text/javascript",
+   "bytes": 9381,
+   "sha256": "eab7430239db734b01615818c7f2ffe593289913f9c3387599b8592cf1614f3c",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "jrender",
+   "type": "text/javascript",
+   "bytes": 93229,
+   "sha256": "ef6f242289823788132fec56a6345ebfa89bb10d12488fe7b05d130dcab14feb",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-jrender",
+    "path": "src/jrender.js",
+    "commit": "43a713c216859e247167136a32f276560c4e92ee",
+    "dirty": false,
+    "file_sha256": "c71b9a8c3854b485082652b89e4f94de46b5cd9a02f79ed947836e07fd9293b8",
+    "same": true
+   }
+  },
+  {
+   "block": "view-store",
+   "type": "text/javascript",
+   "bytes": 20577,
+   "sha256": "e1172a43599d11cb39e3494a10518c215e1a96a174308371111bd04646b5e273",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "jrender-images",
+   "type": "text/javascript",
+   "bytes": 23482,
+   "sha256": "e233f9ecc16955d4b0f2918de6962a9ec8530baea9808b32dc2a5df7c13a7f5e",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-jrender",
+    "path": "src/jrender-images.js",
+    "commit": "43a713c216859e247167136a32f276560c4e92ee",
+    "dirty": false,
+    "file_sha256": "64bbfb9881574aed338553452aaa1a03e68164fc3155b8722ed970eb22245ea4",
+    "same": true
+   }
+  },
+  {
+   "block": "motion-config",
+   "type": "text/javascript",
+   "bytes": 3758,
+   "sha256": "82dffcec7cd812a97ec966bef137f53501eac4f431ad2b5e66d5d5349d60d96b",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "jr-wasm",
+   "type": "text/plain",
+   "bytes": 366783,
+   "sha256": "c6040c6e2f0d17dadb64272b5d21c147a0bb2558046aa1a7f414043c806930c9",
+   "decoded_bytes": 302784,
+   "decoded_sha256": "7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-jrender",
+    "path": "src/jrender.wasm",
+    "commit": "43a713c216859e247167136a32f276560c4e92ee",
+    "dirty": false,
+    "file_sha256": "7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0",
+    "same": true
+   }
+  },
+  {
+   "block": "font-licence-dejavu",
+   "type": "text/plain",
+   "bytes": 2616,
+   "sha256": "97931e80a648dcbf0963555685d12c7471e73e93f1cffc7f3ba3de0af3cf2314",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "jr-font",
+   "type": "text/plain",
+   "bytes": 45827,
+   "sha256": "927717dd6db9eba6fcf18ebc1ac8459b49ca94bf63aa1485ad9c9cfe51216e55",
+   "decoded_bytes": 37534,
+   "decoded_sha256": "0e0d08f8edfae28031fc5425b4918e0659d7356248f070061272df15ee730543",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-jrender",
+    "path": "src/fonts/jr-font.jrf",
+    "commit": "43a713c216859e247167136a32f276560c4e92ee",
+    "dirty": false,
+    "file_sha256": "0e0d08f8edfae28031fc5425b4918e0659d7356248f070061272df15ee730543",
+    "same": true
+   }
+  },
+  {
+   "block": "jr-font-bold",
+   "type": "text/plain",
+   "bytes": 45718,
+   "sha256": "3442943b27c06eb09933053aa561c34dab4e7852f265e3d6ca3c8dcc523786a9",
+   "decoded_bytes": 37438,
+   "decoded_sha256": "097b5cb8a1173ebb5f53472512d2cf742b36b3a9b9666f32b7a0f7749c5bc6ea",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-jrender",
+    "path": "src/fonts/jr-font-bold.jrf",
+    "commit": "43a713c216859e247167136a32f276560c4e92ee",
+    "dirty": false,
+    "file_sha256": "097b5cb8a1173ebb5f53472512d2cf742b36b3a9b9666f32b7a0f7749c5bc6ea",
+    "same": true
+   }
+  },
+  {
+   "block": "font-licence-source-sans-3",
+   "type": "text/plain",
+   "bytes": 4778,
+   "sha256": "d4943f4e0de23f44fea3c17055b7d6831ab0e2589e68de4681bc5563512b3f1d",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "jr-font-ss3",
+   "type": "text/plain",
+   "bytes": 98834,
+   "sha256": "92012bc3c20def42b263afa7c82acd05ab63a29d0ccf02480f1bc682ca7bc797",
+   "decoded_bytes": 80682,
+   "decoded_sha256": "033108ca25378014f5c5e73844ecc9150727a52045c355ce85174ea898c63910",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-jrender",
+    "path": "src/fonts/jr-font-ss3.jrf",
+    "commit": "43a713c216859e247167136a32f276560c4e92ee",
+    "dirty": false,
+    "file_sha256": "033108ca25378014f5c5e73844ecc9150727a52045c355ce85174ea898c63910",
+    "same": true
+   }
+  },
+  {
+   "block": "jr-font-ss3-semibold",
+   "type": "text/plain",
+   "bytes": 99749,
+   "sha256": "be2fa7e4ea2becada7daf6e762deeb7b372981b91c4003f0c99ceff342c278f5",
+   "decoded_bytes": 81411,
+   "decoded_sha256": "f7d4bef21883e2520408a9628ceeabe8f83a6340d23312f06edf403382db8c28",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-jrender",
+    "path": "src/fonts/jr-font-ss3-semibold.jrf",
+    "commit": "43a713c216859e247167136a32f276560c4e92ee",
+    "dirty": false,
+    "file_sha256": "f7d4bef21883e2520408a9628ceeabe8f83a6340d23312f06edf403382db8c28",
+    "same": true
+   }
+  },
+  {
+   "block": "jr-asset-sizes",
+   "type": "text/javascript",
+   "bytes": 89,
+   "sha256": "020992983b89ade9f7d67e3673c760d17a710e9092ef609feb3242f7ace436be",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "jrviews",
+   "type": "text/javascript",
+   "bytes": 55139,
+   "sha256": "df423aea4b707d12011e592465cf032f32e2b635ce722ed0696e9ae57609f467",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "slab-config",
+   "type": "text/javascript",
+   "bytes": 21004,
+   "sha256": "a64f6ad2a2278eb5a4fe754b191471a42cf65c63d0e8aa603db23089c7d6c26a",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "theme",
+   "type": "text/javascript",
+   "bytes": 1260,
+   "sha256": "7c37f35943e9c46c6e58f837e66b5d86845fb3f3f4c512a323d23f3882c6a4c2",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "jrviews-ux-states",
+   "type": "text/javascript",
+   "bytes": 6364,
+   "sha256": "57a54ba55f5c6d0e97f0277c1d0c73cc0e76a53ecf16c58f4a44c8c68a15cfc9",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "exp7-vm",
+   "type": "text/javascript",
+   "bytes": 48546,
+   "sha256": "b111474076638d7ca5c9a0aff090e557d71b1410d693a2a6cd602be8ea29cd71",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "exp7-views",
+   "type": "text/javascript",
+   "bytes": 21735,
+   "sha256": "6203d20f25d79a98a529eb990b8156714a491986c42b476f989695f16a414594",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "views-host",
+   "type": "text/javascript",
+   "bytes": 145644,
+   "sha256": "1ab80db4b4e2eb44289a2bf192f04ee255a69812b746d5fdd2a3bb7b4c349754",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "budget-flows",
+   "type": "text/javascript",
+   "bytes": 100232,
+   "sha256": "6fd0de10b2545004b433caf868ae85efa60c822881f9006beabe0715e406b4e5",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "design-fail",
+   "type": "text/javascript",
+   "bytes": 4869,
+   "sha256": "7217f1a183479ab71d69a672db043d7064443e1478b3739b72678e6c04c06d29",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "circuit-wasm",
+   "type": "text/plain",
+   "bytes": 481169,
+   "sha256": "825c26cfe3271940e0505574fc35976124d77097264be80770c6907d3f1459cb",
+   "decoded_bytes": 396889,
+   "decoded_sha256": "c6bb9ae0ec49bbd531a00984a3e58dab2cba50ca0785ba4d7fda8e31a05969dc",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-jrender",
+    "path": "rust/web/circuit.wasm",
+    "commit": "43a713c216859e247167136a32f276560c4e92ee",
+    "dirty": false,
+    "file_sha256": "c6bb9ae0ec49bbd531a00984a3e58dab2cba50ca0785ba4d7fda8e31a05969dc",
+    "same": true
+   }
+  },
+  {
+   "block": "circuit-lang",
+   "type": "text/javascript",
+   "bytes": 19412,
+   "sha256": "d2e185eaac010389d84563a872f2890cdc36795c48e4d891e1854160324d62f1",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "exp7-lower",
+   "type": "text/javascript",
+   "bytes": 9297,
+   "sha256": "4f2b5e501dae95d8d0bb5810e1984a5142d41ff776b7f70004af7439e6e5b577",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "exp7-exec",
+   "type": "text/javascript",
+   "bytes": 22642,
+   "sha256": "1eb42c2e110d0e2a7fa97ab70c7a31029d261f72f5ff318c4ca5fb31d8160982",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "exp7-codec",
+   "type": "text/javascript",
+   "bytes": 9365,
+   "sha256": "8008b8472ca3625012a61662456b6ffb5b661b64f6e970b5e1fc8281682632e1",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "atlas-apps",
+   "type": "text/javascript",
+   "bytes": 18754,
+   "sha256": "28f77ec9672f927fcc166f27cbd90df29137311587d45b0733c174d141192193",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "builtin-apps",
+   "type": "text/plain",
+   "bytes": 95267,
+   "sha256": "c241098c4c57dd47ad022f893729cc9aa27f9f77ce977ea1bfe2ef36a992c611",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "generated_from": "exp7-budget-studies / exp7-app-data (generator not in exp7-jrender)",
+    "same": null
+   }
+  },
+  {
+   "block": "design-tokens",
+   "type": "text/javascript",
+   "bytes": 25754,
+   "sha256": "da702d6b84ffd89805528732754315187ee7443fa8472388f09507c4bb626658",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "design-bounds",
+   "type": "text/javascript",
+   "bytes": 12696,
+   "sha256": "f969d87432e8a6a0084dc7a7d9d88a36386fe095a1e03c259d87e2cdfca6f54c",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "design-art",
+   "type": "text/javascript",
+   "bytes": 51040,
+   "sha256": "cb90ce2b1c522b7741fe401aa73079ed25f6f3f9200d637204edd1bd19b39fc8",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "art-budget-journal",
+   "type": "text/plain",
+   "bytes": 87205,
+   "sha256": "4cff71e2536b73ac45e5eb5d9a0f8b6695d4622eb7ac1555e6a3fe7f57f77bea",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "generated_from": "exp7-budget-studies / exp7-app-data (generator not in exp7-jrender)",
+    "same": null
+   }
+  },
+  {
+   "block": "art-exp7-views",
+   "type": "text/plain",
+   "bytes": 83448,
+   "sha256": "db732e825b1fdcf9ac6d8183310f73db96ed4090631508ca7575851bf464ca67",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "generated_from": "exp7-budget-studies / exp7-app-data (generator not in exp7-jrender)",
+    "same": null
+   }
+  },
+  {
+   "block": "art-exp7-chrome",
+   "type": "text/plain",
+   "bytes": 5584,
+   "sha256": "c8a4dbc4cea820e85cec09368d483bed4d53b7fcc58e6bebb9a2e4b52c737c59",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "generated_from": "exp7-budget-studies / exp7-app-data (generator not in exp7-jrender)",
+    "same": null
+   }
+  },
+  {
+   "block": "design-components",
+   "type": "text/javascript",
+   "bytes": 81729,
+   "sha256": "f2925e2939e6d110ca085aa7b1c8d8504533e4bf7e7d9a202bcc3929be270786",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "design-views",
+   "type": "text/javascript",
+   "bytes": 7125,
+   "sha256": "6ef6052433062c38563c4a3f36fabadf2742ab0e3a7b14633e1143a6c7d1de7a",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "design-chrome",
+   "type": "text/javascript",
+   "bytes": 12814,
+   "sha256": "1d635a5156bab34e1b0ee8992301685d7461cf3c8cc49ffdb3bea2d5eb8f45d4",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "design-app",
+   "type": "text/javascript",
+   "bytes": 10484,
+   "sha256": "7f37809dce760e09a8eb73d65198566a85b553a7bf7765ca94c9c9b64a8de3ab",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "design-screens",
+   "type": "text/javascript",
+   "bytes": 30305,
+   "sha256": "6291ac6338ffd71c40372ac7e80fd95430b408cf78b301ff87d968bf819d0d2a",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "screens-budget",
+   "type": "text/plain",
+   "bytes": 37965,
+   "sha256": "bb35d6b0cf373b1fd8c4c133a4c4fd755d627eab688f75a7968fbf2baacc5d06",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "generated_from": "exp7-budget-studies / exp7-app-data (generator not in exp7-jrender)",
+    "same": null
+   }
+  },
+  {
+   "block": "journal-views",
+   "type": "text/javascript",
+   "bytes": 152034,
+   "sha256": "58c3adb291bf7494548e303dfeeeeca327420e12f5f63d71770f0d8ebc7d6edf",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "composer-bridge",
+   "type": "text/plain",
+   "bytes": 10542,
+   "sha256": "c32e3252f8a77d6e74a7c3d6120f22d118732181250dbd77845035b0cee96ff5",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "composer",
+   "type": "text/javascript",
+   "bytes": 193906,
+   "sha256": "3b44402b0cbb99aaf453f69e0601b0dda819c5c70cf2109c990009d3029e2ba8",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "script-53",
+   "type": "text/javascript",
+   "bytes": 14039,
+   "sha256": "de8e59f90fbbd3b1036901a8c8da2f389f1feb56de26605a5c6189326bca19b7",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "apppkg",
+   "type": "application/octet-stream",
+   "bytes": 922996,
+   "sha256": "62a9a82998b9fa15ede0427d5706dc20b46e5a163b158797d234e04fb4e21e17",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "budgetpkg",
+   "type": "application/octet-stream",
+   "bytes": 20792,
+   "sha256": "9ff15692a72bd0bc2a75bfb5021c3d1e544c3dc7bc96df007d0d01a8d87ffa74",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  },
+  {
+   "block": "script-56",
+   "type": "text/javascript",
+   "bytes": 183979,
+   "sha256": "0defb8ba7d8867099b8c2d7d88995a5cb06eb8fdd80cd48b021b6a69518c1995",
+   "upstream": {
+    "repo": "MatthewGRodriguez/exp7-platform",
+    "path": "exp7-platform/exp7-platform-lean.html",
+    "authored_in_lean": true,
+    "same": null
+   }
+  }
+ ],
+ "problems": []
+}
