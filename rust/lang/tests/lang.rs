@@ -2238,3 +2238,77 @@ fn a_kept_atlas_patched_with_a_fires_ops_answers_as_the_full_request_on_the_chan
     exp7_circuit::close(h);
     assert_eq!(req("atlas_patch", &format!(",\"handle\":{},\"ops\":[]", h)).get("failure").and_then(|f| f.get("code")), Some(&Val::Str("HANDLE".into())));
 }
+
+
+// ---------- 1.8.182 (follow-up step 2): host jobs awaited inside tasks ----------
+const HOSTED: &str = r#"
+Job(K:string)<computes><suspends>:float =
+  V := HostFloats(K)
+  Sum(V)
+Both()<computes><suspends>:float =
+  T := sync:
+    Job("a")
+    Job("b")
+  T(0) + T(1)
+Alone()<computes><suspends>:int =
+  spawn{ Job("bad") }
+  V := HostInts("w")
+  Sum(V)
+"#;
+fn hosted(name: &str, host: &str) -> Val {
+    let req = format!(r#"{{"op":"score","owns":[],"listed":[],"libs":{{}},"src":{},"name":"{}","args":{{}},"atlas":{{}}{}}}"#,
+        json::to_string(&Val::Str(HOSTED.into())), name, if host.is_empty() { String::new() } else { format!(r#","host":{}"#, host) });
+    json::parse(&handle(&req)).expect("answer JSON")
+}
+fn needs(a: &Val) -> Vec<String> { match a.get("needs") { Some(Val::List(l)) => l.iter().map(|x| match x { Val::Str(s) => s.clone(), _ => String::new() }).collect(), _ => Vec::new() } }
+
+#[test]
+fn a_suspends_function_awaits_host_jobs_by_replay_on_its_own_clock() {
+    // no answers yet: the run names what it needs and gives no value
+    let a = hosted("Both", "");
+    assert_eq!(a.get("result"), Some(&Val::Str("failed".into())));
+    let first = needs(&a);
+    assert!(!first.is_empty() && first.iter().all(|n| n == "a" || n == "b"), "{:?}", first);
+    // the page answers what is asked, round by round, until nothing is pending
+    let all = [("a", "[1.5,2]"), ("b", "[3]")];
+    let mut got: Vec<&str> = Vec::new();
+    let mut a = a;
+    for _ in 0..4 {
+        for n in needs(&a) { let k = all.iter().find(|x| x.0 == n).expect("a job the circuit names").0; if !got.contains(&k) { got.push(k); } }
+        let host = format!("{{{}}}", got.iter().map(|k| format!(r#""{}":{{"values":{}}}"#, k, all.iter().find(|x| x.0 == *k).unwrap().1)).collect::<Vec<_>>().join(","));
+        a = hosted("Both", &host);
+        if needs(&a).is_empty() { break; }
+    }
+    assert_eq!(a.get("result"), Some(&Val::Str("done".into())), "{}", json::to_string(&a));
+    assert_eq!(a.get("value"), Some(&Val::Float(6.5)));
+    assert!(a.get("needs").is_none());
+    // the same answers give the same run every time
+    let again = hosted("Both", r#"{"a":{"values":[1.5,2]},"b":{"values":[3]}}"#);
+    assert_eq!(json::to_string(&again), json::to_string(&a));
+}
+
+#[test]
+fn a_host_job_that_fails_fails_only_the_task_awaiting_it() {
+    let a = hosted("Alone", r#"{"bad":{"failed":"the worker broke"},"w":{"values":[1,2,4]}}"#);
+    assert_eq!(a.get("result"), Some(&Val::Str("done".into())), "{}", json::to_string(&a));
+    assert_eq!(a.get("value"), Some(&Val::Float(7.0)));
+    let ft = json::to_string(a.get("failed_tasks").unwrap());
+    assert!(ft.contains("HOST") && ft.contains("the worker broke"), "{}", ft);
+    // an answer of the wrong kind is that task's fault too; the main task's own job not answered: PENDING, named in needs
+    let b = hosted("Alone", r#"{"bad":{"values":["x"]}}"#);
+    assert_eq!(needs(&b), vec!["w".to_string()]);
+    let c = hosted("Alone", r#"{"bad":{"values":[1]},"w":{"values":[1.5]}}"#);
+    assert_eq!(c.get("result"), Some(&Val::Str("failed".into())));
+    assert!(json::to_string(&c).contains("HOST"), "{}", json::to_string(&c));
+    // host must be an object
+    let d = json::parse(&handle(r#"{"op":"score","owns":[],"listed":[],"libs":{},"src":"","name":"X","args":{},"atlas":{},"host":[1]}"#)).unwrap();
+    assert!(json::to_string(&d).contains("REQUEST"));
+}
+
+#[test]
+fn only_a_suspends_function_awaits_a_host_job() {
+    let c = own("F()<computes>:float =\n  Sum(HostFloats(\"a\"))\n", &[]);
+    assert!(bad(&c).iter().any(|b| b.1 == "EFFECT" || b.1 == "SUSPENDS"), "{:?}", bad(&c));
+    let c = own("G()<computes><suspends>:float =\n  V := HostFloats(1.0)\n  Sum(V)\n", &[]);
+    assert!(!bad(&c).is_empty());
+}

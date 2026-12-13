@@ -49,7 +49,7 @@ use crate::types::{fits, join, settle, Ty, Types, TYPE_NAMES};
 /// functions are named the Verse way (`Clamp01`, `Sum`, `Keys`).
 pub const BUILTINS: &[(&str, usize, bool)] = &[
     ("Min", 2, false), ("Max", 2, false), ("Abs", 1, false), ("Clamp01", 1, false), ("Sum", 1, false), ("Keys", 1, false),
-    ("ToString", 1, false), ("Sleep", 1, false),
+    ("ToString", 1, false), ("Sleep", 1, false), ("HostFloats", 1, false), ("HostInts", 1, false),
     ("Floor", 1, true), ("Ceil", 1, true), ("Round", 1, true), ("Int", 1, true),
     // Bitwise and bit-vector operations on 64-bit ints (runtime upgrade phase 1, for combinational-logic circuits). Verse
     // has none, so they are Exp7 library functions named the Verse way. A shift by a count outside 0 to 63 fails, so the
@@ -76,6 +76,9 @@ pub fn builtin_ty(name: &str, a: &[Ty]) -> Result<Ty, String> {
         "Floor" | "Ceil" => if matches!(a[0], Ty::Float | Ty::Rat | Ty::Empty) { Ok(Ty::Int) } else { bad() },
         "Round" | "Int" => if fits(&a[0], &Ty::Float) { Ok(Ty::Int) } else { bad() },
         "Sleep" => if fits(&a[0], &Ty::Float) { Ok(Ty::Void) } else { bad() },
+        // host jobs (1.8.182, follow-up step 2): what the page answers for the job named, awaited like Sleep (see task::host)
+        "HostFloats" => if fits(&a[0], &Ty::Str) { Ok(Ty::List(Box::new(Ty::Float))) } else { bad() },
+        "HostInts" => if fits(&a[0], &Ty::Str) { Ok(Ty::List(Box::new(Ty::Int))) } else { bad() },
         "BitAnd" | "BitOr" | "BitXor" | "ShiftLeft" | "ShiftRight" | "ShiftRightLogical" =>
             if fits(&a[0], &Ty::Int) && fits(&a[1], &Ty::Int) { Ok(Ty::Int) } else { bad() },
         "BitNot" | "PopCount" => if fits(&a[0], &Ty::Int) { Ok(Ty::Int) } else { bad() },
@@ -1038,7 +1041,7 @@ impl<'a> Ck<'a> {
     /// function, `Await`, `sync`, `race`, `rush` or `branch`. (`spawn` isn't: it starts its task and goes on.)
     fn suspending(&self, e: &Expr) -> Option<String> {
         match e {
-            Expr::Call(n, ..) if n == "Sleep" => Some("Sleep".into()),
+            Expr::Call(n, ..) if n == "Sleep" || crate::task::is_host(n) => Some(n.clone()),
             Expr::Call(n, ..) if self.sigs.iter().any(|s| s.name == *n && s.suspends) => Some(format!("calling {}", n)),
             Expr::Await(..) => Some("Await".into()),
             Expr::Conc(k, ..) => Some(k.name().into()),
@@ -1128,7 +1131,7 @@ impl<'a> Ck<'a> {
             return Ty::Empty;
         }
         if let Some((np, fails)) = builtin(n) {
-            if n == "Sleep" { self.async_step(pos, "calls Sleep"); }
+            if n == "Sleep" || crate::task::is_host(n) { self.async_step(pos, &format!("calls {}", n)); }
             if np != args.len() { self.fail("ARITY", pos, format!("{} takes {} argument(s), given {}", n, np, args.len())); return Ty::Empty; }
             if let Some((k, _)) = named.first() { self.fail("ARITY", pos, format!("{} has no ?{}", n, k)); return Ty::Empty; }
             let tys: Vec<Ty> = args.iter().map(|a| self.expr(a, ctx)).collect();
@@ -1176,7 +1179,7 @@ impl<'a> Ck<'a> {
 /// or `branch`. (`spawn` isn't: it starts its task and goes on.)
 pub fn suspending_step(e: &Expr, is: &dyn Fn(&str) -> bool) -> bool {
     match e {
-        Expr::Call(n, ..) => n == "Sleep" || is(n),
+        Expr::Call(n, ..) => n == "Sleep" || crate::task::is_host(n) || is(n),
         Expr::Await(..) | Expr::Conc(..) | Expr::Branch(..) => true,
         _ => false,
     }

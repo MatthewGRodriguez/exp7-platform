@@ -110,5 +110,10 @@ export async function layerKeep(load) {
   const s2b = J.budgetKeptStats().sends, NR = big();
   J.budgetChange(NR, 'NewCost', cArgs(600)); J.budgetChange(NR, 'NewCost', cArgs(601));
   C.ok('an atlas with no revision is sent whole every time, as before (the kept one is not touched)', J.budgetKeptStats().sends === s2b);
+  /* [OPEN] the contract: every change to an atlas with a revision moves it (the store's saves do, BudgetFlows.applyOpsTo does). A change
+     made in place without moving it is not in the kept copy until the revision moves; budgetKeptCheck() (a debugging read-back) shows it. */
+  const RV = big(); RV.rev = 1; J.budgetChange(RV, 'NewCost', cArgs(700)); RV.items.i7.name = 'In place, no revision';
+  F.clear(); const stale = F.context('test.keep.stale', () => J.budgetKeptCheck(), () => {}), staleRec = recs().join('\n'); RV.rev++; J.budgetChange(RV, 'NewCost', cArgs(701));
+  C.ok('[OPEN] a change made in place without moving the revision is not in the kept copy (budgetKeptCheck() fails: CIRCUIT_FAILED, the kept atlas differs from the host\'s); once the revision moves the atlas is sent whole again (true)', stale === F.FAIL && /differs from the host/.test(staleRec) && J.budgetKeptCheck() === true, JSON.stringify([stale, staleRec]));
   return C;
 }

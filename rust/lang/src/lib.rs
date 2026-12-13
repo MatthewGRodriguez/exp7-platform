@@ -220,7 +220,18 @@ fn refused(detail: &str) -> String {
 pub fn handle(req: &str) -> String {
     let mut r = match json::parse(req) { Some(v @ Val::Rec(_)) => v, _ => return refused("the request isn't a JSON object") };
     let op = match r.get("op") { Some(Val::Str(s)) => s.clone(), _ => return refused("the request has no op") };
-    if let Some(ans) = handle_resident(&op, &mut r) { return ans; }
+    // host jobs (task::host): the request's answers in, the jobs still wanted out as "needs"
+    let host = match r.get("host") { None => None, Some(v @ Val::Rec(_)) => Some(v.clone()), Some(_) => return refused("host is an object of job answers") };
+    task::host_begin(host);
+    let ans = handle_op(op, &mut r);
+    let needs = task::host_end();
+    if needs.is_empty() || !ans.ends_with('}') { return ans; }
+    let mut out = ans; out.pop(); out.push_str(",\"needs\":");
+    json::write(&Val::List(needs.into_iter().map(Val::Str).collect()), &mut out); out.push('}');
+    out
+}
+fn handle_op(op: String, r: &mut Val) -> String {
+    if let Some(ans) = handle_resident(&op, r) { return ans; }
     let text = |k: &str| match r.get(k) { Some(Val::Str(s)) => Some(s.clone()), _ => None };
     let src = match text("src") { Some(s) => s, None => return refused("the request has no src") };
     if src.len() > MAX_SRC { return refused("the circuit is larger than 1 MiB"); }

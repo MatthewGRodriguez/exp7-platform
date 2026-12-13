@@ -761,7 +761,7 @@ impl<'a> Ev<'a> {
         }
         if crate::check::builtin(name).is_some() {
             if !named.is_empty() { return hard("ARITY", pos, format!("{} has no named parameters", name)); }
-            if name == "Sleep" { return hard("SUSPENDS", pos, "Sleep outside a task".into()); }
+            if name == "Sleep" || crate::task::is_host(name) { return hard("SUSPENDS", pos, format!("{} outside a task", name)); }
             return builtin(name, args, pos);
         }
         if self.decls.iter().any(|d| matches!(d, Decl::Func { name: n, effects, .. } if n == name && crate::check::suspends(effects))) {
