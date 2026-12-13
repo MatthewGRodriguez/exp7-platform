@@ -72,6 +72,42 @@ export async function layer1(W) {
     const r = attempt(W, 'fixture', () => { const S = B.session({ core, tokens: budget, fonts: fontIds, app: 'budget', screen: 'fixture' }); return D.measure(n, S, fx, { maxW: w }); });
     C.ok(n + ' fixture ' + (fi + 1) + ' lays out at ' + w, !r.failed && r.records.length === 0, JSON.stringify(r.records)); }
 
+  /* 1.8.176: every component lists the props it takes; a screens part with any other fails where it draws (takes); align sets
+     where Note, Heading and Title text sits across its box, start when none, and any other value fails the part */
+  C.ok('every component lists the props it takes (names, never c or key)', D.names().every(n => Array.isArray(D.get(n).props) && D.get(n).props.every(k => typeof k === 'string' && k !== 'c' && k !== 'key')));
+  F.clear(); D.register({ name: 'NoProps', bounds: () => null, slots: { x: ['plain'] }, states: ['idle'], fixtures: [{ key: 'x' }], draw: () => 0 });
+  C.ok('a component that does not list its props is refused', !D.get('NoProps') && F.records().some(r => r.code === 'COMPONENT_INVALID' && /missing props/.test(r.detail)));
+  const tk = part => attempt(W, 'test.takes', () => D.takes(part.c, part, { app: 'budget', screen: 'test' }));
+  const tOk = tk({ c: 'Note', key: 'n', text: 'x', role: 'body', ink: 'muted', drop: 'noteDrop', align: 'end' }), tBad = tk({ c: 'Note', key: 'n', text: 'x', colour: 'red' }), tNo = tk({ c: 'Nope', key: 'n' });
+  C.ok('takes: c, key and the props a component lists pass; any other prop fails (COMPONENT_INVALID, which prop); so does a component that is not one',
+    !tOk.failed && tOk.value === true && tBad.failed && tBad.records.length === 1 && tBad.records[0].code === 'COMPONENT_INVALID' && tBad.records[0].detail === 'takes no prop colour' && tBad.records[0].component === 'Note'
+    && tNo.failed && tNo.records[0].code === 'COMPONENT_INVALID', JSON.stringify([tOk.records, tBad.records, tNo.records]));
+  const BS = attempt(W, 'test.screens', () => W.Exp7Screens.read('budget', JSON.parse(W.document.getElementById('screens-budget').textContent))).value;
+  C.ok('Budget\'s own screens file has only props its components take', W.Exp7Screens.propsWhy(BS) === '', W.Exp7Screens.propsWhy(BS));
+  const sf = (pieces, screens) => ({ pieces, screens });
+  C.ok('propsWhy finds a prop a component does not take in a piece, an each, an if and a view, and says where',
+    W.Exp7Screens.propsWhy(sf({ p: { args: [], parts: [{ c: 'Heading', key: 'h', text: 'x', size: 3 }] } }, {})) === 'piece p: a Heading takes no prop size'
+    && W.Exp7Screens.propsWhy(sf({}, { s: { parts: [{ each: 'xs', as: 'x', parts: [{ if: 'x', then: [{ c: 'Title', key: 't', text: 'x', wide: true }] }] }] } })) === 'screen s: a Title takes no prop wide'
+    && W.Exp7Screens.propsWhy(sf({}, { h: { views: [{ name: 'v', key: 'v', parts: [{ c: 'Nope', key: 'n' }] }], place: [], height: 1, paper: 'v' } })) === 'screen h, view v: a Nope, which is not a component'
+    && W.Exp7Screens.propsWhy(sf({}, { s: { parts: [{ c: 'Note', key: 'n', text: 'x', align: 'center' }] } })) === '');
+  const drawText = (name, props, w) => attempt(W, 'test.align', () => { const S = B.session({ core, tokens: budget, fonts: fontIds, app: 'budget', screen: 'fixture' }), V = new B.View(S, 'test', w);
+    const h = D.place(name, S, V, props, 0, 0, w); return h === F.FAIL ? h : V.texts.filter(t => !/:right$/.test(t.node)); });
+  const LONG = 'A note long enough to wrap onto a second line in a phone column, and maybe a third';
+  for (const [name, base] of [['Note', { key: 'n', text: LONG, role: 'body', ink: 'muted', drop: 'noteDrop' }], ['Heading', { key: 'h', text: 'Today' }], ['Title', { key: 't', text: 'Lunch out', right: '1,234.00', room: 'titleRightRoom' }]]) {
+    const at = a => drawText(name, a === null ? base : Object.assign({ align: a }, base), 390), none = at(null), st = at('start'), ce = at('center'), en = at('end');
+    const ok = r => !r.failed && r.records.length === 0 && r.value.length > 0;
+    const close = (a, b) => Math.abs(a - b) < 0.6;
+    C.ok(name + ': no align draws as align start, as before (1.8.176)', ok(none) && ok(st) && JSON.stringify(none.value) === JSON.stringify(st.value), JSON.stringify([none.records, st.records]));
+    C.ok(name + ': align start, center and end put each line at the start, the centre and the end of the same box, with the same lines', ok(ce) && ok(en)
+      && st.value.every((t, i) => { const b = t.box, c = ce.value[i], e = en.value[i];
+        return JSON.stringify(b) === JSON.stringify(c.box) && JSON.stringify(b) === JSON.stringify(e.box) && t.text === c.text && t.text === e.text && t.y === c.y && t.y === e.y
+          && close(t.x, b[0]) && close(c.x + c.width / 2, b[0] + b[2] / 2) && close(e.x + e.width, b[0] + b[2]); })
+      && ce.value.length === st.value.length && en.value.length === st.value.length, JSON.stringify([st.value, ce.value, en.value].map(v => v && v.map(t => [t.x, t.width, t.box]))));
+    const bad = at('middle');
+    C.ok(name + ': align that is not start, center or end fails the part (COMPONENT_INVALID) and draws nothing', bad.failed && bad.records.length === 1 && bad.records[0].code === 'COMPONENT_INVALID' && bad.records[0].component === name && /^align is start, center or end, not "middle"$/.test(bad.records[0].detail), JSON.stringify(bad.records)); }
+  { const n2 = drawText('Note', { key: 'n', text: LONG, role: 'body', ink: 'muted', drop: 'noteDrop', align: 'center' }, 390);
+    C.ok('a centred Note wraps to more than one line, each centred on its own', !n2.failed && n2.value.length > 1 && new Set(n2.value.map(t => Math.round(t.x))).size > 1, JSON.stringify(n2.value && n2.value.map(t => [t.x, t.width]))); }
+
   /* lint: design code, and Home's layout and render */
   const region = (/\/\* -{10} Budget Home on design components[\s\S]*?(?=\n  function Home\(opts\))/.exec(jv) || [''])[0];
   C.ok('the Home layout section is found in journal-views', region.length > 0);
