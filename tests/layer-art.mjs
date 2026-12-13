@@ -373,8 +373,19 @@ export async function layerArt(load) {
       attempt(a.W, 'test.home', () => a.W.Exp7Journal.homeLayout(homeInput(a.W, a.A, a.M, width))), b.W,
       attempt(b.W, 'test.home', () => b.W.Exp7Journal.homeLayout(homeInput(b.W, b.A, b.M, width))));
   }
+  /* 1.8.181: the monthly screen's rows come from Budget.Monthly, which keeps the boards' order on one day where the JavaScript
+   * sorted them by name (the language can't order text). tests/layer-screens-data.mjs checks that order and that the rows are
+   * the same; here the new release's rows are put back in the old order so the drawing itself is held to the same bytes. */
+  const byDate = (a, b) => { if (a.date !== b.date) { if (!a.date) return 1; if (!b.date) return -1; return a.date.localeCompare(b.date); } return a.name.localeCompare(b.name); };
+  const loadNameOrder = async () => { const W = await load(), S = W.Exp7Screens, f = S.facts;
+    /* Exp7Screens is frozen: the window gets a copy whose facts sorts the monthly groups' rows */
+    W.Exp7Screens = Object.freeze(Object.assign({}, S, { facts(app, file, route) { const r = f.apply(S, arguments);
+      if (route !== 'monthly' || !r || !Array.isArray(r.groups)) return r;
+      return Object.assign({}, r, { groups: r.groups.map(g => Object.assign({}, g, { rows: g.rows.slice().sort(byDate) })) }); } }));
+    if (W.Exp7Screens === S) throw new Error('the window kept its Exp7Screens');
+    return W; };
   for (const c of SCREEN_CASES) {
-    const a = await screenCase(loadPrev, 'ordinary', c), b = await screenCase(load, 'ordinary', c);
+    const a = await screenCase(loadPrev, 'ordinary', c), b = await screenCase(c.route === 'monthly' ? loadNameOrder : load, 'ordinary', c);
     for (const width of [320, 390, 1024]) compare(c.name + ' / ' + width, a.W, attempt(a.W, 'test.screen', () => screenLayoutOf(a.W, a.A, a.M, c.route, width)), b.W,
       attempt(b.W, 'test.screen', () => screenLayoutOf(b.W, b.A, b.M, c.route, width)), CHANGED[c.name]);
   }
