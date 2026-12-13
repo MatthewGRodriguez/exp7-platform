@@ -2181,3 +2181,134 @@ fn score_cols_scores_each_row_alone_from_float_columns() {
     exp7_circuit::close(h);
 }
 
+
+
+// ---------- resident atlas patches (follow-up step 1, exp7 1.8.182) ----------
+fn open_h(src: &str, owns: &str) -> (u32, String) {
+    let base = format!(",\"src\":{},\"owns\":[{}],\"listed\":[],\"libs\":{{}}", esc(src), owns);
+    let h = match req("open", &base).get("handle") { Some(Val::Float(f)) => *f as u32, x => panic!("no handle: {:?}", x) };
+    (h, base)
+}
+fn kept(h: u32) -> Val { req("atlas_get", &format!(",\"handle\":{}", h)).get("atlas").cloned().expect("atlas") }
+
+#[test]
+fn atlas_patch_applies_each_op_as_the_host_does_and_leaves_out_what_does_not_fit() {
+    let (h, _) = open_h("One()<computes>:int = 1\n", "");
+    let at = r#"{"a":{"n":1,"l":["x","y"],"r":[{"k":1,"j":2}]},"s":"t"}"#;
+    req("atlas_open", &format!(",\"handle\":{},\"atlas\":{}", h, at));
+    let ops = r#"[{"op":"set","path":"a/m","value":{"z":true}},{"op":"delta","path":"a/n","value":2.5},{"op":"add","path":"a/l","value":"z"},
+      {"op":"add","path":"a/l","value":"x"},{"op":"remove","path":"a/l","value":"y"},{"op":"remove","path":"a/r","value":{"j":2,"k":1}},
+      {"op":"drop","path":"s"},{"op":"delta","path":"a/l","value":1},{"op":"set","path":"gone/x","value":1},{"op":"add","path":"a/n","value":1},
+      {"op":"put","path":"a/p","value":[1,2]},{"op":"put","path":"a/m"},{"op":"move","path":"a/n"},{"op":"set","path":"a/l/5","value":0}]"#;
+    let a = req("atlas_patch", &format!(",\"handle\":{},\"ops\":{}", h, ops));
+    assert_eq!(a.get("result"), Some(&Val::Str("done".into())), "{:?}", a);
+    let left: Vec<f64> = match a.get("left") { Some(Val::List(l)) => l.iter().map(|x| match x.get("i") { Some(Val::Float(f)) => *f, _ => -1.0 }).collect(), _ => panic!() };
+    assert_eq!(left, vec![7.0, 8.0, 9.0, 12.0, 13.0], "{:?}", a);
+    assert_eq!(a.get("applied"), Some(&Val::Float(9.0)));
+    assert_eq!(kept(h), j(r#"{"a":{"n":3.5,"l":["x","z"],"r":[],"p":[1,2]}}"#));
+    let detail = match a.get("left") { Some(Val::List(l)) => l[1].get("detail").cloned(), _ => None };
+    assert_eq!(detail, Some(Val::Str("set left out: gone is no longer there".into())));
+    exp7_circuit::close(h);
+}
+
+#[test]
+fn a_kept_atlas_patched_with_a_fires_ops_answers_as_the_full_request_on_the_changed_atlas() {
+    let src = "Spend(K:string, N:int)<transacts><decides>:void =\n  set Atlas.joys[K].spent += N\nE.Subscribe(Spend)\n".to_string() + SHAPE;
+    let (h, base) = open_h(&src, "\"joys\"");
+    let a0 = atlas(); let at0 = json::to_string(&a0);
+    // keep:true moves the request's atlas in: the next fire carries none
+    let first = handle(&format!("{{\"op\":\"fire_open\",\"handle\":{},\"event\":\"E\",\"args\":{{\"K\":\"cash\",\"N\":5}},\"atlas\":{},\"keep\":true}}", h, at0));
+    let full0 = handle(&format!("{{\"op\":\"fire\"{},\"event\":\"E\",\"args\":{{\"K\":\"cash\",\"N\":5}},\"atlas\":{}}}", base, at0));
+    assert_eq!(first, full0);
+    assert_eq!(kept(h), a0);
+    let ops = match j(&first).get("rules") { Some(Val::List(r)) => r[0].get("ops").cloned().expect("ops"), _ => panic!() };
+    let p = req("atlas_patch", &format!(",\"handle\":{},\"ops\":{}", h, json::to_string(&ops)));
+    assert_eq!(p.get("left"), Some(&Val::List(vec![])));
+    let mut a1 = a0.clone();
+    if let Val::List(l) = &ops { for o in l { exp7_circuit::patch_one(&mut a1, "delta", match o.get("path") { Some(Val::Str(s)) => s, _ => panic!() }, o.get("value")).unwrap(); } }
+    assert_eq!(kept(h), a1);
+    let at1 = json::to_string(&a1);
+    let res = handle(&format!("{{\"op\":\"fire_open\",\"handle\":{},\"event\":\"E\",\"args\":{{\"K\":\"fun\",\"N\":1}}}}", h));
+    let full1 = handle(&format!("{{\"op\":\"fire\"{},\"event\":\"E\",\"args\":{{\"K\":\"fun\",\"N\":1}},\"atlas\":{}}}", base, at1));
+    assert_eq!(res, full1);
+    // a refused request keeps nothing: keep:true on a request that is refused leaves the kept atlas as it was
+    let bad = handle(&format!("{{\"op\":\"fire_open\",\"handle\":{},\"args\":{{}},\"atlas\":{{}},\"keep\":true}}", h));
+    assert!(bad.contains("\"failed\""));
+    assert_eq!(kept(h), a1);
+    exp7_circuit::close(h);
+    assert_eq!(req("atlas_patch", &format!(",\"handle\":{},\"ops\":[]", h)).get("failure").and_then(|f| f.get("code")), Some(&Val::Str("HANDLE".into())));
+}
+
+
+// ---------- 1.8.182 (follow-up step 2): host jobs awaited inside tasks ----------
+const HOSTED: &str = r#"
+Job(K:string)<computes><suspends>:float =
+  V := HostFloats(K)
+  Sum(V)
+Both()<computes><suspends>:float =
+  T := sync:
+    Job("a")
+    Job("b")
+  T(0) + T(1)
+Alone()<computes><suspends>:int =
+  spawn{ Job("bad") }
+  V := HostInts("w")
+  Sum(V)
+"#;
+fn hosted(name: &str, host: &str) -> Val {
+    let req = format!(r#"{{"op":"score","owns":[],"listed":[],"libs":{{}},"src":{},"name":"{}","args":{{}},"atlas":{{}}{}}}"#,
+        json::to_string(&Val::Str(HOSTED.into())), name, if host.is_empty() { String::new() } else { format!(r#","host":{}"#, host) });
+    json::parse(&handle(&req)).expect("answer JSON")
+}
+fn needs(a: &Val) -> Vec<String> { match a.get("needs") { Some(Val::List(l)) => l.iter().map(|x| match x { Val::Str(s) => s.clone(), _ => String::new() }).collect(), _ => Vec::new() } }
+
+#[test]
+fn a_suspends_function_awaits_host_jobs_by_replay_on_its_own_clock() {
+    // no answers yet: the run names what it needs and gives no value
+    let a = hosted("Both", "");
+    assert_eq!(a.get("result"), Some(&Val::Str("failed".into())));
+    let first = needs(&a);
+    assert!(!first.is_empty() && first.iter().all(|n| n == "a" || n == "b"), "{:?}", first);
+    // the page answers what is asked, round by round, until nothing is pending
+    let all = [("a", "[1.5,2]"), ("b", "[3]")];
+    let mut got: Vec<&str> = Vec::new();
+    let mut a = a;
+    for _ in 0..4 {
+        for n in needs(&a) { let k = all.iter().find(|x| x.0 == n).expect("a job the circuit names").0; if !got.contains(&k) { got.push(k); } }
+        let host = format!("{{{}}}", got.iter().map(|k| format!(r#""{}":{{"values":{}}}"#, k, all.iter().find(|x| x.0 == *k).unwrap().1)).collect::<Vec<_>>().join(","));
+        a = hosted("Both", &host);
+        if needs(&a).is_empty() { break; }
+    }
+    assert_eq!(a.get("result"), Some(&Val::Str("done".into())), "{}", json::to_string(&a));
+    assert_eq!(a.get("value"), Some(&Val::Float(6.5)));
+    assert!(a.get("needs").is_none());
+    // the same answers give the same run every time
+    let again = hosted("Both", r#"{"a":{"values":[1.5,2]},"b":{"values":[3]}}"#);
+    assert_eq!(json::to_string(&again), json::to_string(&a));
+}
+
+#[test]
+fn a_host_job_that_fails_fails_only_the_task_awaiting_it() {
+    let a = hosted("Alone", r#"{"bad":{"failed":"the worker broke"},"w":{"values":[1,2,4]}}"#);
+    assert_eq!(a.get("result"), Some(&Val::Str("done".into())), "{}", json::to_string(&a));
+    assert_eq!(a.get("value"), Some(&Val::Float(7.0)));
+    let ft = json::to_string(a.get("failed_tasks").unwrap());
+    assert!(ft.contains("HOST") && ft.contains("the worker broke"), "{}", ft);
+    // an answer of the wrong kind is that task's fault too; the main task's own job not answered: PENDING, named in needs
+    let b = hosted("Alone", r#"{"bad":{"values":["x"]}}"#);
+    assert_eq!(needs(&b), vec!["w".to_string()]);
+    let c = hosted("Alone", r#"{"bad":{"values":[1]},"w":{"values":[1.5]}}"#);
+    assert_eq!(c.get("result"), Some(&Val::Str("failed".into())));
+    assert!(json::to_string(&c).contains("HOST"), "{}", json::to_string(&c));
+    // host must be an object
+    let d = json::parse(&handle(r#"{"op":"score","owns":[],"listed":[],"libs":{},"src":"","name":"X","args":{},"atlas":{},"host":[1]}"#)).unwrap();
+    assert!(json::to_string(&d).contains("REQUEST"));
+}
+
+#[test]
+fn only_a_suspends_function_awaits_a_host_job() {
+    let c = own("F()<computes>:float =\n  Sum(HostFloats(\"a\"))\n", &[]);
+    assert!(bad(&c).iter().any(|b| b.1 == "EFFECT" || b.1 == "SUSPENDS"), "{:?}", bad(&c));
+    let c = own("G()<computes><suspends>:float =\n  V := HostFloats(1.0)\n  Sum(V)\n", &[]);
+    assert!(!bad(&c).is_empty());
+}

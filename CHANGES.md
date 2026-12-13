@@ -765,3 +765,14 @@
 - `provenance/manifest.json` regenerated with `tools/extract.py --platform` against the phase 4 platform commit, so the testpage layer has a real source sha and release.
 - New `tools/audit-app-data.mjs CHECKOUT [--lean LEAN] [--json OUT]`: a diagnostic schema audit of exp7-app-data. It writes nothing and migrates nothing. The result against `a4fc63e` is in `provenance/audit/exp7-app-data-a4fc63e.json`: 18 ok, 3 info, 0 warnings, 0 errors.
 - New `tests/layer-viewer.mjs` (the `viewer` layer): the public viewer and the platform's viewer code under a stand-in fetch and IndexedDB: tip cache, 403/429 until reset, stale-tip and cached-platform launch, never unverified bytes [MOCK].
+
+
+## 2026-12-13 — runtime upgrade follow-up (exp7-platform 1.8.182)
+
+- `rust/lang`: kept atlas. New ops `atlas_patch` (set, delta, add, remove, drop, put; at most 4,096; what does not fit is listed, nothing applied in part) and `atlas_get`; `"keep":true` on fire_open, score_open and score_cols moves the request's atlas into the resident circuit (not on a REQUEST or HANDLE failure). Reads lend values without cloning (`peek`).
+- `rust/lang`: host jobs. `HostFloats(Job)` / `HostInts(Job)` in `<suspends>` functions read the request's `host` answers after a turn on the clock; a job with no answer fails its task (PENDING) and is listed in the answer's `needs`; a `failed` answer is a HOST fault of that task.
+- `rust/web/circuit.wasm` rebuilt (wasm-opt 123), 407,286 B. `cargo test`: 73 tests (5 new).
+- New layers: `keep` (kept atlas parity with whole-atlas calls, `<decides>` rollback, SHAPE isolation, Budget's revision guard), `jfgpu` (JFEngine on JRender's device, [MOCK] device), `host` (host jobs through Exp7Exec), `codec` (E7C1 opt-in, round trip, ints past 2^53, DATA_MISSING isolation, legacy reads). `lower` checks column form = map form = scoreColumns; `demo` checks the Exp7Lower ranking text; the B13 fixture in `lang` moves `rev` after its in-place change.
+- `tests/bench.mjs`: the old 2,000-item save is refused by Budget's circuit (calendar past 1,000 items); an accepted 2,000-item save is timed whole and kept.
+- `tools/bench/chrome-exec.mjs`: the 2,000-item save (any lean), a host job on real Workers, JFEngine's route, E7C1 through IndexedDB, the null-origin viewer's refusals. Results in `provenance/bench/followup-1.8.182-*.json`.
+- `provenance/manifest.json` regenerated against the follow-up platform commit.

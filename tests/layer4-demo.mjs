@@ -329,7 +329,7 @@ export async function layer4demo(load) {
       delete W.JVS['vf-cal']; }
     F.clear(); C.ok('a view proposal the tab does not have fails with COMPONENT_INVALID, and nothing is sent', (r => BODY.act('vp:99') === FAIL && W.exp7paths.LAST().id === r)(W.exp7paths.LAST().id) && F.records().some(r => r.code === 'COMPONENT_INVALID'));
     W.exp7show('brd'); await settle(W);
-    C.ok('Board: the ranking of the alternatives, with the best and the selected', /Alternatives ranking \(real jbp score \+ Exp7 JFEngine ranking\): #1 /.test(body()) && /Best /.test(body()));
+    C.ok('Board: the ranking of the alternatives (1.8.182: scored by Exp7Lower through Exp7Exec), with the best and the selected', /Alternatives ranking \(Exp7Lang score lowered from the jbp graph \+ Exp7 JFEngine ranking\): #1 /.test(body()) && /Best /.test(body()));
     { await act(BODY, 'vp:6'); await act(BODY, 'vp:8');
       C.ok('Thrift +4 then Comfort +4 re-rank the alternatives, and the ranking history shows the orders', /ranking history: .* then /.test(body()), body().match(/ranking history[^\n]*/)); await act(BODY, 'vp:7'); await act(BODY, 'vp:9'); }
     W.exp7show('plan'); await settle(W);

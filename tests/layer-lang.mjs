@@ -1525,7 +1525,9 @@ Pay.Subscribe(Paid)
       const before = JSON.stringify(A); await fill('fin:new:asset', { name: 'x'.repeat(61), assetKind: 'cash', amount: '10' });
       C.ok('B13: an asset Budget\'s circuit refuses (a name over 60 characters) saves nothing, and the form stays open saying so',
         JSON.stringify(A) === before && !!V.form && V.form.errors[0] === 'The asset was not accepted.' && FF.records().some(x => /budget:AssetForm/.test(x.context)), JSON.stringify([V.form && V.form.errors, FF.records()]).slice(0, 400));
-      V.form = null; delete A.meta.boardIds.asset; FF.clear(); const before2 = JSON.stringify(A); await fill('fin:new:asset', { name: 'Savings', assetKind: 'cash', amount: '10' });
+      /* 1.8.182: a change made to the atlas outside Budget's store bumps rev, as the store's own saves do (BudgetFlows.applyOpsTo);
+         the atlas kept in circuit-wasm (Exp7Lang.keep) is sent again whole when rev moves without budgetSynced */
+      V.form = null; delete A.meta.boardIds.asset; A.rev++; FF.clear(); const before2 = JSON.stringify(A); await fill('fin:new:asset', { name: 'Savings', assetKind: 'cash', amount: '10' });
       C.ok('B13: with no asset board in the atlas, a new asset is refused: nothing saved, and the form says the asset was not accepted',
         JSON.stringify(A) === before2 && !!V.form && V.form.errors[0] === 'The asset was not accepted.', JSON.stringify([V.form && V.form.errors]));
       V.form = null; }

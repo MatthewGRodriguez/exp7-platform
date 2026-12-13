@@ -19,6 +19,14 @@
 //! the call ends, are cancelled. A cancelled task stops where it waits, as if `return` were on its way up (`CANCEL`,
 //! see `is_jump`), so its `defer`s run; one that never started doesn't run at all.
 //!
+//! Host jobs (1.8.182, follow-up step 2): `HostFloats(Job)` and `HostInts(Job)` await work the page does outside the
+//! language (Exp7Exec's worker pool or WebGPU), named by the text `Job`. They suspend like `Sleep(0.0)` and then read
+//! the page's answer from the request's `host` object (`{Job: {"values": [...]}}` or `{Job: {"failed": "why"}}`).
+//! Nothing waits for the page inside a run: a job with no answer yet fails its task (`PENDING`, alone as any fault)
+//! and is named in the answer's `needs`; the page does the jobs and sends the same request again with their answers,
+//! and the run, on the same clock, goes the same way up to where it now has them. A job the page answers `failed` is
+//! a fault (`HOST`) of the task awaiting it.
+//!
 //! Bounds: at most `MAX_TASKS` tasks a run, the clock at most `MAX_SECONDS`, and every step counts toward the one
 //! bound on steps. Reaching any of them fails the whole handler. A run ends when every task has ended.
 
@@ -36,6 +44,21 @@ use crate::parse::{Conc, Decl, Expr, Root, Seg, Stmt};
 
 pub const MAX_TASKS: u32 = 1024;
 pub const MAX_SECONDS: f64 = 86_400.0;
+/// at most this many distinct jobs named in one answer's needs
+pub const MAX_NEEDS: usize = 256;
+
+thread_local! {
+    /// the request's `host` object (job answers), set by `lib::handle` for the request being answered
+    static HOST: RefCell<Option<Val>> = const { RefCell::new(None) };
+    /// the jobs a run asked for that `host` has no answer for, in the order first asked
+    static NEEDS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+/// The host-job built-ins.
+pub fn is_host(n: &str) -> bool { n == "HostFloats" || n == "HostInts" }
+/// Sets the job answers for the request about to run, and empties needs.
+pub fn host_begin(h: Option<Val>) { HOST.with(|x| *x.borrow_mut() = h); NEEDS.with(|x| x.borrow_mut().clear()); }
+/// The jobs the request asked for with no answer, and the answers dropped.
+pub fn host_end() -> Vec<String> { HOST.with(|x| *x.borrow_mut() = None); NEEDS.with(|x| std::mem::take(&mut *x.borrow_mut())) }
 
 /// What a task waits for.
 enum Wait {
@@ -205,7 +228,7 @@ fn a_expr<'b, 'a: 'b>(cx: &'b Cx<'a>, e: &'a Expr) -> F<'b> {
                     for (k, a) in named { nv.push((k.clone(), ev.expr(a)?)); }
                     (vals, nv)
                 };
-                if n == "Sleep" { sleep(cx, &vals, *pos).await } else { a_call(cx, n.clone(), vals, nv, *pos).await }
+                if n == "Sleep" { sleep(cx, &vals, *pos).await } else if is_host(n) { host(cx, n, &vals, *pos).await } else { a_call(cx, n.clone(), vals, nv, *pos).await }
             }
             Expr::Await(t, pos) => {
                 let v = cx.ev.borrow_mut().expr(t)?;
@@ -358,6 +381,35 @@ async fn sleep<'b, 'a: 'b>(cx: &'b Cx<'a>, args: &[Val], pos: Pos) -> R<Val> {
     if until > MAX_SECONDS { return hard("LIMIT", pos, format!("the clock past {} seconds", MAX_SECONDS)); }
     cx.wait(Wait::Until(until)).await?;
     Ok(Val::Unit)
+}
+
+/// `HostFloats(Job)` / `HostInts(Job)`: a turn on the clock (as `Sleep(0.0)`), then the page's answer for Job, or a
+/// fault: `PENDING` (no answer yet: Job goes into needs), `HOST` (the page says it failed, or answered something else).
+async fn host<'b, 'a: 'b>(cx: &'b Cx<'a>, name: &str, args: &[Val], pos: Pos) -> R<Val> {
+    let job = match args { [Val::Str(s)] => s.clone(), [x] => return hard("TYPE", pos, format!("{} takes a text, not {}", name, x.kind())), _ => return hard("ARITY", pos, format!("{} takes 1 argument", name)) };
+    let now = cx.s.borrow().now;
+    cx.wait(Wait::Until(now)).await?;
+    let got = HOST.with(|h| h.borrow().as_ref().and_then(|t| t.get(&job).cloned()));
+    let v = match got {
+        None => {
+            let full = NEEDS.with(|n| { let mut n = n.borrow_mut(); if n.iter().any(|x| *x == job) { false } else if n.len() >= MAX_NEEDS { true } else { n.push(job.clone()); false } });
+            if full { return hard("LIMIT", pos, format!("more than {} host jobs in one run", MAX_NEEDS)); }
+            return hard("PENDING", pos, format!("host job {} has no answer yet", job));
+        }
+        Some(v) => v,
+    };
+    if let Some(Val::Str(why)) = v.get("failed") { return hard("HOST", pos, format!("host job {} failed: {}", job, why)); }
+    let l = match v.get("values") { Some(Val::List(l)) => l, _ => return hard("HOST", pos, format!("host job {} answered neither values nor failed", job)) };
+    let mut out = Vec::with_capacity(l.len());
+    for (i, x) in l.iter().enumerate() {
+        match (name, x) {
+            ("HostFloats", Val::Float(f)) => out.push(Val::Float(*f)),
+            ("HostInts", Val::Float(f)) if f.fract() == 0.0 && f.abs() <= 9_007_199_254_740_992.0 => out.push(Val::Int(*f as i64)),
+            ("HostInts", Val::Int(k)) => out.push(Val::Int(*k)),
+            _ => return hard("HOST", pos, format!("host job {} answered {} at {}, not {}", job, x.kind(), i, if name == "HostInts" { "an int" } else { "a float" })),
+        }
+    }
+    Ok(Val::List(out))
 }
 
 async fn await_task<'b, 'a: 'b>(cx: &'b Cx<'a>, id: u32, pos: Pos) -> R<Val> {

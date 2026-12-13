@@ -3,6 +3,8 @@
  *   and its scorer gives the same score as JBlueprint.compile for every item, NaN where JBlueprint gives NaN: 300 made-up
  *   random graphs (every stage 1 node type, jfactor included) over made-up items with numbers, numeric strings, missing
  *   values and zeros;
+ * - 1.8.182 (follow-up step 2): scoreBatch is the column form (lowc_NAME) through Exp7Exec tier 1; it, the map form item by
+ *   item (scoreEach) and the asynchronous scoreColumns agree on every score, and on a batch of 3,000 (past SMALL);
  * - a graph that does not lower (a stage 2 node, a jfactor that needs another, a constant written with an exponent, a
  *   graph JBlueprint refuses) fails alone (CIRCUIT_INVALID, context lower:NAME) and the next graph still lowers;
  * - Exp7Lang in the lean has the bitwise and bit-vector built-ins (BitAnd, BitOr, BitXor, BitNot, PopCount, ShiftLeft,
@@ -44,7 +46,7 @@ export async function layerLower(load) {
   await L.ready;
   C.ok('the lean has Exp7Lower', !!LO && typeof LO.blueprint === 'function' && typeof LO.scorer === 'function');
   const r = rng(178), ctx = { max: { cost: 400, fun: 90, comfort: 0, hours: '12' }, joy: (j, k, it) => (j === 'calm' && k === 'jmax' ? NaN : (k === 'value' ? 3 : 10) + (typeof it.fun === 'number' ? it.fun / 100 : 0)) };
-  let lowered = 0, compared = 0, nan = 0, bad = [], refused = 0;
+  let lowered = 0, compared = 0, nan = 0, bad = [], refused = 0; const kept = [];
   for (let gi = 0; gi < 300; gi++) {
     const g = graph(r), its = items(r), c = JB.compile(g, FIELDS, { joys: JOYS });
     if (!c.ok) { refused++; continue; }
@@ -52,10 +54,25 @@ export async function layerLower(load) {
     if (lo === F.FAIL) { bad.push('g' + gi + ' did not lower: ' + JSON.stringify(F.records())); continue; }
     lowered++;
     const want = c.scoreBatch(its, ctx), got = LO.scorer(lo).scoreBatch(its, ctx);
+    kept.push({ lo, its, want, gi });
     its.forEach((it, i) => { compared++; if (Number.isNaN(want[i])) nan++; if (!same(want[i], got[i])) bad.push('g' + gi + ' item ' + i + ': JBlueprint ' + want[i] + ', Exp7Lang ' + got[i] + '\n' + lo.src); });
   }
   C.ok('300 random stage 1 graphs lower and load with nothing left out (' + lowered + ' lowered, ' + refused + ' JBlueprint refuses)', lowered > 200 && bad.filter(b => /did not lower/.test(b)).length === 0, bad.filter(b => /did not lower/.test(b)).slice(0, 2).join('\n'));
   C.ok('every lowered score equals JBlueprint\'s for every item, NaN where it gives NaN (' + compared + ' scores, ' + nan + ' NaN)', compared > 1000 && nan > 0 && bad.length === 0, bad.slice(0, 2).join('\n'));
+  /* 1.8.182 (follow-up step 2): scoreBatch is the column form through Exp7Exec (tier 1); the map form one item at a time
+     (scoreEach) and the asynchronous scoreColumns give the same, item for item */
+  const E = W.Exp7Exec, r0 = E.stats().routes[1]; let eachBad = [], colBad = [];
+  for (const k of kept) {
+    const sc = LO.scorer(k.lo), each = sc.scoreEach(k.its, ctx), cols = await sc.scoreColumns(k.its, ctx);
+    k.its.forEach((it, i) => { if (!same(each[i], k.want[i])) eachBad.push('g' + k.gi + ' item ' + i); if (!same(cols[i], k.want[i])) colBad.push('g' + k.gi + ' item ' + i + ': ' + cols[i] + ' vs ' + k.want[i]); });
+  }
+  C.ok('the column form (scoreBatch, one Exp7Exec column request per function), the map form item by item and scoreColumns agree on all ' + compared + ' scores', eachBad.length === 0 && colBad.length === 0, eachBad.slice(0, 2).concat(colBad.slice(0, 2)).join('\n'));
+  C.ok('scoreBatch went through Exp7Exec tier 1 (' + (E.stats().routes[1] - r0) + ' column requests)', E.stats().routes[1] - r0 >= kept.length * 2);
+  { const k = kept.find(x => x.lo.jf.length > 0) || kept[0], many = []; for (let i = 0; i < 3000; i++) many.push(Object.assign({}, k.its[i % k.its.length], { cost: i % 7 === 0 ? undefined : i / 3 }));
+    const sc = LO.scorer(k.lo), a = sc.scoreBatch(many, ctx), b = await sc.scoreColumns(many, ctx), cE = sc.scoreEach(many.slice(0, 300), ctx);
+    C.ok('a batch of 3,000 (past Exp7Exec.SMALL, ' + E.SMALL + '): scoreColumns (the worker pool where the page has one; tier 1 here) gives what scoreBatch gives, and the map form agrees on the first 300' + (k.lo.jf.length ? ' (a graph with a jfactor)' : ''),
+      a.length === 3000 && Array.from(b).every((v, i) => same(v, a[i])) && cE.every((v, i) => same(v, a[i])));
+    C.ok('the synchronous batch past SMALL is counted (Exp7Exec.stats().syncBig) so a caller that could wait shows', E.stats().syncBig >= 1); }
   const one = (name, g) => { F.clear(); const v = F.context('test.lower', () => LO.blueprint(name, g, FIELDS, { joys: JOYS }), () => {}); return { v, rec: F.records() }; };
   const base = () => ({ version: 1, nodes: [{ id: 'a', type: 'data.const', p: { value: 2 } }, { id: 's', type: 'score.out', p: {} }], edges: [{ from: ['a', 'out'], to: ['s', 'in'] }] });
   const st2 = base(); st2.nodes.push({ id: 'm', type: 'mech.clamp', p: {} });
