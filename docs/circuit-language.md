@@ -1805,6 +1805,15 @@ Verse has none of these; they are Exp7 library functions named the Verse way. La
 [runtime-upgrade.md](./runtime-upgrade.md)). An int past 2^53 still can't be given back across JSON.
 
 
+### Resident circuits and column scores (1.8.180, runtime upgrade phase 3)
+
+A circuit is parsed, linked and checked once per circuit-wasm instance (`open`) and kept there under a handle. `score` and `fire`
+then send only the handle, the call and the atlas, and answer exactly as before. `Exp7Lang.resident(c, atlas)` keeps an Atlas
+with it. `Exp7Lang.scoreRows(c, name, names, cols[, atlas])` scores one function once per row from `Float64Array` columns,
+giving a `Float64Array` (NaN where a row fails, each failing row listed). The language and its version (14) are unchanged.
+See [runtime-upgrade.md](./runtime-upgrade.md).
+
+
 ## Loading: each declaration fails alone
 
 When a circuit loads, each declaration is parsed and checked on its own. One that doesn't parse or fails a check is left
