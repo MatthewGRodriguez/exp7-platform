@@ -342,6 +342,15 @@ From 1.8.176:
   `Exp7Screens.propsWhy`: a part with a prop its component does not take (or a component that is not one) is refused with
   where it is, for example `its screens: screen home, view agenda: a Heading takes no prop colour`.
 
+### 6.6 A screen's facts from the app's circuit (1.8.178)
+
+A screen's parts read its scope, which until 1.8.178 only the app's JavaScript filled. A one-column screen may now be
+`{ parts, facts }`, with `facts` exactly `{ fn, args }`: `fn` is a `<computes>` or `<reads>` function of the app's circuit and
+`args` its parameters, worked out in the scope. The record the function gives joins the scope. The screen fails alone when the
+function fails, gives something other than a record, or gives a name the scope already has. Budget's day actions screen takes
+its marks (`marked`, `pref`, `off`) from `Budget.Marks`. Details in `docs/circuit-language.md` "A screen's facts from the app's
+circuit".
+
 ---
 
 ## 7. Art slots
