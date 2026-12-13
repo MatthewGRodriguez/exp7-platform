@@ -1240,6 +1240,16 @@ Matthew, 2026-12-06, of an app's layout in the composer: "it's missing the add l
   out. `Exp7Journal.preview` takes `layers` beside `sections` for the composer.
 - Composer 10 still: nothing the bridge or the agent reads changed. Language 14, no Rust change.
 
+### Text alignment and the props a component takes (1.8.176)
+
+Matthew's agent put `align: center` on a Note in an instance's screens; the file read and the Note stayed at the start, with
+nothing recorded. Now Note, Heading and Title take `align` (start, center or end, start when none) within their own boxes,
+every component lists the props it takes, and a part with any other prop fails. In an app's layout (free boxes) the section it
+is in fails alone (`screens.view:APP:NAME`) and the other sections draw where they were. The composer's prompt lists each
+component's props (step 10), and the composer refuses an agent's screens that have a prop a component does not take before
+they can be tried. The details are in `docs/design-system.md` section 6.5. Composer 10 (the bridge is unchanged), language
+14, no Rust change. Budget's facts and page are still JavaScript.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

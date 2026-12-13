@@ -320,6 +320,28 @@ expenses and Cash and owned items the same as 1.8.165 did at 1080 pixels wide, a
 recorded. The iframe, the budget-app-v1 and exp7-platform-app-v1 databases and the page's storage were removed and the tab
 closed afterwards.
 
+### 6.5 The props a component takes, and text alignment (1.8.176)
+
+Matthew's agent, asked to centre a Note's text, gave the Note `align: center`. The screens file read, the Note drew at the
+start as before, and nothing said why: a part could carry any prop, and one its component did not read was dropped silently.
+From 1.8.176:
+
+- **Every component lists the props it takes** (`props` in its registration, besides `c` and `key`); registering one without
+  that list fails (`COMPONENT_INVALID`, missing props). `Exp7Components.get(name).props` gives the list.
+- **A screens part with any other prop fails** where it is drawn (`Exp7Components.takes`, `COMPONENT_INVALID`, detail
+  `takes no prop NAME`). Strict fail and carry on: in an app's free boxes (a copy's or an instance's layout) the view it is in
+  fails alone (context `screens.view:APP:NAME`), recorded, and the rest of the screen is laid out as if it were not there. In
+  the column, where the views below are placed from the one above, the screen fails as any failing part made it fail before.
+  Budget's own screens file has no prop its components don't take (checked by `Exp7Screens.propsWhy` in exp7-jrender).
+- **align** on Note, Heading and Title: `start`, `center` or `end`, where the text sits across the part's own box. A part with
+  no align sits at the start, as before. The box is the one the part already had, so bounds and shrink to fit are unchanged:
+  a wrapped Note centres each of its lines on its own, and a Title with a value on its right aligns in the room left of it.
+  Any other value fails the part (`COMPONENT_INVALID`, `align is start, center or end, not "VALUE"`).
+- **The agent knows the props.** The composer's prompt (step 10, Components) lists each component and the props it takes,
+  from the registry, and says what align does. Before an agent's result can be tried, the composer checks its screens with
+  `Exp7Screens.propsWhy`: a part with a prop its component does not take (or a component that is not one) is refused with
+  where it is, for example `its screens: screen home, view agenda: a Heading takes no prop colour`.
+
 ---
 
 ## 7. Art slots
