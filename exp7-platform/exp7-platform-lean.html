@@ -2094,6 +2094,8 @@ const rethrow = (e) => { queueMicrotask(() => { throw e; }); };
 const frAsk = () => { if (!FR.raf && typeof requestAnimationFrame === 'function') { FR.raf = requestAnimationFrame(frRun); FR.stats.requested++; } };
 const frIdle = () => { if (FR.raf && !FR.cbs.length && !FR.next.size && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(FR.raf); FR.raf = 0; } };
 const frMicro = () => { if (!FR.micro) { FR.micro = true; queueMicrotask(frFlush); } };
+// Renderer.prepass (exp7 1.8.179): an optional list of f(encoder); present() calls each with its frame command encoder before the render pass, so compute
+// work (Exp7Exec tier 3) shares the frame's encoder and submit. Nothing reads back per frame.
 const frPresent = (set) => { const d = [...set]; set.clear(); for (const r of d) { try { r.present(); } catch (e) { rethrow(e); } } };
 function frRun(t) { FR.raf = 0; FR.stats.frames++; const cbs = FR.cbs; FR.cbs = []; FR.run = true;
   for (const c of cbs) { if (c.off) continue; try { c.fn(t); } catch (e) { rethrow(e); } }
@@ -2188,7 +2190,7 @@ class Renderer {
     if (FR.run) FR.next.add(this); else { FR.next.delete(this); FR.now.add(this); frMicro(); } return 0; }
   // draw all placed scenes now (one render pass). Returns the number of draw calls.
   present() { FR.next.delete(this); FR.now.delete(this); if (this.destroyed || !this.msaa || this.hidden || this.lost) return 0; FR.stats.presents++; const more = this.work(); for (const e of this.entries) if (e.scene.h && e.scene.gpu) this.sync(e.scene);
-    const _rt = this.ctx.getCurrentTexture(); this.ca.resolveTarget = _rt.createView(); const enc = this.dev.createCommandEncoder(), p = enc.beginRenderPass(this.rp); let n = 0, n0 = 0; const d = this.dpr;
+    const _rt = this.ctx.getCurrentTexture(); this.ca.resolveTarget = _rt.createView(); const enc = this.dev.createCommandEncoder(); if (this.prepass) for (const f of this.prepass) f(enc); const p = enc.beginRenderPass(this.rp); let n = 0, n0 = 0; const d = this.dpr;
     for (const e of this.entries) { const g = e.scene.gpu; if (!e.scene.h || !g || !g.ranges.length) continue;
       const vx = Math.round(e.x * d), vy = Math.round(e.y * d), vw = Math.round(e.w * d), vh = Math.round(e.h * d);
       const cx = Math.max(0, vx), cy = Math.max(0, vy), cw = Math.min(this.c.width, vx + vw) - cx, chh = Math.min(this.c.height, vy + vh) - cy; if (cw <= 0 || chh <= 0) continue;
@@ -10222,6 +10224,270 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   root.Exp7Lower = Object.freeze({ blueprint: blueprint, scorer: scorer });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script data-exp7-shared="exp7-exec">
+/* Exp7Exec (1.8.179, runtime upgrade phase 2): three execution tiers, chosen per job.
+ * Tier 1, main thread: circuit-wasm (Exp7Lang) and JFEngine's WASM SIMD. Every <transacts>/<decides> handler, every event,
+ *   every small batch (under SMALL items) and anything general runs here, in order, as before.
+ * Tier 2, a Worker pool for larger score batches of a <computes> function: each worker has its own circuit-wasm instance (the
+ *   same compiled module, posted to it); the batch goes as Float64Array columns moved with postMessage(msg, [buffers])
+ *   (Transferable, no SharedArrayBuffer, so no cross-origin isolation is needed) and comes back the same way. When a Worker
+ *   can't be made (the null-origin data: viewer, no Worker at all) or a worker breaks, the batch runs on Tier 1 and the
+ *   reason is kept in tiers(); a worker that breaks mid-batch gives its part back to Tier 1, which finishes it.
+ * Tier 3, WebGPU compute on JRender's own GPUDevice (JRViews.gc().dev, never a second device), for uniform bulk bit-vector
+ *   and numeric kernels only: elementwise bit operations and pop counts over Uint32Array words, and a bit-packed cellular
+ *   automaton (Life) as a GPU-resident simulation whose step is encoded into JRender's frame command encoder before the render
+ *   pass (Renderer.prepass, exp7-jrender 1.8.179), with no mapAsync per frame; read() is the one explicit readback. No
+ *   general Atlas logic goes to the GPU. Without a JRender GPU, tier 3 work runs on Tier 1 (same answers).
+ * Every job fails alone: a failing item is NaN and recorded (CIRCUIT_FAILED, exec:CIRCUIT:FUNCTION), a failing tier is
+ * recorded once (exec:worker, exec:gpu) and the job runs on the tier below. */
+(function (root) {
+  'use strict';
+  var F = root.Exp7Fail, FAIL = F.FAIL, L = root.Exp7Lang, PF = root.Exp7Perf;
+  var SMALL = 256, GPU_MIN = 16384, POOL_MAX = 4;
+  var st = { routes: { 1: 0, 2: 0, 3: 0 }, reroutes: 0, workerJobs: 0, workerItems: 0, gpuJobs: 0, frames: 0 };
+  var worker = { state: 'unknown', why: '', pool: [], mod: null, url: null, booting: null };
+  function is(v, t) { return Object.prototype.toString.call(v) === '[object ' + t + ']'; }
+  function rec(context, id, detail) { F.context(context, function () { return F.with('CIRCUIT_FAILED', { id: id, detail: detail }); }, function () {}); }
+  function now() { return PF && PF.on ? PF.now() : -1; }
+  function lap(name, t) { if (t >= 0) PF.add(name, t); }
+
+  /* ---------- routing ---------- */
+  function gpuDev() {
+    var jv = root.JRViews, gc = jv && typeof jv.gc === 'function' ? jv.gc() : null;
+    if (!gc) return { dev: null, why: 'JRender has no GPU context yet (JRViews.boot() not done, or no WebGPU)' };
+    if (gc.lost || gc.destroyed || !gc.dev) return { dev: null, why: 'JRender\'s GPU device is lost' };
+    return { dev: gc.dev, why: '' };
+  }
+  function tiers() {
+    var g = gpuDev();
+    return { 1: { ok: L.status() === 'ready', why: L.status() === 'ready' ? '' : 'the circuit language is ' + L.status() },
+      2: { ok: worker.state === 'ready', state: worker.state, why: worker.why, size: worker.pool.length },
+      3: { ok: !!g.dev, why: g.why } };
+  }
+  /* route(kind, n) -> { tier, why }. kind: 'event' (a <transacts> handler, a <decides> call: always tier 1), 'score' (a batch
+   * of n items of one <computes> function), 'bits' (n Uint32 words of a uniform bit kernel). */
+  function route(kind, n) {
+    if (kind === 'event') return { tier: 1, why: 'events and transactions stay on the main thread, in order' };
+    if (kind === 'score') {
+      if (n < SMALL) return { tier: 1, why: 'small batch (' + n + ' < ' + SMALL + ')' };
+      if (worker.state === 'ready') return { tier: 2, why: 'batch of ' + n };
+      return { tier: 1, why: 'workers ' + worker.state + (worker.why ? ': ' + worker.why : '') };
+    }
+    if (kind === 'bits') {
+      if (n < GPU_MIN) return { tier: 1, why: 'small kernel (' + n + ' < ' + GPU_MIN + ' words)' };
+      var g = gpuDev();
+      return g.dev ? { tier: 3, why: n + ' words' } : { tier: 1, why: g.why };
+    }
+    return { tier: 1, why: 'unknown kind ' + kind + ': general work stays on tier 1' };
+  }
+
+  /* ---------- tier 1: one Exp7Lang call per item ---------- */
+  function argsAt(names, types, cols, i) {
+    var a = {};
+    for (var k = 0; k < names.length; k++) { var v = cols[k][i]; a[names[k]] = types[k] === 'int' ? Math.trunc(v) : v; }
+    return a;
+  }
+  function score1(c, fn, names, types, cols, atlas, from, to, out) {
+    for (var i = from; i < to; i++) {
+      var args = argsAt(names, types, cols, i);
+      var v = F.context('exec:' + c.name + ':' + fn, function () { return L.score(c, fn, args, atlas); }, function () {});
+      out[i] = v === FAIL ? NaN : typeof v === 'number' ? v : NaN;
+      if (v !== FAIL && typeof v !== 'number') rec('exec:' + c.name + ':' + fn, fn, 'item ' + i + ': the function gave ' + JSON.stringify(v) + ', not a number');
+    }
+  }
+
+  /* ---------- tier 2: the worker pool ---------- */
+  var WORKER = [
+    'var x=null,mod=null,enc=new TextEncoder(),dec=new TextDecoder();',
+    'function fresh(){return WebAssembly.instantiate(mod,{}).then(function(i){x=i.exports;});}',
+    'function where(f){return "line "+f.line+", col "+f.col+": "+f.code+", "+f.detail;}',
+    'function call(req){var b=enc.encode(JSON.stringify(req)),p=x.circuit_input(b.length);if(p===0)return{result:"failed",failure:{code:"REQUEST",detail:"the request is larger than 64 MiB",line:0,col:0}};',
+    ' new Uint8Array(x.memory.buffer,p,b.length).set(b);var n=x.circuit_run();return JSON.parse(dec.decode(new Uint8Array(x.memory.buffer,x.circuit_output(),n)));}',
+    'self.onmessage=function(e){var m=e.data;',
+    ' if(m.t==="init"){mod=m.mod;fresh().then(function(){self.postMessage({t:"ready",version:x.circuit_version()});},function(err){self.postMessage({t:"error",detail:String(err&&err.message)});});return;}',
+    ' var n=m.n,out=new Float64Array(n),fails=[],req=m.req,i,k;',
+    ' for(i=0;i<n;i++){var a={};for(k=0;k<m.names.length;k++){var v=m.cols[k][i];a[m.names[k]]=m.types[k]==="int"?Math.trunc(v):v;}req.args=a;var r;',
+    '  try{r=call(req);}catch(err){r={result:"failed",failure:{code:"TRAP",detail:"the circuit language trapped: "+err.message,line:0,col:0}};x=null;}',
+    '  if(x===null){out[i]=NaN;fails.push({i:m.from+i,detail:r.failure.detail});self.postMessage({t:"done",id:m.id,out:out,fails:fails,upto:i+1,broken:true},[out.buffer]);fresh();return;}',
+    '  if(r.result==="done"&&typeof r.value==="number"){out[i]=r.value;for(k=0;k<r.failed_tasks.length;k++)fails.push({i:m.from+i,detail:"a task failed alone: "+where(r.failed_tasks[k])});}',
+    '  else{out[i]=NaN;fails.push({i:m.from+i,detail:r.result==="done"?"the function gave "+JSON.stringify(r.value)+", not a number":(r.failure.kind==="fault"?"fault at ":"")+where(r.failure)});}}',
+    ' self.postMessage({t:"done",id:m.id,out:out,fails:fails,upto:n},[out.buffer]);};'
+  ].join('\n');
+  function drop(w, why) { w.terminate(); var i = worker.pool.indexOf(w); if (i >= 0) worker.pool.splice(i, 1); rec('exec:worker', 'worker', 'a worker was dropped (' + why + '); ' + worker.pool.length + ' left'); if (!worker.pool.length) { worker.state = 'off'; worker.why = why; } }
+  function off(why) { worker.state = 'off'; worker.why = why; worker.pool.forEach(function (w) { w.terminate(); }); worker.pool = []; rec('exec:worker', 'worker', 'tier 2 off, batches run on tier 1: ' + why); return false; }
+  /* workers() -> Promise<boolean>: starts the pool once; false (with tiers()[2].why) when there is none */
+  function workers() {
+    if (worker.booting) return worker.booting;
+    if (typeof root.Worker !== 'function') { worker.state = 'off'; worker.why = 'this page has no Worker'; return (worker.booting = Promise.resolve(false)); }
+    if (typeof root.Blob !== 'function' || !root.URL || typeof root.URL.createObjectURL !== 'function') { worker.state = 'off'; worker.why = 'no Blob URLs'; return (worker.booting = Promise.resolve(false)); }
+    worker.state = 'starting';
+    worker.booting = WebAssembly.compile(root.JRender.embedded('circuit-wasm')).then(function (m) {
+      worker.mod = m; worker.url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }));
+      var hc = root.navigator && root.navigator.hardwareConcurrency, size = Math.max(1, Math.min(POOL_MAX, (hc || 3) - 1)), made = [], err = null;
+      for (var i = 0; i < size && err === null; i++) {
+        /* a null-origin page (the data: viewer) refuses new Worker(blob:) with a SecurityError: the reason is kept and tier 2 is off */
+        try { made.push(new Worker(worker.url)); } catch (e) { err = e; }
+      }
+      if (err !== null) { made.forEach(function (w) { w.terminate(); }); return off('new Worker refused: ' + err.name + ': ' + err.message); }
+      return Promise.all(made.map(function (w) {
+        return new Promise(function (res) {
+          var t = setTimeout(function () { res('the worker did not start in 5 s'); }, 5000);
+          w.onmessage = function (e) { clearTimeout(t); res(e.data.t === 'ready' ? null : 'the worker could not start circuit-wasm: ' + e.data.detail); };
+          w.onerror = function (e) { clearTimeout(t); e.preventDefault(); res('the worker failed to load: ' + (e.message || 'error event')); };
+          w.postMessage({ t: 'init', mod: m });
+        });
+      })).then(function (whys) {
+        var bad = whys.filter(function (w) { return w !== null; });
+        worker.pool = made;
+        if (bad.length) return off(bad[0]);
+        made.forEach(function (w) { w.onmessage = null; w.onerror = null; });
+        worker.state = 'ready'; worker.why = ''; return true;
+      });
+    }, function (e) { return off('circuit-wasm did not compile: ' + e.message); });
+    return worker.booting;
+  }
+  var seq = 0;
+  function job(w, msg, transfer) {
+    return new Promise(function (res) {
+      msg.id = ++seq;
+      w.onmessage = function (e) { if (e.data.id === msg.id) { w.onmessage = null; w.onerror = null; res(e.data); } };
+      w.onerror = function (e) { e.preventDefault(); w.onmessage = null; w.onerror = null; res({ t: 'error', detail: e.message || 'worker error' }); };
+      w.postMessage(msg, transfer);
+    });
+  }
+  function score2(c, fn, names, types, cols, atlas, n, out) {
+    var ws = worker.pool, per = Math.ceil(n / ws.length), req = { op: 'score', src: c.src, owns: c.owns, listed: c.listed, libs: c.libs, name: fn, atlas: atlas };
+    return Promise.all(ws.map(function (w, wi) {
+      var a = wi * per, b = Math.min(n, a + per);
+      if (a >= b) return null;
+      var part = cols.map(function (col) { return col.slice(a, b); });
+      st.workerJobs++; st.workerItems += b - a;
+      return job(w, { t: 'job', req: req, names: names, types: types, cols: part, n: b - a, from: a }, part.map(function (p) { return p.buffer; })).then(function (r) {
+        var done = 0;
+        if (r.t === 'done') { out.set(r.upto === b - a ? r.out : r.out.subarray(0, r.upto), a); done = r.upto;
+          r.fails.forEach(function (f) { rec('exec:' + c.name + ':' + fn, fn, 'item ' + f.i + ': ' + f.detail); }); }
+        if (r.t !== 'done' || r.broken) { /* this worker broke: what it did not finish runs on tier 1 */
+          if (r.t !== 'done') drop(w, 'it broke mid-batch: ' + r.detail);
+          st.reroutes++; score1(c, fn, names, types, cols, atlas, a + done, b, out);
+        }
+      });
+    }));
+  }
+  /* scoreColumns(c, fn, names, types, cols, atlas, opt) -> Promise<Float64Array>: fn of loaded circuit c (Exp7Lang.load), a
+   * <computes> function, called once per row i with names[k] = cols[k][i] (types[k] 'int' or 'float'); NaN where that item
+   * fails (recorded). opt.tier 1 keeps it on the main thread. */
+  function scoreColumns(c, fn, names, types, cols, atlas, opt) {
+    var n = cols.length ? cols[0].length : 0, out = new Float64Array(n), t = now();
+    if (!cols.every(function (col) { return is(col, 'Float64Array') && col.length === n; }) || names.length !== cols.length || types.length !== cols.length) {
+      rec('exec:' + c.name + ':' + fn, fn, 'the columns are not Float64Arrays of one length, one per name and type'); out.fill(NaN); return Promise.resolve(out);
+    }
+    var want = opt && opt.tier === 1 ? 1 : 2;
+    return (want === 2 && n >= SMALL ? workers() : Promise.resolve(false)).then(function () {
+      var r = want === 1 ? { tier: 1 } : route('score', n);
+      st.routes[r.tier]++;
+      if (r.tier === 1) { score1(c, fn, names, types, cols, atlas, 0, n, out); lap('exec.t1', t); return out; }
+      return score2(c, fn, names, types, cols, atlas, n, out).then(function () { lap('exec.t2', t); return out; });
+    });
+  }
+
+  /* ---------- tier 3: WebGPU kernels on JRender's device ---------- */
+  var BITS = ['and', 'or', 'xor', 'andnot', 'popcount'];
+  var WG_BITS = '@group(0) @binding(0) var<storage,read> a: array<u32>;\n@group(0) @binding(1) var<storage,read> b: array<u32>;\n@group(0) @binding(2) var<storage,read_write> o: array<u32>;\n@group(0) @binding(3) var<uniform> u: vec4<u32>;\n' +
+    '@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) { let i = g.x + g.y * u.z; if (i >= u.x) { return; } let x = a[i]; let y = b[i]; var r = 0u;\n' +
+    ' switch u.y { case 0u: { r = x & y; } case 1u: { r = x | y; } case 2u: { r = x ^ y; } case 3u: { r = x & ~y; } case 4u: { r = countOneBits(x); } default: { r = 0u; } }\n o[i] = r; }';
+  var WG_LIFE = '@group(0) @binding(0) var<storage,read> s: array<u32>;\n@group(0) @binding(1) var<storage,read_write> d: array<u32>;\n@group(0) @binding(2) var<uniform> u: vec4<u32>;\n' +
+    'fn cell(x: i32, y: i32) -> u32 { let W = i32(u.x); let H = i32(u.y); let xx = u32((x + W) % W); let yy = u32((y + H) % H); return (s[yy * u.z + xx / 32u] >> (xx % 32u)) & 1u; }\n' +
+    '@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3<u32>) { let i = g.x; if (i >= u.z * u.y) { return; } let y = i32(i / u.z); let x0 = i32((i % u.z) * 32u); var r = 0u;\n' +
+    ' for (var b = 0; b < 32; b++) { let x = x0 + b; let n = cell(x-1,y-1) + cell(x,y-1) + cell(x+1,y-1) + cell(x-1,y) + cell(x+1,y) + cell(x-1,y+1) + cell(x,y+1) + cell(x+1,y+1);\n' +
+    '  let c = cell(x, y); if (n == 3u || (n == 2u && c == 1u)) { r = r | (1u << u32(b)); } }\n d[i] = r; }';
+  var pipes = new WeakMap();
+  function pipe(dev, key, code) {
+    var m = pipes.get(dev); if (!m) { m = {}; pipes.set(dev, m); }
+    if (!m[key]) m[key] = dev.createComputePipeline({ layout: 'auto', compute: { module: dev.createShaderModule({ code: code }), entryPoint: 'main' } });
+    return m[key];
+  }
+  var U = root.GPUBufferUsage || {}, MAPR = root.GPUMapMode ? root.GPUMapMode.READ : 1;
+  function bitsCpu(op, a, b) {
+    var o = new Uint32Array(a.length), i, k = BITS.indexOf(op);
+    for (i = 0; i < a.length; i++) { var x = a[i], y = b ? b[i] : 0;
+      o[i] = k === 0 ? x & y : k === 1 ? x | y : k === 2 ? x ^ y : k === 3 ? x & ~y : (function (v) { v = v - ((v >>> 1) & 0x55555555); v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (((v + (v >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; })(x); }
+    return o;
+  }
+  function readBack(dev, src, bytes) {
+    var rb = dev.createBuffer({ size: bytes, usage: U.MAP_READ | U.COPY_DST }), e = dev.createCommandEncoder();
+    e.copyBufferToBuffer(src, 0, rb, 0, bytes); dev.queue.submit([e.finish()]);
+    return rb.mapAsync(MAPR).then(function () { var o = new Uint32Array(rb.getMappedRange().slice(0)); rb.unmap(); rb.destroy(); return o; });
+  }
+  /* bits(op, a, b, opt) -> Promise<Uint32Array>: op one of and, or, xor, andnot (a and not b), popcount (per word of a; b unused).
+   * Tier 3 from GPU_MIN words when JRender has a GPU (opt.tier 1 or 3 to choose), otherwise tier 1; same answers. */
+  function bits(op, a, b, opt) {
+    var k = BITS.indexOf(op), n = a.length, t = now();
+    if (k < 0 || !(is(a, 'Uint32Array')) || (op !== 'popcount' && !(is(b, 'Uint32Array') && b.length === n))) {
+      rec('exec:bits', op, 'bits needs an op of ' + BITS.join(', ') + ' and Uint32Arrays of one length'); return Promise.resolve(FAIL);
+    }
+    var r = opt && opt.tier === 1 ? { tier: 1 } : opt && opt.tier === 3 ? (gpuDev().dev ? { tier: 3 } : { tier: 1 }) : route('bits', n);
+    st.routes[r.tier]++;
+    if (r.tier === 1 || n === 0) { var o = bitsCpu(op, a, b); lap('exec.t1', t); return Promise.resolve(o); }
+    var dev = gpuDev().dev, bytes = n * 4, groups = Math.ceil(n / 64), gx = Math.min(groups, 65535), gy = Math.ceil(groups / gx);
+    var mk = function (data) { var buf = dev.createBuffer({ size: bytes, usage: U.STORAGE | U.COPY_DST | U.COPY_SRC }); dev.queue.writeBuffer(buf, 0, data); return buf; };
+    var A = mk(a), B = mk(op === 'popcount' ? a : b), O = dev.createBuffer({ size: bytes, usage: U.STORAGE | U.COPY_SRC }), Ub = dev.createBuffer({ size: 16, usage: U.UNIFORM | U.COPY_DST });
+    dev.queue.writeBuffer(Ub, 0, new Uint32Array([n, k, gx * 64, 0]));
+    dev.pushErrorScope('validation');
+    var p = pipe(dev, 'bits', WG_BITS), e = dev.createCommandEncoder(), cp = e.beginComputePass();
+    cp.setPipeline(p); cp.setBindGroup(0, dev.createBindGroup({ layout: p.getBindGroupLayout(0), entries: [A, B, O, Ub].map(function (buf, i) { return { binding: i, resource: { buffer: buf } }; }) }));
+    cp.dispatchWorkgroups(gx, gy); cp.end(); dev.queue.submit([e.finish()]); st.gpuJobs++;
+    return dev.popErrorScope().then(function (err) {
+      if (err) { [A, B, O, Ub].forEach(function (x) { x.destroy(); }); rec('exec:gpu', op, 'the bits kernel failed (' + err.message + '); this job ran on tier 1'); st.reroutes++; return bitsCpu(op, a, b); }
+      return readBack(dev, O, bytes).then(function (o) { [A, B, O, Ub].forEach(function (x) { x.destroy(); }); lap('exec.t3', t); return o; });
+    });
+  }
+  function lifeCpu(s, W, H) {
+    var wpr = W / 32, d = new Uint32Array(s.length);
+    var cell = function (x, y) { x = (x + W) % W; y = (y + H) % H; return (s[y * wpr + (x >>> 5)] >>> (x & 31)) & 1; };
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var n = cell(x - 1, y - 1) + cell(x, y - 1) + cell(x + 1, y - 1) + cell(x - 1, y) + cell(x + 1, y) + cell(x - 1, y + 1) + cell(x, y + 1) + cell(x + 1, y + 1);
+      if (n === 3 || (n === 2 && cell(x, y))) d[y * wpr + (x >>> 5)] |= (1 << (x & 31)) >>> 0;
+    }
+    return d;
+  }
+  /* life(W, H, init, opt) -> a bit-packed Life simulation (W a multiple of 32; init Uint32Array of W/32*H words), GPU-resident
+   * on tier 3: { tier, steps(), step(n), encode(enc), attach(renderer), detach(), read() -> Promise<Uint32Array>, destroy() }.
+   * attach puts one step per frame into the renderer's frame encoder before its render pass; nothing is read back per frame.
+   * Tier 1 (no JRender GPU, or opt.tier 1): the same object, each step on the CPU. Failable (bad sizes), recorded. */
+  function life(W, H, init, opt) {
+    if (!(W > 0 && W % 32 === 0 && H > 0 && is(init, 'Uint32Array') && init.length === W / 32 * H)) { rec('exec:life', 'life', 'life needs W a multiple of 32, H > 0 and W/32*H words'); return FAIL; }
+    var g = gpuDev(), useGpu = !(opt && opt.tier === 1) && !!g.dev, n = 0, att = [], dead = false;
+    st.routes[useGpu ? 3 : 1]++;
+    var sim = { tier: useGpu ? 3 : 1, steps: function () { return n; } };
+    sim.attach = function (r) { if (!r.prepass) r.prepass = []; var f = function (enc) { st.frames++; sim.encode(enc); }; r.prepass.push(f); att.push([r, f]); return sim; };
+    sim.detach = function () { att.forEach(function (p) { var i = p[0].prepass.indexOf(p[1]); if (i >= 0) p[0].prepass.splice(i, 1); }); att = []; return sim; };
+    if (!useGpu) {
+      var s = init.slice();
+      sim.why = g.why || 'tier 1 asked for';
+      sim.step = function (k) { for (var i = 0; i < (k || 1); i++) { s = lifeCpu(s, W, H); n++; } return sim; };
+      sim.encode = function () { if (!dead) sim.step(1); };
+      sim.read = function () { return Promise.resolve(s.slice()); };
+      sim.destroy = function () { sim.detach(); dead = true; };
+      return sim;
+    }
+    var dev = g.dev, words = init.length, bytes = words * 4, p = pipe(dev, 'life', WG_LIFE);
+    var bufs = [0, 1].map(function () { return dev.createBuffer({ size: bytes, usage: U.STORAGE | U.COPY_DST | U.COPY_SRC }); }), Ub = dev.createBuffer({ size: 16, usage: U.UNIFORM | U.COPY_DST });
+    dev.queue.writeBuffer(bufs[0], 0, init); dev.queue.writeBuffer(Ub, 0, new Uint32Array([W, H, W / 32, 0]));
+    var bg = [0, 1].map(function (i) { return dev.createBindGroup({ layout: p.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: bufs[i] } }, { binding: 1, resource: { buffer: bufs[1 - i] } }, { binding: 2, resource: { buffer: Ub } }] }); });
+    var groups = Math.ceil(words / 64);
+    sim.encode = function (enc) { if (dead) return; var cp = enc.beginComputePass(); cp.setPipeline(p); cp.setBindGroup(0, bg[n & 1]); cp.dispatchWorkgroups(groups); cp.end(); n++; };
+    sim.step = function (k) { var e = dev.createCommandEncoder(); for (var i = 0; i < (k || 1); i++) sim.encode(e); dev.queue.submit([e.finish()]); return sim; };
+    sim.read = function () { return readBack(dev, bufs[n & 1], bytes); };
+    sim.destroy = function () { sim.detach(); dead = true; bufs.forEach(function (b) { b.destroy(); }); Ub.destroy(); };
+    return sim;
+  }
+
+  root.Exp7Exec = Object.freeze({
+    SMALL: SMALL, GPU_MIN: GPU_MIN, route: route, tiers: tiers, workers: workers, scoreColumns: scoreColumns, bits: bits, life: life,
+    lifeCpu: lifeCpu, stats: function () { return JSON.parse(JSON.stringify(st)); }
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script data-exp7-shared="atlas-apps">
 /* Exp7AtlasApps: apps as data, with one owner for each part of the atlas (docs/circuit-language.md "Apps in the atlas",
  * phase A1, 1.8.132; the apps talk, Matthew 2026-11-29). An app is data, not code: a record whose circuit is Exp7
@@ -18102,7 +18368,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.178",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.179",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}

@@ -28,3 +28,39 @@ lists any such app. If Matthew prefers a version bump, that is a one-line change
 
 An int inside a circuit is 64 bits; an int given back across the JSON boundary is still held to 2^53 (phase 3's binary codec is
 where that ceiling goes away for storage).
+
+## Phase 2, 1.8.179: three execution tiers (Exp7Exec)
+
+New `exp7-exec` block (`window.Exp7Exec`), plus one change to the JRender host (`Renderer.prepass`, packed from exp7-jrender
+`src/jrender.js`).
+
+| Tier | Runs | What goes there | Falls back to |
+|---|---|---|---|
+| 1, main thread | circuit-wasm (Exp7Lang), JFEngine WASM SIMD | every `<transacts>`/`<decides>` handler and event, in order; any score batch under `SMALL` (256) items; anything general | (none: this is the floor) |
+| 2, Worker pool | one circuit-wasm instance per worker (the compiled module posted to it), up to 4 workers | score batches of one `<computes>` function from 256 items (`Exp7Exec.scoreColumns`): the columns go as `Float64Array` slices moved with `postMessage(msg, [buffers])` (Transferable; no SharedArrayBuffer, so no cross-origin isolation needed) and come back the same way | tier 1 when `new Worker` is refused or missing (reason in `tiers()[2].why`, recorded once as `exec:worker`); a worker that breaks mid-batch is dropped and its unfinished part runs on tier 1 |
+| 3, WebGPU compute | JRender's own `GPUDevice` (`JRViews.gc().dev`; no second device) | uniform bulk bit-vector kernels only: `Exp7Exec.bits` (and, or, xor, andnot, popcount over `Uint32Array` words) from `GPU_MIN` (16,384) words, and `Exp7Exec.life`, a bit-packed cellular automaton kept on the GPU whose step is encoded into JRender's frame command encoder before the render pass (`sim.attach(renderer)`); nothing is read back per frame, `sim.read()` is the one explicit readback | tier 1, same answers, when JRender has no GPU (or the device is lost); a kernel that fails validation runs that job on tier 1, recorded as `exec:gpu` |
+
+No Atlas logic goes to the GPU: tier 3 takes only the fixed WGSL kernels above, never circuit code. JFEngine keeps its own
+worker pool and GPU path (`jf-engine`, `jfactor`), unchanged; it creates its own device, so moving it onto JRender's is [OPEN].
+
+Not done in this phase [OPEN]: `<suspends>` Exp7Lang functions awaiting a tier 2 or 3 job from inside a circuit (the
+language's runtime is synchronous; jobs are started from JS hosts); routing `Exp7Lower`'s batch scores and the composer's
+alternatives through `scoreColumns` by default (both still call tier 1 directly).
+
+Measured (exp7-jrender `tools/bench/chrome-exec.mjs`, headless Chrome 157 on the box, SwiftShader; [MEAS] for that machine
+only, GPU numbers [MOCK] as evidence of any real GPU; Safari, Shortcuts and the Mac are [USER-HW]):
+
+| Job | Tier 1 | Routed | Same answers |
+|---|---|---|---|
+| 64-item score batch | 10.7 ms | tier 1 | yes |
+| 1,000-item score batch | 56.9 ms | tier 2, 17.8 ms | yes |
+| 10,000-item score batch | 338.3 ms | tier 2, 96.9 ms | yes |
+| xor, 2^20 words | 26.1 ms | tier 3, 151.7 ms (SwiftShader is a CPU) | yes |
+| popcount, 2^20 words | 28.8 ms | tier 3, 111 ms | yes |
+| Life 256x256, 60 frames attached to the test page's renderer | (CPU 60 steps 79.9 ms) | tier 3: 60 steps through `prepass`, **0 mapAsync during the frames**, one read equal to the CPU's | yes |
+
+On SwiftShader the GPU tier is slower than tier 1 because the "GPU" is the same CPU; whether `GPU_MIN` is right on a real GPU
+(Matthew's Mac) is [USER-HW]. In a data: URL page (origin null, the viewer's case) **Chrome allowed** `new Worker(blob:)` (tier 2
+ran, same scores) and had no `navigator.gpu` (tier 3 off, tier 1 used); the refused-Worker path is checked with a stand-in
+that throws SecurityError (exp7-jrender `tests/layer-exec.mjs`, [MOCK]). What WebKit does in Shortcuts' data: viewer is
+[USER-HW].
