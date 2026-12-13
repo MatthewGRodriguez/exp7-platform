@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-13 CT, Claude (text alignment and the props a component takes, 1.8.176)
+
+- Matthew's agent gave a Note in his Budget instance `align: center` and nothing changed, with no failure: a screens part could carry any prop, and one its component didn't read was dropped silently. He chose the order: the 1.8.175 fixes first, then text alignment.
+- Done in 1.8.176 (composer 10, language 14, no Rust change): Note, Heading and Title take align (start, center or end, start when none), placed in the part's own box, so bounds and shrink to fit are unchanged. Every component lists the props it takes; a part with any other prop, or an align that isn't one of the three, fails (strict fail and carry on: in an app's layout its section fails alone and the others draw where they were; in Budget's shipped column the screen fails, as any failing part made it before).
+- The agent's prompt now lists each component and its props (step 10), and the composer refuses an agent's screens with a prop a component doesn't take, saying where, before they can be tried.
+- Honest limit: Budget's facts are still JS.
+- Shown: jrender tests (static: props lists, takes, align at start/center/end in the same box; screens-data: the section left out alone in free boxes; composer: the check and the prompt).
+
 ### 2026-12-12 20:01 CT, Claude (copies and instances work after edits, 1.8.175)
 
 - Matthew: "the composer is able to copy the budget app, but it doesn't work functionally especially if I make changes". Reproduced in Chrome on his Mac with made-up data: an untouched copy and instance work; two breaks after edits. He chose "Fix both first" (text alignment waits).
