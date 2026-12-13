@@ -1,4 +1,4 @@
-/* JRender: jrender-exp7/jrender.classic.js + dl-index host (JRender branch dl-index b9423a3 + paint/stroke; exp7-jrender group transforms + wrap baselines; group pose and opacity, shared frames, gradient transforms, tile paint; wasm 299098 B, sha256 815aff381b9ebac168e8f954433c17447e8c55ce04058e623e9906bf6578dd55) */
+/* JRender: jrender-exp7/jrender.classic.js + dl-index host (JRender branch dl-index b9423a3 + paint/stroke; exp7-jrender group transforms + wrap baselines; group pose and opacity, shared frames, gradient transforms, tile paint; wasm 302784 B, sha256 7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0) */
 /* jrender.classic.js: generated from jrender.js by tools/exp7/build_classic.py, then edited by hand for the indexed DL core
    (buffer growth by GPU copy, frame budget); jrender.js was not on this machine. See runtime/DL-INDEX.md. */
 (function (root) {

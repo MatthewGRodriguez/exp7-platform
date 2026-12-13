@@ -757,3 +757,11 @@
 - `tests/layer-resident.mjs` (layer `resident`, 18 checks): Budget's real circuit through its handle, handle sharing, the bound, `scoreRows`, `resident`, and `Exp7Codec`.
 - `tests/layer-exec.mjs`: tier-2 batches of 2,500 items (SMALL is now 2,048). `tests/layer-lang.mjs`: the one-try check follows the column buffer.
 - `provenance/bench/phase3-*.json`: the bench re-run back to back with 1.8.177, and the Chrome tier check.
+
+## 2026-12-13 — runtime upgrade phase 4 (exp7-platform 1.8.181): hygiene, provenance, viewer, app-data audit
+
+- `src/jrender.js` header: the core wasm is 302,784 B, sha256 `7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0` (it named an older 299,098 B build). The lean's `jr-asset-sizes` block is corrected in exp7-platform 1.8.181.
+- New `tools/build_manifest.py --lean LEAN [--out OUT] [--check]`: lists every embedded block of the lean (key, size, SHA-256, upstream), checks the blocks built from `src/` and `rust/web/` byte-for-byte, and checks the size labels against the bytes. exp7-platform keeps its output as `docs/build-manifest.json`.
+- `provenance/manifest.json` regenerated with `tools/extract.py --platform` against the phase 4 platform commit, so the testpage layer has a real source sha and release.
+- New `tools/audit-app-data.mjs CHECKOUT [--lean LEAN] [--json OUT]`: a diagnostic schema audit of exp7-app-data. It writes nothing and migrates nothing. The result against `a4fc63e` is in `provenance/audit/exp7-app-data-a4fc63e.json`: 18 ok, 3 info, 0 warnings, 0 errors.
+- New `tests/layer-viewer.mjs` (the `viewer` layer): the public viewer and the platform's viewer code under a stand-in fetch and IndexedDB: tip cache, 403/429 until reset, stale-tip and cached-platform launch, never unverified bytes [MOCK].
