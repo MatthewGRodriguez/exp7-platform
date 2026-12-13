@@ -734,3 +734,14 @@
 - `rust/lang/tests/lang.rs`: three tests (the operations, checked at load, a full adder as a combinational circuit). `cargo test`: 65 passed.
 - `rust/web/circuit.wasm`: rebuilt with `rust/tools/build_lang.sh` (rustc 1.97.0, wasm-opt 123), 387,194 B.
 - `tests/layer-lower.mjs` (layer `lower`): exp7-platform's `Exp7Lower` gives JBlueprint's score on 300 random graphs (1,800 scores, NaN where it gives NaN); graphs it can't lower fail alone; a 4-bit adder in the lean; the views runtime stops a pass cascade at 64 and records it.
+
+## 2026-12-13 — runtime upgrade phase 2: three execution tiers (exp7-platform 1.8.179)
+
+- `src/jrender.js`, `rust/web/jrender.classic.js`: `Renderer.prepass`. This is an optional list of `f(encoder)`; `present()` calls each one with its frame command encoder before `beginRenderPass`, so compute work shares the frame's encoder and submit. Nothing is read back per frame. Packed into the lean with `tools/pack.py`; `tools/check_host_sync.py` passes. `provenance/manifest.json` is still stale since 1.8.175 (Phase 4).
+- `tests/layer-exec.mjs` (layer `exec`, 19 checks):
+  - routing;
+  - tier 1 equals one Exp7Lang call per item, and failing items are recorded alone;
+  - tier 2 through a stand-in Worker in its own vm context: same scores, Transferable columns detached on the sender, a refused Worker (SecurityError) falls back to tier 1, a worker that breaks mid-batch is dropped and its part runs on tier 1;
+  - bit kernels and Life on tier 1 when there is no GPU;
+  - the prepass hook in the lean.
+- `tools/bench/chrome-exec.mjs`: real Workers and WebGPU in headless Chrome (SwiftShader). Covers tier 2 vs tier 1 batches, tier 3 bit kernels vs tier 1, a GPU-resident Life attached to the test page's renderer (0 mapAsync during frames, one read equal to the CPU's), and a data: URL page (origin null). Results are in `provenance/bench/phase2-1.8.179-chrome-exec.json`; [MEAS] box only, GPU [MOCK].
