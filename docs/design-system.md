@@ -349,8 +349,9 @@ A screen's parts read its scope, which until 1.8.178 only the app's JavaScript f
 `args` its parameters, worked out in the scope. The record the function gives joins the scope. The screen fails alone when the
 function fails, gives something other than a record, or gives a name the scope already has. Budget's day actions screen takes
 its marks (`marked`, `pref`, `off`) from `Budget.Marks`, and from 1.8.179 its cash list takes its rows (`cash.rows`) from
-`Budget.Cash`. Details in `docs/circuit-language.md` "A screen's facts from the app's circuit" and "The cash list's facts from
-Budget's circuit".
+`Budget.Cash`, and from 1.8.181 its monthly screen takes its groups from `Budget.Monthly`. Details in
+`docs/circuit-language.md` "A screen's facts from the app's circuit", "The cash list's facts from Budget's circuit" and "The
+monthly screen's facts from Budget's circuit".
 
 ---
 
