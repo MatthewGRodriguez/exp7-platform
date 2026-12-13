@@ -742,3 +742,10 @@
 - `tests/fixtures/screens.mjs`: a screen case may change the atlas before the views are made (`prep`).
 - `tests/layer-screens-data.mjs`: Budget's cash list screen takes its rows from `Budget.Cash`; a new cash list case (owned, no kind and no as-of day, no amount) compared with the screens as code (1.8.164), each made-up atlas; `Budget.Cash` on a made-up atlas: the board's order, cash, owned and neither, and left out alone a bare id, an item that is not there, has no values or no amount, has only a `cost`, an amount saved as text, or `alts: null`; an empty board; no asset board, or one that is not there, fails.
 - No change to `src/` or `rust/`.
+
+## 2026-12-13 — language 15, days of the calendar (Exp7 1.8.180)
+
+- `rust/lang`: language 15. Exp7's library gains the calendar: a day is an int, the days since 1970-01-01 (proleptic Gregorian, no time of day or zone). `Day[S]` reads `YYYY-MM-DD` (exactly ten characters, a real date) and `DayText[D]` writes it, 0000-01-01 to 9999-12-31; each fails `DATE` otherwise. `Weekday(D)` (Sunday 0), `MonthDay(D)` and `MonthLength(D)` can't fail, for any int. `VERSION` is 15.
+- `rust/lang/tests/lang.rs`: `calendar_days`: known days, leap days, text that isn't a day, every day of 1600 to 2400 there and back, the ends, ints far past 9999, and the brackets and failure-context checks.
+- Build: rustc 1.97.0, wasm32-unknown-unknown, wasm-opt version_123 (binaryen 123.0.0) via `rust/tools/build_lang.sh` (main rebuilt byte for byte first, `371fc296...`): `rust/web/circuit.wasm` 390,236 bytes, sha256 `771eb8b01d891570351aa25efcb5ca1a87247a0baa03ad3a67a0f511ba91df55`, embedded in the exp7-platform 1.8.180 lean by `tools/embed_lang.py`.
+- `tests/layer-lang.mjs`: the language is version 15; an app record written for language 14 is refused; the calendar built-ins held against JavaScript's calendar for every day from 2023-10-24 to 2028-03-10, and their failures. `tests/layer-composer.mjs`: its made-up app records are language 15.

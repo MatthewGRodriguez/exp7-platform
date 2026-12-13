@@ -1033,6 +1033,48 @@ fn whole(r: f64, pos: Pos) -> R<Val> {
     Ok(Val::Int(r as i64))
 }
 
+/// The calendar (language 15): a day is an int, the days since 1970-01-01 in the proleptic Gregorian calendar, with no
+/// time of day and no time zone. Days run from 0000-01-01 to 9999-12-31, the days a "YYYY-MM-DD" text can name.
+const FIRST_DAY: i64 = -719_528;
+const LAST_DAY: i64 = 2_932_896;
+fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (m + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
+}
+fn civil_from_days(z: i64) -> (i128, i64, i64) {
+    // in i128, so any int has its day: the year of an int far past 9999 still fits in an int
+    let z = z as i128 + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+    (y, m as i64, d as i64)
+}
+fn month_length(y: i128, m: i64) -> i64 {
+    match m { 4 | 6 | 9 | 11 => 30, 2 => if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 { 29 } else { 28 }, _ => 31 }
+}
+/// `Day[S]`: the day "YYYY-MM-DD" names, exactly ten characters, a real date; anything else fails (`DATE`).
+fn day_of(s: &str, pos: Pos) -> R<Val> {
+    let b = s.as_bytes();
+    let dig = |i: usize| b[i].is_ascii_digit();
+    if b.len() != 10 || b[4] != b'-' || b[7] != b'-' || ![0, 1, 2, 3, 5, 6, 8, 9].iter().all(|&i| dig(i)) {
+        return soft("DATE", pos, format!("{:?} isn't a day written YYYY-MM-DD", s));
+    }
+    let n = |r: std::ops::Range<usize>| s[r].parse::<i64>().unwrap_or(0);
+    let (y, m, d) = (n(0..4), n(5..7), n(8..10));
+    if !(1..=12).contains(&m) || d < 1 || d > month_length(y as i128, m) { return soft("DATE", pos, format!("{} is not a day of the calendar", s)); }
+    Ok(Val::Int(days_from_civil(y, m, d)))
+}
+
 fn builtin(name: &str, a: Vec<Val>, pos: Pos) -> R<Val> {
     let wrong = || hard("TYPE", pos, format!("{} can't take {}", name, a.iter().map(|x| x.kind()).collect::<Vec<_>>().join(" and ")));
     match (name, a.as_slice()) {
@@ -1062,6 +1104,15 @@ fn builtin(name: &str, a: Vec<Val>, pos: Pos) -> R<Val> {
             } else { wrong() }
         }
         ("ToString", [x]) => Ok(Val::Str(to_text(x, "ToString", pos)?)),
+        ("Day", [Val::Str(x)]) => day_of(x, pos),
+        ("DayText", [Val::Int(n)]) => {
+            if *n < FIRST_DAY || *n > LAST_DAY { return soft("DATE", pos, format!("day {} is past the days YYYY-MM-DD can name", n)); }
+            let (y, m, d) = civil_from_days(*n);
+            Ok(Val::Str(format!("{:04}-{:02}-{:02}", y, m, d)))
+        }
+        ("Weekday", [Val::Int(n)]) => Ok(Val::Int((n.rem_euclid(7) + 4) % 7)),
+        ("MonthDay", [Val::Int(n)]) => Ok(Val::Int(civil_from_days(*n).2)),
+        ("MonthLength", [Val::Int(n)]) => { let (y, m, _) = civil_from_days(*n); Ok(Val::Int(month_length(y, m))) }
         _ => wrong(),
     }
 }

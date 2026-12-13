@@ -18,6 +18,7 @@
  * debt and cash form (phase B13), then the boards' own saves: a rename, Remove, the debt a payment pays, and resources (phase
  * B14), then the boards' remaining saves: the sign, Set values, a new item category and a choice taken off (phase B15),
  * then the calendar's saves: a day, a span or a repeat put on it, and Remove on the selected days (phase B16).
+ * Version 15 (1.8.180): days of the calendar, Day, DayText, Weekday, MonthDay and MonthLength.
  * The language is Rust compiled to WebAssembly (rust/lang, its own tests in rust/lang/tests); this layer checks the module the
  * lean embeds and the platform's host, Exp7Lang: strict fail and carry on at every level (a declaration, a handler, a score, an op,
  * the module itself), rollback, nesting in Exp7Fail contexts, and that nothing throws past the one WebAssembly boundary. */
@@ -96,11 +97,32 @@ export async function layerLang(load) {
   const blk = W.__blocks.find(b => b.id === 'circuit-wasm'), host = (W.__blocks.find(b => b.key === 'circuit-lang') || {}).code || '';
   C.ok('the lean embeds circuit-wasm', !!blk && blk.enc === 'b91');
   C.ok('the embedded module is rust/web/circuit.wasm', !!blk && sha(W.JRender.b91ToBytes(blk.code)) === sha(fs.readFileSync(WASM)), blk && sha(W.JRender.b91ToBytes(blk.code)));
-  C.ok('Exp7Lang starts (language version 14: -= takes entries out of a map)', (await L.ready) === true && L.status() === 'ready' && L.version() === 14, L.status());
+  C.ok('Exp7Lang starts (language version 15: days of the calendar)', (await L.ready) === true && L.status() === 'ready' && L.version() === 15, L.status());
   C.ok('Exp7Fail knows CIRCUIT_INVALID and CIRCUIT_FAILED', F.CODES.indexOf('CIRCUIT_INVALID') >= 0 && F.CODES.indexOf('CIRCUIT_FAILED') >= 0);
   C.ok('circuit-lang: no throw', !/\bthrow\b/.test(host));
   C.ok('circuit-lang: one try, around the WebAssembly calls only', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var p = x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
   C.ok('circuit-lang: no || defaults', !/(?:[^=!<>]=|\breturn)\s[^;\n]*\|\|/.test(host.replace(/\/\*[\s\S]*?\*\//g, '')));
+
+  /* language 15 (Exp7 1.8.180): days of the calendar. A day is an int, the days since 1970-01-01; Day and DayText can
+   * fail (DATE), Weekday, MonthDay and MonthLength can't. Each is held against JavaScript's own calendar. */
+  {
+    F.clear();
+    const cal = L.load('cal', 'D(S:string)<computes><decides>:int = Day[S]\nT(N:int)<computes><decides>:string = DayText[N]\nW(N:int)<computes>:int = Weekday(N)\nM(N:int)<computes>:int = MonthDay(N)\nLen(N:int)<computes>:int = MonthLength(N)\nFirst(Mo:string)<computes><decides>:int = Day["{Mo}-01"]\nBad()<computes>:int = Day["2026-01-01"]\nBad2()<computes><decides>:int = Day("2026-01-01")\n', []);
+    C.ok('language 15: the calendar built-ins load; Day outside a failure context and Day with parentheses are refused', cal !== F.FAIL
+      && cal.invalid.map(b => b.name + ':' + b.code).join() === 'Bad:FAILABLE_OUTSIDE,Bad2:CALL_BRACKETS', JSON.stringify(cal && cal.invalid));
+    const at = atlasOf(), sc = (f, a) => L.score(cal, f, a, at), two = n => (n < 10 ? '0' : '') + n;
+    let bad = [];
+    for (let d = -800; d < 800; d += 1) {
+      const js = new Date(Date.UTC(2026, 0, 1 + d)), txt = js.getUTCFullYear() + '-' + two(js.getUTCMonth() + 1) + '-' + two(js.getUTCDate()), n = Math.round(js.getTime() / 86400000);
+      const len = new Date(Date.UTC(js.getUTCFullYear(), js.getUTCMonth() + 1, 0)).getUTCDate();
+      if (sc('D', { S: txt }) !== n || sc('T', { N: n }) !== txt || sc('W', { N: n }) !== js.getUTCDay() || sc('M', { N: n }) !== js.getUTCDate() || sc('Len', { N: n }) !== len) bad.push(txt);
+    }
+    C.ok('language 15: Day, DayText, Weekday, MonthDay and MonthLength agree with JavaScript\'s calendar for every day from 2023-10-24 to 2028-03-10', bad.length === 0, bad.slice(0, 5).join());
+    C.ok('language 15: Day["1970-01-01"] is 0, and a month YYYY-MM starts on Day["{M}-01"]', sc('D', { S: '1970-01-01' }) === 0 && sc('First', { Mo: '2028-02' }) === Math.round(Date.UTC(2028, 1, 1) / 86400000));
+    bad = ['2026-02-29', '2026-1-01', '2026-01-01T00', '2026/01/01', ' 2026-01-01', '', '2026-13-01'].filter(x => sc('D', { S: x }) !== F.FAIL);
+    C.ok('language 15: Day fails on text that isn\'t a day written YYYY-MM-DD, and DayText past 9999-12-31', bad.length === 0 && sc('T', { N: 2932897 }) === F.FAIL && sc('T', { N: 2932896 }) === '9999-12-31'
+      && sc('First', { Mo: '2026-2' }) === F.FAIL, bad.join());
+  }
 
   /* the doc's three handlers and their subscriptions */
   F.clear();
@@ -499,20 +521,21 @@ Pay.Subscribe(Paid)
   const A = W.Exp7AtlasApps, appsHost = (W.__blocks.find(b => b.key === 'atlas-apps') || {}).code || '';
   C.ok('atlas-apps: no throw, no try, no || defaults', appsHost.length > 0 && !/\bthrow\b/.test(appsHost) && !/\btry\s*\{/.test(appsHost)
     && !/(?:[^=!<>]=|\breturn)\s[^;\n]*\|\|/.test(appsHost.replace(/\/\*[\s\S]*?\*\//g, '')));
-  const rec = (id, more) => Object.assign({ format: 'exp7-app/3', id: id, name: id, language: 14, owns: [], using: [], uses: [], views: [], circuit: 'A()<computes>:int = 1\n', base: null }, more);
+  const rec = (id, more) => Object.assign({ format: 'exp7-app/3', id: id, name: id, language: 15, owns: [], using: [], uses: [], views: [], circuit: 'A()<computes>:int = 1\n', base: null }, more);
   const choresApp = rec('chores', { name: 'Chores', owns: ['chores'], circuit: CHORES });
   F.clear();
   const got = A.load({ builtIn: [choresApp], atlas: [
     rec('ledger', { owns: ['ledger', 'chores'], using: ['chores'], uses: ['/chores/Tasks.Done', '/chores/Tasks.Count', '/notes/Tasks.Done'], circuit: fin }),
-    rec('old', { language: 10 }), { format: 'exp7-app/3', id: 'half' }, rec('chores'), rec('extra', { more: 1 }),
+    rec('old', { language: 10 }), rec('was14', { language: 14 }), { format: 'exp7-app/3', id: 'half' }, rec('chores'), rec('extra', { more: 1 }),
     rec('ring1', { using: ['ring2'] }), rec('ring2', { using: ['ring1'] }), rec('waits', { using: ['ring1', 'gone'] })] });
   const ctx = F.records().map(r => r.context + ':' + r.code);
   C.ok('apps: the good apps load, each with the parts it owns; a built-in\'s part stays the built-in\'s', got !== F.FAIL
     && Object.keys(got.apps).sort().join() === 'chores,ledger,ring1,ring2,waits' && JSON.stringify(got.owners) === '{"chores":"chores","ledger":"ledger"}'
     && got.apps.chores.builtIn === true && got.apps.ledger.owns.join() === 'ledger' && got.apps.ledger.circuit.owns.join() === 'ledger', JSON.stringify(got && got.owners));
   C.ok('apps: a record that isn\'t one, a language that doesn\'t match and an id a built-in has each keep only that app out (APP_INVALID)',
-    ['apps:old:APP_INVALID', 'apps:half:APP_INVALID', 'apps:extra:APP_INVALID', 'apps:chores:APP_INVALID'].every(c => ctx.indexOf(c) >= 0)
-    && /written for language version 10; the language is version 14$/.test(F.records().find(r => r.context === 'apps:old').detail), JSON.stringify(ctx));
+    ['apps:old:APP_INVALID', 'apps:was14:APP_INVALID', 'apps:half:APP_INVALID', 'apps:extra:APP_INVALID', 'apps:chores:APP_INVALID'].every(c => ctx.indexOf(c) >= 0)
+    && /written for language version 10; the language is version 15$/.test(F.records().find(r => r.context === 'apps:old').detail)
+    && /written for language version 14; the language is version 15$/.test(F.records().find(r => r.context === 'apps:was14').detail), JSON.stringify(ctx));
   C.ok('apps: a claim on a built-in\'s part fails alone, and the app loads without it', ctx.indexOf('apps:ledger:owns:chores:APP_INVALID') >= 0);
   C.ok('apps: a shared write function the app lists is kept only when it is a <transacts> function of an app it uses',
     got.apps.ledger.uses.join() === '/chores/Tasks.Done' && ctx.indexOf('apps:ledger:uses:/chores/Tasks.Count:APP_INVALID') >= 0 && ctx.indexOf('apps:ledger:uses:/notes/Tasks.Done:APP_INVALID') >= 0, JSON.stringify(ctx));

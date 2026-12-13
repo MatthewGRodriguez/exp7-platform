@@ -195,14 +195,14 @@ export async function layerComposer(load) {
 
   /* another app writes views only through the composer's shared write function */
   F.clear();
-  const mine = { format: 'exp7-app/3', base: null, id: 'scenes', name: 'Scenes', language: 14, owns: [], using: ['composer'], uses: ['/composer/Layers.Add'], views: [],
+  const mine = { format: 'exp7-app/3', base: null, id: 'scenes', name: 'Scenes', language: 15, owns: [], using: ['composer'], uses: ['/composer/Layers.Add'], views: [],
     circuit: 'using { /composer/Layers }\natlas := struct{views:[string]view}\n'
       + 'Place(V:string, I:string, N:string)<transacts><decides>:void = Add[V, I, N, 0.0, 0.0, 100.0, 100.0, 0.0]\nPlaceIt.Subscribe(Place)\n' };
   const both = A.load({ builtIn: built.apps, atlas: [mine] });
   const at = { views: { home: { name: 'Home', layers: [{ id: 'sky', name: 'Sky', box: B0, depth: 1 }] } } };
   const n = both === F.FAIL ? null : L.fire(both.apps.scenes.circuit, 'PlaceIt', { V: 'home', I: 'moon', N: 'Moon' }, at, L.apply(at));
   C.ok('a person\'s app that lists /composer/Layers.Add adds a layer on top, as the composer does', !!n && n.done === 1 && at.views.home.layers.map(l => l.id).join() === 'moon,sky' && F.records().length === 0, JSON.stringify(F.records()));
-  const sets = { format: 'exp7-app/3', base: null, id: 'grabber', name: 'Grabber', language: 14, owns: ['views'], using: [], uses: [], views: [], circuit: 'atlas := struct{views:[string]int}\nWipe()<transacts><decides>:void = { set Atlas.views = map{} }\nW.Subscribe(Wipe)\n' };
+  const sets = { format: 'exp7-app/3', base: null, id: 'grabber', name: 'Grabber', language: 15, owns: ['views'], using: [], uses: [], views: [], circuit: 'atlas := struct{views:[string]int}\nWipe()<transacts><decides>:void = { set Atlas.views = map{} }\nW.Subscribe(Wipe)\n' };
   F.clear(); const grab = A.load({ builtIn: built.apps, atlas: [sets] });
   C.ok('a person\'s app that claims views is refused the claim: the composer owns it', grab !== F.FAIL && grab.owners.views === 'composer' && F.records().some(x => x.context === 'apps:grabber:owns:views'), JSON.stringify(F.records()));
   /* the bridge (phase 4) */
