@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-13 CT, Claude (a screen's facts from the app's circuit, 1.8.178)
+
+- Matthew paused, then said "keep going" toward his first goal (the composer able to make Budget). The next blocker: every screen's facts, what it reads from the atlas, were Budget's JavaScript, so an agent could change how a screen looks but not what it knows.
+- Done in 1.8.178 (composer 10, language 14, no Rust change): a one-column screen may be `{ parts, facts }`, `facts` exactly `{ fn, args }`; the record a `<computes>` or `<reads>` function of the app's circuit gives joins the screen's scope. Strict fail and carry on, the screen alone: a failing function, no record, or a name the scope already has.
+- First screen moved: Budget's day actions screen takes its marks (one of the choices, preferred, unavailable) from `Budget.Marks` in Budget's circuit. The composer refuses an agent's facts that call a function the circuit lacks, a write, or other args; prompt step 11 says so.
+- Changes he should know: Budget.Marks takes only `item:ID` members, like the circuit's Prefer and Unavailable (the JS also took bare ids). An instance made before 1.8.178 has its own screens and circuit, so its day actions screen fails alone until they're changed through the agent. No migration.
+- Honest limit: the other screens' facts and Home's are still JS; they move a few at a time.
+- Shown: jrender tests (screens-data: facts read, join, fail; callsWhy; the new day actions cases match the screens as code; composer: the checks and the prompt).
+
 ### 2026-12-13 CT, Claude (text alignment and the props a component takes, 1.8.176)
 
 - Matthew's agent gave a Note in his Budget instance `align: center` and nothing changed, with no failure: a screens part could carry any prop, and one its component didn't read was dropped silently. He chose the order: the 1.8.175 fixes first, then text alignment.
