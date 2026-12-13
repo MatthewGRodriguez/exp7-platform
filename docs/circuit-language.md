@@ -1148,16 +1148,21 @@ that copy alone: "it should change every copy of budget". Asked how Budget's sec
   A view with no box is left out, with nothing recorded. The views are drawn by depth, lowest first. The page is the lowest
   box's bottom plus `viewPad`. `xf[name]` is each view's affine map to the page, which the page draws with
   (`scene.setGroupPose`) and hits through.
-- **Turns wait on the renderer.** The renderer Exp7 ships turns a group that has groups inside it only by half turns (0 or 180
-  degrees), and every view has its scroll group, so a section turned any other way fails alone where it is drawn, on Home and on
-  the composer's stage (`JRViews.poseView`, `COMPONENT_INVALID` saying the turn, contexts `home.section:NAME` and
-  `composer.sections`), and the rest draws. The turn stays in the layout. The renderer in exp7-jrender that turns any group
-  (projective groups) lifts this once it ships in the lean.
+- **Any turn draws** (1.8.175). The lean ships the renderer that turns any group, child groups and their clips included (exp7-jrender,
+  projective groups), so a section turned any way draws, on Home and on the composer's stage, and its taps follow the turn.
+  `JRViews.poseView` fails a section alone (`COMPONENT_INVALID`, contexts `home.section:NAME` and `composer.sections`) only for
+  a place the renderer refuses, one that is not finite; the rest draws. Before 1.8.175 any turn but a half turn failed there.
 - **When a copy or an instance opens**, the shell reads its layout and `Exp7Journal.run` takes
   `{ app: 'budget', layout }` or `{ app, circuit, screens, art, layout }` (exactly). A layout file that is not there is
   `null`: the column. One that can't be read, or is not a view of the app's sections, fails alone (recorded, context
   `layout.read:ID`) and the app opens as if it had none; `run` itself refuses a layout that is not one. A run with no layout
   key fails with no hint.
+- **A layout change reaches an open copy or instance** (1.8.175). The budget slot keeps the app it ran mounted, and opening
+  it again only shows it. When the view that lays it out changes (`views/budget.json` for a copy, `views/ID.json` for an
+  instance or its trial), pushed from the composer, removed, or read changed from the atlas repo, the mounted run is stale: its
+  data is saved, and it is mounted again at once when it is the app showing, else when it is next opened. A change to any
+  other view leaves it as it is, and Budget runs as it ships whatever `views/budget.json` says. Before 1.8.175 a copy reopened
+  from its tile kept the layout it mounted with until the page was reloaded.
 - **On the composer's stage** each section is drawn live under the composer's page from the app itself
   (`Exp7Journal.preview`, the same layout the page makes), turned with its box. While a section is dragged it is shown shrunk
   into its moving box; on the drop the app lays it out again. What fails is recorded (context `composer.sections`) and the
