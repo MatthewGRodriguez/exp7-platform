@@ -196,6 +196,68 @@ html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}</sty
 <div id="out" class="na" hidden></div>
 
 <!-- Exp7Views + JRender once for the document realm (chrome + every app) -->
+<script data-exp7-shared="exp7-perf">
+/* Exp7Perf (1.8.177, phase 0 of the runtime upgrade: measure first, no guessing). Lightweight timing probes around the
+ * JS/WASM boundary of the circuit language (Exp7Lang: JSON.stringify, TextEncoder, the wasm run, TextDecoder, JSON.parse),
+ * the pure evaluation in circuit-wasm and JFEngine, screen layout (Exp7Screens and Budget's Home and screens), draw-list
+ * (JRDL) builds and the renderer's present (encode and queue.submit, CPU side only: GPU execution time is not visible here).
+ * Off unless enable() is called (or the page address carries perf=1). Off, a probe is one property read and the wrapped
+ * function runs as it was. On, each probe keeps a count, total, min, max and its last 256 samples (milliseconds, from
+ * performance.now) so a bench can give a median and p95. A probe never fails and never records a failure: timing is not a
+ * result, and nothing here changes what the timed code does. The present hook is installed by enable(); if JRender.Renderer
+ * is not there at that moment, hooks().present says false, so a missing GPU probe shows instead of reading as zero. */
+(function (root) {
+  'use strict';
+  var RING = 256, probes = {}, clock = root.performance, hooked = { present: false };
+  function probe(name) {
+    var p = probes[name];
+    if (p === undefined) { p = { n: 0, sum: 0, min: Infinity, max: 0, ring: new Float64Array(RING) }; probes[name] = p; }
+    return p;
+  }
+  function sorted(p) { var k = p.n < RING ? p.n : RING, a = Array.prototype.slice.call(p.ring, 0, k); a.sort(function (x, y) { return x - y; }); return a; }
+  function at(a, q) { return a.length === 0 ? null : a[Math.min(a.length - 1, Math.floor(q * a.length))]; }
+  var P = {
+    on: false,
+    now: function () { return clock.now(); },
+    /* add(name, t0) -> now: one sample from t0 (a P.now()) to now; chain laps with t = P.add('a', t) */
+    add: function (name, t0) {
+      var t = clock.now(), d = t - t0, p = probe(name);
+      p.ring[p.n % RING] = d; p.n++; p.sum += d; if (d < p.min) p.min = d; if (d > p.max) p.max = d;
+      return t;
+    },
+    /* wrap(name, f) -> f timed under name while on; off, f runs as it was */
+    wrap: function (name, f) {
+      return function () {
+        if (!P.on) return f.apply(this, arguments);
+        var t = clock.now(), r = f.apply(this, arguments); P.add(name, t); return r;
+      };
+    },
+    enable: function () { P.on = true; hook(); return P.hooks(); },
+    disable: function () { P.on = false; },
+    reset: function () { probes = {}; },
+    hooks: function () { return { present: hooked.present }; },
+    /* stats() -> { name: { n, total, mean, median, p95, min, max } } in milliseconds; median and p95 over the last 256 */
+    stats: function () {
+      var out = {};
+      Object.keys(probes).sort().forEach(function (k) {
+        var p = probes[k], a = sorted(p);
+        out[k] = { n: p.n, total: p.sum, mean: p.n === 0 ? null : p.sum / p.n, median: at(a, 0.5), p95: at(a, 0.95), min: p.n === 0 ? null : p.min, max: p.max };
+      });
+      return out;
+    }
+  };
+  function hook() {
+    if (hooked.present) return;
+    var J = root.JRender;
+    if (typeof J !== 'object' || J === null || typeof J.Renderer !== 'function') return;
+    var proto = J.Renderer.prototype, present = proto.present;
+    proto.present = P.wrap('gpu.present', present);
+    hooked.present = true;
+  }
+  if (typeof root.location === 'object' && root.location !== null && typeof root.location.search === 'string' && /[?&]perf=1(&|$)/.test(root.location.search)) P.on = true;
+  root.Exp7Perf = P;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script data-exp7-shared="jfactor">
 /* inlined: engine/vendor/JFactor_exp6.js, scoring part only (1.8.112). */
 /**
@@ -859,7 +921,7 @@ if (typeof JFEngine !== "undefined") JFEngine.init();
     var t = now(), E = root.JFEngine, out;
     /* 1.8.112: a row whose x, y, xMax or yMax isn't a number scores NaN, so rank() leaves that one alternative out; the rest rank as before. */
     var kr = rows.map(function (q) { return { methodId: 2, x: +q.x, y: +q.y, xMax: +q.xMax, yMax: +q.yMax, scale: 0, skip: false }; });
-    var r = E.scoreSync(kr); out = r.scores; stats.backend = r.backend;
+    var r = root.Exp7Perf.on ? root.Exp7Perf.wrap('jf.scoreSync', E.scoreSync)(kr) : E.scoreSync(kr); out = r.scores; stats.backend = r.backend;
     stats.jfBatches++; stats.jfRows += rows.length; stats.ms += now() - t; return out; }
   function rank(avail, scores) {
     var t = now(), keep = [];
@@ -6456,6 +6518,8 @@ async function selfTest(){ await boot(); const out={};
 function poseView(scene,m,t,where){ const F=window.Exp7Fail, r=scene.x.jrd_group_pose(scene.h,0,m[0],m[1],m[2],m[3],0,0,t[0],t[1],1);
   if(r<0) return F.with('COMPONENT_INVALID',Object.assign({detail:'the renderer refused its place ('+r+')'},where));
   scene.kick(); return true; }
+/* 1.8.177 probes (Exp7Perf, off unless enabled): a whole draw list, and a patch between two layouts */
+fullDL=window.Exp7Perf.wrap('jrdl.full',fullDL); diff=window.Exp7Perf.wrap('jrdl.diff',diff);
 window.JRViews={reset:function(){BOOT=null;INITERR=null;GC=null;},lostError:function(){return INITERR},layout,items,View,boot,poseView,core,__core:()=>CORE,fontId,fontIds,fullDL,diff,unitsOf,units,fillState,GID,selfTest,gc:()=>GC,metrics:name=>CORE.metrics(fontId(name)),mem:()=>CORE?CORE.wasmBytes():0,viewStore:()=>window.Exp7ViewStore,MOD,RS,ViewStates:()=>window.JRender&&window.JRender.ViewStates,ID_BANDS:{textFieldHigh:[0x1,0x2,0x4,0x5,0x7],hostFields:0x50000000,tfXor:{group:0x40000000,content:0x20000000,caret:0x10000000}}};
 })();
 
@@ -9873,7 +9937,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
  * to make one impossible) fails that one call, and a fresh instance is made for the calls after it. */
 (function (root) {
   'use strict';
-  var F = root.Exp7Fail, FAIL = F.FAIL, enc = new TextEncoder(), dec = new TextDecoder();
+  var F = root.Exp7Fail, FAIL = F.FAIL, enc = new TextEncoder(), dec = new TextDecoder(), PF = root.Exp7Perf;
   var mod = null, x = null, status = 'loading';
   function rec(code, context, id, detail) {
     F.record({ code: code, context: context, app: null, screen: null, component: null, slot: null, state: null, id: id, offered: null, needed: null, detail: detail });
@@ -9891,16 +9955,21 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   /* one request in, one answer out: the answer, or FAIL with the failure kept by the context around the call */
   function call(req) {
     if (status !== 'ready') return F.with('CIRCUIT_FAILED', { detail: 'the circuit language is ' + status });
+    /* 1.8.177 probes (Exp7Perf, off unless enabled): lang.stringify, lang.encode, lang.wasm, lang.decode, lang.parse */
+    var pt = PF.on ? PF.now() : -1;
     var text = JSON.stringify(req), ans = null, trap = null;
+    if (pt >= 0) pt = PF.add('lang.stringify', pt);
     if (typeof text !== 'string') return F.with('CIRCUIT_FAILED', { detail: 'the request is not JSON' });
     var b = enc.encode(text);
+    if (pt >= 0) pt = PF.add('lang.encode', pt);
     try { /* the WebAssembly boundary (see the head of this script) */
       var p = x.circuit_input(b.length);
-      if (p !== 0) { new Uint8Array(x.memory.buffer, p, b.length).set(b); var n = x.circuit_run(); ans = dec.decode(new Uint8Array(x.memory.buffer, x.circuit_output(), n)); }
+      if (p !== 0) { new Uint8Array(x.memory.buffer, p, b.length).set(b); var n = x.circuit_run(); if (pt >= 0) pt = PF.add('lang.wasm', pt); ans = dec.decode(new Uint8Array(x.memory.buffer, x.circuit_output(), n)); if (pt >= 0) pt = PF.add('lang.decode', pt); }
     } catch (e) { trap = e; }
     if (trap !== null) { status = 'loading'; x = null; fresh(); return F.with('CIRCUIT_FAILED', { detail: 'the circuit language trapped: ' + trap.message }); }
     if (ans === null) return F.with('CIRCUIT_FAILED', { detail: 'the request is larger than 64 MiB' });
     var a = JSON.parse(ans);
+    if (pt >= 0) PF.add('lang.parse', pt);
     if (a.result === 'failed' && a.failure.code === 'REQUEST') return F.with('CIRCUIT_FAILED', { detail: a.failure.detail });
     return a;
   }
@@ -12534,6 +12603,8 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     if (!own(file.screens, route) || !own(file.screens[route], 'parts')) return F.with('DATA_MISSING', Object.assign({ detail: 'the screens file has no screen ' + route + ' of one column' }, where));
     return expand(file.screens[route].parts, scope, { pieces: file.pieces, fmt: fmt, where: where }, []);
   }
+  /* 1.8.177 probes (Exp7Perf, off unless enabled) */
+  parts = root.Exp7Perf.wrap('screens.parts', parts); lay = root.Exp7Perf.wrap('screens.lay', lay);
   root.Exp7Screens = Object.freeze({ FORMAT: FORMAT, read: read, propsWhy: propsWhy, parts: parts, lay: lay, boxMap: boxMap, mapRect: mapRect });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -14062,6 +14133,8 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     return true;
   }
   var api={run:run,preview:preview,running:function(){ return budgetRun.app; },journalRepeat:journalRepeat,journalRepeatDraft:journalRepeatDraft,journalApplyOps:journalApplyOps,budgetChange:budgetChange,bindFullDate:bindFullDate,screenModel:screenModel,screenLayout:screenLayout,budgetApp:budgetApp,screenDraft:screenDraft,navigate:navigate,session:session,fullModel:fullModel,datePicker:datePicker,calendarModel:calendarModel,planModel:planModel,ledgerModel:ledgerModel,cashModel:cashModel,selectionOps:selectionOps,viewLayout:viewLayout,homeLayout:homeLayout,overlay:overlay,model:model,viewMetrics:viewMetrics,maxTexPx:maxTexPx,Home:Home,fonts:journalFonts,journalCalId:journalCalId,journalWhen:journalWhen,formatTime24:formatTime24,dateLabel:dateLabel,hourLabel24:hourLabel24,fieldKey:fieldKey,fieldKind:fieldKind,hostCssSize:hostCssSize,mount:function(o){var h=new Home(o);h.ready=h.init();return h;}};
+  /* 1.8.177 probes (Exp7Perf, off unless enabled): Home's and a screen's whole layout */
+  homeLayout=root.Exp7Perf.wrap('screens.home',homeLayout); screenLayout=root.Exp7Perf.wrap('screens.screen',screenLayout); api.homeLayout=homeLayout;
   root.Exp7Journal=api;root.Exp7Views.journal=api;
 })(typeof window!=='undefined'?window:globalThis);
 
@@ -17921,7 +17994,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.176",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.177",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
