@@ -77,9 +77,28 @@ res.page.gpu = await pg.evaluate(async () => {
   sim.destroy(); return out;
 });
 res.page.logs = logs.filter(l => /error/i.test(l)).slice(0, 10);
+/* the 2,000-item NewCost save through Budget's circuit (any lean): an accepted save (900 items on the calendar), the atlas sent
+   whole each time; and on 1.8.182+ kept in circuit-wasm (Exp7Journal.budgetSynced after each save), as tests/bench.mjs does */
+res.page.saves = await pg.evaluate(async () => {
+  const J = window.Exp7Journal, F = window.Exp7Fail, BF = window.BudgetFlows; await window.Exp7Lang.ready;
+  const cost = () => ({ items: { rent: { name: 'Rent', values: { amount: -900 } } }, joys: {}, components: { costs: { items: [] }, cal: { items: ['item:rent'] } }, meta: { calId: 'cal', boardIds: { expense: 'costs' } } });
+  const cArgs = i => ({ Item: 'k' + i, Name: 'Bus pass ' + i, Amount: 3.5, When: '2026-11-14', Repeat: '', Every: 0, Days: [], Time: '' });
+  const bigOk = () => { const a = cost(); for (let i = 0; i < 2000; i++) { a.items['i' + i] = { name: 'Item ' + i, values: { amount: -i, date: '2026-11-14' } }; if (i < 900) a.components.cal.items.push('item:i' + i); } return a; };
+  const med = a => { const s = a.slice().sort((x, y) => x - y); return +s[Math.floor(s.length / 2)].toFixed(3); };
+  const small = [], whole = [], kept = [], sync = []; let bad = 0;
+  for (let r = 0; r < 25; r++) { const t = performance.now(); if (J.budgetChange(cost(), 'NewCost', cArgs(r)) === F.FAIL) bad++; small.push(performance.now() - t); }
+  for (let r = 0; r < 25; r++) { const a = bigOk(), t = performance.now(); if (J.budgetChange(a, 'NewCost', cArgs(r)) === F.FAIL) bad++; whole.push(performance.now() - t); }
+  if (typeof J.budgetSynced === 'function') {
+    const a = bigOk(); a.rev = 1; const paths = ops => [...new Set(ops.map(o => o.path.split('/').slice(0, 2).join('/')))];
+    const first = J.budgetChange(a, 'NewCost', cArgs(1000)); BF.applyOpsTo(a, first); J.budgetSynced(a, paths(first));
+    for (let r = 0; r < 25; r++) { const t = performance.now(), m = J.budgetChange(a, 'NewCost', cArgs(1001 + r)); kept.push(performance.now() - t); if (m === F.FAIL) { bad++; continue; } BF.applyOpsTo(a, m); const t1 = performance.now(); J.budgetSynced(a, paths(m)); sync.push(performance.now() - t1); }
+  }
+  return { small_ms: med(small), save2000_whole_ms: med(whole), save2000_kept_ms: kept.length ? med(kept) : null, synced_ms: sync.length ? med(sync) : null, failed: bad, kept_stats: J.budgetKeptStats ? J.budgetKeptStats() : null };
+});
 /* 1.8.182 (follow-up): host jobs on real Workers, JFEngine on JRender's device, E7C1 through a real IndexedDB */
 res.page.followup = await pg.evaluate(async (SRC) => {
-  const X = window.Exp7Exec, L = window.Exp7Lang, F = window.Exp7Fail, JF = window.JFEngine, S = window.Exp7Codec.stored, out = {};
+  const X = window.Exp7Exec, L = window.Exp7Lang, F = window.Exp7Fail, JF = window.JFEngine, S = window.Exp7Codec && window.Exp7Codec.stored, out = {};
+  if (typeof L.scoreAsync !== 'function' || !S) return { skipped: 'this lean is before 1.8.182' };
   const c = F.context('chk', () => L.load('hostchk', SRC + 'Sum1(K:string)<computes><suspends>:float =\n  V := HostFloats(K)\n  Sum(V)\n', [], [], []), () => {});
   const n = 10000, xs = new Float64Array(n).map((_, i) => (i % 7) + 0.5), ns = new Float64Array(n).map((_, i) => i % 9);
   const want = Array.from(await X.scoreColumns(c, 'Score', ['X', 'N'], ['float', 'int'], [xs, ns], {}, { tier: 1 })).reduce((a, b) => a + b, 0);
@@ -115,6 +134,7 @@ let vok = false; for (let i = 0; i < 120 && !vok; i++) { await new Promise(r => 
 res.viewer = { ready: vok, origin: await pv.evaluate(() => String(self.origin)), href: await pv.evaluate(() => location.href.slice(0, 20)) };
 if (vok) { res.viewer.scoring = await pv.evaluate(scoring, SRC, [1000]); res.viewer.failures = await pv.evaluate(() => window.Exp7Fail.records().filter(r => r.context === 'exec:worker').map(r => r.detail)); }
 if (vok) res.viewer.followup = await pv.evaluate(async () => {
+  if (!window.Exp7Codec || !window.Exp7Codec.stored) return { skipped: 'this lean is before 1.8.182' };
   const S = window.Exp7Codec.stored, JF = window.JFEngine, out = { codec_on: S.on(), optIn_took: S.optIn(true), codec_on_after: S.on() };
   let idb = 'unknown'; try { const q = indexedDB.open('exp7-null-origin-check'); idb = await new Promise(ok => { q.onsuccess = () => { q.result.close(); ok('opened'); }; q.onerror = () => ok('error: ' + (q.error && q.error.name)); }); } catch (e) { idb = 'throws: ' + e.name; }
   out.indexedDB = idb; JF.init(); const r = await JF.scoreAsync([{ methodId: 1, x: 1, y: 1, xMax: 2, yMax: 2, scale: 0, skip: false }], { prefer: 'auto', workers: 'off' });
