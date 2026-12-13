@@ -689,3 +689,17 @@
   boxes without `layers` fail. Runs now need `packs`: a layout with an art layer and its pack draws it; a missing, unread or
   pieceless pack, and a copy of a group in a layout, fail alone (`budget.layer:budget:ID`) and the sections run; runs with no
   or wrong `packs` are refused. `Exp7Journal.preview` takes `layers` and draws them as the page does.
+
+## 2026-12-13 — renderer shipped and tests for Exp7 1.8.175 (copies and instances work after edits)
+
+- The projective-groups renderer (2026-11-26) ships in the lean: `tools/pack.py` put `src/` of main into exp7-platform 1.8.175
+  (wasm `7df86ff6…`, 302,784 bytes; `jrender.js` with `setGroupMatrix`, `quadMatrix` and no -3 error). `tools/extract.py
+  --verify` against the 1.8.175 lean gives `src/` byte for byte, and `tools/check_host_sync.py` passes. No Rust change.
+- `tests/layer-screens-data.mjs`: the half-turn checks are replaced. `JRViews.poseView` still scales, moves and half-turns a
+  whole view; a view turned 10 degrees now draws with nothing recorded, and a tap at the point the turn moved a part to hits
+  that part; a place that is not finite fails as the section's own failure (`COMPONENT_INVALID`) and changes nothing.
+- `tests/layer-composer.mjs`: the shell's `layoutOf`, `layoutChanged`, `openApp`, `viewWrote` and `readAtlasViews`, run alone
+  with stand-ins and made-up apps. A copy reopened with its layout unchanged is only shown; a push of every copy's layout
+  saves the copy's data and marks it stale without mounting it under the composer, and its next open mounts it again; an
+  instance that is showing is mounted again at once when its own layout is read changed from the atlas repo; other views,
+  and Budget itself, are untouched. Against the 1.8.174 lean these fail (no `layoutOf`, a copy kept its old layout).
