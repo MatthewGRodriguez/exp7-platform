@@ -1277,5 +1277,53 @@ export async function layerComposer(load) {
   const ex = await new Promise(r => again.on('exit', r));
   C.ok('a second bridge on the same port stops and says why', ex === 1 && /not free/.test(said2), said2);
   proc.kill(); rmSync(dir, { recursive: true, force: true });
+
+  /* 1.8.175: a copy or an instance that stays mounted picks up its layout's changes. The shell's own open, layout and views code,
+   * run alone with stand-ins (made-up apps, a made-up repo): before 1.8.175 a copy reopened from its tile showed the layout it
+   * mounted with until the page reloaded */
+  { const sh = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const fn = n => { const m = new RegExp('^(?:async )?function ' + n + '\\(', 'm').exec(sh); if (!m) throw new Error('no ' + n + ' in the shell');
+      const rest = sh.slice(m.index), e = /\n(?=(?:async )?function |\/\*|const |let )/.exec(rest.slice(1)); return rest.slice(0, e ? e.index + 1 : rest.length); };
+    const out = await (async () => { try {
+      const names = ['layoutOf', 'layoutChanged', 'openApp', 'viewWrote', 'readAtlasViews'], src = names.map(fn).join('\n');
+      const apps = { app1: { id: 'app1', name: 'Test copy', base: { as: 'copy' } }, app2: { id: 'app2', name: 'Test instance', base: { as: 'instance' } } };
+      const log = [], mk = new Function('UI', 'S', 'RV', 'CM', 'gh', 'baseOf', 'persistLiveApp', 'rec', 'clearSlot', 'mountAppFresh', 'availableApps', 'slotFor', 'hideAppsOverlay', '$', 'showOnlySlot',
+        'rememberAppForUser', 'layoutReservedChrome', 'revealAppViews', 'dbgPush', 'LAUNCH', 'defaultAppId', 'window', 'requestAnimationFrame', 'composerRepo', 'composerNote', 'encodeURIComponent',
+        src + '\nreturn {' + names.join(',') + '};');
+      const env = () => { const UI = { appsOpen: false, mountedAppId: null, budgetRun: null, mounting: false, slots: { budget: { mounted: false }, composer: { mounted: false } } };
+        const L = { owner: 'tester', repo: 'atlas', branch: 'main', tok: 'made-up' }, S = { cfg: L }, RV = { key: null, files: {}, list: [], shas: {}, failed: {}, gen: 0, reading: false, read: false };
+        const repo = { 'budget.json': { sha: 'b1', text: '{"v":1}' } };
+        const gh = async u => { const m = /contents\/views\/([^?]+)\?/.exec(u); if (m) { const f = repo[decodeURIComponent(m[1])]; return f ? { ok: true, data: f.text } : { ok: false, status: 404 }; }
+          return { ok: true, data: Object.keys(repo).map(n => ({ type: 'file', name: n, sha: repo[n].sha, size: repo[n].text.length })) }; };
+        const win = { Exp7Composer: { REPO: { folder: 'views', MAX_FILE: 1 << 20 }, MAX: 64, pushed() {} }, dispatchEvent() {} };
+        const f = mk(UI, S, RV, { st: {} }, gh, id => { const m = /^user:(.+)$/.exec(id || ''); return m ? apps[m[1]] || null : null; }, async a => { log.push('persist:' + a); }, () => {},
+          a => { log.push('clear:' + a); }, async a => { log.push('mount:' + a); const sl = a === 'composer' ? 'composer' : 'budget'; UI.slots[sl] = { mounted: true }; if (sl === 'budget') UI.budgetRun = a; UI.mountedAppId = sl; },
+          () => [{ id: 'budget' }, { id: 'user:app1' }, { id: 'user:app2' }, { id: 'composer' }], a => (a === 'composer' ? 'composer' : 'budget'), () => {}, () => null,
+          a => { log.push('show:' + a); }, async () => {}, () => {}, () => {}, () => {}, null, () => 'budget', win, r => r(), async () => {}, () => {}, encodeURIComponent);
+        return { f, UI, L, S, RV, repo, log }; };
+      const tick = () => new Promise(r => setTimeout(r, 0)), r = {};
+      { const e = env(); r.of = [e.f.layoutOf('budget'), e.f.layoutOf('user:app1'), e.f.layoutOf('user:app2'), e.f.layoutOf('try:app2'), e.f.layoutOf('user:gone'), e.f.layoutOf(null)]; }
+      /* a copy mounted, the composer showing: a push of every copy's layout (views/budget.json) makes it stale; its next open mounts it */
+      { const e = env(); await e.f.openApp('user:app1'); e.UI.mountedAppId = 'composer'; e.log.length = 0;
+        await e.f.openApp('composer'); e.log.length = 0;
+        await e.f.openApp('user:app1'); r.reused = e.log.slice(); e.UI.mountedAppId = 'composer'; e.log.length = 0;
+        e.f.viewWrote('app2', { v: 2 }, { data: { content: { sha: 'x2' } } }); await tick(); r.other = e.log.slice().concat(e.UI.slots.budget.stale ? ['stale'] : []);
+        e.f.viewWrote('budget', { v: 2 }, { data: { content: { sha: 'b2' } } }); await tick(); r.pushed = e.log.slice().concat(e.UI.slots.budget.stale ? ['stale'] : []); e.log.length = 0;
+        await e.f.openApp('user:app1'); r.reopen = e.log.slice(); r.fresh = !e.UI.slots.budget.stale; }
+      /* an instance showing: its own layout read changed from the atlas repo (another computer) mounts it again now; Budget is untouched */
+      { const e = env(); await e.f.readAtlasViews(e.L); await e.f.openApp('user:app2'); e.log.length = 0;
+        e.repo['app2.json'] = { sha: 'i1', text: '{"v":1}' }; await e.f.readAtlasViews(e.L); await tick(); r.inst = e.log.slice();
+        e.log.length = 0; e.repo['budget.json'] = { sha: 'b9', text: '{"v":9}' }; await e.f.readAtlasViews(e.L); await tick(); r.instOther = e.log.slice();
+        await e.f.openApp('budget'); e.log.length = 0; e.repo['budget.json'] = { sha: 'b10', text: '{"v":10}' }; await e.f.readAtlasViews(e.L); await tick(); r.budget = e.log.slice().concat(e.UI.slots.budget.stale ? ['stale'] : []); }
+      return { ok: true, value: r }; } catch (e) { return { ok: false, error: String(e && e.stack || e) }; } })();
+    const v = out.value || {};
+    C.ok('the shell\'s layoutOf: a copy is laid out by views/budget.json, an instance and its trial by their own; Budget and a gone app by none', out.ok && JSON.stringify(v.of) === JSON.stringify([null, 'budget', 'app2', 'app2', null, null]), out.error || JSON.stringify(v.of));
+    C.ok('...a copy opened again with its layout unchanged is shown as it is, not mounted again', out.ok && JSON.stringify(v.reused) === JSON.stringify(['show:budget']), JSON.stringify(v.reused));
+    C.ok('...a push of another view leaves the mounted copy as it is', out.ok && v.other.length === 0, JSON.stringify(v.other));
+    C.ok('...a push of every copy\'s layout saves the copy\'s data and marks it stale, without mounting it while the composer shows', out.ok && JSON.stringify(v.pushed) === JSON.stringify(['persist:budget', 'stale']), JSON.stringify(v.pushed));
+    C.ok('...and opening the copy from its tile then mounts it again, with the new layout', out.ok && JSON.stringify(v.reopen) === JSON.stringify(['persist:composer', 'mount:user:app1']) && v.fresh, JSON.stringify(v.reopen));
+    C.ok('an instance that is showing is mounted again at once when its own layout is read changed from the atlas repo', out.ok && JSON.stringify(v.inst) === JSON.stringify(['persist:budget', 'clear:budget', 'mount:user:app2']), JSON.stringify(v.inst));
+    C.ok('...a change to every copy\'s layout leaves the instance as it is', out.ok && v.instOther.length === 0, JSON.stringify(v.instOther));
+    C.ok('...and Budget itself runs as it ships, whatever views/budget.json says', out.ok && v.budget.length === 0, JSON.stringify(v.budget)); }
   return C;
 }

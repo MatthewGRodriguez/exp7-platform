@@ -241,14 +241,20 @@ export async function layerScreensData(load) {
     const pvSky = await J.preview({ atlas: A, file: null, sections: free, layers: { sky: Object.assign({ piece: skyPiece }, sky) }, hostW: 390, day: HOME_STATES[0].day });
     C.ok('preview draws the layout\'s art layers by depth among the sections, as the page does (1.8.172)', pvSky !== FX.FAIL && pvSky.order.join() === 'page,links,layer:sky,calendar' && JSON.stringify(pvSky.positions) === JSON.stringify(withSky.value.positions), JSON.stringify(FX.records()));
     C.ok('...and with no sections, the column as it ships', pc !== FX.FAIL && JSON.stringify(pc.positions) === JSON.stringify(col.value.positions));
-    /* the renderer shipped turns a group with groups inside it only by half turns, and every view has its scroll group: a section
-       turned any other way fails alone where it is drawn (poseView), scaled, moved and half-turned sections draw */
+    /* 1.8.175: the renderer turns any group, child groups (every view's scroll group) and their clips included: a section turned
+       10 degrees draws, and its taps land where it is drawn; a place that is not finite still fails alone (poseView) */
     const JV = X.JRViews, core = await JV.core(), L0 = fr.value.Ls.calendar, sc = core.createScene(L0.W, L0.H, 1); sc.load(JV.fullDL(L0, L0.W, L0.H));
     const pose = (m, t) => attempt(X, 'test.pose', () => JV.poseView(sc, m, t, { app: 'budget', component: 'calendar' }));
-    const pq = pose([0.5, 0, 0, 0.5], [10, 20]), ph = pose([-1, 0, 0, -1], [L0.W, L0.H]), pt = pose([M0[0], M0[1], M0[2], M0[3]], [0, 0]);
+    const pq = pose([0.5, 0, 0, 0.5], [10, 20]), ph = pose([-1, 0, 0, -1], [L0.W, L0.H]);
     C.ok('poseView scales, moves and half-turns a whole view', !pq.failed && pq.value === true && !ph.failed && ph.value === true, JSON.stringify([pq.records, ph.records]));
-    C.ok('...and a view turned any other way fails as its section\'s own failure (COMPONENT_INVALID, saying the turn), changing nothing', pt.failed && pt.records.length === 1
-      && pt.records[0].code === 'COMPONENT_INVALID' && pt.records[0].component === 'calendar' && /half turns/.test(pt.records[0].detail) && /turned 10 degrees/.test(pt.records[0].detail), JSON.stringify(pt.records));
+    const p1 = pose([1, 0, 0, 1], [0, 0]); let tap = null;
+    for (let y = 4; y < L0.H && !tap; y += 6) for (let x = 4; x < L0.W && !tap; x += 6) { const id = sc.hit(x, y); if (id !== null) tap = [x, y, id]; }
+    const pt = pose([M0[0], M0[1], M0[2], M0[3]], [40, 30]), at = tap && [M0[0] * tap[0] + M0[2] * tap[1] + 40, M0[1] * tap[0] + M0[3] * tap[1] + 30];
+    C.ok('...a view turned 10 degrees draws (no failure recorded), and a tap lands on the same part where the turn put it', !p1.failed && !pt.failed && pt.value === true && pt.records.length === 0
+      && tap !== null && sc.hit(at[0], at[1]) === tap[2], JSON.stringify([pt.records, tap, at && sc.hit(at[0], at[1])]));
+    const pn = pose([NaN, 0, 0, 1], [0, 0]);
+    C.ok('...and a place that is not finite fails as its section\'s own failure (COMPONENT_INVALID), changing nothing', pn.failed && pn.records.length === 1
+      && pn.records[0].code === 'COMPONENT_INVALID' && pn.records[0].component === 'calendar' && sc.hit(at[0], at[1]) === tap[2], JSON.stringify(pn.records));
     sc.free(); }
   return C;
 }

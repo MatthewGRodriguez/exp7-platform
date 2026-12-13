@@ -31,7 +31,7 @@ Ranges below are inclusive line numbers and byte offsets of the `<script>…</sc
 | `shaders/jrender.wgsl` | Core paint shader. **Derived** from wasm memory slot 6; not a separate HTML block | `GPUContext` `createShaderModule` at line 1979 | 676 |
 | `shaders/jrender-images.wgsl` | Circular-clipped image shader. **Derived** from the `var code = […]` array | `JRender.Images` `createShaderModule` at line 2915 | 828 |
 
-Wasm SHA-256: `815aff381b9ebac168e8f954433c17447e8c55ce04058e623e9906bf6578dd55` (299,098 bytes, the decoded `jr-wasm` payload of 1.8.124, which carries exp7-jrender #50). The 1.8.73 wasm was `7a384729…`, 283,095 bytes. Line numbers in the sections below still refer to 1.8.73 unless they say otherwise.
+Wasm SHA-256: `7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0` (302,784 bytes, the decoded `jr-wasm` payload of Exp7 1.8.175, which carries the projective groups below). 1.8.124 through 1.8.174 shipped `815aff38…` (299,098 bytes, exp7-jrender #50); the table above and `provenance/manifest.json` still give that build's lines and sizes. The 1.8.73 wasm was `7a384729…`, 283,095 bytes. Line numbers in the sections below still refer to 1.8.73 unless they say otherwise.
 
 ## Boot path (what actually runs)
 
@@ -250,7 +250,7 @@ A gradient may carry `transform: [a, b, c, d, e, f]` (SVG `gradientTransform`: g
 - `node tests/gpu/run.mjs` (headless Chrome, SwiftShader WebGPU): `tests/gpu/xform.html` and `tests/gpu/paints.html` (opacity, pose, ellipse and tile pixels; 0 rAF idle; 1 present for 10 draw() calls; 30 rAF and 30 presents for a 30-frame pose loop).
 - Not checked on Matthew's Mac (Chrome or Safari, real GPU).
 
-## Projective group matrices, rotation on groups with child groups, exact clips (2026-11-26, not shipped yet)
+## Projective group matrices, rotation on groups with child groups, exact clips (2026-11-26, shipped in Exp7 1.8.175)
 
 Branch `ash/projective-groups`, for the Exp7 composer gizmo (Free Transform: scale, rotate, skew, distort, perspective on live views). Like the earlier renderer work it changes `src/` and the wasm, so `src/` does not match the exp7-platform lean until it ships there through an exp7-platform PR. With the new features unused, draw lists, vertices and hits are byte-identical (`node tests/run.mjs xform`: synthetic corpus and all 115 Budget views at dpr 1 and 2 against 1.8.73).
 
