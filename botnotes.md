@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-13 CT, Claude (days of the calendar in the language, 1.8.180)
+
+- Matthew merged 1.8.179. The next screens (monthly, schedule, Home) need which days of a month an item falls on, and the language had no days: no date built-ins and no way to cut text. So this step is the language's, before any of those screens move.
+- Done in 1.8.180 (composer 10, language 15, Rust change): a day is an int, the days since 1970-01-01. `Day[S]` reads `YYYY-MM-DD` and `DayText[D]` writes it (each fails `DATE`); `Weekday(D)` (Sunday 0), `MonthDay(D)` and `MonthLength(D)` can't fail. Named the Verse way, as Exp7's library (Verse has no calendar).
+- Changes he should know: the built-in apps are language 15, and an app record written for language 14 is refused whole, as every language change does. Any instance or app he made before 1.8.180 doesn't load until it is made again. No migration.
+- Honest limit: Budget's circuit and screens are unchanged here; the monthly, schedule and plan screens' facts and Home's are still JS. Next: the monthly screen's facts, with Budget's occurrences in its circuit.
+- Shown: rust/lang tests (every day of 1600 to 2400 there and back) and jrender's lang layer (the built-ins against JavaScript's calendar).
+
 ### 2026-12-13 CT, Claude (the cash list's facts from Budget's circuit, 1.8.179)
 
 - Matthew merged 1.8.178. Next, still toward his first goal: the second screen whose facts move into Budget's circuit.
