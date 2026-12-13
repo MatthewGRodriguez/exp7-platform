@@ -311,6 +311,52 @@ fn arithmetic_and_comparison() {
     assert_eq!(score(&c, "N", &e, &a), Ok(Val::Int(5)));
 }
 
+#[test]
+fn calendar_days() {
+    // language 15: a day is an int, the days since 1970-01-01; Day and DayText can fail, the others can't
+    let c = ld("D(S:string)<computes><decides>:int = Day[S]\nT(N:int)<computes><decides>:string = DayText[N]\nW(N:int)<computes>:int = Weekday(N)\nM(N:int)<computes>:int = MonthDay(N)\nL(N:int)<computes>:int = MonthLength(N)\nNext(S:string)<computes><decides>:string = DayText[Day[S] + 1]\nOn(S:string)<computes><decides>:int = MonthLength(Day[\"{S}-01\"])\nBad1()<computes>:int = Day[\"2026-01-01\"]\nBad2()<computes><decides>:int = Day(\"2026-01-01\")\nBad3()<computes><decides>:int = Day[3]\nBad4()<computes>:int = Weekday(\"x\")\n");
+    assert_eq!(bad(&c), vec![("Bad1", "FAILABLE_OUTSIDE"), ("Bad2", "CALL_BRACKETS"), ("Bad3", "TYPE"), ("Bad4", "TYPE")], "{:?}", c.invalid);
+    let (a, e) = (atlas(), j("{}"));
+    let s = |x: &str| j(&format!("{{\"S\":{:?}}}", x));
+    let n = |x: i64| j(&format!("{{\"N\":{}}}", x));
+    assert_eq!(score(&c, "D", &s("1970-01-01"), &a), Ok(Val::Int(0)));
+    assert_eq!(score(&c, "D", &s("2026-12-13"), &a), Ok(Val::Int(20800)));
+    assert_eq!(score(&c, "D", &s("1969-12-31"), &a), Ok(Val::Int(-1)));
+    assert_eq!(score(&c, "D", &s("0000-01-01"), &a), Ok(Val::Int(-719528)));
+    assert_eq!(score(&c, "D", &s("9999-12-31"), &a), Ok(Val::Int(2932896)));
+    assert_eq!(score(&c, "D", &s("2024-02-29"), &a), Ok(Val::Int(19782)));
+    for x in ["2026-02-29", "1900-02-29", "2026-13-01", "2026-00-10", "2026-04-31", "2026-1-01", "2026-01-01T00", " 2026-01-01", "2026/01/01", "", "abcd-ef-gh", "+026-01-01"] {
+        assert_eq!(score(&c, "D", &s(x), &a).unwrap_err().code, "DATE", "{}", x);
+    }
+    assert_eq!(score(&c, "T", &n(20800), &a), Ok(Val::Str("2026-12-13".into())));
+    assert_eq!(score(&c, "T", &n(-719528), &a), Ok(Val::Str("0000-01-01".into())));
+    assert_eq!(score(&c, "T", &n(2932896), &a), Ok(Val::Str("9999-12-31".into())));
+    assert_eq!(score(&c, "T", &n(2932897), &a).unwrap_err().code, "DATE");
+    assert_eq!(score(&c, "T", &n(-719529), &a).unwrap_err().code, "DATE");
+    // every day of 1600 to 2400 goes there and back
+    for d in -135140..156398 {
+        let t = match score(&c, "T", &n(d), &a) { Ok(Val::Str(t)) => t, x => panic!("{:?}", x) };
+        assert_eq!(score(&c, "D", &s(&t), &a), Ok(Val::Int(d)));
+    }
+    // 1970-01-01 was a Thursday; Sunday is 0
+    assert_eq!(score(&c, "W", &n(0), &a), Ok(Val::Int(4)));
+    assert_eq!(score(&c, "W", &n(20800), &a), Ok(Val::Int(0)));
+    assert_eq!(score(&c, "W", &n(-1), &a), Ok(Val::Int(3)));
+    assert_eq!(score(&c, "M", &n(20800), &a), Ok(Val::Int(13)));
+    assert_eq!(score(&c, "L", &n(20800), &a), Ok(Val::Int(31)));
+    assert_eq!(score(&c, "L", &n(19782), &a), Ok(Val::Int(29)));
+    // any int has its day, far past 9999 too
+    let far = ld("W()<computes>:int = Weekday(9223372036854775807) + Weekday(-9223372036854775807 - 1)\nM()<computes>:int = MonthDay(9223372036854775807) + MonthDay(-9223372036854775807 - 1)\nL()<computes>:int = MonthLength(9223372036854775807) + MonthLength(-9223372036854775807 - 1)\n");
+    assert!(far.invalid.is_empty(), "{:?}", far.invalid);
+    for f in ["W", "M", "L"] { assert!(matches!(score(&far, f, &e, &a), Ok(Val::Int(_))), "{}", f); }
+    assert_eq!(score(&c, "Next", &s("2026-02-28"), &a), Ok(Val::Str("2026-03-01".into())));
+    assert_eq!(score(&c, "Next", &s("2028-02-28"), &a), Ok(Val::Str("2028-02-29".into())));
+    assert_eq!(score(&c, "Next", &s("9999-12-31"), &a).unwrap_err().code, "DATE");
+    assert_eq!(score(&c, "On", &s("2026-02"), &a), Ok(Val::Int(28)));
+    assert_eq!(score(&c, "On", &s("2026-2"), &a).unwrap_err().code, "DATE");
+    let _ = e;
+}
+
 // ---------- V1: Verse's surface syntax ----------
 
 #[test]

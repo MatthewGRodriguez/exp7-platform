@@ -46,11 +46,14 @@ use crate::types::{fits, join, settle, Ty, Types, TYPE_NAMES};
 
 /// Built-in functions: name, number of arguments, whether it can fail (called with brackets). Verse's own names where
 /// Verse has the function (`Min`, `Max`, `Abs`, `Floor`, `Ceil`, `Round`, `Int`, `ToString`); Exp7's library
-/// functions are named the Verse way (`Clamp01`, `Sum`, `Keys`).
+/// functions are named the Verse way (`Clamp01`, `Sum`, `Keys`, and from language 15 the calendar's `Day`, `DayText`,
+/// `Weekday`, `MonthDay` and `MonthLength`).
 pub const BUILTINS: &[(&str, usize, bool)] = &[
     ("Min", 2, false), ("Max", 2, false), ("Abs", 1, false), ("Clamp01", 1, false), ("Sum", 1, false), ("Keys", 1, false),
     ("ToString", 1, false), ("Sleep", 1, false),
+    ("Weekday", 1, false), ("MonthDay", 1, false), ("MonthLength", 1, false),
     ("Floor", 1, true), ("Ceil", 1, true), ("Round", 1, true), ("Int", 1, true),
+    ("Day", 1, true), ("DayText", 1, true),
 ];
 
 /// A built-in's result for arguments of these types, or what is wrong.
@@ -71,6 +74,9 @@ pub fn builtin_ty(name: &str, a: &[Ty]) -> Result<Ty, String> {
         "Floor" | "Ceil" => if matches!(a[0], Ty::Float | Ty::Rat | Ty::Empty) { Ok(Ty::Int) } else { bad() },
         "Round" | "Int" => if fits(&a[0], &Ty::Float) { Ok(Ty::Int) } else { bad() },
         "Sleep" => if fits(&a[0], &Ty::Float) { Ok(Ty::Void) } else { bad() },
+        "Day" => if fits(&a[0], &Ty::Str) { Ok(Ty::Int) } else { bad() },
+        "DayText" => if fits(&a[0], &Ty::Int) { Ok(Ty::Str) } else { bad() },
+        "Weekday" | "MonthDay" | "MonthLength" => if fits(&a[0], &Ty::Int) { Ok(Ty::Int) } else { bad() },
         _ => bad(),
     }
 }
