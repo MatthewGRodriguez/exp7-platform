@@ -2102,3 +2102,17 @@ fn minus_on_a_map_takes_entries_out_by_key() {
         assert_eq!(bad(&c)[0], ("H", "TYPE"), "{}", body);
     }
 }
+
+#[test]
+fn a_var_changes_in_place_and_still_rolls_back() {
+    // 1.8.181: a set changes the var where it is, and += of a list adds to it, without a copy of the whole var; a failure
+    // context still gives back what the var held when it started, however many sets it made
+    let src = "Buckets()<computes>:[][]int =\n  var By:[][]int = for (I := 0..2) { array{} }\n  if (for (X : array{2, 0, 2, 1}) { set By[X] += array{X * 10} }) {}\n  By\n\
+Undo()<computes>:[][]int =\n  var By:[][]int = array{array{1}, array{2}}\n  if (for (X : array{0, 1, 0}) { set By[X] += array{9} }, By[5] = array{}) {}\n  By\n\
+Inner()<computes>:[]int =\n  var L:[]int = array{1}\n  if (set L += array{2}) {}\n  if (set L += array{3}, L[7] = 0) {}\n  set L += array{4}\n  L\n\
+Read()<computes>:int =\n  var M:[string]int = map{\"a\" => 1, \"b\" => 2}\n  var S:int = 0\n  for (K : array{\"a\", \"b\", \"a\"}, V := M[K]) { set S = S + V }\n  S\n";
+    assert_eq!(score_of(src, "Buckets", "{}").map_err(|e| e.1), Ok("[[0],[10],[20,20]]".to_string()));
+    assert_eq!(score_of(src, "Undo", "{}").map_err(|e| e.1), Ok("[[1],[2]]".to_string()));
+    assert_eq!(score_of(src, "Inner", "{}").map_err(|e| e.1), Ok("[1,2,4]".to_string()));
+    assert_eq!(score_of(src, "Read", "{}").map_err(|e| e.1), Ok("4".to_string()));
+}

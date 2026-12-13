@@ -31,6 +31,11 @@
  *   amount in the board's order by kind, and gives the same parts as the code did with cash, owned and unmarked items; Budget.Cash
  *   leaves out alone a bare id, an item that is not there or does not fit Budget's item, and one with no amount (a cost is not
  *   read), and fails when the atlas names no asset board.
+ * - the monthly screen's facts (1.8.181): Budget's monthly screen takes its rows, groups and totals from Budget.Monthly for the
+ *   ledger's month and day; on 60 seeded made-up boards it gives the same rows, groups and totals as the journal's ledger model
+ *   (but an inactive requirement's row, which it leaves out); a day's rows are in the boards' order, not by name; an occurrence
+ *   skipped, moved or with its own amount, an item on both boards, a resource, an asset and an item with nothing to show are
+ *   as the code had them; it fails with no expense board or a month or day that is not one; 150 items fit its step bound.
  * Made-up data only. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +44,7 @@ import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
 import { Checks, attempt } from './lib/check.mjs';
 import { VARIANTS, HOME_STATES, homeCase, homeInput } from './fixtures/budget.mjs';
 import { SCREEN_CASES, screenCase, screenCtx } from './fixtures/screens.mjs';
+import { seeded, monthlyAtlas, ledgerRows } from './fixtures/monthly.mjs';
 
 function prevPath() {
   if (process.env.EXP7_SCREENS_PREV) return path.resolve(process.env.EXP7_SCREENS_PREV);
@@ -47,6 +53,13 @@ function prevPath() {
   fs.writeFileSync(out, execFileSync('git', ['-C', repo, 'show', ref + ':exp7-platform/exp7-platform-lean.html'], { maxBuffer: 1 << 28 }));
   return out;
 }
+/* the monthly screen's rows of one day (1.8.181): the code put them by name, Budget.Monthly puts them in the boards' order (costs,
+ * then pay), as the language orders numbers and not text; each run of rows with one act is taken in a fixed order, keys by place */
+const oneDay = m => { const ps = m.parts.slice(), row = p => p && p.c === 'AmountRow';
+  for (let i = 0; i < ps.length; i++) { if (!row(ps[i])) continue; let j = i; while (j < ps.length && row(ps[j]) && ps[j].act === ps[i].act) j++;
+    const keys = ps.slice(i, j).map(p => p.key), run = ps.slice(i, j).map(p => JSON.stringify(Object.assign({}, p, { key: '' }))).sort();
+    run.forEach((x, k) => { ps[i + k] = Object.assign(JSON.parse(x), { key: keys[k] }); }); i = j - 1; }
+  return Object.assign({}, m, { parts: ps }); };
 const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v;
 /* the cases fixtures/screens.mjs has no case for: plan-b and plan-switch-before (each shares its screen with another route), and a save's ask */
 const MORE_CASES = [{ name: 'alternatives as plan-b', route: 'plan-b', day: '2026-08-14', ui: { step: 'drive' } },
@@ -191,7 +204,55 @@ export async function layerScreensData(load) {
     C.ok('...leaving out alone a bare id, an item that is not there, has no values or no amount, has only a cost, an amount saved as text, or alts: null', !/bare|ghost|none|novals|cost|text|nul=/.test(cashOf(ca)));
     C.ok('...an empty board gives three empty lists', cashOf(Object.assign({}, ca, { components: { assets: { items: [] }, cal: { items: [] } } })) === 'cash: owned: unmarked:');
     C.ok('...and it fails when the atlas names no asset board, or the board is not there', cashOf(Object.assign({}, ca, { meta: { calId: 'cal', boardIds: {} } })) === 'FAIL'
-      && cashOf(Object.assign({}, ca, { meta: { calId: 'cal', boardIds: { asset: 'nope' } } })) === 'FAIL'); }
+      && cashOf(Object.assign({}, ca, { meta: { calId: 'cal', boardIds: { asset: 'nope' } } })) === 'FAIL');
+    /* Budget.Monthly (1.8.181) on made-up atlases */
+    C.ok('Budget\'s monthly screen takes its rows from Budget.Monthly, for the ledger\'s month and day', !BF.failed
+      && JSON.stringify(BF.value.screens.monthly.facts) === '{"fn":"Budget.Monthly","args":{"Month":{"$":"ledgerMonth"},"Through":{"$":"ledgerDay"}}}');
+    const monthly = (a, m = '2026-12', t = '2026-12-13') => { F.clear(); const v = W.Exp7Lang.score(bc, 'Budget.Monthly', { Month: m, Through: t }, a); return v === F.FAIL ? null : v; };
+    const rowsOf = v => [].concat(...v.groups.map(g => g.rows.map(r => ({ gi: g.gi, id: r.id, date: r.date, income: r.income, amount: r.amount }))));
+    const canonRows = l => l.map(r => r.date + '|' + r.id + '|' + (r.income ? 'in' : 'out') + '|' + r.amount.toFixed(6)).sort().join('\n');
+    const cents = x => Math.round(x * 100) / 100;
+    { const rnd = seeded(181); let rb = 0, gb = 0, ob = 0, first = '';
+      for (let t = 0; t < 60; t++) { const A = monthlyAtlas(rnd), want = ledgerRows(W, A, '2026-12', '2026-12-13'), v = monthly(A);
+        if (!v) { rb++; gb++; if (!first) first = t + ' FAIL ' + JSON.stringify(F.records()); continue; }
+        const got = rowsOf(v);
+        if (canonRows(got) !== canonRows(want)) { rb++; if (!first) first = t + ' rows'; }
+        const kind = r => !r.date ? 3 : r.scheduled ? 2 : r.income ? 0 : 1;
+        const wg = [0, 1, 2, 3].map(gi => want.filter(r => kind(r) === gi)).map((l, gi) => { if (!l.length) return null;
+          const mixed = gi < 3 && l.some(r => r.income) && l.some(r => !r.income), net = l.reduce((s, r) => s + (r.income ? r.amount : -Math.abs(r.amount)), 0);
+          return gi + ':' + l.length + ':' + (gi === 3 ? 0 : cents(mixed || l[0].income ? net : net)) + (mixed ? 'm' : ''); }).filter(Boolean);
+        const dated = want.filter(r => r.date), gg = v.groups.map(g => g.gi + ':' + g.rows.length + ':' + cents(g.total) + (g.mixed ? 'm' : ''));
+        if (wg.join() !== gg.join() || v.dated !== dated.length > 0 || cents(v.monthTotal) !== cents(dated.reduce((s, r) => s + (r.income ? r.amount : -Math.abs(r.amount)), 0))) { gb++; if (!first) first = t + ' groups ' + wg.join() + ' | ' + gg.join(); }
+        if (v.groups.some(g => g.gi < 3 && g.rows.some((r, i) => i > 0 && g.rows[i - 1].date > r.date))) { ob++; if (!first) first = t + ' order'; } }
+      C.ok('Budget.Monthly: the same rows as the journal\'s ledger model on 60 made-up boards (every kind of schedule, choices, requirements)', rb === 0, first);
+      C.ok('...in the same four groups, with the same counts, totals (pay less costs when a group has both) and month total', gb === 0, first);
+      C.ok('...each dated group by day', ob === 0, first); }
+    const mi = { items: {
+        rent: { name: 'Rent', values: { date: '2026-12-01', repeat: 'monthly', charge: 'per', amount: 900 } },
+        pay: { name: 'Pay', values: { date: '2026-12-01', repeat: 'every', every: 14, charge: 'per', amount: 1500 } },
+        gym: { name: 'Gym', values: { date: '2026-12-01', repeat: 'weekly', on: [1, 4], charge: 'per', amount: 5, ex: { '2026-12-03': { skip: true }, '2026-12-07': { moved: '2026-12-20' }, '2026-12-10': { amount: 8 } } } },
+        bus: { name: 'Bus', values: { date: '2026-12-14', repeat: 'once', charge: 'per', amount: 2.5 } },
+        gift: { name: 'Gift', values: { amount: 30 } }, idea: { name: 'Idea', values: {} },
+        water: { name: 'Water', values: { kind: 'resource', date: '2026-12-02', repeat: 'daily', charge: 'per', amount: 3 } },
+        cash: { name: 'Cash', values: { type: 'asset', assetKind: 'cash', amount: 50, date: '2026-12-01', charge: 'per' } } },
+      components: { exp: { items: ['item:gym', 'item:rent', 'item:bus', 'item:gift', 'item:idea', 'item:water', 'item:cash'] }, inc: { items: ['item:pay'] }, cal: { items: [] } },
+      meta: { calId: 'cal', boardIds: { expense: 'exp', income: 'inc' } } };
+    const shown = v => v ? v.groups.map(g => g.gi + '[' + g.rows.map(r => r.id + '@' + r.date.slice(8) + '=' + r.amount).join(' ') + ']' + g.total + (g.mixed ? 'm' : '')).join(' ') + ' total ' + v.monthTotal : 'FAIL';
+    C.ok('Budget.Monthly: through the 13th, costs and pay dated so far, the rest of the month, and the items with an amount and no date; on one day, board order',
+      shown(monthly(mi)) === '0[pay@01=1500]1500 1[gym@01=5 rent@01=900 gym@10=8]-913 2[gym@14=5 bus@14=2.5 pay@15=1500 gym@17=5 gym@20=5 gym@21=5 gym@24=5 gym@28=5 pay@29=1500 gym@31=5]2962.5m 3[gift@=30]0 total 3549.5', shown(monthly(mi)));
+    C.ok('...an occurrence skipped, moved or with its own amount as the item\'s changes say; a resource, an asset and an item with no amount and no date are left out',
+      !/water|cash|idea/.test(shown(monthly(mi))) && !/gym@03|gym@07/.test(shown(monthly(mi))));
+    { const both = Object.assign({}, mi, { components: Object.assign({}, mi.components, { exp: { items: ['item:pay', 'item:rent'] } }) });
+      C.ok('...an item on both boards is listed once, as the expense board has it', shown(monthly(both)) === '1[pay@01=1500 rent@01=900]-2400 2[pay@15=1500 pay@29=1500]-3000 total -5400', shown(monthly(both))); }
+    C.ok('...through the month\'s last day, everything dated is through today; pay on its own board', shown(monthly(Object.assign({}, mi, { components: Object.assign({}, mi.components, { exp: { items: ['item:rent'] } }) }), '2026-12', '2026-12-31'))
+      === '0[pay@01=1500 pay@15=1500 pay@29=1500]4500 1[rent@01=900]-900 total 3600', shown(monthly(Object.assign({}, mi, { components: Object.assign({}, mi.components, { exp: { items: ['item:rent'] } }) }), '2026-12', '2026-12-31')));
+    C.ok('...and fails when the atlas names no expense board, or the month or the day is not one', monthly(Object.assign({}, mi, { meta: { calId: 'cal', boardIds: { income: 'inc' } } })) === null
+      && monthly(mi, '2026-13') === null && monthly(mi, '2026-12', 'soon') === null);
+    { const items = {}, exp = [], inc = [];
+      for (let i = 0; i < 150; i++) { const id = 'i' + i; items[id] = { name: 'N' + i, values: { date: '2026-11-0' + (1 + i % 9), repeat: ['daily', 'weekly', 'monthly', 'weekdays', 'once'][i % 5], charge: 'per', amount: 1 + i, ex: { '2026-12-05': { skip: true } } } }; (i % 4 ? exp : inc).push('item:' + id); }
+      for (let c = 0; c < 7; c++) { const m = ['item:i' + c, 'item:i' + (c + 1)]; items['c' + c] = { name: 'C', values: {}, alts: { members: m }, state: { userPick: m[1], prev: m[0] } }; exp.push('item:c' + c); }
+      const v = monthly({ items, components: { exp: { items: exp }, inc: { items: inc }, cal: { items: [] } }, meta: { calId: 'cal', boardIds: { expense: 'exp', income: 'inc' } } });
+      C.ok('Budget.Monthly: 150 items, 1,700 rows of a month, within the language\'s step bound', v !== null && rowsOf(v).length > 1600, v ? String(rowsOf(v).length) : JSON.stringify(F.records())); } }
 
   const prev = prevPath(); C.info('previous release lean', prev);
   const loadPrev = () => loadLean(prev, { patch: s => exposeEntries(s) });
@@ -200,7 +261,7 @@ export async function layerScreensData(load) {
     const out = [];
     for (const L of [load, loadPrev]) { const { W: X, A, M } = await screenCase(L, variant, c); if (c.tweak) c.tweak(A);
       const r = attempt(X, 'test.screen', () => X.Exp7Journal.screenModel(c.route, screenCtx(X, A, M, c.route)));
-      out.push(r.failed ? 'FAIL ' + JSON.stringify(r.records) : JSON.stringify(canon(r.value))); }
+      out.push(r.failed ? 'FAIL ' + JSON.stringify(r.records) : JSON.stringify(canon(c.route === 'monthly' ? oneDay(r.value) : r.value))); }
     n++; C.ok(variant + ' / ' + c.name + ': the same parts as when the screens were code', out[0] === out[1] && !out[0].startsWith('FAIL'), out[0].slice(0, 300) + ' | ' + out[1].slice(0, 300));
   }
   C.info('screen cases compared', n);
