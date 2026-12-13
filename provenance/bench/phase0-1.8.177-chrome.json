@@ -1,0 +1,24 @@
+{
+ "adapter": "google swiftshader ",
+ "status": "View: home (home) at 390×844 · canvases: 1 · painted: true\nRenderer: ../src/ · changed since the 1.8.124 extract: jrender.js, jrender.wasm\nViews from: /exp7-platform/exp7-platform/exp7-platform-lean.html\nNo errors.",
+ "hooks": {
+  "present": true
+ },
+ "stats": {
+  "gpu.present": {
+   "n": 120,
+   "total": 22.00000000745058,
+   "mean": 0.18333333339542152,
+   "median": 0.19999999925494194,
+   "p95": 0.3999999985098839,
+   "min": 0,
+   "max": 0.900000000372529
+  }
+ },
+ "chrome": "Chrome/157.0.8103.78",
+ "logs": [
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "reps": 120,
+ "when": "2026-12-13T13:47:44.426Z"
+}

@@ -719,3 +719,11 @@
 - `tests/layer-composer.mjs`: an agent's result whose screens give a Note a prop it does not take fails the composer's
   checks and says which; Notes with align center pass them. The prompt's step 10 lists every component with its props and
   says what align does.
+## 2026-12-13 — runtime upgrade phase 0: bench and perf layer (exp7-platform 1.8.177)
+
+- `tests/bench.mjs`: times a Budget tap flow, a composer free-box layout edit and batch evaluation (a 1,000-step Exp7Lang score, 1,000 alternatives one Exp7Lang call each, one JFEngine batch of 1,000) with the lean's `Exp7Perf` probes on. Results are [MEAS] for the machine that runs it, never Mac evidence.
+- `tools/bench/chrome-bench.mjs`: JRender's present (encode and submit, CPU side) and the test page in headless Chrome (SwiftShader; [MOCK] as visual evidence). Needs `PUPPETEER_DIR` pointing at a folder with `node_modules/puppeteer-core`.
+- `tests/layer-perf.mjs` (layer `perf`): probes off by default, record when on, and change no answer.
+- `provenance/bench/phase0-1.8.177-*.json`: the baseline, also in exp7-platform `docs/perf-baseline.md`.
+- The two `testpage` failures (`src/jrender.js` and `src/jrender.wasm` against `provenance/manifest.json`) are on main already since 1.8.175 (stale manifest); phase 4 fixes them.
+- No change to `src/` or `rust/`.
