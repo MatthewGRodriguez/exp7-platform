@@ -24,8 +24,10 @@ export function fixtureAtlas(W, variant) {
      limits (meta.riskHT), the values earlier releases used as defaults, so the fixture draws the same in both */
   A.meta = Object.assign({}, A.meta, { budget: 1, label: 'fixture', calId: R.calId, planId: 'reqs', riskHT: { hc: 500, hm: 1500, big: 200, delay: 3 }, viewsModule: EV.MODULE_ID, selModel: 2 });
   const ops = [], exp = ids.expense || 'board_expense';
+  /* 1.8.179: an item is saved as Budget saves one: no alts or jreq when it has none (before, alts: null and jreq: [], which fit
+     no field of Budget's item, so to its circuit the item was not there) */
   function item(id, name, values, board, extra) {
-    ops.push({ path: 'items/' + id, op: 'add', value: Object.assign({ id, name, values, state: {}, alts: null, jreq: [], blueprint: null }, extra || {}) });
+    ops.push({ path: 'items/' + id, op: 'add', value: Object.assign({ id, name, values, state: {}, blueprint: null }, extra || {}) });
     if (board) ops.push({ path: 'components/' + board + '/items', op: 'add', value: 'item:' + id });
     ops.push({ path: 'components/' + R.calId + '/items', op: 'add', value: 'item:' + id });
   }

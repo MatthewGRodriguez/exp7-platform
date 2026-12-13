@@ -27,6 +27,10 @@
  *   screens file's facts call a function the circuit does not have, one that is not <computes> or <reads>, or with other args;
  *   Budget's day actions screen takes its marks from Budget.Marks and gives the same parts as the code did for a choice, the
  *   preferred one, an unavailable one and an item that is no choice.
+ * - the cash list's facts (1.8.179): Budget's cash list screen takes its rows from Budget.Cash, the asset board's items with an
+ *   amount in the board's order by kind, and gives the same parts as the code did with cash, owned and unmarked items; Budget.Cash
+ *   leaves out alone a bare id, an item that is not there or does not fit Budget's item, and one with no amount (a cost is not
+ *   read), and fails when the atlas names no asset board.
  * Made-up data only. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,16 +53,19 @@ const MORE_CASES = [{ name: 'alternatives as plan-b', route: 'plan-b', day: '202
   { name: 'the switch, before', route: 'plan-switch-before', day: '2026-08-14', ui: { step: 'drive', stepName: 'Drive to work', choice: 'item:bus', choiceName: 'Take the bus', reqs: { 'i.bus_pass': 'own' }, reqsFor: 'drive>item:bus' } },
   { name: 'add cash, with an ask', route: 'cash-entry', day: '2026-11-14', ui: { ask: { route: 'cash-entry', text: 'Enter an amount.' }, draft: { date: '2026-11-14', asOf: '2026-11-14', kind: 'cash' } } },
   /* the day actions screen's marks (1.8.178: from Budget.Marks in Budget's circuit, before from the screen's code): a choice that lists
-   * itself, the preferred choice, one that is not a choice, and an unavailable one (the atlas changed before the screen is made).
-   * The made-up atlas saves an item with no choices as alts: null and its requirement as jreq: [], which fit no field of Budget's
-   * item (null fits no option, jreq is ?string), so to the circuit those items are not there (strict fail and carry on) and show
-   * no marks; these cases leave both out, as the app saves an item. */
-  { name: 'day item, the choices themselves', route: 'day-actions', day: '2026-11-14', entry: 'drive', ui: {}, tweak: A => fitItems(A) },
-  { name: 'day item, the preferred choice', route: 'day-actions', day: '2026-11-14', entry: 'bus', ui: {}, tweak: A => fitItems(A) },
-  { name: 'day item, not a choice', route: 'day-actions', day: '2026-11-14', entry: 'cash', ui: {}, tweak: A => fitItems(A) },
-  { name: 'day item, preferred and unavailable', route: 'day-actions', day: '2026-11-14', entry: 'bus', ui: {}, tweak: A => { fitItems(A); A.items.drive.alts.unavail = ['item:bus']; } },
-  { name: 'day item, unavailable', route: 'day-actions', day: '2026-11-14', entry: 'drive', ui: {}, tweak: A => { fitItems(A); A.items.drive.alts.unavail = ['item:drive']; } }];
-function fitItems(A) { for (const it of Object.values(A.items)) { if (it.alts === null) delete it.alts; if (Array.isArray(it.jreq)) delete it.jreq; } }
+   * itself, the preferred choice, one that is not a choice, and an unavailable one (the atlas changed before the screen is made) */
+  { name: 'day item, the choices themselves', route: 'day-actions', day: '2026-11-14', entry: 'drive', ui: {} },
+  { name: 'day item, the preferred choice', route: 'day-actions', day: '2026-11-14', entry: 'bus', ui: {} },
+  { name: 'day item, not a choice', route: 'day-actions', day: '2026-11-14', entry: 'cash', ui: {} },
+  { name: 'day item, preferred and unavailable', route: 'day-actions', day: '2026-11-14', entry: 'bus', ui: {}, tweak: A => { A.items.drive.alts.unavail = ['item:bus']; } },
+  { name: 'day item, unavailable', route: 'day-actions', day: '2026-11-14', entry: 'drive', ui: {}, tweak: A => { A.items.drive.alts.unavail = ['item:drive']; } },
+  /* the cash list (1.8.179: from Budget.Cash in Budget's circuit, before from the journal's cash model): cash, owned, an item with
+   * no kind and no as-of day, and one with no amount, which both leave out (the atlas changed before the views are made) */
+  { name: 'cash list, owned and needs a kind', route: 'cash-list', day: '2026-11-14', ui: {}, prep: A => { const b = A.components[A.meta.boardIds.asset].items;
+    A.items.car = { id: 'car', name: 'Old car', values: { type: 'asset', assetKind: 'owned', amount: 3000, asOf: '2026-07-01', date: '2026-07-01' }, state: {} };
+    A.items.box = { id: 'box', name: 'Shoebox of coins', values: { type: 'asset', amount: 40.5 }, state: {} };
+    A.items.gone = { id: 'gone', name: 'Nothing yet', values: { type: 'asset', assetKind: 'cash' }, state: {} };
+    b.push('item:box', 'item:gone', 'item:car'); } }];
 export const BUDGET_SCREEN_ROUTES = ['home', 'schedule', 'monthly', 'cash-list', 'day-actions', 'add-item-choose', 'add-alt-list', 'plan-b', 'plan-c', 'plan-switch-before', 'plan-switch-after',
   'pay-entry', 'debt-entry', 'add-item-form', 'schedule-editor', 'day-record', 'add-alt-form', 'add-req-form', 'add-alt-category', 'cash-entry'];
 
@@ -169,7 +176,22 @@ export async function layerScreensData(load) {
     at.items.cat.alts.members.push('item:odd');
     C.ok('...an item whose saved fields are not Budget\'s (a requirement saved as a list) is not there to the circuit, so it has no marks', marks(at, 'odd') === '000' && marks(at, 'a') === '110', marks(at, 'odd'));
     at.items.a.alts = null;
-    C.ok('...nor one with alts: null (null fits no option), while the rest keep theirs', marks(at, 'a') === '000' && marks(at, 'cat') === '101', marks(at, 'a')); }
+    C.ok('...nor one with alts: null (null fits no option), while the rest keep theirs', marks(at, 'a') === '000' && marks(at, 'cat') === '101', marks(at, 'a'));
+    /* Budget.Cash (1.8.179) on a made-up atlas */
+    C.ok('Budget\'s cash list screen takes its rows from Budget.Cash', !BF.failed && JSON.stringify(BF.value.screens['cash-list'].facts) === '{"fn":"Budget.Cash","args":{}}');
+    const cashOf = a => { F.clear(); const v = W.Exp7Lang.score(bc, 'Budget.Cash', {}, a); return v === F.FAIL ? 'FAIL' : ['cash', 'owned', 'unmarked'].map(k => k + ':' + v.cash.rows[k].map(r => r.id + '=' + r.amount + '@' + r.asOf).join('/')).join(' '); };
+    const ca = { items: { wallet: { name: 'Wallet', values: { assetKind: 'cash', amount: 120.5, asOf: '2026-11-01' } }, bank: { name: 'Bank', values: { assetKind: 'cash', amount: 2400 } },
+      bike: { name: 'Bike', values: { assetKind: 'owned', amount: 640, asOf: '2026-10-02' } }, jar: { name: 'Jar', values: { amount: 15 } }, odd: { name: 'Odd kind', values: { assetKind: 'gold', amount: 9 } },
+      none: { name: 'No amount', values: { assetKind: 'cash' } }, bare: { name: 'Bare', values: { assetKind: 'cash', amount: 1 } }, novals: { name: 'No values' },
+      cost: { name: 'Old cost', values: { assetKind: 'cash', cost: 30 } }, text: { name: 'Text amount', values: { assetKind: 'cash', amount: '30' } }, nul: { name: 'Null alts', alts: null, values: { assetKind: 'owned', amount: 5 } } },
+      components: { assets: { items: ['item:bank', 'item:bike', 'item:jar', 'item:odd', 'item:none', 'bare', 'item:novals', 'item:cost', 'item:text', 'item:nul', 'item:ghost', 'item:wallet'] }, cal: { items: [] } },
+      meta: { calId: 'cal', boardIds: { asset: 'assets' } } };
+    C.ok('Budget.Cash: the asset board\'s items with an amount, in the board\'s order, as cash, owned or neither, as of their day or ""',
+      cashOf(ca) === 'cash:bank=2400@/wallet=120.5@2026-11-01 owned:bike=640@2026-10-02 unmarked:jar=15@/odd=9@', cashOf(ca));
+    C.ok('...leaving out alone a bare id, an item that is not there, has no values or no amount, has only a cost, an amount saved as text, or alts: null', !/bare|ghost|none|novals|cost|text|nul=/.test(cashOf(ca)));
+    C.ok('...an empty board gives three empty lists', cashOf(Object.assign({}, ca, { components: { assets: { items: [] }, cal: { items: [] } } })) === 'cash: owned: unmarked:');
+    C.ok('...and it fails when the atlas names no asset board, or the board is not there', cashOf(Object.assign({}, ca, { meta: { calId: 'cal', boardIds: {} } })) === 'FAIL'
+      && cashOf(Object.assign({}, ca, { meta: { calId: 'cal', boardIds: { asset: 'nope' } } })) === 'FAIL'); }
 
   const prev = prevPath(); C.info('previous release lean', prev);
   const loadPrev = () => loadLean(prev, { patch: s => exposeEntries(s) });

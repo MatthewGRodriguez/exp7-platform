@@ -735,3 +735,10 @@
 - `tests/layer-composer.mjs`: an agent's result whose facts call a function the circuit does not have, with other args or a write fails its checks and says which; Budget's own facts pass; the prompt has step 11, Facts.
 - The screens-data check for a screen with both parts and views now reads the new message (`exactly { parts }, { parts, facts } or { views`).
 - No change to `src/` or `rust/`.
+
+## 2026-12-13 — tests for Exp7 1.8.179 (the cash list's facts from Budget's circuit)
+
+- `tests/fixtures/budget.mjs`: the made-up atlas saves an item as Budget saves one, with no `alts` or `jreq` when it has none (before, `alts: null` and `jreq: []`, which fit no field of Budget's item, so to its circuit the item was not there). The 1.8.178 day actions cases no longer need `fitItems`, which is gone.
+- `tests/fixtures/screens.mjs`: a screen case may change the atlas before the views are made (`prep`).
+- `tests/layer-screens-data.mjs`: Budget's cash list screen takes its rows from `Budget.Cash`; a new cash list case (owned, no kind and no as-of day, no amount) compared with the screens as code (1.8.164), each made-up atlas; `Budget.Cash` on a made-up atlas: the board's order, cash, owned and neither, and left out alone a bare id, an item that is not there, has no values or no amount, has only a `cost`, an amount saved as text, or `alts: null`; an empty board; no asset board, or one that is not there, fails.
+- No change to `src/` or `rust/`.
