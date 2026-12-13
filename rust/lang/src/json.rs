@@ -23,6 +23,8 @@ impl Rec {
         for j in self.idx.values_mut() { if *j > i { *j -= 1; } }
         Some(v)
     }
+    /// takes k's value, leaving null in its place (a resident atlas moved out of its request, exp7 1.8.182)
+    pub fn take(&mut self, k: &str) -> Option<Val> { self.get_mut(k).map(|v| std::mem::replace(v, Val::Null)) }
     pub fn len(&self) -> usize { self.kv.len() }
     pub fn is_empty(&self) -> bool { self.kv.is_empty() }
     pub fn iter(&self) -> impl Iterator<Item = &(String, Val)> { self.kv.iter() }

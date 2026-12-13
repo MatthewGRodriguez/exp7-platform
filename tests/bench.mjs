@@ -51,6 +51,33 @@ const report = { lean: file, node: process.version, cpu: os.cpus()[0].model, cor
   const lang = probes(W); P.reset();
   for (let r = 0; r < REPS; r++) { const a = big(), s0 = hr(); J.budgetChange(a, 'NewCost', cArgs); saveBig.push(hr() - s0); }
   const bigProbes = probes(W);
+  /* 1.8.182 (follow-up step 1): the 2,000-item save above is refused by Budget's circuit (a board holds at most 1,000 items:
+     its calendar here holds 2,001), so it times a refusal. bigOk: 2,000 items, 900 of them on the calendar, a save the circuit
+     accepts. Whole: a fresh atlas each save, sent whole (every lean). Kept (1.8.182+, Exp7Journal.budgetSynced): one atlas with
+     a revision, kept in circuit-wasm; each save is applied to it (BudgetFlows.applyOpsTo moves rev on by one) and reported,
+     as Budget's page does; the save and the report are timed apart. Each save adds a new item, so every one is accepted. */
+  const bigOk = () => { const a = cost(); for (let i = 0; i < 2000; i++) { a.items['i' + i] = { name: 'Item ' + i, values: { amount: -i, date: '2026-11-14' } }; if (i < 900) a.components.cal.items.push('item:i' + i); } return a; };
+  const nArgs = i => Object.assign({}, cArgs, { Item: 'k' + i, Name: 'Bus pass ' + i });
+  const okWhole = [], okKept = [], okSync = [];
+  P.reset();
+  for (let r = 0; r < REPS; r++) { const a = bigOk(), s0 = hr(), m = J.budgetChange(a, 'NewCost', nArgs(r)); okWhole.push(hr() - s0); if (m === F.FAIL) throw new Error('the accepted 2,000-item save failed: ' + JSON.stringify(F.records().slice(-2))); }
+  const okWholeProbes = probes(W);
+  let okKeptProbes = null;
+  if (typeof J.budgetSynced === 'function') {
+    const a = bigOk(); a.rev = 1;
+    const paths = ops => [...new Set(ops.map(o => o.path.split('/').slice(0, 2).join('/')))];
+    const first = J.budgetChange(a, 'NewCost', nArgs(10000)); W.BudgetFlows.applyOpsTo(a, first); J.budgetSynced(a, paths(first));
+    P.reset();
+    for (let r = 0; r < REPS; r++) {
+      const s0 = hr(), m = J.budgetChange(a, 'NewCost', nArgs(10001 + r)); okKept.push(hr() - s0);
+      if (m === F.FAIL) throw new Error('a kept 2,000-item save failed: ' + JSON.stringify(F.records().slice(-2)));
+      W.BudgetFlows.applyOpsTo(a, m);
+      const s1 = hr(), ok = J.budgetSynced(a, paths(m)); okSync.push(hr() - s1);
+      if (!ok) throw new Error('a kept save was not taken by budgetSynced');
+    }
+    okKeptProbes = probes(W);
+    const st = J.budgetKeptStats(); if (st.sends !== 1 || st.outOfStep !== 0) throw new Error('the kept atlas was sent ' + st.sends + ' times, ' + st.outOfStep + ' out of step');
+  }
   /* what the wasm time of a save is made of: Budget's circuit parsed and checked alone (the check op), every call */
   const built = JSON.parse(W.document.getElementById('builtin-apps').textContent), apps = W.Exp7AtlasApps.load({ builtIn: built.apps, atlas: [] });
   if (apps === F.FAIL) throw new Error('built-in apps did not load: ' + JSON.stringify(F.records()));
@@ -58,7 +85,7 @@ const report = { lean: file, node: process.version, cpu: os.cpus()[0].model, cor
   P.reset(); for (let r = 0; r < REPS; r++) { const s0 = hr(); if (W.Exp7Lang.check(bc.src, [], bc.owns, bc.listed) === F.FAIL) throw new Error('check failed'); checkOnly.push(hr() - s0); }
   const checkProbes = probes(W);
   report.flows.A = { what: 'Budget Home, ' + taps.length + ' taps that stay on the screen (each tap + re-layout + draw lists), then one NewCost save through Budget\'s circuit',
-    taps: taps.length, flow: summary(flow), perTap: summary(perTap), save: summary(save), saveWith2000Items: summary(saveBig), checkOnly: summary(checkOnly), circuitBytes: bc.src.length, probes: lang, probesBigSave: bigProbes, probesCheckOnly: checkProbes };
+    taps: taps.length, flow: summary(flow), perTap: summary(perTap), save: summary(save), saveWith2000Items: summary(saveBig), save2000Whole: summary(okWhole), save2000Kept: okKept.length ? summary(okKept) : null, save2000KeptSync: okSync.length ? summary(okSync) : null, probes2000Whole: okWholeProbes, probes2000Kept: okKeptProbes, checkOnly: summary(checkOnly), circuitBytes: bc.src.length, probes: lang, probesBigSave: bigProbes, probesCheckOnly: checkProbes };
   P.disable();
 }
 
@@ -102,7 +129,7 @@ const report = { lean: file, node: process.version, cpu: os.cpus()[0].model, cor
 
 const line = (name, s) => console.log('  ' + name.padEnd(58) + ' median ' + fmt(s.median).padStart(11) + '   p95 ' + fmt(s.p95).padStart(11) + '   n ' + s.n);
 console.log('Exp7 bench [MEAS] ' + report.cpu + ' x' + report.cores + ', Node ' + report.node + ', lean ' + file);
-console.log('A. ' + report.flows.A.what); line('whole flow', report.flows.A.flow); line('one tap (tap + layout + draw lists)', report.flows.A.perTap); line('save NewCost (Exp7Lang, small atlas)', report.flows.A.save); line('save NewCost (Exp7Lang, 2,000-item atlas)', report.flows.A.saveWith2000Items); line('Budget circuit parse + check only (' + report.flows.A.circuitBytes + ' B)', report.flows.A.checkOnly);
+console.log('A. ' + report.flows.A.what); line('whole flow', report.flows.A.flow); line('one tap (tap + layout + draw lists)', report.flows.A.perTap); line('save NewCost (Exp7Lang, small atlas)', report.flows.A.save); line('save NewCost (2,000-item atlas, refused: calendar past 1,000)', report.flows.A.saveWith2000Items); line('save NewCost (2,000 items, accepted), atlas sent whole', report.flows.A.save2000Whole); if (report.flows.A.save2000Kept) { line('save NewCost (2,000 items, accepted), atlas kept', report.flows.A.save2000Kept); line('  its report to the kept atlas (budgetSynced)', report.flows.A.save2000KeptSync); } line('Budget circuit parse + check only (' + report.flows.A.circuitBytes + ' B)', report.flows.A.checkOnly);
 Object.keys(report.flows.A.probes).forEach(k => line('  probe ' + k, report.flows.A.probes[k]));
 Object.keys(report.flows.A.probesBigSave).forEach(k => line('  probe (2,000 items) ' + k, report.flows.A.probesBigSave[k]));
 console.log('B. ' + report.flows.B.what); line('edit', report.flows.B.edit); Object.keys(report.flows.B.probes).forEach(k => line('  probe ' + k, report.flows.B.probes[k]));
