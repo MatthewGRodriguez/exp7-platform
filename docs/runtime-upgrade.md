@@ -1,4 +1,4 @@
-# Runtime upgrade (1.8.177 onward)
+# Runtime upgrade (1.8.177 onward; follow-up 1.8.182)
 
 Matthew's request of 2026-12-13: measure first, then one computation engine (Exp7Lang), a three-tier execution model, a
 resident binary atlas with a binary storage codec, then repo hygiene. Evidence labels follow [EVIDENCE.md](./EVIDENCE.md).
@@ -87,3 +87,43 @@ Before and after: see [perf-baseline.md](./perf-baseline.md), "Phase 3 re-run".
 | Viewer 403/429 | `launcher/exp7-viewer.html` 1.8.181: each tip is looked up at most every 3 minutes (cached in the viewer's IndexedDB). A 403 or 429 records GitHub's `x-ratelimit-reset` (or 60 s) and makes no more API calls until then. While rate-limited it uses the last tip it saw, and failing that, launches the cached verified platform and says so; it never launches unverified bytes. The content's tip is handed to the platform as `sha`, so the platform skips its own tip lookup. The platform's `viewerTip` names a 403/429 as a rate limit instead of a bare status. Tested with a stand-in fetch and IndexedDB in exp7-jrender `tests/layer-viewer.mjs` [MOCK]. WebKit and Shortcuts are [USER-HW]. |
 | exp7-app-data audit | exp7-jrender `tools/audit-app-data.mjs` reads a checkout of exp7-app-data and checks each file against the schema this lean reads. It is diagnostic only: it writes nothing and migrates nothing. Run against `a4fc63e` [MEAS]: 21 rows, 18 ok, 3 info, 0 warnings, 0 errors. The info rows: `views/view1.json` is the older `exp7-view/3` (still read), and `README.md` and `packs/christmasPartyFloorPlan.svg` have no schema to check. |
 | Docs | [README.md](./README.md), [architecture.md](./architecture.md) and [requirements-vs-main.md](./requirements-vs-main.md) now pin `main` at 1.8.176 (`7284cfc`) and point at this stack. The 1.8.3 text is kept as history. |
+
+
+## Follow-up, 1.8.182: kept atlas, Exp7Lower demo, shared GPU device, host jobs, E7C1 opt-in
+
+Stacked on phase 4 (`upgrade/phase4-hygiene`, PRs #209 / #107) as a new stacked PR, **not merged**. `main` is at 1.8.177 (#205 merged 2026-12-13); #206–#209 were merged into their stacked bases, so phases 1–4 and this follow-up are not on `main`.
+
+| Piece | 1.8.182 |
+|---|---|
+| Kept atlas (step 1) | circuit-wasm keeps a host's atlas: `atlas_patch` (set, delta, add, remove, drop, put; at most 4,096 ops; what does not fit is listed, never applied in part), `atlas_get`, and `"keep":true` on fire_open / score_open / score_cols moves the request's atlas in without a copy. `Exp7Lang.keep(c, atlas)` sends the atlas whole once, then only ops (fire applies each op in its `tx.stage`, so a rolled-back context patches nothing) and puts of changed paths. Budget's page reports each save with `Exp7Journal.budgetSynced(W, paths)` (taken only when `rev` moved by exactly one); the composer puts the views it changes in place. Out of step is CIRCUIT_FAILED (`circuit:keep:NAME`) and the next call sends the atlas whole. An atlas with no `rev` is sent whole every time, as before. Reads no longer clone the atlas (peek). |
+| Demo (step 2.1) | apppkg scores with `Exp7Lower` (column form `lowc_NAME` through `Exp7Exec.scoreColumnsSync`, tier 1; `scoreColumns` is the async route, tier 2 from SMALL 2,048). Column form = map form = scoreColumns on every score of 300 random graphs and on a 3,000 batch. The composer has no alternative-scoring code of its own ([OPEN]: which scoring was meant). |
+| JFEngine GPU (step 2.2) | WebGPU runs on JRender's device (`JRViews.gc().dev`, `JFExp6GPU.initWith`); no device of its own at load; no JRender device (not booted, no WebGPU, lost) means webgpu unavailable and wasm-simd answers, the reason in `tried` and `JFEngine.gpuInfo()`. `scoreGpuAsync` with no device rejects instead of answering with the CPU. |
+| Host jobs (step 2.3) | `HostFloats(Job)` / `HostInts(Job)` in a `<suspends>` function await page work by replay: circuit-wasm runs on its own clock, a job with no answer fails its task (PENDING) and is named in `needs`; `Exp7Lang.scoreAsync` / `proposeAsync` do the jobs (`Exp7Exec.jobs`: scoreColumns tier 2, bits / life tier 3) and resend with the answers (at most 8 rounds, then CIRCUIT_FAILED). A failed job is a HOST fault of the task awaiting it, recorded alone. |
+| E7C1 (step 3) | `Exp7Codec.stored`: off unless localStorage `exp7.storage.codec` = `E7C1` (`optIn(true)`). Then Budget's IndexedDB `atlasState` / `state` and bsSeal's plaintext are E7C1 (read back before they are written; anything the codec can't hold keeps the old form, recorded). Every reader sniffs the magic and otherwise takes what was stored; nothing is converted on reading. A record whose E7C1 does not read whole is an error (Budget does not open on part of its atlas). Authored exp7-app-data files stay JSON. Null-origin viewer: localStorage refused, so off. |
+
+### Measurements [MEAS]
+
+Node v24.22.3, Xeon x8 (tests/bench.mjs, 20 reps, medians):
+
+| | 1.8.181 | 1.8.182 |
+|---|---|---|
+| NewCost, 2,000 items, accepted, atlas sent whole | 6.115 ms | 4.549 ms |
+| NewCost, 2,000 items, kept atlas: save / budgetSynced | n/a | 1.162 ms / 0.196 ms |
+| NewCost, 2,000 items, refused (calendar past 1,000; the phase 3 "5.56 ms" timed this refusal) | 5.964 ms | 4.265 ms |
+| NewCost, small atlas | 0.648 ms | 0.630 ms |
+| Tap / flow / composer edit / 1,000 alternatives | 6.91 / 491 / 8.65 / 11.8 ms | 6.94 / 502 / 9.47 / 12.5 ms (noise) |
+
+Headless Chrome on the box (SwiftShader; tools/bench/chrome-exec.mjs, 25 reps): 2,000-item save sent whole 5.7 ms (1.8.181) to 4.4 ms (1.8.182), kept 1.2 ms + budgetSynced 0.2 ms; host job awaiting a 10,000-row tier 2 batch 14.9 ms; E7C1 through IndexedDB for a 2,000-item record 50.6 ms against 9.3 ms structured clone (why it stays opt-in). GPU numbers there are [MOCK].
+
+### [USER-HW] to run
+
+[user-hw-1.8.182.md](./user-hw-1.8.182.md): `docs/tools/user-hw-1.8.182.js` (paste into the console) and `docs/tools/user-hw-1.8.182.html` (a page that runs it, and the viewer 403/429 check, in Safari, Chrome and the Shortcuts data: view). GPU_MIN stays 16,384 until the Metal sweep comes back.
+
+### Plan: JAtlasEval reactive nodes on a read-only Atlas (not built)
+
+The ten node kinds (item, joy, math, condition, view, days, accumulate, formula, walk, sum) only read. Lowered, each becomes a `<reads>` (or `<computes>`) function, never `<transacts>`, so the multi-writer rule (only the owning circuit writes its parts) is untouched.
+
+1. **The contract.** A reactive graph gets a read-only Atlas view: `items[id].values[field]` (item), `joys[id]` (joy), `components[id].items` and view state `views[id]` (view: selection, range, the date in view), and the calendar keys (days). The view state is the circuit's own declared part read as `<reads>`; nothing a node returns is written back. Its input is a typed record the host builds: `{ now: string (date), range: {from, to}, sel: ?string }`.
+2. **Lowering.** item, joy and view are reads (a missing one fails the node with `<decides>`, DATA_MISSING at the host, as Exp7Lower does now); math and formula are expressions; condition is `if`; days is a `for` over the range keys; accumulate and sum are `for` folds; walk is a bounded `for` over the item graph (bound = item count, as the step bound already enforces).
+3. **Reactivity.** The host keeps which paths each node read (circuit-wasm can list them per call: a small addition beside `atlas_patch`) and re-runs a node only when a patch touches one of them; with the kept atlas this costs one `score_open` with no atlas.
+4. **Tests for that PR.** For every node kind, the lowered value equals JAtlasEval's on made-up atlases; a write in a lowered node is refused at load (EFFECT); a missing read fails only that node.
