@@ -40,3 +40,30 @@ Machine: box, Intel Xeon x8 (virtualised), Node v24.22.3; Chrome 157.0.8103.78 h
 What it says: the JS/WASM boundary itself (JSON and TextEncoder/TextDecoder) is about 0.4 ms of a 12.6 ms save; **11.8 ms is Exp7Lang parsing and checking Budget's whole circuit again on every call**. Layout (`Exp7Screens.lay`) dominates a tap. The 1,000-alternative batch is boundary-bound (47 us of wasm per call, most of it re-parsing the circuit).
 
 Phase 3 results are added below by the phase 3 PR.
+
+## Phase 3 re-run (1.8.180)
+
+Same bench (exp7-jrender `tests/bench.mjs`, default reps), run back to back on the box (Node 24) against the 1.8.177 lean and the
+1.8.180 lean, so both sides share the same machine load. [MEAS] box only; not Safari or the Mac ([USER-HW]).
+Files: exp7-jrender `provenance/bench/phase3-rebaseline-1.8.177-node.json` and `phase3-1.8.180-node.json`.
+
+| Measure (median) | 1.8.177 | 1.8.180 | Change |
+|---|---|---|---|
+| Budget NewCost save (small atlas) | 12.75 ms | **0.62 ms** | 20x faster (circuit resident, not re-checked) |
+| Budget NewCost save (2,000 items) | 17.65 ms | **5.56 ms** | 3.2x |
+| one tap (tap + layout + draw lists) | 6.86 ms | 6.89 ms | same (no circuit call) |
+| whole tap flow | 479 ms | 467 ms | same |
+| composer free-box edit | 7.94 ms | 8.10 ms | same (layout, not circuits) |
+| one 1,000-step score | 0.41 ms | 0.39 ms | same (evaluation, not parsing) |
+| 1,000 alternatives, one score call each | 54.3 ms | **13.3 ms** | 4.1x |
+| JFEngine batch of 1,000 | 103 µs | 95 µs | same |
+| check op alone (still parses every call, by design) | 11.96 ms | 12.79 ms | same |
+
+Headless Chrome 157 (SwiftShader; exp7-jrender `provenance/bench/phase2-1.8.179-chrome-exec.json` and
+`phase3-1.8.180-chrome-exec.json`):
+
+| Score batch | 1.8.179 tier 1 | 1.8.180 tier 1 | 1.8.180 routed |
+|---|---|---|---|
+| 64 items | 10.7 ms | 4.1 ms | tier 1 |
+| 1,000 items | 56.9 ms | 8.5 ms | tier 1 (under SMALL 2,048) |
+| 10,000 items | 338 ms | 39.5 ms | tier 2: 17.8 ms |
