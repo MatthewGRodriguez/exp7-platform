@@ -10671,10 +10671,13 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     var bx = align === 'center' ? x - maxW / 2 : align === 'end' ? x - maxW : x;
     return this.paint(V, n, f, x, baseline, align, [bx, baseline - this.ascent(f), maxW, this.ascent(f) + this.descent(f)]);
   };
-  /* para(): text that wraps in maxW from a first baseline; returns the fitted run (its n lines and lh) */
-  Session.prototype.para = function (V, n, run, x, baseline, maxW, maxH, where) {
+  /* para(): text that wraps in maxW from a first baseline; returns the fitted run (its n lines and lh). x is the box's left
+   * edge whatever the align (start | center | end, start when none): each line sits at the start, the centre or the end
+   * of the box (1.8.176). */
+  Session.prototype.para = function (V, n, run, x, baseline, maxW, maxH, where, align) {
     var f = this.fit(Object.assign({ lines: { min: 1, max: Infinity } }, run), { w: maxW, h: maxH }, where); if (f === FAIL) return FAIL;
-    return this.paint(V, n, f, x, baseline, 'start', [x, baseline - this.ascent(f), maxW, (f.n - 1) * f.lh + this.ascent(f) + this.descent(f)]);
+    var a = align == null ? 'start' : align, ax = a === 'center' ? x + maxW / 2 : a === 'end' ? x + maxW : x;
+    return this.paint(V, n, f, ax, baseline, a, [x, baseline - this.ascent(f), maxW, (f.n - 1) * f.lh + this.ascent(f) + this.descent(f)]);
   };
   /* centred(): one line centred on its metrics in the box [x, y, w, h], starting at tx */
   Session.prototype.centred = function (V, n, run, rect, tx, maxW, where) {
@@ -11266,16 +11269,29 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   /* ---------- the registry ---------- */
   function register(def) {
     return F.context('design.register:' + (def && def.name), function () {
-      var need = ['name', 'bounds', 'slots', 'states', 'fixtures', 'draw'];
+      var need = ['name', 'bounds', 'slots', 'states', 'fixtures', 'draw', 'props'];
       for (var i = 0; i < need.length; i++) if (def[need[i]] == null) return F.with('COMPONENT_INVALID', { component: def.name == null ? null : def.name, detail: 'missing ' + need[i] });
       var slots = Object.keys(def.slots);
       if (!slots.length && def.slots !== NONE) return F.with('COMPONENT_INVALID', { component: def.name, detail: 'no slots' });
       for (var j = 0; j < slots.length; j++) { var vs = def.slots[slots[j]]; if (!Array.isArray(vs) || !vs.length) return F.with('COMPONENT_INVALID', { component: def.name, slot: slots[j], detail: 'a slot lists the variants the component draws' }); }
       if (!def.states.length || !def.fixtures.length) return F.with('COMPONENT_INVALID', { component: def.name, detail: 'no states or fixtures' });
+      if (!Array.isArray(def.props) || !def.props.every(function (k) { return typeof k === 'string' && k !== 'c' && k !== 'key'; })) return F.with('COMPONENT_INVALID', { component: def.name, detail: 'props lists the names of the props it takes' });
       registry.set(def.name, Object.freeze(def)); return true;
     }, function (failure) { F.record(failure); });
   }
   var NONE = Object.freeze({});
+  /* takes(name, part, where): a screens part has c, key and only the props its component lists (1.8.176). Any other prop fails
+   * the part, as a part missing a field does: it no longer draws as if the prop were not there. */
+  function takes(name, part, where) {
+    var def = registry.get(name); if (!def) return F.with('COMPONENT_INVALID', Object.assign({ component: name, detail: 'not registered' }, where));
+    var ks = Object.keys(part);
+    for (var i = 0; i < ks.length; i++) if (ks[i] !== 'c' && ks[i] !== 'key' && def.props.indexOf(ks[i]) < 0) return F.with('COMPONENT_INVALID', Object.assign({ component: name, detail: 'takes no prop ' + ks[i] }, where));
+    return true;
+  }
+  /* align(p, where) -> where text sits across its box: p.align, start | center | end, start when the part has none (1.8.176) */
+  var ALIGNS = ['start', 'center', 'end'];
+  function align(p, where) { if (p.align == null) return 'start';
+    return ALIGNS.indexOf(p.align) < 0 ? F.with('COMPONENT_INVALID', Object.assign({ detail: 'align is start, center or end, not ' + JSON.stringify(p.align) }, where)) : p.align; }
   /* place(): check the width against the component's bounds, draw, check the height, record the rect */
   function place(name, S, V, props, x, y, w) {
     var def = registry.get(name); if (!def) return F.with('COMPONENT_INVALID', { component: name, detail: 'not registered' });
@@ -11300,7 +11316,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   function bounds(w, h) { return w === FAIL || h === FAIL ? FAIL : { w: w, h: h }; }
 
   /* ---------- Page: the paper, its edge ---------- */
-  register({ name: 'Page', slots: { 'page.background': ['plain'], 'page.edge': ['plain'] }, states: ['idle'],
+  register({ name: 'Page', props: ['height'], slots: { 'page.background': ['plain'], 'page.edge': ['plain'] }, states: ['idle'],
     fixtures: [{ key: 'paper', height: 940 }],
     bounds: function (S) { return bounds(fill(S, 'target', 1), hug(S, null, Infinity)); },
     draw: function (S, V, p, x, y, w) { var t = tokens(S, ['viewMin']); if (t === FAIL) return FAIL;
@@ -11310,28 +11326,30 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return H; } });
 
   /* ---------- Heading: a block's title on its baseline ---------- */
-  register({ name: 'Heading', slots: NONE, states: ['idle'],
+  register({ name: 'Heading', props: ['text', 'align'], slots: NONE, states: ['idle'],
     fixtures: [{ key: 'ag-h', text: 'Today' }, { key: 'plan-h', text: 'A heading long enough to have to shrink to fit inside a phone column' }],
     bounds: function (S) { var t = S.token('target'), g = S.token('ruleGap'); if (t === FAIL || g === FAIL) return FAIL; return bounds(fill(S, 'target', 1), { mode: 'fixed', min: t + g, max: t + g }); },
     draw: function (S, V, p, x, y, w) { var t = tokens(S, ['inset', 'headingDrop', 'target', 'ruleGap']); if (t === FAIL) return FAIL;
       var text = field(p, 'text', { component: 'Heading' }); if (text === FAIL) return FAIL;
-      if (S.line(V, V.node(p.key), { text: text, role: 'body', bold: true, ink: 'ink' }, x + t.inset, y + t.headingDrop, w - t.inset * HALF, 'start', { component: 'Heading' }) === FAIL) return FAIL;
+      var a = align(p, { component: 'Heading' }); if (a === FAIL) return FAIL; var bw = w - t.inset * HALF, bx = x + t.inset;
+      if (S.line(V, V.node(p.key), { text: text, role: 'body', bold: true, ink: 'ink' }, a === 'center' ? bx + bw / 2 : a === 'end' ? bx + bw : bx, y + t.headingDrop, bw, a, { component: 'Heading' }) === FAIL) return FAIL;
       return t.target + t.ruleGap; } });
 
   /* ---------- Note: caption or secondary text that wraps, from its first baseline ---------- */
-  register({ name: 'Note', slots: NONE, states: ['idle'],
+  register({ name: 'Note', props: ['text', 'role', 'ink', 'drop', 'step', 'grow', 'align'], slots: NONE, states: ['idle'],
     fixtures: [{ key: 'n', text: 'Nothing is scheduled this day.', role: 'body', ink: 'muted', drop: 'noteDrop' }],
     bounds: function (S) { return bounds(fill(S, 'target', 1), hug(S, null, Infinity)); },
     /* p: { key, text, role, ink, drop (the token for the first baseline below y), step (the token for the height it takes, or none to hug its lines),
-     * grow (with step: each further line of a wrapped note adds a line height to step) } */
+     * grow (with step: each further line of a wrapped note adds a line height to step), align (start | center | end, or none) } */
     draw: function (S, V, p, x, y, w) { var t = tokens(S, ['inset', p.drop]); if (t === FAIL) return FAIL;
       var text = field(p, 'text', { component: 'Note' }); if (text === FAIL) return FAIL;
-      var f = S.para(V, V.node(p.key), { text: text, role: p.role, ink: p.ink }, x + t.inset, y + t[p.drop], w - t.inset * HALF, Infinity, { component: 'Note' }); if (f === FAIL) return FAIL;
+      var a = align(p, { component: 'Note' }); if (a === FAIL) return FAIL;
+      var f = S.para(V, V.node(p.key), { text: text, role: p.role, ink: p.ink }, x + t.inset, y + t[p.drop], w - t.inset * HALF, Infinity, { component: 'Note' }, a); if (f === FAIL) return FAIL;
       if (p.step) { var s = S.token(p.step); if (s === FAIL) return FAIL; return p.grow ? s + (f.n - 1) * f.lh : s; }
       return t[p.drop] + f.n * f.lh; } });
 
   /* ---------- LinkRow: a destination band with an optional chevron ---------- */
-  register({ name: 'LinkRow', slots: { 'link.background': ['plain'], 'link.chevron': ['right'] }, states: ['idle', 'hover', 'pressed', 'focus'],
+  register({ name: 'LinkRow', props: ['act', 'bold', 'chevron', 'height', 'hoverDate', 'label', 'role'], slots: { 'link.background': ['plain'], 'link.chevron': ['right'] }, states: ['idle', 'hover', 'pressed', 'focus'],
     fixtures: [{ key: 'link0', label: 'Monthly expenses', act: 'nav:ledger', chevron: true, height: 'link', role: 'body' }, { key: 'add-day', label: 'Add to today', act: 'add:item', chevron: true, height: 'row', role: 'body' }],
     bounds: function (S) { return bounds(fill(S, 'target', 1), hug(S, 'link', Infinity)); },
     /* p: { key, label, act, chevron, height (a size token), role (a type size token), bold } */
@@ -11341,7 +11359,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return h; } });
 
   /* ---------- DateHeading: the day, bold, with the chevron that opens the shared picker, and the rule under it ---------- */
-  register({ name: 'DateHeading', slots: { 'heading.background': ['plain'], 'heading.chevron': ['down', 'up'], 'heading.rule': ['line'] }, states: ['idle', 'hover', 'pressed', 'focus'],
+  register({ name: 'DateHeading', props: ['open', 'title'], slots: { 'heading.background': ['plain'], 'heading.chevron': ['down', 'up'], 'heading.rule': ['line'] }, states: ['idle', 'hover', 'pressed', 'focus'],
     fixtures: [{ key: 'date-heading', title: 'Saturday, November 14, 2026', open: false }, { key: 'date-heading', title: 'Wednesday, September 30, 2026', open: true }],
     bounds: function (S) { var t = S.token('target'); if (t === FAIL) return FAIL; return bounds(fill(S, 'target', 1), { mode: 'fixed', min: t, max: t }); },
     draw: function (S, V, p, x, y, w) { var t = tokens(S, ['target', 'inset', 'dateChevronGap', 'dateChevronMargin', 'dateChevronDrop', 'controlInset']); if (t === FAIL) return FAIL;
@@ -11354,7 +11372,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return t.target; } });
 
   /* ---------- MiniMonth: the 7-column grid with tints, colour-blind marks and the selected day ---------- */
-  register({ name: 'MiniMonth', slots: { 'day.background': ['plain', 'L', 'M', 'C', 'outside'], 'day.selected': ['on'], 'day.today': ['on'], 'day.mark': ['L', 'M', 'C'] }, states: ['idle', 'hover', 'pressed', 'selected', 'disabled'],
+  register({ name: 'MiniMonth', props: ['act', 'days', 'gridTop', 'month', 'prefix', 'risk', 'sel', 'strokeToday', 'today'], slots: { 'day.background': ['plain', 'L', 'M', 'C', 'outside'], 'day.selected': ['on'], 'day.today': ['on'], 'day.mark': ['L', 'M', 'C'] }, states: ['idle', 'hover', 'pressed', 'selected', 'disabled'],
     fixtures: [{ key: 'm', month: '2026-08', sel: '2026-08-01', today: '2026-08-14', days: ['2026-08-01', '2026-08-02', '2026-08-03', '2026-08-04', '2026-08-05', '2026-08-06', '2026-08-07', '2026-08-08', '2026-08-09', '2026-08-10', '2026-08-11', '2026-08-12', '2026-08-13', '2026-08-14', '2026-08-15', '2026-08-16', '2026-08-17', '2026-08-18', '2026-08-19', '2026-08-20', '2026-08-21', '2026-08-22', '2026-08-23', '2026-08-24', '2026-08-25', '2026-08-26', '2026-08-27', '2026-08-28', '2026-08-29', '2026-08-30', '2026-08-31'], risk: { '2026-08-03': { c: 'L' }, '2026-08-04': { c: 'M' }, '2026-08-05': { c: 'C' } }, prefix: '', act: 'budget:pickday:', strokeToday: false, gridTop: 'gridTop' }],
     bounds: function (S) { return bounds(fill(S, 'target', WEEK), hug(S, 'cell', Infinity)); },
     /* p: { month, sel, today, days (ISO dates), risk ({ date: { c: 'L'|'M'|'C' } }), prefix, act, strokeToday, gridTop (the token for
@@ -11383,7 +11401,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return gt + Math.ceil((filled + trail) / WEEK) * ch; } });
 
   /* ---------- Legend: swatch, mark and plain words, wrapped ---------- */
-  register({ name: 'Legend', slots: { 'legend.swatch': ['L', 'M', 'C'], 'legend.mark': ['L', 'M', 'C'] }, states: ['idle'],
+  register({ name: 'Legend', props: ['items'], slots: { 'legend.swatch': ['L', 'M', 'C'], 'legend.mark': ['L', 'M', 'C'] }, states: ['idle'],
     fixtures: [{ key: 'mini-legend', items: [['L', 'Green: a surprise cost or late pay is absorbed.'], ['M', 'Yellow: one would bite; there is room to recover.'], ['C', 'Red: one would bite with no room to recover.']] }],
     bounds: function (S) { return bounds(fill(S, 'target', 1), hug(S, null, Infinity)); },
     draw: function (S, V, p, x, y, w) {
@@ -11400,7 +11418,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 
   /* ---------- Row: one item of a list. layout 'entry' (a day's item: time, name, cadence, amount) or 'choice'
    * (a plan step: name and the item in use, with the chevron that opens its alternatives; stacked when it doesn't fit) ---------- */
-  register({ name: 'Row', slots: { 'row.rule': ['lineSoft', 'line'], 'row.chevron': ['down'] }, states: ['idle', 'hover', 'pressed', 'selected', 'disabled', 'focus'],
+  register({ name: 'Row', props: ['amount', 'cadence', 'choices', 'id', 'layout', 'name', 'selected', 'time'], slots: { 'row.rule': ['lineSoft', 'line'], 'row.chevron': ['down'] }, states: ['idle', 'hover', 'pressed', 'selected', 'disabled', 'focus'],
     fixtures: [{ key: 'entry:a', layout: 'entry', id: 'a', name: 'Lunch out with a very long name that has to wrap or shrink', time: '13:30', amount: '1,234,567.00', cadence: 'Every 14 days' },
       { key: 'step:s', layout: 'choice', id: 's', name: 'Commute', selected: 'Bus pass', choices: 2 },
       { key: 'step:t', layout: 'choice', id: 't', name: 'A plan step with a name long enough to stack', selected: 'An alternative with a long name too', choices: 0 }],
@@ -11451,7 +11469,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   }
 
   /* ---------- DatePicker: the inline picker under the DateHeading: month browse, Today, the month, Dismiss, notes ---------- */
-  register({ name: 'DatePicker', slots: { 'nav.background': ['plain'], 'nav.prev': ['left'], 'nav.next': ['right'], 'pick.rule': ['line'] }, states: ['idle', 'hover', 'pressed'],
+  register({ name: 'DatePicker', props: ['days', 'month', 'monthTitle', 'risk', 'sel', 'selNote', 'today', 'todayNote'], slots: { 'nav.background': ['plain'], 'nav.prev': ['left'], 'nav.next': ['right'], 'pick.rule': ['line'] }, states: ['idle', 'hover', 'pressed'],
     fixtures: [{ key: 'picker', month: '2026-02', monthTitle: 'February 2026', sel: '2026-02-04', today: '2026-02-14', days: ['2026-02-01', '2026-02-02', '2026-02-03', '2026-02-04', '2026-02-05', '2026-02-06', '2026-02-07', '2026-02-08', '2026-02-09', '2026-02-10', '2026-02-11', '2026-02-12', '2026-02-13', '2026-02-14', '2026-02-15', '2026-02-16', '2026-02-17', '2026-02-18', '2026-02-19', '2026-02-20', '2026-02-21', '2026-02-22', '2026-02-23', '2026-02-24', '2026-02-25', '2026-02-26', '2026-02-27', '2026-02-28'], risk: {}, todayNote: 'Today is Saturday, February 14.', selNote: 'The selected day is Wednesday, February 4.' }],
     bounds: function (S) { return bounds(fill(S, 'target', WEEK), hug(S, 'target', Infinity)); },
     draw: function (S, V, p, x, y, w) {
@@ -11476,7 +11494,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
   /* ---------- Phase 2: the screens' components (docs/design-system.md 6.1). Budget's day schedule, item page, forms, plan
    * alternatives, requirements, switch review, monthly expenses and cash are built only from these and the ones above. ---------- */
   /* ---------- BackBar: the back control (chevron and where it goes) and an optional action on the right ---------- */
-  register({ name: 'BackBar', slots: { 'bar.back': ['plain'], 'bar.chevron': ['left'], 'bar.action': ['plain'] }, states: ['idle', 'hover', 'pressed', 'focus'],
+  register({ name: 'BackBar', props: ['back', 'backAct', 'right', 'rightAct', 'rightBold'], slots: { 'bar.back': ['plain'], 'bar.chevron': ['left'], 'bar.action': ['plain'] }, states: ['idle', 'hover', 'pressed', 'focus'],
     fixtures: [{ key: 'bar', back: 'Home', backAct: 'nav:home' }, { key: 'bar', back: 'Add an item', backAct: 'add:choose', right: 'Continue to requirements', rightAct: 'save', rightBold: true }],
     bounds: function (S) { var t = tokens(S, ['pageTop', 'target']); if (t === FAIL) return FAIL; return bounds(fill(S, 'target', HALF + HALF), { mode: 'fixed', min: t.pageTop + t.target, max: t.pageTop + t.target }); },
     /* p: { key, back, backAct, right, rightAct, rightBold } */
@@ -11496,20 +11514,22 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return t.pageTop + t.target; } });
 
   /* ---------- Title: the screen's title, bold, wrapping ---------- */
-  register({ name: 'Title', slots: NONE, states: ['idle'],
+  register({ name: 'Title', props: ['text', 'right', 'room', 'align'], slots: NONE, states: ['idle'],
     fixtures: [{ key: 'title', text: 'Add pay' }, { key: 'title', text: 'Requirements for an alternative with a name long enough to wrap twice' },
       { key: 'title', text: 'Lunch out with a long name', right: '1,234.00', room: 'titleRightRoom' }],
     bounds: function (S) { return bounds(fill(S, 'target', 1), hug(S, 'titleDrop', Infinity)); },
-    /* p: { key, text, room (a size token kept clear at the right, or none), right (a value drawn in that room) } */
+    /* p: { key, text, room (a size token kept clear at the right, or none), right (a value drawn in that room), align (start |
+     * center | end in the room left of that, or none) } */
     draw: function (S, V, p, x, y, w) { var t = tokens(S, ['inset', 'titleDrop', 'titleEnd', 'controlInset']); if (t === FAIL) return FAIL;
       var room = p.room ? S.token(p.room) : NO_ROOM; if (room === FAIL) return FAIL;
       var text = field(p, 'text', { component: 'Title' }); if (text === FAIL) return FAIL;
+      var a = align(p, { component: 'Title' }); if (a === FAIL) return FAIL;
       if (p.right && S.line(V, V.node(p.key + ':right'), { text: p.right, role: 'body', bold: true, ink: 'ink' }, x + w - t.inset, y + t.titleDrop, room - t.controlInset, 'end', { component: 'Title' }) === FAIL) return FAIL;
-      var f = S.para(V, V.node(p.key), { text: text, role: 'title', bold: true, ink: 'ink' }, x + t.inset, y + t.titleDrop, w - t.inset * HALF - room, Infinity, { component: 'Title' }); if (f === FAIL) return FAIL;
+      var f = S.para(V, V.node(p.key), { text: text, role: 'title', bold: true, ink: 'ink' }, x + t.inset, y + t.titleDrop, w - t.inset * HALF - room, Infinity, { component: 'Title' }, a); if (f === FAIL) return FAIL;
       return t.titleDrop + (f.n - 1) * f.lh + t.titleEnd; } });
 
   /* ---------- Section: a bold heading inside a screen, with an optional status on the right ---------- */
-  register({ name: 'Section', slots: NONE, states: ['idle'],
+  register({ name: 'Section', props: ['status', 'text'], slots: NONE, states: ['idle'],
     fixtures: [{ key: 'sec', text: 'Repeat' }, { key: 'req', text: 'A requirement with a long name that wraps', status: 'Not decided' }],
     bounds: function (S) { return bounds(fill(S, 'target', 1), hug(S, 'sectionDrop', Infinity)); },
     /* p: { key, text, status } */
@@ -11521,7 +11541,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return t.sectionDrop + (f.n - 1) * f.lh + t.sectionEnd; } });
 
   /* ---------- Divider: a full-width rule between a list and its total ---------- */
-  register({ name: 'Divider', slots: { 'divider.rule': ['divider', 'line'] }, states: ['idle'],
+  register({ name: 'Divider', props: ['ink', 'step', 'top'], slots: { 'divider.rule': ['divider', 'line'] }, states: ['idle'],
     fixtures: [{ key: 'summary-rule', ink: 'divider', top: 'dividerTop', step: 'dividerH' }, { key: 'allday-end', ink: 'line', top: 'groupRuleGap', step: 'groupRuleStep' }],
     bounds: function (S, p) { var t = S.token(p.step); if (t === FAIL) return FAIL; return bounds(fill(S, 'target', 1), { mode: 'fixed', min: t, max: t }); },
     /* p: { key, ink (a colour token: the rule's variant), top (the token for the rule below y), step (the token for the height it takes) } */
@@ -11531,7 +11551,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 
   /* ---------- Field: a form value that opens its editor. style 'line' (label left, value right, rule under),
    * 'box' (label above a full-width box) or 'amount' (label above a short box, the value at its end) ---------- */
-  register({ name: 'Field', slots: { 'field.box': ['plain'], 'field.rule': ['line'] }, states: ['idle', 'hover', 'pressed', 'focus', 'disabled'],
+  register({ name: 'Field', props: ['act', 'bold', 'label', 'placeholder', 'style', 'value'], slots: { 'field.box': ['plain'], 'field.rule': ['line'] }, states: ['idle', 'hover', 'pressed', 'focus', 'disabled'],
     fixtures: [{ key: 'f', style: 'line', label: 'Payee', value: '', placeholder: 'Add a payee', act: 'field:payee', bold: true },
       { key: 'g', style: 'box', label: 'Name', value: 'A name long enough that it has to shrink inside the box', placeholder: 'Add a name', act: 'field:name' },
       { key: 'h', style: 'amount', label: 'Amount (USD)', value: '1,234,567.00', placeholder: '0.00', act: 'field:amount', bold: true },
@@ -11561,7 +11581,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 
   /* ---------- Choice: one option of a list. mark 'radio' | 'check' | 'star' | 'none', a tag on the right, an optional
    * chevron; the text wraps and makes the row taller. quiet: drawn in caption ink and not tappable ---------- */
-  register({ name: 'Choice', slots: { 'choice.background': ['plain'], 'choice.mark': ['radio-on', 'radio-off', 'check-on', 'check-off', 'star-on', 'star-off'], 'choice.chevron': ['right'], 'choice.rule': ['lineSoft'] }, states: ['idle', 'hover', 'pressed', 'selected', 'disabled', 'focus'],
+  register({ name: 'Choice', props: ['act', 'bold', 'chevron', 'height', 'mark', 'on', 'quiet', 'tag', 'tagInk', 'text'], slots: { 'choice.background': ['plain'], 'choice.mark': ['radio-on', 'radio-off', 'check-on', 'check-off', 'star-on', 'star-off'], 'choice.chevron': ['right'], 'choice.rule': ['lineSoft'] }, states: ['idle', 'hover', 'pressed', 'selected', 'disabled', 'focus'],
     fixtures: [{ key: 'c1', text: 'Does not repeat', mark: 'radio', on: true, act: 'repeat:none', height: 'target' },
       { key: 'c2', text: 'An alternative with a very long name that wraps onto a second line', mark: 'check', on: true, tag: 'in use', act: 'choose:x', height: 'row' },
       { key: 'c3', text: 'Tesla', mark: 'star', on: true, tag: 'Preferred', tagInk: 'mintInk', act: 'choose:t', height: 'row' },
@@ -11587,7 +11607,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return rh; } });
 
   /* ---------- Every: "Every [n] days", the box opens the number ---------- */
-  register({ name: 'Every', slots: { 'every.box': ['plain'] }, states: ['idle', 'hover', 'pressed', 'focus'],
+  register({ name: 'Every', props: ['act', 'value'], slots: { 'every.box': ['plain'] }, states: ['idle', 'hover', 'pressed', 'focus'],
     fixtures: [{ key: 'every', value: '14', act: 'field:every' }, { key: 'every', value: '365', act: 'field:every' }],
     bounds: function (S) { return bounds(fill(S, 'target', HALF + HALF), hug(S, 'everyH', Infinity)); },
     draw: function (S, V, p, x, y, w) { var t = tokens(S, ['inset', 'target', 'everyH', 'everyBoxX', 'everyBoxW', 'everyAfter', 'fieldPad']); if (t === FAIL) return FAIL;
@@ -11602,7 +11622,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return t.everyH; } });
 
   /* ---------- Toggle: two segments, the one in effect washed ---------- */
-  register({ name: 'Toggle', slots: { 'toggle.segment': ['on', 'off'] }, states: ['idle', 'pressed', 'selected'],
+  register({ name: 'Toggle', props: ['left', 'leftAct', 'on', 'right', 'rightAct'], slots: { 'toggle.segment': ['on', 'off'] }, states: ['idle', 'pressed', 'selected'],
     fixtures: [{ key: 'tg', left: 'Percent', right: 'Fixed', on: 'left', leftAct: 'ded:kind:0:percent', rightAct: 'ded:kind:0:fixed' }],
     bounds: function (S) { var t = tokens(S, ['toggleW', 'target']); if (t === FAIL) return FAIL; return bounds({ mode: 'fixed', min: t.toggleW * HALF, max: t.toggleW * HALF }, { mode: 'fixed', min: t.target, max: t.target }); },
     /* p: { key, left, right, on ('left' | 'right'), leftAct, rightAct } */
@@ -11617,7 +11637,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return t.target; } });
 
   /* ---------- Pair: a name and a value on one line; a deduction row adds its Percent | Fixed toggle and taps on both sides ---------- */
-  register({ name: 'Pair', slots: NONE, states: ['idle', 'hover', 'pressed'],
+  register({ name: 'Pair', props: ['bold', 'height', 'idx', 'left', 'leftInk', 'nameAct', 'right', 'rightBold', 'rightRole', 'role', 'toggle', 'valueAct'], slots: NONE, states: ['idle', 'hover', 'pressed'],
     fixtures: [{ key: 'p', left: 'Take-home pay', right: '2,239.00', role: 'body', bold: true, rightBold: true, height: 'pairH' },
       { key: 'q', left: 'Federal tax withholding with a long name', right: '12%', role: 'body', bold: true, rightBold: true, height: 'deductionH', toggle: 'percent', idx: 0, valueAct: 'ded:value:0', nameAct: 'ded:name:0' },
       { key: 'r', left: 'Subtotal', right: '1,234,567.00', role: 'secondary', rightRole: 'body', leftInk: 'muted', height: 'pairH' }],
@@ -11637,7 +11657,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return rh; } });
 
   /* ---------- PrimaryBand: the one primary action, a full-width mint band; washed and not tappable while it can't be done ---------- */
-  register({ name: 'PrimaryBand', slots: { 'primary.background': ['enabled', 'disabled'] }, states: ['idle', 'hover', 'pressed', 'disabled', 'focus'],
+  register({ name: 'PrimaryBand', props: ['act', 'enabled', 'label'], slots: { 'primary.background': ['enabled', 'disabled'] }, states: ['idle', 'hover', 'pressed', 'disabled', 'focus'],
     fixtures: [{ key: 'accept', label: 'Accept', act: 'accept', enabled: true }, { key: 'accept', label: 'Accept', act: 'accept', enabled: false }],
     bounds: function (S) { var t = S.token('target'); if (t === FAIL) return FAIL; return bounds(fill(S, 'target', HALF), { mode: 'fixed', min: t, max: t }); },
     draw: function (S, V, p, x, y, w) { var t = tokens(S, ['inset', 'target', 'controlInset']); if (t === FAIL) return FAIL;
@@ -11651,7 +11671,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return t.target; } });
 
   /* ---------- TimePicker: the hour grid and the quarter-hour row ---------- */
-  register({ name: 'TimePicker', slots: { 'time.cell': ['on', 'off'] }, states: ['idle', 'hover', 'pressed', 'selected'],
+  register({ name: 'TimePicker', props: ['value'], slots: { 'time.cell': ['on', 'off'] }, states: ['idle', 'hover', 'pressed', 'selected'],
     fixtures: [{ key: 'tp', value: '07:00' }, { key: 'tp', value: '23:45' }, { key: 'tp', value: '' }],
     bounds: function (S) { return bounds(fill(S, 'target', HALF + HALF), hug(S, 'target', Infinity)); },
     /* p: { key, value ('HH:MM', or '' while no time is set: nothing is selected) } */
@@ -11678,7 +11698,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return my + t.target - y; } });
 
   /* ---------- FieldDatePicker: a form's date field opened: month browse, the month, Today and Dismiss ---------- */
-  register({ name: 'FieldDatePicker', slots: { 'nav.background': ['plain'], 'nav.prev': ['left'], 'nav.next': ['right'] }, states: ['idle', 'hover', 'pressed'],
+  register({ name: 'FieldDatePicker', props: ['days', 'month', 'monthTitle', 'prefix', 'risk', 'sel', 'today'], slots: { 'nav.background': ['plain'], 'nav.prev': ['left'], 'nav.next': ['right'] }, states: ['idle', 'hover', 'pressed'],
     fixtures: [{ key: 'fp', month: '2026-08', monthTitle: 'August 2026', sel: '2026-08-14', today: '2026-11-14', days: ['2026-08-01', '2026-08-02', '2026-08-03', '2026-08-04', '2026-08-05', '2026-08-06', '2026-08-07', '2026-08-08', '2026-08-09', '2026-08-10', '2026-08-11', '2026-08-12', '2026-08-13', '2026-08-14', '2026-08-15', '2026-08-16', '2026-08-17', '2026-08-18', '2026-08-19', '2026-08-20', '2026-08-21', '2026-08-22', '2026-08-23', '2026-08-24', '2026-08-25', '2026-08-26', '2026-08-27', '2026-08-28', '2026-08-29', '2026-08-30', '2026-08-31'], risk: {}, prefix: 'fpdate' }],
     bounds: function (S) { return bounds(fill(S, 'target', WEEK), hug(S, 'target', Infinity)); },
     draw: function (S, V, p, x, y, w) { var t = tokens(S, ['target', 'inset', 'pickNavW', 'pickTitleDrop', 'pickGridEnd', 'barGap']); if (t === FAIL) return FAIL;
@@ -11696,7 +11716,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 
   /* ---------- HourRow: one hour of the day schedule, or the All day group: each item a row with time, name, cadence and
    * amount; the selected item washed with the accent bar; an empty hour shows its label only ---------- */
-  register({ name: 'HourRow', slots: { 'row.background': ['on', 'off'], 'row.rule': ['lineSoft'] }, states: ['idle', 'hover', 'pressed', 'selected'],
+  register({ name: 'HourRow', props: ['events', 'hour'], slots: { 'row.background': ['on', 'off'], 'row.rule': ['lineSoft'] }, states: ['idle', 'hover', 'pressed', 'selected'],
     fixtures: [{ key: 'h8', hour: '08:00', events: [{ id: 'a', name: 'Take the bus to the office on the long way round', time: '08:15', amount: '1,234.00', cadence: 'Every 14 days', on: true }, { id: 'b', name: 'Coffee', time: '08:45', amount: '4.50', cadence: '', on: false }] },
       { key: 'h9', hour: '09:00', events: [] }],
     bounds: function (S) { return bounds(fill(S, 'target', HALF + HALF), hug(S, 'row', Infinity)); },
@@ -11721,7 +11741,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 
   /* ---------- AmountRow: a ledger or cash row: an optional lead (the date), the name with an optional line under it, the
    * amount at the end; it opens its day ---------- */
-  register({ name: 'AmountRow', slots: { 'row.background': ['plain'], 'row.rule': ['lineSoft'] }, states: ['idle', 'hover', 'pressed'],
+  register({ name: 'AmountRow', props: ['act', 'amount', 'height', 'lead', 'name', 'sub'], slots: { 'row.background': ['plain'], 'row.rule': ['lineSoft'] }, states: ['idle', 'hover', 'pressed'],
     fixtures: [{ key: 'r0', lead: 'Nov 1', name: 'Rent to a landlord with a long name that wraps', amount: '1,200.00', act: 'date:2026-11-01', height: 'ledgerRow' },
       { key: 'r1', name: 'Checking account', sub: 'as of Aug 1', amount: '1,234,567.00', act: 'date:2026-08-01', height: 'cashRow' }],
     bounds: function (S) { return bounds(fill(S, 'target', HALF + HALF), hug(S, 'target', Infinity)); },
@@ -11744,7 +11764,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return rh; } });
 
   /* ---------- MonthHeading: the month, title size, with the chevron that opens the shared picker ---------- */
-  register({ name: 'MonthHeading', slots: { 'heading.background': ['plain'], 'heading.chevron': ['down'] }, states: ['idle', 'hover', 'pressed', 'focus'],
+  register({ name: 'MonthHeading', props: ['title'], slots: { 'heading.background': ['plain'], 'heading.chevron': ['down'] }, states: ['idle', 'hover', 'pressed', 'focus'],
     fixtures: [{ key: 'ledger-date', title: 'November 2026' }],
     bounds: function (S) { var t = S.token('target'); if (t === FAIL) return FAIL; return bounds(fill(S, 'target', HALF), { mode: 'fixed', min: t, max: t }); },
     draw: function (S, V, p, x, y, w) { var t = tokens(S, ['target', 'dateChevronGap', 'dateChevronMargin', 'inset', 'chevronW']); if (t === FAIL) return FAIL;
@@ -11756,7 +11776,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 
   /* ---------- BeforeAfter: a plan's steps before or after a switch; the step that changes is tinted (wash before,
    * mint after) and, after, lists its requirements' answers ---------- */
-  register({ name: 'BeforeAfter', slots: { 'step.changed': ['wash', 'mint'] }, states: ['idle'],
+  register({ name: 'BeforeAfter', props: ['label', 'steps', 'tint'], slots: { 'step.changed': ['wash', 'mint'] }, states: ['idle'],
     fixtures: [{ key: 'before', label: 'Before', tint: 'wash', after: false, steps: [{ id: 's1', name: 'Commute to the office', use: 'Drive to work', changed: true, reqs: [] }, { id: 's2', name: 'Groceries', use: 'Groceries', changed: false, reqs: [] }] },
       { key: 'after', label: 'After', tint: 'mint', after: true, steps: [{ id: 's1', name: 'Commute', use: 'Take the bus', changed: true, reqs: ['Monthly bus pass: Reuse a copy', 'A requirement with a long name: Not decided'] }] }],
     bounds: function (S) { return bounds(fill(S, 'target', HALF + HALF), hug(S, 'sectionDrop', Infinity)); },
@@ -11779,7 +11799,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 
   /* ---------- Phase 4: the journal views (plan, ledger, cash) and Home's keyboard focus ring ---------- */
   /* ViewHead: a view's title, bold at title size, and the rule under it. With no title a band over the head names the view. */
-  register({ name: 'ViewHead', slots: { 'head.rule': ['line'] }, states: ['idle'],
+  register({ name: 'ViewHead', props: ['title'], slots: { 'head.rule': ['line'] }, states: ['idle'],
     fixtures: [{ key: 'heading', title: 'Cash and owned items' }, { key: 'heading', title: 'A view title long enough that it has to shrink to fit a phone' }, { key: 'heading', title: null }],
     bounds: function (S) { var h = S.token('viewHeadH'); if (h === FAIL) return FAIL; return bounds(fill(S, 'target', 1), { mode: 'fixed', min: h, max: h }); },
     /* p: { key, title (none: a band drawn over the head names the view) } */
@@ -11789,7 +11809,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return t.viewHeadH; } });
 
   /* DateBand: the month a view shows, bold, on a band the size of a target that opens the shared date picker */
-  register({ name: 'DateBand', slots: { 'band.background': ['plain'] }, states: ['idle', 'hover', 'pressed', 'focus'],
+  register({ name: 'DateBand', props: ['act', 'label'], slots: { 'band.background': ['plain'] }, states: ['idle', 'hover', 'pressed', 'focus'],
     fixtures: [{ key: 'ledger-date', label: 'November 2026', act: 'journal:date' }, { key: 'ledger-date', label: 'A month label long enough that it has to shrink to fit', act: 'journal:date' }],
     bounds: function (S) { var t = S.token('target'); if (t === FAIL) return FAIL; return bounds(fill(S, 'target', 1), { mode: 'fixed', min: t, max: t }); },
     /* p: { key, label, act } */
@@ -11801,7 +11821,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       n.vm.hoverDate = true; return t.target; } });
 
   /* Label: one line on a baseline (it shrinks to fit the column), taking a fixed step */
-  register({ name: 'Label', slots: NONE, states: ['idle'],
+  register({ name: 'Label', props: ['bold', 'drop', 'ink', 'role', 'step', 'text'], slots: NONE, states: ['idle'],
     fixtures: [{ key: 'plan-h', text: 'Plan', role: 'body', bold: true, ink: 'ink', drop: 'viewPlanDrop', step: 'viewPlanStep' },
       { key: 'section0', text: 'A group title long enough that it has to shrink to fit a phone column', role: 'body', bold: true, ink: 'ink', drop: 'viewGroupDrop', step: 'viewGroupStep' }],
     bounds: function (S, p) { var s = S.token(p.step); if (s === FAIL) return FAIL; return bounds(fill(S, 'target', 1), { mode: 'fixed', min: s, max: s }); },
@@ -11813,7 +11833,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 
   /* MoneyRow: a ledger or cash line: an optional lead (the date), the name (it wraps, and the row grows a line each time), an
    * optional line under the name, the amount at the end, a hairline under the row */
-  register({ name: 'MoneyRow', slots: { 'row.rule': ['lineSoft'] }, states: ['idle', 'pressed'],
+  register({ name: 'MoneyRow', props: ['act', 'amount', 'amountDrop', 'drop', 'gap', 'height', 'lead', 'name', 'rule', 'sub', 'subDrop'], slots: { 'row.rule': ['lineSoft'] }, states: ['idle', 'pressed'],
     fixtures: [{ key: 'row:0:0', rule: 'ledger-rule:0:0', lead: 'Nov 1', name: 'Rent to a landlord with a long name that wraps', amount: '1,200.00', act: 'date:2026-11-01', height: 'ledgerRow', drop: 'viewLedgerDrop', amountDrop: 'viewLedgerDrop', gap: 'cadenceGap' },
       { key: 'crow:0:0', rule: 'crule:0:0', name: 'Checking account', sub: 'as of Aug 1', amount: '1,234,567.00', act: 'date:2026-08-01', height: 'cashRow', drop: 'viewCashDrop', amountDrop: 'viewCashAmountDrop', subDrop: 'viewCashSubDrop', gap: 'viewCashGap' }],
     bounds: function (S, p) { return bounds(fill(S, 'target', HALF + HALF), hug(S, p.height, Infinity)); },
@@ -11837,7 +11857,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return rh; } });
 
   /* TotalRow: a label and an amount on one baseline, with an optional rule along its top (the month's summary) */
-  register({ name: 'TotalRow', slots: { 'total.rule': ['divider'] }, states: ['idle'],
+  register({ name: 'TotalRow', props: ['amount', 'amountKey', 'drop', 'ink', 'label', 'role', 'rule', 'step'], slots: { 'total.rule': ['divider'] }, states: ['idle'],
     fixtures: [{ key: 'total0', label: 'Subtotal', amount: '1,200.00', role: 'secondary', ink: 'muted', drop: 'viewTotalDrop', step: 'viewTotalStep' },
       { key: 'month-total', amountKey: 'month-net', rule: 'summary-rule', label: 'November total', amount: '+1,234.00', role: 'body', ink: 'ink', drop: 'viewSumDrop', step: 'viewSumStep' }],
     bounds: function (S, p) { var s = S.token(p.step); if (s === FAIL) return FAIL; return bounds(fill(S, 'target', HALF), { mode: 'fixed', min: s, max: s }); },
@@ -11854,7 +11874,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       return t[p.step]; } });
 
   /* FocusFrame: the keyboard focus ring Home draws around the focused target, focusOutset outside it */
-  register({ name: 'FocusFrame', slots: { 'focus.ring': ['plain'] }, states: ['idle'],
+  register({ name: 'FocusFrame', props: ['h'], slots: { 'focus.ring': ['plain'] }, states: ['idle'],
     fixtures: [{ key: 'ring', h: 44 }, { key: 'ring', h: 64 }],
     bounds: function (S, p) { var h = field(p, 'h', { component: 'FocusFrame' }); if (h === FAIL) return FAIL; return bounds(fill(S, 'target', 1), { mode: 'fixed', min: h, max: h }); },
     /* p: { key, h (the target's height) } */
@@ -11864,7 +11884,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 
   /* LiveField: the box of the field being typed in, over the target of the field that was tapped (the shell lays it out there).
    * The box is art; the typed text is a JRender TextField the shell puts in n.live, drawn as liveStyle says. */
-  register({ name: 'LiveField', slots: { 'live.box': ['plain'] }, states: ['idle'],
+  register({ name: 'LiveField', props: ['component', 'h', 'slots'], slots: { 'live.box': ['plain'] }, states: ['idle'],
     fixtures: [{ key: 'live', h: 44 }, { key: 'live', h: 64 }],
     bounds: function (S, p) { var h = field(p, 'h', { component: 'LiveField' }); if (h === FAIL) return FAIL; return bounds(fill(S, 'target', 1), { mode: 'fixed', min: h, max: h }); },
     /* p: { key, h (the tapped target's height) } */
@@ -11883,7 +11903,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 
   /* budget: the components registered above, the ones Budget's Home and screens draw (its pack must cover them: Exp7Art.assign) */
   root.Exp7Components = Object.freeze({ register: register, place: place, measure: measure, get: function (name) { return registry.has(name) ? registry.get(name) : null; },
-    names: function () { return Array.from(registry.keys()); }, tokens: tokens, colours: colours, field: field, liveStyle: liveStyle,
+    names: function () { return Array.from(registry.keys()); }, takes: takes, tokens: tokens, colours: colours, field: field, liveStyle: liveStyle,
     /* cover(): a node's hit over a rect the layout knows only at its end (a view's own navigation tap under everything else) */
     cover: hit, budget: Object.freeze(Array.from(registry.keys())) });
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -11923,7 +11943,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     return h; }; }
   function fixtures(name, slot, variants, h, extra) { return variants.map(function (v) { var s = {}; s[slot] = v; if (extra) s[extra[0]] = extra[1];
     return { key: name + '-' + v, component: name, h: h, slots: s }; }); }
-  function reg(name, slots, fx) { return C.register({ name: name, slots: slots, states: STATES, fixtures: fx, bounds: bounds, draw: face(name) }); }
+  function reg(name, slots, fx) { return C.register({ name: name, props: ['component', 'h', 'slots'], slots: slots, states: STATES, fixtures: fx, bounds: bounds, draw: face(name) }); }
 
   reg('Panel', { 'panel.face': PANEL, 'panel.shadow': PANEL }, PANEL.map(function (v) { return { key: 'Panel-' + v, component: 'Panel', h: 60, slots: { 'panel.shadow': v, 'panel.face': v } }; }));
   reg('Button', { 'button.face': BUTTON, 'button.shadow': ['ctl', 'round', 'none'] }, BUTTON.map(function (v) { return { key: 'Button-' + v, component: 'Button', h: 30, slots: { 'button.shadow': v.split('-')[0], 'button.face': v } }; }));
@@ -11973,7 +11993,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     for (var i = 0; i < keys.length; i++) if (A.draw(S, V.node(p.key + ':' + keys[i]), name, keys[i], slots[keys[i]], [x, y, w, h]) === FAIL) return FAIL;
     return h; }; }
   function fixtures(name, slot, variants, h) { return variants.map(function (v) { var s = {}; s[slot] = v; return { key: name + '-' + slot + '-' + v, component: name, h: h, slots: s }; }); }
-  function reg(name, slots, states, fx) { return C.register({ name: name, slots: slots, states: states, fixtures: fx, bounds: bounds, draw: face(name) }); }
+  function reg(name, slots, states, fx) { return C.register({ name: name, props: ['component', 'h', 'slots'], slots: slots, states: states, fixtures: fx, bounds: bounds, draw: face(name) }); }
 
   var DISC = ['initials', 'photo', 'pending'], CARD = ['idle', 'selected'], GROUND = ['room1', 'room2', 'room3'];
   reg('TopBar', { 'bar.face': ['plain'] }, SHOWN, fixtures('TopBar', 'bar.face', ['plain'], 44));
@@ -12321,6 +12341,26 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       if (w) return w; }
     return '';
   }
+  /* propsWhy(file) -> '' when every component part of a screens file (one read gives) names a registered component and has
+   * only props that component takes, or why not (1.8.176). The composer checks an agent's screens with it before they can be
+   * tried; a part that gets past it still fails where it draws (Exp7Components.takes). */
+  function propsWhy(file) {
+    var C = root.Exp7Components;
+    function list(parts) { for (var i = 0; i < parts.length; i++) { var p = parts[i], w = '';
+      if (own(p, 'c')) { var def = C.get(p.c); if (!def) return 'a ' + p.c + ', which is not a component';
+        var ks = Object.keys(p); for (var k = 0; k < ks.length; k++) if (ks[k] !== 'c' && ks[k] !== 'key' && def.props.indexOf(ks[k]) < 0) return 'a ' + p.c + ' takes no prop ' + ks[k]; }
+      else if (own(p, 'each')) w = list(p.parts);
+      else if (own(p, 'if')) w = list(p.then) || (own(p, 'else') ? list(p.else) : '');
+      if (w) return w; }
+      return ''; }
+    var n = Object.keys(file.pieces), i, w;
+    for (i = 0; i < n.length; i++) { w = list(file.pieces[n[i]].parts); if (w) return 'piece ' + n[i] + ': ' + w; }
+    var r = Object.keys(file.screens);
+    for (i = 0; i < r.length; i++) { var sc = file.screens[r[i]];
+      if (own(sc, 'views')) { for (var j = 0; j < sc.views.length; j++) { w = list(sc.views[j].parts); if (w) return 'screen ' + r[i] + ', view ' + sc.views[j].name + ': ' + w; } }
+      else { w = list(sc.parts); if (w) return 'screen ' + r[i] + ': ' + w; } }
+    return '';
+  }
   /* uses(list) -> every piece name list uses, deep */
   function uses(list, out) { list.forEach(function (p) { if (own(p, 'c') || own(p, 'gap') || own(p, 'atLeast')) return; if (own(p, 'use')) out.push(p.use);
     if (own(p, 'each')) uses(p.parts, out); if (own(p, 'if')) { uses(p.then, out); if (own(p, 'else')) uses(p.else, out); } }); return out; }
@@ -12433,7 +12473,10 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
    * laid out, in a column or (boxes) in free boxes. boxes is { width, sections, layers }: sections by name ({ box, depth }), and
    * (1.8.172) the person's own art layers of the layout by id ({ box, depth, piece }, piece a Layer / layer.art piece), each
    * drawn as a view of its own, layer:ID, its art fitted to its box (a loop at its still phase), by depth among the sections.
-   * A layer's art that does not fit fails alone (screens.layer:APP:ID), recorded, and it is left out. */
+   * A layer's art that does not fit fails alone (screens.layer:APP:ID), recorded, and it is left out. In free boxes a view
+   * that fails to be made (a part of it that fails) fails alone too (screens.view:APP:NAME), recorded, and it is left out
+   * with the rest laid out as if it were not there (1.8.176). In the column the views below it are placed from it, so there
+   * it fails the screen as before. */
   function lay(app, file, route, scope, fmt, S, colW, padX, boxes) {
     var D = root.Exp7Components, BD = root.Exp7Bounds, where = { app: app, screen: route };
     if (!own(file.screens, route) || !own(file.screens[route], 'views')) return F.with('DATA_MISSING', Object.assign({ detail: 'the screens file has no screen with views ' + route }, where));
@@ -12442,9 +12485,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     if (boxes && (boxes.layers === null || typeof boxes.layers !== 'object' || Array.isArray(boxes.layers))) return F.with('DATA_MISSING', Object.assign({ detail: 'free boxes have their art layers by id ({} for none)' }, where));
     var k = boxes ? colW / boxes.width : 1, LAYER = /^layer:(.+)$/, boxOf = function (name) { var m = LAYER.exec(name);
       return !boxes ? null : m ? (own(boxes.layers, m[1]) ? boxes.layers[m[1]] : null) : own(boxes.sections, name) ? boxes.sections[name] : null; };
-    for (i = 0; i < s.views.length; i++) { var v = s.views[i];
-      if (boxes && boxOf(v.name) === null) continue;
-      if (own(v, 'when')) { r = cond(v.when, scope, ctx); if (r === FAIL) return FAIL; if (!r) continue; }
+    function view(v) {
       var key = value(v.key, scope, ctx, false); if (key === FAIL) return FAIL;
       if (typeof key !== 'string') return F.with('DATA_MISSING', Object.assign({ detail: 'view ' + v.name + ': a key that is text' }, where));
       var cur = 0; if (own(v, 'start')) { cur = num(v.start, scope, ctx); if (cur === FAIL) return FAIL; }
@@ -12454,8 +12495,15 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
       for (var j = 0; j < list.length; j++) { var p = list[j];
         if (own(p, 'gap')) { var g = S.token(p.gap); if (g === FAIL) return FAIL; cur += g; continue; }
         if (own(p, 'atLeast')) { cur = last + Math.max(lastH, p.atLeast); continue; }
-        var ph = D.place(p.c, S, V, p, 0, cur, vw); if (ph === FAIL) return FAIL; last = cur; lastH = ph; cur += ph; }
-      made[v.name] = { key: key, V: V, L: V.finish(Math.max(vmin - pad, cur), pad) }; env.h[v.name] = made[v.name].L.H; }
+        if (D.takes(p.c, p, where) === FAIL) return FAIL; var ph = D.place(p.c, S, V, p, 0, cur, vw); if (ph === FAIL) return FAIL; last = cur; lastH = ph; cur += ph; }
+      return { key: key, V: V, L: V.finish(Math.max(vmin - pad, cur), pad) };
+    }
+    for (i = 0; i < s.views.length; i++) { var v = s.views[i], got;
+      if (boxes && boxOf(v.name) === null) continue;
+      if (own(v, 'when')) { r = cond(v.when, scope, ctx); if (r === FAIL) return FAIL; if (!r) continue; }
+      if (!boxes) { got = view(v); if (got === FAIL) return FAIL; }
+      else { got = F.context('screens.view:' + app + ':' + v.name, function () { return view(v); }, function (f) { F.record(f); }); if (got === FAIL) continue; }
+      made[v.name] = got; env.h[v.name] = got.L.H; }
     var order = s.place.filter(function (p) { return own(made, p.view); }), H;
     if (boxes) Object.keys(boxes.layers).forEach(function (id) { var b = boxes.layers[id], name = 'layer:' + id;
       var got = F.context('screens.layer:' + app + ':' + id, function () {
@@ -12486,7 +12534,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     if (!own(file.screens, route) || !own(file.screens[route], 'parts')) return F.with('DATA_MISSING', Object.assign({ detail: 'the screens file has no screen ' + route + ' of one column' }, where));
     return expand(file.screens[route].parts, scope, { pieces: file.pieces, fmt: fmt, where: where }, []);
   }
-  root.Exp7Screens = Object.freeze({ FORMAT: FORMAT, read: read, parts: parts, lay: lay, boxMap: boxMap, mapRect: mapRect });
+  root.Exp7Screens = Object.freeze({ FORMAT: FORMAT, read: read, propsWhy: propsWhy, parts: parts, lay: lay, boxMap: boxMap, mapRect: mapRect });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script type="text/plain" id="screens-budget" data-exp7-shared="screens-budget">{"format":"exp7-screens/1","pieces":{"note":{"args":["key","text","role","ink"],"parts":[{"c":"Note","key":{"$":"key"},"text":{"$":"text"},"role":{"$":"role"},"ink":{"$":"ink"},"drop":"noteDrop","step":"noteStep","grow":true}]},"bar":{"args":["back","backAct"],"parts":[{"c":"BackBar","key":"bar","back":{"$":"back"},"backAct":{"$":"backAct"}}]},"barRight":{"args":["back","backAct","right","rightAct"],"parts":[{"c":"BackBar","key":"bar","back":{"$":"back"},"backAct":{"$":"backAct"},"right":{"$":"right"},"rightAct":{"$":"rightAct"},"rightBold":true}]},"title":{"args":["text","right"],"parts":[{"c":"Title","key":"title","text":{"$":"text"},"right":{"$if":"right","then":{"$":"right"}},"room":{"$if":"right","then":"titleRightRoom"}}]},"section":{"args":["key","text"],"parts":[{"c":"Section","key":{"$":"key"},"text":{"$":"text"}}]},"link":{"args":["key","text","act"],"parts":[{"c":"Choice","key":{"$":"key"},"text":{"$":"text"},"mark":"none","on":false,"act":{"$":"act"},"height":"row","chevron":true}]},"action":{"args":["key","text","act"],"parts":[{"c":"Choice","key":{"$":"key"},"text":{"$":"text"},"mark":"none","on":false,"act":{"$":"act"},"height":"row","chevron":false}]},"radio":{"args":["key","text","on","act"],"parts":[{"c":"Choice","key":{"$":"key"},"text":{"$":"text"},"mark":"radio","on":{"$if":"on","then":true,"else":false},"bold":{"$if":"on","then":true,"else":false},"act":{"$":"act"},"height":"target"}]},"field":{"args":["key","style","label","value","placeholder","act","bold"],"parts":[{"c":"Field","key":{"$":"key"},"style":{"$":"style"},"label":{"$":"label"},"value":{"$":"value","fmt":"text"},"placeholder":{"$":"placeholder"},"act":{"$":"act"},"bold":{"$if":"bold","then":true,"else":false}}]},"linkRow":{"args":["key","label","act","chevron"],"parts":[{"c":"LinkRow","key":{"$":"key"},"label":{"$":"label"},"act":{"$":"act"},"chevron":{"$":"chevron"},"height":"target","role":"body"}]},"repeatGroup":{"args":["d","style"],"parts":[{"use":"section","with":{"key":"repeat","text":"Repeat"}},{"use":"radio","with":{"key":"repeat:none","text":"Does not repeat","on":{"$if":{"eq":[{"$":"d.repeat"},"none"]},"then":true,"else":false},"act":"repeat:none"}},{"use":"radio","with":{"key":"repeat:mdays","text":"Specific dates each month","on":{"$if":{"eq":[{"$":"d.repeat"},"mdays"]},"then":true,"else":false},"act":"repeat:mdays"}},{"if":{"eq":[{"$":"d.repeat"},"mdays"]},"then":[{"gap":"controlGap"},{"use":"field","with":{"key":"f:mdays","style":{"$":"style"},"label":"Days of the month","value":{"$":"d.mdays"},"placeholder":"Add days","act":"field:mdays","bold":false}}]},{"use":"radio","with":{"key":"repeat:every","text":{"$t":["Every ",{"$":"d.every"}," days"]},"on":{"$if":{"eq":[{"$":"d.repeat"},"every"]},"then":true,"else":false},"act":"repeat:every"}},{"if":{"eq":[{"$":"d.repeat"},"every"]},"then":[{"gap":"controlGap"},{"c":"Every","key":"every","value":{"$":"d.every","fmt":"text"},"act":"field:every"}]},{"gap":"groupGap"}]},"dateField":{"args":["key","label","value","style","open","fp","today","risk"],"parts":[{"use":"field","with":{"key":{"$t":["f:",{"$":"key"}]},"style":{"$":"style"},"label":{"$":"label"},"value":{"$":"value"},"placeholder":"Add a date","act":{"$t":["field:",{"$":"key"}]},"bold":false}},{"if":"open","then":[{"c":"FieldDatePicker","key":{"$t":["fp:",{"$":"key"}]},"prefix":{"$t":["fp",{"$":"key"}]},"month":{"$":"fp.month"},"monthTitle":{"$":"fp.monthTitle"},"sel":{"$":"fp.sel"},"today":{"$":"today"},"days":{"$":"fp.days"},"risk":{"$":"risk"}},{"gap":"groupGap"}]}]},"timeField":{"args":["time","placeholder","open"],"parts":[{"use":"field","with":{"key":"f:time","style":"box","label":"Time","value":{"$":"time"},"placeholder":{"$":"placeholder"},"act":"field:time","bold":false}},{"if":"open","then":[{"c":"TimePicker","key":"tp","value":{"$":"time"}},{"gap":"groupGap"}]}]},"cashGroup":{"args":["gi","title","rows"],"parts":[{"use":"section","with":{"key":{"$t":["cg",{"$":"gi"}]},"text":{"$":"title"}}},{"if":"rows","then":[{"each":"rows","as":"r","index":"i","parts":[{"if":"r.asOf?","then":[{"c":"AmountRow","key":{"$t":["crow:",{"$":"gi"},":",{"$":"i"}]},"name":{"$":"r.name","fmt":"plain"},"sub":{"$t":["as of ",{"$":"r.asOf","fmt":"shortAsOf"}]},"amount":{"$":"r.amount","fmt":"money"},"act":{"$t":["date:",{"$":"r.asOf"}]},"height":"cashRow"}],"else":[{"c":"AmountRow","key":{"$t":["crow:",{"$":"gi"},":",{"$":"i"}]},"name":{"$":"r.name","fmt":"plain"},"amount":{"$":"r.amount","fmt":"money"},"act":"cash:view","height":"cashRow"}]}]},{"gap":"controlGap"}],"else":[{"use":"note","with":{"key":{"$t":["cempty",{"$":"gi"}]},"text":"None yet.","role":"body","ink":"muted"}},{"gap":"controlGap"}]}]},"entry":{"args":["e"],"parts":[{"c":"Row","key":{"$t":["entry:",{"$":"e.id"}]},"layout":"entry","id":{"$":"e.id"},"name":{"$":"e.name","fmt":"plain"},"time":{"$":"e.time"},"amount":{"$":"e.amount"},"cadence":{"$":"e.cadence"}}]}},"screens":{"home":{"views":[{"name":"calendar","key":{"$":"keys.calendar"},"when":{"not":"pick"},"parts":[{"c":"MiniMonth","key":"month","month":{"$":"month"},"sel":{"$":"day"},"today":{"$":"today"},"days":{"$":"monthDays"},"risk":{"$":"risk"},"prefix":"","act":"budget:pickday:","strokeToday":false,"gridTop":"gridTop"},{"if":"hasRisk","then":[{"c":"Legend","key":"mini-legend","items":[["L","Green: a surprise cost or late pay is absorbed."],["M","Yellow: one would bite; there is room to recover."],["C","Red: one would bite with no room to recover."]]}]},{"if":"reason","then":[{"c":"Note","key":"reason","text":{"$":"reason","fmt":"plain"},"role":"secondary","ink":"muted","drop":"reasonDrop"},{"atLeast":{"$add":[{"$tok":"reasonDrop"},{"$tok":"lineHeight.secondary"}]}},{"gap":"reasonEnd"}]}]},{"name":"agenda","key":{"$":"keys.agenda"},"parts":[{"c":"Heading","key":"ag-h","text":{"$if":"isToday","then":"Today","else":{"$":"dayShort","fmt":"plain"}}},{"c":"LinkRow","key":"add-day","label":{"$t":["Add to ",{"$if":"isToday","then":"today","else":{"$":"dayShort"}}],"fmt":"plain"},"act":"add:item","chevron":true,"height":"row","role":"body"},{"if":{"not":{"or":["untimed","timed"]}},"then":[{"c":"Note","key":"empty","text":"Nothing is scheduled this day.","role":"body","ink":"muted","drop":"noteDrop","step":"emptyStep"}]},{"if":"untimed","then":[{"c":"Note","key":"allday-h","text":"All day","role":"caption","ink":"muted","drop":"captionDrop","step":"captionStep"}]},{"each":"untimed","as":"e","parts":[{"use":"entry","with":{"e":{"$":"e"}}}]},{"if":{"and":["untimed","timed"]},"then":[{"c":"Divider","key":"allday-end","ink":"line","top":"groupRuleGap","step":"groupRuleStep"}]},{"each":"timed","as":"e","parts":[{"use":"entry","with":{"e":{"$":"e"}}}]}]},{"name":"plan","key":{"$":"keys.plan"},"parts":[{"c":"Heading","key":"plan-h","text":"Plan"},{"if":{"not":"steps"},"then":[{"c":"Note","key":"empty","text":"No plan steps yet.","role":"body","ink":"muted","drop":"noteDrop","step":"target"}]},{"each":"steps","as":"r","parts":[{"c":"Row","key":{"$t":["step:",{"$":"r.id"}]},"layout":"choice","id":{"$":"r.id"},"name":{"$":"r.name","fmt":"plain"},"selected":{"$if":"r.selectedName?","then":{"$":"r.selectedName","fmt":"plain"},"else":"No alternative"},"choices":{"$":"r.choices"}}]}]},{"name":"links","key":"home-links","parts":[{"use":"linkRow","with":{"key":"link0","label":"Monthly expenses","act":"nav:ledger","chevron":true}},{"use":"linkRow","with":{"key":"link1","label":"Cash and owned items","act":"nav:cash","chevron":true}},{"c":"Note","key":"link-note0","text":"Opens this month's expenses.","role":"secondary","ink":"captionInk","drop":"notesGap","step":"noteStep"},{"c":"Note","key":"link-note1","text":"Opens cash and owned items.","role":"secondary","ink":"captionInk","drop":"notesGap","step":"noteStep"},{"c":"Note","key":"link-note2","text":"Amounts in USD.","role":"caption","ink":"captionInk","drop":"notesGap","step":"noteStep"},{"gap":"notesGap"}]},{"name":"page","key":"home-page","start":{"$tok":"pageTop"},"parts":[{"c":"DateHeading","key":"date-heading","title":{"$":"dayLong","fmt":"plain"},"open":{"$if":"pick","then":true,"else":false}},{"gap":"pageHeadEnd"},{"if":"pick","then":[{"c":"DatePicker","key":"picker","month":{"$":"pick"},"monthTitle":{"$":"pickTitle","fmt":"plain"},"sel":{"$":"day"},"today":{"$":"today"},"days":{"$":"pickDays"},"risk":{"$":"risk"},"todayNote":{"$t":["Today is ",{"$":"todayShort"},"."],"fmt":"plain"},"selNote":{"$if":"isToday","then":"","else":{"$t":["The selected day is ",{"$":"dayShort"},"."],"fmt":"plain"}}}]},{"if":"start","then":[{"c":"Note","key":"start-label","text":"Unfinished:","role":"secondary","ink":"muted","drop":"captionDrop","step":"groupGap"},{"each":"start","as":"s","index":"i","parts":[{"c":"LinkRow","key":{"$t":["start",{"$":"i"}]},"label":{"$":"s.label","fmt":"plain"},"act":{"$":"s.act"},"chevron":false,"height":"target","role":"body"}]},{"gap":"pageHeadEnd"}]}]}],"place":[{"view":"page","y":0},{"view":"calendar","y":{"$tok":"monthTop"}},{"view":"agenda","y":{"$if":"pick","then":{"$add":[{"$h":"page"},{"$tok":"blockGap"}]},"else":{"$max":[{"$tok":"dayTop"},{"$add":[{"$tok":"monthTop"},{"$h":"calendar"},{"$tok":"blockGap"}]}]}}},{"view":"plan","y":{"$add":[{"$y":"agenda"},{"$max":[{"$h":"agenda"},{"$tok":"dayMin"}]},{"$tok":"sectionGap"}]}},{"view":"links","y":{"$add":[{"$y":"plan"},{"$h":"plan"},{"$tok":"sectionGap"}]}}],"height":{"$max":[{"$if":"pick","then":{"$tok":"pagePickMin"},"else":{"$tok":"pageMin"}},{"$add":[{"$y":"links"},{"$h":"links"},{"$tok":"pageBottom"}]}]},"paper":"page"},"schedule":{"parts":[{"use":"bar","with":{"back":"Home","backAct":"nav:home"}},{"use":"title","with":{"text":{"$if":"isToday","then":"Today's schedule","else":"Schedule"},"right":""}},{"use":"note","with":{"key":"ag-date","text":{"$":"dayLong"},"role":"secondary","ink":"muted"}},{"use":"note","with":{"key":"ag-note","text":"Amounts in USD.","role":"caption","ink":"captionInk"}},{"gap":"labelGap"},{"c":"LinkRow","key":"add-day","label":{"$t":["Add to ",{"$if":"isToday","then":"today","else":{"$":"dayShort"}}],"fmt":"plain"},"act":"add:item","chevron":true,"height":"target","role":"body"},{"if":"untimed","then":[{"c":"Note","key":"allday-title","text":"All day","role":"caption","ink":"muted","drop":"captionDrop","step":"captionStep"},{"c":"HourRow","key":"allday","hour":"","events":{"$":"untimed"}}]},{"each":"hours","as":"h","parts":[{"c":"HourRow","key":{"$t":["hour",{"$":"h.hour"}]},"hour":{"$":"h.label"},"events":{"$":"h.events"}}]},{"use":"note","with":{"key":"ag-cap","text":"Tap an item to change it or record what happened.","role":"caption","ink":"captionInk"}}]},"monthly":{"parts":[{"use":"bar","with":{"back":"Home","backAct":"nav:home"}},{"c":"MonthHeading","key":"ledger-date","title":{"$":"month","fmt":"monthTitle"}},{"use":"note","with":{"key":"led-note0","text":"Read-only. Amounts come from the calendar.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"led-note1","text":"Dated rows open that day.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"each":"groups","as":"g","parts":[{"use":"section","with":{"key":{"$t":["section",{"$":"g.gi"}]},"text":{"$":"g.title"}}},{"each":"g.rows","as":"r","index":"i","parts":[{"c":"AmountRow","key":{"$t":["row:",{"$":"g.gi"},":",{"$":"i"}]},"lead":{"$":"r.lead"},"name":{"$":"r.name","fmt":"plain"},"amount":{"$":"r.amount"},"act":{"$":"r.act"},"height":"ledgerRow"}]},{"if":"g.dating","then":[{"use":"note","with":{"key":{"$t":["dating-note",{"$":"g.gi"}]},"text":"Give each of these a date. They are not listed in the month total.","role":"secondary","ink":"muted"}},{"gap":"groupGap"}],"else":[{"c":"Pair","key":{"$t":["total",{"$":"g.gi"}]},"left":{"$if":"g.mixed","then":"Pay less costs","else":"Subtotal"},"right":{"$":"g.total"},"role":"secondary","rightRole":"body","leftInk":"muted","height":"pairH"},{"gap":"controlGap"}]}]},{"if":"dated","then":[{"c":"Divider","key":"summary-rule","ink":"divider","top":"dividerTop","step":"dividerH"},{"c":"Pair","key":"month-total","left":{"$t":[{"$":"monthName"}," total"]},"right":{"$":"monthTotal"},"role":"body","height":"pairH"},{"use":"note","with":{"key":"month-cap","text":"Pay less costs for items this month.","role":"secondary","ink":"captionInk"}}],"else":[{"use":"note","with":{"key":"empty","text":"No monthly expenses yet.","role":"body","ink":"muted"}}]}]},"cash-list":{"parts":[{"use":"bar","with":{"back":"Home","backAct":"nav:home"}},{"use":"title","with":{"text":"Cash and owned items","right":""}},{"use":"note","with":{"key":"cash-note0","text":"Cash is spendable. Owned items count toward net worth only.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"cash-note1","text":"Read-only. Add or update from a calendar day.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"cashGroup","with":{"gi":0,"title":"Cash - spendable","rows":{"$":"cash.rows.cash"}}},{"use":"cashGroup","with":{"gi":1,"title":"Owned - net worth only","rows":{"$":"cash.rows.owned"}}},{"if":"cash.rows.unmarked","then":[{"use":"cashGroup","with":{"gi":2,"title":"Needs a kind","rows":{"$":"cash.rows.unmarked"}}}]}]},"day-actions":{"parts":[{"use":"bar","with":{"back":"Today","backAct":"nav:agenda"}},{"use":"title","with":{"text":{"$":"d.name","fmt":"plain"},"right":{"$":"d.amount","fmt":"moneyOf"}}},{"use":"note","with":{"key":"day","text":{"$":"d.date","fmt":"dateLabel"},"role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"when","text":{"$t":[{"$if":{"not":{"eq":[{"$":"d.time","fmt":"time24"},""]}},"then":{"$":"d.time","fmt":"time24"},"else":"All day"},{"$if":{"not":{"eq":[{"$if":{"eq":[{"$":"d.repeat"},"every"]},"then":{"$t":["Every ",{"$":"d.every"}," days"]},"else":{"$if":{"eq":[{"$":"d.repeat"},"mdays"]},"then":{"$if":"d.mdays","then":{"$t":["Monthly on ",{"$":"d.mdays"}]},"else":"Monthly"},"else":""}},""]}},"then":{"$t":["  -  ",{"$if":{"eq":[{"$":"d.repeat"},"every"]},"then":{"$t":["Every ",{"$":"d.every"}," days"]},"else":{"$if":{"eq":[{"$":"d.repeat"},"mdays"]},"then":{"$if":"d.mdays","then":{"$t":["Monthly on ",{"$":"d.mdays"}]},"else":"Monthly"},"else":""}}]},"else":""}]},"role":"secondary","ink":"muted"}},{"gap":"labelGap"},{"use":"link","with":{"key":"entry:change","text":"Change","act":"entry:change"}},{"use":"link","with":{"key":"entry:alts","text":"Alternatives and requirements","act":"entry:alts"}},{"if":{"and":["mark",{"not":"mark.off"}]},"then":[{"use":"action","with":{"key":"entry:pref","text":{"$if":"mark.pref","then":"Clear preferred","else":"Mark preferred"},"act":"entry:pref"}}]},{"if":"mark","then":[{"use":"action","with":{"key":"entry:unavail","text":{"$if":"mark.off","then":"Mark available","else":"Mark unavailable"},"act":"entry:unavail"}}]},{"use":"link","with":{"key":"entry:record","text":"Record what happened","act":"entry:record"}},{"gap":"labelGap"},{"if":"mark","then":[{"use":"note","with":{"key":"day-note0","text":"Change edits the scheduled item.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"day-note1","text":"Preferred is a mark, not a selection.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"day-note2","text":"Record says what happened on this day.","role":"secondary","ink":"captionInk"}}],"else":[{"use":"note","with":{"key":"day-note0","text":"Change edits the scheduled item.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"day-note1","text":"Record says what happened on this day.","role":"secondary","ink":"captionInk"}}]}]},"add-item-choose":{"parts":[{"use":"bar","with":{"back":{"$":"dayShort"},"backAct":"nav:home"}},{"use":"title","with":{"text":"Add an item","right":""}},{"use":"note","with":{"key":"day","text":{"$":"dayLong"},"role":"body","ink":"ink"}},{"use":"note","with":{"key":"from","text":"The date comes from the selected day.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"link","with":{"key":"add:activity","text":"Activity or cost","act":"add:activity"}},{"use":"link","with":{"key":"add:pay","text":"Pay","act":"add:pay"}},{"use":"link","with":{"key":"add:debt","text":"Debt","act":"add:debt"}},{"use":"link","with":{"key":"add:cash","text":"Cash or owned item","act":"add:cash"}}]},"cash-entry":{"parts":[{"use":"barRight","with":{"back":{"$":"dayShort"},"backAct":"nav:agenda","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"Add cash or owned item","right":""}},{"use":"note","with":{"key":"asof","text":{"$t":["As of ",{"$":"d.asOf","fmt":"dayTitle"}]},"role":"body","ink":"ink"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:name","style":"box","label":"Name","value":{"$":"d.name"},"placeholder":"Add a name","act":"field:name","bold":false}},{"use":"field","with":{"key":"f:amount","style":"amount","label":"Amount (USD)","value":{"$":"d.amount"},"placeholder":"0.00","act":"field:amount","bold":true}},{"use":"note","with":{"key":"kind","text":"Kind (required)","role":"secondary","ink":"captionInk"}},{"gap":"controlGap"},{"c":"Choice","key":"kind:cash","text":"Cash","mark":"radio","on":{"$if":{"eq":[{"$":"d.kind"},"cash"]},"then":true,"else":false},"bold":{"$if":{"eq":[{"$":"d.kind"},"cash"]},"then":true,"else":false},"act":"kind:cash","height":"target","tag":"Spendable"},{"c":"Choice","key":"kind:owned","text":"Owned","mark":"radio","on":{"$if":{"eq":[{"$":"d.kind"},"owned"]},"then":true,"else":false},"bold":{"$if":{"eq":[{"$":"d.kind"},"owned"]},"then":true,"else":false},"act":"kind:owned","height":"target","tag":"Net worth only"},{"gap":"labelGap"},{"use":"note","with":{"key":"kind-note","text":"Kind is required. It is not inferred from the name.","role":"secondary","ink":"captionInk"}}]},"pay-entry":{"parts":[{"use":"barRight","with":{"back":"Add an item","backAct":"add:choose","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"Add pay","right":""}},{"use":"note","with":{"key":"n0","text":"A scheduled payday. Take-home is calculated.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:payee","style":"line","label":"Payee","value":{"$":"d.payee"},"placeholder":"Add a payee","act":"field:payee","bold":true}},{"use":"dateField","with":{"key":"date","label":"Pay date","value":{"$":"d.date","fmt":"dateText"},"style":"line","open":{"$if":{"eq":[{"$":"ui.picking?"},"date"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"gap":"labelGap"},{"use":"repeatGroup","with":{"d":{"$":"d"},"style":"line"}},{"use":"field","with":{"key":"f:gross","style":"line","label":"Gross pay","value":{"$":"gross"},"placeholder":"0.00","act":"field:gross","bold":true}},{"use":"section","with":{"key":"deductions","text":"Deductions"}},{"each":"deductions","as":"x","index":"i","parts":[{"c":"Pair","key":{"$t":["ded",{"$":"i"}]},"left":{"$":"x.name","fmt":"plain"},"right":{"$":"x.right"},"role":"body","bold":true,"rightBold":true,"height":"deductionH","toggle":{"$":"x.toggle"},"idx":{"$":"i"},"valueAct":{"$t":["ded:value:",{"$":"i"}]},"nameAct":{"$t":["ded:name:",{"$":"i"}]}}]},{"use":"linkRow","with":{"key":"ded:add","label":"+ Add deduction","act":"ded:add","chevron":false}},{"gap":"groupGap"},{"use":"section","with":{"key":"calc","text":"Calculated"}},{"use":"note","with":{"key":"calc-note","text":"Resolved dollar amounts. This group is not editable.","role":"secondary","ink":"captionInk"}},{"gap":"controlGap"},{"each":"lines","as":"ln","index":"i","parts":[{"c":"Pair","key":{"$t":["line",{"$":"i"}]},"left":{"$":"ln.name","fmt":"plain"},"right":{"$":"ln.amount"},"role":"secondary","height":"pairH"}]},{"c":"Pair","key":"net","left":"Take-home pay","right":{"$":"net"},"role":"body","bold":true,"rightBold":true,"height":"pairH"},{"use":"note","with":{"key":"net-note","text":"Take-home is gross pay minus these deductions.","role":"secondary","ink":"captionInk"}}]},"debt-entry":{"parts":[{"use":"barRight","with":{"back":"Add an item","backAct":"add:choose","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"Add a debt","right":""}},{"use":"note","with":{"key":"n0","text":"Amount still owed on the as-of date.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:creditor","style":"line","label":"Creditor","value":{"$":"d.creditor"},"placeholder":"Add a creditor","act":"field:creditor","bold":false}},{"use":"field","with":{"key":"f:purpose","style":"line","label":"Purpose","value":{"$":"d.purpose"},"placeholder":"Add a purpose","act":"field:purpose","bold":false}},{"use":"field","with":{"key":"f:balance","style":"line","label":"Balance owed","value":{"$if":{"eq":[{"$":"d.balance"},""]},"then":"","else":{"$":"d.balance","fmt":"moneyOf"}},"placeholder":"0.00","act":"field:balance","bold":true}},{"use":"dateField","with":{"key":"asOf","label":"As-of date","value":{"$":"d.asOf","fmt":"dateText"},"style":"line","open":{"$if":{"eq":[{"$":"ui.picking?"},"asOf"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"use":"field","with":{"key":"f:apr","style":"line","label":"APR (%)","value":{"$":"d.apr"},"placeholder":"0","act":"field:apr","bold":false}},{"use":"field","with":{"key":"f:terms","style":"line","label":"Payments remaining","value":{"$":"d.terms"},"placeholder":"Add a number","act":"field:terms","bold":false}},{"use":"field","with":{"key":"f:every","style":"line","label":"Days between payments","value":{"$":"d.every"},"placeholder":"Add a number","act":"field:every","bold":false}},{"gap":"controlGap"},{"use":"section","with":{"key":"calc","text":"Calculated"}},{"use":"field","with":{"key":"f:payment","style":"line","label":"Payment amount","value":{"$":"payment"},"placeholder":"Not calculated yet","act":"","bold":true}},{"if":"error","then":[{"use":"note","with":{"key":"err","text":{"$":"error"},"role":"secondary","ink":"muted"}}]},{"use":"note","with":{"key":"calc-note","text":"This amount is calculated. It is not an editable field.","role":"secondary","ink":"captionInk"}},{"if":"first","then":[{"gap":"controlGap"},{"use":"field","with":{"key":"f:first","style":"line","label":"First payment date","value":{"$":"first","fmt":"dateLabel"},"placeholder":"","act":"","bold":false}},{"use":"note","with":{"key":"then","text":{"$t":["Then every ",{"$":"d.every"}," days."]},"role":"secondary","ink":"captionInk"}},{"each":"next","as":"nd","index":"i","parts":[{"use":"note","with":{"key":{"$t":["next",{"$":"i"}]},"text":{"$":"nd","fmt":"dateLabel"},"role":"secondary","ink":"captionInk"}}]}]}]},"add-item-form":{"parts":[{"use":"barRight","with":{"back":"Add an item","backAct":"add:choose","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"Add activity or cost","right":""}},{"use":"note","with":{"key":"n0","text":{"$t":["The date comes from ",{"$":"dayShort"},"."]},"role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"section","with":{"key":"item","text":"Item"}},{"use":"field","with":{"key":"f:name","style":"box","label":"Name","value":{"$":"d.name"},"placeholder":"Add a name","act":"field:name","bold":false}},{"use":"section","with":{"key":"timing","text":"Timing"}},{"use":"dateField","with":{"key":"date","label":"Date","value":{"$":"d.date","fmt":"dateText"},"style":"box","open":{"$if":{"eq":[{"$":"ui.picking?"},"date"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"use":"timeField","with":{"time":{"$":"d.time","fmt":"time24"},"placeholder":"Add a time","open":{"$if":{"eq":[{"$":"ui.picking?"},"time"]},"then":true,"else":false}}},{"use":"repeatGroup","with":{"d":{"$":"d"},"style":"box"}},{"use":"field","with":{"key":"f:amount","style":"amount","label":"Amount (USD)","value":{"$":"d.amount"},"placeholder":"0.00","act":"field:amount","bold":true}}]},"schedule-editor":{"parts":[{"use":"barRight","with":{"back":"Today","backAct":"nav:agenda","right":"Save changes","rightAct":"save"}},{"use":"title","with":{"text":"Edit scheduled item","right":""}},{"use":"note","with":{"key":"n0","text":"This saves the scheduled entry.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"section","with":{"key":"item","text":"Item"}},{"use":"field","with":{"key":"f:name","style":"box","label":"Name","value":{"$":"d.name"},"placeholder":"Add a name","act":"field:name","bold":false}},{"use":"section","with":{"key":"timing","text":"Timing"}},{"use":"dateField","with":{"key":"date","label":"Date","value":{"$":"d.date","fmt":"dateText"},"style":"box","open":{"$if":{"eq":[{"$":"ui.picking?"},"date"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"use":"timeField","with":{"time":{"$":"d.time","fmt":"time24"},"placeholder":"Add a time","open":{"$if":{"eq":[{"$":"ui.picking?"},"time"]},"then":true,"else":false}}},{"use":"repeatGroup","with":{"d":{"$":"d"},"style":"box"}},{"use":"field","with":{"key":"f:amount","style":"amount","label":"Amount (USD)","value":{"$":"d.amount"},"placeholder":"0.00","act":"field:amount","bold":true}},{"use":"section","with":{"key":"scope","text":"Scope of this edit"}},{"use":"radio","with":{"key":"scope:one","text":"This time only","on":{"$if":{"eq":[{"$":"d.scope"},"one"]},"then":true,"else":false},"act":"scope:one"}},{"use":"radio","with":{"key":"scope:future","text":"This and future","on":{"$if":{"not":{"eq":[{"$":"d.scope"},"one"]}},"then":true,"else":false},"act":"scope:future"}},{"gap":"labelGap"},{"use":"note","with":{"key":"past","text":"Past occurrences stay as they are.","role":"secondary","ink":"captionInk"}}]},"day-record":{"parts":[{"use":"barRight","with":{"back":{"$":"d.name","fmt":"plain"},"backAct":"entry:actions","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"Record what happened","right":""}},{"use":"note","with":{"key":"n0","text":{"$t":[{"$":"d.name","fmt":"plain"},"  -  ",{"$":"d.date","fmt":"dateLabel"},"  -  ",{"$":"d.amount","fmt":"moneyOf"}]},"role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"section","with":{"key":"what","text":"What happened"}},{"use":"radio","with":{"key":"rec:planned","text":"As planned","on":{"$if":{"eq":[{"$":"d.rec"},"planned"]},"then":true,"else":false},"act":"rec:planned"}},{"use":"radio","with":{"key":"rec:diff","text":"Different cost","on":{"$if":{"eq":[{"$":"d.rec"},"diff"]},"then":true,"else":false},"act":"rec:diff"}},{"if":{"eq":[{"$":"d.rec"},"diff"]},"then":[{"gap":"controlGap"},{"use":"field","with":{"key":"f:actual","style":"amount","label":"Actual amount (USD)","value":{"$":"d.actual"},"placeholder":"0.00","act":"field:actual","bold":true}}]},{"use":"radio","with":{"key":"rec:none","text":"Did not happen","on":{"$if":{"eq":[{"$":"d.rec"},"none"]},"then":true,"else":false},"act":"rec:none"}},{"gap":"groupGap"},{"use":"section","with":{"key":"scope","text":"Scope"}},{"use":"radio","with":{"key":"scope:one","text":"This occurrence only","on":{"$if":{"eq":[{"$":"d.recScope"},"one"]},"then":true,"else":false},"act":"scope:one"}},{"use":"radio","with":{"key":"scope:future","text":"This and future","on":{"$if":{"eq":[{"$":"d.recScope"},"future"]},"then":true,"else":false},"act":"scope:future"}},{"gap":"labelGap"},{"use":"note","with":{"key":"past","text":"Past occurrences stay as they are.","role":"secondary","ink":"captionInk"}}]},"add-alt-form":{"parts":[{"use":"barRight","with":{"back":"Alternatives","backAct":"add-alt:list","right":"Continue","rightAct":"save"}},{"use":"title","with":{"text":{"$if":"category","then":{"$t":["New alternative in ",{"$":"category","fmt":"plain"}]},"else":"New alternative"},"right":""}},{"use":"note","with":{"key":"n0","text":"Preferred is a mark, not a selection. New alternatives start preferred.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:aname","style":"box","label":"Name","value":{"$":"d.aname"},"placeholder":"Add a name","act":"field:aname","bold":true}},{"c":"Choice","key":"pref:star","text":"Preferred","mark":"star","on":{"$if":{"not":{"eq":[{"$":"d.preferred"},false]}},"then":true,"else":false},"bold":false,"act":"pref:star","height":"row","tag":"Star marks preferred"},{"gap":"controlGap"},{"use":"section","with":{"key":"timing","text":"Timing"}},{"use":"dateField","with":{"key":"date","label":"Date","value":{"$":"d.date","fmt":"dateText"},"style":"box","open":{"$if":{"eq":[{"$":"ui.picking?"},"date"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"use":"timeField","with":{"time":{"$":"d.time","fmt":"time24"},"placeholder":"Add a time","open":{"$if":{"eq":[{"$":"ui.picking?"},"time"]},"then":true,"else":false}}},{"use":"repeatGroup","with":{"d":{"$":"d"},"style":"box"}},{"use":"field","with":{"key":"f:amount","style":"amount","label":"Amount (USD)","value":{"$":"d.amount"},"placeholder":"0.00","act":"field:amount","bold":true}},{"use":"note","with":{"key":"cont","text":"Continue to requirements review.","role":"secondary","ink":"captionInk"}}]},"add-req-form":{"parts":[{"use":"barRight","with":{"back":"Requirements","backAct":"nav:plan-c","right":"Save","rightAct":"save"}},{"use":"title","with":{"text":"New requirement","right":""}},{"use":"note","with":{"key":"n0","text":"This requirement is added to the review list.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:rname","style":"box","label":"Name","value":{"$":"d.rname"},"placeholder":"Add a name","act":"field:rname","bold":true}},{"gap":"controlGap"},{"use":"section","with":{"key":"timing","text":"Timing"}},{"use":"dateField","with":{"key":"date","label":"Date","value":{"$":"d.date","fmt":"dateText"},"style":"box","open":{"$if":{"eq":[{"$":"ui.picking?"},"date"]},"then":true,"else":false},"fp":{"$":"fp"},"today":{"$":"today"},"risk":{"$":"risk"}}},{"use":"timeField","with":{"time":{"$":"d.time","fmt":"time24"},"placeholder":"Add a time","open":{"$if":{"eq":[{"$":"ui.picking?"},"time"]},"then":true,"else":false}}},{"use":"repeatGroup","with":{"d":{"$":"d"},"style":"box"}},{"use":"field","with":{"key":"f:amount","style":"amount","label":"Amount (USD)","value":{"$":"d.amount"},"placeholder":"0.00","act":"field:amount","bold":true}}]},"add-alt-category":{"parts":[{"use":"barRight","with":{"back":{"$":"step.name","fmt":"plain"},"backAct":"add-alt:list","right":"Next","rightAct":"add-alt:form"}},{"use":"title","with":{"text":"Name the category","right":""}},{"use":"note","with":{"key":"n0","text":{"$t":[{"$":"step.name","fmt":"plain"}," and its alternatives are choices for the same need. Name that need."]},"role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"use":"field","with":{"key":"f:category","style":"box","label":"What do these choices have in common?","value":{"$":"d.category"},"placeholder":"Add a name","act":"field:category","bold":true}},{"use":"note","with":{"key":"n1","text":"You name the category. This step is only for the first alternative.","role":"secondary","ink":"captionInk"}}]},"add-alt-list":{"parts":[{"use":"bar","with":{"back":"Home","backAct":"nav:home"}},{"use":"title","with":{"text":{"$":"step.name","fmt":"plain"},"right":""}},{"use":"note","with":{"key":"n0","text":{"$if":"step.selectedName?","then":{"$t":[{"$":"step.selectedName","fmt":"plain"}," is in use."]},"else":"No alternative is in use yet."},"role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"n1","text":"Preferred is a mark, not a selection.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"each":"choices","as":"ch","parts":[{"c":"Choice","key":{"$t":["alt:",{"$":"ch.ref"}]},"text":{"$":"ch.name","fmt":"plain"},"mark":{"$if":"ch.off","then":"none","else":{"$if":"ch.preferred","then":"star","else":"check"}},"on":{"$":"ch.on"},"bold":{"$":"ch.inUse"},"act":{"$if":"ch.off","then":"","else":{"$t":["choose:",{"$":"ch.ref"}]}},"height":"row","quiet":{"$":"ch.off"},"tag":{"$if":"ch.off","then":"Unavailable","else":{"$if":"ch.inUse","then":"in use","else":{"$if":"ch.preferred","then":"Preferred","else":""}}},"tagInk":{"$if":{"and":["ch.preferred",{"not":"ch.inUse"},{"not":"ch.off"}]},"then":"mintInk","else":"captionInk"}}]},{"use":"linkRow","with":{"key":"add:alt","label":"+ Add an alternative","act":"add:alt","chevron":false}},{"gap":"labelGap"},{"use":"note","with":{"key":"n2","text":"Unavailable choices stay visible and are not selected.","role":"secondary","ink":"captionInk"}}]},"plan-b":{"parts":[{"use":"bar","with":{"back":"Home","backAct":"nav:home"}},{"use":"title","with":{"text":{"$":"step.name","fmt":"plain"},"right":""}},{"use":"note","with":{"key":"n0","text":{"$if":"step.selectedName?","then":{"$t":[{"$":"step.selectedName","fmt":"plain"}," is in use."]},"else":"No alternative is in use yet."},"role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"n1","text":"Preferred is a mark, not a selection.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"each":"choices","as":"ch","parts":[{"c":"Choice","key":{"$t":["alt:",{"$":"ch.ref"}]},"text":{"$":"ch.name","fmt":"plain"},"mark":{"$if":"ch.off","then":"none","else":{"$if":"ch.preferred","then":"star","else":"check"}},"on":{"$":"ch.on"},"bold":{"$":"ch.inUse"},"act":{"$if":"ch.off","then":"","else":{"$t":["choose:",{"$":"ch.ref"}]}},"height":"row","quiet":{"$":"ch.off"},"tag":{"$if":"ch.off","then":"Unavailable","else":{"$if":"ch.inUse","then":"in use","else":{"$if":"ch.preferred","then":"Preferred","else":""}}},"tagInk":{"$if":{"and":["ch.preferred",{"not":"ch.inUse"},{"not":"ch.off"}]},"then":"mintInk","else":"captionInk"}}]},{"use":"linkRow","with":{"key":"add:alt","label":"+ Add an alternative","act":"add:alt","chevron":false}},{"gap":"labelGap"},{"use":"note","with":{"key":"n2","text":"Unavailable choices stay visible and are not selected.","role":"secondary","ink":"captionInk"}}]},"plan-c":{"parts":[{"use":"bar","with":{"back":"New alternative","backAct":"add-alt:form"}},{"use":"title","with":{"text":{"$t":["Requirements for ",{"$":"ui.choiceName","fmt":"plain"}]},"right":""}},{"use":"note","with":{"key":"n0","text":"Carried over from the choice in use.","role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"n1","text":"The current plan stays until you accept.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"each":"reqs","as":"q","parts":[{"c":"Section","key":{"$t":["req:",{"$":"q.key"}]},"text":{"$":"q.name","fmt":"plain"},"status":{"$":"q.status"}},{"each":"q.options","as":"o","parts":[{"use":"radio","with":{"key":{"$t":["req:",{"$":"q.key"},":",{"$":"o.v"}]},"text":{"$":"o.word"},"on":{"$":"o.on"},"act":{"$t":["req:",{"$":"q.key"},":",{"$":"o.v"}]}}}]},{"gap":"controlGap"}]},{"use":"linkRow","with":{"key":"req:add","label":"+ Add requirement","act":"req:add","chevron":false}},{"gap":"controlGap"},{"c":"PrimaryBand","key":"accept","label":"Accept","act":"accept","enabled":{"$":"resolved"}},{"if":{"not":"resolved"},"then":[{"gap":"controlGap"},{"use":"note","with":{"key":"n2","text":"Accept is unavailable until every requirement is resolved.","role":"secondary","ink":"captionInk"}}]}]},"plan-switch-before":{"parts":[{"use":"bar","with":{"back":"Requirements","backAct":"nav:plan-c"}},{"use":"title","with":{"text":"Review the switch","right":""}},{"use":"note","with":{"key":"n0","text":{"$t":[{"$":"step.name","fmt":"plain"}," switches from ",{"$":"from","fmt":"plain"}," to ",{"$":"to"}," from ",{"$":"dayLong"},"."]},"role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"n1","text":"The current plan is unchanged until you accept.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"c":"BeforeAfter","key":"before","label":"Before","tint":"wash","steps":{"$":"before"}},{"gap":"controlGap"},{"if":{"not":"after"},"then":[{"use":"note","with":{"key":"n2","text":{"$":"afterNote"},"role":"body","ink":"ink"}},{"gap":"labelGap"},{"use":"linkRow","with":{"key":"keep","label":"Keep current","act":"keep","chevron":false}}],"else":[{"c":"BeforeAfter","key":"after","label":"After","tint":"mint","steps":{"$":"after"}},{"gap":"controlGap"},{"use":"note","with":{"key":"n2","text":"Lavender is the step now; green is the step after you accept.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"c":"PrimaryBand","key":"accept","label":"Accept","act":"accept","enabled":true},{"gap":"controlGap"},{"use":"linkRow","with":{"key":"keep","label":"Keep current","act":"keep","chevron":false}},{"gap":"labelGap"},{"use":"note","with":{"key":"n3","text":{"$t":["Accept makes ",{"$":"to"}," the choice in use."]},"role":"secondary","ink":"captionInk"}}]}]},"plan-switch-after":{"parts":[{"use":"bar","with":{"back":"Requirements","backAct":"nav:plan-c"}},{"use":"title","with":{"text":"Review the switch","right":""}},{"use":"note","with":{"key":"n0","text":{"$t":[{"$":"step.name","fmt":"plain"}," switches from ",{"$":"from","fmt":"plain"}," to ",{"$":"to"}," from ",{"$":"dayLong"},"."]},"role":"secondary","ink":"captionInk"}},{"use":"note","with":{"key":"n1","text":"The current plan is unchanged until you accept.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"c":"BeforeAfter","key":"before","label":"Before","tint":"wash","steps":{"$":"before"}},{"gap":"controlGap"},{"if":{"not":"after"},"then":[{"use":"note","with":{"key":"n2","text":{"$":"afterNote"},"role":"body","ink":"ink"}},{"gap":"labelGap"},{"use":"linkRow","with":{"key":"keep","label":"Keep current","act":"keep","chevron":false}}],"else":[{"c":"BeforeAfter","key":"after","label":"After","tint":"mint","steps":{"$":"after"}},{"gap":"controlGap"},{"use":"note","with":{"key":"n2","text":"Lavender is the step now; green is the step after you accept.","role":"secondary","ink":"captionInk"}},{"gap":"labelGap"},{"c":"PrimaryBand","key":"accept","label":"Accept","act":"accept","enabled":true},{"gap":"controlGap"},{"use":"linkRow","with":{"key":"keep","label":"Keep current","act":"keep","chevron":false}},{"gap":"labelGap"},{"use":"note","with":{"key":"n3","text":{"$t":["Accept makes ",{"$":"to"}," the choice in use."]},"role":"secondary","ink":"captionInk"}}]}]}}}</script>
@@ -13241,7 +13289,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     var key='screen:'+o.model.route, V=new BD.View(S,key,colW), cur=0, parts=o.model.parts;
     for(var i=0;i<parts.length;i++){ var p=parts[i];
       if(p.gap){ var g=S.token(p.gap); if(g===FAIL) return FAIL; cur+=g; continue; }
-      var h=D.place(p.c,S,V,p,0,cur,colW); if(h===FAIL) return FAIL; cur+=h; }
+      if(D.takes(p.c,p,{app:'budget',screen:o.model.route})===FAIL) return FAIL; var h=D.place(p.c,S,V,p,0,cur,colW); if(h===FAIL) return FAIL; cur+=h; }
     if(typeof o.live!=='string') return FL.with('DATA_MISSING',{app:'budget',screen:o.model.route,detail:'live (the open field, or none)'});
     var live=null;
     if(o.live!==''){ var at=V.nodes.filter(function(n){ return n.hit!==null&&n.vm!==null&&n.vm.act===o.live; })[0];
@@ -15069,7 +15117,13 @@ if __name__ == '__main__':
       '   fire. The brief is about that section: what it shows and what it does. Its logic is the circuit\'s and the screens\'',
       '   part in what its acts reach, so change it wherever it lives (the circuit, the screens file, the art pack) and leave',
       '   every other section as it is. The section\'s box in the layout is the person\'s: never change the layout. You write',
-      '   the result as for any instance run, the whole circuit, screens file and art pack.'].join('\n');
+      '   the result as for any instance run, the whole circuit, screens file and art pack.',
+      '10. Components. A part in a screens file that draws is { c, key, ... }: c names a component, key names the part, and the',
+      '   rest are the component\'s props. Each component takes only these props:',
+      root.Exp7Components.names().map(function (n) { return '   ' + n + ': ' + root.Exp7Components.get(n).props.join(', ') + '.'; }).join('\n'),
+      '   A part with any other prop fails, and the section it is in fails with it; the composer does not offer a result that',
+      '   has one. align is where text sits across its part\'s box: start, center or end (start when a part has none); any other',
+      '   value fails the part the same way.'].join('\n');
   }
   /* prompt() -> the whole text the person copies: the steps and the bridge script, or FAIL when the script is missing */
   function prompt() { var s = script(); return s === FAIL ? FAIL : steps() + '\n\nThe bridge script (exp7-bridge.py):\n\n' + s; }
@@ -16121,7 +16175,8 @@ if __name__ == '__main__':
     var key = r.id + ':' + r.result.round + ':' + canon(m.repo.record) + ':' + r.result.circuit + ':' + canonOf(r.result.screens) + ':' + canonOf(r.result.art);
     if (own(st.checks, id) && st.checks[id].key === key) return st.checks[id].why;
     var why = null;
-    F.context('composer:appcheck:' + id, function () { return root.Exp7Screens.read(m.repo.record.base.app, r.result.screens); }, function (f) { why = 'its screens: ' + f.detail; });
+    var sf = F.context('composer:appcheck:' + id, function () { return root.Exp7Screens.read(m.repo.record.base.app, r.result.screens); }, function (f) { why = 'its screens: ' + f.detail; });
+    if (why === null) { var pw = root.Exp7Screens.propsWhy(sf); if (pw) why = 'its screens: ' + pw; }
     if (why === null) { var l = loadAs(st, id); if (l.why) why = l.why; }
     if (why === null) why = packWhy(m.repo.record.base.app, r.result.art);
     st.checks[id] = { key: key, why: why };
@@ -17866,7 +17921,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.175",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.176",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
