@@ -43,7 +43,8 @@ export async function screenCase(load, variant, c) {
   const W = await load(), J = W.Exp7Journal;
   W.__budgetUi = Object.assign({ tab: 'home', month: c.day.slice(0, 7), day: c.day, pick: '' }, JSON.parse(JSON.stringify(c.ui)));
   delete W.__budgetUi.draftOver; delete W.__budgetPlanSession;
-  const A = fixtureAtlas(W, variant), M = await models(W, A);
+  const A = fixtureAtlas(W, variant); if (c.prep) c.prep(A); /* 1.8.179: a case may change the atlas before the views are made */
+  const M = await models(W, A);
   if (c.entry) { const h = Object.create(J.Home.prototype); h.atlas = A; h.draftEntry(c.entry); }
   if (c.ui.draftOver) Object.assign(W.__budgetUi.draft, c.ui.draftOver);
   W.__budgetUi.atlas = A;
