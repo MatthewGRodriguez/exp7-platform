@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-12 20:01 CT, Claude (copies and instances work after edits, 1.8.175)
+
+- Matthew: "the composer is able to copy the budget app, but it doesn't work functionally especially if I make changes". Reproduced in Chrome on his Mac with made-up data: an untouched copy and instance work; two breaks after edits. He chose "Fix both first" (text alignment waits).
+- Break 1: a copy or instance stays mounted, and opening it again only showed it, so a layout pushed from the composer did not show until the page reloaded. Fixed: when the view that lays out the mounted run changes (views/budget.json for a copy, views/ID.json for an instance), pushed, removed or read changed from the atlas repo, its data is saved and it is mounted again, at once if it is showing, else on its next open. Other views and Budget itself are untouched.
+- Break 2: the renderer the lean shipped turned a view only by half turns, so a section turned 10 degrees was left out (COMPONENT_INVALID) while the composer's preview showed it. Fixed by shipping exp7-jrender main's renderer (Ash's projective groups, wasm 7df86ff6..., 302,784 bytes) into the lean with tools/pack.py: any turn draws and taps follow it. No Rust change.
+- Honest limit: Budget's facts are still JS.
+- Shown: jrender tests (screens-data: a 10-degree section draws and its tap lands on the turned part; composer: the shell's open, layout and views code with stand-ins). Chrome check on Matthew's Mac with made-up data and a stand-in repo.
+
 ### 2026-12-06 13:44 CT, Claude (Add layer and its title in an app's layout, 1.8.172)
 
 - Matthew: "it's missing the add layer button and title".
