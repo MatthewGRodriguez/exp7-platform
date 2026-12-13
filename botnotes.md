@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-13 CT, Claude (the cash list's facts from Budget's circuit, 1.8.179)
+
+- Matthew merged 1.8.178. Next, still toward his first goal: the second screen whose facts move into Budget's circuit.
+- Done in 1.8.179 (composer 10, language 14, no Rust change): `Budget.Cash()` gives the asset board's items with an amount, in the board's order, by kind (cash, owned, neither). Budget's cash list screen reads them as its facts; the JS no longer gives that screen its rows.
+- Changes he should know: strict fail and carry on, each item alone. A bare id on the board, an item that doesn't fit Budget's item (for example `alts: null`, which older saves wrote, or an amount saved as text), and an item with no `amount` are left out. The JS also read `cost` when there was no amount; Budget's item has no cost, so the circuit doesn't read one. An instance made before 1.8.179 fails its cash list alone until its screens and circuit are changed. No migration.
+- Honest limit: the monthly, schedule and plan screens' facts and Home's are still JS.
+- Shown: jrender tests (a cash list case matching the screens as code; Budget.Cash on a made-up atlas). The made-up test atlas now saves items as Budget does (no `alts: null`).
+
 ### 2026-12-13 CT, Claude (a screen's facts from the app's circuit, 1.8.178)
 
 - Matthew paused, then said "keep going" toward his first goal (the composer able to make Budget). The next blocker: every screen's facts, what it reads from the atlas, were Budget's JavaScript, so an agent could change how a screen looks but not what it knows.
