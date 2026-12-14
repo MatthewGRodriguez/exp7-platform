@@ -1,0 +1,145 @@
+{
+ "label": "headless Chrome (SwiftShader) on the box; [MEAS] timings, [MOCK] touch and Safari gestures; not Safari",
+ "checks": [
+  {
+   "name": "opted out: no controls and no zoom state",
+   "ok": true
+  },
+  {
+   "name": "opted in: the controls show after the first draw",
+   "ok": true
+  },
+  {
+   "name": "zoom 1 is pixel-identical to the same platform with zoom off",
+   "ok": true
+  },
+  {
+   "name": "zoom 1 is pixel-identical to the baseline image from platform 1.8.187",
+   "ok": true
+  },
+  {
+   "name": "zoom 1 is pixel-identical to the platform before zoom (/tmp/main-lean.html)",
+   "ok": true
+  },
+  {
+   "name": "five plus presses reach the 8x limit (1.6^5 is 10.5, clamped) and plus is then disabled",
+   "ok": true
+  },
+  {
+   "name": "the scene laid out is exactly W1 + (z-1) w1 by H1 + (z-1) h1 at 8x",
+   "ok": true
+  },
+  {
+   "name": "reset goes back to 100%, centred",
+   "ok": true
+  },
+  {
+   "name": "after reset the drawing is pixel-identical to zoom 1 again",
+   "ok": true
+  },
+  {
+   "name": "the sharp picture lands where the preview was (a shift of 8 px would show as a clearly bigger difference than none: no jump)",
+   "ok": true
+  },
+  {
+   "name": "a two-finger pinch zooms (CDP touch [MOCK])",
+   "ok": true
+  },
+  {
+   "name": "a one-finger drag pans (the scene follows the finger)",
+   "ok": true
+  },
+  {
+   "name": "cmd + wheel zooms in",
+   "ok": true
+  },
+  {
+   "name": "a plain wheel pans when zoomed (the zoom stays)",
+   "ok": true
+  },
+  {
+   "name": "Safari gesturestart/gesturechange zoom (synthetic events [MOCK])",
+   "ok": true
+  },
+  {
+   "name": "keys: + zooms in, - out, 0 resets",
+   "ok": true
+  },
+  {
+   "name": "a double click zooms to 250% at the point",
+   "ok": true
+  },
+  {
+   "name": "a commit at 2x is one cull draw with a viewport (items outside the screen are not tessellated)",
+   "ok": true
+  },
+  {
+   "name": "a commit at 4x is one cull draw with a viewport (items outside the screen are not tessellated)",
+   "ok": true
+  },
+  {
+   "name": "a commit at 8x is one cull draw with a viewport (items outside the screen are not tessellated)",
+   "ok": true
+  },
+  {
+   "name": "a pan inside the margin of the drawn picture (20 px) is a CSS move only (no draw during it or right after it)",
+   "ok": true
+  },
+  {
+   "name": "a 40-event wheel stream (0.7 s) draws nothing while it runs and once after it stops, at the zoom asked",
+   "ok": true
+  },
+  {
+   "name": "a failed zoomed draw is recorded (CONTEXT_FAILED viewer:zoom), said on screen, and the whole plan shows again",
+   "ok": true
+  },
+  {
+   "name": "zoom works again after a failed draw",
+   "ok": true
+  },
+  {
+   "name": "a live edit (mocked pack, new tip) redraws at the same zoom and place",
+   "ok": true
+  },
+  {
+   "name": "null origin: zoom works and the refused storage is recorded as info, not hidden",
+   "ok": true
+  },
+  {
+   "name": "file: origin: zoom works",
+   "ok": true
+  },
+  {
+   "name": "phone (390 x 844 at 3x): a pinch zooms the plan, the page does not zoom (visual viewport scale 1), the controls are inside the screen",
+   "ok": true
+  }
+ ],
+ "draw_ms": [],
+ "preview_vs_commit": {
+  "pre": "ab24a507929ac373e4c7c30ba48c7d95421c14e12c69c0e8812b26b3775187cf",
+  "post": "82495612b3f92aea2f6ef909f87fd2eece62de229dc0b6d9b5d2fe6082e1e27c",
+  "mean_abs_diff_downscaled_8x": {
+   "aligned": 2.41363939740656,
+   "jump8": 3.7814883676582762,
+   "jump16": 5.015088672768878
+  }
+ },
+ "commit_ms": {
+  "2x": [
+   27.4
+  ],
+  "4x": [
+   13.6
+  ],
+  "8x": [
+   10.4
+  ]
+ },
+ "long_tasks_during_wheel_stream": [],
+ "wheel_commit_ms": [
+  106.6
+ ],
+ "draw_note": "draw times in ms for the 5 button presses (time past the 750 ms wait): 3, 3, 3, 2, 3",
+ "errs": [],
+ "failed": 0
+}
