@@ -113,12 +113,12 @@ res.page.followup = await pg.evaluate(async (SRC) => {
   const db = await new Promise((ok, no) => { const q = indexedDB.open('exp7-codec-check', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
   const put = (k, val) => new Promise((ok, no) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(val, k); tx.oncomplete = ok; tx.onerror = () => no(tx.error); });
   const get = k => new Promise((ok, no) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
-  S.force(false); t = performance.now(); await put('legacy', S.pack('atlasState', rec)); const lg = await get('legacy'); const tl = performance.now() - t;
-  S.force(true); t = performance.now(); const bytes = S.pack('atlasState', rec); await put('e7c1', bytes); const raw = await get('e7c1'); const back = S.unpack('atlasState', raw); const te = performance.now() - t;
-  const lb = S.unpack('atlasState', lg); S.force(null);
+  t = performance.now(); await put('legacy', rec); const lg = await get('legacy'); const tl = performance.now() - t; /* the form 1.8.185 wrote by default: the record as it is (structured clone) */
+  t = performance.now(); const bytes = S.pack('atlasState', rec); await put('e7c1', bytes); const raw = await get('e7c1'); const back = S.unpack('atlasState', raw); const te = performance.now() - t;
+  const lb = S.unpack('atlasState', lg);
   out.codec = { legacy_structured_ms: +tl.toFixed(2), e7c1_ms: +te.toFixed(2), e7c1_bytes: bytes.length, stored_as: Object.prototype.toString.call(raw), magic: S.isE7C1(raw),
     same: back !== F.FAIL && back.skipped.length === 0 && back.value.big[0] === rec.big[0] && JSON.stringify(back.value.atlas) === JSON.stringify(rec.atlas),
-    legacy_read_as_stored: lb.e7c1 === false && JSON.stringify(lb.value.atlas) === JSON.stringify(rec.atlas), default_on: S.on() };
+    legacy_read_as_stored: lb.e7c1 === false && JSON.stringify(lb.value.atlas) === JSON.stringify(rec.atlas) , default_form_is_e7c1: S.isE7C1(bytes) && !('on' in S) && !('optIn' in S) };
   db.close(); await new Promise(ok => { const q = indexedDB.deleteDatabase('exp7-codec-check'); q.onsuccess = ok; q.onerror = ok; q.onblocked = ok; });
   return out;
 }, SRC);
@@ -135,7 +135,7 @@ res.viewer = { ready: vok, origin: await pv.evaluate(() => String(self.origin)),
 if (vok) { res.viewer.scoring = await pv.evaluate(scoring, SRC, [1000]); res.viewer.failures = await pv.evaluate(() => window.Exp7Fail.records().filter(r => r.context === 'exec:worker').map(r => r.detail)); }
 if (vok) res.viewer.followup = await pv.evaluate(async () => {
   if (!window.Exp7Codec || !window.Exp7Codec.stored) return { skipped: 'this lean is before 1.8.185' };
-  const S = window.Exp7Codec.stored, JF = window.JFEngine, out = { codec_on: S.on(), optIn_took: S.optIn(true), codec_on_after: S.on() };
+  const S = window.Exp7Codec.stored, JF = window.JFEngine, out = { has_opt_in: ('on' in S) || ('optIn' in S) || ('force' in S) };
   let idb = 'unknown'; try { const q = indexedDB.open('exp7-null-origin-check'); idb = await new Promise(ok => { q.onsuccess = () => { q.result.close(); ok('opened'); }; q.onerror = () => ok('error: ' + (q.error && q.error.name)); }); } catch (e) { idb = 'throws: ' + e.name; }
   out.indexedDB = idb; JF.init(); const r = await JF.scoreAsync([{ methodId: 1, x: 1, y: 1, xMax: 2, yMax: 2, scale: 0, skip: false }], { prefer: 'auto', workers: 'off' });
   out.jfengine = { backend: r.backend, tried: r.tried, gpu: JF.gpuInfo() }; return out;

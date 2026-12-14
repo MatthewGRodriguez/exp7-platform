@@ -805,3 +805,11 @@
 - Conflicts: `rust/lang/src/check.rs` (built-in table and types: main's `Day`, `DayText`, `Weekday`, `MonthDay`, `MonthLength` kept with the stack's bitwise and `HostFloats`/`HostInts`), `rust/lang/src/eval.rs` (both sets of built-ins), `rust/web/circuit.wasm` (rebuilt from the merged source with `rust/tools/build_lang.sh` and binaryen 123: 411,990 bytes, sha256 10654cbc...), this file (both sides' entries).
 - Renumbered in the lines the stack wrote: comments, test names and version checks (layer-viewer's launcher 1.8.184, resident 1.8.183+, keep 1.8.185+, exec 1.8.182+). layer-lower now expects main's language 15 (the bitwise built-ins add no version). Bench and audit records under `provenance/` keep the old numbers they were written with; exp7-platform `docs/version-lineage.md` has the mapping.
 - cargo test 74 passed; the Node suite against the merged lean passes every layer.
+
+## 2026-12-14 — 1.8.186: E7C1 is the only stored form (not opt-in)
+
+- exp7-platform 1.8.186 (lean `8e92f318…`): `Exp7Codec.stored` always writes E7C1 for IndexedDB saves (`budgetKv`) and bsSeal's `atlas.sealed`; the `exp7.storage.codec` flag, `on/optIn/force` are gone. Reads still take a legacy JSON / structured-clone record and the next save writes it back as E7C1. An encode that cannot be done fails loudly (`Exp7Fail`), with no fallback to JSON.
+- `tests/layer-codec.mjs` rewritten for the default form (legacy read then write-back, loud FAIL on an unencodable save, fake-IndexedDB `budgetKv`); `tools/bench/chrome-exec.mjs` codec section checks the default form; new `tools/bench/codec-cost.mjs` measures save/load/restore cost and the runtime path.
+- [MEAS] headless Chrome 157 on the box (not Safari, not a Mac): E7C1 costs more than the structured clone it replaces: 2,000 items write 27 ms vs 2 ms, load 6.4 vs 2.4 ms, 232,705 B vs 171,853 B (V8 serialized); 10,000 items write 150 vs 16 ms, load 41 vs 15 ms. After load the atlas is deep-equal and NewCost / 1,000 alternatives / 2,000-row score take the same time either way. Nothing was tuned. Results in `provenance/bench/e7c1-default-1.8.186-*.json`.
+- `src/`, `rust/` unchanged; language version stays 15 (main's).
+
