@@ -7,15 +7,15 @@
 
 | Field | Value |
 |-------|--------|
-| Checked | 2026-11-10 (docs pass after 1.8.44 merge) |
-| Branch | `main` |
-| Commit | `26cc811718e40124ec05d8db4bb40d893e5dafbb` |
-| Manifest version | **1.8.44** |
+| Checked | 2026-12-13 (runtime upgrade landed on `main` as 1.8.185) [MEAS] |
+| Branch | `upgrade/land-stack-on-main`, from `main` 1.8.180 (`35b97e8`); 1.8.185 once merged |
+| Base commit | `35b97e821ee5b7f3a064a6c1cf38f14a602f75e4` (`main`, 1.8.180) |
+| Manifest version | **1.8.185** (composer 10, language 15) |
 | Payload | `exp7-platform/exp7-platform-lean.html` |
-| Manifest SHA-256 | `8c4b76efeffae5e462ba6c3bf529849df1aba1bf1ce37ee8cfae8d998fdc1008` (matches file bytes) |
-| Lean bytes | **2 139 385** |
-| Views module | `exp7-views@1` |
-| Chrome | JRViews bar + apps; Budget tabs in-scene; account/key DOM — see [platform-chrome-jrender.md](./platform-chrome-jrender.md) |
+| Manifest SHA-256 | `79b8a21cc608b307df26e384bd8d760c508c490184b92fe973c94c1b89301904` (matches file bytes) |
+| Lean bytes | **4 033 584** |
+| Runtime upgrade | Phase 0 is 1.8.177; phases 1 to 4 and the follow-up are 1.8.181 to 1.8.185, renumbered from the stack's 1.8.178 to 1.8.182 when they landed after main's own 1.8.178 to 1.8.180 (mapping in [version-lineage.md](./version-lineage.md), "Renumbering the runtime-upgrade stack"). See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.185.md](./user-hw-1.8.185.md) |
+| Build provenance | [build-manifest.json](./build-manifest.json): every embedded block of the lean with its size, SHA-256 and upstream (exp7-jrender `tools/build_manifest.py`) |
 | Open PRs | Re-check with `gh pr list` |
 
 Do **not** infer live state from PR titles, agent summaries, or closed branches. Re-read `main`.
@@ -51,14 +51,18 @@ Every substantive claim should carry an evidence class (see [EVIDENCE.md](./EVID
 | [artist-coordination-brief.md](./artist-coordination-brief.md) | **Ash handoff:** authorized art workflow + profile image render (2026-11-08) |
 | [design/overlay-view-store.md](./design/overlay-view-store.md) | **2026-11-09 packet:** view store, slot and overlay composition (not in the shell) |
 | [decisions.md](./decisions.md) | Accepted / rejected / shipped decisions |
-| [version-lineage.md](./version-lineage.md) | Demo lean history + platform release lineage through 1.8.3 |
+| [version-lineage.md](./version-lineage.md) | Demo lean history + platform release lineage (every release through 1.8.185) |
+| [runtime-upgrade.md](./runtime-upgrade.md) | **1.8.177, 1.8.181–1.8.185:** runtime upgrade phases 0–4 (probes, one engine, three tiers, resident circuit and binary codec, hygiene) and the 1.8.185 follow-up (kept atlas, Exp7Lower demo, shared GPU device, host jobs, opt-in E7C1) |
+| [user-hw-1.8.185.md](./user-hw-1.8.185.md) | **1.8.185 [USER-HW]:** the Mac / Safari / Chrome / Shortcuts acceptance script (`docs/tools/`) and what each result decides |
+| [perf-baseline.md](./perf-baseline.md) | **1.8.177, 1.8.183:** measured baseline and the phase 3 re-run (box only) |
+| [build-manifest.json](./build-manifest.json) | **1.8.185:** build provenance: every embedded block, its SHA-256 and upstream |
 | [distribution-launcher.md](./distribution-launcher.md) | Software vs data repos, launcher gate, handoff |
 | [distribution-viewer.md](./distribution-viewer.md) | **1.8.173:** public no-account Viewer — identifier format, atlas layout, CORS / cache-busting |
 | [budget-direction.md](./budget-direction.md) | **1.8.55 onward, on `main`** (1.8.55–1.8.61 merged in PR #92; current release 1.8.141): what was built for `BUDGET_DIRECTION.md`, the rules and thresholds used, migration, evidence and what is unverified |
 | [testing-provenance.md](./testing-provenance.md) | What was tested where; Mac vs box vs mock limits |
 | [mac-test-2026-11-09.md](./mac-test-2026-11-09.md) | 1.8.31 on Matthew’s Mac (Chromium in the Claude app): WebGPU, hits, parallax, frame time, launcher gate |
 | [known-issues-acceptance.md](./known-issues-acceptance.md) | Recurring failures and acceptance criteria |
-| [requirements-vs-main.md](./requirements-vs-main.md) | **Gap table:** [REQ] vs verified **1.8.3** `main` |
+| [requirements-vs-main.md](./requirements-vs-main.md) | **Gap table:** [REQ] vs verified **1.8.176** `main` and the runtime-upgrade stack (the 1.8.3 matrix kept as history) |
 | [lore-migration-pending.md](./lore-migration-pending.md) | Lore **158 + 41 redacted**; ranking_ui; Artist/JRender; gaps |
 | [lore/README.md](./lore/README.md) | Lore archive home (public-safe + redacted paths) |
 | [lore/REDACTED-SUPPLEMENT.md](./lore/REDACTED-SUPPLEMENT.md) | 41 privacy-redacted Lore docs |
