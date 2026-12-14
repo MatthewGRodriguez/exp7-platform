@@ -612,15 +612,6 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
-### 2026-12-13 CT, Claude (the monthly screen's facts from Budget's circuit, 1.8.181)
-
-- Next screen toward his first goal, and the first to use 1.8.180's calendar: Budget's monthly screen.
-- Done in 1.8.181 (composer 10, language 15, Rust change): `Budget.Monthly(Month, Through)` in Budget's circuit gives the month's groups (income and expenses dated through today, the rest scheduled, items needing a date) and its total, from the expense and income boards as the plan runs them (each occurrence's own amount, skip or moved day, phases, a category's selected choice, a requirement while its choice is in force). The monthly screen reads them as its facts; the JS no longer gives that screen its rows.
-- Changes he should know: strict fail and carry on, each item alone. A bare id, an item that doesn't fit Budget's item, a day that isn't real, and a requirement that isn't in force are left out (the JS listed that requirement under Needs a date). One day's rows keep the boards' order, costs before pay, not by name: the language can't order text, as in Verse. An instance made before 1.8.181 fails its monthly alone until its screens and circuit are changed. No migration.
-- Language change, no behaviour change: a var now changes in place instead of being copied on every set and read. Before, a month of about 80 daily items ran out of steps; now 150 to 200 items fit in about a tenth of a second.
-- Honest limit: the schedule and plan screens' facts and Home's are still JS.
-- Shown: jrender tests (Budget.Monthly against the old JS on 60 made-up atlases and the old screens; a hand-made month; 150 items within the step bound; rust/lang: a var changed in place still rolls back).
-
 ### 2026-12-13 CT, Claude (days of the calendar in the language, 1.8.180)
 
 - Matthew merged 1.8.179. The next screens (monthly, schedule, Home) need which days of a month an item falls on, and the language had no days: no date built-ins and no way to cut text. So this step is the language's, before any of those screens move.
