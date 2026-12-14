@@ -7,14 +7,14 @@
 
 | Field | Value |
 |-------|--------|
-| Checked | 2026-12-14 (only the composer opens, 1.8.187) [MEAS] |
-| Branch | `claude/project-thread-18ld30`, from `main` 1.8.186 (`8fb7595`); 1.8.187 once merged |
-| Base commit | `8fb7595` (`main`, 1.8.186) |
-| Manifest version | **1.8.187** (composer 10, language 15) |
+| Checked | 2026-12-14 (a person's app runs, 1.8.188) [MEAS] |
+| Branch | `claude/project-thread-18ld30`, from `main` 1.8.187 (`fbd057a`); 1.8.188 once merged |
+| Base commit | `fbd057a` (`main`, 1.8.187) |
+| Manifest version | **1.8.188** (composer 10, language 15) |
 | Payload | `exp7-platform/exp7-platform-lean.html` |
-| Manifest SHA-256 | `5cc3b79e9de1ab73dd798acf59aa8c953787973a1dfcba27dcf1663f79bcdfb8` (matches file bytes) |
-| Lean bytes | **4 061 432** |
-| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). See [circuit-language.md](./circuit-language.md), "Only the composer opens" |
+| Manifest SHA-256 | `a731c12b6e6c5dba222ff42294c5cab2049415edeb720342aeac40717bf69355` (matches file bytes) |
+| Lean bytes | **4 074 575** |
+| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.188). See [circuit-language.md](./circuit-language.md), "Only the composer opens" and "A person's app runs" |
 | Runtime upgrade | Phase 0 is 1.8.177; phases 1 to 4 and the follow-up are 1.8.181 to 1.8.185, renumbered from the stack's 1.8.178 to 1.8.182 when they landed after main's own 1.8.178 to 1.8.180 (mapping in [version-lineage.md](./version-lineage.md), "Renumbering the runtime-upgrade stack"). See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.186.md](./user-hw-1.8.186.md) |
 | Build provenance | [build-manifest.json](./build-manifest.json): every embedded block of the lean with its size, SHA-256 and upstream (exp7-jrender `tools/build_manifest.py`) |
 | Open PRs | Re-check with `gh pr list` |

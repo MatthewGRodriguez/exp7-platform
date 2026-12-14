@@ -1349,6 +1349,76 @@ app". The platform now opens the composer and the apps made from views, and noth
 
 Composer 10, language 15, no Rust change. Tests in exp7-jrender `tests/layer-composer.mjs`.
 
+### A person's app runs (1.8.188)
+
+Matthew, 2026-12-14: "only work from the composer and try making a new app only using the composer, improving the composer
+to be able to do so", then "The apps you make are only per test and will disappear for each composer improvement, ok now you
+can make whatever apps." A small app made in the composer alone (a water counter, 1.8.187) showed only its art: its circuit
+never ran, it kept no data, and it had nothing to read or press. An app of the person's own (made from views, `base` null)
+now also has:
+
+- **Its data.** The atlas parts it owns, kept in its own database on this computer (`exp7-app-ID-v1`, key `atlas`), one owner
+  per part as before. Its circuit sees exactly that record as the `Atlas`; a part it has never set is not there. No data yet
+  is an empty record.
+- **Its screens.** The atlas repo's `screens/ID.json`, an `exp7-screens/1` file whose screens are named by the app's view
+  ids, each one column (`{ parts }` or `{ parts, facts }`). A view with no screen shows only its art.
+- **Its parts**, from this catalog only (`Exp7Composer.PARTS`), drawn under the view's art:
+
+  | Part | Props | Shows |
+  |---|---|---|
+  | `Heading` | `text` | a heading; `text` is a string or a number |
+  | `Note` | `text` | a line of text; `text` is a string or a number |
+  | `Button` | `label`, `fires` | a button; `label` is text, `fires` names an event of the app's circuit, written out |
+
+  `each`, `if` and `use` work as in any screens file. Nothing else does (no gap, no piece of another view, no formatter): a
+  file with any other part is not one of an app's screens files (`APP_INVALID`, `screens/ID.json: why`).
+- **Buttons fire events.** Pressing a Button fires its event (`Event.Subscribe(Handler)`), with no arguments, on a copy of
+  the app's data (`Exp7Lang.propose`). Every op is applied to the copy and the copy is kept, all or nothing. One press at a
+  time.
+
+A water counter, all of it (its one view is `view1`):
+
+```
+atlas := struct{glasses:?int}
+facts := struct{count:int, said:string}
+Count()<reads>:int =
+  if (G := Atlas.glasses?):
+    G
+  else:
+    0
+Facts()<reads>:facts = facts{count := Count(), said := "{Count()} glasses so far"}
+AddGlass()<transacts><decides>:void = { set Atlas.glasses = option{Count() + 1} }
+Add.Subscribe(AddGlass)
+```
+
+```
+{"format":"exp7-screens/1","screens":{"view1":{"facts":{"fn":"Facts","args":{}},"parts":[
+  {"c":"Heading","key":"t","text":{"$":"said"}},
+  {"c":"Button","key":"add","label":"Add a glass","fires":"Add"}]}}}
+```
+
+Strict fail and carry on, each its own fail point, all recorded:
+
+- **A screens file that is not one** (`userapp:ID:screens`): the app shows only its art, and a muted line says why its parts
+  show nothing. A screens file that cannot be read (no GitHub here, a bad file) does the same. No file at all is no parts.
+- **No data** (`userapp:ID:data`, `DATA_MISSING`): its database cannot be opened, or what it holds is not a record. The parts
+  show nothing and a muted line says why; nothing is written over.
+- **A screen's facts fail** (`userapp:ID:VIEW:facts`): that screen's parts are left out.
+- **A part fails** (`userapp:ID:VIEW:KEY`): a path that is not there, a Button whose label is not text, a text that is not
+  text or a number. That part is left out alone; nothing is drawn in its place.
+- **A press changes nothing** (`userapp:ID:fire:EVENT`, `CIRCUIT_FAILED`) when no handler takes the event, every handler
+  fails, or an op does not apply; and (`userapp:ID:keep`, `DATA_MISSING`) when the copy is not kept. A press while another is
+  still being kept is refused. Each press is recorded (`userapp_fire`, pass or fail).
+- **No migration.** An app saved before 1.8.188 has no screens file and no data: it shows its art, as before.
+- **Delete.** Deleting an app made from views also deletes its `screens/ID.json` and its database on this computer; one that
+  cannot be deleted is listed as left.
+
+What it does not do yet: the composer does not write an app's circuit or screens. Save as app still writes an empty circuit
+and no screens; they are written in the atlas repo (by the agent, in a later release). The test apps that prove this one are
+made and removed for the test.
+
+Composer 10, language 15, no Rust change. Tests in exp7-jrender `tests/layer-composer.mjs`.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

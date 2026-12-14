@@ -17328,10 +17328,11 @@ if __name__ == '__main__':
     });
     return out;
   }
-  /* show(u) -> the screen of a person's app, or FAIL (composer.app:ID): u is { id, name, views, names, view, v, why, art, groups }:
+  /* show(u) -> the screen of a person's app, or FAIL (composer.app:ID): u is { id, name, views, names, view, v, why, art, groups, parts }:
    * the app's id, name and view ids, the view it shows, that view as the repo holds it (or null, why saying why it shows
    * nothing), its layers' live views and the atlas repo's groups (readGroups, or null); names holds the repo's names for its views. With more than one view, a tab for each
-   * (userapp:view:VIEW). */
+   * (userapp:view:VIEW). parts (1.8.188) are the view's own parts as appParts worked them out, drawn under its art in order;
+   * a Button is the act userapp:fire:EVENT. */
   function show(u) {
     return F.context('composer.app:' + u.id, function () {
       var a = root.Exp7Apps.get(ID); if (a === FAIL) return FAIL;
@@ -17348,8 +17349,102 @@ if __name__ == '__main__':
             if (y !== null && typeof y.why === 'string') kids.push(X.text('why:' + l.id + ':' + gl.id, l.name + '\'s ' + gl.name + ' shows nothing: ' + y.why + '.', 'muted')); });
         });
       }
+      /* 1.8.188: the app's own parts for this view, under its art, each its own fail point (appParts) */
+      (Array.isArray(u.parts) ? u.parts : []).forEach(function (p, i) { kids.push(partNode(p, i)); });
+      if (typeof u.partsWhy === 'string') kids.push(X.text('partsWhy', u.partsWhy, 'muted'));
       return { __vm: true, app: ID, tokens: T, kids: [X.col('app', kids, { role: 'view' })] };
     }, function (failure) { F.record(failure); });
+  }
+  /* ---------------- a person's app runs (1.8.188) ----------------
+   * Matthew 2026-12-14: "only work from the composer and try making a new app only using the composer, improving the composer
+   * to be able to do so". An app made from views showed only its art: its circuit was never run, it kept no data and it had
+   * nothing to read or press. Now an app of the person's own (base null) also has:
+   * - its data: the atlas parts it owns, kept in its own database on this computer (exp7-app-ID-v1, key atlas), each part
+   *   one owner as before. Its circuit sees exactly that record as the Atlas; a part it has never set is not there.
+   * - its screens: the atlas repo's screens/ID.json, an exp7-screens/1 file whose screens are named by the app's view ids,
+   *   each one column ({ parts } or { parts, facts }). A view with no screen shows only its art.
+   * - its parts, from this catalog only (PARTS), each a part of the composer's own view under the view's art:
+   *     Heading { text }   a heading: text is a string or a number
+   *     Note { text }      a line of text: text is a string or a number
+   *     Button { label, fires }   a button: label is a string, fires names an event of the app's circuit (Event.Subscribe);
+   *                        pressing it fires that event, with no arguments, on the app's data
+   *   and nothing else (no gap, no piece of a view, no formatter): a file with any other part is not one of an app's
+   *   screens files (appScreens).
+   * Strict fail and carry on: a screens file that is not one is recorded and the app shows only its art; a screen's facts
+   * that fail leave that screen's parts out; each top-level part that fails (a path that is not there, a prop that is not
+   * the right kind) is left out alone; a press whose event no handler takes, or whose handlers all fail, changes nothing.
+   * Nothing is defaulted: a Note whose text is missing is not drawn with an empty line, it is left out. */
+  var PARTS = Object.freeze({ Heading: Object.freeze(['text']), Note: Object.freeze(['text']), Button: Object.freeze(['label', 'fires']) }),
+    EVENT = /^[A-Z][A-Za-z0-9_]{0,39}$/;
+  /* appPartsWhy(file) -> '' when every part of a screens file (one Exp7Screens.read gives) is a part an app of the person's
+   * own shows, or what is wrong */
+  function appPartsWhy(file) {
+    function list(parts) {
+      for (var i = 0; i < parts.length; i++) { var p = parts[i], w = '';
+        if (own(p, 'c')) {
+          if (!own(PARTS, p.c)) return 'a ' + p.c + ', which is not Heading, Note or Button';
+          var want = PARTS[p.c], ks = Object.keys(p);
+          for (var k = 0; k < ks.length; k++) if (ks[k] !== 'c' && ks[k] !== 'key' && want.indexOf(ks[k]) < 0) return 'a ' + p.c + ' takes no prop ' + ks[k];
+          for (var m = 0; m < want.length; m++) if (!own(p, want[m])) return 'a ' + p.c + ' has no ' + want[m];
+          if (!own(p, 'key')) return 'a ' + p.c + ' has no key';
+          if (p.c === 'Button' && (typeof p.fires !== 'string' || !EVENT.test(p.fires))) return 'a Button fires an event of the app\'s circuit, written out: ' + JSON.stringify(p.fires);
+        }
+        else if (own(p, 'each')) w = list(p.parts);
+        else if (own(p, 'if')) w = list(p.then) || (own(p, 'else') ? list(p.else) : '');
+        else if (own(p, 'use')) w = '';
+        else return 'a ' + Object.keys(p)[0] + ' part, which an app\'s screen does not have';
+        if (w) return w;
+      }
+      return '';
+    }
+    var n = Object.keys(file.pieces), i, w;
+    for (i = 0; i < n.length; i++) { w = list(file.pieces[n[i]].parts); if (w) return 'piece ' + n[i] + ': ' + w; }
+    var r = Object.keys(file.screens);
+    for (i = 0; i < r.length; i++) { var sc = file.screens[r[i]];
+      if (!ID_RE.test(r[i])) return 'screen ' + r[i] + ' is not named by a view id';
+      if (own(sc, 'views')) return 'screen ' + r[i] + ' has views; an app\'s screen is one column';
+      w = list(sc.parts); if (w) return 'screen ' + r[i] + ': ' + w; }
+    return '';
+  }
+  var ID_RE = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
+  /* appScreens(id, value) -> app id's screens file, read and checked (Exp7Screens.read, then appPartsWhy), or FAIL (APP_INVALID) */
+  function appScreens(id, value) {
+    var file = root.Exp7Screens.read(id, value); if (file === FAIL) return FAIL;
+    var w = appPartsWhy(file);
+    return w ? F.with('APP_INVALID', { app: id, detail: 'screens/' + id + '.json: ' + w }) : file;
+  }
+  /* appParts(id, circuit, file, view, atlas) -> the parts view shows, each { c, key, ... } with its props worked out, in
+   * order. Its facts (when the screen has them) are worked out once, against atlas, in context userapp:ID:VIEW:facts; when
+   * they fail no part is shown. Each top-level part is then worked out alone, in context userapp:ID:VIEW:KEY, and one that
+   * fails is left out. A view the file has no screen for gives []. */
+  function appParts(id, circuit, file, view, atlas) {
+    if (!own(file.screens, view)) return [];
+    var sc = file.screens[view], scope = F.context('userapp:' + id + ':' + view + ':facts', function () {
+      return root.Exp7Screens.facts(id, file, view, {}, {}, circuit, atlas);
+    }, function () {});
+    if (scope === FAIL) return [];
+    var out = [];
+    sc.parts.forEach(function (p, i) {
+      var one = { pieces: file.pieces, screens: {} }; one.screens[view] = { parts: [p] };
+      var got = F.context('userapp:' + id + ':' + view + ':' + (own(p, 'key') ? p.key : 'part' + i), function () {
+        var l = root.Exp7Screens.parts(id, one, view, scope, {}); if (l === FAIL) return FAIL;
+        for (var j = 0; j < l.length; j++) { var w = partWhy(l[j]); if (w) return F.with('APP_INVALID', { app: id, screen: view, detail: w }); }
+        return l;
+      }, function () {});
+      if (got !== FAIL) out = out.concat(got);
+    });
+    return out;
+  }
+  /* partWhy(p) -> '' when a worked-out part can be drawn, or why not */
+  function partWhy(p) {
+    if (p.c === 'Button') return typeof p.label === 'string' && p.label !== '' ? '' : 'a Button\'s label is not text: ' + JSON.stringify(p.label);
+    return typeof p.text === 'string' || (typeof p.text === 'number' && isFinite(p.text)) ? '' : 'a ' + p.c + '\'s text is not text or a number: ' + JSON.stringify(p.text);
+  }
+  /* partNode(p) -> the composer's view node for a worked-out part */
+  function partNode(p, i) {
+    var k = 'part' + i + ':' + p.key; /* a part an each makes keeps its key on every item, so its place makes it one */
+    if (p.c === 'Button') return X.btn(k, p.label, 'userapp:fire:' + p.fires);
+    return X.text(k, String(p.text), p.c === 'Heading' ? 'h' : 'body');
   }
   /* ---------------- an instance's circuit and screens, through the agent (composer 8, 1.8.168) ----------------
    * Matthew 2026-12-06: "You should be able to change everything, including the logic of things", and "Through my agent": an
@@ -17756,6 +17851,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
+    PARTS: PARTS, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -19066,8 +19162,9 @@ function composerMine(){if(!CM.st)return;const C=window.Exp7Composer,r=AA.result
 /* Delete (1.8.169, Matthew 2026-12-06: "we also need a way to delete these user apps"): once the person says so twice, an app
    of their own goes from the atlas repo: an instance's screens and art files first, then its app record (a file already gone
    counts as gone), then, for an instance, its entries on this computer (its database and its try database) and its draft
-   through the bridge when one is connected. A copy or an app made from views is its app record alone: Budget's entries and
-   the views stay. When a step fails, nothing after it runs and the note says what is left. */
+   through the bridge when one is connected. A copy is its app record alone: Budget's entries stay. An app made from views is
+   its screens file (1.8.188; none there counts as gone), then its record, then its data on this computer (its database); its
+   views stay. When a step fails, nothing after it runs and the note says what is left. */
 async function repoDel(L,path,msg){const at="/repos/"+L.owner+"/"+L.repo+"/contents/"+path;
  const m=await gh(at+"?ref="+encodeURIComponent(L.branch),{tok:L.tok});if(m.status===404)return{ok:true};if(!m.ok||!m.sha)return{ok:false,cat:m.ok?"no sha":m.cat};
  const w=await gh(at,{method:"DELETE",tok:L.tok,body:{message:msg,sha:m.sha,branch:L.branch}});return w.ok||w.status===404?{ok:true}:{ok:false,cat:w.cat}}
@@ -19077,13 +19174,14 @@ async function composerDeleteApp(id){const C=window.Exp7Composer,A=window.Exp7At
  if(!L)return composerNote(y.name+" was not deleted: it is in your atlas repo, and GitHub is not connected here.",true);
  composerNote("Deleting "+y.name+" from your atlas repo…",false);composerDraw();
  if(UI.budgetRun==="user:"+id||UI.budgetRun==="try:"+id){clearSlot("budget");UI.budgetRun=null}
- const files=(y.kind==="instance"?["views/"+id+".json","screens/"+id+".json","packs/"+id+".json"]:[]).concat([A.FOLDER+"/"+id+".json"]);
+ const files=(y.kind==="instance"?["views/"+id+".json","screens/"+id+".json","packs/"+id+".json"]:y.kind==="views"?["screens/"+id+".json"]:[]).concat([A.FOLDER+"/"+id+".json"]);
  for(const f of files){const w=await repoDel(L,f,"exp7 app "+id+" deleted");if(S.cfg!==L)return;
   if(!w.ok){rec("composer_appdelete","fail",{app:id,file:f,why:w.cat});AA.key=null;await readAtlasApps(L);
    return composerNote(y.name+" was not deleted: "+f+" did not go from your atlas repo ("+w.cat+")."+(f===files[0]?" Nothing was deleted.":" What went before it is gone; the rest stays."),true)}}
  const hadView=!!CM.st.atlas.views[id];C.appGone(CM.st,id);const left=[];if(hadView){kvPut("global|composerDecisions",C.decisions(CM.st)).catch(()=>rec("composer_decisions","fail",{why:"not kept"}));await composerSave();await composerPush()}
  if(y.kind==="instance"){for(const n of [instanceDb(id),tryDb(id)])if(!(await dbDrop(n)))left.push(n);
   if(CM.st.bridge&&CB.ashas[id]!==undefined){const r=await bridgeAsk("/apps/"+id,"DELETE");if(r.ok||r.status===404){delete CB.ashas[id];delete CB.asent[id]}else left.push("its draft through the bridge ("+r.why+")")}}
+ if(y.kind==="views"){if(UA.id===id&&UI.mountedAppId==="user:"+id){clearSlot("user");UA.id=null}if(!(await dbDrop(instanceDb(id))))left.push(instanceDb(id))}
  rec("composer_appdelete",left.length?"fail":"pass",{app:id,left});AA.key=null;await readAtlasApps(L);
  composerNote(y.name+" is deleted from your atlas repo."+(left.length?" Not deleted on this computer: "+left.join("; ")+".":""),left.length>0)}
 /* composerAppRepo(id): what the atlas repo holds for instance id, for the composer: its record as the apps folder was last read
@@ -19141,12 +19239,15 @@ async function copyDb(from,to){const open=n=>new Promise(res=>{const q=indexedDB
  const ok=await new Promise(res=>{const t=b.transaction("kv","readwrite"),st=t.objectStore("kv");st.clear();got.keys.forEach((k,i)=>st.put(got.values[i],k));t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false)});b.close();
  return ok?{}:{why:"a copy of its data could not be made on this computer"}}
 /* a person's app (1.8.164): its view as the atlas repo holds it, its layers' live views read from the repo's art folder */
-const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false};
+const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false};
 function userApps(){const r=AA.result;return r?Object.keys(r.apps).map(id=>r.apps[id]).filter(a=>!a.builtIn&&a.views.length>0):[]}
-async function userAppMount(id){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};
+async function userAppMount(id){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.firing=false;
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"App "+id,mode:"direct",appId:"user:"+id};
  setMountStatus("Mounting your app…");hideAppsOverlay();$("appShell").style.visibility="";showOnlySlot("user");
  slotEl("user").innerHTML='<div class="userAppPage"><div class="userAppBox"><canvas></canvas></div></div>';UI.mountedAppId="user:"+id;
+ /* 1.8.188: its screens file and its data, each its own fail point, before its first draw */
+ const [sc,da]=await Promise.all([userAppScreens(id),userAppAtlas(id)]);if(UA.id!==id)return;UA.screens=sc;
+ if(da.why){UA.dataWhy=da.why;window.Exp7Fail.context("userapp:"+id+":data",()=>window.Exp7Fail.with("DATA_MISSING",{app:id,detail:da.why}),f=>window.Exp7Fail.record(f))}else UA.atlas=da.atlas;
  if(!(await userAppDraw())){M.appMount.error="its screen did not draw (see the failure records)";rec("app_mount","fail",{appId:"user:"+id,error:M.appMount.error});return setMountStatus("Your app: "+M.appMount.error)}
  M.appMount.renderReady=true;M.appMount.readyMs=Math.round(performance.now()-t0);rec("app_mount","pass",{appId:"user:"+id,readyMs:M.appMount.readyMs});
  setMountStatus(`App render-ready in ${M.appMount.readyMs} ms`);layoutReservedChrome()}
@@ -19162,7 +19263,13 @@ function userAppNow(){const C=window.Exp7Composer,F=window.Exp7Fail,r=AA.result,
  if(item.why){u.why="Its view "+view+" "+item.why+".";return u}
  const v=F.context("userapp:view:"+view,()=>C.fromRepo(view,item.value),()=>{});
  if(v===F.FAIL){u.why="Its view "+view+" is not a view file the composer reads (see the failure records).";return u}
- u.v=v;return u}
+ u.v=v;userAppPartsOf(a,u);return u}
+/* userAppPartsOf(a, u): u.parts, the view's own parts (1.8.188), or u.partsWhy saying why it shows none */
+function userAppPartsOf(a,u){const C=window.Exp7Composer;u.parts=[];
+ if(a.base!==null||UA.screens===null)return;
+ if(UA.screens.why){u.partsWhy="Its parts show nothing: "+UA.screens.why+".";return}
+ if(UA.atlas===null){u.partsWhy="Its parts show nothing: "+(UA.dataWhy||"its data on this computer has not been read")+".";return}
+ u.parts=C.appParts(a.id,a.circuit,UA.screens.file,u.view,UA.atlas)}
 async function userAppDraw(){if(UA.drawing){UA.again=true;return true}UA.drawing=true;let ok=false;
  do{UA.again=false;ok=await userAppPass()}while(UA.again);UA.drawing=false;return ok}
 async function userAppPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host=slotEl("user"),cv=host&&host.querySelector("canvas");
@@ -19171,7 +19278,48 @@ async function userAppPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host=
  if(!UA.vm){UA.vm=new window.JRViews.View();UA.vm.onact=(el,act,n)=>userAppAct(n&&n.vm?n.vm.act:null)}
  const r=await UA.vm.show(cv,m,Math.max(1,cv.parentElement.clientWidth));if(r.mode==="failed")return false;
  if(u.v)userAppArt(u.view,u.v,u.groups);return true}
-function userAppAct(a){const m=typeof a==="string"?/^userapp:view:([A-Za-z][A-Za-z0-9_]{0,39})$/.exec(a):null;if(!m)return;UA.view=m[1];userAppDraw()}
+function userAppAct(a){if(typeof a!=="string")return;const f=/^userapp:fire:([A-Z][A-Za-z0-9_]{0,39})$/.exec(a);if(f)return userAppFire(f[1]);
+ const m=/^userapp:view:([A-Za-z][A-Za-z0-9_]{0,39})$/.exec(a);if(!m)return;UA.view=m[1];userAppDraw()}
+/* 1.8.188: a person's app's data and screens (docs/circuit-language.md, "A person's app runs").
+   userAppScreens(id) -> null when its atlas repo has no screens/ID.json (it shows only its art), { file } when the file is
+   one of an app's screens files (Exp7Composer.appScreens), or { why } (recorded in context userapp:ID:screens when the file
+   is not one). */
+async function userAppScreens(id){const L=S.cfg,F=window.Exp7Fail;if(!L)return{why:"its screens are in your atlas repo, and GitHub is not connected here"};
+ const r=await gh("/repos/"+L.owner+"/"+L.repo+"/contents/screens/"+encodeURIComponent(id)+".json?ref="+encodeURIComponent(L.branch),{tok:L.tok,raw:true});
+ if(!r.ok){if(r.status===404)return null;return{why:"its screens file screens/"+id+".json could not be read ("+r.cat+")"}}
+ let v;try{v=JSON.parse(r.data)}catch{return{why:"its screens file screens/"+id+".json is not JSON"}}
+ return userAppScreensOf(id,v)}
+function userAppScreensOf(id,v){const F=window.Exp7Fail,f=F.context("userapp:"+id+":screens",()=>window.Exp7Composer.appScreens(id,v),()=>{});
+ return f===F.FAIL?{why:"its screens file screens/"+id+".json is not one of an app's screens files (see the failure records)"}:{file:f}}
+/* userAppDb(id) -> its database (exp7-app-ID-v1, one kv store), or null */
+function userAppDb(id){return new Promise(res=>{const q=indexedDB.open(instanceDb(id),1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains("kv"))q.result.createObjectStore("kv")};q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);q.onblocked=()=>res(null)})}
+/* userAppAtlas(id) -> { atlas }: the parts it owns as its database holds them (a record; {} before it has set any), or { why } */
+async function userAppAtlas(id){const d=await userAppDb(id);if(!d)return{why:"its database on this computer could not be opened"};
+ return new Promise(res=>{const q=d.transaction("kv","readonly").objectStore("kv").get("atlas");
+  q.onsuccess=()=>{d.close();const v=q.result;if(v===undefined)return res({atlas:{}});res(v!==null&&typeof v==="object"&&!Array.isArray(v)?{atlas:v}:{why:"its data on this computer is not a record"})};
+  q.onerror=()=>{d.close();res({why:"its data on this computer could not be read"})}})}
+/* userAppKeep(id, atlas) -> true once its database holds atlas, or false */
+async function userAppKeep(id,atlas){const d=await userAppDb(id);if(!d)return false;
+ return new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(atlas,"atlas");t.oncomplete=()=>{d.close();res(true)};t.onerror=()=>{d.close();res(false)};t.onabort=()=>{d.close();res(false)}})}
+/* userAppFire(event): a Button was pressed. The app's circuit's handlers for event run on a copy of its data (Exp7Lang.propose);
+   their ops are applied to the copy and the copy is kept, all of them or none: an op that does not apply, or a copy that is
+   not kept, changes nothing (rolled back), recorded. An event no handler takes changes nothing, recorded. One press at a time. */
+async function userAppFire(ev){const F=window.Exp7Fail,Lg=window.Exp7Lang,r=AA.result,id=UA.id,a=r&&id&&Object.prototype.hasOwnProperty.call(r.apps,id)?r.apps[id]:null;
+ if(!a||a.builtIn||a.base!==null)return;
+ if(UA.firing){rec("userapp_fire","fail",{app:id,event:ev,why:"another press is still being kept"});return}
+ if(UA.atlas===null){rec("userapp_fire","fail",{app:id,event:ev,why:UA.dataWhy||"its data has not been read"});return}
+ UA.firing=true;
+ try{const next=JSON.parse(JSON.stringify(UA.atlas));
+  const got=F.context("userapp:"+id+":fire:"+ev,()=>{const p=Lg.propose(a.circuit,ev,{},UA.atlas);if(p===F.FAIL)return F.FAIL;
+    if(!p.done)return F.with("CIRCUIT_FAILED",{app:id,detail:p.failed?"every handler of "+ev+" failed, so nothing changed":"no handler of its circuit takes "+ev});
+    const put=Lg.apply(next);for(const op of p.ops)if(!put(op))return F.with("CIRCUIT_FAILED",{app:id,detail:"an op of "+ev+" did not apply, so nothing changed"});
+    return p},f=>F.record(f));
+  if(got===F.FAIL){rec("userapp_fire","fail",{app:id,event:ev});return}
+  if(!(await userAppKeep(id,next))){rec("userapp_fire","fail",{app:id,event:ev,why:"its data was not kept on this computer, so nothing changed"});
+   F.context("userapp:"+id+":keep",()=>F.with("DATA_MISSING",{app:id,detail:"its data was not kept on this computer"}),f=>F.record(f));return}
+  if(UA.id!==id)return;UA.atlas=next;rec("userapp_fire","pass",{app:id,event:ev,ops:got.ops.length,failed:got.failed})}
+ finally{UA.firing=false}
+ userAppDraw()}
 /* read the live views the shown view still needs, each its own fail point, then draw again */
 async function userAppArt(view,v,gs){const C=window.Exp7Composer,F=window.Exp7Fail,L=S.cfg,art=UA.art[view];let took=false;
  for(const w of C.viewArt(view,v,gs)){const had=art[w.layer];if((had&&had.key===w.key)||UA.busy[w.key])continue;
@@ -19354,7 +19502,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.187",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.188",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
