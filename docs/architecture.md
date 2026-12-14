@@ -1,7 +1,7 @@
 # Architecture
 
 
-## Current shape (1.8.185: main's 1.8.178 to 1.8.180 with the runtime upgrade landed as 1.8.181 to 1.8.185) [MEAS 2026-12-13]
+## Current shape (1.8.186: main's 1.8.178 to 1.8.180 with the runtime upgrade landed as 1.8.181 to 1.8.185, and E7C1 the only stored form from 1.8.186) [MEAS 2026-12-13]
 
 The sections below describe 1.8.3 and are kept as history. Since then:
 

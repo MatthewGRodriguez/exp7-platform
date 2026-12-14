@@ -19,6 +19,11 @@ Labels used across this documentation tree. Prefer labeling over soft wording li
 3. **Box browser previews are not Exp7 visual proof.** Managed Chrome may block loopback; box often has no usable GPU adapter. Deliver HTML for Safari on Matthew’s Mac.  
 4. **Inferring `main` from PR text is a failure mode.** Always re-read the commit and files.
 
-## Local paths in the handoff
+## E7C1 stored form (1.8.186): how it is labelled
+
+- The decision that E7C1 is the only stored form is **[REQ]** (Matthew, 2026-12-13, "let's not make the compact optional").
+- Its costs in runtime-upgrade.md are **[MEAS]** on the box in headless Chrome (a real IndexedDB, SwiftShader): not Safari, not the Mac, and the V8 serialized size is the structured-clone size counted in Node. The GitHub tip in the Christmas viewer live-edit check is **[MOCK]**.
+- Whether it is acceptable on the Mac is **[USER-HW]**, **[OPEN]** until docs/user-hw-1.8.186.md step 0 comes back.
+
 
 The historical handoff indexes paths such as `/workspace/deliver/...` on **Grok Bot’s box**. Those paths are **not** present on a Cursor VM unless separately attached. Treat them as an **evidence index**, not as files in this repository.

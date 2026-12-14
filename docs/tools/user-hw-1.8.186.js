@@ -1,8 +1,8 @@
-/* Exp7 1.8.185 [USER-HW] acceptance script (runtime upgrade follow-up). Copy-paste into the console of a page that has the
- * 1.8.185 lean loaded (Safari: Develop > Show JavaScript Console; Chrome: View > Developer > JavaScript Console), or let
- * docs/tools/user-hw-1.8.185.html run it for you (the only way in the Siri Shortcuts WKWebView data: viewer).
+/* Exp7 1.8.186 [USER-HW] acceptance script (runtime upgrade follow-up). Copy-paste into the console of a page that has the
+ * 1.8.186 lean loaded (Safari: Develop > Show JavaScript Console; Chrome: View > Developer > JavaScript Console), or let
+ * docs/tools/user-hw-1.8.186.html run it for you (the only way in the Siri Shortcuts WKWebView data: viewer).
  * It reads and times only. It saves nothing to Budget: every save is a made-up atlas in memory, the IndexedDB check uses a
- * scratch database (exp7-userhw-check) that it deletes, and it never changes the E7C1 opt-in flag. The answer is one JSON
+ * scratch database (exp7-userhw-check) that it deletes, and it changes nothing that Budget stored (E7C1 is the only stored form since 1.8.186; there is no flag). The answer is one JSON
  * object (also copied to window.__exp7UserHw): paste it back to Grok Bot as [USER-HW] for this device and browser.
  * Covers: the NewCost 2,000-item save (sent whole and kept), a tap to present, the 1,000 and 10,000-item tier 1 / tier 2
  * score benches, a Metal timing sweep of bits (xor, popcount) from 2^12 to 2^20 words and a Life run (to set GPU_MIN),
@@ -14,7 +14,7 @@ async function exp7UserHw(W) {
   var now = function () { return W.performance.now(); };
   var med = function (a) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }); return +s[Math.floor(s.length / 2)].toFixed(3); };
   var html = D.documentElement ? D.documentElement.innerHTML : '';
-  var R = { what: 'exp7 1.8.185 user-hw', when: new Date().toISOString(), ua: W.navigator.userAgent, origin: String(W.origin), href: String(W.location.href).slice(0, 40),
+  var R = { what: 'exp7 1.8.186 user-hw', when: new Date().toISOString(), ua: W.navigator.userAgent, origin: String(W.origin), href: String(W.location.href).slice(0, 40),
     version: (html.match(/SHELL_VERSION="([^"]+)"/) || [])[1] || null, cores: W.navigator.hardwareConcurrency || null };
   var step = function (name, fn) { return Promise.resolve().then(fn).then(function (v) { R[name] = v; }, function (e) { R[name] = { error: String(e && e.message || e) }; }); };
   if (!X || !L || !J) { R.error = 'this page has no Exp7 lean (Exp7Exec, Exp7Lang, Exp7Journal)'; W.__exp7UserHw = R; return R; }
@@ -35,7 +35,7 @@ async function exp7UserHw(W) {
     if (JV && typeof JV.gc === 'function' && !JV.gc() && typeof JV.boot === 'function') { try { await JV.boot(); } catch (e) { /* the reason is in tiers() */ } }
     await X.workers(); return { tiers: X.tiers(), SMALL: X.SMALL, GPU_MIN: X.GPU_MIN, jrender_gpu: !!(JV && JV.gc && JV.gc() && JV.gc().dev) };
   });
-  /* 2. the NewCost save through Budget's circuit: small, 2,000 items sent whole, 2,000 items kept (1.8.185) */
+  /* 2. the NewCost save through Budget's circuit: small, 2,000 items sent whole, 2,000 items kept (1.8.185+) */
   await step('saves', function () {
     var cost = function () { return { items: { rent: { name: 'Rent', values: { amount: -900 } } }, joys: {}, components: { costs: { items: [] }, cal: { items: ['item:rent'] } }, meta: { calId: 'cal', boardIds: { expense: 'costs' } } }; };
     var args = function (i) { return { Item: 'k' + i, Name: 'Bus pass ' + i, Amount: 3.5, When: '2026-11-14', Repeat: '', Every: 0, Days: [], Time: '' }; };
@@ -126,10 +126,10 @@ async function exp7UserHw(W) {
     var v = await L.scoreAsync(c, 'Sum1', { K: 'big' }, {}, X.jobs({ big: { scoreColumns: [c, 'Score', ['X', 'N'], ['float', 'int'], [xs, ns], {}] } }));
     return { value_ok: v === want, ms: +(now() - t).toFixed(2), tier2_jobs: X.stats().routes[2] - r2 };
   });
-  /* 7. E7C1 through this browser's IndexedDB (a scratch database, deleted after; the opt-in flag is not touched) */
+  /* 7. E7C1 through this browser's IndexedDB (a scratch database, deleted after; E7C1 is the default form since 1.8.186, there is no flag) */
   await step('codec', async function () {
     var S = W.Exp7Codec && W.Exp7Codec.stored; if (!S) return { skipped: 'this lean is before 1.8.185' };
-    var o = { opted_in_here: S.on() };
+    var o = { has_opt_in: ('on' in S) || ('optIn' in S) || ('force' in S) }; /* since 1.8.186 E7C1 is the only form written: no flag, expected false */
     var items = {}; for (var i = 0; i < 2000; i++) items['i' + i] = { name: 'Item ' + i, values: { amount: i * 1.25, every: i % 30 } };
     var rec = { atlas: { format: 'jeditor-atlas', rev: 1, items: items }, at: Date.now(), big: [W.BigInt(2) ** W.BigInt(60) + W.BigInt(1)] };
     var db;
@@ -138,12 +138,18 @@ async function exp7UserHw(W) {
     var put = function (k, v) { return new Promise(function (ok, no) { var tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = ok; tx.onerror = function () { no(tx.error); }; }); };
     var get = function (k) { return new Promise(function (ok, no) { var q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; }); };
     try {
-      S.force(false); var t = now(); await put('legacy', S.pack('atlasState', rec)); var lg = await get('legacy'); o.legacy_structured_ms = +(now() - t).toFixed(2);
-      S.force(true); t = now(); var bytes = S.pack('atlasState', rec); await put('e7c1', bytes); var raw = await get('e7c1'); var back = S.unpack('atlasState', raw); o.e7c1_ms = +(now() - t).toFixed(2);
+      var t = now(); await put('legacy', rec); var lg = await get('legacy'); o.legacy_structured_ms = +(now() - t).toFixed(2);
+      t = now(); var bytes = S.pack('atlasState', rec); await put('e7c1', bytes); var raw = await get('e7c1'); var back = S.unpack('atlasState', raw); o.e7c1_ms = +(now() - t).toFixed(2);
       o.e7c1_bytes = bytes.length; o.stored_as = Object.prototype.toString.call(raw);
+      var rs = [], re = [], k; for (k = 0; k < 9; k++) { t = now(); await get('legacy'); rs.push(now() - t); t = now(); S.unpack('atlasState', await get('e7c1')); re.push(now() - t); }
+      rs.sort(function (x, y) { return x - y; }); re.sort(function (x, y) { return x - y; }); o.load_structured_ms = +rs[4].toFixed(2); o.load_e7c1_ms = +re[4].toFixed(2);
+      /* atlas.sealed restore: AES-GCM (gzip when smaller) over the E7C1 plaintext, as bsSeal does, opened and read */
+      var ck = await W.crypto.subtle.importKey('raw', W.crypto.getRandomValues(new Uint8Array(32)), 'AES-GCM', false, ['encrypt', 'decrypt']), iv = W.crypto.getRandomValues(new Uint8Array(12));
+      var plain = S.body('exp7-budget-backup/2', { format: 'exp7-budget-backup/2', atlas: rec.atlas, proposals: [] }), ct = new Uint8Array(await W.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, ck, plain));
+      t = now(); var pt = new Uint8Array(await W.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, ck, ct)); var sr = S.read('exp7-budget-backup/2', pt); o.sealed_restore_e7c1_ms = +(now() - t).toFixed(2); o.sealed_same = sr !== F.FAIL && JSON.stringify(sr.value.atlas) === JSON.stringify(rec.atlas);
       o.same = back !== F.FAIL && back.skipped.length === 0 && back.value.big[0] === rec.big[0] && JSON.stringify(back.value.atlas) === JSON.stringify(rec.atlas);
       var lb = S.unpack('atlasState', lg); o.legacy_read_as_stored = lb.e7c1 === false && JSON.stringify(lb.value.atlas) === JSON.stringify(rec.atlas);
-    } finally { S.force(null); db.close(); W.indexedDB.deleteDatabase('exp7-userhw-check'); }
+    } finally { db.close(); W.indexedDB.deleteDatabase('exp7-userhw-check'); }
     return o;
   });
   R.failures = F.records().slice(-12).map(function (r) { return r.code + ' ' + r.context + ' ' + String(r.detail).slice(0, 160); });
