@@ -848,3 +848,11 @@
 - A zoomed picture compared with 1.8.188's at five zoom and place states: two identical, three with at most 15 isolated edge pixels different (largest step 76 of 255) [MEAS]. Zoom 1 is pixel-identical to 1.8.187.
 - Not measured: Safari, the Shortcuts web view, an iPhone, a real GPU compositor [USER-HW] [OPEN] (exp7-platform `docs/user-hw-1.8.189.md`).
 - `provenance/manifest.json` against exp7-platform `4f7d7dd` (1.8.189); `tools/extract.py --verify` reports the 9 files under `src/` byte-identical; `tools/build_manifest.py --check` and `tools/check_host_sync.py` pass.
+
+## 2026-12-14 — 1.8.190: viewer zoom with levels of detail baked ahead of time (tests, browser check, profile)
+
+- Matthew, 2026-12-14: "Just build it where all of the lods are basically done ahead of time". exp7-platform 1.8.190 (branch viewer/zoom-lod, from main d1a930e, which has 1.8.189) bakes the whole plan at 2x, 4x and 8x after the first draw; while zoomed, each gesture frame only transforms and places one baked level. This change is its tests, browser check and profile. src/ and rust/ unchanged.
+- tests/layer-viewer-zoom.mjs: the levels (2, 4, 8), the level drawn at each zoom from 1.05 to 8 (never magnified; a missing level is skipped), a mutation of the level choice (always 2, always 8) that must fail the table, a zoomed frame that lays out and loads nothing, the gesture and commit paths, the bake and its recorded failure, a new screen size, and the way back to 100%. The viewer layer: 46 passed, 0 failed. Full suite: 40,689 passed, 0 failed.
+- tools/bench/viewer-zoom.mjs: 27 checks, all pass (provenance/bench/viewer-zoom-1.8.190.json). The checks of the 1.8.189 commit path now check the baked-level path: the level drawn at 2x, 4x and 8x with no layout or scene load, a pan that moves the baked picture while the finger is down, a wheel stream drawn sharp as it runs, and a level that cannot be drawn recorded and the whole plan shown.
+- tools/bench/zoom-lod-prof.mjs: frame pacing at 1x, 2x, 4x and 8x for pinch, wheel pan and drag, and after release; 1.8.189 against 1.8.190, CPU 1 and 4, two runs each (provenance/bench/viewer-zoom-lod-1.8.190.json). [MEAS] SwiftShader.
+- Not checked: Safari, the Shortcuts web view, an iPhone [USER-HW] [OPEN] (exp7-platform docs/user-hw-1.8.190.md).
