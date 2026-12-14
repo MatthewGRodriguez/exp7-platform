@@ -11,7 +11,7 @@
 for each part of the atlas and shared write functions that other circuits list (phase A1 of the apps platform), with
 `Exp7AtlasApps` for apps kept as data, in 1.8.132 (2026-11-29); apps read from the repos (phase A2) in 1.8.133
 (2026-11-29); the composer, the first built-in app (phase A3), in 1.8.134 (2026-11-29); the bridge to drafts on the person's computer
-(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06); copies and instances of a built-in in 1.8.167 (2026-12-06); an instance's circuit and screens changed through the person's agent (composer 8) in 1.8.168 (2026-12-06); an instance's own art, changed the same way (composer 9), in 1.8.169 (2026-12-06); an app's layout, its sections as layers in free boxes, in 1.8.170 (2026-12-06); a section opened from the layout, its logic in the agent's brief (composer 10), in 1.8.171 (2026-12-06); art layers of your own in an app's layout in 1.8.172 (2026-12-06); a screen's facts from the app's circuit, starting with Budget's day actions screen, in 1.8.178 (2026-12-13); the cash list's facts from Budget's circuit in 1.8.179 (2026-12-13); days of the calendar (language 15) in 1.8.180 (2026-12-13); the monthly screen's facts from Budget's circuit in 1.8.181 (2026-12-13). Language version 15, `Exp7Lang` in the lean,
+(phase A4) in 1.8.135 (2026-11-30); established views in the atlas repo (phase A5) in 1.8.136 (2026-11-30); the art stages in the composer (phase A6) in 1.8.137 (2026-11-30); each layer's art in the atlas repo in 1.8.138 (2026-11-30); Budget in the app format (phase A7) in 1.8.139 (2026-11-30); Verse's option fields (phase O1: a struct's field may be `?t`, saved as its value or, when empty, as a missing key) in 1.8.140 (2026-11-30); a `set` that doesn't write over a map entry the circuit can't read, `Exp7Lang.propose`, and Budget's first own flow, a cash or owned entry, saved through Budget's circuit (phase B1) in 1.8.141 (2026-11-30); Budget's second own flow, an activity or cost, in 1.8.142 (2026-11-30); a `Sum` of floats that is a float even when the list is empty, and Budget's third own flow, pay with its deductions (phase B3), in 1.8.143 (2026-11-30); Budget's fourth own flow, a debt with its level payment (phase B4), in 1.8.144 (2026-11-30); a `set` that goes into a full option, a struct that holds itself through an option field, and the whole schedule editor saved through Budget's circuit (phase B5) in 1.8.145 (2026-11-30); the day record screen (phase B6) in 1.8.146 (2026-11-30); alternatives and their marks (phase B7) in 1.8.147 (2026-11-30); `-=` on a map in the Atlas, requirements (phase B8), and new items on their board and the plan again, in 1.8.148 (2026-11-30); the plan switch (phase B9) in 1.8.149 (2026-11-30); a new alternative from the panel (phase B10) in 1.8.150 (2026-11-30); an activity or cost added from a day in the views (phase B11) in 1.8.151 (2026-12-01); the views' occurrence form (phase B12) in 1.8.152 (2026-12-01); the views' pay, debt and cash form (phase B13) in 1.8.153 (2026-12-01); the boards' own saves (phase B14) in 1.8.154 (2026-12-01); the boards' remaining saves (phase B15) in 1.8.155 (2026-12-01); the calendar's saves (phase B16) in 1.8.156 (2026-12-01); the composer's stage, with each layer's box, live view and gizmo (composer 4, after Ash's Photoshop-style composer), in 1.8.157 (2026-12-02); the agent working a short brief through the stages itself (composer 5) in 1.8.160 (2026-12-05); layers sharing a depth, removing views, a layer's x and y, and the positioning grid (composer 6) in 1.8.161 (2026-12-05); the stage keeping its frame after a drag, and whole grid cells, in 1.8.163 (2026-12-05); a view saved as an app in 1.8.164 (2026-12-06); groups of layers, saved in the atlas repo and placed as instances or copies (composer 7), in 1.8.165 (2026-12-06); copies and instances of a built-in in 1.8.167 (2026-12-06); an instance's circuit and screens changed through the person's agent (composer 8) in 1.8.168 (2026-12-06); an instance's own art, changed the same way (composer 9), in 1.8.169 (2026-12-06); an app's layout, its sections as layers in free boxes, in 1.8.170 (2026-12-06); a section opened from the layout, its logic in the agent's brief (composer 10), in 1.8.171 (2026-12-06); art layers of your own in an app's layout in 1.8.172 (2026-12-06); a screen's facts from the app's circuit, starting with Budget's day actions screen, in 1.8.178 (2026-12-13); the cash list's facts from Budget's circuit in 1.8.179 (2026-12-13); days of the calendar (language 15) in 1.8.180 (2026-12-13). Language version 15, `Exp7Lang` in the lean,
 `circuit_version() = 14`.
 
 Exp7's own text language for rules over an app's atlas. It is Verse-like: failure is part of the language, as Verse's
@@ -1325,44 +1325,6 @@ The second screen whose facts move into Budget's circuit, toward Matthew's first
 
 Composer 10, language 14, no Rust change. Still JavaScript: the monthly, schedule and plan screens' facts, and Home's.
 
-### The monthly screen's facts from Budget's circuit (1.8.181)
-
-The third screen whose facts move into Budget's circuit, toward Matthew's first goal (the composer able to make Budget). It
-is the first to use the calendar of 1.8.180:
-
-- **`Budget.Monthly(Month, Through)<reads><decides>`.** `Month` is `YYYY-MM` and `Through` a day (`YYYY-MM-DD`, today).
-  It gives `month`, `groups`, `dated` and `monthTotal`. Each group is `{ gi, title, dating, mixed, total, rows }` and each
-  row `{ id, name, date, income, amount }`. The groups are, when they have rows: income dated through `Through`, expenses
-  dated through it, the rest of the month scheduled (`mixed` when it holds both pay and costs, its total then pay less
-  costs), and the items that need a date (`dating`, total 0). `monthTotal` is the sum of the dated groups' totals, and
-  `dated` says whether there are any. Budget's monthly screen is `{ parts, facts }` with `facts`
-  `{ "fn": "Budget.Monthly", "args": { "Month": ledgerMonth, "Through": ledgerDay } }`; the app gives the screen only the
-  month and day it shows (`ledgerMonth`, `ledgerDay`), and its parts format the amounts (`plus`, `abs`, `net`) and the
-  month's name (`monthName`). The JavaScript that gave this screen its rows and groups (the journal's ledger model) no
-  longer does; the views and Home still use it.
-- **What it charges.** The items on the expense board, then the income board, that the atlas names (`meta.boardIds`), as
-  the plan runs them: each occurrence in the month with its own amount, skip or moved day, each phase in turn, a category
-  on its selected choice (the choice it took over from runs until the day before), and a requirement only while its choice
-  is in force. An item on both boards is the expense board's.
-- **Strict fail and carry on, each item alone.** A reference that isn't `item:ID`, an item that doesn't fit Budget's item,
-  a choice of a category on one of the boards, an asset, a resource, an idea, a day that isn't a real date (left out as not
-  there), and a requirement that isn't in force (the JavaScript listed it under "Needs a date") are left out. A board's own
-  sort or filter is not read. The rows of one day keep the boards' order, costs before pay, not the names' order: the
-  language can't order text (as in Verse).
-- **The screen fails alone** (`CIRCUIT_FAILED`) when the atlas names no expense board, the board isn't there, or `Month` or
-  `Through` isn't a month or a day.
-- **No migration.** A copy runs Budget's own screens and circuit. An instance made before 1.8.181 keeps its own screens
-  file, whose monthly screen has no facts, and the app no longer gives that screen its groups: its monthly fails alone
-  (`DATA_MISSING`) until its screens and circuit are changed through the agent.
-- **A var changes in place.** Until now every `set` on part of a `var` copied the whole var, and every read of a local copied
-  it too, so a month of a hundred items ran past the step bound or took seconds. `set`, `+=` on a list, and reading a
-  local's field or item now change and read it where it is; the copy kept for undo is made once for each failure context,
-  as before. Nothing a circuit does changes: the same results, the same failures, the same rollback. A month of 150 to 200
-  items (about 1,700 to 2,300 rows) fits the 200,000 steps in about a tenth of a second on the box.
-
-Composer 10, language 15, Rust change (`rust/lang`, `circuit.wasm` rebuilt). Still JavaScript: the schedule and plan
-screens' facts, and Home's.
-
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
@@ -1908,6 +1870,24 @@ keep their own ops: such an item's `on` holds days, where `Budget.values.on` hol
 can't read it. A new routine keeps its own ops: Budget has no routines list for it to join. Moving between months is
 view state, not a save. The tests keep 1.8.155's calendar copy to compare with
 (`tests/fixtures/budget-1.8.155-calendar.js` in exp7-jrender).
+
+### Bitwise and bit-vector built-ins (1.8.181, runtime upgrade phase 1)
+
+For combinational-logic circuits, on 64-bit ints: `BitAnd(A, B)`, `BitOr(A, B)`, `BitXor(A, B)`, `BitNot(A)`, `PopCount(A)`,
+and the failable shifts `ShiftLeft[A, N]` (bits past the top are gone), `ShiftRight[A, N]` (keeps the sign) and
+`ShiftRightLogical[A, N]` (fills with zeros); a count outside 0 to 63 fails (`SHIFT`), so a shift needs a failure context.
+Verse has none of these; they are Exp7 library functions named the Verse way. Language stays 14 (an addition; see
+[runtime-upgrade.md](./runtime-upgrade.md)). An int past 2^53 still can't be given back across JSON.
+
+
+### Resident circuits and column scores (1.8.183, runtime upgrade phase 3)
+
+A circuit is parsed, linked and checked once per circuit-wasm instance (`open`) and kept there under a handle. `score` and `fire`
+then send only the handle, the call and the atlas, and answer exactly as before. `Exp7Lang.resident(c, atlas)` keeps an Atlas
+with it. `Exp7Lang.scoreRows(c, name, names, cols[, atlas])` scores one function once per row from `Float64Array` columns,
+giving a `Float64Array` (NaN where a row fails, each failing row listed). The language and its version (14) are unchanged.
+See [runtime-upgrade.md](./runtime-upgrade.md).
+
 
 ## Loading: each declaration fails alone
 
