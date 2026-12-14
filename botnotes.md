@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-14 CT, Claude (only the composer opens, 1.8.187)
+
+- Matthew, 2026-12-14: "pause on the old apps and only keep the composer itself that does mean all platform apps will disappear from this point on for now, and two we will only work from the composer and try making a new app only using the composer, improving the composer to be able to do so. We will work from the latest of the repo", then "also remove the other app like the demo app".
+- The monthly screen work (my unmerged 1.8.181, before the runtime upgrade took 1.8.181 to 1.8.185) is dropped; this starts from main 1.8.186.
+- Done in 1.8.187 (composer 10, language 15, no Rust change): Budget and the Exp7 demo are paused. Apps lists, and the platform opens, mounts and launches, only the composer and the apps made from views; the composer is the default. Budget's copies, instances and trials are paused with it. The composer offers no built-in to make an app from.
+- Strict fail and carry on: a saved last app that is paused opens the composer, recorded, and nothing is converted. The Budget and demo launchers get no acknowledgement and close the platform. Their code, art, screens and data stay as they are, paused.
+- Next: make a small new app in the composer alone and list what the composer can't do yet, then fix those gaps one release at a time.
+- Shown: jrender's composer layer (the shell's app list, open, mount and launch code run alone with made-up apps) and the full suite.
+
 ### 2026-12-13 CT, Claude (days of the calendar in the language, 1.8.180)
 
 - Matthew merged 1.8.179. The next screens (monthly, schedule, Home) need which days of a month an item falls on, and the language had no days: no date built-ins and no way to cut text. So this step is the language's, before any of those screens move.
