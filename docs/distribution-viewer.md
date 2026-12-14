@@ -99,6 +99,16 @@ Like dedicated launchers (`window.__exp7Launch`), the viewer sets `window.__exp7
 - Status: `ID | owner/repo` while the platform and commit load, `ID | owner/repo@sha7 | live` while content loads and draws, then removed. Text stays on screen only for an error.
 - A WebGPU device lost in the background is reopened when the page is visible again.
 
+### Zoom and pan (1.8.188) [REQ]
+
+Opt in per viewer: set `zoom:true` in the viewer file's `CONTENT` (`launcher/exp7-viewer.html` shows where). The launcher passes `zoom` in `window.__exp7Viewer` and only an exact `true` turns it on; an older platform ignores it, and a viewer without it is drawn exactly as before (a saved copy of an older viewer file has no zoom until it is replaced).
+- Range 1 to 8. At zoom 1 the drawing is the unchanged path, so it is pixel-identical to 1.8.187 [MEAS].
+- Sharp: the view is laid out again wider (the composer's `frameOf` takes `fit { rect, z }`, so the art scales exactly z times about the stage's corner and is not held to its natural size) and only the window on screen is drawn (JRViews `View.show` takes `opt.viewport { x, y, w, h }`; `View.setOffset` moves the scene for a pan at a zoom already drawn). It is vector, not a stretched picture; the backing store stays about the size of the screen. During a gesture the canvas is only scaled with CSS, and the view is drawn again about 140 ms after input stops (200 ms after a button).
+- Input, WebKit only: pointer events (one pointer drags, two pinch), Safari `gesturestart` / `gesturechange` (trackpad pinch on a Mac), ctrl or cmd + wheel (a trackpad pinch in other browsers), the wheel pans when zoomed, double tap or double click (2.5 times at that point, and back), keys `+`, `-`, `0` and the arrows, and three buttons (minus, the percentage which resets, plus) at the bottom right inside the safe area: soft pills with thin gold edges and a gentle blue focus ring, motion off for reduced motion. The canvas has `touch-action: none` so the browser's own page zoom does not fight the page's pinch.
+- A zoomed draw that fails is recorded (`Exp7Fail` `CONTEXT_FAILED` in `viewer:zoom`, step `viewer_zoom`), says so on screen and shows the whole plan again. A view with no stage to zoom turns zoom off, recorded. There is no other fallback.
+- The zoom is kept for the tab (`sessionStorage`, one key per content) so a reload that fetches a new tip of the content (a live edit) redraws at the same place. Where storage is refused (a null origin: the Shortcuts web view, a `data:` URL) it is not kept, and a recorded info step says so.
+- [MEAS] headless Chrome 157 with SwiftShader on the box; [MOCK] CDP touch and synthetic Safari gesture events; [USER-HW] [OPEN] Safari on a Mac, Safari and the Shortcuts web view on an iPhone or iPad: `docs/user-hw-1.8.188.md`.
+
 ### Root causes fixed in 1.8.174 [MEAS]
 
 1. Viewer file: `fetchRelease()` and `start()` awaited IndexedDB with no catch; on null-origin pages `indexedDB.open` throws `SecurityError`, so the viewer stopped before `launch()`. It also read the platform back from IndexedDB instead of memory.
