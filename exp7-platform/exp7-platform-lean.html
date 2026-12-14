@@ -6495,10 +6495,11 @@ View.prototype.show=async function(canvas,root,W,opt){ opt=opt||{};
   const vp=opt.viewport&&opt.viewport.w>0&&opt.viewport.h>0?{x:+opt.viewport.x||0,y:+opt.viewport.y||0,w:+opt.viewport.w,h:+opt.viewport.h}:null, vpChanged=!!vp!==!!this._vp; this._vp=vp;
   canvas.style.width=(vp?vp.w:W)+'px'; canvas.style.height=(vp?vp.h:VH)+'px'; canvas.style.maxWidth=''; canvas.style.display='block';
   const dpr=Math.min(devicePixelRatio||1,3);
+  const lodBack=!!this._lodBack&&!vp;if(lodBack){this._lodBack=false;this.r.resize(W,VH,dpr)}
   let mode;
   if(!this.s||opt.rebuild||vp||vpChanged){ if(this.s){ this.s.free(); } this.r.resize(vp?vp.w:W,vp?vp.h:VH,dpr); this.s=this.r.createScene(W,VH); this.s.dragThreshold(4); CULL=vp&&opt.cull?[-vp.x-4,-vp.y-4,-vp.x+vp.w+4,-vp.y+vp.h+4]:null; try{ this.s.load(fullDL(L,W,VH)); } finally{ CULL=null; } units(this.s).sync(L,true); this.placeScenes(W,VH); this.r.attach(); /* idempotent; cursor and touch-action handled by JRender */ this.wire(); this.loads++; mode='load'; this.patchOps=null; }
   else { if(this.hov||this.down){ const hp=new Patch(); [this.hov,this.down].forEach(q=>{ if(q) restoreFill(hp,q,this.L); }); this.s.patch(hp); } /* restore the hovered or pressed node so the diff starts from the drawn rest */ const keepScroll=this.s.scrollPos(GID); const {p,ops}=diff(this.L,L,W,VH); if(this.L.VH!==VH||this.L.W!==W){ this.r.resize(W,VH,dpr); this.placeScenes(W,VH); }
-    if(ops.n) this.s.patch(p); units(this.s).sync(L,false); this.s.scroll(GID,keepScroll[0],keepScroll[1]); this.patches++; this.patchOps=ops; mode='patch'; }
+    if(ops.n) this.s.patch(p); units(this.s).sync(L,false); this.s.scroll(GID,keepScroll[0],keepScroll[1]); this.patches++; this.patchOps=ops; mode='patch'; if(lodBack)this.placeScenes(W,VH); } /* 1.8.190: back from the levels of detail, the renderer still lists a baked level: list this scene again */
   const hid=this.hov&&this.hov.id, did=this.down&&this.down.id; this.hov=null; this.down=null; this.L=L; this.byId=new Map(L.nodes.map(n=>[n.id,n])); const hn=hid&&this.byId.get(hid); if(hn&&(hn.hov!=null||hn.looks)) this.setHover(hn); /* pointer still over the same id: keep its hover */ const dn=did&&this.byId.get(did); if(dn&&dn.looks) this.setDown(dn); /* still held: keep it pressed */ this.r.draw(); this.ms=performance.now()-t0;
   return {ms:this.ms,mode,px:[canvas.width,canvas.height],L,VH,ops:this.patchOps,handle:this.s.h}; };
 View.prototype.wire=function(){ const s=this.s; if(!s) return; s.dragThreshold(4);
@@ -19388,7 +19389,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.189",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.190",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
@@ -19669,7 +19670,7 @@ const VV={tip:null,art:{},busy:{},vm:null,drawing:false,again:false,v:null,name:
    or double click, keys, and the buttons. touch-action is none on the viewer's canvas, so the browser's own page zoom does not fight this. A
    failed zoomed draw is recorded (Exp7Fail CONTEXT_FAILED viewer:zoom), says so on screen and shows the whole plan again. The zoom is kept for the tab
    (sessionStorage) so a reload that fetches new content stays where it was; where storage is refused (null origin) it is not kept, and that is recorded. */
-const VZ={on:false,MAX:8,STEP:1.6,IDLE:130,PX:7e6,c:{z:1,tx:0,ty:0},want:{z:1,tx:0,ty:0},geo:null,stage:null,key:"",timer:0,busy:false,again:false,ptrs:new Map(),g:null,gs:null,tap:null,restore:null,noStore:false,pad:{x:0,y:0},cx:0,cy:0,dirty:false,raf:0,swap:0,anim:false,last:0,hold:0,doneAt:0,pr:null,rm:null,lay:null};
+const VZ={on:false,MAX:8,STEP:1.6,IDLE:130,PX:7e6,c:{z:1,tx:0,ty:0},want:{z:1,tx:0,ty:0},geo:null,stage:null,key:"",timer:0,busy:false,again:false,ptrs:new Map(),g:null,gs:null,tap:null,restore:null,noStore:false,pad:{x:0,y:0},cx:0,cy:0,dirty:false,raf:0,swap:0,anim:false,last:0,hold:0,doneAt:0,pr:null,rm:null,lay:null,lods:{},baked:false,baking:false,live:false,lodNow:0,bakeKey:"",bakeStats:null,bakeFailed:false,animTo:null,animRaf:0,shown:null};
 function vzCv(){const h=slotEl("user");return h&&h.querySelector("canvas")}
 /* the scene at zoom z (css px) */
 function vzScene(z){const s=VZ.stage;return{W:Math.round(s.W1+(z-1)*s.rect[2]),H:Math.round(s.H1+(z-1)*s.rect[3])}}
@@ -19690,7 +19691,7 @@ function vzPad(g){const d=Math.min(window.devicePixelRatio||1,3);let f=0.04;whil
 function vzFrac(c){const S=vzScene(c.z),g=VZ.geo;return{z:c.z,fx:(g.vw/2-c.tx)/S.W,fy:(g.vh/2-c.ty)/S.H}}
 /* the screen's size, and the stage measured at zoom 1 for it: a new size keeps the zoom (as a fraction of the scene) and measures again */
 function vzBase(g){const key=g.W+"x"+g.vw+"x"+g.vh;
- if(VZ.key!==key){if(VZ.stage&&VZ.geo&&VZ.c.z>1&&!VZ.restore)VZ.restore=vzFrac(VZ.c);VZ.key=key;VZ.stage=null;VZ.c={z:1,tx:0,ty:0};VZ.want={z:1,tx:0,ty:0}}
+ if(VZ.key!==key){if(VZ.stage&&VZ.geo&&VZ.c.z>1&&!VZ.restore)VZ.restore=vzFrac(VZ.c);if(VZ.baked||VZ.live)vzLodStale();VZ.key=key;VZ.stage=null;VZ.c={z:1,tx:0,ty:0};VZ.want={z:1,tx:0,ty:0}}
  VZ.geo=g}
 function vzStageOf(L,W){const n=L&&L.nodes&&L.nodes.find(q=>q&&Array.isArray(q.stage));return n?{rect:n.stage.slice(),W1:W,H1:L.H}:null}
 /* a layout at zoom 1 with no drawing, to measure the stage when the first draw is already zoomed (a restored zoom, a new screen size) */
@@ -19730,7 +19731,7 @@ function vzTick(){VZ.timer=0;if(!VZ.on||!VV.drawn||!VZ.stage||vzActive())return;
 /* the last finger or gesture is up: draw soon */
 function vzRelease(){const n=performance.now();if(!(VZ.anim&&n-VZ.last<50)){VZ.last=n;VZ.hold=40}if(VZ.stage&&(vzNeed()||VZ.timer))vzSchedule(VZ.hold)}
 /* once a frame: the CSS scaling for what is wanted, the buttons; and a pan that is about to show an edge draws again even with a finger down */
-function vzFlush(){VZ.raf=0;if(!VZ.dirty)return;VZ.dirty=false;vzPreview(VZ.anim);vzUi();if(vzActive()&&!VZ.busy&&!VV.drawing&&vzLow()&&performance.now()-VZ.doneAt>100)vzCommit()}
+function vzFlush(){VZ.raf=0;if(!VZ.dirty)return;VZ.dirty=false;if(VZ.baked&&!VZ.anim){if(VZ.animRaf){cancelAnimationFrame(VZ.animRaf);VZ.animRaf=0;VZ.animTo=null}vzLive()}else if(VZ.baked&&VZ.anim){vzAnimStart()}else vzPreview(VZ.anim);vzUi();if(vzActive()&&!VZ.busy&&!VV.drawing&&vzLow()&&performance.now()-VZ.doneAt>100)vzCommit()}
 function vzTo(w,anim){if(!VZ.stage||!VZ.geo||!VV.drawn)return;VZ.want=w;VZ.anim=!!anim&&!(VZ.rm&&VZ.rm.matches);VZ.dirty=true;VZ.last=performance.now();VZ.hold=anim?200:VZ.IDLE;if(!VZ.raf)VZ.raf=requestAnimationFrame(vzFlush);if(!VZ.timer)VZ.timer=setTimeout(vzTick,VZ.hold)}
 function vzKey(){return"exp7.viewer.zoom:"+VIEWER.owner+"/"+VIEWER.repo+"/"+(VIEWER.path||VIEWER.id)}
 function vzSave(){if(!VZ.stage||!VZ.geo)return;
@@ -19744,6 +19745,7 @@ async function vzFail(why){try{window.Exp7Fail.record({code:"CONTEXT_FAILED",con
  vzPreview(false);vzUi();vzSave()}
 /* draw 'want' at its zoom (a moment after the input stopped), then drop the CSS scaling */
 async function vzCommit(){if(!VZ.on||!VV.drawn||!VZ.stage)return;if(VZ.busy){VZ.again=true;return}VZ.busy=true;
+ if(VZ.baked){vzSave();return}
  try{if(!vzNeed()&&!vzLow()){vzSave();return}
   let why="";
   try{if(!await viewerDraw(VZ.c.z===VZ.want.z&&VZ.c.z>1))why="the zoomed view did not draw"}catch(e){why=String(e&&e.message||e)}
@@ -19784,7 +19786,62 @@ function vzInit(){if(!VIEWER||!VIEWER.zoom)return;VZ.on=true;const slot=slotEl("
   if(e.key==="+"||e.key==="="){e.preventDefault();vzStep(1)}else if(e.key==="-"||e.key==="_"){e.preventDefault();vzStep(-1)}else if(e.key==="0"){e.preventDefault();vzReset()}
   else if(VZ.want.z>1&&/^Arrow(Left|Right|Up|Down)$/.test(e.key)){e.preventDefault();const s=48;vzPan(e.key==="ArrowLeft"?s:e.key==="ArrowRight"?-s:0,e.key==="ArrowUp"?s:e.key==="ArrowDown"?-s:0,false)}});
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"){VZ.ptrs.clear();VZ.g=null;VZ.gs=null;vzRelease()}})}
-function vzReady(){if(!VZ.on)return;const d=$("vzoom");if(d)d.hidden=false;vzUi()}
+/* 1.8.190: levels of detail baked ahead of time. VZ.lods[level] = { s: scene, L, W, H, ms, bytes, vb } for level 2, 4 and 8: the view laid out at that
+   zoom and loaded once into its own scene, so its curves are tessellated for that zoom (0.2 device px error there, less below it). While zoomed, a frame
+   is only the camera: the level's root group scaled by z / level about the stage corner on the GPU, and the scene placed at the pan offset. Nothing is
+   laid out or tessellated again, and the picture is sharp during the gesture. The level drawn is chosen by vzLodPick (see there). */
+/* bytes of a display list: its two buffers (u: 32-bit words, f: floats) */
+function vzDlBytes(dl){return dl.u.byteLength+dl.f.byteLength}
+function vzLodLevels(){return [2,4,8]}
+function vzLodPick(z){ /* the coarsest level that is at least z, so the level's own tessellation is never stretched past the zoom it was made for; 8 past 8 is clamped by the range */
+  for(const l of vzLodLevels()) if(l>=z-1e-9&&VZ.lods[l]) return l;
+  return VZ.lods[8]?8:0}
+/* 1.8.190: the screen size changed: the levels baked for the old size are dropped, and a zoomed picture drawn from them goes back to the zoom-1 drawing until the new levels are baked (vzReady) */
+function vzLodStale(){const wasLive=VZ.live;if(VZ.animRaf){cancelAnimationFrame(VZ.animRaf);VZ.animRaf=0}VZ.animTo=null;VZ.bakeFailed=false;vzLodDrop();
+ if(wasLive){VZ.live=false;VZ.lodNow=0;VZ.shown=null;const cv=vzCv();if(cv){cv.style.transform="";cv.style.transition="";cv.style.position="";cv.style.left="";cv.style.top=""}VZ.pad={x:0,y:0};if(VV.vm){VV.vm._vp=null;VV.vm._lodBack=true}}}
+function vzLodDrop(){if(VZ.lods)for(const l of Object.keys(VZ.lods)){const s=VZ.lods[l]&&VZ.lods[l].s;if(s)s.free()}VZ.lods={};VZ.baked=false;VZ.bakeKey=""}
+async function vzBake(){if(VZ.baking||VZ.baked||!VZ.on||!VZ.stage||VZ.dead||!VV.vm||!VV.vm.r)return;VZ.baking=true;const key=VZ.key,t0=performance.now();
+ try{const C=window.Exp7Composer,g=VZ.geo;VZ.lods={};VZ.bakeStats={};
+  for(const l of vzLodLevels()){const a=performance.now();
+   const u={id:"viewer",name:VV.name||"View",views:[VV.id],names:{},view:VV.id,v:VV.v,why:null,art:VV.art,groups:null,fit:{rect:VZ.stage.rect,z:l}};
+   const m0=C.show(u);if(m0===window.Exp7Fail.FAIL)throw new Error("the view could not be laid out at "+l+"x");
+   const W=vzScene(l).W,L=window.Exp7VM.layout(viewerStrip(m0,l).m,W);if(!L||L===window.Exp7Fail.FAIL)throw new Error("the view could not be laid out at "+l+"x");
+   L.W=W;L.VH=L.H;const b=performance.now();const dl=window.JRViews.fullDL(L,W,L.H);const s=VV.vm.r.createScene(W,L.H);s.load(dl);const c=performance.now();
+   if(key!==VZ.key){s.free();vzLodDrop();return}
+   VZ.lods[l]={s:s,L:L,W:W,H:L.H};VZ.bakeStats[l]={layoutMs:+(b-a).toFixed(1),loadMs:+(c-b).toFixed(1),dlBytes:vzDlBytes(dl),vertexBytes:s.buf(0).byteLength};
+   await vzWait(0)}
+  VZ.baked=true;VZ.bakeKey=key;VZ.bakeStats.totalMs=+(performance.now()-t0).toFixed(1);rec("viewer_zoom","info",{baked:VZ.bakeStats});
+  if(VZ.want.z>1||VZ.live)vzLive()}
+ catch(e){const why=String(e&&e.message||e);vzLodDrop();rec("viewer_zoom","fail",{why:"levels of detail not baked: "+why});try{window.Exp7Fail.record({code:"CONTEXT_FAILED",context:"viewer:zoom",app:null,screen:null,component:null,slot:null,state:null,id:VIEWER.id||VIEWER.path,offered:null,needed:null,detail:"levels of detail not baked: "+why})}catch(_){}
+  VZ.bakeFailed=true}
+ finally{VZ.baking=false}}
+/* the canvas as the zoomed view uses it: the screen plus the margin, placed so the screen's corner stays where it was */
+function vzLiveCanvas(){const cv=vzCv(),g=VZ.geo;if(!cv||!g)return;VZ.pad=vzPad(g);const cw=g.vw+2*VZ.pad.x,ch=g.vh+2*VZ.pad.y;
+ cv.style.position="absolute";cv.style.left=(-VZ.pad.x)+"px";cv.style.top=(-VZ.pad.y)+"px";cv.style.transform="";cv.style.transition="";VZ.cx=-VZ.pad.x;VZ.cy=-VZ.pad.y;
+ if(cv.style.width!==cw+"px"||cv.style.height!==ch+"px"){cv.style.width=cw+"px";cv.style.height=ch+"px";VV.vm.r.resize(cw,ch,Math.min(window.devicePixelRatio||1,3))}}
+/* one frame of the zoomed view: the camera only */
+function vzLive(){if(!VZ.baked||!VZ.stage||!VV.vm||!VV.vm.r)return false;const w=VZ.animTo||VZ.want;
+ if(w.z<=1.0001){if(VZ.live)vzLeave();return true}
+ const l=vzLodPick(w.z);if(!l)return false;const s=VZ.lods[l].s,P=VZ.stage.rect,k=w.z/l;
+ try{if(!VZ.live){vzLiveCanvas();VZ.live=true}
+  s.setGroupTransform(0,[k,0,0,k],[P[0],P[1]]);
+  VV.vm.r.layout([{scene:s,x:w.tx+VZ.pad.x,y:w.ty+VZ.pad.y,w:s.w,h:s.hh}]);VV.vm.r.draw();VZ.lodNow=l;VZ.shown={z:w.z,tx:w.tx,ty:w.ty};VZ.c={z:w.z,tx:w.tx,ty:w.ty}}
+ catch(e){vzFail("levels of detail: "+String(e&&e.message||e));return false}
+ return true}
+/* back to 100%: the unchanged zoom-1 drawing */
+function vzLeave(){VZ.live=false;VZ.lodNow=0;VZ.shown=null;const cv=vzCv();if(cv){cv.style.transform="";cv.style.transition="";cv.style.position="";cv.style.left="";cv.style.top=""}VZ.c=vzClamp(1,0,0);VZ.pad={x:0,y:0};if(VV.vm){VV.vm._vp=null;VV.vm._lodBack=true}viewerDraw()}
+/* buttons, keys, double tap: the camera moves from where it is to 'want' over 180 ms (calm, quick), drawn sharp every frame */
+function vzAnimStart(){if(VZ.animRaf)return;const from=Object.assign({},VZ.shown||VZ.c),to=Object.assign({},VZ.want),t0=performance.now(),D=180;
+ const g=VZ.geo;
+ const step=now=>{VZ.animRaf=0;const t=Math.min(1,(now-t0)/D),e=1-Math.pow(1-t,3);
+  const z=from.z+(to.z-from.z)*e;
+  const cf=vzScene(from.z),ct=vzScene(to.z);
+  const fx0=(g.vw/2-from.tx)/cf.W,fy0=(g.vh/2-from.ty)/cf.H,fx1=(g.vw/2-to.tx)/ct.W,fy1=(g.vh/2-to.ty)/ct.H;
+  const fx=fx0+(fx1-fx0)*e,fy=fy0+(fy1-fy0)*e,S=vzScene(z);
+  VZ.animTo=t<1?vzClamp(z,g.vw/2-fx*S.W,g.vh/2-fy*S.H):null;
+  if(t<1){vzLive();VZ.animRaf=requestAnimationFrame(step)}else{VZ.animTo=null;vzLive();vzSave()}};
+ VZ.animRaf=requestAnimationFrame(step)}
+function vzReady(){if(!VZ.on)return;const d=$("vzoom");if(d)d.hidden=false;vzUi();if(VZ.stage&&!VZ.baked&&!VZ.bakeFailed)setTimeout(vzBake,0)}
 
 function viewerStat(t){const el=$("viewerStat");if(el){el.hidden=false;el.className="";el.textContent=t}}
 function viewerFail(t){const el=$("viewerStat");if(el){el.hidden=false;el.className="bad";el.textContent=t}const cv=slotEl("user")&&slotEl("user").querySelector("canvas");if(cv&&!VV.drawn)cv.style.display="none";setMountStatus(t)}
@@ -19865,7 +19922,7 @@ async function viewerPass(reuse){const C=window.Exp7Composer,F=window.Exp7Fail,h
  VZ.pad=z>1?vzPad(g):{x:0,y:0};const lk=z>1?z+"|"+vzScene(z).W+"|"+vw+"x"+vh:"",lay=reuse&&lk&&VZ.lay&&VZ.lay.key===lk?VZ.lay.L:null;let r;try{r=z>1?await VV.vm.show(cv,m,vzScene(z).W,{maxVH:1e7,viewport:{x:VZ.c.tx+VZ.pad.x,y:VZ.c.ty+VZ.pad.y,w:vw+2*VZ.pad.x,h:vh+2*VZ.pad.y},cull:true,layout:lay}):await VV.vm.show(cv,m,W,{maxVH:vh})}catch(e){const lost=/device lost|device-lost/i.test(String(e&&e.message||e));if(lost&&!VV.recovered){VV.recovered=true;try{window.JRViews.reset()}catch(_){}VV.vm=null;return viewerPass()}throw e}
  if(r.mode==="failed"){viewerFail("JRender could not draw this view.");return false}
   VZ.lay=lk&&r.L?{key:lk,L:r.L}:null;
- if(VZ.on)vzDrawn(cv,r);
+ if(VZ.on){vzDrawn(cv,r);if(VZ.stage&&!VZ.baked&&!VZ.baking&&!VZ.bakeFailed)setTimeout(vzBake,0)} /* 1.8.190: levels dropped by a new screen size are baked again after the draw */
  VV.drawn=true;return true}
 async function viewerOpen(){const V=VIEWER,t0=performance.now();
  try{document.documentElement.classList.add("exp7-viewer");document.title=(V.id||V.path||"Exp7 Viewer");const tc=$("topChrome");if(tc)tc.hidden=true;const ba=$("btnAvatar"),bb=$("btnBack"),am=$("accountMenu"),ka=$("keyArea"),bd=$("btnDebug"),dp=$("exp7DbgPanel");if(ba)ba.hidden=true;if(bb){bb.disabled=true;bb.hidden=true}if(am)am.hidden=true;if(ka)ka.hidden=true;if(bd)bd.hidden=true;if(dp)dp.hidden=true}catch(e){}
