@@ -9,7 +9,8 @@
  * 2. the null-origin viewer: a data: URL page with the lean written into it (origin "null", as Shortcuts' data: viewer):
  *    whether new Worker(blob:) is refused, and that a batch still gives tier 1's scores.
  * 3. 1.8.185 (follow-up): a host job (a <suspends> function awaiting a 10,000-row scoreColumns on the Workers), JFEngine's
- *    route with JRender's device, and E7C1 through a real IndexedDB (2,000 items, an int past 2^53) beside the legacy record;
+ *    route with JRender's device, and E7C2 (1.8.186; E7C1 before) through a real IndexedDB (2,000 items, an int past 2^53)
+ *    beside the legacy record, and an E7C1 record still read;
  *    in the viewer, whether the codec opt-in and IndexedDB are refused at origin null.
  * Headless Chrome on the box uses SwiftShader (a CPU WebGPU) and the box's cores: timings are [MEAS] for that machine and browser
  * only, GPU results are [MOCK] as evidence of a real GPU, and nothing here is Safari or Mac ([USER-HW] is Matthew's to give). */
@@ -113,12 +114,13 @@ res.page.followup = await pg.evaluate(async (SRC) => {
   const db = await new Promise((ok, no) => { const q = indexedDB.open('exp7-codec-check', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
   const put = (k, val) => new Promise((ok, no) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(val, k); tx.oncomplete = ok; tx.onerror = () => no(tx.error); });
   const get = k => new Promise((ok, no) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
-  S.force(false); t = performance.now(); await put('legacy', S.pack('atlasState', rec)); const lg = await get('legacy'); const tl = performance.now() - t;
-  S.force(true); t = performance.now(); const bytes = S.pack('atlasState', rec); await put('e7c1', bytes); const raw = await get('e7c1'); const back = S.unpack('atlasState', raw); const te = performance.now() - t;
-  const lb = S.unpack('atlasState', lg); S.force(null);
-  out.codec = { legacy_structured_ms: +tl.toFixed(2), e7c1_ms: +te.toFixed(2), e7c1_bytes: bytes.length, stored_as: Object.prototype.toString.call(raw), magic: S.isE7C1(raw),
+  t = performance.now(); await put('legacy', rec); const lg = await get('legacy'); const tl = performance.now() - t; /* the form 1.8.185 wrote by default: the record as it is (structured clone) */
+  t = performance.now(); const bytes = S.pack('atlasState', rec); await put('e7c2', bytes); const raw = await get('e7c2'); const back = S.unpack('atlasState', raw); const te = performance.now() - t;
+  const lb = S.unpack('atlasState', lg);
+  const e1 = window.Exp7Codec.encode('exp7-store/atlasState', Object.keys(rec).map(k => [k, rec[k]])), e1b = S.unpack('atlasState', e1);
+  out.codec = { legacy_structured_ms: +tl.toFixed(2), e7c2_ms: +te.toFixed(2), e7c2_bytes: bytes.length, stored_as: Object.prototype.toString.call(raw), magic: S.isE7C2(raw),
     same: back !== F.FAIL && back.skipped.length === 0 && back.value.big[0] === rec.big[0] && JSON.stringify(back.value.atlas) === JSON.stringify(rec.atlas),
-    legacy_read_as_stored: lb.e7c1 === false && JSON.stringify(lb.value.atlas) === JSON.stringify(rec.atlas), default_on: S.on() };
+    legacy_read_as_stored: lb.form === 'legacy' && JSON.stringify(lb.value.atlas) === JSON.stringify(rec.atlas), e7c1_still_reads: e1b !== F.FAIL && e1b.form === 'E7C1' && JSON.stringify(e1b.value.atlas) === JSON.stringify(rec.atlas), default_form_is_e7c2: S.isE7C2(bytes) && !('on' in S) && !('optIn' in S) };
   db.close(); await new Promise(ok => { const q = indexedDB.deleteDatabase('exp7-codec-check'); q.onsuccess = ok; q.onerror = ok; q.onblocked = ok; });
   return out;
 }, SRC);
@@ -135,7 +137,7 @@ res.viewer = { ready: vok, origin: await pv.evaluate(() => String(self.origin)),
 if (vok) { res.viewer.scoring = await pv.evaluate(scoring, SRC, [1000]); res.viewer.failures = await pv.evaluate(() => window.Exp7Fail.records().filter(r => r.context === 'exec:worker').map(r => r.detail)); }
 if (vok) res.viewer.followup = await pv.evaluate(async () => {
   if (!window.Exp7Codec || !window.Exp7Codec.stored) return { skipped: 'this lean is before 1.8.185' };
-  const S = window.Exp7Codec.stored, JF = window.JFEngine, out = { codec_on: S.on(), optIn_took: S.optIn(true), codec_on_after: S.on() };
+  const S = window.Exp7Codec.stored, JF = window.JFEngine, out = { has_opt_in: ('on' in S) || ('optIn' in S) || ('force' in S) };
   let idb = 'unknown'; try { const q = indexedDB.open('exp7-null-origin-check'); idb = await new Promise(ok => { q.onsuccess = () => { q.result.close(); ok('opened'); }; q.onerror = () => ok('error: ' + (q.error && q.error.name)); }); } catch (e) { idb = 'throws: ' + e.name; }
   out.indexedDB = idb; JF.init(); const r = await JF.scoreAsync([{ methodId: 1, x: 1, y: 1, xMax: 2, yMax: 2, scale: 0, skip: false }], { prefer: 'auto', workers: 'off' });
   out.jfengine = { backend: r.backend, tried: r.tried, gpu: JF.gpuInfo() }; return out;

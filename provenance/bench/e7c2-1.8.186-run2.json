@@ -1,0 +1,131 @@
+{
+ "chrome": "Chrome/157.0.8103.78",
+ "when": "2026-12-14T01:35:54.602Z",
+ "lean": "wt7-pl/exp7-platform/exp7-platform-lean.html",
+ "ready": false,
+ "origin": "http://127.0.0.1:45913",
+ "stored_sizes_node": {
+  "2000": {
+   "v8_serialized_bytes": 171853,
+   "json_bytes": 178989
+  },
+  "10000": {
+   "v8_serialized_bytes": 827853,
+   "json_bytes": 864319
+  }
+ },
+ "measure": {
+  "idb": {
+   "2000": {
+    "same_structured": true,
+    "same_json": true,
+    "same_e7c2": true,
+    "same_e7c1": true,
+    "same_e7c1_no_readback": true,
+    "write_structured_ms": 1.6,
+    "load_structured_ms": 1.7,
+    "write_json_ms": 1.4,
+    "load_json_ms": 1.3,
+    "write_e7c1_ms": 29.5,
+    "load_e7c1_ms": 6.4,
+    "write_e7c1_no_readback_ms": 27.3,
+    "load_e7c1_no_readback_ms": 6.8,
+    "write_e7c2_ms": 1.9,
+    "load_e7c2_ms": 1,
+    "e7c2_pack_ms": 1,
+    "e7c2_unpack_ms": 0.5,
+    "bytes": {
+     "e7c2": 54849,
+     "e7c1": 232705,
+     "json_utf8": 178989
+    },
+    "stored_e7c2_form": "[object Uint8Array]"
+   },
+   "10000": {
+    "same_structured": true,
+    "same_json": true,
+    "same_e7c2": true,
+    "same_e7c1": true,
+    "same_e7c1_no_readback": true,
+    "write_structured_ms": 9,
+    "load_structured_ms": 9.2,
+    "write_json_ms": 9.4,
+    "load_json_ms": 8.2,
+    "write_e7c1_ms": 140.7,
+    "load_e7c1_ms": 39.3,
+    "write_e7c1_no_readback_ms": 107.8,
+    "load_e7c1_no_readback_ms": 39.6,
+    "write_e7c2_ms": 7,
+    "load_e7c2_ms": 3,
+    "e7c2_pack_ms": 7.2,
+    "e7c2_unpack_ms": 3.6,
+    "bytes": {
+     "e7c2": 244757,
+     "e7c1": 1120705,
+     "json_utf8": 864319
+    },
+    "stored_e7c2_form": "[object Uint8Array]"
+   }
+  },
+  "seal": {
+   "2000": {
+    "same_data": true,
+    "seal_json_ms": 2.7,
+    "restore_json_ms": 1.7,
+    "of_which_read_json_ms": 1,
+    "sealed_json_bytes": 21242,
+    "plaintext_json_bytes": 179001,
+    "seal_e7c1_ms": 26,
+    "restore_e7c1_ms": 7.5,
+    "of_which_read_e7c1_ms": 6.7,
+    "sealed_e7c1_bytes": 21525,
+    "plaintext_e7c1_bytes": 232698,
+    "seal_e7c2_ms": 3.4,
+    "restore_e7c2_ms": 1.4,
+    "of_which_read_e7c2_ms": 0.8,
+    "sealed_e7c2_bytes": 18858,
+    "plaintext_e7c2_bytes": 54849
+   },
+   "10000": {
+    "same_data": true,
+    "seal_json_ms": 14.4,
+    "restore_json_ms": 7.3,
+    "of_which_read_json_ms": 5.2,
+    "sealed_json_bytes": 91164,
+    "plaintext_json_bytes": 864331,
+    "seal_e7c1_ms": 121.3,
+    "restore_e7c1_ms": 38.9,
+    "of_which_read_e7c1_ms": 31,
+    "sealed_e7c1_bytes": 94150,
+    "plaintext_e7c1_bytes": 1120698,
+    "seal_e7c2_ms": 14.1,
+    "restore_e7c2_ms": 3.9,
+    "of_which_read_e7c2_ms": 2.8,
+    "sealed_e7c2_bytes": 67527,
+    "plaintext_e7c2_bytes": 244754
+   }
+  },
+  "runtime": {
+   "atlas_deep_equal": true,
+   "newcost": {
+    "structured_ms": 4.8,
+    "e7c2_ms": 4.8,
+    "same_ops": true
+   },
+   "alternatives_1000": {
+    "structured_ms": 3.5,
+    "e7c2_ms": 2.9,
+    "same_scores": true
+   },
+   "score_2000_rows": {
+    "structured_ms": 5.8,
+    "e7c2_ms": 4.2,
+    "same_scores": true
+   }
+  },
+  "failures": []
+ },
+ "logs": [
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}
