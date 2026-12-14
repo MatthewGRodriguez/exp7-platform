@@ -7,13 +7,13 @@
 
 | Field | Value |
 |-------|--------|
-| Checked | 2026-12-14 (smooth viewer zoom, 1.8.189) [MEAS] |
+| Checked | 2026-12-14 (viewer zoom with levels of detail baked ahead of time, 1.8.190) [MEAS] |
 | Branch | `claude/project-thread-18ld30`, from `main` 1.8.186 (`8fb7595`); 1.8.187 once merged |
 | Base commit | `8fb7595` (`main`, 1.8.186) |
-| Manifest version | **1.8.189** (composer 10, language 15) |
+| Manifest version | **1.8.190** (composer 10, language 15) |
 | Payload | `exp7-platform/exp7-platform-lean.html` |
-| Manifest SHA-256 | `87c42e8d863a6c81a6d2684311dba5b61d44d9fdecdb42c36bde373fd18003a6` (matches file bytes) |
-| Lean bytes | **4 084 541** |
+| Manifest SHA-256 | `f1dab6f2485f4c060904fcb62f7817238474ed5b8e9d85403a4d89daf2f93c68` (matches file bytes) |
+| Lean bytes | **4 091 183** |
 | Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). See [circuit-language.md](./circuit-language.md), "Only the composer opens" |
 | Runtime upgrade | Phase 0 is 1.8.177; phases 1 to 4 and the follow-up are 1.8.181 to 1.8.185, renumbered from the stack's 1.8.178 to 1.8.182 when they landed after main's own 1.8.178 to 1.8.180 (mapping in [version-lineage.md](./version-lineage.md), "Renumbering the runtime-upgrade stack"). See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.186.md](./user-hw-1.8.186.md) |
 | Build provenance | [build-manifest.json](./build-manifest.json): every embedded block of the lean with its size, SHA-256 and upstream (exp7-jrender `tools/build_manifest.py`) |
@@ -54,6 +54,7 @@ Every substantive claim should carry an evidence class (see [EVIDENCE.md](./EVID
 | [decisions.md](./decisions.md) | Accepted / rejected / shipped decisions |
 | [version-lineage.md](./version-lineage.md) | Demo lean history + platform release lineage (every release through 1.8.186) |
 | [runtime-upgrade.md](./runtime-upgrade.md) | **1.8.177, 1.8.181–1.8.186:** runtime upgrade phases 0–4 (probes, one engine, three tiers, resident circuit and binary codec, hygiene), the 1.8.185 follow-up (kept atlas, Exp7Lower demo, shared GPU device, host jobs, E7C1) and 1.8.186 (E7C2 is the only stored form written; E7C1 still read) |
+| [user-hw-1.8.190.md](./user-hw-1.8.190.md) | **1.8.190 [USER-HW]:** the zoom checks again, for the release with levels of detail baked ahead of time (sharp while the fingers move, no pause after) |
 | [user-hw-1.8.189.md](./user-hw-1.8.189.md) | **1.8.189 [USER-HW]:** the zoom checks again, for the smooth-zoom release (what to feel on the Mac, the iPhone and the Shortcuts web view) |
 | [user-hw-1.8.186.md](./user-hw-1.8.186.md) | **1.8.186 [USER-HW]:** the Mac / Safari / Chrome / Shortcuts acceptance script (`docs/tools/`) and what each result decides |
 | [perf-baseline.md](./perf-baseline.md) | **1.8.177, 1.8.183:** measured baseline and the phase 3 re-run (box only) |
