@@ -17252,7 +17252,9 @@ if __name__ == '__main__':
    * built-in's own data. An instance has its own circuit (the built-in's, copied), its own screens file (the built-in's,
    * copied, written by the shell as screens/ID.json) and its own data (Matthew 2026-12-06, "Copy my entries": it starts with
    * a copy of the built-in's data on this computer, then keeps its own). */
-  var BASES = Object.freeze([Object.freeze({ id: 'budget', name: 'Budget' })]);
+  /* 1.8.187 (Matthew 2026-12-14: "pause on the old apps and only keep the composer itself"): Budget is paused, so the composer
+   * offers no built-in to make an app from. Its code stays; putting { id: 'budget', name: 'Budget' } back here offers it again. */
+  var BASES = Object.freeze([]);
   /* fromBase(st, built, as, taken) -> { id, file }: an exp7-app/3 record of the person's own made from the built-in record
    * built (one of BASES, as the builtin-apps block holds it), as 'copy' or 'instance', named by the base field, its id the
    * first appN not in taken, or FAIL (composer:base; the note says why) */
@@ -17260,7 +17262,7 @@ if __name__ == '__main__':
     return F.context('composer:base', function (tx) {
       if (as !== 'copy' && as !== 'instance') return bad('as is copy or instance');
       var A = root.Exp7AtlasApps, b = built !== null && typeof built === 'object' ? BASES.filter(function (x) { return x.id === built.id; })[0] : undefined;
-      if (!b) return bad('the composer makes copies and instances of ' + BASES.map(function (x) { return x.name; }).join(', ') + ' only');
+      if (!b) return bad(BASES.length ? 'the composer makes copies and instances of ' + BASES.map(function (x) { return x.name; }).join(', ') + ' only' : 'the composer offers no built-in app to make an app from while the built-in apps are paused');
       var n = st.fields.base.trim(); if (!named(n)) return F.with('DATA_MISSING', { app: ID, detail: 'a new app needs a name of 1 to ' + NAME + ' characters' });
       if (!Array.isArray(taken)) return bad('taken is not a list of app ids');
       var v = root.Exp7Lang.version();
@@ -17276,6 +17278,7 @@ if __name__ == '__main__':
   }
   /* bases(st): the built-ins the person can make an app from, each with Make a copy and Make an instance, by a name */
   function bases(st) {
+    if (!BASES.length) return null;
     return X.col('bases', [X.text('title', 'Built-in apps', 'h'),
       X.text('what', 'Make a copy to run a built-in as it ships, on its own data. Make an instance to give it its own circuit, screens and data, starting from a copy of its data on this computer.', 'muted'),
       X.row('named', [X.field('name', 'base', 'New app name', { fill: true, v: st.fields.base })])].concat(BASES.map(function (b) {
@@ -17686,7 +17689,7 @@ if __name__ == '__main__':
         X.row('do', [X.btn('yes', 'Delete it', 'composer:appdelete:' + id, { kind: 'primary' }), X.btn('no', 'Keep it', 'composer:appkeep')])]));
     });
     return X.col('mine', [X.text('title', 'Your apps', 'h'),
-      X.text('what', ids.length ? 'Layout opens a copy or an instance as a view, its sections as layers you move, resize and turn; every copy shares one layout. Edit an instance to have your agent change its circuit, screens and art. You try each change and approve it before it goes to your atlas repo.' : 'No apps of your own yet. Make a copy or an instance of a built-in above, or save a view as an app.', 'muted')].concat(rows), { role: 'section' });
+      X.text('what', !BASES.length ? (ids.length ? 'Open each from Apps.' : 'No apps of your own yet. Save a view as an app.') : ids.length ? 'Layout opens a copy or an instance as a view, its sections as layers you move, resize and turn; every copy shares one layout. Edit an instance to have your agent change its circuit, screens and art. You try each change and approve it before it goes to your atlas repo.' : 'No apps of your own yet. Make a copy or an instance of a built-in above, or save a view as an app.', 'muted')].concat(rows), { role: 'section' });
   }
   var APPSAYS = { none: 'No brief yet', agent: 'Waiting on your agent', review: 'Waiting for your review', bad: 'Your agent\'s result does not pass its checks', done: 'In your atlas repo' };
   /* appScreen(st): one instance: its brief, where its run stands, the agent's result, what it changes, and Try it, Approve and
@@ -18127,10 +18130,16 @@ if __name__ == '__main__':
 const TEST="exp7-platform-lean",DBN="exp7-platform-app-v1",BOUNDARY="shell 1.8.8: opaque Back cover; reveal only on-screen canvases (no iframe). Apps: Exp7 + Budget (Budget = Exp7Views consumer, own slot). Shell hosts shared Exp7Views/JRender once; platform bar + apps picker via JRViews→Exp7Slabs (DOM hits + account overlays remain); Budget tabs in-scene for parallax; Exp7 proposal-op sync under exp7-app-v1/ only; Budget local IDB only. PAT closure-local. Last app id persisted (non-destructive).";
 "use strict";
 const API="https://api.github.com",RN=/^[A-Za-z0-9._-]{1,100}$/,ON=/^[A-Za-z0-9-]{1,39}$/;
-const DEFAULT_APP_ID="budget";
+/* 1.8.187 (Matthew 2026-12-14: "pause on the old apps and only keep the composer itself that does mean all platform apps will
+   disappear from this point on for now", then "also remove the other app like the demo app"): the built-in apps Budget and Exp7
+   (the demo) are paused. Their code stays in this file; the platform lists, opens, mounts and launches none of them, nor
+   Budget's copies, instances and trials, which run Budget's page. The composer and the apps made from views are what it opens. */
+const PAUSED_APPS=Object.freeze(["budget","exp7"]);
+function pausedApp(appId){return PAUSED_APPS.indexOf(appId)>=0||(PAUSED_APPS.indexOf("budget")>=0&&slotFor(appId)==="budget")}
+const DEFAULT_APP_ID="composer";
 /* 1.8.60: a dedicated launcher sets window.__exp7Launch={app,only:true} before it writes the platform. The platform then serves that one app:
    it is the only available app, the default, and the only one that can be mounted. The acknowledgement lets the launcher refuse a platform too old to do this. */
-const LAUNCH=(()=>{const m=window.__exp7Launch;if(m&&typeof m==="object"&&m.only===true&&(m.app==="budget"||m.app==="exp7")){try{window.__exp7LaunchAck=m.app}catch(e){}return Object.freeze({app:m.app})}return null})();
+const LAUNCH=(()=>{const m=window.__exp7Launch;if(m&&typeof m==="object"&&m.only===true&&(m.app==="budget"||m.app==="exp7")&&PAUSED_APPS.indexOf(m.app)<0){try{window.__exp7LaunchAck=m.app}catch(e){}return Object.freeze({app:m.app})}return null})();
 /* 1.8.173: public viewer sets window.__exp7Viewer={format:"exp7-viewer/1",owner,repo,kind,id,ref?,path?} before writing the platform.
    No GitHub key: content is fetched from a public atlas repo via raw.githubusercontent.com (null-origin CORS-safe). */
 const VIEWER=(()=>{const m=window.__exp7Viewer;if(!m||typeof m!=="object"||m.format!=="exp7-viewer/1")return null;
@@ -19051,9 +19060,9 @@ async function seedInstance(id){
 /* an instance changed through the agent (composer 8, 1.8.168, Matthew 2026-12-06: "Through my agent") */
 /* composerMine(): the person's own apps, as the apps folder was last read, for the composer's Your apps (1.8.169): every one,
    with its kind, and the instances of Budget again for their app screens */
-function composerMine(){if(!CM.st)return;const C=window.Exp7Composer,r=AA.result,own=r?Object.keys(r.apps).map(id=>r.apps[id]).filter(a=>!a.builtIn&&(a.base===null||a.base.app==="budget")):[];
+function composerMine(){if(!CM.st)return;const C=window.Exp7Composer,r=AA.result,own=r?Object.keys(r.apps).map(id=>r.apps[id]).filter(a=>!a.builtIn&&(a.base===null||(a.base.app==="budget"&&!pausedApp("budget")))):[];
  C.yours(CM.st,own.map(a=>({id:a.id,name:a.name,kind:a.base===null?"views":a.base.as})));
- C.mine(CM.st,baseApps().filter(a=>a.base.as==="instance").map(a=>({id:a.id,name:a.name})))}
+ C.mine(CM.st,pausedApp("budget")?[]:baseApps().filter(a=>a.base.as==="instance").map(a=>({id:a.id,name:a.name})))}
 /* Delete (1.8.169, Matthew 2026-12-06: "we also need a way to delete these user apps"): once the person says so twice, an app
    of their own goes from the atlas repo: an instance's screens and art files first, then its app record (a file already gone
    counts as gone), then, for an instance, its entries on this computer (its database and its try database) and its draft
@@ -19189,7 +19198,7 @@ function availableApps(){
  userApps().forEach(a=>all.push({id:"user:"+a.id,label:a.name,hint:"Your app · "+a.views.length+(a.views.length===1?" view":" views")}));
  /* 1.8.167: the person's copies and instances of Budget */
  baseApps().forEach(a=>all.push({id:"user:"+a.id,label:a.name,hint:"Your app · "+(a.base.as==="copy"?"a copy of Budget, on Budget's entries":"an instance of Budget, with its own entries")}));
- return LAUNCH?all.filter(a=>a.id===LAUNCH.app):all}
+ return (LAUNCH?all.filter(a=>a.id===LAUNCH.app):all).filter(a=>!pausedApp(a.id))}
 function lastAppKey(){return S.login?"user|"+lc(S.login)+"|lastAppId":"global|lastAppId"}
 async function rememberAppForUser(appId){if(LAUNCH||!appId||!availableApps().some(a=>a.id===appId))return;
  await kvPut("global|lastAppId",appId);if(S.login)await kvPut("user|"+lc(S.login)+"|lastAppId",appId)}
@@ -19345,7 +19354,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.186",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.187",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
@@ -19513,7 +19522,7 @@ function bindAppSignals(t0,st,appId){window._appMountAbort=window._appMountAbort
 
 function appHtml(appId){if(appId==="budget"){const b=atob(document.getElementById("budgetpkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}
  return null}
-async function mountAppFresh(appId){if(LAUNCH&&appId!==LAUNCH.app){rec("app_boundary","rejected",{appId,route:"mount"});return}if(UI.mounting)return;UI.mounting=true;
+async function mountAppFresh(appId){if(LAUNCH&&appId!==LAUNCH.app){rec("app_boundary","rejected",{appId,route:"mount"});return}if(pausedApp(appId)){rec("app_boundary","rejected",{appId,route:"mount",paused:true});return}if(UI.mounting)return;UI.mounting=true;
  try{if(appId==="composer"){await composerMount();return}
   if(/^user:/.test(appId)&&!baseOf(appId)){await userAppMount(appId.slice(5));return}
   let t=null,st=null;const slot=slotFor(appId);
@@ -19587,7 +19596,8 @@ async function budgetRunFor(appId){
  return{run:{app:a.id,db:instanceDb(a.id),vault:false},src:Object.assign({app:a.id,circuit:a.circuit,screens:v,art:p.why?null:p.art},await readLayout(a.id)),label:a.name}}
 async function persistLiveApp(appId){if(appId==="budget"&&window.budget&&window.budget.persist){try{await window.budget.persist()}catch(e){}}}
 async function openApp(appId,opts){opts=opts||{};
- if(!availableApps().some(a=>a.id===appId)){if(LAUNCH)rec("app_boundary","rejected",{appId,route:"open"});appId=defaultAppId();rec("open_app","info",{fallback:appId})}
+ if(!availableApps().some(a=>a.id===appId)){if(LAUNCH||pausedApp(appId))rec("app_boundary","rejected",{appId,route:"open",paused:pausedApp(appId)});appId=defaultAppId();rec("open_app","info",{fallback:appId});
+  if(!availableApps().some(a=>a.id===appId)){rec("open_app","fail",{appId,why:"the default app is not available"});return showAppsOverlay()}}
  const slot=slotFor(appId);
  if(UI.slots[slot]&&UI.slots[slot].mounted&&!UI.slots[slot].stale&&(slot!=="budget"||UI.budgetRun===appId)){hideAppsOverlay({skipReveal:true});const sh=$("appShell"); if(sh){sh.classList.remove("is-apps-covered"); sh.style.visibility=""; sh.style.pointerEvents=""; sh.removeAttribute("aria-hidden")} showOnlySlot(slot);UI.mountedAppId=slot;await rememberAppForUser(appId);try{layoutReservedChrome();window.dispatchEvent(new Event("resize")); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))); revealAppViews(slot)}catch(e){dbgPush("open-reuse-error",String(e&&e.message||e))}dbgPush("open-reuse",{appId:appId});rec("open_app","pass",{appId,reused:true,ready:!!UI.slots[slot].ready,revealed:true,keepalive:true});return}
  if(UI.mountedAppId){await persistLiveApp(UI.mountedAppId)}

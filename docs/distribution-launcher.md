@@ -27,8 +27,8 @@ Release format: `exp7-platform-release/1` with `version`, `file`, `sha256`, `min
 | File | Opens | Other apps reachable |
 |---|---|---|
 | `launcher/exp7-launcher.html` | Last app, with the app picker and Back to it | Yes. Unchanged. |
-| `launcher/budget-launcher.html` | Budget | No |
-| `launcher/demo-launcher.html` | Demo | No |
+| `launcher/budget-launcher.html` | Budget (paused from 1.8.187: it closes the platform) | No |
+| `launcher/demo-launcher.html` | Demo (paused from 1.8.187: it closes the platform) | No |
 
 **Public Viewer (1.8.173):** [`launcher/exp7-viewer.html`](../launcher/exp7-viewer.html) — no GitHub key; content identifier only; live fetch from a public atlas repo. See [distribution-viewer.md](./distribution-viewer.md).
 
