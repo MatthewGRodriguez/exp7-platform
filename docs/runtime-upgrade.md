@@ -1,4 +1,4 @@
-# Runtime upgrade (1.8.177, then 1.8.181 to 1.8.185)
+# Runtime upgrade (1.8.177, then 1.8.181 to 1.8.186)
 
 Matthew's request of 2026-12-13: measure first, then one computation engine (Exp7Lang), a three-tier execution model, a
 resident binary atlas with a binary storage codec, then repo hygiene. Evidence labels follow [EVIDENCE.md](./EVIDENCE.md).
@@ -89,7 +89,7 @@ Before and after: see [perf-baseline.md](./perf-baseline.md), "Phase 3 re-run".
 | Docs | [README.md](./README.md), [architecture.md](./architecture.md) and [requirements-vs-main.md](./requirements-vs-main.md) now pin `main` at 1.8.176 (`7284cfc`) and point at this stack. The 1.8.3 text is kept as history. |
 
 
-## Follow-up, 1.8.185: kept atlas, Exp7Lower demo, shared GPU device, host jobs, E7C1 opt-in
+## Follow-up, 1.8.185: kept atlas, Exp7Lower demo, shared GPU device, host jobs, E7C1 opt-in (replaced by E7C2 in 1.8.186)
 
 Built stacked on phase 4 (`upgrade/phase4-hygiene`, PRs #209 / #107; follow-up PRs #210 / #108). Lands on `main` with phases 1 to 4 through `upgrade/land-stack-on-main`, merged with main's 1.8.178 to 1.8.180 (language 15 kept; the stack's built-ins are additive).
 
@@ -99,7 +99,7 @@ Built stacked on phase 4 (`upgrade/phase4-hygiene`, PRs #209 / #107; follow-up P
 | Demo (step 2.1) | apppkg scores with `Exp7Lower` (column form `lowc_NAME` through `Exp7Exec.scoreColumnsSync`, tier 1; `scoreColumns` is the async route, tier 2 from SMALL 2,048). Column form = map form = scoreColumns on every score of 300 random graphs and on a 3,000 batch. The composer has no alternative-scoring code of its own ([OPEN]: which scoring was meant). |
 | JFEngine GPU (step 2.2) | WebGPU runs on JRender's device (`JRViews.gc().dev`, `JFExp6GPU.initWith`); no device of its own at load; no JRender device (not booted, no WebGPU, lost) means webgpu unavailable and wasm-simd answers, the reason in `tried` and `JFEngine.gpuInfo()`. `scoreGpuAsync` with no device rejects instead of answering with the CPU. |
 | Host jobs (step 2.3) | `HostFloats(Job)` / `HostInts(Job)` in a `<suspends>` function await page work by replay: circuit-wasm runs on its own clock, a job with no answer fails its task (PENDING) and is named in `needs`; `Exp7Lang.scoreAsync` / `proposeAsync` do the jobs (`Exp7Exec.jobs`: scoreColumns tier 2, bits / life tier 3) and resend with the answers (at most 8 rounds, then CIRCUIT_FAILED). A failed job is a HOST fault of the task awaiting it, recorded alone. |
-| E7C1 (step 3) | `Exp7Codec.stored`: off unless localStorage `exp7.storage.codec` = `E7C1` (`optIn(true)`). Then Budget's IndexedDB `atlasState` / `state` and bsSeal's plaintext are E7C1 (read back before they are written; anything the codec can't hold keeps the old form, recorded). Every reader sniffs the magic and otherwise takes what was stored; nothing is converted on reading. A record whose E7C1 does not read whole is an error (Budget does not open on part of its atlas). Authored exp7-app-data files stay JSON. Null-origin viewer: localStorage refused, so off. |
+| E7C1 (step 3; replaced by E7C2 in 1.8.186) | `Exp7Codec.stored`: opt-in in 1.8.185; 1.8.186 always writes E7C2 instead (see "1.8.186: E7C2 is the stored form" below). Budget's IndexedDB `atlasState` / `state` and bsSeal's plaintext are written as E7C1 here; 1.8.186 writes E7C2 and still reads E7C1. Every reader sniffs the magic and otherwise takes what was stored; nothing is converted on reading. A record whose E7C1 does not read whole is an error (Budget does not open on part of its atlas). Authored exp7-app-data files stay JSON. Null-origin viewer: localStorage refused, so off. |
 
 ### Measurements [MEAS]
 
@@ -113,11 +113,64 @@ Node v24.22.3, Xeon x8 (tests/bench.mjs, 20 reps, medians):
 | NewCost, small atlas | 0.648 ms | 0.630 ms |
 | Tap / flow / composer edit / 1,000 alternatives | 6.91 / 491 / 8.65 / 11.8 ms | 6.94 / 502 / 9.47 / 12.5 ms (noise) |
 
-Headless Chrome on the box (SwiftShader; tools/bench/chrome-exec.mjs, 25 reps): 2,000-item save sent whole 5.7 ms (1.8.184) to 4.4 ms (1.8.185), kept 1.2 ms + budgetSynced 0.2 ms; host job awaiting a 10,000-row tier 2 batch 14.9 ms; E7C1 through IndexedDB for a 2,000-item record 50.6 ms against 9.3 ms structured clone (why it stays opt-in). GPU numbers there are [MOCK].
+Headless Chrome on the box (SwiftShader; tools/bench/chrome-exec.mjs, 25 reps): 2,000-item save sent whole 5.7 ms (1.8.184) to 4.4 ms (1.8.185), kept 1.2 ms + budgetSynced 0.2 ms; host job awaiting a 10,000-row tier 2 batch 14.9 ms; E7C1 through IndexedDB for a 2,000-item record 50.6 ms against 9.3 ms structured clone (why it was opt-in; 1.8.186 replaced it with E7C2, below). GPU numbers there are [MOCK].
 
 ### [USER-HW] to run
 
-[user-hw-1.8.185.md](./user-hw-1.8.185.md): `docs/tools/user-hw-1.8.185.js` (paste into the console) and `docs/tools/user-hw-1.8.185.html` (a page that runs it, and the viewer 403/429 check, in Safari, Chrome and the Shortcuts data: view). GPU_MIN stays 16,384 until the Metal sweep comes back.
+[user-hw-1.8.186.md](./user-hw-1.8.186.md): `docs/tools/user-hw-1.8.186.js` (paste into the console) and `docs/tools/user-hw-1.8.186.html` (a page that runs it, and the viewer 403/429 check, in Safari, Chrome and the Shortcuts data: view). GPU_MIN stays 16,384 until the Metal sweep comes back.
+
+## 1.8.186: E7C2 is the stored form, and it is not optional
+
+Matthew, 2026-12-13, after 1.8.185 had landed on `main` with E7C1 behind an opt-in: "let's not make the compact optional." 1.8.185 merged at 6:08 PM CST, four minutes before that message, so this is a new release, 1.8.186, and 1.8.185 on `main` is not changed. The first 1.8.186 build made E7C1 the default; it was slower and larger than what it replaced. Matthew, 6:47 PM: "Maybe we continue to improve the binary so it's actually better than the json". 1.8.186 (still unmerged, so it was amended rather than a new release made) now writes **E7C2**, a new format. E7C1 is still read.
+
+| Piece | 1.8.186 |
+|---|---|
+| Write | `Exp7Codec.stored.pack` and `body` always give E7C2. There is no flag (`on`, `optIn`, `force`, `FLAG` are gone) and no opt-out. Written as E7C2: Budget's `atlasState` and `state` (the shell's `budgetKv` and Budget's page `idbPut`) and bsSeal's plaintext `atlas.sealed` (`bsPush`). Authored files in exp7-app-data stay JSON. |
+| Read | By magic: E7C2, then E7C1 (1.8.185's opt-in and the first 1.8.186 build), else the record as it was stored (structured clone, JSON text). Results say `form: 'E7C2' \| 'E7C1' \| 'legacy'`. Reading converts nothing and no pass rewrites old records: a record becomes E7C2 when the app next saves it in the ordinary way. |
+| Failure | Strict fail and carry on, with no fallback to JSON or to an older form. A value E7C2 has no tag for (function, symbol, undefined, Date, Map, a hole in a list, nesting past 64) or a record that is not a plain object is FAIL, recorded (`DATA_MISSING`, `codec:exp7-store/NAME`). That save rejects with an error naming it ("could not be written as E7C2 (recorded)"), and the stored record stays as it was. A stored record whose bytes do not read whole is recorded, and Budget does not open on part of its atlas. |
+| Tests | exp7-jrender `tests/layer-codec.mjs` (43 checks): exact round trips (BigInt past 2^53 kept as BigInt, -0, NaN, lone surrogates, empty keys and texts, `__proto__` as an own key without touching prototypes), identical bytes on re-encode, rows whose field kinds change, a 90-key map, a seeded fuzz (400 values and 60 tables), legacy / JSON / E7C1 records read and then saved as E7C2 through the real `budgetKv` on a fake IndexedDB, damaged bytes, and every unencodable value rejecting loudly. |
+
+### Profile first: why E7C1 was slow and large (2,000 items, 232,705 B)
+
+- **Bytes.** Every record repeated its keys, each with a u32 length: 46% of the file (48,068 B of key lengths and 58,980 B of key UTF-8). Every int took 8 bytes (32,024 B), every value carried a 1-byte tag (12,930 B), and texts and lists had u32 lengths and counts (19,640 B and 16,064 B).
+- **Write time.** A `TextEncoder.encode` call per string, a BigInt per int, a plain-object check per value, and then pack decoded its own bytes again to check them, which doubled the cost. In Node: encode 13.3 ms + read-back 5.8 ms, so pack took 18.2 ms.
+- **Read time.** A `TextDecoder` call per string and `getBigInt64` per number.
+
+### E7C2: the design and why
+
+- **One text table, decoded once.** All texts (keys and string values) go in one blob after the header, with their UTF-16 lengths. Reading takes one `TextDecoder` pass and slices the result. Writing copies ASCII byte by byte into a reused buffer and uses `encodeInto` only for non-ASCII. A string with a lone surrogate switches the blob to UTF-16LE, so it stays exact. A repeated text is a varint back-reference. A field whose texts rarely repeat (fewer than 1 in 4 after 32) stops being looked up, so unique names cost no Map work.
+- **Shapes, not keys.** Records with the same keys in the same order share a shape (its key indexes are stored once). The first record of a shape sets a kind per key (number, text-or-null, nested shape, any). Later matching records are written typed: no tags, numbers as zigzag varints (int32) or a marker plus f64, texts as references. A record that does not match rewinds and is written generically. After repeated misses the typed shape relearns (up to 4 times) or turns off.
+- **Varints everywhere.** Lengths, counts, ints and references are varints: most take 1 byte instead of 4 or 8.
+- **No read-back on pack.** Exactness is held by the round-trip tests and the fuzz, not by decoding every save. The header goes into its own small buffer and is not copied around the body. The result is one exact-size Uint8Array.
+- **Fast reads.** After 4 uses, a shape gets a compiled record maker (`new Function` with JSON-quoted keys). Shapes with a `__proto__` key are left out, and if `new Function` is refused by a CSP, the plain path is used instead. Every entry still reads on its own.
+- **WebKit only.** It uses only TextEncoder/TextDecoder (`encodeInto`), typed arrays, Map and `new Function`, which all exist in Safari and WKWebView. It uses no CompressionStream, no wasm, and nothing Chrome-only. GPU_MIN is untouched.
+
+### Before and after [MEAS]
+
+Headless Chrome 157 (SwiftShader), box Xeon x8, real IndexedDB, the same realistic atlas, median of 15 runs per value. Each cell gives the medians of three separate runs (`tools/bench/codec-cost.mjs`; provenance `provenance/bench/e7c2-1.8.186-run{1,2,3}.json` in exp7-jrender).
+
+| | structured clone (1.8.185 default) | JSON text | E7C1 as first shipped in 1.8.186 (pack reads back) | E7C1 without read-back | **E7C2 (1.8.186)** |
+|---|---|---|---|---|---|
+| 2,000 items, write (encode + put, to commit) | 1.6 / 1.6 / 2.1 ms | 1.4 / 1.4 / 1.6 | 29.3 / 29.5 / 30.7 | 23.2 / 25.6 / 27.3 | **1.9 / 1.9 / 1.9** (pack 1.0) |
+| 2,000 items, load (get, then decode) | 1.7 / 1.9 / 2.9 ms | 1.2 / 1.3 / 1.3 | 5.7 / 5.9 / 6.4 | | **0.9 / 1.0 / 1.0** (unpack 0.5 to 0.6) |
+| 2,000 items, stored bytes | 171,853 (V8 serialized) | 178,989 | 232,705 | 232,705 | **54,849** |
+| 10,000 items, write | 8.6 / 8.6 / 9.0 ms | 7.7 / 8.4 / 9.4 | 140.7 / 143.3 / 153.6 | 107.8 / 121.6 / 122.3 | **7.0 / 7.0 / 7.1** |
+| 10,000 items, load | 8.4 / 8.5 / 9.2 ms | 6.0 / 6.7 / 8.2 | 39.3 / 41.4 / 42.6 | | **3.0 / 3.1 / 3.3** |
+| 10,000 items, stored bytes | 827,853 | 864,319 | 1,120,705 | 1,120,705 | **244,757** |
+
+| atlas.sealed (AES-GCM, gzip when smaller) | JSON plaintext (the baseline) | E7C1 plaintext | **E7C2 plaintext** |
+|---|---|---|---|
+| 2,000: seal / restore | 2.7 to 3.4 / 1.7 to 1.8 ms | 20.5 to 26 / 6 to 7.5 | **2.7 to 3.4 / 1.1 to 1.4** |
+| 2,000: sealed bytes | 21,242 | 21,525 | **18,858** |
+| 10,000: seal / restore | 14.4 to 20 / 7.3 to 12.4 ms | 121 to 130 / 39 to 48 | **14.1 to 14.7 / 3.8 to 5.0** |
+| 10,000: sealed bytes | 91,164 | 94,150 | **67,527** |
+
+What this shows, honestly:
+
+- **E7C2 beats the structured clone and JSON on load and bytes at both sizes, and on write at 10,000 items.** It stores about 3.1 to 3.4 times fewer bytes than V8's serialized form, loads about 2 to 3 times faster, and seals smaller and restores faster than JSON. Seal time is about equal.
+- **The 2,000-item write is not a clear win.** E7C2 took 1.9 ms in every run. The structured clone took 1.6 to 2.1 ms and JSON 1.4 to 1.6 ms. Encoding is about 1.0 ms of that and the IndexedDB put and commit about 0.9 ms. On a clean page with nothing else running, E7C2's write measured 1.6 ms against 1.8 ms for the structured clone (pack 0.7 ms, `put` 0.2 ms against 1.2 to 1.3 ms for the clone's `put`). Inside the testpage, where the bench runs beside the rendering lean, pack is about 1.0 ms and the edge is gone. Closing that gap reliably would need the encoder to run as native or wasm code (V8's serializer is C++). Stated plainly: at 2,000 items E7C2 writes about as fast as the clone, slightly slower in this bench, and is not faster.
+- After a load, the data is the same (deep equal, BigInt kept) and the runtime path gives the same answers in about the same time: NewCost 4.8 against 5.0 ms (same ops), 1,000 alternatives 3.7 against 4.1 ms (same scores), a 2,000-row score 4.1 against 4.2 ms (same scores).
+- Safari and the Mac: [USER-HW] (docs/user-hw-1.8.186.md, step 0 and the `codec` field). Nothing above is Safari.
 
 ### Plan: JAtlasEval reactive nodes on a read-only Atlas (not built)
 
