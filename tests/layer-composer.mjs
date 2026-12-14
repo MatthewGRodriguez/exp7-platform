@@ -1397,5 +1397,115 @@ export async function layerComposer(load) {
     C.ok('a saved last app that is paused opens the composer, recorded, and reading it writes nothing', out.ok && v.last === 'composer' && v.lastRec.join() === 'last_app:info:composer:budget', JSON.stringify(v.lastRec));
     C.ok('with no composer shipped and no apps of your own, nothing mounts: the open fails, recorded, and the Apps picker shows',
       out.ok && JSON.stringify(v.none.log) === JSON.stringify(['picker']) && v.none.recs.join() === 'app_boundary:rejected,open_app:info,open_app:fail', JSON.stringify(v.none)); }
+
+  /* 1.8.188 (Matthew 2026-12-14: "only work from the composer and try making a new app only using the composer, improving the
+   * composer to be able to do so"; a test app, "Water", showed only its art): a person's app runs. Its circuit runs on its own
+   * data (the parts it owns, a record), its screens file (screens/ID.json, exp7-screens/1, a screen for each view) gives its
+   * parts, Heading, Note and Button only, and a Button fires an event of its circuit. Made-up app, made-up data. */
+  { const built = JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps;
+    const water = `atlas := struct{glasses:?int}
+facts := struct{count:int, said:string}
+Count()<reads>:int =
+  if (G := Atlas.glasses?):
+    G
+  else:
+    0
+Facts()<reads>:facts = facts{count := Count(), said := "{Count()} glasses so far"}
+AddGlass()<transacts><decides>:void = { set Atlas.glasses = option{Count() + 1} }
+Add.Subscribe(AddGlass)
+Broken()<transacts><decides>:void =
+  G := Atlas.glasses?
+  set Atlas.glasses = option{G + 1}
+Break.Subscribe(Broken)
+`;
+    const rec = { format: 'exp7-app/3', id: 'water', name: 'Water', language: L.version(), owns: ['glasses'], using: [], uses: [], views: ['view1', 'view2'], circuit: water, base: null };
+    F.clear(); const ld = A.load({ builtIn: built, atlas: [rec] }), wa = ld === F.FAIL ? null : ld.apps.water;
+    C.ok('a made-up app with a circuit, owning its glasses, loads beside the built-ins with nothing left out', !!wa && wa.circuit.invalid.length === 0 && ld.owners.glasses === 'water' && F.records().length === 0, JSON.stringify(F.records()));
+    const scr = { format: 'exp7-screens/1', pieces: { row: { args: ['t'], parts: [{ c: 'Note', key: 'r', text: { $: 't' } }] } }, screens: {
+      view1: { facts: { fn: 'Facts', args: {} }, parts: [{ c: 'Heading', key: 'h', text: 'Water' }, { c: 'Note', key: 'n', text: { $: 'said' } }, { c: 'Note', key: 'gone', text: { $: 'nothere' } },
+        { c: 'Note', key: 'c', text: { $: 'count' } }, { use: 'row', with: { t: 'from a piece' } }, { c: 'Button', key: 'b', label: 'Add a glass', fires: 'Add' }] },
+      view2: { parts: [{ c: 'Note', key: 'x', text: 'No facts here' }] }, view4: { facts: { fn: 'Nope', args: {} }, parts: [{ c: 'Note', key: 'y', text: 'never' }] } } };
+    F.clear(); const file = CO.appScreens('water', scr);
+    C.ok('its screens file reads: one column a view, Heading, Note and Button, a piece', file !== F.FAIL && F.records().length === 0, JSON.stringify(F.records()));
+    const parts = at => file === F.FAIL || !wa ? null : CO.appParts('water', wa.circuit, file, 'view1', at);
+    F.clear(); const p0 = parts({});
+    C.ok('before it has set anything its data is {}, and its parts read its circuit\'s facts: the count is 0', JSON.stringify(p0) === JSON.stringify([{ c: 'Heading', key: 'h', text: 'Water' }, { c: 'Note', key: 'n', text: '0 glasses so far' },
+      { c: 'Note', key: 'c', text: 0 }, { c: 'Note', key: 'r', text: 'from a piece' }, { c: 'Button', key: 'b', label: 'Add a glass', fires: 'Add' }]), JSON.stringify(p0));
+    const fr = F.records();
+    C.ok('...a part whose path is not there is left out alone, recorded in its own context (userapp:water:view1:gone)', fr.length === 1 && fr[0].context === 'userapp:water:view1:gone' && fr[0].code === 'DATA_MISSING', JSON.stringify(fr));
+    F.clear(); const pr = L.propose(wa.circuit, 'Add', {}, {}); const at = {}, put = L.apply(at), applied = pr.ops.every(o => put(o));
+    C.ok('pressing Add fires its circuit\'s Add: one handler, one op, and the data becomes { glasses: 1 }', pr.done === 1 && applied && JSON.stringify(at) === '{"glasses":1}', JSON.stringify(pr));
+    F.clear(); const p1 = parts({ glasses: 3 });
+    C.ok('...the parts read the data as it is: 3 glasses so far', p1 && p1[1].text === '3 glasses so far' && p1[2].text === 3, JSON.stringify(p1));
+    F.clear(); const pv2 = CO.appParts('water', wa.circuit, file, 'view2', {}), pv3 = CO.appParts('water', wa.circuit, file, 'view3', {});
+    C.ok('a screen with no facts shows its parts; a view the file has no screen for shows none', JSON.stringify(pv2) === JSON.stringify([{ c: 'Note', key: 'x', text: 'No facts here' }]) && JSON.stringify(pv3) === '[]' && F.records().length === 0, JSON.stringify([pv2, pv3]));
+    F.clear(); const p2 = CO.appParts('water', wa.circuit, file, 'view4', {});
+    C.ok('facts that fail (a function its circuit does not have) show no part of that screen, recorded in userapp:water:view4:facts', JSON.stringify(p2) === '[]' && F.records().length === 1 && F.records()[0].context === 'userapp:water:view4:facts', JSON.stringify(F.records()));
+    /* a screens file an app does not show */
+    const one = (parts2, extra) => Object.assign({ format: 'exp7-screens/1', pieces: {}, screens: { view1: { parts: parts2 } } }, extra || {});
+    const why = v => { F.clear(); const f = CO.appScreens('water', v); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
+    const bads = [[one([{ c: 'Title', key: 't', text: 'x' }]), /not Heading, Note or Button/], [one([{ c: 'Note', key: 'n', text: 'x', align: 'center' }]), /takes no prop align/],
+      [one([{ c: 'Button', key: 'b', label: 'x' }]), /has no fires/], [one([{ c: 'Button', key: 'b', label: 'x', fires: 'add' }]), /fires an event/], [one([{ c: 'Button', key: 'b', label: 'x', fires: { $: 'e' } }]), /fires an event/],
+      [one([{ c: 'Note', text: 'x' }]), /no key/], [one([{ gap: 'g' }]), /gap part/], [one([{ c: 'Note', key: 'n', text: 'x' }], { screens: { 'not-a-view': { parts: [] } } }), /not named by a view id/],
+      [{ format: 'exp7-screens/1', pieces: {}, screens: { view1: { views: [], place: [], height: 1, paper: 'p' } } }, /views/], [{ format: 'exp7-screens/1', pieces: { p: { args: [], parts: [{ c: 'Field', key: 'f' }] } }, screens: {} }, /piece p: a Field/],
+      [{ format: 'exp7-screens/2', pieces: {}, screens: {} }, /exp7-screens\/1/]];
+    const whys = bads.map(([v, re]) => [why(v), re]);
+    C.ok('a screens file with a part an app does not show, a prop it does not take, a Button with no event written out, a gap, a view screen or a wrong format fails whole, saying why',
+      whys.every(([w, re]) => re.test(w)), JSON.stringify(whys.map(x => x[0])));
+    /* a part that comes to something it cannot draw is left out alone */
+    F.clear(); const f3 = CO.appScreens('water', { format: 'exp7-screens/1', pieces: {}, screens: { view1: { facts: { fn: 'Facts', args: {} }, parts: [{ c: 'Note', key: 'a', text: { $: 'said' } }, { c: 'Note', key: 'b', text: { $: 'count' } }, { c: 'Button', key: 'c', label: '', fires: 'Add' }, { if: 'count', then: [{ c: 'Note', key: 'd', text: 'some' }], else: [{ c: 'Note', key: 'd', text: 'none yet' }] }] } } });
+    const p3 = f3 === F.FAIL ? null : CO.appParts('water', wa.circuit, f3, 'view1', {});
+    C.ok('a Button with an empty label is left out alone, recorded; the parts beside it show, and an if picks its parts by the facts',
+      JSON.stringify(p3) === JSON.stringify([{ c: 'Note', key: 'a', text: '0 glasses so far' }, { c: 'Note', key: 'b', text: 0 }, { c: 'Note', key: 'd', text: 'none yet' }]) && F.records().length === 1 && F.records()[0].context === 'userapp:water:view1:c', JSON.stringify([p3, F.records()]));
+    /* show draws them under the art, a Button as userapp:fire:EVENT */
+    F.clear(); const m = CO.show({ id: 'water', name: 'Water', views: ['view1'], names: {}, view: 'view1', v: null, why: 'Its view view1 is not in your atlas repo.', art: {}, groups: null, parts: p0, partsWhy: undefined });
+    const flat = n => n ? [n].concat((n.kids || []).flatMap(flat)) : [], nodes = m === F.FAIL ? [] : flat(m.kids[0]);
+    const btn = nodes.find(n => n.t === 'btn' && n.k === 'part4:b');
+    C.ok('the app\'s screen shows its parts in order under its view, a Heading as a heading and each Note as text', m !== F.FAIL && nodes.filter(n => n.t === 'text' && /^part/.test(n.k)).map(n => n.text + '|' + n.s).join() === 'Water|h,0 glasses so far|body,0|body,from a piece|body', JSON.stringify(nodes.map(n => n.k)));
+    C.ok('...and its Button is the act userapp:fire:Add', !!btn && btn.label === 'Add a glass' && btn.act === 'userapp:fire:Add', JSON.stringify(btn));
+    const m2 = CO.show({ id: 'water', name: 'Water', views: ['view1'], names: {}, view: 'view1', v: null, why: 'x', art: {}, groups: null, parts: [], partsWhy: 'Its parts show nothing: why.' });
+    C.ok('...and says why its parts show nothing when they cannot', m2 !== F.FAIL && flat(m2.kids[0]).some(n => n.k === 'partsWhy' && n.text === 'Its parts show nothing: why.' && n.s === 'muted'));
+
+    /* the shell: a press fires the event, applies its ops to a copy and keeps the copy, all or none; one press at a time */
+    const sh = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const fn = n => { const m3 = new RegExp('^(?:async )?function ' + n + '\\(', 'm').exec(sh); if (!m3) throw new Error('no ' + n + ' in the shell');
+      const rest = sh.slice(m3.index), e = /\n(?=(?:async )?function |\/\*|const |let |addEventListener)/.exec(rest.slice(1)); return rest.slice(0, e ? e.index + 1 : rest.length); };
+    const out = await (async () => { try {
+      const names = ['userAppAct', 'userAppFire', 'userAppPartsOf', 'userAppScreensOf'], src = names.map(fn).join('\n');
+      const mk = new Function('window', 'UA', 'AA', 'rec', 'userAppKeep', 'userAppDraw', src + '\nreturn {' + names.join(',') + '};');
+      const env = o => { o = o || {}; const log = [], recs = [], kept = [], UA = { id: 'water', view: 'view1', atlas: o.atlas === undefined ? {} : o.atlas, dataWhy: o.dataWhy || null, firing: false, screens: o.screens === undefined ? { file } : o.screens };
+        const f = mk({ Exp7Fail: F, Exp7Lang: L, Exp7Composer: CO }, UA, { result: ld }, (k, s, d) => recs.push([k, s, d]), async (id, a) => { kept.push(JSON.stringify(a)); return o.keep !== false; }, () => { log.push('draw'); });
+        return { f, UA, log, recs, kept }; };
+      const r = {};
+      { const e = env(); F.clear(); await e.f.userAppAct('userapp:fire:Add'); await e.f.userAppAct('userapp:fire:Add'); r.two = { atlas: e.UA.atlas, kept: e.kept, log: e.log, recs: e.recs.map(x => x[0] + ':' + x[1]), fails: F.records().length }; }
+      { const e = env({ atlas: { glasses: 2 } }); F.clear(); await e.f.userAppFire('Nobody'); r.none = { atlas: e.UA.atlas, kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1]), fails: F.records().map(x => x.context + ':' + x.detail) }; }
+      { const e = env({ atlas: {} }); F.clear(); await e.f.userAppFire('Break'); r.broke = { atlas: e.UA.atlas, kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1]), fails: F.records().map(x => x.context) }; }
+      { const e = env({ keep: false }); F.clear(); await e.f.userAppFire('Add'); r.notKept = { atlas: e.UA.atlas, log: e.log, recs: e.recs.map(x => x[0] + ':' + x[1] + ':' + (x[2].why || '')), fails: F.records().map(x => x.context) }; }
+      { const e = env({ atlas: null, dataWhy: 'its database on this computer could not be opened' }); await e.f.userAppFire('Add'); r.noData = { kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1] + ':' + x[2].why) }; }
+      { const e = env(); e.UA.firing = true; await e.f.userAppFire('Add'); r.busy = { kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1]) }; }
+      { const e = env(); const p = e.f.userAppFire('Add'), q = e.f.userAppFire('Add'); await Promise.all([p, q]); r.race = { atlas: e.UA.atlas, kept: e.kept.length }; }
+      { const e = env(); const u = { view: 'view1' }; e.f.userAppPartsOf(wa, u); r.parts = u.parts.map(x => x.key);
+        const e2 = env({ screens: null }); const u2 = { view: 'view1' }; e2.f.userAppPartsOf(wa, u2); r.noFile = [u2.parts.length, u2.partsWhy === undefined];
+        const e3 = env({ screens: { why: 'its screens file screens/water.json is not JSON' } }); const u3 = { view: 'view1' }; e3.f.userAppPartsOf(wa, u3); r.badFile = [u3.parts.length, u3.partsWhy];
+        const e4 = env({ atlas: null, dataWhy: 'its data on this computer is not a record' }); const u4 = { view: 'view1' }; e4.f.userAppPartsOf(wa, u4); r.badData = [u4.parts.length, u4.partsWhy];
+        F.clear(); r.of = [JSON.stringify(Object.keys(e.f.userAppScreensOf('water', scr))), e.f.userAppScreensOf('water', { format: 'x' }).why]; }
+      return { ok: true, value: r }; } catch (e) { return { ok: false, error: String(e && e.stack || e) }; } })();
+    const v = out.value || {};
+    C.ok('the shell: two presses of Add each fire it, keep the new data and draw again: { glasses: 2 }, recorded as passes, no failure',
+      out.ok && JSON.stringify(v.two.atlas) === '{"glasses":2}' && JSON.stringify(v.two.kept) === JSON.stringify(['{"glasses":1}', '{"glasses":2}']) && v.two.log.join() === 'draw,draw' && v.two.recs.join() === 'userapp_fire:pass,userapp_fire:pass' && v.two.fails === 0, out.error || JSON.stringify(v.two));
+    C.ok('...an event no handler takes changes nothing and keeps nothing, recorded', out.ok && JSON.stringify(v.none.atlas) === '{"glasses":2}' && v.none.kept.length === 0 && v.none.recs.join() === 'userapp_fire:fail'
+      && v.none.fails.some(x => /^userapp:water:fire:Nobody:no handler of its circuit takes Nobody$/.test(x)), JSON.stringify(v.none));
+    C.ok('...a handler that fails (it reads glasses before there are any) proposes nothing: nothing changes or is kept, recorded', out.ok && JSON.stringify(v.broke.atlas) === '{}' && v.broke.kept.length === 0 && v.broke.recs.join() === 'userapp_fire:fail', JSON.stringify(v.broke));
+    C.ok('...data that is not kept on this computer changes nothing on screen (rolled back), recorded, and nothing is drawn', out.ok && JSON.stringify(v.notKept.atlas) === '{}' && v.notKept.log.length === 0
+      && v.notKept.recs.join() === 'userapp_fire:fail:its data was not kept on this computer, so nothing changed' && v.notKept.fails.includes('userapp:water:keep'), JSON.stringify(v.notKept));
+    C.ok('...with its data unread a press fires nothing and says why; a second press while one is being kept fires nothing', out.ok && v.noData.kept.length === 0 && v.noData.recs.join() === 'userapp_fire:fail:its database on this computer could not be opened'
+      && v.busy.kept.length === 0 && v.busy.recs.join() === 'userapp_fire:fail', JSON.stringify([v.noData, v.busy]));
+    C.ok('...two presses at once: only the first is taken', out.ok && JSON.stringify(v.race.atlas) === '{"glasses":1}' && v.race.kept === 1, JSON.stringify(v.race));
+    C.ok('the shell gives the view its parts; an app with no screens file shows only its art, saying nothing; a file or data that failed says why its parts show nothing',
+      out.ok && v.parts.join() === 'h,n,c,r,b' && JSON.stringify(v.noFile) === '[0,true]' && JSON.stringify(v.badFile) === JSON.stringify([0, 'Its parts show nothing: its screens file screens/water.json is not JSON.'])
+      && JSON.stringify(v.badData) === JSON.stringify([0, 'Its parts show nothing: its data on this computer is not a record.']), JSON.stringify([v.parts, v.noFile, v.badFile, v.badData]));
+    C.ok('...a screens file is read with appScreens: one that is not an app\'s gives why', out.ok && v.of[0] === '["file"]' && /is not one of an app's screens files/.test(v.of[1]), JSON.stringify(v.of));
+    C.ok('the shell deletes an app made from views with its screens file, its record and its data on this computer',
+      /y\.kind==="views"\?\["screens\/"\+id\+"\.json"\]/.test(sh) && /if\(y\.kind==="views"\)\{[^\n]*dbDrop\(instanceDb\(id\)\)/.test(sh)); }
   return C;
 }
