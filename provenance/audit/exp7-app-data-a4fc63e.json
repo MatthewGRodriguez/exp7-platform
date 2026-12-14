@@ -1,0 +1,112 @@
+{
+ "root": "exp7-app-data@a4fc63e",
+ "lean": "exp7-platform-lean.html",
+ "language": 14,
+ "rows": [
+  {
+   "file": "apps/app1.json",
+   "level": "ok",
+   "what": "loads (language 14, format exp7-app/3)"
+  },
+  {
+   "file": "apps/app1.json",
+   "level": "ok",
+   "what": "no function named like a 1.8.178 bitwise built-in"
+  },
+  {
+   "file": "screens/app1.json",
+   "level": "ok",
+   "what": "reads (20 screens, 15 pieces)"
+  },
+  {
+   "file": "views/app1.json",
+   "level": "ok",
+   "what": "exp7-view/5, 5 layers"
+  },
+  {
+   "file": "views/view1.json",
+   "level": "ok",
+   "what": "exp7-view/3, 1 layers"
+  },
+  {
+   "file": "packs/app1.json",
+   "level": "ok",
+   "what": "exp7-art-pack/1"
+  },
+  {
+   "file": "packs/christmasPartyFloorPlan.json",
+   "level": "ok",
+   "what": "exp7-art-pack/1"
+  },
+  {
+   "file": "art/2e9dac9d41743a9f347fa49da251908159a3a50b0c7a45deeb0d99a55b4ca758.svg",
+   "level": "ok",
+   "what": "SHA-256 matches its name"
+  },
+  {
+   "file": "art/33a4711e1e0a56d7d0e6816b46b2f753cc5e37a323d93523885c0f1ab8541329.svg",
+   "level": "ok",
+   "what": "SHA-256 matches its name"
+  },
+  {
+   "file": "art/4ba9384788448d18ecf72e675c4f07d89f63ad62630929d6be0201755ed6941c.json",
+   "level": "ok",
+   "what": "SHA-256 matches its name"
+  },
+  {
+   "file": "art/bb72896ad1bdf61000d30b5087987bb648f893250e68956f162c24fa64c3a94d.png",
+   "level": "ok",
+   "what": "SHA-256 matches its name"
+  },
+  {
+   "file": "exp7-app-v1/budget/atlas.sealed.json",
+   "level": "ok",
+   "what": "exp7-sealed/2 (AES-GCM, gzip, 2352 chars; not opened here)"
+  },
+  {
+   "file": "exp7-app-v1/s329f65d1746c/meta.json",
+   "level": "ok",
+   "what": "exp7-app-meta/1, 1 members"
+  },
+  {
+   "file": "exp7-app-v1/s44461b0c545e/meta.json",
+   "level": "ok",
+   "what": "exp7-app-meta/1, 1 members"
+  },
+  {
+   "file": "exp7-app-v1/s8ec3318a759c/meta.json",
+   "level": "ok",
+   "what": "exp7-app-meta/1, 1 members"
+  },
+  {
+   "file": "exp7-app-v1/sb4215fa292a8/meta.json",
+   "level": "ok",
+   "what": "exp7-app-meta/1, 1 members"
+  },
+  {
+   "file": "exp7-app-v1/sfc3e0d82b34e/meta.json",
+   "level": "ok",
+   "what": "exp7-app-meta/1, 1 members"
+  },
+  {
+   "file": "viewers/christmas-party-floor-plan.html",
+   "level": "ok",
+   "what": "its content packs/christmasPartyFloorPlan.json is here"
+  },
+  {
+   "file": "views/view1.json",
+   "level": "info",
+   "what": "an older view format (exp7-view/3); still read, not migrated"
+  },
+  {
+   "file": "README.md",
+   "level": "info",
+   "what": "no schema for this file; not checked"
+  },
+  {
+   "file": "packs/christmasPartyFloorPlan.svg",
+   "level": "info",
+   "what": "no schema for this file; not checked"
+  }
+ ]
+}

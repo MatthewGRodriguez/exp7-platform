@@ -205,10 +205,34 @@ fn refused(detail: &str) -> String {
 ///   failure as below) or `failed` (nothing kept)
 /// - `{"op":"score","src","name","args","atlas"}` -> `{"result":"done","value","failed_tasks"}` or `{"result":"failed","failure"}`;
 ///   the function is `<computes>` or `<reads>`, and its parameters (named ones too) come by name from `args`
+/// Resident circuits (runtime upgrade phase 3): `{"op":"open", src, owns, listed, libs}` -> `{"result":"done","invalid","handle"}`
+/// loads it once; then, with no src, `{"op":"atlas_open","handle","atlas"}` keeps an Atlas with it,
+/// `{"op":"score_open","handle","name","args"[,"atlas"]}` and `{"op":"fire_open","handle","event","args"[,"atlas"]}` answer as
+/// score and fire do (against the kept Atlas when the request carries none), `{"op":"score_cols","handle","name","names","rows"[,"atlas"]}`
+/// scores once per row from the column buffer (float64s, column after column) into the value buffer
+/// (`{"result":"done","rows","failed":[{i,failure}],"failed_tasks":[{i,failure}]}`), and `{"op":"close","handle"}`. A
+/// handle that is not open answers `failed` with code `HANDLE`.
+/// Resident atlas (follow-up step 1, exp7 1.8.185): `"keep":true` on a `fire_open`, `score_open` or `score_cols` that carries
+/// an atlas keeps that atlas afterwards (moved, not copied; nothing is kept when the request is refused or the handle went);
+/// `{"op":"atlas_patch","handle","ops":[{op,path[,value]}]}` applies set, delta, add, remove, drop (as Exp7Lang.apply does)
+/// and put (the value now at a path, or none for a key that is gone) to the kept atlas, each op that doesn't fit left out
+/// alone (`{"result":"done","applied","left":[{i,detail}]}`); `{"op":"atlas_get","handle"}` gives the kept atlas back.
 pub fn handle(req: &str) -> String {
-    let r = match json::parse(req) { Some(v @ Val::Rec(_)) => v, _ => return refused("the request isn't a JSON object") };
+    let mut r = match json::parse(req) { Some(v @ Val::Rec(_)) => v, _ => return refused("the request isn't a JSON object") };
+    let op = match r.get("op") { Some(Val::Str(s)) => s.clone(), _ => return refused("the request has no op") };
+    // host jobs (task::host): the request's answers in, the jobs still wanted out as "needs"
+    let host = match r.get("host") { None => None, Some(v @ Val::Rec(_)) => Some(v.clone()), Some(_) => return refused("host is an object of job answers") };
+    task::host_begin(host);
+    let ans = handle_op(op, &mut r);
+    let needs = task::host_end();
+    if needs.is_empty() || !ans.ends_with('}') { return ans; }
+    let mut out = ans; out.pop(); out.push_str(",\"needs\":");
+    json::write(&Val::List(needs.into_iter().map(Val::Str).collect()), &mut out); out.push('}');
+    out
+}
+fn handle_op(op: String, r: &mut Val) -> String {
+    if let Some(ans) = handle_resident(&op, r) { return ans; }
     let text = |k: &str| match r.get(k) { Some(Val::Str(s)) => Some(s.clone()), _ => None };
-    let op = match text("op") { Some(s) => s, None => return refused("the request has no op") };
     let src = match text("src") { Some(s) => s, None => return refused("the request has no src") };
     if src.len() > MAX_SRC { return refused("the circuit is larger than 1 MiB"); }
     let owns = match grant_list(r.get("owns"), "owns", is_id) { Ok(l) => l, Err(w) => return refused(&w) };
@@ -227,6 +251,11 @@ pub fn handle(req: &str) -> String {
     let c = load_app(&src, &owns, &listed, &lv);
     let mut out = String::new();
     match op.as_str() {
+        "open" => {
+            out.push_str("{\"result\":\"done\",\"invalid\":"); invalid_json(&c.invalid, &mut out);
+            let h = open(c);
+            out.push_str(",\"handle\":"); json::num(h as f64, &mut out); out.push('}');
+        }
         "check" => {
             out.push_str("{\"result\":\"done\",\"decls\":[");
             for (i, d) in c.decls.iter().enumerate() {
@@ -297,9 +326,236 @@ pub fn handle(req: &str) -> String {
                 (Err(f), _) => { out.push_str("{\"result\":\"failed\",\"failure\":"); fail_json(&f, &mut out); out.push('}'); }
             }
         }
-        _ => return refused("op is check, fire or score"),
+        _ => return refused("op is check, fire, score, open, atlas_open, atlas_patch, atlas_get, score_open, fire_open, score_cols or close"),
     }
     out
+}
+
+
+// ---------- resident circuits (runtime upgrade phase 3, exp7 1.8.183) ----------
+// A circuit parsed, linked and checked once and kept in the module's linear memory under a handle, with an Atlas of its
+// own loaded once, so a score or a fire no longer carries and re-checks the whole text (what phase 0 measured as most of
+// a Budget save). At most MAX_RESIDENT at once: opening one more closes the one used longest ago, and a request naming a
+// handle that is gone is refused (HANDLE), so the host opens it again. Every request still answers alone.
+
+/// Bound on resident circuits.
+pub const MAX_RESIDENT: usize = 64;
+struct Resident { id: u32, c: Circuit, atlas: Val, used: u64 }
+#[derive(Default)]
+struct Residents { l: Vec<Resident>, next: u32, clock: u64 }
+thread_local! {
+    static RES: std::cell::RefCell<Residents> = std::cell::RefCell::new(Residents::default());
+    static COLS: std::cell::RefCell<Vec<f64>> = std::cell::RefCell::new(Vec::new());
+    static VALS: std::cell::RefCell<Vec<f64>> = std::cell::RefCell::new(Vec::new());
+}
+/// Keeps a loaded circuit resident; gives its handle (never 0).
+pub fn open(c: Circuit) -> u32 {
+    RES.with(|r| {
+        let mut r = r.borrow_mut();
+        if r.l.len() >= MAX_RESIDENT { let (i, _) = r.l.iter().enumerate().min_by_key(|(_, x)| x.used).expect("full"); r.l.remove(i); }
+        r.next = r.next.wrapping_add(1).max(1); r.clock += 1;
+        let (id, used) = (r.next, r.clock);
+        r.l.push(Resident { id, c, atlas: Val::Null, used });
+        id
+    })
+}
+/// Lets a resident circuit go; false when the handle is not open.
+pub fn close(h: u32) -> bool { RES.with(|r| { let mut r = r.borrow_mut(); let n = r.l.len(); r.l.retain(|x| x.id != h); r.l.len() < n }) }
+/// How many circuits are resident.
+pub fn resident() -> usize { RES.with(|r| r.borrow().l.len()) }
+fn with_resident<T>(h: u32, f: impl FnOnce(&mut Resident) -> T) -> Option<T> {
+    RES.with(|r| { let mut r = r.borrow_mut(); r.clock += 1; let t = r.clock; r.l.iter_mut().find(|x| x.id == h).map(|x| { x.used = t; f(x) }) })
+}
+/// The column buffer for the next score_cols request: n float64s, column after column.
+pub fn cols_buffer(n: usize) -> *mut f64 { COLS.with(|c| { let mut c = c.borrow_mut(); c.clear(); c.resize(n, 0.0); c.as_mut_ptr() }) }
+/// Writes columns into the column buffer (what the WebAssembly host does through cols_buffer's pointer).
+pub fn set_cols(v: &[f64]) { COLS.with(|c| { let mut c = c.borrow_mut(); c.clear(); c.extend_from_slice(v); }) }
+/// The last score_cols request's values, one float64 per row (NaN where a row failed).
+pub fn vals() -> Vec<f64> { VALS.with(|v| v.borrow().clone()) }
+pub fn vals_ptr() -> *const f64 { VALS.with(|v| v.borrow().as_ptr()) }
+/// A number a score gave as a float64: an int, a float or a rational; anything else is not a number.
+fn as_f64(v: &Val) -> Option<f64> { match v { Val::Int(i) => Some(*i as f64), Val::Float(f) => Some(*f), Val::Rat(n, d) => Some(*n as f64 / *d as f64), _ => None } }
+/// Scores function name once per row: names[k] takes cols[k * rows + i]. Gives each row's value (NaN where it failed),
+/// the rows that failed with their failure, and the tasks that failed alone with their row.
+pub fn score_cols(c: &Circuit, atlas: &Val, name: &str, names: &[String], cols: &[f64], rows: usize) -> (Vec<f64>, Vec<(usize, Fail)>, Vec<(usize, Fail)>) {
+    let (mut out, mut bad, mut tasks) = (Vec::with_capacity(rows), Vec::new(), Vec::new());
+    for i in 0..rows {
+        let mut a = json::Rec::new();
+        for (k, n) in names.iter().enumerate() { a.insert(n.clone(), Val::Float(cols[k * rows + i])); }
+        match score_tasks(c, name, &Val::Rec(a), atlas) {
+            (Ok(v), failed) => {
+                match as_f64(&v) { Some(f) => out.push(f), None => { out.push(f64::NAN); bad.push((i, Fail { code: "NUMBER", pos: lex::Pos::default(), detail: format!("{} gave {}, not a number", name, v.kind()), hard: true })); } }
+                for f in failed { tasks.push((i, f)); }
+            }
+            (Err(f), _) => { out.push(f64::NAN); bad.push((i, f)); }
+        }
+    }
+    (out, bad, tasks)
+}
+fn rows_json(l: &[(usize, Fail)], out: &mut String) {
+    out.push('[');
+    for (j, (i, f)) in l.iter().enumerate() { if j > 0 { out.push(','); } out.push('{'); kv(out, "i"); json::num(*i as f64, out); out.push(','); kv(out, "failure"); fail_json(f, out); out.push('}'); }
+    out.push(']');
+}
+/// The resident requests (no src): atlas, score, fire, score_cols, close. None for any other op.
+fn handle_resident(op: &str, rm: &mut Val) -> Option<String> {
+    let ans = handle_resident_ro(op, rm)?;
+    keep_atlas(op, rm, &ans);
+    Some(ans)
+}
+fn handle_resident_ro(op: &str, r: &Val) -> Option<String> {
+    let h = match op { "atlas_open" | "atlas_patch" | "atlas_get" | "score_open" | "fire_open" | "score_cols" | "close" => match r.get("handle") { Some(Val::Float(f)) if *f >= 1.0 && *f <= u32::MAX as f64 && f.fract() == 0.0 => *f as u32, _ => return Some(refused("the request has no handle")) }, _ => return None };
+    let text = |k: &str| match r.get(k) { Some(Val::Str(s)) => Some(s.clone()), _ => None };
+    let gone = || { let mut out = String::from("{\"result\":\"failed\",\"failure\":"); fail_json(&Fail { code: "HANDLE", pos: lex::Pos::default(), detail: format!("circuit {} is not resident", h), hard: true }, &mut out); out.push('}'); out };
+    let mut out = String::new();
+    match op {
+        "close" => { if !close(h) { return Some(gone()); } out.push_str("{\"result\":\"done\"}"); }
+        "atlas_open" => {
+            if r.get("atlas").is_none() { return Some(refused("atlas_open needs an atlas")); }
+            // the atlas moves into the resident circuit after the answer (keep_atlas), without a copy
+            if with_resident(h, |_| ()).is_none() { return Some(gone()); }
+            out.push_str("{\"result\":\"done\"}");
+        }
+        "atlas_patch" => {
+            let ops = match r.get("ops") { Some(Val::List(l)) => l, _ => return Some(refused("atlas_patch needs ops, a list")) };
+            if ops.len() > MAX_PATCH { return Some(refused("atlas_patch takes at most 4096 ops")); }
+            let left = with_resident(h, |x| patch(&mut x.atlas, ops));
+            let left = match left { None => return Some(gone()), Some(l) => l };
+            out.push_str("{\"result\":\"done\",\"applied\":"); json::num((ops.len() - left.len()) as f64, &mut out); out.push_str(",\"left\":[");
+            for (j, (i, d)) in left.iter().enumerate() {
+                if j > 0 { out.push(','); }
+                out.push('{'); kv(&mut out, "i"); json::num(*i as f64, &mut out); out.push(','); kv(&mut out, "detail"); json::string(d, &mut out); out.push('}');
+            }
+            out.push_str("]}");
+        }
+        "atlas_get" => {
+            let s = with_resident(h, |x| json::to_string(&x.atlas));
+            match s { None => return Some(gone()), Some(s) => { out.push_str("{\"result\":\"done\",\"atlas\":"); out.push_str(if s.is_empty() { "null" } else { &s }); out.push('}'); } }
+        }
+        "score_open" => {
+            let name = match text("name") { Some(s) => s, None => return Some(refused("score needs a name")) };
+            let args = match r.get("args") { Some(a) => a, None => return Some(refused("score needs args")) };
+            let ans = with_resident(h, |x| score_tasks(&x.c, &name, args, r.get("atlas").unwrap_or(&x.atlas)));
+            match ans {
+                None => return Some(gone()),
+                Some((Ok(v), failed)) => { out.push_str("{\"result\":\"done\",\"value\":"); json::write(&v, &mut out); out.push_str(",\"failed_tasks\":"); fails_json(&failed, &mut out); out.push('}'); }
+                Some((Err(f), _)) => { out.push_str("{\"result\":\"failed\",\"failure\":"); fail_json(&f, &mut out); out.push('}'); }
+            }
+        }
+        "fire_open" => {
+            let event = match text("event") { Some(s) => s, None => return Some(refused("fire needs an event")) };
+            let args = match r.get("args") { Some(a) => a, None => return Some(refused("fire needs args")) };
+            let ans = with_resident(h, |x| { let mut s = String::new(); invalid_json(&x.c.invalid, &mut s); (s, fire(&x.c, &event, args, r.get("atlas").unwrap_or(&x.atlas))) });
+            let (inv, rules) = match ans { None => return Some(gone()), Some(a) => a };
+            out.push_str("{\"result\":\"done\",\"invalid\":"); out.push_str(&inv); out.push_str(",\"rules\":[");
+            for (i, (line, ro)) in rules.iter().enumerate() {
+                if i > 0 { out.push(','); }
+                out.push('{'); kv(&mut out, "line"); json::num(*line as f64, &mut out); out.push(',');
+                match ro {
+                    RuleOut::Done(ops, failed) => { out.push_str("\"result\":\"done\",\"ops\":"); ops_json(ops, &mut out); out.push_str(",\"failed_tasks\":"); fails_json(failed, &mut out); }
+                    RuleOut::Failed(f) => { out.push_str("\"result\":\"failed\",\"failure\":"); fail_json(f, &mut out); }
+                }
+                out.push('}');
+            }
+            out.push_str("]}");
+        }
+        "score_cols" => {
+            let name = match text("name") { Some(s) => s, None => return Some(refused("score_cols needs a name")) };
+            let names: Vec<String> = match r.get("names") { Some(Val::List(l)) if l.iter().all(|x| matches!(x, Val::Str(_))) => l.iter().filter_map(|x| match x { Val::Str(s) => Some(s.clone()), _ => None }).collect(), _ => return Some(refused("score_cols needs names, a list of texts")) };
+            let rows = match r.get("rows") { Some(Val::Float(f)) if *f >= 0.0 && f.fract() == 0.0 => *f as usize, _ => return Some(refused("score_cols needs rows")) };
+            let cols = COLS.with(|c| c.borrow().clone());
+            if cols.len() != names.len() * rows { return Some(refused("the column buffer does not hold rows values for each name")); }
+            let ans = with_resident(h, |x| score_cols(&x.c, r.get("atlas").unwrap_or(&x.atlas), &name, &names, &cols, rows));
+            let (v, bad, tasks) = match ans { None => return Some(gone()), Some(a) => a };
+            VALS.with(|x| *x.borrow_mut() = v);
+            out.push_str("{\"result\":\"done\",\"rows\":"); json::num(rows as f64, &mut out);
+            out.push_str(",\"failed\":"); rows_json(&bad, &mut out); out.push_str(",\"failed_tasks\":"); rows_json(&tasks, &mut out); out.push('}');
+        }
+        _ => return None,
+    }
+    Some(out)
+}
+
+// ---------- resident atlas: kept, patched, read back (Step 1 of the follow-up, exp7 1.8.185) ----------
+// A host keeps its atlas in circuit-wasm once (atlas_open, or "keep":true on a fire_open, score_open or score_cols that carries
+// the atlas: the request's own copy moves in, nothing is parsed twice) and then sends only what changed: the circuit's own
+// ops (set, delta, add, remove, drop), applied as Exp7Lang.apply applies them to a plain atlas, or put (a path and the value
+// that is there now, or no value for a key that is gone), for a host whose store applies ops its own way. Each op that
+// doesn't fit is left out alone and listed; the others still apply. atlas_get gives the kept atlas back (tests, checks).
+
+/// Bound on the ops of one atlas_patch.
+pub const MAX_PATCH: usize = 4096;
+
+fn keep_atlas(op: &str, rm: &mut Val, ans: &str) {
+    let wants = op == "atlas_open" || matches!(rm.get("keep"), Some(Val::Bool(true)));
+    // kept unless the request itself was refused (REQUEST) or the handle went (HANDLE): a score that fails still read the atlas
+    let refused = ans.starts_with("{\"result\":\"failed\"") && (ans.contains("\"code\":\"REQUEST\"") || ans.contains("\"code\":\"HANDLE\""));
+    if !wants || refused { return; }
+    let h = match rm.get("handle") { Some(Val::Float(f)) => *f as u32, _ => return };
+    let a = match rm { Val::Rec(r) => r.take("atlas"), _ => None };
+    if let Some(a) = a { with_resident(h, |x| x.atlas = a); }
+}
+
+fn num_of(v: &Val) -> Option<f64> { match v { Val::Int(i) => Some(*i as f64), Val::Float(f) => Some(*f), _ => None } }
+/// equal as the host's same() sees two JSON values: records by their keys in any order, lists in order, numbers by value
+pub fn same_val(a: &Val, b: &Val) -> bool {
+    match (a, b) {
+        (Val::Rec(x), Val::Rec(y)) => x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).map_or(false, |w| same_val(v, w))),
+        (Val::List(x), Val::List(y)) => x.len() == y.len() && x.iter().zip(y.iter()).all(|(p, q)| same_val(p, q)),
+        _ => match (num_of(a), num_of(b)) { (Some(p), Some(q)) => p == q, (None, None) => a == b, _ => false },
+    }
+}
+
+/// One op on a plain atlas, as Exp7Lang.apply does it; Err(why) when it doesn't fit (left out, the atlas unchanged).
+pub fn patch_one(atlas: &mut Val, op: &str, path: &str, value: Option<&Val>) -> Result<(), String> {
+    let keys: Vec<&str> = path.split('/').collect();
+    let (last, head) = keys.split_last().expect("split gives one");
+    let mut at = atlas;
+    for (i, k) in head.iter().enumerate() {
+        let next = match at {
+            Val::Rec(r) => r.get_mut(k),
+            Val::List(l) => match json::index_of(k) { Some(j) if j < l.len() => Some(&mut l[j]), _ => None },
+            _ => None,
+        };
+        at = match next { Some(v @ (Val::Rec(_) | Val::List(_))) => v, _ => return Err(format!("{} left out: {} is no longer there", op, keys[..=i].join("/"))) };
+    }
+    let (op, value) = match (op, value) { ("put", Some(v)) => ("set", Some(v)), ("put", None) => ("drop", None), o => o };
+    match op {
+        "set" => {
+            let v = match value { Some(v) => v.clone(), None => return Err("set left out: it has no value".into()) };
+            match at {
+                Val::Rec(r) => { r.insert(last.to_string(), v); Ok(()) }
+                Val::List(l) => match json::index_of(last) { Some(j) if j < l.len() => { l[j] = v; Ok(()) } _ => Err(format!("set left out: {} is past the end of its list", path)) },
+                _ => unreachable!(),
+            }
+        }
+        "drop" => match at { Val::Rec(r) => { r.remove(last); Ok(()) } _ => Err(format!("drop left out: {} is in a list", path)) },
+        "delta" => {
+            let by = match value.and_then(num_of) { Some(n) => n, None => return Err("delta left out: it has no number".into()) };
+            let cur = match at { Val::Rec(r) => r.get_mut(last), Val::List(l) => match json::index_of(last) { Some(j) if j < l.len() => Some(&mut l[j]), _ => None }, _ => None };
+            match cur { Some(c) => match num_of(c) { Some(n) => { *c = Val::Float(n + by); Ok(()) } None => Err("delta left out: the value is no longer a number".into()) }, None => Err("delta left out: the value is no longer a number".into()) }
+        }
+        "add" | "remove" => {
+            let v = match value { Some(v) => v, None => return Err(format!("{} left out: it has no value", op)) };
+            let cur = match at { Val::Rec(r) => r.get_mut(last), Val::List(l) => match json::index_of(last) { Some(j) if j < l.len() => Some(&mut l[j]), _ => None }, _ => None };
+            let l = match cur { Some(Val::List(l)) => l, _ => return Err(format!("{} left out: the value is no longer a list", op)) };
+            let j = l.iter().position(|x| same_val(x, v));
+            if op == "add" && j.is_none() { l.push(v.clone()); }
+            if op == "remove" { if let Some(j) = j { l.remove(j); } }
+            Ok(())
+        }
+        o => Err(format!("{} is not an op (set, delta, add, remove, drop or put)", o)),
+    }
+}
+
+/// Applies each op in order; gives the ones left out, each with why.
+pub fn patch(atlas: &mut Val, ops: &[Val]) -> Vec<(usize, String)> {
+    let mut left = Vec::new();
+    for (i, o) in ops.iter().enumerate() {
+        let (op, path) = match (o.get("op"), o.get("path")) { (Some(Val::Str(a)), Some(Val::Str(b))) if !b.is_empty() => (a.as_str(), b.as_str()), _ => { left.push((i, "an op is {op, path[, value]}".to_string())); continue; } };
+        if let Err(e) = patch_one(atlas, op, path, o.get("value")) { left.push((i, e)); }
+    }
+    left
 }
 
 // ---------- WebAssembly ----------
@@ -327,4 +583,10 @@ mod wasm {
     pub extern "C" fn circuit_output() -> *const u8 { unsafe { (*addr_of!(OUTPUT)).as_ptr() } }
     #[no_mangle]
     pub extern "C" fn circuit_version() -> u32 { super::VERSION }
+    /// A buffer of n float64s for the next score_cols request's columns (0 when n is over the bound).
+    #[no_mangle]
+    pub extern "C" fn circuit_cols(n: u32) -> *mut f64 { if n as usize * 8 > super::MAX_REQUEST { return core::ptr::null_mut(); } super::cols_buffer(n as usize) }
+    /// The last score_cols request's values: one float64 per row.
+    #[no_mangle]
+    pub extern "C" fn circuit_vals() -> *const f64 { super::vals_ptr() }
 }

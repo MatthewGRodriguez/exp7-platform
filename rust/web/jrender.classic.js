@@ -307,6 +307,8 @@ const rethrow = (e) => { queueMicrotask(() => { throw e; }); };
 const frAsk = () => { if (!FR.raf && typeof requestAnimationFrame === 'function') { FR.raf = requestAnimationFrame(frRun); FR.stats.requested++; } };
 const frIdle = () => { if (FR.raf && !FR.cbs.length && !FR.next.size && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(FR.raf); FR.raf = 0; } };
 const frMicro = () => { if (!FR.micro) { FR.micro = true; queueMicrotask(frFlush); } };
+// Renderer.prepass (exp7 1.8.182): an optional list of f(encoder); present() calls each with its frame command encoder before the render pass, so compute
+// work (Exp7Exec tier 3) shares the frame's encoder and submit. Nothing reads back per frame.
 const frPresent = (set) => { const d = [...set]; set.clear(); for (const r of d) { try { r.present(); } catch (e) { rethrow(e); } } };
 function frRun(t) { FR.raf = 0; FR.stats.frames++; const cbs = FR.cbs; FR.cbs = []; FR.run = true;
   for (const c of cbs) { if (c.off) continue; try { c.fn(t); } catch (e) { rethrow(e); } }
@@ -401,7 +403,7 @@ class Renderer {
     if (FR.run) FR.next.add(this); else { FR.next.delete(this); FR.now.add(this); frMicro(); } return 0; }
   // draw all placed scenes now (one render pass). Returns the number of draw calls.
   present() { FR.next.delete(this); FR.now.delete(this); if (this.destroyed || !this.msaa || this.hidden || this.lost) return 0; FR.stats.presents++; const more = this.work(); for (const e of this.entries) if (e.scene.h && e.scene.gpu) this.sync(e.scene);
-    const _rt = this.ctx.getCurrentTexture(); this.ca.resolveTarget = _rt.createView(); const enc = this.dev.createCommandEncoder(), p = enc.beginRenderPass(this.rp); let n = 0, n0 = 0; const d = this.dpr;
+    const _rt = this.ctx.getCurrentTexture(); this.ca.resolveTarget = _rt.createView(); const enc = this.dev.createCommandEncoder(); if (this.prepass) for (const f of this.prepass) f(enc); const p = enc.beginRenderPass(this.rp); let n = 0, n0 = 0; const d = this.dpr;
     for (const e of this.entries) { const g = e.scene.gpu; if (!e.scene.h || !g || !g.ranges.length) continue;
       const vx = Math.round(e.x * d), vy = Math.round(e.y * d), vw = Math.round(e.w * d), vh = Math.round(e.h * d);
       const cx = Math.max(0, vx), cy = Math.max(0, vy), cw = Math.min(this.c.width, vx + vw) - cx, chh = Math.min(this.c.height, vy + vh) - cy; if (cw <= 0 || chh <= 0) continue;

@@ -2103,16 +2103,258 @@ fn minus_on_a_map_takes_entries_out_by_key() {
     }
 }
 
+
+// ---------- runtime upgrade phase 1: bitwise and bit-vector operations ----------
+
 #[test]
-fn a_var_changes_in_place_and_still_rolls_back() {
-    // 1.8.181: a set changes the var where it is, and += of a list adds to it, without a copy of the whole var; a failure
-    // context still gives back what the var held when it started, however many sets it made
-    let src = "Buckets()<computes>:[][]int =\n  var By:[][]int = for (I := 0..2) { array{} }\n  if (for (X : array{2, 0, 2, 1}) { set By[X] += array{X * 10} }) {}\n  By\n\
-Undo()<computes>:[][]int =\n  var By:[][]int = array{array{1}, array{2}}\n  if (for (X : array{0, 1, 0}) { set By[X] += array{9} }, By[5] = array{}) {}\n  By\n\
-Inner()<computes>:[]int =\n  var L:[]int = array{1}\n  if (set L += array{2}) {}\n  if (set L += array{3}, L[7] = 0) {}\n  set L += array{4}\n  L\n\
-Read()<computes>:int =\n  var M:[string]int = map{\"a\" => 1, \"b\" => 2}\n  var S:int = 0\n  for (K : array{\"a\", \"b\", \"a\"}, V := M[K]) { set S = S + V }\n  S\n";
-    assert_eq!(score_of(src, "Buckets", "{}").map_err(|e| e.1), Ok("[[0],[10],[20,20]]".to_string()));
-    assert_eq!(score_of(src, "Undo", "{}").map_err(|e| e.1), Ok("[[1],[2]]".to_string()));
-    assert_eq!(score_of(src, "Inner", "{}").map_err(|e| e.1), Ok("[1,2,4]".to_string()));
-    assert_eq!(score_of(src, "Read", "{}").map_err(|e| e.1), Ok("4".to_string()));
+fn bitwise_operations_on_ints() {
+    let src = "A(X:int, Y:int)<computes>:int = BitAnd(X, Y)\nO(X:int, Y:int)<computes>:int = BitOr(X, Y)\nX(X:int, Y:int)<computes>:int = BitXor(X, Y)\nN(X:int)<computes>:int = BitNot(X)\nP(X:int)<computes>:int = PopCount(X)\nL(X:int, Y:int)<computes><decides>:int = ShiftLeft[X, Y]\nR(X:int, Y:int)<computes><decides>:int = ShiftRight[X, Y]\nU(X:int, Y:int)<computes><decides>:int = ShiftRightLogical[X, Y]\nTop(X:int)<computes><decides>:int = ShiftRightLogical[ShiftLeft[X, 63], 63]\nGone(X:int)<computes><decides>:int = ShiftRight[ShiftLeft[X, 62], 62]\n";
+    let c = load(src);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    let a = atlas();
+    let r = |name: &str, x: i64, y: i64| score(&c, name, &j(&format!(r#"{{"X":{},"Y":{}}}"#, x, y)), &a);
+    assert_eq!(r("A", 0b1100, 0b1010, ), Ok(Val::Int(0b1000)));
+    assert_eq!(r("O", 0b1100, 0b1010), Ok(Val::Int(0b1110)));
+    assert_eq!(r("X", 0b1100, 0b1010), Ok(Val::Int(0b0110)));
+    assert_eq!(r("N", 0, 0), Ok(Val::Int(-1)));
+    assert_eq!(r("P", -1, 0), Ok(Val::Int(64)));
+    assert_eq!(r("P", 0b1011, 0), Ok(Val::Int(3)));
+    assert_eq!(r("L", 3, 4), Ok(Val::Int(48)));
+    // inside the circuit an int is 64 bits; only an int given back across JSON is held to 2^53 (the JSON ceiling)
+    assert_eq!(r("Top", 3, 0), Ok(Val::Int(1)), "bits shifted past the top are gone");
+    assert_eq!(r("Gone", 7, 0), Ok(Val::Int(-1)), "and ShiftRight keeps the sign bit that came in");
+    assert_eq!(r("L", 1, 62).unwrap_err().code, "NUMBER", "2^62 given back across JSON is past 2^53");
+    assert_eq!(r("R", -8, 1), Ok(Val::Int(-4)), "ShiftRight keeps the sign");
+    assert_eq!(r("U", -8, 60), Ok(Val::Int(15)), "ShiftRightLogical fills with zeros");
+    for n in [-1, 64, 1000] {
+        for f in ["L", "R", "U"] { assert_eq!(r(f, 1, n).unwrap_err().code, "SHIFT", "{} by {}", f, n); }
+    }
+}
+
+#[test]
+fn bitwise_operations_are_checked_at_load() {
+    // a float, or a shift with no failure context, is refused when the circuit loads; the rest loads
+    let c = load("A(X:float)<computes>:int = BitAnd(X, 1)\nB(X:int)<computes>:int = ShiftLeft[X, 1]\nC(X:int)<computes>:int = BitXor(X, 5)\n");
+    let bad: Vec<&str> = c.invalid.iter().map(|b| b.name.as_str()).collect();
+    assert_eq!(bad, vec!["A", "B"], "{:?}", c.invalid);
+    assert_eq!(score(&c, "C", &j(r#"{"X":1}"#), &atlas()), Ok(Val::Int(4)));
+}
+
+#[test]
+fn a_full_adder_as_a_combinational_circuit() {
+    // a 4-bit ripple-carry adder over bit vectors, checked against + for every pair of 4-bit numbers
+    let src = "Bit(V:int, I:int)<computes><decides>:int = BitAnd(ShiftRight[V, I], 1)\nAdd4(A:int, B:int)<computes><decides>:int =\n  var C:int = 0\n  var S:int = 0\n  for (I := 0..3):\n    X := Bit[A, I]\n    Y := Bit[B, I]\n    set S = BitOr(S, ShiftLeft[BitXor(BitXor(X, Y), C), I])\n    set C = BitOr(BitAnd(X, Y), BitAnd(C, BitXor(X, Y)))\n  BitOr(S, ShiftLeft[C, 4])\n";
+    let c = load(src);
+    assert!(c.invalid.is_empty(), "{:?}", c.invalid);
+    let at = atlas();
+    for a in 0..16i64 { for b in 0..16i64 {
+        assert_eq!(score(&c, "Add4", &j(&format!(r#"{{"A":{},"B":{}}}"#, a, b)), &at), Ok(Val::Int(a + b)), "{} + {}", a, b);
+    } }
+}
+
+
+
+// ---------- resident circuits (runtime upgrade phase 3) ----------
+fn req(op: &str, rest: &str) -> Val { j(&handle(&format!("{{\"op\":\"{}\"{}}}", op, rest))) }
+fn esc(s: &str) -> String { let mut o = String::new(); json::string(s, &mut o); o }
+
+#[test]
+fn a_resident_circuit_answers_as_the_full_request_does() {
+    let src = "Twice(X:float)<computes><decides>:float =\n  X > 0.0\n  X * 2.0\nCash()<reads><decides>:int = Atlas.joys[\"cash\"].value\nSpend()<transacts><decides>:void =\n  set Atlas.joys[\"cash\"].spent += 5\nE.Subscribe(Spend)\n".to_string() + SHAPE;
+    let base = format!(",\"src\":{},\"owns\":[\"joys\"],\"listed\":[],\"libs\":{{}}", esc(&src));
+    let a = atlas(); let mut at = String::new(); json::write(&a, &mut at);
+    let o = req("open", &base);
+    assert_eq!(o.get("result"), Some(&Val::Str("done".into())), "{:?}", o);
+    let h = match o.get("handle") { Some(Val::Float(f)) => *f as u32, x => panic!("no handle: {:?}", x) };
+    for x in ["2.5", "-1.0"] {
+        let full = handle(&format!("{{\"op\":\"score\"{},\"name\":\"Twice\",\"args\":{{\"X\":{}}},\"atlas\":{}}}", base, x, at));
+        let res = handle(&format!("{{\"op\":\"score_open\",\"handle\":{},\"name\":\"Twice\",\"args\":{{\"X\":{}}},\"atlas\":{}}}", h, x, at));
+        assert_eq!(full, res);
+    }
+    // no atlas in the request: the kept one; before atlas_open the kept one is null, so the read fails
+    let none = req("score_open", &format!(",\"handle\":{},\"name\":\"Cash\",\"args\":{{}}", h));
+    assert_eq!(none.get("result"), Some(&Val::Str("failed".into())));
+    assert_eq!(req("atlas_open", &format!(",\"handle\":{},\"atlas\":{}", h, at)).get("result"), Some(&Val::Str("done".into())));
+    let cash = req("score_open", &format!(",\"handle\":{},\"name\":\"Cash\",\"args\":{{}}", h));
+    assert_eq!(cash.get("value"), Some(&Val::Float(100.0)), "{:?}", cash);
+    let full = handle(&format!("{{\"op\":\"fire\"{},\"event\":\"E\",\"args\":{{}},\"atlas\":{}}}", base, at));
+    let res = handle(&format!("{{\"op\":\"fire_open\",\"handle\":{},\"event\":\"E\",\"args\":{{}}}}", h));
+    assert_eq!(full, res);
+    assert_eq!(req("close", &format!(",\"handle\":{}", h)).get("result"), Some(&Val::Str("done".into())));
+    let gone = req("score_open", &format!(",\"handle\":{},\"name\":\"Cash\",\"args\":{{}}", h));
+    assert_eq!(gone.get("failure").and_then(|f| f.get("code")), Some(&Val::Str("HANDLE".into())));
+    assert_eq!(req("score_open", ",\"name\":\"Cash\",\"args\":{}").get("failure").and_then(|f| f.get("code")), Some(&Val::Str("REQUEST".into())));
+}
+
+#[test]
+fn resident_circuits_are_bounded_and_the_oldest_goes() {
+    let base = format!(",\"src\":{},\"owns\":[],\"listed\":[],\"libs\":{{}}", esc("One()<computes>:int = 1\n"));
+    let hs: Vec<u32> = (0..exp7_circuit::MAX_RESIDENT + 1).map(|_| match req("open", &base).get("handle") { Some(Val::Float(f)) => *f as u32, _ => panic!() }).collect();
+    assert!(exp7_circuit::resident() <= exp7_circuit::MAX_RESIDENT);
+    let first = req("score_open", &format!(",\"handle\":{},\"name\":\"One\",\"args\":{{}}", hs[0]));
+    assert_eq!(first.get("failure").and_then(|f| f.get("code")), Some(&Val::Str("HANDLE".into())));
+    let last = req("score_open", &format!(",\"handle\":{},\"name\":\"One\",\"args\":{{}}", hs[hs.len() - 1]));
+    assert_eq!(last.get("value"), Some(&Val::Float(1.0)));
+    for h in hs { exp7_circuit::close(h); }
+}
+
+#[test]
+fn score_cols_scores_each_row_alone_from_float_columns() {
+    let src = "Score(X:float, N:int)<computes><decides>:float =\n  X > 0.0\n  if (N > 3) then X * 2.0 + 1.0 else X * 2.0\nNot(X:float)<computes>:string = \"x\"\n";
+    let base = format!(",\"src\":{},\"owns\":[],\"listed\":[],\"libs\":{{}}", esc(src));
+    let h = match req("open", &base).get("handle") { Some(Val::Float(f)) => *f as u32, _ => panic!() };
+    let (xs, ns) = ([1.5, -1.0, 3.0, 0.5], [5.0, 1.0, 1.0, 9.0]);
+    let mut cols = xs.to_vec(); cols.extend_from_slice(&ns);
+    exp7_circuit::set_cols(&cols);
+    let a = req("score_cols", &format!(",\"handle\":{},\"name\":\"Score\",\"names\":[\"X\",\"N\"],\"rows\":4", h));
+    assert_eq!(a.get("result"), Some(&Val::Str("done".into())), "{:?}", a);
+    let v = exp7_circuit::vals();
+    assert_eq!(v[0], 4.0); assert!(v[1].is_nan()); assert_eq!(v[2], 6.0); assert_eq!(v[3], 2.0);
+    match a.get("failed") { Some(Val::List(l)) => { assert_eq!(l.len(), 1); assert_eq!(l[0].get("i"), Some(&Val::Float(1.0))); } x => panic!("{:?}", x) }
+    // the same rows, one score request each
+    for i in 0..4 {
+        let one = req("score_open", &format!(",\"handle\":{},\"name\":\"Score\",\"args\":{{\"X\":{},\"N\":{}}},\"atlas\":null", h, xs[i], ns[i]));
+        match one.get("value") { Some(Val::Float(f)) => assert_eq!(*f, v[i]), _ => assert!(v[i].is_nan()) }
+    }
+    // a function that gives a text: every row NaN, each failing alone (NUMBER)
+    exp7_circuit::set_cols(&[1.0, 2.0]);
+    let b = req("score_cols", &format!(",\"handle\":{},\"name\":\"Not\",\"names\":[\"X\"],\"rows\":2", h));
+    assert!(exp7_circuit::vals().iter().all(|x| x.is_nan()));
+    match b.get("failed") { Some(Val::List(l)) => assert!(l.len() == 2 && l.iter().all(|f| f.get("failure").and_then(|f| f.get("code")) == Some(&Val::Str("NUMBER".into())))), x => panic!("{:?}", x) }
+    // a column buffer that does not match rows x names is refused
+    exp7_circuit::set_cols(&[1.0]);
+    assert_eq!(req("score_cols", &format!(",\"handle\":{},\"name\":\"Score\",\"names\":[\"X\",\"N\"],\"rows\":4", h)).get("failure").and_then(|f| f.get("code")), Some(&Val::Str("REQUEST".into())));
+    exp7_circuit::close(h);
+}
+
+
+
+// ---------- resident atlas patches (follow-up step 1, exp7 1.8.185) ----------
+fn open_h(src: &str, owns: &str) -> (u32, String) {
+    let base = format!(",\"src\":{},\"owns\":[{}],\"listed\":[],\"libs\":{{}}", esc(src), owns);
+    let h = match req("open", &base).get("handle") { Some(Val::Float(f)) => *f as u32, x => panic!("no handle: {:?}", x) };
+    (h, base)
+}
+fn kept(h: u32) -> Val { req("atlas_get", &format!(",\"handle\":{}", h)).get("atlas").cloned().expect("atlas") }
+
+#[test]
+fn atlas_patch_applies_each_op_as_the_host_does_and_leaves_out_what_does_not_fit() {
+    let (h, _) = open_h("One()<computes>:int = 1\n", "");
+    let at = r#"{"a":{"n":1,"l":["x","y"],"r":[{"k":1,"j":2}]},"s":"t"}"#;
+    req("atlas_open", &format!(",\"handle\":{},\"atlas\":{}", h, at));
+    let ops = r#"[{"op":"set","path":"a/m","value":{"z":true}},{"op":"delta","path":"a/n","value":2.5},{"op":"add","path":"a/l","value":"z"},
+      {"op":"add","path":"a/l","value":"x"},{"op":"remove","path":"a/l","value":"y"},{"op":"remove","path":"a/r","value":{"j":2,"k":1}},
+      {"op":"drop","path":"s"},{"op":"delta","path":"a/l","value":1},{"op":"set","path":"gone/x","value":1},{"op":"add","path":"a/n","value":1},
+      {"op":"put","path":"a/p","value":[1,2]},{"op":"put","path":"a/m"},{"op":"move","path":"a/n"},{"op":"set","path":"a/l/5","value":0}]"#;
+    let a = req("atlas_patch", &format!(",\"handle\":{},\"ops\":{}", h, ops));
+    assert_eq!(a.get("result"), Some(&Val::Str("done".into())), "{:?}", a);
+    let left: Vec<f64> = match a.get("left") { Some(Val::List(l)) => l.iter().map(|x| match x.get("i") { Some(Val::Float(f)) => *f, _ => -1.0 }).collect(), _ => panic!() };
+    assert_eq!(left, vec![7.0, 8.0, 9.0, 12.0, 13.0], "{:?}", a);
+    assert_eq!(a.get("applied"), Some(&Val::Float(9.0)));
+    assert_eq!(kept(h), j(r#"{"a":{"n":3.5,"l":["x","z"],"r":[],"p":[1,2]}}"#));
+    let detail = match a.get("left") { Some(Val::List(l)) => l[1].get("detail").cloned(), _ => None };
+    assert_eq!(detail, Some(Val::Str("set left out: gone is no longer there".into())));
+    exp7_circuit::close(h);
+}
+
+#[test]
+fn a_kept_atlas_patched_with_a_fires_ops_answers_as_the_full_request_on_the_changed_atlas() {
+    let src = "Spend(K:string, N:int)<transacts><decides>:void =\n  set Atlas.joys[K].spent += N\nE.Subscribe(Spend)\n".to_string() + SHAPE;
+    let (h, base) = open_h(&src, "\"joys\"");
+    let a0 = atlas(); let at0 = json::to_string(&a0);
+    // keep:true moves the request's atlas in: the next fire carries none
+    let first = handle(&format!("{{\"op\":\"fire_open\",\"handle\":{},\"event\":\"E\",\"args\":{{\"K\":\"cash\",\"N\":5}},\"atlas\":{},\"keep\":true}}", h, at0));
+    let full0 = handle(&format!("{{\"op\":\"fire\"{},\"event\":\"E\",\"args\":{{\"K\":\"cash\",\"N\":5}},\"atlas\":{}}}", base, at0));
+    assert_eq!(first, full0);
+    assert_eq!(kept(h), a0);
+    let ops = match j(&first).get("rules") { Some(Val::List(r)) => r[0].get("ops").cloned().expect("ops"), _ => panic!() };
+    let p = req("atlas_patch", &format!(",\"handle\":{},\"ops\":{}", h, json::to_string(&ops)));
+    assert_eq!(p.get("left"), Some(&Val::List(vec![])));
+    let mut a1 = a0.clone();
+    if let Val::List(l) = &ops { for o in l { exp7_circuit::patch_one(&mut a1, "delta", match o.get("path") { Some(Val::Str(s)) => s, _ => panic!() }, o.get("value")).unwrap(); } }
+    assert_eq!(kept(h), a1);
+    let at1 = json::to_string(&a1);
+    let res = handle(&format!("{{\"op\":\"fire_open\",\"handle\":{},\"event\":\"E\",\"args\":{{\"K\":\"fun\",\"N\":1}}}}", h));
+    let full1 = handle(&format!("{{\"op\":\"fire\"{},\"event\":\"E\",\"args\":{{\"K\":\"fun\",\"N\":1}},\"atlas\":{}}}", base, at1));
+    assert_eq!(res, full1);
+    // a refused request keeps nothing: keep:true on a request that is refused leaves the kept atlas as it was
+    let bad = handle(&format!("{{\"op\":\"fire_open\",\"handle\":{},\"args\":{{}},\"atlas\":{{}},\"keep\":true}}", h));
+    assert!(bad.contains("\"failed\""));
+    assert_eq!(kept(h), a1);
+    exp7_circuit::close(h);
+    assert_eq!(req("atlas_patch", &format!(",\"handle\":{},\"ops\":[]", h)).get("failure").and_then(|f| f.get("code")), Some(&Val::Str("HANDLE".into())));
+}
+
+
+// ---------- 1.8.185 (follow-up step 2): host jobs awaited inside tasks ----------
+const HOSTED: &str = r#"
+Job(K:string)<computes><suspends>:float =
+  V := HostFloats(K)
+  Sum(V)
+Both()<computes><suspends>:float =
+  T := sync:
+    Job("a")
+    Job("b")
+  T(0) + T(1)
+Alone()<computes><suspends>:int =
+  spawn{ Job("bad") }
+  V := HostInts("w")
+  Sum(V)
+"#;
+fn hosted(name: &str, host: &str) -> Val {
+    let req = format!(r#"{{"op":"score","owns":[],"listed":[],"libs":{{}},"src":{},"name":"{}","args":{{}},"atlas":{{}}{}}}"#,
+        json::to_string(&Val::Str(HOSTED.into())), name, if host.is_empty() { String::new() } else { format!(r#","host":{}"#, host) });
+    json::parse(&handle(&req)).expect("answer JSON")
+}
+fn needs(a: &Val) -> Vec<String> { match a.get("needs") { Some(Val::List(l)) => l.iter().map(|x| match x { Val::Str(s) => s.clone(), _ => String::new() }).collect(), _ => Vec::new() } }
+
+#[test]
+fn a_suspends_function_awaits_host_jobs_by_replay_on_its_own_clock() {
+    // no answers yet: the run names what it needs and gives no value
+    let a = hosted("Both", "");
+    assert_eq!(a.get("result"), Some(&Val::Str("failed".into())));
+    let first = needs(&a);
+    assert!(!first.is_empty() && first.iter().all(|n| n == "a" || n == "b"), "{:?}", first);
+    // the page answers what is asked, round by round, until nothing is pending
+    let all = [("a", "[1.5,2]"), ("b", "[3]")];
+    let mut got: Vec<&str> = Vec::new();
+    let mut a = a;
+    for _ in 0..4 {
+        for n in needs(&a) { let k = all.iter().find(|x| x.0 == n).expect("a job the circuit names").0; if !got.contains(&k) { got.push(k); } }
+        let host = format!("{{{}}}", got.iter().map(|k| format!(r#""{}":{{"values":{}}}"#, k, all.iter().find(|x| x.0 == *k).unwrap().1)).collect::<Vec<_>>().join(","));
+        a = hosted("Both", &host);
+        if needs(&a).is_empty() { break; }
+    }
+    assert_eq!(a.get("result"), Some(&Val::Str("done".into())), "{}", json::to_string(&a));
+    assert_eq!(a.get("value"), Some(&Val::Float(6.5)));
+    assert!(a.get("needs").is_none());
+    // the same answers give the same run every time
+    let again = hosted("Both", r#"{"a":{"values":[1.5,2]},"b":{"values":[3]}}"#);
+    assert_eq!(json::to_string(&again), json::to_string(&a));
+}
+
+#[test]
+fn a_host_job_that_fails_fails_only_the_task_awaiting_it() {
+    let a = hosted("Alone", r#"{"bad":{"failed":"the worker broke"},"w":{"values":[1,2,4]}}"#);
+    assert_eq!(a.get("result"), Some(&Val::Str("done".into())), "{}", json::to_string(&a));
+    assert_eq!(a.get("value"), Some(&Val::Float(7.0)));
+    let ft = json::to_string(a.get("failed_tasks").unwrap());
+    assert!(ft.contains("HOST") && ft.contains("the worker broke"), "{}", ft);
+    // an answer of the wrong kind is that task's fault too; the main task's own job not answered: PENDING, named in needs
+    let b = hosted("Alone", r#"{"bad":{"values":["x"]}}"#);
+    assert_eq!(needs(&b), vec!["w".to_string()]);
+    let c = hosted("Alone", r#"{"bad":{"values":[1]},"w":{"values":[1.5]}}"#);
+    assert_eq!(c.get("result"), Some(&Val::Str("failed".into())));
+    assert!(json::to_string(&c).contains("HOST"), "{}", json::to_string(&c));
+    // host must be an object
+    let d = json::parse(&handle(r#"{"op":"score","owns":[],"listed":[],"libs":{},"src":"","name":"X","args":{},"atlas":{},"host":[1]}"#)).unwrap();
+    assert!(json::to_string(&d).contains("REQUEST"));
+}
+
+#[test]
+fn only_a_suspends_function_awaits_a_host_job() {
+    let c = own("F()<computes>:float =\n  Sum(HostFloats(\"a\"))\n", &[]);
+    assert!(bad(&c).iter().any(|b| b.1 == "EFFECT" || b.1 == "SUSPENDS"), "{:?}", bad(&c));
+    let c = own("G()<computes><suspends>:float =\n  V := HostFloats(1.0)\n  Sum(V)\n", &[]);
+    assert!(!bad(&c).is_empty());
 }

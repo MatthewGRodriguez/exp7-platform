@@ -160,7 +160,7 @@ impl<'a> Ev<'a> {
         let t = match self.types.path_ty(path) { Some(t) => t, None => return hard("TYPE", pos, format!("{} has no type", shown(path))) };
         // an option field whose record is there and whose key isn't: the empty option (a null is there, and doesn't fit)
         if let (Ty::Opt(_), Some((k, parent))) = (&t, path.split_last()) {
-            if let Some(Val::Rec(r)) = self.read(parent) { if r.get(k).is_none() { return Ok(Val::Bool(false)); } }
+            if self.peek(parent, |v| matches!(v, Some(Val::Rec(r)) if r.get(k).is_none())) { return Ok(Val::Bool(false)); }
         }
         let raw = match self.read(path) { Some(v) => v, None => return soft("MISSING", pos, format!("{} isn't in the Atlas", shown(path))) };
         match self.types.from_json(&raw, &t, 0) { Some(v) => Ok(v), None => soft("SHAPE", pos, format!("{} isn't {}", shown(path), t.show())) }
@@ -186,6 +186,15 @@ impl<'a> Ev<'a> {
         }
         Some(base)
     }
+    /// What `read` would give, lent to `f` instead of cloned when no staged write lies inside it (Step 1, exp7 1.8.185:
+    /// a set on Atlas.items/K no longer copies all of Atlas.items to see that it is a record).
+    fn peek<T>(&self, path: &[String], f: impl FnOnce(Option<&Val>) -> T) -> T {
+        for (p, v) in &self.tx.writes {
+            if path.starts_with(p) { return f(walk(v, &path[p.len()..])); }
+        }
+        if self.tx.writes.iter().any(|(p, _)| p.len() > path.len() && p.starts_with(path)) { let v = self.read(path); return f(v.as_ref()); }
+        f(walk(self.atlas, path))
+    }
     fn write(&mut self, path: &[String], val: Val, pos: Pos) -> R<()> {
         let missing = |p: &[String]| format!("{} isn't in the Atlas", shown(p));
         for (p, v) in self.tx.writes.iter_mut() {
@@ -194,11 +203,12 @@ impl<'a> Ev<'a> {
             }
         }
         let parent = &path[..path.len() - 1];
-        let ok = match self.read(parent) {
+        let last = &path[path.len() - 1];
+        let ok = self.peek(parent, |v| match v {
             Some(Val::Rec(_)) => true,
-            Some(Val::List(l)) => matches!(index_of(&path[path.len() - 1]), Some(i) if i < l.len()),
+            Some(Val::List(l)) => matches!(index_of(last), Some(i) if i < l.len()),
             _ => false,
-        };
+        });
         if !ok { return soft("MISSING", pos, missing(parent)); }
         self.tx.writes.retain(|(p, _)| !p.starts_with(path));
         self.tx.writes.push((path.to_vec(), val));
@@ -283,7 +293,7 @@ impl<'a> Ev<'a> {
                         Seg::Lit(k) => path.push(k.clone()),
                         Seg::Ex(e) => { let x = self.expr(e)?; path.push(self.seg(&x, pos_of(e))?); }
                         // `?` (language 13): the option there must be full; saved, it is its value, so no key is added
-                        Seg::Opt => if matches!(self.read(&path), None | Some(Val::Null)) { return soft("MISSING", pos, format!("{} is empty", shown(&path))); },
+                        Seg::Opt => if self.peek(&path, |v| matches!(v, None | Some(Val::Null))) { return soft("MISSING", pos, format!("{} is empty", shown(&path))); },
                     }
                 }
                 let val = self.expr(v)?;
@@ -313,12 +323,13 @@ impl<'a> Ev<'a> {
     pub(crate) fn set_local(&mut self, n: &str, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Pos) -> R<()> {
         let at = match self.local_at(n) { Some(i) => i, None => return hard("UNKNOWN_NAME", pos, format!("{} has no value here", n)) };
         if matches!(val, Val::Unit) { return hard("TYPE", pos, "set needs a value".into()); }
-        // the old value goes to the undo log once per failure context; the var is changed in place (`change` changes
-        // nothing when it fails)
+        let mut cur = self.locals[at].1.clone();
+        change(&mut cur, keys, op, val, pos)?;
         if let Some(&m) = self.marks.last() {
             if !self.undo[m..].iter().any(|(i, _)| *i == at) { let old = self.locals[at].1.clone(); self.undo.push((at, old)); }
         }
-        change(&mut self.locals[at].1, keys, op, val, pos)
+        self.locals[at].1 = cur;
+        Ok(())
     }
 
     fn set_atlas(&mut self, path: Vec<String>, op: SetOp, val: Val, pos: Pos) -> R<()> {
@@ -528,16 +539,9 @@ impl<'a> Ev<'a> {
                 if let Expr::Name(n, _) = &**a {
                     if self.local(n).is_none() && self.types.values(n).is_some() { return Ok(Val::Str(f.clone())); }
                 }
-                if let Expr::Name(n, _) = &**a { if let Some(v) = self.local(n) { return self.member(v, f, *pos); } }
                 let v = self.expr(a)?; self.member(&v, f, *pos)
             }
-            Expr::Index(a, i, pos) => {
-                // a part of a local is read in place, not after a copy of the whole local (the index can't change it)
-                if let (Expr::Name(n, _), true) = (&**a, plain(i)) {
-                    if self.local(n).is_some() { let i = self.expr(i)?; let v = self.local(n).expect("the local is here"); return self.index(v, &i, *pos); }
-                }
-                let v = self.expr(a)?; let i = self.expr(i)?; self.index(&v, &i, *pos)
-            }
+            Expr::Index(a, i, pos) => { let v = self.expr(a)?; let i = self.expr(i)?; self.index(&v, &i, *pos) }
             Expr::Query(a, pos) => match self.expr(a)? {
                 Val::Bool(true) => Ok(Val::Bool(true)),
                 Val::Bool(false) => soft("FALSE", *pos, "it is false".into()),
@@ -562,11 +566,7 @@ impl<'a> Ev<'a> {
                 match r { Ok(_) => soft("NOT", *pos, "what follows not succeeded".into()), Err(f) if f.hard => Err(f), Err(_) => Ok(Val::Unit) }
             }
             Expr::Call(n, args, named, brackets, pos) => {
-                if self.local(n).is_some() {
-                    if *brackets && args.len() == 1 && named.is_empty() && plain(&args[0]) {
-                        let i = self.expr(&args[0])?; let v = self.local(n).expect("the local is here"); return self.index(v, &i, *pos);
-                    }
-                    let v = self.local(n).cloned().expect("the local is here");
+                if let Some(v) = self.local(n).cloned() {
                     if *brackets && args.len() == 1 && named.is_empty() { let i = self.expr(&args[0])?; return self.index(&v, &i, *pos); }
                     if let (false, [Expr::Int(i)], true) = (*brackets, args.as_slice(), named.is_empty()) { return item(&v, *i as usize, *pos); }
                     return hard("TYPE", *pos, format!("{} is a value, not a function", n));
@@ -761,7 +761,7 @@ impl<'a> Ev<'a> {
         }
         if crate::check::builtin(name).is_some() {
             if !named.is_empty() { return hard("ARITY", pos, format!("{} has no named parameters", name)); }
-            if name == "Sleep" { return hard("SUSPENDS", pos, "Sleep outside a task".into()); }
+            if name == "Sleep" || crate::task::is_host(name) { return hard("SUSPENDS", pos, format!("{} outside a task", name)); }
             return builtin(name, args, pos);
         }
         if self.decls.iter().any(|d| matches!(d, Decl::Func { name: n, effects, .. } if n == name && crate::check::suspends(effects))) {
@@ -826,19 +826,6 @@ impl<'a> Ev<'a> {
             Decl::Func { name: n, params, named, body, pos, .. } if n == name => Some((params.iter().chain(named.iter()).cloned().collect(), body, *pos)),
             _ => None,
         })
-    }
-}
-
-/// An expression that can't change a local of the code it is in (it holds no statements, so no `set`).
-fn plain(e: &Expr) -> bool {
-    match e {
-        Expr::Int(_) | Expr::Float(_) | Expr::Str(_) | Expr::Bool(_) | Expr::Name(..) | Expr::At(..) => true,
-        Expr::Field(a, _, _) | Expr::Query(a, _) | Expr::Neg(a, _) | Expr::Length(a, _) | Expr::TupleGet(a, _, _) => plain(a),
-        Expr::Index(a, b, _) | Expr::Bin(_, a, b, _) | Expr::Cmp(_, a, b, _) | Expr::And(a, b) | Expr::Or(a, b, _) => plain(a) && plain(b),
-        Expr::Call(_, a, n, _, _) => a.iter().all(plain) && n.iter().all(|(_, x)| plain(x)),
-        Expr::List(a) | Expr::Tuple(a, _) => a.iter().all(plain),
-        Expr::Interp(parts, _) => parts.iter().all(|p| match p { IPart::Ex(x) => plain(x), _ => true }),
-        _ => false,
     }
 }
 
@@ -926,8 +913,6 @@ fn item(v: &Val, i: usize, pos: Pos) -> R<Val> {
 /// Changes the part of a var's value at `keys` (`.field` is true for a field, false for `[index]`) with `op`.
 fn change(cur: &mut Val, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Pos) -> R<()> {
     let ((k, field, kp), head) = match keys.split_last() {
-        None if op == SetOp::Eq => { *cur = val; return Ok(()); }
-        None if joins(op, cur, &val) => { join(cur, val); return Ok(()); }
         None => { let n = combine(cur.clone(), op, val, pos)?; *cur = n; return Ok(()); }
         Some(x) => x,
     };
@@ -943,12 +928,7 @@ fn change(cur: &mut Val, keys: &[(Val, bool, Pos)], op: SetOp, val: Val, pos: Po
         }
         (Val::List(l), Val::Int(n)) if !*field => {
             let x = if *n >= 0 { l.get_mut(*n as usize) } else { None };
-            match x {
-                Some(x) if op == SetOp::Eq => { *x = val; Ok(()) }
-                Some(x) if joins(op, x, &val) => { join(x, val); Ok(()) }
-                Some(x) => { let n = combine(x.clone(), op, val, pos)?; *x = n; Ok(()) }
-                None => soft("MISSING", *kp, "no entry there".into()),
-            }
+            match x { Some(x) => { let n = combine(x.clone(), op, val, pos)?; *x = n; Ok(()) } None => soft("MISSING", *kp, "no entry there".into()) }
         }
         (x, k) => hard("TYPE", *kp, format!("{} can't be changed at {}", x.kind(), k.kind())),
     }
@@ -968,10 +948,6 @@ fn step<'v>(v: &'v mut Val, k: &Val, field: bool, pos: Pos) -> R<&'v mut Val> {
 }
 
 /// The value `set` gives: the new value for `=`, or the old one combined with it.
-/// `+=` of a list onto a list: the items are added in place (what `+` gives, without a copy of the list)
-fn joins(op: SetOp, cur: &Val, val: &Val) -> bool { op == SetOp::Add && matches!((cur, val), (Val::List(_), Val::List(_))) }
-fn join(cur: &mut Val, val: Val) { if let (Val::List(l), Val::List(b)) = (cur, val) { l.extend(b); } }
-
 fn combine(old: Val, op: SetOp, val: Val, pos: Pos) -> R<Val> {
     match op {
         SetOp::Eq => Ok(val),
@@ -1002,7 +978,7 @@ fn rational(a: i64, b: i64, pos: Pos) -> R<Val> {
 fn arith(op: Bin, x: Val, y: Val, pos: Pos) -> R<Val> {
     match (op, &x, &y) {
         (Bin::Add, Val::Str(a), Val::Str(b)) => Ok(Val::Str(format!("{}{}", a, b))),
-        (Bin::Add, Val::List(_), Val::List(_)) => match (x, y) { (Val::List(mut l), Val::List(b)) => { l.extend(b); Ok(Val::List(l)) } _ => unreachable!() },
+        (Bin::Add, Val::List(a), Val::List(b)) => { let mut l = a.clone(); l.extend(b.iter().cloned()); Ok(Val::List(l)) }
         (Bin::Add, Val::Int(a), Val::Int(b)) => a.checked_add(*b).map(Val::Int).map_or_else(|| over(pos), Ok),
         (Bin::Sub, Val::Int(a), Val::Int(b)) => a.checked_sub(*b).map(Val::Int).map_or_else(|| over(pos), Ok),
         (Bin::Mul, Val::Int(a), Val::Int(b)) => a.checked_mul(*b).map(Val::Int).map_or_else(|| over(pos), Ok),
@@ -1147,6 +1123,17 @@ fn builtin(name: &str, a: Vec<Val>, pos: Pos) -> R<Val> {
         ("Weekday", [Val::Int(n)]) => Ok(Val::Int((n.rem_euclid(7) + 4) % 7)),
         ("MonthDay", [Val::Int(n)]) => Ok(Val::Int(civil_from_days(*n).2)),
         ("MonthLength", [Val::Int(n)]) => { let (y, m, _) = civil_from_days(*n); Ok(Val::Int(month_length(y, m))) }
+        ("BitAnd", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(x & y)),
+        ("BitOr", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(x | y)),
+        ("BitXor", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(x ^ y)),
+        ("BitNot", [Val::Int(x)]) => Ok(Val::Int(!x)),
+        ("PopCount", [Val::Int(x)]) => Ok(Val::Int(x.count_ones() as i64)),
+        // bits shifted past either end are gone; ShiftRight keeps the sign, ShiftRightLogical fills with zeros
+        ("ShiftLeft" | "ShiftRight" | "ShiftRightLogical", [Val::Int(_), Val::Int(n)]) if !(0..=63).contains(n) =>
+            soft("SHIFT", pos, format!("{} by {}: a shift is by 0 to 63", name, n)),
+        ("ShiftLeft", [Val::Int(x), Val::Int(n)]) => Ok(Val::Int(x.wrapping_shl(*n as u32))),
+        ("ShiftRight", [Val::Int(x), Val::Int(n)]) => Ok(Val::Int(x >> *n as u32)),
+        ("ShiftRightLogical", [Val::Int(x), Val::Int(n)]) => Ok(Val::Int(((*x as u64) >> *n as u32) as i64)),
         _ => wrong(),
     }
 }
