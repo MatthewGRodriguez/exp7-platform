@@ -2,11 +2,11 @@
   "source": {
     "repo": "MatthewGRodriguez/exp7-platform",
     "file": "exp7-platform/exp7-platform-lean.html",
-    "sha": "0b7d36d5ddc51a1033d2f6c9b1447d5e19a323b0",
-    "release_version": "1.8.182",
-    "release_sha256": "73081c76b9455f5055478f0f150d6b424452d8d1728883c4d6b26fa51d9067c9",
-    "html_bytes": 4019172,
-    "html_sha256": "73081c76b9455f5055478f0f150d6b424452d8d1728883c4d6b26fa51d9067c9"
+    "sha": "0e42176cf11a5b67a097848e8f071bb0be35eca4",
+    "release_version": "1.8.185",
+    "release_sha256": "79b8a21cc608b307df26e384bd8d760c508c490184b92fe973c94c1b89301904",
+    "html_bytes": 4033584,
+    "html_sha256": "79b8a21cc608b307df26e384bd8d760c508c490184b92fe973c94c1b89301904"
   },
   "boot": {
     "embedded_jr_wasm_calls": 1,
@@ -40,7 +40,7 @@
       },
       {
         "line": 10725,
-        "offset": 1926401,
+        "offset": 1932105,
         "context": "y]) m[key] = dev.createComputePipeline({ layout: 'auto', compute: { module: dev.createShaderModule({ code: code }), entryPoint: 'main' } });"
       }
     ],
@@ -51,7 +51,7 @@
     {
       "path": "jrender.js",
       "bytes": 93228,
-      "sha256": "c71b9a8c3854b485082652b89e4f94de46b5cd9a02f79ed947836e07fd9293b8",
+      "sha256": "12dc07623209c48cc730716cf74646a379025980f131d2781e4f33988360d885",
       "kind": "js",
       "shared": "jrender",
       "html_start_line": 1815,
@@ -195,7 +195,7 @@
     },
     {
       "shared": "jr-asset-sizes",
-      "reason": "Only window.JR_WASM_BYTES / JR_FONT_* labels: the decoded sizes of jr-wasm, jr-font and jr-font-bold (since 1.8.181; tools/build_manifest.py --check compares them with the embedded bytes). Nothing loads by them."
+      "reason": "Only window.JR_WASM_BYTES / JR_FONT_* labels: the decoded sizes of jr-wasm, jr-font and jr-font-bold (since 1.8.184; tools/build_manifest.py --check compares them with the embedded bytes). Nothing loads by them."
     },
     {
       "shared": "jfactor / JFExp6GPU",
