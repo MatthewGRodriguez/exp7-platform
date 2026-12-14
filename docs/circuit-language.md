@@ -1325,6 +1325,30 @@ The second screen whose facts move into Budget's circuit, toward Matthew's first
 
 Composer 10, language 14, no Rust change. Still JavaScript: the monthly, schedule and plan screens' facts, and Home's.
 
+### Only the composer opens (1.8.187)
+
+Matthew, 2026-12-14: "let's first establish that we will pause on the old apps and only keep the composer itself that does
+mean all platform apps will disappear from this point on for now, and two we will only work from the composer and try making
+a new app only using the composer, improving the composer to be able to do so", then "also remove the other app like the demo
+app". The platform now opens the composer and the apps made from views, and nothing else:
+
+- **Paused.** The shell's `PAUSED_APPS` is Budget and Exp7 (the demo). Apps lists neither, nor Budget's copies, instances and
+  trials, which run Budget's page. Opening one opens the composer, and mounting one is refused, both recorded
+  (`app_boundary`, `paused`). The default app is the composer.
+- **No migration.** A saved last app that is paused opens the composer (`last_app`, recorded). Reading it writes nothing;
+  the composer, once open, is saved as the last app, as any app is when it opens.
+- **Launchers.** A Budget or demo launcher gets no acknowledgement of its launch, so it closes the platform as it closes any
+  that does not confirm its limit. The universal launcher and the public viewer are unchanged.
+- **No composer, nothing opens.** With no composer shipped and no apps of your own, the open fails, recorded, and Apps shows.
+- **The composer.** It offers no built-in to make an app from (`Exp7Composer.BASES` is empty), so Built-in apps, Make a copy
+  and Make an instance are gone, and Your apps lists only the apps made from views. Copies and instances made before stay in
+  the atlas repo as they are and still load; they are not listed or opened while Budget is paused.
+- **Kept, paused.** Budget's and the demo's code, circuits, screens, art and the data on this computer stay as they are, and
+  their tests still run. Putting an app back is taking it out of `PAUSED_APPS` (and, for Budget, putting it back in
+  `Exp7Composer.BASES`).
+
+Composer 10, language 15, no Rust change. Tests in exp7-jrender `tests/layer-composer.mjs`.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

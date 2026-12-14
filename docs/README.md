@@ -7,13 +7,14 @@
 
 | Field | Value |
 |-------|--------|
-| Checked | 2026-12-13 (E7C2 the stored form, 1.8.186) [MEAS] |
-| Branch | `upgrade/e7c1-default`, from `main` 1.8.185 (`ca1dc51`); 1.8.186 once merged |
-| Base commit | `ca1dc514c216a9dfe0127a5d6e17976feb1e2b51` (`main`, 1.8.185) |
-| Manifest version | **1.8.186** (composer 10, language 15) |
+| Checked | 2026-12-14 (only the composer opens, 1.8.187) [MEAS] |
+| Branch | `claude/project-thread-18ld30`, from `main` 1.8.186 (`8fb7595`); 1.8.187 once merged |
+| Base commit | `8fb7595` (`main`, 1.8.186) |
+| Manifest version | **1.8.187** (composer 10, language 15) |
 | Payload | `exp7-platform/exp7-platform-lean.html` |
-| Manifest SHA-256 | `9a1bbb6ef8fef6523710935e0beacd33a064fa8f437d34898c932479d4d0c769` (matches file bytes) |
-| Lean bytes | **4 059 891** |
+| Manifest SHA-256 | `5cc3b79e9de1ab73dd798acf59aa8c953787973a1dfcba27dcf1663f79bcdfb8` (matches file bytes) |
+| Lean bytes | **4 061 432** |
+| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). See [circuit-language.md](./circuit-language.md), "Only the composer opens" |
 | Runtime upgrade | Phase 0 is 1.8.177; phases 1 to 4 and the follow-up are 1.8.181 to 1.8.185, renumbered from the stack's 1.8.178 to 1.8.182 when they landed after main's own 1.8.178 to 1.8.180 (mapping in [version-lineage.md](./version-lineage.md), "Renumbering the runtime-upgrade stack"). See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.186.md](./user-hw-1.8.186.md) |
 | Build provenance | [build-manifest.json](./build-manifest.json): every embedded block of the lean with its size, SHA-256 and upstream (exp7-jrender `tools/build_manifest.py`) |
 | Open PRs | Re-check with `gh pr list` |

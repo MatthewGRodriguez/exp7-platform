@@ -1,10 +1,11 @@
 # Architecture
 
 
-## Current shape (1.8.186: main's 1.8.178 to 1.8.180 with the runtime upgrade landed as 1.8.181 to 1.8.185, and E7C2 the only stored form written from 1.8.186) [MEAS 2026-12-13]
+## Current shape (1.8.187, only the composer opens; 1.8.186: main's 1.8.178 to 1.8.180 with the runtime upgrade landed as 1.8.181 to 1.8.185, and E7C2 the only stored form written from 1.8.186) [MEAS 2026-12-13]
 
 The sections below describe 1.8.3 and are kept as history. Since then:
 
+- **Only the composer opens (1.8.187).** Budget and the Exp7 demo are paused: the platform lists, opens and launches only the composer and the apps made from views, and the composer is the default app. Their code stays, paused ([circuit-language.md](./circuit-language.md), "Only the composer opens").
 - **Apps in the atlas.** Each app is a record (`exp7-app/3`) with a circuit in the Exp7 circuit language and screens (`Exp7Screens`). Budget ships as a built-in app. Composer 10 lays out and edits apps. 1.8.176 checks component props (`COMPONENT_INVALID`) both before the try and at runtime, isolated as `screens.view:APP:NAME`.
 - **Exp7 circuit language** (language 14). It is written in Rust (exp7-jrender `rust/lang`) and embedded as `circuit-wasm`. It parses, checks at load (types, effects, ownership) and evaluates; `Exp7Lang` is the JS host ([circuit-language.md](./circuit-language.md)).
 - **Runtime upgrade** ([runtime-upgrade.md](./runtime-upgrade.md)):
