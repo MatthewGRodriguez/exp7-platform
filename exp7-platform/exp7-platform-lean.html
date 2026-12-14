@@ -104,7 +104,21 @@ html.exp7-viewer #appSlot-user{overflow:hidden}
 html.exp7-viewer .viewerPage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 html.exp7-viewer .viewerPage canvas{display:block}
 html.exp7-viewer #viewerStat{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;padding:0 16px;text-align:center;font:14px ui-monospace,Menlo,Consolas,monospace;color:#667;overflow-wrap:anywhere}
-html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}</style>
+html.exp7-viewer #viewerStat.bad{color:#a00;font:15px system-ui,sans-serif}
+html.exp7-viewer #vzoom{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100% - 24px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+html.exp7-viewer #vzoom[hidden]{display:none}
+html.exp7-viewer #vzBtns{display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;border:1px solid rgba(201,162,75,.7);background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(250,243,226,.96));box-shadow:0 2px 10px rgba(70,52,10,.16)}
+html.exp7-viewer #vzBtns button{box-sizing:border-box;min-width:44px;height:44px;margin:0;padding:0 14px;border-radius:999px;border:1px solid rgba(201,162,75,.55);background:linear-gradient(180deg,#fff,#f6eed8);color:#4a3b14;font:600 20px/1 -apple-system,system-ui,"Segoe UI",sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;transition:transform .14s ease-out,box-shadow .14s ease-out,opacity .14s ease-out}
+html.exp7-viewer #vzBtns button#vzReset{min-width:68px;font-size:14px;font-variant-numeric:tabular-nums}
+html.exp7-viewer #vzBtns button:hover:not(:disabled){box-shadow:inset 0 0 0 2px rgba(201,162,75,.28)}
+html.exp7-viewer #vzBtns button:active:not(:disabled){transform:scale(.95)}
+html.exp7-viewer #vzBtns button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(74,144,226,.45)}
+html.exp7-viewer #vzBtns button:disabled{opacity:.42;cursor:default}
+html.exp7-viewer #vzMsg{max-width:260px;padding:6px 12px;border-radius:999px;border:1px solid rgba(201,162,75,.6);background:rgba(255,251,240,.96);color:#7a2a1a;font:13px/1.3 -apple-system,system-ui,sans-serif;text-align:center}
+html.exp7-viewer #vzMsg:empty{display:none}
+@media (prefers-reduced-motion:reduce){html.exp7-viewer #vzBtns button{transition:none}}
+html.exp7-viewer #vzoom[hidden]{display:none}
+html.exp7-viewer .viewerPage canvas:focus,html.exp7-viewer .viewerPage canvas:focus-visible{outline:none}</style>
 </head>
 <body>
 <header id="topChrome" aria-label="Platform">
@@ -6465,10 +6479,14 @@ View.prototype.show=async function(canvas,root,W,opt){ opt=opt||{};
   if(this.c!==canvas){ if(this.s) this.s.free(); this.r=null; this.s=null; this.L=null; this.c=canvas; if(this._auto){ try{ this._auto(); }catch(e){} this._auto=null; } }
   if(!this.r){ this.r=await Renderer.init({canvas,core:CORE,context:GC,clear:[0,0,0,0],readback:true,budgetMs:4}); }
   /* actual CSS size = layout size (no 560 clamp, no maxWidth shrink). Host ResizeObserver + V.w drives re-layout; backing = css×dpr via resize(). */
-  canvas.style.width=W+'px'; canvas.style.height=VH+'px'; canvas.style.maxWidth=''; canvas.style.display='block';
+  /* 1.8.188: opt.viewport { x, y, w, h }: the canvas is w x h (css px) and the scene, W x VH, is placed at x, y inside it (a zoomed view: the
+     scene is laid out at the zoomed width, the canvas stays the size of the window, so the backing store stays small and the drawing stays sharp).
+     Without it nothing here changes. A viewport always rebuilds the scene; setOffset moves it. */
+  const vp=opt.viewport&&opt.viewport.w>0&&opt.viewport.h>0?{x:+opt.viewport.x||0,y:+opt.viewport.y||0,w:+opt.viewport.w,h:+opt.viewport.h}:null, vpChanged=!!vp!==!!this._vp; this._vp=vp;
+  canvas.style.width=(vp?vp.w:W)+'px'; canvas.style.height=(vp?vp.h:VH)+'px'; canvas.style.maxWidth=''; canvas.style.display='block';
   const dpr=Math.min(devicePixelRatio||1,3);
   let mode;
-  if(!this.s||opt.rebuild){ if(this.s){ this.s.free(); } this.r.resize(W,VH,dpr); this.s=this.r.createScene(W,VH); this.s.dragThreshold(4); this.s.load(fullDL(L,W,VH)); units(this.s).sync(L,true); this.placeScenes(W,VH); this.r.attach(); /* idempotent; cursor and touch-action handled by JRender */ this.wire(); this.loads++; mode='load'; this.patchOps=null; }
+  if(!this.s||opt.rebuild||vp||vpChanged){ if(this.s){ this.s.free(); } this.r.resize(vp?vp.w:W,vp?vp.h:VH,dpr); this.s=this.r.createScene(W,VH); this.s.dragThreshold(4); this.s.load(fullDL(L,W,VH)); units(this.s).sync(L,true); this.placeScenes(W,VH); this.r.attach(); /* idempotent; cursor and touch-action handled by JRender */ this.wire(); this.loads++; mode='load'; this.patchOps=null; }
   else { if(this.hov||this.down){ const hp=new Patch(); [this.hov,this.down].forEach(q=>{ if(q) restoreFill(hp,q,this.L); }); this.s.patch(hp); } /* restore the hovered or pressed node so the diff starts from the drawn rest */ const keepScroll=this.s.scrollPos(GID); const {p,ops}=diff(this.L,L,W,VH); if(this.L.VH!==VH||this.L.W!==W){ this.r.resize(W,VH,dpr); this.placeScenes(W,VH); }
     if(ops.n) this.s.patch(p); units(this.s).sync(L,false); this.s.scroll(GID,keepScroll[0],keepScroll[1]); this.patches++; this.patchOps=ops; mode='patch'; }
   const hid=this.hov&&this.hov.id, did=this.down&&this.down.id; this.hov=null; this.down=null; this.L=L; this.byId=new Map(L.nodes.map(n=>[n.id,n])); const hn=hid&&this.byId.get(hid); if(hn&&(hn.hov!=null||hn.looks)) this.setHover(hn); /* pointer still over the same id: keep its hover */ const dn=did&&this.byId.get(did); if(dn&&dn.looks) this.setDown(dn); /* still held: keep it pressed */ this.r.draw(); this.ms=performance.now()-t0;
@@ -6500,12 +6518,14 @@ View.prototype.placeScenes=function(W,VH){ if(!this.r||!this.s) return; W=W!=nul
      hit by nothing (the document over them takes every press) */
   const sy=(this._under||[]).length?this.s.scrollPos(GID)[1]:0;
   const entries=(this._under||[]).map(u=>({scene:u.scene,x:u.rect[0],y:u.rect[1]-sy,w:u.rect[2],h:u.rect[3],hit:'fallthrough',role:'under',id:u.id}));
-  entries.push({scene:this.s,x:0,y:0,w:W,h:VH,hit:'capture',role:'slot',id:'document'});
+  entries.push({scene:this.s,x:this._vp?this._vp.x:0,y:this._vp?this._vp.y:0,w:W,h:VH,hit:'capture',role:'slot',id:'document'});
   for(const v of this._overlays||[]){ const c=(v.record&&v.record.canvas)||{};
     const w=this._overlayCover?W:(c.w||W), h=this._overlayCover?VH:(c.h||VH);
     entries.push({scene:v.scene,x:0,y:0,w:w,h:h,hit:v.hit||'fallthrough',role:'overlay',id:v.id});
     if(v.motion&&v.motion.setRect) v.motion.setRect(w,h); }
   this.r.layout(entries); return entries; };
+/* setOffset(x, y): move the scene inside a viewport canvas (a pan), drawn at the next frame; false when there is no viewport */
+View.prototype.setOffset=function(x,y){ if(!this._vp||!this.r||!this.s) return false; const e=this.r.entries.find(q=>q.scene===this.s); if(!e) return false; this._vp.x=e.x=+x; this._vp.y=e.y=+y; this.r.request(); return true; };
 /* setUnder(list): the scenes under the document, [{ id, scene, rect: [x, y, w, h] in document pixels }], on this renderer */
 View.prototype.setUnder=function(list){ list=list||[];
   for(const u of list){ if(!u.scene) throw new Error('JRViews: under '+(u.id||'')+' has no scene'); if(this.r&&u.scene.gpu&&u.scene.gpu.r&&u.scene.gpu.r!==this.r) throw new Error('JRViews: under '+(u.id||'')+' is on another renderer'); }
@@ -16609,9 +16629,11 @@ if __name__ == '__main__':
   /* frameOf(v, rect) -> { s, ox, oy }: a point (px, py) in view space shows at (ox + s px, oy + s py) in rect, the stage on
    * screen: the view's reach shrunk to fit inside rect less a margin each side (PAD, or a quarter of a small stage; s at most
    * 1, never grown) and centred. null for a view with no layers: there is nothing to frame. */
-  function frameOf(v, rect) {
+  function frameOf(v, rect, fit) {
     var r = reach(v.layers.map(function (l) { return l.box; })); if (r === null) return null;
     var m = Math.min(PAD, rect[2] / 4, rect[3] / 4), bw = r[2] - r[0], bh = r[3] - r[1], s = Math.min(1, (rect[2] - 2 * m) / bw, (rect[3] - 2 * m) / bh);
+    /* 1.8.188: fit { rect, z } (the public viewer's zoom): the scale the view had in fit.rect (the stage at zoom 1), times z, however big that is; nothing else passes fit */
+    if (fit && fit.rect && fit.z > 1 && isFinite(fit.z)) { var m0 = Math.min(PAD, fit.rect[2] / 4, fit.rect[3] / 4); s = Math.min(1, (fit.rect[2] - 2 * m0) / bw, (fit.rect[3] - 2 * m0) / bh) * fit.z; }
     return { s: s, ox: rect[0] + (rect[2] - bw * s) / 2 - r[0] * s, oy: rect[1] + (rect[3] - bh * s) / 2 - r[1] * s };
   }
   /* toView(f, px, py) -> the view-space point under a screen point */
@@ -17309,8 +17331,8 @@ if __name__ == '__main__':
   /* viewItems(v, art, rect, S, gs) -> view v drawn in rect: each layer's live view (art: { LAYER: { piece } or { why } }, an
    * copy's group's layers as COPY:GROUPLAYER, its group from gs) in its box, bottom to top, the view's reach shrunk to
    * fit and centred; a layer that fails to draw fails alone and shows nothing */
-  function viewItems(v, art, rect, S, gs) {
-    var f = frameOf(v, rect), out = []; if (f === null) return out;
+  function viewItems(v, art, rect, S, gs, fit) {
+    var f = frameOf(v, rect, fit), out = []; if (f === null) return out;
     v.layers.slice().reverse().forEach(function (l) {
       var b = l.box, M = turnAbout(f.s, b.turn, [b.w / 2, b.h / 2], [f.ox + (b.x + b.w / 2) * f.s, f.oy + (b.y + b.h / 2) * f.s]);
       if (isSection(l)) return;
@@ -17340,7 +17362,7 @@ if __name__ == '__main__':
         u.views.length > 1 ? X.row('views', u.views.map(function (id) { return X.btn('v:' + id, own(u.names, id) ? u.names[id] : id, 'userapp:view:' + id, { kind: 'tab', on: id === u.view }); })) : null,
         X.text('what', v === null ? u.why : v.layers.length ? v.name : v.name + ' has no layers yet.', v === null ? 'flag' : 'muted')];
       if (v !== null && v.layers.length) {
-        kids.push({ t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(v, u.art, rect, S, u.groups); } });
+        kids.push({ t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(v, u.art, rect, S, u.groups, u.fit); } });
         v.layers.forEach(function (l) {
           var x = own(u.art, l.id) ? u.art[l.id] : null; if (x !== null && typeof x.why === 'string') kids.push(X.text('why:' + l.id, l.name + ' shows nothing: ' + x.why + '.', 'muted'));
           var g = isCopy(l) && u.groups !== null && own(u.groups, l.group) && u.groups[l.group].layers ? u.groups[l.group] : null;
@@ -18153,7 +18175,9 @@ const VIEWER=(()=>{const m=window.__exp7Viewer;if(!m||typeof m!=="object"||m.for
  const sha=typeof m.sha==="string"&&/^[0-9a-f]{40}$/.test(m.sha)?m.sha:null;
  const ack=path||id;try{window.__exp7ViewerAck=ack}catch(e){}
  try{document.documentElement.classList.add("exp7-viewer");document.documentElement.style.setProperty("--bar-h","0px")}catch(e){}
- return Object.freeze({owner:m.owner,repo:m.repo,kind:m.kind,id:id,ref:ref,path:path,sha:sha})})();
+ /* 1.8.188: zoom:true opts the viewer in to zoom and pan (buttons, pinch, wheel, drag); anything else leaves the viewer as it was */
+ const zoom=m.zoom===true;
+ return Object.freeze({owner:m.owner,repo:m.repo,kind:m.kind,id:id,ref:ref,path:path,sha:sha,zoom:zoom})})();
 function defaultAppId(){return LAUNCH?LAUNCH.app:DEFAULT_APP_ID}
 const $=id=>document.getElementById(id);
 let gen=0,ctrl=null,deb=null,busy=false,DB=null,NS="unscoped",syncTimer=null,readyTimer=null;
@@ -19354,7 +19378,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.187",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.188",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
@@ -19622,12 +19646,124 @@ async function pkgStatus(){const st=await pkgState();const bsha=await sha256byte
 
 /* ---- public Exp7 Viewer (1.8.173): no key; raw.githubusercontent.com + tip commit pin ---- */
 const VV={tip:null,art:{},busy:{},vm:null,drawing:false,again:false,v:null,name:null,id:null};
+/* 1.8.188: zoom and pan for the public viewer. Opt in: window.__exp7Viewer.zoom===true (the viewer launcher passes CONTENT.zoom); any other
+   viewer is exactly as before, and at zoom 1 the drawing is the unchanged path (no viewport, no fit). The drawing is vector, so zoom lays the
+   view out again, wider, with the art scaled exactly z times about the stage's corner (composer frameOf with fit { rect, z }: the art is
+   no longer held to its natural size), and draws only the window (JRViews View.show opt.viewport: the canvas stays the size of the screen,
+   the scene sits at tx, ty inside it): sharp at every zoom, backing store small. While a gesture runs the canvas is only scaled with CSS; a
+   moment after it stops (or after a button's short animation) the view is drawn again at the new zoom; a pan at a zoom already drawn only
+   moves the scene. A scene point u is at P + z (u - P) when zoomed, P the stage's corner, so a zoomed scene is
+   W1 + (z-1) w1 by H1 + (z-1) h1 (w1, h1 the stage at zoom 1). Input, all WebKit: pointer events (one pointer pans, two pinch), Safari's
+   gesturestart / gesturechange (trackpad pinch), ctrl or cmd + wheel (also a Chrome trackpad pinch), the wheel pans when zoomed, double tap
+   or double click, keys, and the buttons. touch-action is none on the viewer's canvas, so the browser's own page zoom does not fight this. A
+   failed zoomed draw is recorded (Exp7Fail CONTEXT_FAILED viewer:zoom), says so on screen and shows the whole plan again. The zoom is kept for the tab
+   (sessionStorage) so a reload that fetches new content stays where it was; where storage is refused (null origin) it is not kept, and that is recorded. */
+const VZ={on:false,MAX:8,STEP:1.6,c:{z:1,tx:0,ty:0},want:{z:1,tx:0,ty:0},geo:null,stage:null,key:"",timer:0,busy:false,again:false,ptrs:new Map(),g:null,gs:null,tap:null,restore:null,noStore:false};
+function vzCv(){const h=slotEl("user");return h&&h.querySelector("canvas")}
+/* the scene at zoom z (css px) */
+function vzScene(z){const s=VZ.stage;return{W:Math.round(s.W1+(z-1)*s.rect[2]),H:Math.round(s.H1+(z-1)*s.rect[3])}}
+/* where the zoom-1 canvas sits (the viewer centres it) */
+function vzE1(){const s=VZ.stage,g=VZ.geo;return{x:(g.vw-s.W1)/2,y:(g.vh-Math.min(s.H1,g.vh))/2}}
+function vzClamp(z,tx,ty){z=Math.min(VZ.MAX,Math.max(1,z));if(!VZ.stage||!VZ.geo)return{z:z,tx:tx,ty:ty};const g=VZ.geo;
+ if(z<=1){const e=vzE1();return{z:1,tx:e.x,ty:e.y}}
+ const S=vzScene(z);return{z:z,tx:S.W<=g.vw?(g.vw-S.W)/2:Math.min(0,Math.max(g.vw-S.W,tx)),ty:S.H<=g.vh?(g.vh-S.H)/2:Math.min(0,Math.max(g.vh-S.H,ty))}}
+/* the point under (px, py) at 'from' stays under it at zoom z1 */
+function vzAt(z1,px,py,from){const P=VZ.stage.rect,vx=(px-from.tx-P[0])/from.z,vy=(py-from.ty-P[1])/from.z;z1=Math.min(VZ.MAX,Math.max(1,z1));return vzClamp(z1,px-z1*vx-P[0],py-z1*vy-P[1])}
+function vzSettled(){const c=VZ.c,w=VZ.want;return c.z===w.z&&(c.z===1||(c.tx===w.tx&&c.ty===w.ty))}
+function vzFrac(c){const S=vzScene(c.z),g=VZ.geo;return{z:c.z,fx:(g.vw/2-c.tx)/S.W,fy:(g.vh/2-c.ty)/S.H}}
+/* the screen's size, and the stage measured at zoom 1 for it: a new size keeps the zoom (as a fraction of the scene) and measures again */
+function vzBase(g){const key=g.W+"x"+g.vw+"x"+g.vh;
+ if(VZ.key!==key){if(VZ.stage&&VZ.geo&&VZ.c.z>1&&!VZ.restore)VZ.restore=vzFrac(VZ.c);VZ.key=key;VZ.stage=null;VZ.c={z:1,tx:0,ty:0};VZ.want={z:1,tx:0,ty:0}}
+ VZ.geo=g}
+function vzStageOf(L,W){const n=L&&L.nodes&&L.nodes.find(q=>q&&Array.isArray(q.stage));return n?{rect:n.stage.slice(),W1:W,H1:L.H}:null}
+/* a layout at zoom 1 with no drawing, to measure the stage when the first draw is already zoomed (a restored zoom, a new screen size) */
+function vzProbe(C,u,g){const F=window.Exp7Fail;let why="";
+ try{const m0=C.show(Object.assign({},u,{fit:null}));if(m0===F.FAIL)why="the view could not be laid out";else{const L=window.Exp7VM.layout(viewerStrip(m0,1).m,g.W);if(!L||L===F.FAIL)why="the view could not be measured";else{VZ.stage=vzStageOf(L,g.W);if(!VZ.stage)why="the view has no stage to zoom"}}}
+ catch(e){why=String(e&&e.message||e)}
+ if(!VZ.stage)vzGiveUp(why)}
+function vzGiveUp(why){rec("viewer_zoom","fail",{why:why});try{window.Exp7Fail.record({code:"CONTEXT_FAILED",context:"viewer:zoom",app:null,screen:null,component:null,slot:null,state:null,id:VIEWER.id||VIEWER.path,offered:null,needed:null,detail:"zoom is not available: "+why})}catch(e){}
+ VZ.restore=null;VZ.c={z:1,tx:0,ty:0};VZ.want={z:1,tx:0,ty:0};VZ.dead=why;vzMsg("Zoom is not available for this view.");vzUi()}
+/* before a draw: the zoom to draw, and what the composer needs to lay the art out at it ({ rect, z } or null at zoom 1) */
+function vzPrep(C,u,g){vzBase(g);
+ if(!VZ.stage&&!VZ.dead&&(VZ.restore||VZ.c.z>1))vzProbe(C,u,g);
+ if(VZ.stage&&VZ.restore){const r=VZ.restore,S=vzScene(Math.min(VZ.MAX,Math.max(1,r.z)));VZ.restore=null;VZ.c=vzClamp(r.z,g.vw/2-r.fx*S.W,g.vh/2-r.fy*S.H);VZ.want=Object.assign({},VZ.c)}
+ else if(VZ.stage){VZ.c=vzClamp(VZ.c.z,VZ.c.tx,VZ.c.ty);VZ.want=vzClamp(VZ.want.z,VZ.want.tx,VZ.want.ty)}
+ return VZ.stage&&VZ.c.z>1?{rect:VZ.stage.rect,z:VZ.c.z}:null}
+/* after a draw: the canvas takes no browser touch or selection gestures; at zoom 1 the stage is measured; zoomed, the real size replaces the estimate */
+function vzDrawn(cv,r){cv.style.touchAction="none";cv.style.userSelect="none";cv.style.webkitUserSelect="none";cv.style.webkitTouchCallout="none";
+ if(!r||!r.L)return;
+ if(VZ.c.z===1&&!VZ.stage&&!VZ.dead){VZ.stage=vzStageOf(r.L,VZ.geo.W);if(VZ.stage){VZ.c=vzClamp(1,0,0);VZ.want=Object.assign({},VZ.c)}else vzGiveUp("the view has no stage to zoom")}
+ else if(VZ.c.z>1&&VZ.stage){const S=vzScene(VZ.c.z);if(Math.abs(r.L.H-S.H)>1.5){VZ.stage.H1+=r.L.H-S.H;const k=vzClamp(VZ.c.z,VZ.c.tx,VZ.c.ty);if(k.tx!==VZ.c.tx||k.ty!==VZ.c.ty){VZ.c=k;if(VV.vm)VV.vm.setOffset(k.tx,k.ty)}}}}
+/* show 'want' from what is drawn: a pan at the drawn zoom moves the scene; anything else is the canvas scaled and moved with CSS until it is drawn again */
+function vzPreview(anim){const cv=vzCv();if(!cv||!VZ.stage)return;const c=VZ.c,w=VZ.want,P=VZ.stage.rect;
+ if(c.z===w.z){if(c.z>1&&(c.tx!==w.tx||c.ty!==w.ty)&&VV.vm&&VV.vm.setOffset(w.tx,w.ty)){c.tx=w.tx;c.ty=w.ty}cv.style.transition="";cv.style.transform="";return}
+ const r=w.z/c.z,ex=c.z>1?0:cv.offsetLeft,ey=c.z>1?0:cv.offsetTop,q0x=(c.z>1?c.tx:ex)+P[0],q0y=(c.z>1?c.ty:ey)+P[1];
+ cv.style.transformOrigin="0 0";cv.style.transition=anim?"transform .18s cubic-bezier(.2,.7,.2,1)":"none";
+ cv.style.transform="translate("+(w.tx+P[0]+r*(ex-q0x)-ex)+"px,"+(w.ty+P[1]+r*(ey-q0y)-ey)+"px) scale("+r+")"}
+function vzWait(ms){return new Promise(r=>setTimeout(r,ms))}
+function vzFrames(n){return Promise.race([new Promise(r=>{let k=0;const f=()=>{if(++k>=n)r();else requestAnimationFrame(f)};requestAnimationFrame(f)}),vzWait(150)])}
+function vzSchedule(ms){clearTimeout(VZ.timer);VZ.timer=setTimeout(vzCommit,ms)}
+function vzTo(w,anim){if(!VZ.stage||!VZ.geo||!VV.drawn)return;VZ.want=w;vzPreview(anim&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches));vzUi();vzSchedule(anim?200:140)}
+function vzKey(){return"exp7.viewer.zoom:"+VIEWER.owner+"/"+VIEWER.repo+"/"+(VIEWER.path||VIEWER.id)}
+function vzSave(){if(!VZ.stage||!VZ.geo)return;
+ try{if(VZ.c.z<=1)sessionStorage.removeItem(vzKey());else{const f=vzFrac(VZ.c);sessionStorage.setItem(vzKey(),JSON.stringify({z:+f.z.toFixed(3),fx:+f.fx.toFixed(4),fy:+f.fy.toFixed(4)}))}}
+ catch(e){if(!VZ.noStore){VZ.noStore=true;rec("viewer_zoom","info","zoom is not kept across a reload here (session storage refused)")}}}
+function vzMsg(t){const e=$("vzMsg");if(e)e.textContent=t||""}
+function vzUi(){const w=VZ.want,a=$("vzIn"),o=$("vzOut"),r=$("vzReset");if(!a||!o||!r)return;r.textContent=Math.round(w.z*100)+"%";const off=!!VZ.dead;o.disabled=off||w.z<=1.0001;r.disabled=off||w.z<=1.0001;a.disabled=off||w.z>=VZ.MAX-0.0001}
+async function vzFail(why){try{window.Exp7Fail.record({code:"CONTEXT_FAILED",context:"viewer:zoom",app:null,screen:null,component:null,slot:null,state:null,id:VIEWER.id||VIEWER.path,offered:null,needed:null,detail:"zoom could not draw: "+why})}catch(e){}
+ rec("viewer_zoom","fail",{why:why,zoom:VZ.want.z});VZ.c=vzClamp(1,0,0);VZ.want=vzClamp(1,0,0);vzMsg("Zoom could not draw this view. Showing the whole plan.");
+ try{await viewerDraw();while(VV.drawing)await vzWait(8)}catch(e){viewerFail("This view could not be drawn after a zoom failure: "+String(e&&e.message||e))}
+ vzPreview(false);vzUi();vzSave()}
+/* draw 'want' at its zoom (a moment after the input stopped), then drop the CSS scaling */
+async function vzCommit(){if(!VZ.on||!VV.drawn||!VZ.stage)return;if(VZ.busy){VZ.again=true;return}VZ.busy=true;
+ try{const w=Object.assign({},VZ.want);
+  if(w.z===VZ.c.z){vzPreview(false);if(vzSettled()){vzSave();return}}
+  VZ.c={z:w.z,tx:w.tx,ty:w.ty};let why="";
+  try{if(!await viewerDraw())why="the zoomed view did not draw"}catch(e){why=String(e&&e.message||e)}
+  while(VV.drawing)await vzWait(8);
+  if(why){await vzFail(why);return}
+  await vzFrames(2);vzMsg("");vzPreview(false);vzSave();vzUi()}
+ finally{VZ.busy=false;if(VZ.again){VZ.again=false;vzSchedule(0)}else if(VZ.stage&&!vzSettled())vzSchedule(60)}}
+function vzStep(dir,px,py){const w=VZ.want,g=VZ.geo;if(!VZ.stage||!g)return;let z=dir>0?w.z*VZ.STEP:w.z/VZ.STEP;if(z<1.05)z=1;vzTo(vzAt(z,px==null?g.vw/2:px,py==null?g.vh/2:py,w),true)}
+function vzReset(){if(VZ.stage)vzTo(vzClamp(1,0,0),true)}
+function vzPan(dx,dy,anim){const w=VZ.want;if(w.z>1)vzTo(vzClamp(w.z,w.tx+dx,w.ty+dy),anim)}
+function vzTouches(){let n=0;VZ.ptrs.forEach(p=>{if(p.t==="touch")n++});return n}
+function vzGrip(){const ps=Array.from(VZ.ptrs.values());VZ.g=null;if(ps.length>=2){const a=ps[0],b=ps[1];VZ.g={k:"pinch",d0:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,from:Object.assign({},VZ.want)}}
+ else if(ps.length===1)VZ.g={k:"pan",x:ps[0].x,y:ps[0].y,from:Object.assign({},VZ.want),moved:false}}
+function vzInit(){if(!VIEWER||!VIEWER.zoom)return;VZ.on=true;const slot=slotEl("user"),pg=slot&&slot.querySelector(".viewerPage");if(!pg)return;
+ try{const s=sessionStorage.getItem(vzKey());if(s){const r=JSON.parse(s);if(r&&r.z>1&&r.z<=VZ.MAX&&r.fx>=0&&r.fx<=1&&r.fy>=0&&r.fy<=1)VZ.restore=r}}catch(e){}
+ const d=document.createElement("div");d.id="vzoom";d.hidden=true;d.setAttribute("role","group");d.setAttribute("aria-label","Zoom");
+ d.innerHTML='<div id="vzMsg" role="status" aria-live="polite"></div><div id="vzBtns"><button type="button" id="vzOut" aria-label="Zoom out">\u2212</button><button type="button" id="vzReset" aria-label="Reset zoom">100%</button><button type="button" id="vzIn" aria-label="Zoom in">+</button></div>';
+ slot.appendChild(d);
+ $("vzIn").addEventListener("click",()=>vzStep(1));$("vzOut").addEventListener("click",()=>vzStep(-1));$("vzReset").addEventListener("click",vzReset);
+ const pt=e=>{const r=pg.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ pg.addEventListener("pointerdown",e=>{if(!VV.drawn||(e.pointerType==="mouse"&&e.button!==0))return;const p=pt(e);VZ.ptrs.set(e.pointerId,{x:p.x,y:p.y,x0:p.x,y0:p.y,t:e.pointerType,at:performance.now()});vzGrip()});
+ pg.addEventListener("pointermove",e=>{const q=VZ.ptrs.get(e.pointerId);if(!q||!VZ.g)return;const p=pt(e);q.x=p.x;q.y=p.y;const g=VZ.g;
+  if(g.k==="pinch"&&VZ.ptrs.size>=2){const ps=Array.from(VZ.ptrs.values()),a=ps[0],b=ps[1],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,z1=Math.min(VZ.MAX,Math.max(1,g.from.z*(Math.hypot(a.x-b.x,a.y-b.y)||1)/g.d0));
+   if(!VZ.stage)return;const P=VZ.stage.rect,u=(g.mx-g.from.tx-P[0])/g.from.z,v=(g.my-g.from.ty-P[1])/g.from.z;vzTo(vzClamp(z1,mx-z1*u-P[0],my-z1*v-P[1]),false)}
+  else if(g.k==="pan"&&g.from.z>1){const dx=p.x-g.x,dy=p.y-g.y;if(!g.moved&&Math.hypot(dx,dy)<4)return;g.moved=true;vzTo(vzClamp(g.from.z,g.from.tx+dx,g.from.ty+dy),false)}});
+ const up=e=>{const q=VZ.ptrs.get(e.pointerId);if(!q)return;VZ.ptrs.delete(e.pointerId);const g=VZ.g;const tapped=e.type==="pointerup"&&VZ.ptrs.size===0&&g&&g.k==="pan"&&!g.moved&&Math.hypot(q.x-q.x0,q.y-q.y0)<8&&performance.now()-q.at<350;vzGrip();
+  if(tapped&&VZ.stage){const now=performance.now(),k=VZ.tap;if(k&&now-k.t<400&&Math.hypot(q.x-k.x,q.y-k.y)<32){VZ.tap=null;const w=VZ.want;vzTo(w.z>1.05?vzClamp(1,0,0):vzAt(2.5,q.x,q.y,w),true)}else VZ.tap={t:now,x:q.x,y:q.y}}};
+ pg.addEventListener("pointerup",up);pg.addEventListener("pointercancel",up);
+ pg.addEventListener("wheel",e=>{if(!VV.drawn||!VZ.stage)return;const k=e.deltaMode===1?16:e.deltaMode===2?400:1;
+  if(e.ctrlKey||e.metaKey){e.preventDefault();e.stopPropagation();const p=pt(e),dy=Math.max(-60,Math.min(60,e.deltaY*k));vzTo(vzAt(VZ.want.z*Math.exp(-dy*0.01),p.x,p.y,VZ.want),false)}
+  else if(VZ.want.z>1){e.preventDefault();e.stopPropagation();vzPan(-e.deltaX*k,-e.deltaY*k,false)}},{passive:false,capture:true});
+ /* Safari: a trackpad pinch is a gesture event, not a wheel (and so is a touch pinch, which the pointer path above already handles) */
+ document.addEventListener("gesturestart",e=>{e.preventDefault();if(vzTouches()>0||!VV.drawn)return;VZ.gs={from:Object.assign({},VZ.want)}},{passive:false});
+ document.addEventListener("gesturechange",e=>{e.preventDefault();const g=VZ.geo;if(!VZ.gs||!g||!VZ.stage)return;vzTo(vzAt(VZ.gs.from.z*e.scale,Number.isFinite(e.clientX)?e.clientX:g.vw/2,Number.isFinite(e.clientY)?e.clientY:g.vh/2,VZ.gs.from),false)},{passive:false});
+ document.addEventListener("gestureend",e=>{e.preventDefault();VZ.gs=null},{passive:false});
+ document.addEventListener("keydown",e=>{if(!VV.drawn||e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target&&e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||t==="SELECT")return;
+  if(e.key==="+"||e.key==="="){e.preventDefault();vzStep(1)}else if(e.key==="-"||e.key==="_"){e.preventDefault();vzStep(-1)}else if(e.key==="0"){e.preventDefault();vzReset()}
+  else if(VZ.want.z>1&&/^Arrow(Left|Right|Up|Down)$/.test(e.key)){e.preventDefault();const s=48;vzPan(e.key==="ArrowLeft"?s:e.key==="ArrowRight"?-s:0,e.key==="ArrowUp"?s:e.key==="ArrowDown"?-s:0,false)}});
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"){VZ.ptrs.clear();VZ.g=null;VZ.gs=null}})}
+function vzReady(){if(!VZ.on)return;const d=$("vzoom");if(d)d.hidden=false;vzUi()}
+
 function viewerStat(t){const el=$("viewerStat");if(el){el.hidden=false;el.className="";el.textContent=t}}
 function viewerFail(t){const el=$("viewerStat");if(el){el.hidden=false;el.className="bad";el.textContent=t}const cv=slotEl("user")&&slotEl("user").querySelector("canvas");if(cv&&!VV.drawn)cv.style.display="none";setMountStatus(t)}
 function viewerDone(){const el=$("viewerStat");if(el)el.remove()}
 function viewerLabel(V,sha){return(V.id||V.path)+" | "+V.owner+"/"+V.repo+(sha?"@"+String(sha).slice(0,7)+" | live":"")}
 /* viewer: only the content - drop the app title, view name and tab row; keep the stage and fit it to the viewport */
-function viewerStrip(m,aspect){const out=[];const walk=n=>{if(!n||typeof n!=="object")return n;if(Array.isArray(n.kids)){const k=[];for(const c of n.kids){if(!c)continue;if(c.t==="stage"){const s=Object.assign({},c,{maxH:Math.max(1,innerHeight)});k.push(s)}else if(c.t==="text"){if(/^why:/.test(String(c.k||"")))out.push(c)}else if(c.t==="row"){}else k.push(walk(c))}const o=Object.assign({},n,{kids:k,gap:0,pad:0});delete o.role;delete o.slab;delete o.bar;delete o.act;delete o.minH;return o}return n};const mm=Object.assign({},m,{kids:(m.kids||[]).map(walk)});return{m:mm,why:out}}
+function viewerStrip(m,scale){const out=[];const walk=n=>{if(!n||typeof n!=="object")return n;if(Array.isArray(n.kids)){const k=[];for(const c of n.kids){if(!c)continue;if(c.t==="stage"){const s=Object.assign({},c,{maxH:Math.max(1,innerHeight)*(scale>1?scale:1)});k.push(s)}else if(c.t==="text"){if(/^why:/.test(String(c.k||"")))out.push(c)}else if(c.t==="row"){}else k.push(walk(c))}const o=Object.assign({},n,{kids:k,gap:0,pad:0});delete o.role;delete o.slab;delete o.bar;delete o.act;delete o.minH;return o}return n};const mm=Object.assign({},m,{kids:(m.kids||[]).map(walk)});return{m:mm,why:out}}
 async function viewerTip(V){const r=await fetch(API+"/repos/"+V.owner+"/"+V.repo+"/commits/"+encodeURIComponent(V.ref),{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"}).then(x=>x,()=>null);
  if(!r||!r.ok)return{err:!r||r.status===0?"Could not reach GitHub.":r.status===403||r.status===429?"GitHub rate limit reached - try again in a few minutes.":"Public repo unavailable ("+(r&&r.status||0)+")."};
  const j=await r.json().then(x=>x,()=>null);const sha=j&&j.sha;return/^[0-9a-f]{40}$/.test(sha||"")?{sha}:{err:"Bad commit from public repo."}}
@@ -19683,20 +19819,23 @@ async function viewerFillArt(V,view){const C=window.Exp7Composer,F=window.Exp7Fa
   if(p!==F.FAIL)art[w.layer]={key:w.key,piece:p};took=true}
  return took}
 async function viewerDraw(){if(VV.drawing){VV.again=true;return true}VV.drawing=true;let ok=false;
- do{VV.again=false;ok=await viewerPass()}while(VV.again);VV.drawing=false;return ok}
+ try{do{VV.again=false;ok=await viewerPass()}while(VV.again)}finally{VV.drawing=false}return ok}
+function viewerGeom(host){let asp=1;try{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const l of VV.v.layers){x0=Math.min(x0,l.box.x);y0=Math.min(y0,l.box.y);x1=Math.max(x1,l.box.x+l.box.w);y1=Math.max(y1,l.box.y+l.box.h)}asp=(x1-x0)/(y1-y0)}catch(e){}
+ if(!(asp>0&&isFinite(asp)))asp=1;
+ const vw=Math.max(1,host.clientWidth||innerWidth),vh=Math.max(1,host.clientHeight||innerHeight);
+ return{asp:asp,vw:vw,vh:vh,W:Math.max(1,Math.floor(Math.min(vw,vh*asp)))}}
 async function viewerPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host=slotEl("user"),cv=host&&host.querySelector("canvas");
  if(!cv||UI.mountedAppId!=="viewer"||!VV.v)return false;
  await window.JRViews.boot();
  const u={id:"viewer",name:VV.name||"View",views:[VV.id],names:{},view:VV.id,v:VV.v,why:null,art:VV.art,groups:null};
+ const g=viewerGeom(host);u.fit=VZ.on?vzPrep(C,u,g):null;const z=u.fit?u.fit.z:1;
  const m0=C.show(u);if(m0===F.FAIL){viewerFail("Could not lay out this view.");return false}
- const st=viewerStrip(m0);const m=st.m;
+ const st=viewerStrip(m0,z);const m=st.m;
  if(!VV.vm){VV.vm=new window.JRViews.View();VV.vm.onact=function(){}}
- const L0=VV.v&&VV.v.layers&&VV.v.layers[0];let asp=1;try{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const l of VV.v.layers){x0=Math.min(x0,l.box.x);y0=Math.min(y0,l.box.y);x1=Math.max(x1,l.box.x+l.box.w);y1=Math.max(y1,l.box.y+l.box.h)}asp=(x1-x0)/(y1-y0)}catch(e){}
- if(!(asp>0&&isFinite(asp)))asp=1;
- const vw=Math.max(1,host.clientWidth||innerWidth),vh=Math.max(1,host.clientHeight||innerHeight);
- const W=Math.max(1,Math.floor(Math.min(vw,vh*asp)));
- let r;try{r=await VV.vm.show(cv,m,W,{maxVH:vh})}catch(e){const lost=/device lost|device-lost/i.test(String(e&&e.message||e));if(lost&&!VV.recovered){VV.recovered=true;try{window.JRViews.reset()}catch(_){}VV.vm=null;return viewerPass()}throw e}
+ const W=g.W,vw=g.vw,vh=g.vh;
+ let r;try{r=z>1?await VV.vm.show(cv,m,vzScene(z).W,{maxVH:1e7,viewport:{x:VZ.c.tx,y:VZ.c.ty,w:vw,h:vh}}):await VV.vm.show(cv,m,W,{maxVH:vh})}catch(e){const lost=/device lost|device-lost/i.test(String(e&&e.message||e));if(lost&&!VV.recovered){VV.recovered=true;try{window.JRViews.reset()}catch(_){}VV.vm=null;return viewerPass()}throw e}
  if(r.mode==="failed"){viewerFail("JRender could not draw this view.");return false}
+ if(VZ.on)vzDrawn(cv,r);
  VV.drawn=true;return true}
 async function viewerOpen(){const V=VIEWER,t0=performance.now();
  try{document.documentElement.classList.add("exp7-viewer");document.title=(V.id||V.path||"Exp7 Viewer");const tc=$("topChrome");if(tc)tc.hidden=true;const ba=$("btnAvatar"),bb=$("btnBack"),am=$("accountMenu"),ka=$("keyArea"),bd=$("btnDebug"),dp=$("exp7DbgPanel");if(ba)ba.hidden=true;if(bb){bb.disabled=true;bb.hidden=true}if(am)am.hidden=true;if(ka)ka.hidden=true;if(bd)bd.hidden=true;if(dp)dp.hidden=true}catch(e){}
@@ -19704,7 +19843,7 @@ async function viewerOpen(){const V=VIEWER,t0=performance.now();
  try{clearSlot("user")}catch(e){}VV.art={};VV.busy={};VV.vm=null;VV.v=null;VV.packValue=null;VV.id=null;VV.name=null;VV.drawn=false;VV.recovered=false;
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"Exp7 Viewer",mode:"viewer",appId:"viewer"};
  try{hideAppsOverlay({skipReveal:true})}catch(e){}$("appShell").style.visibility="";showOnlySlot("user");
- slotEl("user").innerHTML='<div class="viewerPage"><p id="viewerStat" aria-live="polite"></p><canvas></canvas></div>';viewerStat(viewerLabel(V,null));
+ slotEl("user").innerHTML='<div class="viewerPage"><p id="viewerStat" aria-live="polite"></p><canvas></canvas></div>';viewerStat(viewerLabel(V,null));vzInit();
  UI.mountedAppId="viewer";
  const loaded=await viewerLoad(V);if(loaded.why){M.appMount.error=loaded.why;viewerFail(loaded.why);rec("viewer","fail",{why:loaded.why});return}
  VV.id=loaded.id;VV.name=loaded.name;VV.v=loaded.v;VV.packValue=loaded.packValue||null;
@@ -19715,7 +19854,7 @@ async function viewerOpen(){const V=VIEWER,t0=performance.now();
  M.appMount.readyMs=Math.round(performance.now()-t0);
  const tipLine=VV.name+" | "+V.owner+"/"+V.repo+"@"+String(VV.tip).slice(0,7)+" | live";
  if(!drew){M.appMount.error="draw failed";if(!$("viewerStat")||$("viewerStat").className!=="bad")viewerFail("This view could not be drawn.");rec("viewer","fail",{why:"draw",tip:VV.tip,readyMs:M.appMount.readyMs});return}
- M.appMount.renderReady=true;M.appMount.status=tipLine;viewerDone();
+ M.appMount.renderReady=true;M.appMount.status=tipLine;viewerDone();vzReady();
  rec("viewer","pass",{owner:V.owner,repo:V.repo,kind:V.kind,id:VV.id,path:loaded.path,tip:VV.tip,readyMs:M.appMount.readyMs});
  layoutReservedChrome()}
 {let rz=0;addEventListener("resize",()=>{if(VIEWER&&UI.mountedAppId==="viewer"&&VV.drawn){clearTimeout(rz);rz=setTimeout(()=>viewerDraw(),120)}})}
