@@ -805,23 +805,21 @@ export async function layerComposer(load) {
   /* a copy or an instance of a built-in (1.8.167, Matthew 2026-12-06: "make it so that the platform apps can be opened and edited
    * in the composer app, then saved as a new user app"; a copy has the built-in's data, an instance its own, "Copy my entries") */
   { const BA = JSON.parse(W.__blocks.find(b => b.key === 'builtin-apps').code).apps, bud = BA.find(x => x.id === 'budget'), comp = BA.find(x => x.id === 'composer');
-  C.ok('the composer offers Budget alone as a built-in to make an app from', CO.BASES.length === 1 && CO.BASES[0].id === 'budget' && CO.BASES[0].name === 'Budget');
+  /* 1.8.187 (Matthew 2026-12-14: "pause on the old apps and only keep the composer itself"): Budget is paused, so the composer
+   * offers no built-in, shows no Built-in apps, and makes no copy or instance. The records a copy or an instance made before
+   * still load as they did (Exp7AtlasApps is unchanged); the shell lists and opens none of them while Budget is paused. */
+  C.ok('the composer offers no built-in to make an app from while the built-in apps are paused', Array.isArray(CO.BASES) && CO.BASES.length === 0 && Object.isFrozen(CO.BASES));
   for (const w of [390, 1240]) { const bl = await lay(sa, w);
-    C.ok('Built-in apps shows at ' + w + ' under the view: a name field, Make a copy and Make an instance of Budget', !bl.failed && bl.records.length === 0 && bl.hits.includes('composer:base:budget:copy') && bl.hits.includes('composer:base:budget:instance')
-      && bl.L.nodes.some(n => n.tf === 'base') && texts(bl.L).includes('Built-in apps'), JSON.stringify(bl.records)); }
+    C.ok('Built-in apps is not shown at ' + w + ': no name field for it and no Make a copy or Make an instance', !bl.failed && bl.records.length === 0 && !bl.hits.some(h => /^composer:base:/.test(h))
+      && !bl.L.nodes.some(n => n.tf === 'base') && !texts(bl.L).includes('Built-in apps'), JSON.stringify(bl.records)); }
   { const sb = CO.start(); CO.act(sb, 'composer:dismiss'); const bl = await lay(sb, 390);
-    C.ok('...and with no view yet', !bl.failed && bl.records.length === 0 && bl.hits.includes('composer:base:budget:instance'), JSON.stringify(bl.records)); }
-  sa.fields.base = ''; F.clear();
-  C.ok('a new app from a built-in needs a name of 1 to 60 characters', CO.fromBase(sa, bud, 'copy', []) === F.FAIL && /That app was not made: a new app needs a name of 1 to 60 characters/.test(sa.note.text), sa.note && sa.note.text);
-  sa.fields.base = 'Budget two'; sa.note = null;
-  C.ok('the composer makes copies and instances of Budget only, as copy or instance', CO.fromBase(sa, comp, 'copy', []) === F.FAIL && /of Budget only/.test(sa.note.text)
-    && CO.fromBase(sa, bud, 'clone', []) === F.FAIL && CO.fromBase(sa, null, 'copy', []) === F.FAIL, sa.note && sa.note.text);
-  sa.note = null; const taken = ['app1', 'app2', 'composer', 'budget'];
-  const cp = CO.fromBase(sa, bud, 'copy', taken), ins = CO.fromBase(sa, bud, 'instance', taken.concat('app3'));
-  C.ok('Make a copy makes an exp7-app/3 record: the next free appN, its name, no parts, uses, views or circuit, its base Budget as a copy',
-    cp !== F.FAIL && JSON.stringify(cp.file) === JSON.stringify({ format: 'exp7-app/3', id: 'app3', name: 'Budget two', language: L.version(), owns: [], using: [], uses: [], views: [], circuit: '', base: { app: 'budget', as: 'copy' } }) && sa.note === null, JSON.stringify(cp));
-  C.ok('Make an instance makes one with Budget\'s circuit and the parts Budget owns (of its own atlas), its base Budget as an instance',
-    ins !== F.FAIL && ins.id === 'app4' && ins.file.circuit === bud.circuit && ins.file.owns.join() === bud.owns.join() && ins.file.views.length === 0 && JSON.stringify(ins.file.base) === '{"app":"budget","as":"instance"}', JSON.stringify(ins && ins.id));
+    C.ok('...and with no view yet', !bl.failed && bl.records.length === 0 && !bl.hits.some(h => /^composer:base:/.test(h)) && !texts(bl.L).includes('Built-in apps'), JSON.stringify(bl.records)); }
+  sa.fields.base = 'Budget two'; sa.note = null; F.clear();
+  C.ok('a copy or an instance of Budget is not made: it fails, recorded, and the note says the built-in apps are paused', CO.fromBase(sa, bud, 'copy', []) === F.FAIL && CO.fromBase(sa, bud, 'instance', []) === F.FAIL
+    && /That app was not made: the composer offers no built-in app to make an app from while the built-in apps are paused/.test(sa.note.text) && F.records().some(r => r.context === 'composer:base'), sa.note && sa.note.text);
+  sa.fields.base = ''; sa.note = null;
+  const cp = { file: { format: 'exp7-app/3', id: 'app3', name: 'Budget two', language: L.version(), owns: [], using: [], uses: [], views: [], circuit: '', base: { app: 'budget', as: 'copy' } } };
+  const ins = { id: 'app4', file: { format: 'exp7-app/3', id: 'app4', name: 'Budget three', language: L.version(), owns: bud.owns.slice(), using: [], uses: [], views: [], circuit: bud.circuit, base: { app: 'budget', as: 'instance' } } };
   F.clear();
   const gb = A.load({ builtIn: BA, atlas: A.fromFiles([{ name: 'app3.json', value: JSON.parse(JSON.stringify(cp.file)), why: null }, { name: 'app4.json', value: JSON.parse(JSON.stringify(ins.file)), why: null }]) });
   C.ok('both load beside the built-ins with no failure; the instance owns its own atlas\'s parts, and Budget still owns the shared atlas\'s',
@@ -1350,5 +1348,54 @@ export async function layerComposer(load) {
     C.ok('an instance that is showing is mounted again at once when its own layout is read changed from the atlas repo', out.ok && JSON.stringify(v.inst) === JSON.stringify(['persist:budget', 'clear:budget', 'mount:user:app2']), JSON.stringify(v.inst));
     C.ok('...a change to every copy\'s layout leaves the instance as it is', out.ok && v.instOther.length === 0, JSON.stringify(v.instOther));
     C.ok('...and Budget itself runs as it ships, whatever views/budget.json says', out.ok && v.budget.length === 0, JSON.stringify(v.budget)); }
+
+  /* 1.8.187 (Matthew 2026-12-14: "pause on the old apps and only keep the composer itself that does mean all platform apps will
+   * disappear from this point on for now", then "also remove the other app like the demo app"): the shell's own app list, open,
+   * mount and launch code, run alone with stand-ins (made-up apps). Budget, the Exp7 demo, and Budget's copies, instances and
+   * trials are paused: listed, opened, mounted and launched nowhere; the composer is the default; a saved last app that is
+   * paused opens the composer */
+  { const sh = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const fn = n => { const m = new RegExp('^(?:async )?function ' + n + '\\(', 'm').exec(sh); if (!m) throw new Error('no ' + n + ' in the shell');
+      const rest = sh.slice(m.index), e = /\n(?=(?:async )?function |\/\*|const |let )/.exec(rest.slice(1)); return rest.slice(0, e ? e.index + 1 : rest.length); };
+    const cst = n => { const m = new RegExp('^const ' + n + '=.*$', 'm').exec(sh); if (!m) throw new Error('no const ' + n + ' in the shell'); return m[0]; };
+    C.ok('the shell pauses Budget and the Exp7 demo, and the composer is the default app', /^const PAUSED_APPS=Object\.freeze\(\["budget","exp7"\]\);$/m.test(sh) && /^const DEFAULT_APP_ID="composer";$/m.test(sh));
+    const out = await (async () => { try {
+      const names = ['pausedApp', 'slotFor', 'baseOf', 'availableApps', 'defaultAppId', 'resolveLastAppId', 'mountAppFresh', 'openApp'];
+      const src = [cst('PAUSED_APPS'), cst('DEFAULT_APP_ID'), cst('LAUNCH')].join('\n') + '\n' + names.map(fn).join('\n');
+      const apps = { mine: { id: 'mine', name: 'Mine', builtIn: false, views: ['home'], base: null }, cp: { id: 'cp', name: 'Test copy', builtIn: false, views: [], base: { app: 'budget', as: 'copy' } },
+        inst: { id: 'inst', name: 'Test instance', builtIn: false, views: [], base: { app: 'budget', as: 'instance' } } };
+      const mk = new Function('window', 'UI', 'S', 'AA', 'rec', 'composerShipped', 'userApps', 'baseApps', 'kvGet', 'lc', 'composerMount', 'userAppMount', 'budgetRunFor', 'pkgState', 'hideAppsOverlay', 'showAppsOverlay',
+        '$', 'showOnlySlot', 'rememberAppForUser', 'layoutReservedChrome', 'revealAppViews', 'dbgPush', 'persistLiveApp', 'requestAnimationFrame',
+        src + '\nreturn {LAUNCH,' + names.join(',') + '};');
+      const env = o => { o = o || {}; const log = [], recs = [], UI = { appsOpen: false, mountedAppId: null, budgetRun: null, mounting: false, slots: {} }, AA = { result: { apps: Object.assign({}, apps) } };
+        const win = { __exp7Launch: o.launch };
+        const f = mk(win, UI, { login: null }, AA, (k, s, d) => recs.push([k, s, d]), () => o.shipped !== false,
+          () => o.shipped === false ? [] : [apps.mine], () => [apps.cp, apps.inst], async () => o.saved || null, x => x,
+          async () => { log.push('mount:composer'); UI.mountedAppId = 'composer'; }, async id => { log.push('mount:user:' + id); },
+          async id => { log.push('run:' + id); return { why: 'stand-in' }; }, async () => { log.push('pkg'); return { active: { label: 'x' } }; }, () => {}, () => { log.push('picker'); },
+          () => null, () => {}, async () => {}, () => {}, () => {}, () => {}, async () => {}, r => r());
+        return { f, log, recs, win, UI }; };
+      const r = {};
+      { const e = env(); r.list = e.f.availableApps().map(a => a.id); r.def = e.f.defaultAppId(); r.launch = e.f.LAUNCH;
+        r.paused = ['budget', 'exp7', 'user:cp', 'user:inst', 'try:inst', 'composer', 'user:mine'].map(id => e.f.pausedApp(id)); }
+      for (const app of ['budget', 'exp7']) { const e = env({ launch: { app, only: true } }); r['launch_' + app] = { launch: e.f.LAUNCH, ack: e.win.__exp7LaunchAck === undefined ? null : e.win.__exp7LaunchAck, list: e.f.availableApps().map(a => a.id) }; }
+      { const e = env(); for (const id of ['budget', 'exp7', 'user:cp', 'user:inst', 'try:inst']) await e.f.mountAppFresh(id); r.mount = { log: e.log, recs: e.recs.map(x => x[0] + ':' + x[1] + ':' + x[2].appId + ':' + x[2].paused), mounting: e.UI.mounting }; }
+      { const e = env(); await e.f.openApp('budget'); r.open = { log: e.log.slice(), recs: e.recs.map(x => x[0] + ':' + x[1]) }; e.log.length = 0; await e.f.openApp('exp7'); r.openDemo = e.log.slice(); }
+      { const e = env({ saved: 'budget' }); r.last = await e.f.resolveLastAppId(); r.lastRec = e.recs.map(x => x[0] + ':' + x[1] + ':' + x[2].fallback + ':' + x[2].saved); }
+      { const e = env({ shipped: false }); await e.f.openApp('budget'); r.none = { log: e.log, recs: e.recs.map(x => x[0] + ':' + x[1]) }; }
+      return { ok: true, value: r }; } catch (e) { return { ok: false, error: String(e && e.stack || e) }; } })();
+    const v = out.value || {};
+    C.ok('the platform lists the composer and the apps made from views, and nothing else: not Budget, the demo, or a copy or an instance of Budget',
+      out.ok && JSON.stringify(v.list) === JSON.stringify(['composer', 'user:mine']) && v.def === 'composer' && v.launch === null, out.error || JSON.stringify(v.list));
+    C.ok('...Budget, the demo, a copy, an instance and a trial are paused; the composer and an app made from views are not', out.ok && JSON.stringify(v.paused) === JSON.stringify([true, true, true, true, true, false, false]), JSON.stringify(v.paused));
+    C.ok('a Budget or demo launcher gets no launch and no acknowledgement, so it closes the platform as it does any it was not confirmed by',
+      out.ok && ['budget', 'exp7'].every(a => v['launch_' + a].launch === null && v['launch_' + a].ack === null && v['launch_' + a].list.join() === 'composer,user:mine'), JSON.stringify([v.launch_budget, v.launch_exp7]));
+    C.ok('mounting a paused app is refused at the mount, recorded as app_boundary with paused, and runs nothing of it',
+      out.ok && v.mount.log.length === 0 && v.mount.mounting === false && v.mount.recs.length === 5 && v.mount.recs.every(x => /^app_boundary:rejected:(budget|exp7|user:cp|user:inst|try:inst):true$/.test(x)), JSON.stringify(v.mount));
+    C.ok('opening Budget or the demo opens the composer, recorded', out.ok && JSON.stringify(v.open.log) === JSON.stringify(['mount:composer']) && v.open.recs.join() === 'app_boundary:rejected,open_app:info'
+      && JSON.stringify(v.openDemo) === JSON.stringify(['mount:composer']), JSON.stringify(v.open));
+    C.ok('a saved last app that is paused opens the composer, recorded, and reading it writes nothing', out.ok && v.last === 'composer' && v.lastRec.join() === 'last_app:info:composer:budget', JSON.stringify(v.lastRec));
+    C.ok('with no composer shipped and no apps of your own, nothing mounts: the open fails, recorded, and the Apps picker shows',
+      out.ok && JSON.stringify(v.none.log) === JSON.stringify(['picker']) && v.none.recs.join() === 'app_boundary:rejected,open_app:info,open_app:fail', JSON.stringify(v.none)); }
   return C;
 }
