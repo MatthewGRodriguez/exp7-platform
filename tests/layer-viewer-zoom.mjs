@@ -8,6 +8,8 @@
  *   the scene, a pinch or a button keeps the point under the fingers where it is, and zoom 1 is the screen centred;
  * - 1.8.189 (smooth zoom): the cull that keeps a zoomed load to what the screen shows (taken out of the lean and run alone: what it drops, what it must keep), the margin of the
  *   drawn picture and when a pan or a zoom needs a new one, and that the gesture path draws nothing while input is going on;
+ * - 1.8.190 (levels of detail baked ahead of time): the levels, the level drawn at each zoom (and that a broken choice fails the check), a zoomed frame that only
+ *   transforms and places a baked level, the gesture and commit paths, the bake, a new screen size, and the way back to 100%;
  * - opt in: the platform reads zoom only when it is exactly true; the viewer launcher passes it only when its CONTENT.zoom is exactly true;
  * - the pieces a WebKit zoom needs are present: pointer events, Safari's gesture events, ctrl or meta + wheel, touch-action none, a recorded failure. */
 import fs from 'node:fs';
@@ -87,6 +89,37 @@ export async function layerViewerZoom(launcherSrc, open) {
     && /VZ\.hold=anim\?200:VZ\.IDLE/.test(text) && /VZ\.hold=40/.test(text));
   C.ok('the preview and the buttons are coalesced to one per frame (requestAnimationFrame), and the CSS transform is cleared in the frame the new picture is drawn (not two frames later)', /function vzTo\(w,anim\)\{[^}]*VZ\.dirty=true;[^}]*if\(!VZ\.raf\)VZ\.raf=requestAnimationFrame\(vzFlush\)/.test(text) && /function vzSwap\(\)\{if\(VZ\.swap\)return;VZ\.swap=requestAnimationFrame\(\(\)=>\{VZ\.swap=0;vzPreview\(false\)\}\)\}/.test(text) && !/vzFrames\(2\)/.test(text.slice(a, a + 60000)));
   C.ok('a pan at the zoom already drawn reuses the layout, the margin comes through View.show with a viewport and cull, and a refill during a gesture waits for the margin to be nearly used up', /cull:true,layout:lay/.test(text) && /L=opt\.layout\|\|useLayout\(root,W\)/.test(text) && /VZ\.lay=lk&&r\.L\?\{key:lk,L:r\.L\}:null/.test(text) && /vzActive\(\)&&!VZ\.busy&&!VV\.drawing&&vzLow\(\)/.test(text));
+  /* ---- 1.8.190: levels of detail baked ahead of time ---- */
+  const la = text.indexOf('function vzLodLevels('), lb = text.indexOf('async function vzBake(');
+  C.ok('1.8.190: the lean has the level functions (vzLodLevels, vzLodPick, vzLodDrop)', la > 0 && lb > la && /function vzLodPick\(/.test(text) && /function vzLodDrop\(/.test(text), sj([la, lb]));
+  if (la > 0 && lb > la) {
+    const lx = { Math }; vm.createContext(lx);
+    const mk = src => vm.runInContext(src + ';({vzLodLevels,vzLodPick})', lx);
+    const P = mk(text.slice(la, lb)); P.VZ = null;
+    const levels = P.vzLodLevels();
+    C.ok('1.8.190: the baked levels are 2, 4 and 8, rising, and the last is the zoom limit (8)', sj(levels) === sj([2, 4, 8]) && levels[levels.length - 1] === Z.VZ.MAX, sj(levels));
+    const pick = (Q, z, have) => { lx.VZ = { lods: Object.fromEntries(have.map(l => [l, {}])) }; return vm.runInContext('vzLodPick(' + z + ')', lx); };
+    const all = [2, 4, 8];
+    const table = [[1.01, 2], [1.6, 2], [2, 2], [2.01, 4], [2.5, 4], [3.3, 4], [4, 4], [4.01, 8], [5.5, 8], [8, 8]];
+    const got = table.map(([z]) => pick(P, z, all));
+    C.ok('1.8.190: the level drawn is the coarsest baked level at least as fine as the zoom (never stretched past the zoom it was baked for), so 2x, 4x and 8x draw their own level', sj(got) === sj(table.map(([, l]) => l)), sj(got));
+    let never = true; for (let z = 1.05; z <= 8.0001; z += 0.05) { const l = pick(P, z, all); if (!(l >= z - 1e-9)) never = false; }
+    C.ok('1.8.190: at every zoom from 1.05 to 8 the level drawn was baked at that zoom or finer (a level is never magnified)', never);
+    C.ok('1.8.190: a level that is not baked is not picked (only baked levels are drawn)', pick(P, 1.6, [4, 8]) === 4 && pick(P, 3, [8]) === 8 && pick(P, 3, []) === 0, sj([pick(P, 1.6, [4, 8]), pick(P, 3, [8]), pick(P, 3, [])]));
+    /* mutation: a pick that always takes level 2 magnifies it past 2x, and one that always takes 8 is not the coarsest; the checks above must fail on both */
+    /* each mutant runs in its own context: a later script in the same context would replace the earlier vzLodPick */
+    const mut = body => { const c = { Math }; vm.createContext(c); vm.runInContext(text.slice(la, lb).replace(/function vzLodPick\(z\)\{/, 'function vzLodPick(z){' + body), c);
+      return (z, have) => { c.VZ = { lods: Object.fromEntries(have.map(l => [l, {}])) }; return vm.runInContext('vzLodPick(' + z + ')', c); }; };
+    const m1 = mut('return VZ.lods[2]?2:0;'), m2 = mut('return VZ.lods[8]?8:0;');
+    const g1 = table.map(([z]) => m1(z, all)), g2 = table.map(([z]) => m2(z, all));
+    C.ok('1.8.190 mutation: with the level choice broken (always level 2, or always level 8) the level table no longer holds', sj(g1) !== sj(table.map(([, l]) => l)) && sj(g2) !== sj(table.map(([, l]) => l)) && m1(8, all) === 2 && m2(2, all) === 8, sj([g1, g2]));
+  }
+  const live = text.slice(text.indexOf('function vzLive(){'), text.indexOf('function vzLeave(){'));
+  C.ok('1.8.190: a zoomed frame sets the root group transform (scale z / level about the stage corner) and places the baked level; it lays out nothing and loads no scene', /s\.setGroupTransform\(0,\[k,0,0,k\],\[P\[0\],P\[1\]\]\)/.test(live) && /const l=vzLodPick\(w\.z\)/.test(live) && /VV\.vm\.r\.layout\(\[\{scene:s,/.test(live) && !/fullDL|\.load\(|Exp7VM\.layout|viewerDraw\(/.test(live), live.slice(0, 200));
+  C.ok('1.8.190: once the levels are baked, the gesture frame draws the level (no CSS preview) and the commit only saves (no redraw after the gesture)', /function vzFlush\(\)\{VZ\.raf=0;if\(!VZ\.dirty\)return;VZ\.dirty=false;if\(VZ\.baked&&!VZ\.anim\)\{[^}]*\}vzLive\(\)\}else if\(VZ\.baked&&VZ\.anim\)\{vzAnimStart\(\)\}else vzPreview\(VZ\.anim\)/.test(text) && /async function vzCommit\(\)\{[^\n]*\n if\(VZ\.baked\)\{vzSave\(\);return\}/.test(text));
+  C.ok('1.8.190: the bake runs after the first draw, one level at a time with a pause between, and a failed bake is recorded (viewer_zoom fail, CONTEXT_FAILED viewer:zoom) and leaves the 1.8.189 path', /setTimeout\(vzBake,0\)/.test(text) && /await vzWait\(0\)\}/.test(text) && /rec\("viewer_zoom","fail",\{why:"levels of detail not baked: "/.test(text) && /VZ\.bakeFailed=true/.test(text) && !/new Worker|OffscreenCanvas/.test(text.slice(la, text.indexOf('function vzReady(){'))));
+  C.ok('1.8.190: a new screen size drops the levels baked for the old one and bakes again after the draw', /if\(VZ\.baked\|\|VZ\.live\)vzLodStale\(\);VZ\.key=key;/.test(text) && /if\(VZ\.stage&&!VZ\.baked&&!VZ\.baking&&!VZ\.bakeFailed\)setTimeout\(vzBake,0\)/.test(text));
+  C.ok('1.8.190: back at 100% the zoom-1 scene is listed again and the canvas backing is its own size (the picture is the unchanged zoom-1 drawing)', /VV\.vm\._lodBack=true\}viewerDraw\(\)\}/.test(text) && /const lodBack=!!this\._lodBack&&!vp;/.test(text) && /if\(lodBack\)this\.placeScenes\(W,VH\);/.test(text));
   /* ---- opt in ---- */
   C.ok('the platform reads zoom only when it is exactly true (a viewer without it has no zoom at all)', /zoom=m\.zoom===true;/.test(text) && /if\(!VIEWER\|\|!VIEWER\.zoom\)return;VZ\.on=true/.test(text) && /const z=u\.fit\?u\.fit\.z:1;/.test(text));
   const lt = fs.readFileSync(path.resolve(path.dirname(lean), '../launcher/exp7-viewer.html'), 'utf8');
