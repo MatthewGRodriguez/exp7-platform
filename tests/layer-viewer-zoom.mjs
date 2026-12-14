@@ -1,4 +1,4 @@
-/* Layer viewer zoom (exp7-platform 1.8.188: zoom and pan for the public viewer, opt in per viewer). Node, no GPU, no DOM: [MOCK].
+/* Layer viewer zoom (exp7-platform 1.8.188: zoom and pan for the public viewer, opt in per viewer; 1.8.189: smooth zoom). Node, no GPU, no DOM: [MOCK].
  * What a browser does with it (drawing, the gestures, Safari) is checked by tools/bench/viewer-zoom.mjs in headless Chrome [MEAS]
  * and by Matthew in Safari and the Shortcuts web view [USER-HW].
  * - the composer's frameOf takes a fit { rect, z }: with none (or z of 1 or less, or something that is not a number) it is the frame it always was; with one the art's
@@ -6,6 +6,8 @@
  *   puts every point at P + z (u - P);
  * - the zoom state's own arithmetic (taken out of the lean and run alone): the range is 1 to MAX, the scene is W1 + (z-1) w1 by H1 + (z-1) h1, a pan never leaves
  *   the scene, a pinch or a button keeps the point under the fingers where it is, and zoom 1 is the screen centred;
+ * - 1.8.189 (smooth zoom): the cull that keeps a zoomed load to what the screen shows (taken out of the lean and run alone: what it drops, what it must keep), the margin of the
+ *   drawn picture and when a pan or a zoom needs a new one, and that the gesture path draws nothing while input is going on;
  * - opt in: the platform reads zoom only when it is exactly true; the viewer launcher passes it only when its CONTENT.zoom is exactly true;
  * - the pieces a WebKit zoom needs are present: pointer events, Safari's gesture events, ctrl or meta + wheel, touch-action none, a recorded failure. */
 import fs from 'node:fs';
@@ -35,8 +37,8 @@ export async function layerViewerZoom(launcherSrc, open) {
   /* ---- the zoom state's arithmetic, out of the lean and run alone ---- */
   const a = text.indexOf('const VZ={'), b = text.indexOf('function vzBase(');
   C.ok('the lean has the zoom block (VZ, vzScene, vzClamp, vzAt)', a > 0 && b > a, sj([a, b]));
-  const ctx = { Math, document: {}, slotEl() { return null; } }; vm.createContext(ctx);
-  const Z = vm.runInContext(text.slice(a, b) + ';({VZ,vzScene,vzE1,vzClamp,vzAt,vzFrac})', ctx);
+  const ctx = { Math, document: {}, window: { devicePixelRatio: 1 }, slotEl() { return null; } }; vm.createContext(ctx);
+  const Z = vm.runInContext(text.slice(a, b) + ';({VZ,vzScene,vzE1,vzClamp,vzAt,vzFrac,vzNeed,vzLow,vzPad,vzActive})', ctx);
   const rect = [14, 14, 1212, 793];
   Z.VZ.stage = { rect, W1: 1240, H1: 821 }; Z.VZ.geo = { W: 1240, vw: 1280, vh: 800 };
   const S = z => Z.vzScene(z);
@@ -58,6 +60,33 @@ export async function layerViewerZoom(launcherSrc, open) {
   C.ok('a pinch or a button keeps the point under the fingers where it is (unless the edge stops it)', keep, kw);
   const c2 = Z.vzClamp(3, -900, -500), fr = Z.vzFrac(c2);
   C.ok('the place kept for a reload (a fraction of the scene) is the centre of the screen', near(fr.fx * S(3).W, 640 - c2.tx, 1e-6) && near(fr.fy * S(3).H, 400 - c2.ty, 1e-6) && fr.z === 3, sj(fr));
+  /* ---- 1.8.189: smooth zoom ---- */
+  const ca = text.indexOf('let CULL=null;'), cb = text.indexOf('function items(b,n)');
+  C.ok('the lean has the cull (CULL and outside) in the views layer, used only while a zoomed load asks for it', ca > 0 && cb > ca && /if\(CULL&&outside\(it\)\) continue;/.test(text) && /CULL=vp&&opt\.cull\?\[-vp\.x-4,-vp\.y-4,-vp\.x\+vp\.w\+4,-vp\.y\+vp\.h\+4\]:null; try\{ this\.s\.load\(fullDL\(L,W,VH\)\); \} finally\{ CULL=null; \}/.test(text), sj([ca, cb]));
+  const cx = { Infinity, Array, Math }; vm.createContext(cx);
+  const K = vm.runInContext(text.slice(ca, cb) + ';({outside,set(c){CULL=c}})', cx), win = [0, 0, 100, 100], sq = (x, y, n) => [['M', x, y], ['L', x + n, y], ['L', x + n, y + n], ['L', x, y + n], ['Z']];
+  K.set(win);
+  const dropped = [['path', sq(200, 200, 10)], ['path', sq(-50, 20, 10)], ['rect', 300, 10, 20, 20], ['rrect', 10, 400, 30, 30, 4], ['stroke', [['M', 120, 0], ['L', 220, 50]], 0, { width: 2 }], ['path', [['M', 10, 300], ['C', 20, 310, 30, 320, 40, 330], ['Z']]]];
+  const kept = [['path', sq(10, 10, 10)], ['path', sq(95, 95, 50)], ['rect', 90, 90, 40, 40], ['rrect', -10, -10, 30, 30, 4], ['stroke', [['M', 110, 50], ['L', 140, 50]], 0, { width: 20 }],
+    ['text', 500, 500], ['path', 'sym'], ['path', [['A', 500, 500, 1]]], ['path', [['M', NaN, 500], ['L', 600, 600]]], ['rect', 'x', 1, 1, 1], ['group', 700, 700]], kept2 = [['path', [['M', 5, 5], ['A', 1, 1, 1]]], ['path', []]];
+  C.ok('the cull drops only what is wholly outside the screen window (paths, strokes counting their width, rects, rrects)', dropped.every(it => K.outside(it) === true), sj(dropped.filter(it => K.outside(it) !== true)));
+  C.ok('the cull keeps what touches the window, what it cannot bound (a segment it does not know, a number that is not finite, text, any other item) and nothing that is not an item list', kept.concat(kept2).every(it => K.outside(it) === false), sj(kept.concat(kept2).filter(it => K.outside(it) !== false)));
+  const pad = Z.vzPad({ vw: 1280, vh: 800 });
+  C.ok('the margin of a drawn picture is about 4% of the screen, whole pixels, and its backing stays within the pixel budget (no margin on a huge or very dense screen)', pad.x === 51 && pad.y === 32 && Number.isInteger(pad.x) && (1280 + 2 * pad.x) * (800 + 2 * pad.y) <= Z.VZ.PX && sj(Z.vzPad({ vw: 4000, vh: 3000 })) === sj({ x: 0, y: 0 }), sj([pad, Z.vzPad({ vw: 4000, vh: 3000 })]));
+  const V = Z.VZ; V.pad = { x: 51, y: 32 };
+  const setS = (c, w) => { V.c = Object.assign({}, c); V.want = Object.assign({}, w); };
+  setS({ z: 4, tx: -900, ty: -500 }, { z: 4, tx: -900, ty: -500 }); const n0 = Z.vzNeed(), l0 = Z.vzLow();
+  setS({ z: 4, tx: -900, ty: -500 }, { z: 4, tx: -920, ty: -510 }); const n1 = Z.vzNeed();
+  setS({ z: 4, tx: -900, ty: -500 }, { z: 4, tx: -930, ty: -500 }); const n2 = Z.vzNeed(), l2 = Z.vzLow();
+  setS({ z: 4, tx: -900, ty: -500 }, { z: 4, tx: -945, ty: -500 }); const l3 = Z.vzLow();
+  setS({ z: 4, tx: -900, ty: -500 }, { z: 5, tx: -900, ty: -500 }); const n4 = Z.vzNeed(), l4 = Z.vzLow();
+  setS({ z: 1, tx: 20, ty: 0 }, { z: 1, tx: 20, ty: 0 }); const n5 = Z.vzNeed();
+  C.ok('a new picture is needed when the zoom differs, or the pan has used up half the margin; a pan of less than that is a CSS move only; at 100% there is nothing to refill', n0 === false && l0 === false && n1 === false && n2 === true && l2 === false && l3 === true && n4 === true && l4 === false && n5 === false, sj([n0, l0, n1, n2, l2, l3, n4, l4, n5]));
+  C.ok('nothing draws while input is going on and for a moment after: draws wait for no pointers, no gesture and an idle time (130 ms after a wheel, 200 ms after a button, 40 ms after release)',
+    /IDLE:130/.test(text) && /function vzTick\(\)\{VZ\.timer=0;if\(!VZ\.on\|\|!VV\.drawn\|\|!VZ\.stage\|\|vzActive\(\)\)return;const idle=performance\.now\(\)-VZ\.last;if\(idle<VZ\.hold\)\{vzSchedule\(VZ\.hold-idle\);return\}if\(VV\.drawing\)\{vzSchedule\(30\);return\}if\(vzNeed\(\)\)vzCommit\(\)\}/.test(text)
+    && /VZ\.hold=anim\?200:VZ\.IDLE/.test(text) && /VZ\.hold=40/.test(text));
+  C.ok('the preview and the buttons are coalesced to one per frame (requestAnimationFrame), and the CSS transform is cleared in the frame the new picture is drawn (not two frames later)', /function vzTo\(w,anim\)\{[^}]*VZ\.dirty=true;[^}]*if\(!VZ\.raf\)VZ\.raf=requestAnimationFrame\(vzFlush\)/.test(text) && /function vzSwap\(\)\{if\(VZ\.swap\)return;VZ\.swap=requestAnimationFrame\(\(\)=>\{VZ\.swap=0;vzPreview\(false\)\}\)\}/.test(text) && !/vzFrames\(2\)/.test(text.slice(a, a + 60000)));
+  C.ok('a pan at the zoom already drawn reuses the layout, the margin comes through View.show with a viewport and cull, and a refill during a gesture waits for the margin to be nearly used up', /cull:true,layout:lay/.test(text) && /L=opt\.layout\|\|useLayout\(root,W\)/.test(text) && /VZ\.lay=lk&&r\.L\?\{key:lk,L:r\.L\}:null/.test(text) && /vzActive\(\)&&!VZ\.busy&&!VV\.drawing&&vzLow\(\)/.test(text));
   /* ---- opt in ---- */
   C.ok('the platform reads zoom only when it is exactly true (a viewer without it has no zoom at all)', /zoom=m\.zoom===true;/.test(text) && /if\(!VIEWER\|\|!VIEWER\.zoom\)return;VZ\.on=true/.test(text) && /const z=u\.fit\?u\.fit\.z:1;/.test(text));
   const lt = fs.readFileSync(path.resolve(path.dirname(lean), '../launcher/exp7-viewer.html'), 'utf8');

@@ -1,4 +1,4 @@
-/* Browser check for viewer zoom (exp7-platform 1.8.188): the Christmas party floor plan's public viewer, zoomed, in headless Chrome.
+/* Browser check for viewer zoom (exp7-platform 1.8.189; zoom itself came in 1.8.188): the Christmas party floor plan's public viewer, zoomed, in headless Chrome.
  *   CH=/usr/bin/google-chrome PUPPETEER_DIR=... node tools/bench/viewer-zoom.mjs --lean LEAN --viewer VIEWER.html [--base-lean LEAN_1.8.187] [--base-png FILE.png] [--shots DIR] [--out FILE.json]
  * The viewer file is exp7-app-data viewers/christmas-party-floor-plan.html (with zoom:true). The platform is served from the local lean (the viewer still
  * SHA-256 checks it); the pack comes from the public atlas repo (network). The page is loaded from http://127.0.0.1, in a sandboxed iframe (null origin)
@@ -44,7 +44,7 @@ async function open(o) {
 }
 const png = f => { const m = fs.readFileSync(f); return crypto.createHash('sha256').update(m).digest('hex'); };
 const hideCtl = (T, h) => T().evaluate(h => { const e = document.getElementById('vzoom'); if (e) e.style.visibility = h ? 'hidden' : ''; }, h);
-const st = T => T().evaluate(() => ({ z: +VZ.c.z.toFixed(3), tx: Math.round(VZ.c.tx), ty: Math.round(VZ.c.ty), fails: Exp7Fail.records().map(r => r.context + ': ' + String(r.detail).slice(0, 80)), msg: document.getElementById('vzMsg').textContent, tf: document.querySelector('.viewerPage canvas').style.transform }));
+const st = T => T().evaluate(() => ({ z: +VZ.want.z.toFixed(3), tx: Math.round(VZ.want.tx), ty: Math.round(VZ.want.ty), cz: +VZ.c.z.toFixed(3), fails: Exp7Fail.records().map(r => r.context + ': ' + String(r.detail).slice(0, 80)), msg: document.getElementById('vzMsg').textContent, tf: document.querySelector('.viewerPage canvas').style.transform }));
 const geo = T => T().evaluate(() => { const L = VV.vm.L, S = vzScene(VZ.c.z); return { dW: L.W - S.W, dH: L.H - S.H }; });
 
 /* 1. zoom off: the viewer without zoom is the platform's own drawing; zoom on at 1 is that drawing, pixel for pixel */
@@ -74,7 +74,11 @@ const cdp = await v.pg.createCDPSession();
 for (let i = 0; i < 6; i++) { await cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 500, y: 300, deltaX: 0, deltaY: -40, modifiers: 2 }); await sleep(20); }
 await sleep(200); await hideCtl(T, true); const pre = await v.shot('pre.png'); await T().evaluate(() => vzCommit()); await sleep(1200); const post = await v.shot('post.png'); await hideCtl(T, false);
 await T().evaluate(() => { window.vzSchedule = window.__vzs; });
-res.preview_vs_commit = { pre: png(pre), post: png(post) }; /* compared as blurred pictures by the reader; the shot files are kept in --shots */
+const bl = await v.pg.evaluate(async (a, b) => { const ld = async (f, dx) => { const i = new Image(); i.src = 'data:image/png;base64,' + f; await i.decode(); const c = document.createElement('canvas'); c.width = Math.ceil(i.width / 8); c.height = Math.ceil(i.height / 8); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, dx / 8, 0, c.width, c.height); return x.getImageData(4, 4, c.width - 8, c.height - 8).data; };
+  const A = await ld(a, 0), mad = B => { let d = 0; for (let i = 0; i < A.length; i += 4) d += Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]); return d / (A.length / 4) / 3; };
+  return { aligned: mad(await ld(b, 0)), jump8: mad(await ld(b, 8)), jump16: mad(await ld(b, 16)) }; }, fs.readFileSync(pre).toString('base64'), fs.readFileSync(post).toString('base64'));
+res.preview_vs_commit = { pre: png(pre), post: png(post), mean_abs_diff_downscaled_8x: bl };
+ck('the sharp picture lands where the preview was (a shift of 8 px would show as a clearly bigger difference than none: no jump)', bl.aligned < bl.jump8 * 0.8 && bl.jump8 < bl.jump16, bl);
 await T().evaluate(() => vzReset()); await sleep(900);
 /* 4. pinch with real touch events (CDP), pan, wheel, gesture events, double tap, keys */
 const tp = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p[0], y: p[1], id: i })) });
@@ -94,6 +98,27 @@ await v.pg.keyboard.press('='); await sleep(900); const k1 = (await st(T)).z; aw
 ck('keys: + zooms in, - out, 0 resets', k1 > 1 && k2 === 1 && (await st(T)).z === 1, [k1, k2]);
 await T().evaluate(() => { const r = document.querySelector('.viewerPage canvas').getBoundingClientRect(); window.__c = [r.left + 400, r.top + 300]; });
 const c = await T().evaluate(() => window.__c); await v.pg.mouse.click(c[0], c[1]); await sleep(80); await v.pg.mouse.click(c[0], c[1]); await sleep(900); s = await st(T); ck('a double click zooms to 250% at the point', Math.abs(s.z - 2.5) < 0.01, s);
+await T().evaluate(() => vzReset()); await sleep(900);
+/* 4b. 1.8.189: the gesture path. Count and time every draw; a wheel stream and a pan must not draw mid-gesture, and a pan at a drawn zoom is CSS only */
+await T().evaluate(() => { window.__shows = []; const o = VV.vm.show; VV.vm.show = function (cv, m, W, opt) { const t0 = performance.now(), n = __shows.length; __shows.push({ t: t0, ms: 0, vp: !!(opt && opt.viewport), cull: !!(opt && opt.cull) }); const p = o.apply(this, arguments); Promise.resolve(p).finally(() => { __shows[n].ms = +(performance.now() - t0).toFixed(1); }); return p; };
+  window.__lt = []; try { new PerformanceObserver(l => { for (const e of l.getEntries()) __lt.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ entryTypes: ['longtask'] }); } catch (e) { } });
+await T().evaluate(() => vzReset()); await sleep(900);
+for (const z of [2, 4, 8]) { await T().evaluate(z => { __shows.length = 0; const g = VZ.geo, S = vzScene(z); VZ.want = vzClamp(z, Math.round(g.vw / 2 - 0.4 * S.W), Math.round(g.vh / 2 - 0.5 * S.H)); VZ.last = 0; vzCommit(); }, z); await sleep(1500);
+  const sh = await T().evaluate(() => __shows.filter(x => x.vp)); (res.commit_ms = res.commit_ms || {})[z + 'x'] = sh.map(x => x.ms);
+  ck('a commit at ' + z + 'x is one cull draw with a viewport (items outside the screen are not tessellated)', sh.length === 1 && sh[0].cull, sh); }
+await T().evaluate(() => vzReset()); await sleep(900);
+await T().evaluate(() => { const g = VZ.geo, S = vzScene(4); VZ.want = vzClamp(4, Math.round(g.vw / 2 - 0.5 * S.W), Math.round(g.vh / 2 - 0.5 * S.H)); VZ.last = 0; vzCommit(); }); await sleep(1500);
+await T().evaluate(() => { __shows.length = 0; __lt.length = 0; window.__t0 = performance.now(); });
+const px0 = await T().evaluate(() => ({ tx: VZ.want.tx, ty: VZ.want.ty, cx: VZ.c.tx })); await tp('touchStart', [[600, 400]]); for (let i = 1; i <= 10; i++) { await tp('touchMove', [[600 + i * 2, 400 + i]]); await sleep(16); }
+const mid = await T().evaluate(() => ({ shows: __shows.length, tf: document.querySelector('.viewerPage canvas').style.transform })); await tp('touchEnd', []); await sleep(120);
+const aft = await T().evaluate(() => ({ shows: __shows.length, tx: VZ.want.tx, cz: VZ.c.z }));
+ck('a pan inside the margin of the drawn picture (20 px) is a CSS move only (no draw during it or right after it)', mid.shows === 0 && aft.shows === 0 && aft.tx > px0.tx + 12 && /translate/.test(mid.tf), { px0, mid, aft });
+await sleep(900);
+await T().evaluate(() => { __shows.length = 0; __lt.length = 0; });
+for (let i = 0; i < 40; i++) { await cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 640, y: 400, deltaX: 0, deltaY: i < 20 ? -30 : 30, modifiers: 2 }); await sleep(16); }
+const stream = await T().evaluate(() => ({ shows: __shows.length, lt: __lt.slice() })); await sleep(1500); const settled = await T().evaluate(() => ({ shows: __shows.length, ms: __shows.map(x => x.ms), z: VZ.c.z, wz: VZ.want.z }));
+ck('a 40-event wheel stream (0.7 s) draws nothing while it runs and once after it stops, at the zoom asked', stream.shows === 0 && settled.shows === 1 && Math.abs(settled.z - settled.wz) < 1e-9, { stream, settled });
+res.long_tasks_during_wheel_stream = stream.lt; res.wheel_commit_ms = settled.ms;
 await T().evaluate(() => vzReset()); await sleep(900);
 /* 5. a zoomed draw that throws: recorded, said on screen, the whole plan again, no silent fallback; and it works again after */
 await T().evaluate(() => { const o = VV.vm.show; let n = 0; VV.vm.show = function (cv, m, W, opt) { if (opt && opt.viewport && n++ === 0) return Promise.reject(new Error('forced zoom failure (test)')); return o.apply(this, arguments); }; });
