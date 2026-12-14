@@ -100,7 +100,7 @@ export async function layerLang(load) {
   C.ok('Exp7Lang starts (language version 15: days of the calendar)', (await L.ready) === true && L.status() === 'ready' && L.version() === 15, L.status());
   C.ok('Exp7Fail knows CIRCUIT_INVALID and CIRCUIT_FAILED', F.CODES.indexOf('CIRCUIT_INVALID') >= 0 && F.CODES.indexOf('CIRCUIT_FAILED') >= 0);
   C.ok('circuit-lang: no throw', !/\bthrow\b/.test(host));
-  C.ok('circuit-lang: one try, around the WebAssembly calls only', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var p = x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
+  C.ok('circuit-lang: one try, around the WebAssembly calls only (1.8.183: the column buffer and the value buffer inside it too)', (host.match(/\btry\s*\{/g) || []).length === 1 && /try \{ \/\* the WebAssembly boundary[^\n]*\n\s*var cp = cols \? x\.circuit_cols[^\n]*\n\s*if \(cols && cp !== 0\)[^\n]*\n\s*var p = cp === 0 \? 0 : x\.circuit_input[^\n]*\n\s*if \(p !== 0\)[^\n]*circuit_run[^\n]*circuit_vals[^\n]*\n\s*\} catch \(e\) \{ trap = e; \}/.test(host));
   C.ok('circuit-lang: no || defaults', !/(?:[^=!<>]=|\breturn)\s[^;\n]*\|\|/.test(host.replace(/\/\*[\s\S]*?\*\//g, '')));
 
   /* language 15 (Exp7 1.8.180): days of the calendar. A day is an int, the days since 1970-01-01; Day and DayText can
@@ -1548,7 +1548,9 @@ Pay.Subscribe(Paid)
       const before = JSON.stringify(A); await fill('fin:new:asset', { name: 'x'.repeat(61), assetKind: 'cash', amount: '10' });
       C.ok('B13: an asset Budget\'s circuit refuses (a name over 60 characters) saves nothing, and the form stays open saying so',
         JSON.stringify(A) === before && !!V.form && V.form.errors[0] === 'The asset was not accepted.' && FF.records().some(x => /budget:AssetForm/.test(x.context)), JSON.stringify([V.form && V.form.errors, FF.records()]).slice(0, 400));
-      V.form = null; delete A.meta.boardIds.asset; FF.clear(); const before2 = JSON.stringify(A); await fill('fin:new:asset', { name: 'Savings', assetKind: 'cash', amount: '10' });
+      /* 1.8.185: a change made to the atlas outside Budget's store bumps rev, as the store's own saves do (BudgetFlows.applyOpsTo);
+         the atlas kept in circuit-wasm (Exp7Lang.keep) is sent again whole when rev moves without budgetSynced */
+      V.form = null; delete A.meta.boardIds.asset; A.rev++; FF.clear(); const before2 = JSON.stringify(A); await fill('fin:new:asset', { name: 'Savings', assetKind: 'cash', amount: '10' });
       C.ok('B13: with no asset board in the atlas, a new asset is refused: nothing saved, and the form says the asset was not accepted',
         JSON.stringify(A) === before2 && !!V.form && V.form.errors[0] === 'The asset was not accepted.', JSON.stringify([V.form && V.form.errors]));
       V.form = null; }

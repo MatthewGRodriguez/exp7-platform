@@ -275,7 +275,7 @@ def extract(html: bytes, out: Path, meta: dict) -> dict:
             },
             {
                 "shared": "jr-asset-sizes",
-                "reason": "Only window.JR_WASM_BYTES / JR_FONT_* labels. JR_WASM_BYTES is stale (208675) and is not used to load the wasm; the live wasm is 283095 bytes.",
+                "reason": "Only window.JR_WASM_BYTES / JR_FONT_* labels: the decoded sizes of jr-wasm, jr-font and jr-font-bold (since 1.8.184; tools/build_manifest.py --check compares them with the embedded bytes). Nothing loads by them.",
             },
             {
                 "shared": "jfactor / JFExp6GPU",

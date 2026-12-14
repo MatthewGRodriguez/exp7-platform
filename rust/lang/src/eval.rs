@@ -160,7 +160,7 @@ impl<'a> Ev<'a> {
         let t = match self.types.path_ty(path) { Some(t) => t, None => return hard("TYPE", pos, format!("{} has no type", shown(path))) };
         // an option field whose record is there and whose key isn't: the empty option (a null is there, and doesn't fit)
         if let (Ty::Opt(_), Some((k, parent))) = (&t, path.split_last()) {
-            if let Some(Val::Rec(r)) = self.read(parent) { if r.get(k).is_none() { return Ok(Val::Bool(false)); } }
+            if self.peek(parent, |v| matches!(v, Some(Val::Rec(r)) if r.get(k).is_none())) { return Ok(Val::Bool(false)); }
         }
         let raw = match self.read(path) { Some(v) => v, None => return soft("MISSING", pos, format!("{} isn't in the Atlas", shown(path))) };
         match self.types.from_json(&raw, &t, 0) { Some(v) => Ok(v), None => soft("SHAPE", pos, format!("{} isn't {}", shown(path), t.show())) }
@@ -186,6 +186,15 @@ impl<'a> Ev<'a> {
         }
         Some(base)
     }
+    /// What `read` would give, lent to `f` instead of cloned when no staged write lies inside it (Step 1, exp7 1.8.185:
+    /// a set on Atlas.items/K no longer copies all of Atlas.items to see that it is a record).
+    fn peek<T>(&self, path: &[String], f: impl FnOnce(Option<&Val>) -> T) -> T {
+        for (p, v) in &self.tx.writes {
+            if path.starts_with(p) { return f(walk(v, &path[p.len()..])); }
+        }
+        if self.tx.writes.iter().any(|(p, _)| p.len() > path.len() && p.starts_with(path)) { let v = self.read(path); return f(v.as_ref()); }
+        f(walk(self.atlas, path))
+    }
     fn write(&mut self, path: &[String], val: Val, pos: Pos) -> R<()> {
         let missing = |p: &[String]| format!("{} isn't in the Atlas", shown(p));
         for (p, v) in self.tx.writes.iter_mut() {
@@ -194,11 +203,12 @@ impl<'a> Ev<'a> {
             }
         }
         let parent = &path[..path.len() - 1];
-        let ok = match self.read(parent) {
+        let last = &path[path.len() - 1];
+        let ok = self.peek(parent, |v| match v {
             Some(Val::Rec(_)) => true,
-            Some(Val::List(l)) => matches!(index_of(&path[path.len() - 1]), Some(i) if i < l.len()),
+            Some(Val::List(l)) => matches!(index_of(last), Some(i) if i < l.len()),
             _ => false,
-        };
+        });
         if !ok { return soft("MISSING", pos, missing(parent)); }
         self.tx.writes.retain(|(p, _)| !p.starts_with(path));
         self.tx.writes.push((path.to_vec(), val));
@@ -283,7 +293,7 @@ impl<'a> Ev<'a> {
                         Seg::Lit(k) => path.push(k.clone()),
                         Seg::Ex(e) => { let x = self.expr(e)?; path.push(self.seg(&x, pos_of(e))?); }
                         // `?` (language 13): the option there must be full; saved, it is its value, so no key is added
-                        Seg::Opt => if matches!(self.read(&path), None | Some(Val::Null)) { return soft("MISSING", pos, format!("{} is empty", shown(&path))); },
+                        Seg::Opt => if self.peek(&path, |v| matches!(v, None | Some(Val::Null))) { return soft("MISSING", pos, format!("{} is empty", shown(&path))); },
                     }
                 }
                 let val = self.expr(v)?;
@@ -751,7 +761,7 @@ impl<'a> Ev<'a> {
         }
         if crate::check::builtin(name).is_some() {
             if !named.is_empty() { return hard("ARITY", pos, format!("{} has no named parameters", name)); }
-            if name == "Sleep" { return hard("SUSPENDS", pos, "Sleep outside a task".into()); }
+            if name == "Sleep" || crate::task::is_host(name) { return hard("SUSPENDS", pos, format!("{} outside a task", name)); }
             return builtin(name, args, pos);
         }
         if self.decls.iter().any(|d| matches!(d, Decl::Func { name: n, effects, .. } if n == name && crate::check::suspends(effects))) {
@@ -1113,6 +1123,17 @@ fn builtin(name: &str, a: Vec<Val>, pos: Pos) -> R<Val> {
         ("Weekday", [Val::Int(n)]) => Ok(Val::Int((n.rem_euclid(7) + 4) % 7)),
         ("MonthDay", [Val::Int(n)]) => Ok(Val::Int(civil_from_days(*n).2)),
         ("MonthLength", [Val::Int(n)]) => { let (y, m, _) = civil_from_days(*n); Ok(Val::Int(month_length(y, m))) }
+        ("BitAnd", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(x & y)),
+        ("BitOr", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(x | y)),
+        ("BitXor", [Val::Int(x), Val::Int(y)]) => Ok(Val::Int(x ^ y)),
+        ("BitNot", [Val::Int(x)]) => Ok(Val::Int(!x)),
+        ("PopCount", [Val::Int(x)]) => Ok(Val::Int(x.count_ones() as i64)),
+        // bits shifted past either end are gone; ShiftRight keeps the sign, ShiftRightLogical fills with zeros
+        ("ShiftLeft" | "ShiftRight" | "ShiftRightLogical", [Val::Int(_), Val::Int(n)]) if !(0..=63).contains(n) =>
+            soft("SHIFT", pos, format!("{} by {}: a shift is by 0 to 63", name, n)),
+        ("ShiftLeft", [Val::Int(x), Val::Int(n)]) => Ok(Val::Int(x.wrapping_shl(*n as u32))),
+        ("ShiftRight", [Val::Int(x), Val::Int(n)]) => Ok(Val::Int(x >> *n as u32)),
+        ("ShiftRightLogical", [Val::Int(x), Val::Int(n)]) => Ok(Val::Int(((*x as u64) >> *n as u32) as i64)),
         _ => wrong(),
     }
 }

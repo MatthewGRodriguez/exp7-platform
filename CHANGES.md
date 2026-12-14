@@ -749,3 +749,59 @@
 - `rust/lang/tests/lang.rs`: `calendar_days`: known days, leap days, text that isn't a day, every day of 1600 to 2400 there and back, the ends, ints far past 9999, and the brackets and failure-context checks.
 - Build: rustc 1.97.0, wasm32-unknown-unknown, wasm-opt version_123 (binaryen 123.0.0) via `rust/tools/build_lang.sh` (main rebuilt byte for byte first, `371fc296...`): `rust/web/circuit.wasm` 390,236 bytes, sha256 `771eb8b01d891570351aa25efcb5ca1a87247a0baa03ad3a67a0f511ba91df55`, embedded in the exp7-platform 1.8.180 lean by `tools/embed_lang.py`.
 - `tests/layer-lang.mjs`: the language is version 15; an app record written for language 14 is refused; the calendar built-ins held against JavaScript's calendar for every day from 2023-10-24 to 2028-03-10, and their failures. `tests/layer-composer.mjs`: its made-up app records are language 15.
+
+## 2026-12-13 — runtime upgrade phase 1: bitwise built-ins, lowering, bounded passes (exp7-platform 1.8.181)
+
+- `rust/lang/src/check.rs`, `rust/lang/src/eval.rs`: built-ins `BitAnd`, `BitOr`, `BitXor`, `BitNot`, `PopCount` (int to int) and the failable `ShiftLeft[]`, `ShiftRight[]` (arithmetic), `ShiftRightLogical[]`; a count outside 0..63 fails (`SHIFT`). `VERSION` stays 14 (additive; an app record must name the running language exactly).
+- `rust/lang/tests/lang.rs`: three tests (the operations, checked at load, a full adder as a combinational circuit). `cargo test`: 65 passed.
+- `rust/web/circuit.wasm`: rebuilt with `rust/tools/build_lang.sh` (rustc 1.97.0, wasm-opt 123), 387,194 B.
+- `tests/layer-lower.mjs` (layer `lower`): exp7-platform's `Exp7Lower` gives JBlueprint's score on 300 random graphs (1,800 scores, NaN where it gives NaN); graphs it can't lower fail alone; a 4-bit adder in the lean; the views runtime stops a pass cascade at 64 and records it.
+
+## 2026-12-13 — runtime upgrade phase 2: three execution tiers (exp7-platform 1.8.182)
+
+- `src/jrender.js`, `rust/web/jrender.classic.js`: `Renderer.prepass`. This is an optional list of `f(encoder)`; `present()` calls each one with its frame command encoder before `beginRenderPass`, so compute work shares the frame's encoder and submit. Nothing is read back per frame. Packed into the lean with `tools/pack.py`; `tools/check_host_sync.py` passes. `provenance/manifest.json` is still stale since 1.8.175 (Phase 4).
+- `tests/layer-exec.mjs` (layer `exec`, 19 checks):
+  - routing;
+  - tier 1 equals one Exp7Lang call per item, and failing items are recorded alone;
+  - tier 2 through a stand-in Worker in its own vm context: same scores, Transferable columns detached on the sender, a refused Worker (SecurityError) falls back to tier 1, a worker that breaks mid-batch is dropped and its part runs on tier 1;
+  - bit kernels and Life on tier 1 when there is no GPU;
+  - the prepass hook in the lean.
+- `tools/bench/chrome-exec.mjs`: real Workers and WebGPU in headless Chrome (SwiftShader). Covers tier 2 vs tier 1 batches, tier 3 bit kernels vs tier 1, a GPU-resident Life attached to the test page's renderer (0 mapAsync during frames, one read equal to the CPU's), and a data: URL page (origin null). Results are in `provenance/bench/phase2-1.8.182-chrome-exec.json`; [MEAS] box only, GPU [MOCK].
+
+## 2026-12-13 — runtime upgrade phase 3: resident circuits, column scores (exp7-platform 1.8.183)
+
+- `rust/lang/src/lib.rs`: resident circuits. New ops: `open` (parse, link and check once, keep under a handle), `atlas_open`, `score_open`, `fire_open`, `score_cols` and `close`.
+  - At most `MAX_RESIDENT` (64) are open; the one used longest ago is closed. A closed handle answers `HANDLE`.
+  - New wasm exports: `circuit_cols(n)` (the float64 column buffer) and `circuit_vals()` (the value buffer).
+  - `VERSION` stays 14.
+- `rust/lang/tests/lang.rs`: 3 tests (resident answers equal the full request's, the bound, `score_cols`). `cargo test`: 68 passed.
+- `rust/web/circuit.wasm`: rebuilt (rustc 1.97.0, wasm-opt 123), 396,889 B.
+- `tests/layer-resident.mjs` (layer `resident`, 18 checks): Budget's real circuit through its handle, handle sharing, the bound, `scoreRows`, `resident`, and `Exp7Codec`.
+- `tests/layer-exec.mjs`: tier-2 batches of 2,500 items (SMALL is now 2,048). `tests/layer-lang.mjs`: the one-try check follows the column buffer.
+- `provenance/bench/phase3-*.json`: the bench re-run back to back with 1.8.177, and the Chrome tier check.
+
+## 2026-12-13 — runtime upgrade phase 4 (exp7-platform 1.8.184): hygiene, provenance, viewer, app-data audit
+
+- `src/jrender.js` header: the core wasm is 302,784 B, sha256 `7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0` (it named an older 299,098 B build). The lean's `jr-asset-sizes` block is corrected in exp7-platform 1.8.184.
+- New `tools/build_manifest.py --lean LEAN [--out OUT] [--check]`: lists every embedded block of the lean (key, size, SHA-256, upstream), checks the blocks built from `src/` and `rust/web/` byte-for-byte, and checks the size labels against the bytes. exp7-platform keeps its output as `docs/build-manifest.json`.
+- `provenance/manifest.json` regenerated with `tools/extract.py --platform` against the phase 4 platform commit, so the testpage layer has a real source sha and release.
+- New `tools/audit-app-data.mjs CHECKOUT [--lean LEAN] [--json OUT]`: a diagnostic schema audit of exp7-app-data. It writes nothing and migrates nothing. The result against `a4fc63e` is in `provenance/audit/exp7-app-data-a4fc63e.json`: 18 ok, 3 info, 0 warnings, 0 errors.
+- New `tests/layer-viewer.mjs` (the `viewer` layer): the public viewer and the platform's viewer code under a stand-in fetch and IndexedDB: tip cache, 403/429 until reset, stale-tip and cached-platform launch, never unverified bytes [MOCK].
+
+
+## 2026-12-13 — runtime upgrade follow-up (exp7-platform 1.8.185)
+
+- `rust/lang`: kept atlas. New ops `atlas_patch` (set, delta, add, remove, drop, put; at most 4,096; what does not fit is listed, nothing applied in part) and `atlas_get`; `"keep":true` on fire_open, score_open and score_cols moves the request's atlas into the resident circuit (not on a REQUEST or HANDLE failure). Reads lend values without cloning (`peek`).
+- `rust/lang`: host jobs. `HostFloats(Job)` / `HostInts(Job)` in `<suspends>` functions read the request's `host` answers after a turn on the clock; a job with no answer fails its task (PENDING) and is listed in the answer's `needs`; a `failed` answer is a HOST fault of that task.
+- `rust/web/circuit.wasm` rebuilt (wasm-opt 123), 407,286 B. `cargo test`: 73 tests (5 new).
+- New layers: `keep` (kept atlas parity with whole-atlas calls, `<decides>` rollback, SHAPE isolation, Budget's revision guard), `jfgpu` (JFEngine on JRender's device, [MOCK] device), `host` (host jobs through Exp7Exec), `codec` (E7C1 opt-in, round trip, ints past 2^53, DATA_MISSING isolation, legacy reads). `lower` checks column form = map form = scoreColumns; `demo` checks the Exp7Lower ranking text; the B13 fixture in `lang` moves `rev` after its in-place change.
+- `tests/bench.mjs`: the old 2,000-item save is refused by Budget's circuit (calendar past 1,000 items); an accepted 2,000-item save is timed whole and kept.
+- `tools/bench/chrome-exec.mjs`: the 2,000-item save (any lean), a host job on real Workers, JFEngine's route, E7C1 through IndexedDB, the null-origin viewer's refusals. Results in `provenance/bench/followup-1.8.185-*.json`.
+- `provenance/manifest.json` regenerated against the follow-up platform commit.
+
+## 2026-12-13 — the runtime upgrade lands on main (exp7-platform 1.8.185; stack 1.8.178 to 1.8.182 renumbered 1.8.181 to 1.8.185)
+
+- Matthew: "Make your work on 182 go into main please" and "and renumber the releases". `upgrade/land-stack-on-main` merges `upgrade/phase4-hygiene` (phases 1 to 4 and the follow-up, #104 to #108) into `main` (language 15, days of the calendar, #109 to #111).
+- Conflicts: `rust/lang/src/check.rs` (built-in table and types: main's `Day`, `DayText`, `Weekday`, `MonthDay`, `MonthLength` kept with the stack's bitwise and `HostFloats`/`HostInts`), `rust/lang/src/eval.rs` (both sets of built-ins), `rust/web/circuit.wasm` (rebuilt from the merged source with `rust/tools/build_lang.sh` and binaryen 123: 411,990 bytes, sha256 10654cbc...), this file (both sides' entries).
+- Renumbered in the lines the stack wrote: comments, test names and version checks (layer-viewer's launcher 1.8.184, resident 1.8.183+, keep 1.8.185+, exec 1.8.182+). layer-lower now expects main's language 15 (the bitwise built-ins add no version). Bench and audit records under `provenance/` keep the old numbers they were written with; exp7-platform `docs/version-lineage.md` has the mapping.
+- cargo test 74 passed; the Node suite against the merged lean passes every layer.
