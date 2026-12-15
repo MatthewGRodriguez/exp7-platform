@@ -612,13 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
-### 2026-12-14 CT, Claude (a person's app runs, 1.8.188)
+### 2026-12-14 CT, Claude (a person's app runs, 1.8.191; renumbered on 2026-12-15 from 1.8.188)
 
 - The test app made in the composer alone after 1.8.187 (a water counter: one view "Water", one layer "Glass") showed what the composer could not do yet: its app had no logic that ran, no data of its own, no text or number parts, no buttons, and the composer could not write its circuit or screens.
 - Matthew, 2026-12-14: "The apps you make are only per test and will disappear for each composer improvement, ok now you can make whatever apps."
-- Done in 1.8.188 (composer 10, language 15, no Rust change), for the first four gaps: an app made from views keeps its own data on this computer (exp7-app-ID-v1), reads its screens from the atlas repo (screens/ID.json, one column a view), shows Heading, Note and Button parts under each view's art, and a Button fires an event of its circuit on a copy of its data, kept all or nothing.
+- Versions: main took 1.8.188 to 1.8.190 (viewer zoom and its levels of detail) while this waited, so Matthew asked (2026-12-15) to fix the versioning and make it "90+ compatible". It is now 1.8.191, built on main's 1.8.190 with all of that kept.
+- Done in 1.8.191 (composer 10, language 15, no Rust change), for the first four gaps: an app made from views keeps its own data on this computer (exp7-app-ID-v1), reads its screens from the atlas repo (screens/ID.json, one column a view), shows Heading, Note and Button parts under each view's art, and a Button fires an event of its circuit on a copy of its data, kept all or nothing.
 - Strict fail and carry on: a screens file that is not one, data that can't be read, a screen's facts, each part and each press are their own fail points, recorded; a part that fails is left out alone and a press that fails changes nothing. Deleting the app deletes its screens file and its database. Apps saved before have no screens and no data and show their art as before.
-- Still open: the composer writes no circuit or screens yet (Save as app writes an empty circuit). That is the next gap, through the agent.
+- Next, in order: layers and groups that hide or show, so pages can be overlapping layers (Matthew, 2026-12-14: "one of the test apps should be about a layer feature where layers can hide"); then the agent writes an app's circuit and screens from the composer (Save as app still writes an empty circuit).
 - Shown: jrender's composer layer (a made-up water counter, and the shell's press, data and delete code run alone) and the full suite.
 
 ### 2026-12-14 CT, Claude (only the composer opens, 1.8.187)
