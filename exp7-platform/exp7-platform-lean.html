@@ -19956,7 +19956,7 @@ async function vzBake(){if(VZ.baking||VZ.baked||!VZ.on||!VZ.stage||VZ.dead||!VV.
    const W=vzScene(l).W,L=window.Exp7VM.layout(viewerStrip(m0,l).m,W);if(!L||L===window.Exp7Fail.FAIL)throw new Error("the view could not be laid out at "+l+"x");
    L.W=W;L.VH=L.H;const b=performance.now();const dl=window.JRViews.fullDL(L,W,L.H);const s=VV.vm.r.createScene(W,L.H);s.load(dl);const c=performance.now();
    if(key!==VZ.key){s.free();vzLodDrop();return}
-   VV.vm.r.sync(s);const d=performance.now(); /* 1.8.192: the level's buffers go to the GPU now, so the first zoomed frame only draws */
+   try{VV.vm.r.sync(s)}catch(x){s.free();throw x}const d=performance.now(); /* 1.8.192: the level's buffers go to the GPU now, so the first zoomed frame only draws; a level that cannot go is freed */
    VZ.lods[l]={s:s,L:L,W:W,H:L.H};VZ.bakeStats[l]={layoutMs:+(b-a).toFixed(1),loadMs:+(c-b).toFixed(1),uploadMs:+(d-c).toFixed(1),dlBytes:vzDlBytes(dl),vertexBytes:s.buf(0).byteLength};
    await vzWait(0)}
   VZ.baked=true;VZ.bakeKey=key;VZ.bakeStats.totalMs=+(performance.now()-t0).toFixed(1);rec("viewer_zoom","info",{baked:VZ.bakeStats});
