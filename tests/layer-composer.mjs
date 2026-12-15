@@ -1398,7 +1398,7 @@ export async function layerComposer(load) {
     C.ok('with no composer shipped and no apps of your own, nothing mounts: the open fails, recorded, and the Apps picker shows',
       out.ok && JSON.stringify(v.none.log) === JSON.stringify(['picker']) && v.none.recs.join() === 'app_boundary:rejected,open_app:info,open_app:fail', JSON.stringify(v.none)); }
 
-  /* 1.8.188 (Matthew 2026-12-14: "only work from the composer and try making a new app only using the composer, improving the
+  /* 1.8.191 (Matthew 2026-12-14: "only work from the composer and try making a new app only using the composer, improving the
    * composer to be able to do so"; a test app, "Water", showed only its art): a person's app runs. Its circuit runs on its own
    * data (the parts it owns, a record), its screens file (screens/ID.json, exp7-screens/1, a screen for each view) gives its
    * parts, Heading, Note and Button only, and a Button fires an event of its circuit. Made-up app, made-up data. */

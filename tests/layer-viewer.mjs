@@ -17,6 +17,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { Checks } from './lib/check.mjs';
 import { leanPath } from './lib/lean.mjs';
+import { layerViewerZoom } from './layer-viewer-zoom.mjs';
 
 const PLAT = '<!doctype html><html><head><title>platform</title></head><body>platform v1.8.184</body></html>';
 const SHA = s => crypto.createHash('sha256').update(s).digest('hex');
@@ -77,7 +78,8 @@ export async function layerViewer() {
   env = { store: new Map(), now: T0, api: () => 429, idb: { none: true } }; o = await open(src, env);
   C.ok('without IndexedDB a 429 says the limit was reached', o.bad && /rate limit/.test(o.status), o.status);
   const lt = fs.readFileSync(lean, 'utf8');
-  C.ok('the platform keeps the tip the viewer hands it (VIEWER.sha, 40 hex) and its own lookup is skipped when there is one', /const sha=typeof m\.sha==="string"&&\/\^\[0-9a-f\]\{40\}\$\/\.test\(m\.sha\)\?m\.sha:null;/.test(lt) && /return Object\.freeze\(\{owner:m\.owner,repo:m\.repo,kind:m\.kind,id:id,ref:ref,path:path,sha:sha\}\)/.test(lt) && /async function viewerLoad\(V\)\{const tip=V\.sha\?\{sha:V\.sha\}:await viewerTip\(V\);/.test(lt));
+  C.ok('the platform keeps the tip the viewer hands it (VIEWER.sha, 40 hex) and its own lookup is skipped when there is one', /const sha=typeof m\.sha==="string"&&\/\^\[0-9a-f\]\{40\}\$\/\.test\(m\.sha\)\?m\.sha:null;/.test(lt) && /return Object\.freeze\(\{owner:m\.owner,repo:m\.repo,kind:m\.kind,id:id,ref:ref,path:path,sha:sha,zoom:zoom\}\)/.test(lt) && /async function viewerLoad\(V\)\{const tip=V\.sha\?\{sha:V\.sha\}:await viewerTip\(V\);/.test(lt));
   C.ok('the platform\'s own lookup says rate limit on a 403 or 429', /r\.status===403\|\|r\.status===429\?"GitHub rate limit reached - try again in a few minutes\."/.test(lt));
+  const Z = await layerViewerZoom(src, open); Z.list && Z.list.forEach(x => C.list.push(x));
   return C;
 }
