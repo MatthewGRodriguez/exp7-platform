@@ -1,4 +1,4 @@
-/* JRender: jrender-exp7/jrender.classic.js + dl-index host (JRender branch dl-index b9423a3 + paint/stroke; exp7-jrender group transforms + wrap baselines; group pose and opacity, shared frames, gradient transforms, tile paint; wasm 302784 B, sha256 7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0) */
+/* JRender: jrender-exp7/jrender.classic.js + dl-index host (JRender branch dl-index b9423a3 + paint/stroke; exp7-jrender group transforms + wrap baselines; group pose and opacity, shared frames, gradient transforms, tile paint; stored levels of detail (loadMesh / exportMesh); wasm 307397 B, sha256 71558bd4a1cdc7dcb6624d8d4f9b6ab367e6085156690267e4680f27d10b5c7f) */
 /* jrender.classic.js: generated from jrender.js by tools/exp7/build_classic.py, then edited by hand for the indexed DL core
    (buffer growth by GPU copy, frame budget); jrender.js was not on this machine. See runtime/DL-INDEX.md. */
 (function (root) {
@@ -10,7 +10,8 @@
 // Builders DL (draw list) and Patch write the binary formats documented in API.md. Per frame, JS only uploads the dirty
 // vertex ranges the wasm reports and issues one draw call per contiguous vertex range (usually one per scene).
 const EV = { ENTER: 1, LEAVE: 2, DOWN: 3, UP: 4, CLICK: 5, SCROLL: 6, WHEEL: 7, KEYDOWN: 8, KEYUP: 9, MOVE: 10, CANCEL: 11, DRAGSTART: 12, DRAG: 13, DRAGEND: 14 };
-const XFERR = { '-1': 'unknown group', '-2': 'not finite', '-5': 'no scene', '-6': 'opacity outside 0..1' };
+const XFERR = { '-1': 'unknown group', '-2': 'not finite', '-3': 'a stored level is not turned or sheared', '-5': 'no scene', '-6': 'opacity outside 0..1' };
+const MESHERR = { '-1': 'not a stored level of this version', '-2': 'wrong length', '-3': 'no scene', '-4': 'a group or vertex the format does not carry', '-6': 'a node is not tessellated: the scene is smaller than what it draws', '-7': 'the root group is transformed' };
 const PATCHERR = { '-3': 'GPOSE rotation or shear on a group with child groups', '-4': 'a group inserted into a rotated or sheared group', '-7': 'GPOSE in a patch with insert, append or remove' };
 const EVNAME = ['', 'enter', 'leave', 'down', 'up', 'click', 'scroll', 'wheel', 'keydown', 'keyup', 'move', 'cancel', 'dragstart', 'drag', 'dragend'];
 const NF = { HIT: 1, HIDDEN: 2, MOVE: 4, XF: 8, DRAG: 16 };      // node flags (DRAG: opt in to drag events and touch drags)
@@ -194,6 +195,12 @@ class Core {
 class DLScene {
   constructor(core, h) { this.core = core; this.x = core.x; this.h = h; this.onevent = null; this.gpu = null; }
   load(dl) { this.core.put(dl instanceof Uint8Array ? dl : dl.bytes()); const r = this.x.jrd_load(this.h); if (r < 0) throw Error('draw list rejected (' + r + ')'); this.kick(); return r; }
+  // 1.8.192 stored levels of detail: a mesh (JRDM) is a scene's vertices and group table made ahead of time. loadMesh replaces the
+  // scene with one and draws it as it is: nothing is tessellated, it has no nodes (no hits, no patches), and only the root group's
+  // transform (axis-aligned scale and move) changes how it lands. exportMesh is the scene as a mesh (a copy). Both throw, nothing
+  // changed, for what the format does not carry.
+  loadMesh(b) { if (!(b instanceof Uint8Array)) throw Error('loadMesh: bytes must be a Uint8Array'); this.core.put(b); const r = this.x.jrd_load_mesh(this.h); if (r < 0) throw Error('stored level rejected (' + r + (MESHERR[r] ? ': ' + MESHERR[r] : '') + ')'); this.kick(); return r; }
+  exportMesh() { const n = this.x.jrd_export_mesh(this.h); if (n < 0) throw Error('level not exported (' + n + (MESHERR[n] ? ': ' + MESHERR[n] : '') + ')'); return this.core.mem(this.x.jrd_ptr(this.h, 7), n).slice(); }
   patch(p) { this.core.put(p instanceof Uint8Array ? p : p.bytes()); const r = this.x.jrd_patch(this.h); if (r < 0) throw Error('patch rejected (' + r + (PATCHERR[r] ? ': ' + PATCHERR[r] : '') + ')'); this.kick(); return r; }
   resize(w, h, dpr) { this.x.jrd_resize(this.h, w, h, dpr); this.w = w; this.hh = h; this.kick(); }
   // kind 0 move, 1 down, 2 up, 3 leave, 4 cancel; mods MOD.* bits
