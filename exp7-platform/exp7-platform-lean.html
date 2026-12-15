@@ -19537,7 +19537,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.191",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.192",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
@@ -19804,7 +19804,7 @@ async function pkgStatus(){const st=await pkgState();const bsha=await sha256byte
  const el=$("pkginfo");if(el)el.textContent=`Active: ${st.active.label}${st.trial?" (TRIAL)":""} · fingerprint ${M.builtinDigestOK?"ok":"MISMATCH"}`;return st}
 
 /* ---- public Exp7 Viewer (1.8.173): no key; raw.githubusercontent.com + tip commit pin ---- */
-const VV={tip:null,art:{},busy:{},vm:null,drawing:false,again:false,v:null,name:null,id:null};
+const VV={tip:null,art:{},busy:{},vm:null,drawing:false,again:false,v:null,name:null,id:null,opening:false};
 /* 1.8.188 (smooth in 1.8.189): zoom and pan for the public viewer. Opt in: window.__exp7Viewer.zoom===true (the viewer launcher passes CONTENT.zoom); any other
    viewer is exactly as before, and at zoom 1 the drawing is the unchanged path (no viewport, no fit). The drawing is vector, so zoom lays the
    view out again, wider, with the art scaled exactly z times about the stage's corner (composer frameOf with fit { rect, z }: the art is
@@ -19880,7 +19880,7 @@ function vzTick(){VZ.timer=0;if(!VZ.on||!VV.drawn||!VZ.stage||vzActive())return;
 function vzRelease(){const n=performance.now();if(!(VZ.anim&&n-VZ.last<50)){VZ.last=n;VZ.hold=40}if(VZ.stage&&(vzNeed()||VZ.timer))vzSchedule(VZ.hold)}
 /* once a frame: the CSS scaling for what is wanted, the buttons; and a pan that is about to show an edge draws again even with a finger down */
 function vzFlush(){VZ.raf=0;if(!VZ.dirty)return;VZ.dirty=false;if(VZ.baked&&!VZ.anim){if(VZ.animRaf){cancelAnimationFrame(VZ.animRaf);VZ.animRaf=0;VZ.animTo=null}vzLive()}else if(VZ.baked&&VZ.anim){vzAnimStart()}else vzPreview(VZ.anim);vzUi();if(vzActive()&&!VZ.busy&&!VV.drawing&&vzLow()&&performance.now()-VZ.doneAt>100)vzCommit()}
-function vzTo(w,anim){if(!VZ.stage||!VZ.geo||!VV.drawn)return;VZ.want=w;VZ.anim=!!anim&&!(VZ.rm&&VZ.rm.matches);VZ.dirty=true;VZ.last=performance.now();VZ.hold=anim?200:VZ.IDLE;if(!VZ.raf)VZ.raf=requestAnimationFrame(vzFlush);if(!VZ.timer)VZ.timer=setTimeout(vzTick,VZ.hold)}
+function vzTo(w,anim){if(!VZ.stage||!VZ.geo||!VV.drawn||VV.opening||VZ.dead)return;VZ.want=w;VZ.anim=!!anim&&!(VZ.rm&&VZ.rm.matches);VZ.dirty=true;VZ.last=performance.now();VZ.hold=anim?200:VZ.IDLE;if(!VZ.raf)VZ.raf=requestAnimationFrame(vzFlush);if(!VZ.timer)VZ.timer=setTimeout(vzTick,VZ.hold)}
 function vzKey(){return"exp7.viewer.zoom:"+VIEWER.owner+"/"+VIEWER.repo+"/"+(VIEWER.path||VIEWER.id)}
 function vzSave(){if(!VZ.stage||!VZ.geo)return;
  try{if(VZ.want.z<=1)sessionStorage.removeItem(vzKey());else{const f=vzFrac(VZ.want);sessionStorage.setItem(vzKey(),JSON.stringify({z:+f.z.toFixed(3),fx:+f.fx.toFixed(4),fy:+f.fy.toFixed(4)}))}}
@@ -19956,12 +19956,14 @@ async function vzBake(){if(VZ.baking||VZ.baked||!VZ.on||!VZ.stage||VZ.dead||!VV.
    const W=vzScene(l).W,L=window.Exp7VM.layout(viewerStrip(m0,l).m,W);if(!L||L===window.Exp7Fail.FAIL)throw new Error("the view could not be laid out at "+l+"x");
    L.W=W;L.VH=L.H;const b=performance.now();const dl=window.JRViews.fullDL(L,W,L.H);const s=VV.vm.r.createScene(W,L.H);s.load(dl);const c=performance.now();
    if(key!==VZ.key){s.free();vzLodDrop();return}
-   VZ.lods[l]={s:s,L:L,W:W,H:L.H};VZ.bakeStats[l]={layoutMs:+(b-a).toFixed(1),loadMs:+(c-b).toFixed(1),dlBytes:vzDlBytes(dl),vertexBytes:s.buf(0).byteLength};
+   VV.vm.r.sync(s);const d=performance.now(); /* 1.8.192: the level's buffers go to the GPU now, so the first zoomed frame only draws */
+   VZ.lods[l]={s:s,L:L,W:W,H:L.H};VZ.bakeStats[l]={layoutMs:+(b-a).toFixed(1),loadMs:+(c-b).toFixed(1),uploadMs:+(d-c).toFixed(1),dlBytes:vzDlBytes(dl),vertexBytes:s.buf(0).byteLength};
    await vzWait(0)}
   VZ.baked=true;VZ.bakeKey=key;VZ.bakeStats.totalMs=+(performance.now()-t0).toFixed(1);rec("viewer_zoom","info",{baked:VZ.bakeStats});
   if(VZ.want.z>1||VZ.live)vzLive()}
- catch(e){const why=String(e&&e.message||e);vzLodDrop();rec("viewer_zoom","fail",{why:"levels of detail not baked: "+why});try{window.Exp7Fail.record({code:"CONTEXT_FAILED",context:"viewer:zoom",app:null,screen:null,component:null,slot:null,state:null,id:VIEWER.id||VIEWER.path,offered:null,needed:null,detail:"levels of detail not baked: "+why})}catch(_){}
-  VZ.bakeFailed=true}
+ catch(e){const why=String(e&&e.message||e),zoomed=VZ.live||VZ.c.z>1;vzLodStale();VZ.bakeFailed=true;
+  /* 1.8.192: fail first: levels that could not be baked turn zoom off for this view (recorded, said on screen); the view itself carries on at 100% */
+  vzGiveUp("levels of detail not baked: "+why);if(zoomed&&VV.drawn)await viewerDraw()}
  finally{VZ.baking=false}}
 /* the canvas as the zoomed view uses it: the screen plus the margin, placed so the screen's corner stays where it was */
 function vzLiveCanvas(){const cv=vzCv(),g=VZ.geo;if(!cv||!g)return;VZ.pad=vzPad(g);const cw=g.vw+2*VZ.pad.x,ch=g.vh+2*VZ.pad.y;
@@ -20070,27 +20072,31 @@ async function viewerPass(reuse){const C=window.Exp7Composer,F=window.Exp7Fail,h
  VZ.pad=z>1?vzPad(g):{x:0,y:0};const lk=z>1?z+"|"+vzScene(z).W+"|"+vw+"x"+vh:"",lay=reuse&&lk&&VZ.lay&&VZ.lay.key===lk?VZ.lay.L:null;let r;try{r=z>1?await VV.vm.show(cv,m,vzScene(z).W,{maxVH:1e7,viewport:{x:VZ.c.tx+VZ.pad.x,y:VZ.c.ty+VZ.pad.y,w:vw+2*VZ.pad.x,h:vh+2*VZ.pad.y},cull:true,layout:lay}):await VV.vm.show(cv,m,W,{maxVH:vh})}catch(e){const lost=/device lost|device-lost/i.test(String(e&&e.message||e));if(lost&&!VV.recovered){VV.recovered=true;try{window.JRViews.reset()}catch(_){}VV.vm=null;return viewerPass()}throw e}
  if(r.mode==="failed"){viewerFail("JRender could not draw this view.");return false}
   VZ.lay=lk&&r.L?{key:lk,L:r.L}:null;
- if(VZ.on){vzDrawn(cv,r);if(VZ.stage&&!VZ.baked&&!VZ.baking&&!VZ.bakeFailed)setTimeout(vzBake,0)} /* 1.8.190: levels dropped by a new screen size are baked again after the draw */
+ if(VZ.on){vzDrawn(cv,r);if(!VV.opening&&VZ.stage&&!VZ.baked&&!VZ.baking&&!VZ.bakeFailed)setTimeout(vzBake,0)} /* 1.8.190: levels dropped by a new screen size are baked again after the draw; 1.8.192: not while the viewer opens (viewerOpen bakes after its last draw) */
  VV.drawn=true;return true}
 async function viewerOpen(){const V=VIEWER,t0=performance.now();
  try{document.documentElement.classList.add("exp7-viewer");document.title=(V.id||V.path||"Exp7 Viewer");const tc=$("topChrome");if(tc)tc.hidden=true;const ba=$("btnAvatar"),bb=$("btnBack"),am=$("accountMenu"),ka=$("keyArea"),bd=$("btnDebug"),dp=$("exp7DbgPanel");if(ba)ba.hidden=true;if(bb){bb.disabled=true;bb.hidden=true}if(am)am.hidden=true;if(ka)ka.hidden=true;if(bd)bd.hidden=true;if(dp)dp.hidden=true}catch(e){}
  layoutReservedChrome();
- try{clearSlot("user")}catch(e){}VV.art={};VV.busy={};VV.vm=null;VV.v=null;VV.packValue=null;VV.id=null;VV.name=null;VV.drawn=false;VV.recovered=false;
+ try{clearSlot("user")}catch(e){}VV.art={};VV.busy={};VV.vm=null;VV.v=null;VV.packValue=null;VV.id=null;VV.name=null;VV.drawn=false;VV.recovered=false;VV.opening=true;
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"Exp7 Viewer",mode:"viewer",appId:"viewer"};
  try{hideAppsOverlay({skipReveal:true})}catch(e){}$("appShell").style.visibility="";showOnlySlot("user");
  slotEl("user").innerHTML='<div class="viewerPage"><p id="viewerStat" aria-live="polite"></p><canvas></canvas></div>';viewerStat(viewerLabel(V,null));vzInit();
  UI.mountedAppId="viewer";
- const loaded=await viewerLoad(V);if(loaded.why){M.appMount.error=loaded.why;viewerFail(loaded.why);rec("viewer","fail",{why:loaded.why});return}
+ const loaded=await viewerLoad(V);if(loaded.why){VV.opening=false;M.appMount.error=loaded.why;viewerFail(loaded.why);rec("viewer","fail",{why:loaded.why});return}
  VV.id=loaded.id;VV.name=loaded.name;VV.v=loaded.v;VV.packValue=loaded.packValue||null;
  viewerStat(viewerLabel(V,VV.tip));
  await viewerFillArt(V,VV.v);
  const drew=await viewerDraw();
  const again=await viewerFillArt(V,VV.v);if(again)await viewerDraw();
+ /* 1.8.192: the levels of detail are baked and on the GPU before the load is complete, from the last drawing (late art included), so the first zoom is
+    as quick as the rest. Zoom input waits for this (vzTo); a bake that fails turns zoom off (vzBake). */
+ if(drew&&VZ.on&&VZ.stage&&!VZ.dead){const tb=performance.now();await vzBake();M.appMount.lodMs=Math.round(performance.now()-tb)}
+ VV.opening=false;
  M.appMount.readyMs=Math.round(performance.now()-t0);
  const tipLine=VV.name+" | "+V.owner+"/"+V.repo+"@"+String(VV.tip).slice(0,7)+" | live";
  if(!drew){M.appMount.error="draw failed";if(!$("viewerStat")||$("viewerStat").className!=="bad")viewerFail("This view could not be drawn.");rec("viewer","fail",{why:"draw",tip:VV.tip,readyMs:M.appMount.readyMs});return}
  M.appMount.renderReady=true;M.appMount.status=tipLine;viewerDone();vzReady();
- rec("viewer","pass",{owner:V.owner,repo:V.repo,kind:V.kind,id:VV.id,path:loaded.path,tip:VV.tip,readyMs:M.appMount.readyMs});
+ rec("viewer","pass",{owner:V.owner,repo:V.repo,kind:V.kind,id:VV.id,path:loaded.path,tip:VV.tip,readyMs:M.appMount.readyMs,lodMs:M.appMount.lodMs==null?null:M.appMount.lodMs});
  layoutReservedChrome()}
 {let rz=0;addEventListener("resize",()=>{if(VIEWER&&UI.mountedAppId==="viewer"&&VV.drawn){clearTimeout(rz);rz=setTimeout(()=>viewerDraw(),120)}})}
 /* 1.8.174: a WebGPU device lost while the viewer is in the background (iOS / Shortcuts) is reopened on return */
