@@ -1349,11 +1349,11 @@ app". The platform now opens the composer and the apps made from views, and noth
 
 Composer 10, language 15, no Rust change. Tests in exp7-jrender `tests/layer-composer.mjs`.
 
-### A person's app runs (1.8.188)
+### A person's app runs (1.8.191)
 
 Matthew, 2026-12-14: "only work from the composer and try making a new app only using the composer, improving the composer
 to be able to do so", then "The apps you make are only per test and will disappear for each composer improvement, ok now you
-can make whatever apps." A small app made in the composer alone (a water counter, 1.8.187) showed only its art: its circuit
+can make whatever apps." A small app made in the composer alone (a water counter, on 1.8.187) showed only its art: its circuit
 never ran, it kept no data, and it had nothing to read or press. An app of the person's own (made from views, `base` null)
 now also has:
 
@@ -1409,7 +1409,7 @@ Strict fail and carry on, each its own fail point, all recorded:
 - **A press changes nothing** (`userapp:ID:fire:EVENT`, `CIRCUIT_FAILED`) when no handler takes the event, every handler
   fails, or an op does not apply; and (`userapp:ID:keep`, `DATA_MISSING`) when the copy is not kept. A press while another is
   still being kept is refused. Each press is recorded (`userapp_fire`, pass or fail).
-- **No migration.** An app saved before 1.8.188 has no screens file and no data: it shows its art, as before.
+- **No migration.** An app saved before 1.8.191 has no screens file and no data: it shows its art, as before.
 - **Delete.** Deleting an app made from views also deletes its `screens/ID.json` and its database on this computer; one that
   cannot be deleted is listed as left.
 

@@ -7,14 +7,14 @@
 
 | Field | Value |
 |-------|--------|
-| Checked | 2026-12-14 (a person's app runs, 1.8.188) [MEAS] |
-| Branch | `claude/project-thread-18ld30`, from `main` 1.8.187 (`fbd057a`); 1.8.188 once merged |
-| Base commit | `fbd057a` (`main`, 1.8.187) |
-| Manifest version | **1.8.188** (composer 10, language 15) |
+| Checked | 2026-12-15 (a person's app runs, 1.8.191, on main's 1.8.190) [MEAS] |
+| Branch | `claude/project-thread-18ld30`, with `main` 1.8.190 (`1569265`) merged in; 1.8.191 once merged |
+| Base commit | `1569265` (`main`, 1.8.190) |
+| Manifest version | **1.8.191** (composer 10, language 15) |
 | Payload | `exp7-platform/exp7-platform-lean.html` |
-| Manifest SHA-256 | `a731c12b6e6c5dba222ff42294c5cab2049415edeb720342aeac40717bf69355` (matches file bytes) |
-| Lean bytes | **4 074 575** |
-| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.188). See [circuit-language.md](./circuit-language.md), "Only the composer opens" and "A person's app runs" |
+| Manifest SHA-256 | `14bd02de6b47d8f9b6796d1da26bd03f80d2792dcc5e9d944ed5432770944434` (matches file bytes) |
+| Lean bytes | **4 104 326** |
+| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.191). See [circuit-language.md](./circuit-language.md), "Only the composer opens" and "A person's app runs" |
 | Runtime upgrade | Phase 0 is 1.8.177; phases 1 to 4 and the follow-up are 1.8.181 to 1.8.185, renumbered from the stack's 1.8.178 to 1.8.182 when they landed after main's own 1.8.178 to 1.8.180 (mapping in [version-lineage.md](./version-lineage.md), "Renumbering the runtime-upgrade stack"). See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.186.md](./user-hw-1.8.186.md) |
 | Build provenance | [build-manifest.json](./build-manifest.json): every embedded block of the lean with its size, SHA-256 and upstream (exp7-jrender `tools/build_manifest.py`) |
 | Open PRs | Re-check with `gh pr list` |
@@ -54,6 +54,8 @@ Every substantive claim should carry an evidence class (see [EVIDENCE.md](./EVID
 | [decisions.md](./decisions.md) | Accepted / rejected / shipped decisions |
 | [version-lineage.md](./version-lineage.md) | Demo lean history + platform release lineage (every release through 1.8.186) |
 | [runtime-upgrade.md](./runtime-upgrade.md) | **1.8.177, 1.8.181–1.8.186:** runtime upgrade phases 0–4 (probes, one engine, three tiers, resident circuit and binary codec, hygiene), the 1.8.185 follow-up (kept atlas, Exp7Lower demo, shared GPU device, host jobs, E7C1) and 1.8.186 (E7C2 is the only stored form written; E7C1 still read) |
+| [user-hw-1.8.190.md](./user-hw-1.8.190.md) | **1.8.190 [USER-HW]:** the zoom checks again, for the release with levels of detail baked ahead of time (sharp while the fingers move, no pause after) |
+| [user-hw-1.8.189.md](./user-hw-1.8.189.md) | **1.8.189 [USER-HW]:** the zoom checks again, for the smooth-zoom release (what to feel on the Mac, the iPhone and the Shortcuts web view) |
 | [user-hw-1.8.186.md](./user-hw-1.8.186.md) | **1.8.186 [USER-HW]:** the Mac / Safari / Chrome / Shortcuts acceptance script (`docs/tools/`) and what each result decides |
 | [perf-baseline.md](./perf-baseline.md) | **1.8.177, 1.8.183:** measured baseline and the phase 3 re-run (box only) |
 | [build-manifest.json](./build-manifest.json) | **1.8.186:** build provenance: every embedded block, its SHA-256 and upstream |

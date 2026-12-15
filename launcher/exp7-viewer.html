@@ -21,7 +21,7 @@ const CONTENT=Object.freeze({
   kind:"view",
   id:"view1",
   ref:"main"
-  /* optional: path:"views/view1.json" */
+  /* optional: path:"views/view1.json"; zoom:true turns on zoom and pan (platform 1.8.188 and later; an older platform ignores it) */
 });
 const PLATFORM=Object.freeze({owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"main",manifest:"exp7-platform/release.json"});
 const MIN=[1,8,174],API="https://api.github.com",RAW="https://raw.githubusercontent.com",$=id=>document.getElementById(id);
@@ -91,7 +91,7 @@ async function launch(text,meta){if(tooOld(meta.version)){bad("This viewer needs
  const why=badContent(CONTENT);if(why){bad(why);return}
  /* the content's tip, looked up here once and handed over (platform 1.8.184+ then makes no lookup of its own); none when it fails */
  const ct=await tipSha(CONTENT.owner,CONTENT.repo,CONTENT.ref||"main",0);
- const cfg={format:CONTENT.format,owner:CONTENT.owner,repo:CONTENT.repo,kind:CONTENT.kind,id:CONTENT.id||null,ref:CONTENT.ref||"main",path:CONTENT.path||null,sha:ct.sha||null};
+ const cfg={format:CONTENT.format,owner:CONTENT.owner,repo:CONTENT.repo,kind:CONTENT.kind,id:CONTENT.id||null,ref:CONTENT.ref||"main",path:CONTENT.path||null,zoom:CONTENT.zoom===true,sha:ct.sha||null};
  try{window.__exp7ViewerAck=null;window.__exp7Viewer=Object.freeze(cfg)}catch(e){}
  const page=withConfig(text,cfg);text=null;
  document.open();document.write(page);document.close();
