@@ -612,6 +612,28 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-15 CT, Claude (stored levels of detail, 1.8.192)
+
+- Matthew, 2026-12-15: "there is a slight issue where the first zoom lags, I think it's because the lods are done then". Measured in Chrome on his Mac: 1.8.190 baked its levels 267 to 287 ms after the view was ready, so a first zoom in that time had 108 to 115 ms frame gaps.
+- Then: "Honestly it would be even better if the lods were calculated as part of the view creation, in the composer, that means they would be stored in as data, and then durning runtime just loaded. That's closer to how Nanite works too", and "Store the levels". A bake during the load was built first and held, not shipped.
+- Done in 1.8.192 (composer 10, language 15, renderer change in exp7-jrender): a level is the view drawn at 1, 2, 4, 8 or 16 px per view px, whatever the screen, tessellated once and stored as a mesh (JRDM, gzipped) beside the view: `levels/<view path>/levels.json` (names the view file's sha256) and one `<sha256>.jrdm.gz` per level. The composer makes them after it writes a view. The viewer reads only the levels the screen needs, checks them, puts them on the GPU before the load is complete, and a zoomed frame is the camera alone. 1.8.190's runtime bake is gone.
+- Strict fail and carry on: a view with no stored levels, levels for another version of the view, or a level that doesn't check or load has no zoom (recorded) and still shows. A view whose levels can't be made is recorded and never stops the view.
+- Renderer (exp7-jrender): `DlScene` export and load of a stored mesh (`jrd_export_mesh` / `jrd_load_mesh`, `exportMesh` / `loadMesh`); a loaded scene is never tessellated again. Wasm 307,397 B, sha256 `71558bd4…`.
+- Note for later, Matthew 2026-12-15: "We will note to make our mesher faster in the future". The mesher is the renderer's tessellation; it now runs once per view in the composer (the Christmas party plan's five levels take about 2.4 s on the box). No work on it in this release.
+- Chrome check on his Mac: with no levels the plan shows and zoom is off (recorded); with levels stored, ready in 507 ms (81 ms of it loading levels 1, 2, 4, 8) and a first zoom right after ready ran at about 17 ms a frame (largest 34 ms), against 108 to 115 ms before.
+- The Christmas party plan's levels (five files, 4.2 MB gzipped; about 2.9 MB for the four his screen loads) are on exp7-app-data's branch claude/project-thread-18ld30, for Matthew's merge (Matthew: "After the work is done update the christmas party view / viewer"). The viewer file needs no change.
+- Next: layers and groups that hide or show.
+
+### 2026-12-14 CT, Claude (a person's app runs, 1.8.191; renumbered on 2026-12-15 from 1.8.188)
+
+- The test app made in the composer alone after 1.8.187 (a water counter: one view "Water", one layer "Glass") showed what the composer could not do yet: its app had no logic that ran, no data of its own, no text or number parts, no buttons, and the composer could not write its circuit or screens.
+- Matthew, 2026-12-14: "The apps you make are only per test and will disappear for each composer improvement, ok now you can make whatever apps."
+- Versions: main took 1.8.188 to 1.8.190 (viewer zoom and its levels of detail) while this waited, so Matthew asked (2026-12-15) to fix the versioning and make it "90+ compatible". It is now 1.8.191, built on main's 1.8.190 with all of that kept.
+- Done in 1.8.191 (composer 10, language 15, no Rust change), for the first four gaps: an app made from views keeps its own data on this computer (exp7-app-ID-v1), reads its screens from the atlas repo (screens/ID.json, one column a view), shows Heading, Note and Button parts under each view's art, and a Button fires an event of its circuit on a copy of its data, kept all or nothing.
+- Strict fail and carry on: a screens file that is not one, data that can't be read, a screen's facts, each part and each press are their own fail points, recorded; a part that fails is left out alone and a press that fails changes nothing. Deleting the app deletes its screens file and its database. Apps saved before have no screens and no data and show their art as before.
+- Next, in order: layers and groups that hide or show, so pages can be overlapping layers (Matthew, 2026-12-14: "one of the test apps should be about a layer feature where layers can hide"); then the agent writes an app's circuit and screens from the composer (Save as app still writes an empty circuit).
+- Shown: jrender's composer layer (a made-up water counter, and the shell's press, data and delete code run alone) and the full suite.
+
 ### 2026-12-14 CT, Claude (only the composer opens, 1.8.187)
 
 - Matthew, 2026-12-14: "pause on the old apps and only keep the composer itself that does mean all platform apps will disappear from this point on for now, and two we will only work from the composer and try making a new app only using the composer, improving the composer to be able to do so. We will work from the latest of the repo", then "also remove the other app like the demo app".
