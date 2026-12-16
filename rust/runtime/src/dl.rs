@@ -260,6 +260,9 @@ pub struct DlScene {
     idx: BTreeMap<(u32, i32), Vec<u32>>, wide: BTreeMap<u32, Vec<u32>>, always: BTreeSet<u32>, reg: Vec<Reg>, rstale: bool,
     /// vertices a sweep may tessellate for off-screen-margin nodes (0 = no limit); whether some were left for later
     pub budget: u32, pub pending: bool,
+    /// 1.8.192 stored levels of detail: a mesh scene (load_mesh) holds vertices made ahead of time and no nodes; this is its
+    /// group table as stored (root at identity). groups_update composes the root's transform into it; nothing is tessellated.
+    pub mesh: Option<Vec<f32>>,
 }
 /// where a node sits in the spatial index: y buckets [b0, b1] of its group, the group's wide list, or the always list (hidden)
 #[derive(Clone, Copy, PartialEq)] enum Reg { No, B(u32, i32, i32), Wide(u32), Always }
@@ -431,13 +434,13 @@ impl DlScene {
         DlScene { nodes: vec![], groups: vec![Some(root)], nid: BTreeMap::new(), gid: BTreeMap::new(), verts: vec![], free: vec![], dirty: vec![], gtab: vec![], uni: [0.0; 8],
             ranges: vec![], events: vec![], flags: 0, w: 1.0, h: 1.0, dpr: 1.0, order: vec![], hover: NONE, press: NONE, focus: NONE, down: None, last: [0.0; 2], drag: NONE, dragging: false, buttons: 0, cursor: false, pdrag: false, pid: 0, mods: 0, vp: [0.0; 2], thr: 4.0,
             nfree: BTreeSet::new(), gfree: BTreeSet::new(), rank: vec![], resident: BTreeSet::new(), zeros: BTreeSet::new(),
-            idx: BTreeMap::new(), wide: BTreeMap::new(), always: BTreeSet::new(), reg: vec![], rstale: false, budget: 0, pending: false }
+            idx: BTreeMap::new(), wide: BTreeMap::new(), always: BTreeSet::new(), reg: vec![], rstale: false, budget: 0, pending: false, mesh: None }
     }
     fn uniform(&mut self) { self.uni = [2.0 / self.w, -2.0 / self.h, -1.0, 1.0, self.dpr, self.w, self.h, 0.0]; self.flags |= F_UNI }
     pub fn resize(&mut self, w: f32, h: f32, dpr: f32) -> u32 {
         let (w, h, dpr) = (if w > 0.0 { w } else { 1.0 }, if h > 0.0 { h } else { 1.0 }, if dpr > 0.0 { dpr } else { 1.0 });
         let redo = dpr != self.dpr; self.w = w; self.h = h; self.dpr = dpr; self.uniform(); self.groups_update();
-        if redo { self.compact() } else { self.sweep() } self.flags
+        if self.mesh.is_some() { return self.flags } if redo { self.compact() } else { self.sweep() } self.flags
     }
     /// paint order of nodes (DFS through groups)
     fn reorder(&mut self) {
@@ -505,6 +508,7 @@ impl DlScene {
     /// t = parent M (rect.xy - scroll + own origin - own matrix x own origin) + parent t. With identity matrices this is exactly
     /// the earlier offset arithmetic (parent offset + rect.xy - scroll), so the table's offset and clip words do not change.
     fn groups_update(&mut self) {
+        if self.mesh.is_some() { self.mesh_groups(); return }
         let snap = |v: f32, d: f32| (v * d).round() / d; let d = self.dpr;
         let depth = |g: u32| { let mut d = 0u32; let mut q = g; while let Some(Some(gr)) = self.groups.get(q as usize) { if gr.parent == NONE { return Some(d) } q = gr.parent; d += 1; if d > 1 << 20 { return None } } None };
         let mut vis: Vec<(u32, u32)> = (0..self.groups.len() as u32).filter_map(|g| depth(g).map(|d| (d, g))).collect(); vis.sort_unstable();
@@ -590,6 +594,7 @@ impl DlScene {
         if !m.iter().chain(o.iter()).all(|v| v.is_finite()) { return -2 }
         let Some(Some(gr)) = self.groups.get(gi as usize) else { return -1 };
         let _ = gr; let gr = self.groups[gi as usize].as_mut().unwrap(); if gr.lm == m && gr.lo == o && gr.lp.is_none() { return 0 }
+        if self.mesh.is_some() && skewed(&m) { return -3 }
         gr.lm = m; gr.lo = o; gr.lp = None; self.groups_update(); self.sweep(); 0
     }
     /// set group `gidv`'s transform (as set_group_xform) and opacity `a` (0..1) in one step: one group-table update, nothing
@@ -645,6 +650,7 @@ impl DlScene {
     }
     /// full relayout: every node re-tessellated, packed in paint order with no slack (this is what a fresh load produces)
     pub fn compact(&mut self) {
+        if self.mesh.is_some() { self.flags |= F_VERTS | F_RANGES; return }
         self.reorder(); self.verts.clear(); self.free.clear(); self.dirty.clear(); let dpr = self.dpr;
         let fe = unsafe { FEPOCH };
         for k in 0..self.order.len() { let ni = self.order[k]; let Some(Some(n)) = self.nodes.get_mut(ni as usize) else { continue };
@@ -750,6 +756,57 @@ impl DlScene {
             Content::G(mut g, kids) => { g.parent = p; g.kids.clear(); match self.new_group(g) { Some(i) => { if let Some(Some(gr)) = self.groups.get_mut(p as usize) { let at2 = at.min(gr.kids.len()); gr.kids.insert(at2, Ch::G(i)); at = at2 + 1 } self.insert_r(i, 0, kids, skipped, made) } None => *skipped += 1 } }
         } }
     }
+    /// the stored group table with the root's transform composed in: offsets and clips moved and scaled, matrices multiplied.
+    /// The root's matrix is axis-aligned here (set_group_xform refuses rotation and shear on a mesh), so clips stay exact.
+    fn mesh_groups(&mut self) {
+        let Some(base) = self.mesh.as_ref() else { return }; let Some(Some(r)) = self.groups.get(0) else { return };
+        let m = r.lm; let u = { let q = mv(&m, r.lo); [r.lo[0] - q[0] + r.lt[0], r.lo[1] - q[1] + r.lt[1]] };
+        let pt = |p: [f32; 2]| { let q = mv(&m, p); [q[0] + u[0], q[1] + u[1]] };
+        let mut t = base.clone();
+        for rec in t.chunks_exact_mut(GW) { if rec[8..12] == [1.0, 0.0, 0.0, 1.0] && rec[4] == 0.0 && rec[6] == -1.0 && rec[0] == 0.0 && rec[2] == 0.0 && rec[9] == 0.0 && rec[1] == 0.0 && rec[5] == 0.0 && rec[7] == -1.0 { continue } // empty slot
+            let o = pt([rec[0], rec[1]]); rec[0] = o[0]; rec[1] = o[1];
+            if rec[4] > -1e8 || rec[5] > -1e8 || rec[6] < 1e8 || rec[7] < 1e8 { let a = pt([rec[4], rec[5]]); let b = pt([rec[6], rec[7]]);
+                rec[4] = a[0].min(b[0]); rec[5] = a[1].min(b[1]); rec[6] = a[0].max(b[0]); rec[7] = a[1].max(b[1]) }
+            let mm2 = mm(&m, &[rec[8], rec[9], rec[10], rec[11]]); rec[8..12].copy_from_slice(&mm2) }
+        self.gtab = t; self.flags |= F_GROUPS;
+    }
+    /// 1.8.192: replace the whole scene with a stored level of detail (JRDM): its group table and its vertices, drawn as they
+    /// are; nothing is tessellated, and no node is kept (no hits, no patches). Returns 0, -1 not a JRDM (or another version),
+    /// -2 wrong length, -4 a group record or vertex this format does not carry (projective map, exact clip, unknown group,
+    /// not finite). The scene is unchanged on error.
+    pub fn load_mesh(&mut self, b: &[u8]) -> i32 {
+        let Some(w) = words(b, b"JRDM") else { return -1 }; if w.len() < 6 { return -2 }
+        let (ng, nv) = (w[4] as usize, w[5] as usize);
+        if ng == 0 || w.len() != 6usize.saturating_add(ng.saturating_mul(GW)).saturating_add(nv.saturating_mul(4)) { return -2 }
+        let g: Vec<f32> = w[6..6 + ng * GW].iter().map(|&x| f32::from_bits(x)).collect();
+        if !g.iter().all(|v| v.is_finite()) { return -4 }
+        for rec in g.chunks_exact(GW) { if rec[12..16] != [0.0, 0.0, 1.0, 0.0] { return -4 } if rec[16..].iter().any(|v| *v != 0.0) { return -4 } }
+        let vw = &w[6 + ng * GW..]; let mut verts = Vec::with_capacity(nv);
+        for c in vw.chunks_exact(4) { let (x, y) = (f32::from_bits(c[0]), f32::from_bits(c[1])); if !(x.is_finite() && y.is_finite()) || c[3] as usize >= ng { return -4 } verts.push([c[0], c[1], c[2], c[3]]) }
+        let (wd, hd, dd, th, bu) = (self.w, self.h, self.dpr, self.thr, self.budget); let ev = std::mem::take(&mut self.events);
+        *self = DlScene::new(); self.w = wd; self.h = hd; self.dpr = dd; self.events = ev; self.thr = th; self.budget = bu; self.uniform();
+        self.mesh = Some(g); self.verts = verts; self.ranges = if nv > 0 { vec![0, nv as u32] } else { vec![] }; self.rstale = false;
+        self.flags |= F_REALLOC | F_VERTS | F_RANGES; self.groups_update(); 0
+    }
+    /// 1.8.192: this scene as a stored level of detail (JRDM, see load_mesh): its vertices in paint order (draw ranges joined,
+    /// slack left out) and its group table with the root at identity. Err: -4 a group the format does not carry (projective map
+    /// or exact clip), -6 a node not tessellated (outside the scene's reach: make the scene as big as what it draws), -7 the
+    /// root group is transformed. A mesh scene exports what it loaded.
+    pub fn mesh_export(&mut self) -> Result<Vec<u8>, i32> {
+        let r = self.groups.get(0).and_then(|g| g.as_ref()).ok_or(-7)?;
+        if self.mesh.is_none() {
+            if r.lm != I4 || r.lt != [0.0, 0.0] || r.lp.is_some() { return Err(-7) }
+            if self.groups.iter().flatten().any(|g| g.pj || g.ex) { return Err(-4) }
+            if self.nodes.iter().flatten().any(|n| n.lazy && n.flags & NF_HIDDEN == 0 && !n.items.is_empty()) { return Err(-6) }
+        }
+        let gt: Vec<f32> = match &self.mesh { Some(b) => b.clone(), None => self.gtab.clone() };
+        let rg = self.ranges().clone(); let mut vs: Vec<[u32; 4]> = vec![];
+        for p in rg.chunks_exact(2) { vs.extend_from_slice(&self.verts[p[0] as usize..(p[0] + p[1]) as usize]) }
+        let mut o: Vec<u32> = Vec::with_capacity(6 + gt.len() + vs.len() * 4);
+        o.extend_from_slice(&[u32::from_le_bytes(*b"JRDM"), 1, self.w.to_bits(), self.h.to_bits(), (gt.len() / GW) as u32, vs.len() as u32]);
+        o.extend(gt.iter().map(|v| v.to_bits())); for v in &vs { o.extend_from_slice(v) }
+        Ok(o.iter().flat_map(|w| w.to_le_bytes()).collect())
+    }
     /// replace the whole scene with a draw list. Returns 0 or a negative error (scene unchanged).
     pub fn load(&mut self, b: &[u8]) -> i32 {
         let Some(w) = words(b, b"JRDL") else { return -1 }; let mut r = Ops { w: &w, i: 2 };
@@ -760,6 +817,7 @@ impl DlScene {
     }
     /// apply a patch (JRDP). Returns the number of ops skipped (unknown or duplicate ids), or a negative error (nothing applied).
     pub fn patch(&mut self, b: &[u8]) -> i32 {
+        if self.mesh.is_some() { return -8 }
         let Some(w) = words(b, b"JRDP") else { return -1 }; let mut r = Ops { w: &w, i: 2 };
         let mut ops = vec![];
         while r.i < w.len() { let Some(op) = parse_patch_op(&mut r) else { return -2 }; ops.push(op) }
@@ -1048,6 +1106,12 @@ fn sc(h: u32) -> Option<&'static mut DlScene> { unsafe { SC.get_mut((h as usize)
     let i = match SC.iter().position(|x| x.is_none()) { Some(i) => { SC[i] = Some(s); i } None => { SC.push(Some(s)); SC.len() - 1 } }; i as u32 + 1 } }
 #[no_mangle] pub extern "C" fn jrd_free(h: u32) { unsafe { if let Some(s) = SC.get_mut((h as usize).wrapping_sub(1)) { *s = None } } }
 #[no_mangle] pub extern "C" fn jrd_load(h: u32) -> i32 { match sc(h) { Some(s) => unsafe { s.load(&DIN) }, None => -3 } }
+/// 1.8.192: load a stored level of detail (JRDM) from the input buffer; see DlScene::load_mesh (-3 no such scene)
+#[no_mangle] pub extern "C" fn jrd_load_mesh(h: u32) -> i32 { match sc(h) { Some(s) => unsafe { s.load_mesh(&DIN) }, None => -3 } }
+static mut MOUT: Vec<u8> = Vec::new();
+/// 1.8.192: the scene as a stored level of detail (JRDM): its byte length, readable at jrd_ptr / jrd_len k = 7 until the next
+/// export, or a negative error (DlScene::mesh_export; -3 no such scene)
+#[no_mangle] pub extern "C" fn jrd_export_mesh(h: u32) -> i32 { match sc(h) { Some(s) => match s.mesh_export() { Ok(b) => unsafe { MOUT = b; MOUT.len() as i32 }, Err(e) => e }, None => -3 } }
 #[no_mangle] pub extern "C" fn jrd_patch(h: u32) -> i32 { match sc(h) { Some(s) => unsafe { s.patch(&DIN) }, None => -3 } }
 #[no_mangle] pub extern "C" fn jrd_resize(h: u32, w: f32, hh: f32, dpr: f32) -> u32 { sc(h).map(|s| s.resize(w, hh, dpr)).unwrap_or(0) }
 #[no_mangle] pub extern "C" fn jrd_compact(h: u32) -> u32 { sc(h).map(|s| { s.compact(); s.flags }).unwrap_or(0) }
@@ -1075,10 +1139,10 @@ fn sc(h: u32) -> Option<&'static mut DlScene> { unsafe { SC.get_mut((h as usize)
 /// k: 0 vertices (16 B each), 1 group table (48 B each: offset xy + 2 pad, clip x0 y0 x1 y1, matrix a b c d), 2 uniform (32 B), 3 draw ranges (u32 first, count), 4 dirty vertex ranges
 /// (u32 first, count), 5 events (32 B each), 6 WGSL source
 #[no_mangle] pub extern "C" fn jrd_ptr(h: u32, k: u32) -> *const u8 {
-    if k == 6 { return SHADER_DL.as_ptr() }
+    if k == 6 { return SHADER_DL.as_ptr() } if k == 7 { return unsafe { MOUT.as_ptr() } }
     match sc(h) { Some(s) => match k { 0 => s.verts.as_ptr() as _, 1 => s.gtab.as_ptr() as _, 2 => s.uni.as_ptr() as _, 3 => s.ranges().as_ptr() as _, 4 => s.dirty.as_ptr() as _, 5 => s.events.as_ptr() as _, _ => core::ptr::null() }, None => core::ptr::null() } }
 #[no_mangle] pub extern "C" fn jrd_len(h: u32, k: u32) -> u32 {
-    if k == 6 { return SHADER_DL.len() as u32 }
+    if k == 6 { return SHADER_DL.len() as u32 } if k == 7 { return unsafe { MOUT.len() as u32 } }
     match sc(h) { Some(s) => (match k { 0 => s.verts.len() * 16, 1 => s.gtab.len() * 4, 2 => 32, 3 => s.ranges().len() * 4, 4 => s.dirty.len() * 8, 5 => s.events.len() * 4, _ => 0 }) as u32, None => 0 } }
 /// load a JRF font from the input buffer; returns a font id (>= 0) or -1
 #[no_mangle] pub extern "C" fn jrd_font() -> i32 { unsafe { match Font::parse(&DIN) { Some(f) => { FONTS.push(Some(f)); FEPOCH = FEPOCH.wrapping_add(1).max(1); FONTS.len() as i32 - 1 } None => -1 } } }
@@ -1482,5 +1546,77 @@ mod proj_tests {
         assert_eq!(s.patch(&bytes(&w)), 0); assert!(s.gid.contains_key(&77));
         // group 77 sits under two exact clips: its chain is 77's own -> C's
         let r = &s.gtab[gi(&s, 77) * GW..gi(&s, 77) * GW + GW]; assert_eq!(r[15], (gi(&s, 77) + 1) as f32); assert_eq!(r[19], (gi(&s, C) + 1) as f32);
+    }
+}
+#[cfg(test)]
+mod mesh_tests {
+    //! 1.8.192 stored levels of detail: a scene exported as a mesh (JRDM) and loaded back draws the same vertices with the
+    //! same group table under any axis-aligned root transform, and nothing in it is tessellated again.
+    use super::*;
+    fn fb(v: f32) -> u32 { v.to_bits() }
+    fn op(c: u32, p: &[u32]) -> Vec<u32> { let mut w = vec![c << 24 | p.len() as u32]; w.extend_from_slice(p); w }
+    fn bytes(w: &[u32]) -> Vec<u8> { w.iter().flat_map(|x| x.to_le_bytes()).collect() }
+    const G: u32 = 7; const P: u32 = 8; const C: u32 = 9;
+    fn dl() -> Vec<u8> {
+        let mut w = vec![0x4C44524A, 1];
+        w.extend(op(1, &[1, 0])); w.extend(op(2, &[fb(0.0), fb(0.0), fb(400.0), fb(300.0), 0xFFFFFFFF]));
+        w.extend(op(0x10, &[G, 2, fb(20.0), fb(30.0), fb(200.0), fb(150.0), fb(200.0), fb(600.0)]));
+        w.extend(op(1, &[100, 1])); w.extend(op(3, &[fb(10.0), fb(10.0), fb(20.0), fb(20.0), fb(6.0), 0x336699FF])); w.extend(op(7, &[fb(10.0), fb(10.0), fb(20.0), fb(20.0)]));
+        w.extend(op(0x11, &[]));
+        w.extend(op(0x10, &[P, 0, fb(10.0), fb(10.0), fb(100.0), fb(100.0), fb(100.0), fb(100.0)]));
+        w.extend(op(0x10, &[C, 0, fb(0.0), fb(0.0), fb(50.0), fb(50.0), fb(50.0), fb(50.0)]));
+        w.extend(op(1, &[200, 1])); w.extend(op(2, &[fb(0.0), fb(0.0), fb(10.0), fb(10.0), 0xFF0000FF]));
+        w.extend(op(0x11, &[])); w.extend(op(0x11, &[]));
+        bytes(&w)
+    }
+    fn scene(w: f32, h: f32, dpr: f32) -> DlScene { let mut s = DlScene::new(); s.resize(w, h, dpr); assert_eq!(s.load(&dl()), 0); s.clean(); s }
+    fn joined(s: &mut DlScene) -> Vec<[u32; 4]> { let r = s.ranges().clone(); let mut v = vec![]; for p in r.chunks_exact(2) { v.extend_from_slice(&s.verts[p[0] as usize..(p[0] + p[1]) as usize]) } v }
+    fn mesh(b: &[u8], w: f32, h: f32, dpr: f32) -> DlScene { let mut m = DlScene::new(); m.resize(w, h, dpr); assert_eq!(m.load_mesh(b), 0); m }
+
+    #[test] fn export_then_load_draws_the_same_vertices_and_table() {
+        let mut s = scene(400.0, 300.0, 2.0); let b = s.mesh_export().expect("export");
+        assert_eq!(&b[0..4], b"JRDM"); let mut m = mesh(&b, 400.0, 300.0, 2.0);
+        assert_eq!(joined(&mut m), joined(&mut s)); assert_eq!(m.gtab, s.gtab); assert!(m.nodes.is_empty());
+        let nv = m.verts.len() as u32; assert_eq!(*m.ranges(), vec![0, nv]); assert!(m.flags & (F_REALLOC | F_VERTS | F_RANGES | F_GROUPS) == F_REALLOC | F_VERTS | F_RANGES | F_GROUPS);
+        // a mesh exports what it loaded
+        assert_eq!(m.mesh_export().unwrap(), b);
+    }
+    #[test] fn root_scale_is_composed_like_a_live_scene() {
+        let mut s = scene(400.0, 300.0, 2.0); let b = s.mesh_export().unwrap(); let mut m = mesh(&b, 400.0, 300.0, 2.0);
+        for (k, o) in [([2.0, 0.0, 0.0, 2.0], [0.0, 0.0]), ([0.5, 0.0, 0.0, 0.5], [40.0, 20.0]), ([3.0, 0.0, 0.0, 1.5], [10.0, 10.0])] {
+            assert_eq!(s.set_group_xform(0, k, o), 0); assert_eq!(m.set_group_xform(0, k, o), 0);
+            for g in 0..s.groups.len() { let (a, c) = (&s.gtab[g * GW..g * GW + GW], &m.gtab[g * GW..g * GW + GW]);
+                for i in 0..GW { assert!((a[i] - c[i]).abs() <= 1e-3 * a[i].abs().max(1.0), "group {g} word {i}: live {} mesh {} at {k:?}", a[i], c[i]) } }
+        }
+    }
+    #[test] fn nothing_is_tessellated_again() {
+        let s0 = scene(400.0, 300.0, 2.0); let b = { let mut s = s0; s.mesh_export().unwrap() }; let mut m = mesh(&b, 400.0, 300.0, 2.0); let v0 = m.verts.clone();
+        m.flags = 0; m.resize(1600.0, 1200.0, 3.0); assert_eq!(m.verts, v0); assert_eq!(m.flags & (F_VERTS | F_REALLOC | F_RANGES), 0);
+        m.compact(); assert_eq!(m.verts, v0); assert_eq!(m.set_group_xform(0, [8.0, 0.0, 0.0, 8.0], [0.0, 0.0]), 0); assert_eq!(m.verts, v0);
+        assert_eq!(m.retess_group(0), 0); assert_eq!(m.verts, v0); assert_eq!(*m.ranges(), vec![0, v0.len() as u32]);
+        assert_eq!(m.patch(&bytes(&[0x5044524A, 1])), -8, "a mesh takes no patches");
+        assert_eq!(m.set_group_xform(0, [0.0, 1.0, -1.0, 0.0], [0.0, 0.0]), -3, "a mesh is not turned"); assert_eq!(m.hit([30.0, 40.0]).0, NONE);
+    }
+    #[test] fn export_fails_first() {
+        // a scene smaller than what it draws leaves nodes untessellated: no level, no partial one
+        let mut w = vec![0x4C44524A, 1]; w.extend(op(1, &[1, 0])); w.extend(op(2, &[fb(0.0), fb(0.0), fb(10.0), fb(10.0), 0xFFFFFFFF]));
+        w.extend(op(1, &[2, 0])); w.extend(op(2, &[fb(5000.0), fb(5000.0), fb(10.0), fb(10.0), 0xFFFFFFFF]));
+        let mut s = DlScene::new(); s.resize(100.0, 100.0, 1.0); assert_eq!(s.load(&bytes(&w)), 0); assert_eq!(s.mesh_export().err(), Some(-6));
+        let mut s = DlScene::new(); s.resize(6000.0, 6000.0, 1.0); assert_eq!(s.load(&bytes(&w)), 0); assert!(s.mesh_export().is_ok());
+        let mut s = scene(400.0, 300.0, 2.0); s.set_group_xform(0, [2.0, 0.0, 0.0, 2.0], [0.0, 0.0]); assert_eq!(s.mesh_export().err(), Some(-7));
+        let mut s = scene(400.0, 300.0, 2.0); assert_eq!(s.set_group_xform(P, [0.0, 1.0, -1.0, 0.0], [0.0, 0.0]), 0); assert_eq!(s.mesh_export().err(), Some(-4), "exact clips are not stored");
+    }
+    #[test] fn load_fails_first_and_leaves_the_scene() {
+        let mut s = scene(400.0, 300.0, 2.0); let b = s.mesh_export().unwrap(); let mut m = mesh(&b, 400.0, 300.0, 2.0); let (v0, g0) = (m.verts.clone(), m.gtab.clone());
+        let mut bad = b.clone(); bad[0] = b'X'; assert_eq!(m.load_mesh(&bad), -1);
+        let mut bad = b.clone(); bad[4] = 2; assert_eq!(m.load_mesh(&bad), -1, "another version");
+        assert_eq!(m.load_mesh(&b[..b.len() - 4]), -2); let mut bad = b.clone(); bad.extend_from_slice(&[0; 16]); assert_eq!(m.load_mesh(&bad), -2);
+        let ng = u32::from_le_bytes([b[16], b[17], b[18], b[19]]) as usize; let v0w = 6 + ng * GW;
+        let mut bad = b.clone(); let at = (v0w + 3) * 4; bad[at..at + 4].copy_from_slice(&(ng as u32).to_le_bytes()); assert_eq!(m.load_mesh(&bad), -4, "unknown group");
+        let mut bad = b.clone(); let at = v0w * 4; bad[at..at + 4].copy_from_slice(&f32::NAN.to_bits().to_le_bytes()); assert_eq!(m.load_mesh(&bad), -4, "not finite");
+        let mut bad = b.clone(); let at = (6 + 14) * 4; bad[at..at + 4].copy_from_slice(&0.5f32.to_bits().to_le_bytes()); assert_eq!(m.load_mesh(&bad), -4, "projective row");
+        assert_eq!(m.verts, v0); assert_eq!(m.gtab, g0);
+        // a live load afterwards is a live scene again
+        assert_eq!(m.load(&dl()), 0); assert!(m.mesh.is_none()); assert!(!m.nodes.is_empty());
     }
 }

@@ -8,8 +8,9 @@
  *   the scene, a pinch or a button keeps the point under the fingers where it is, and zoom 1 is the screen centred;
  * - 1.8.189 (smooth zoom): the cull that keeps a zoomed load to what the screen shows (taken out of the lean and run alone: what it drops, what it must keep), the margin of the
  *   drawn picture and when a pan or a zoom needs a new one, and that the gesture path draws nothing while input is going on;
- * - 1.8.190 (levels of detail baked ahead of time): the levels, the level drawn at each zoom (and that a broken choice fails the check), a zoomed frame that only
- *   transforms and places a baked level, the gesture and commit paths, the bake, a new screen size, and the way back to 100%;
+ * - 1.8.192 (stored levels of detail, replacing 1.8.190's bake at runtime): the levels a view makes (1, 2, 4, 8, 16 px per view px), that each is the file its sha256 names and loads
+ *   back exactly, levels.json's checks, where a level lands at any zoom, the level drawn and the levels a screen loads, that the viewer only loads them (zoom off when they
+ *   are missing), that the open waits for them, the composer writing them, a new screen size, and the way back to 100%;
  * - opt in: the platform reads zoom only when it is exactly true; the viewer launcher passes it only when its CONTENT.zoom is exactly true;
  * - the pieces a WebKit zoom needs are present: pointer events, Safari's gesture events, ctrl or meta + wheel, touch-action none, a recorded failure. */
 import fs from 'node:fs';
@@ -89,36 +90,61 @@ export async function layerViewerZoom(launcherSrc, open) {
     && /VZ\.hold=anim\?200:VZ\.IDLE/.test(text) && /VZ\.hold=40/.test(text));
   C.ok('the preview and the buttons are coalesced to one per frame (requestAnimationFrame), and the CSS transform is cleared in the frame the new picture is drawn (not two frames later)', /function vzTo\(w,anim\)\{[^}]*VZ\.dirty=true;[^}]*if\(!VZ\.raf\)VZ\.raf=requestAnimationFrame\(vzFlush\)/.test(text) && /function vzSwap\(\)\{if\(VZ\.swap\)return;VZ\.swap=requestAnimationFrame\(\(\)=>\{VZ\.swap=0;vzPreview\(false\)\}\)\}/.test(text) && !/vzFrames\(2\)/.test(text.slice(a, a + 60000)));
   C.ok('a pan at the zoom already drawn reuses the layout, the margin comes through View.show with a viewport and cull, and a refill during a gesture waits for the margin to be nearly used up', /cull:true,layout:lay/.test(text) && /L=opt\.layout\|\|useLayout\(root,W\)/.test(text) && /VZ\.lay=lk&&r\.L\?\{key:lk,L:r\.L\}:null/.test(text) && /vzActive\(\)&&!VZ\.busy&&!VV\.drawing&&vzLow\(\)/.test(text));
-  /* ---- 1.8.190: levels of detail baked ahead of time ---- */
-  const la = text.indexOf('function vzLodLevels('), lb = text.indexOf('async function vzBake(');
-  C.ok('1.8.190: the lean has the level functions (vzLodLevels, vzLodPick, vzLodDrop)', la > 0 && lb > la && /function vzLodPick\(/.test(text) && /function vzLodDrop\(/.test(text), sj([la, lb]));
-  if (la > 0 && lb > la) {
-    const lx = { Math }; vm.createContext(lx);
-    const mk = src => vm.runInContext(src + ';({vzLodLevels,vzLodPick})', lx);
-    const P = mk(text.slice(la, lb)); P.VZ = null;
-    const levels = P.vzLodLevels();
-    C.ok('1.8.190: the baked levels are 2, 4 and 8, rising, and the last is the zoom limit (8)', sj(levels) === sj([2, 4, 8]) && levels[levels.length - 1] === Z.VZ.MAX, sj(levels));
-    const pick = (Q, z, have) => { lx.VZ = { lods: Object.fromEntries(have.map(l => [l, {}])) }; return vm.runInContext('vzLodPick(' + z + ')', lx); };
-    const all = [2, 4, 8];
-    const table = [[1.01, 2], [1.6, 2], [2, 2], [2.01, 4], [2.5, 4], [3.3, 4], [4, 4], [4.01, 8], [5.5, 8], [8, 8]];
-    const got = table.map(([z]) => pick(P, z, all));
-    C.ok('1.8.190: the level drawn is the coarsest baked level at least as fine as the zoom (never stretched past the zoom it was baked for), so 2x, 4x and 8x draw their own level', sj(got) === sj(table.map(([, l]) => l)), sj(got));
-    let never = true; for (let z = 1.05; z <= 8.0001; z += 0.05) { const l = pick(P, z, all); if (!(l >= z - 1e-9)) never = false; }
-    C.ok('1.8.190: at every zoom from 1.05 to 8 the level drawn was baked at that zoom or finer (a level is never magnified)', never);
-    C.ok('1.8.190: a level that is not baked is not picked (only baked levels are drawn)', pick(P, 1.6, [4, 8]) === 4 && pick(P, 3, [8]) === 8 && pick(P, 3, []) === 0, sj([pick(P, 1.6, [4, 8]), pick(P, 3, [8]), pick(P, 3, [])]));
-    /* mutation: a pick that always takes level 2 magnifies it past 2x, and one that always takes 8 is not the coarsest; the checks above must fail on both */
-    /* each mutant runs in its own context: a later script in the same context would replace the earlier vzLodPick */
-    const mut = body => { const c = { Math }; vm.createContext(c); vm.runInContext(text.slice(la, lb).replace(/function vzLodPick\(z\)\{/, 'function vzLodPick(z){' + body), c);
-      return (z, have) => { c.VZ = { lods: Object.fromEntries(have.map(l => [l, {}])) }; return vm.runInContext('vzLodPick(' + z + ')', c); }; };
-    const m1 = mut('return VZ.lods[2]?2:0;'), m2 = mut('return VZ.lods[8]?8:0;');
-    const g1 = table.map(([z]) => m1(z, all)), g2 = table.map(([z]) => m2(z, all));
-    C.ok('1.8.190 mutation: with the level choice broken (always level 2, or always level 8) the level table no longer holds', sj(g1) !== sj(table.map(([, l]) => l)) && sj(g2) !== sj(table.map(([, l]) => l)) && m1(8, all) === 2 && m2(2, all) === 8, sj([g1, g2]));
-  }
+  /* ---- 1.8.192: stored levels of detail (made with the view, only loaded by the viewer) ---- */
+  C.ok('1.8.192: nothing is baked at runtime any more (no vzBake, vzLodLevels or vzDlBytes; the viewer makes no level)', !/function vzBake\(|function vzLodLevels\(|vzDlBytes|bakeFailed/.test(text), '');
+  const cut = (x, y) => { const i = text.indexOf(x), k = text.indexOf(y, i); return i > 0 && k > i ? text.slice(i, k) : ''; };
+  const lvSrc = cut('function vzStageOf(', '\n') + '\n' + cut('const LV={', 'async function viewerGetBytes(') + '\n' + cut('function viewerParsePack(', 'async function viewerLoad(');
+  C.ok('1.8.192: the lean has the level maker and checker (LV, lvMake, lvCheck) and the viewer parse', /const LV=\{FORMAT:"exp7-levels\/1",SCALES:\[1,2,4,8,16\]/.test(lvSrc) && /async function lvMake\(/.test(lvSrc) && /function lvCheck\(/.test(lvSrc) && /function viewerParsePack\(/.test(lvSrc));
+  const dh = async u => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', u)), x => x.toString(16).padStart(2, '0')).join('');
+  Object.assign(W, { Response, Blob, CompressionStream, DecompressionStream, SHELL_VERSION: 'test', digestHex: dh });
+  vm.runInContext(lvSrc + ';globalThis.__lv={lvMake,lvCheck,lvGunzip,viewerParsePack,LV,lvDir,lvManifestPath};', W);
+  const LV = W.__lv, pk = { format: 'exp7-art-pack/1', pack: 'sky', version: 1, pieces: [{ component: 'Layer', slot: 'layer.art', pack: 'sky', version: 1, viewBox: [0, 0, 300, 200], fit: 'stretch', supports: { w: [1, 100000], h: [1, 100000] },
+    variants: { layer: { idle: [['rect', 0, 0, 300, 200, { token: 'accent' }], ['path', [['M', 20, 20], ['C', 100, 0, 200, 190, 280, 180], ['L', 150, 190], ['Z']], { token: 'ink' }]] } }, motion: { loop: null, transitions: 'state-table' }, references: ['t'], source: 't.svg' }] };
+  const pp = LV.viewerParsePack('t', pk), pv = { name: pp.name, layers: pp.layers }, art = { [pp.layers[0].id]: { key: 'pack', piece: CO.pieceOf(pp.packValue) } };
+  const made = await LV.lvMake(pv, art, null, 'T', { path: 'packs/t.json', sha256: 'a'.repeat(64) }), ml = made.manifest.levels;
+  C.ok('1.8.192: the levels path sits beside the view (levels/PATH/levels.json)', LV.lvManifestPath('packs/t.json') === 'levels/packs/t/levels.json' && LV.lvManifestPath('views/home.json') === 'levels/views/home/levels.json');
+  C.ok('1.8.192: a view makes five levels, 1, 2, 4, 8 and 16 px per view px, each named by the sha256 of its packed file, and levels.json names the view file', sj(ml.map(l => l.scale)) === sj([1, 2, 4, 8, 16]) && made.manifest.format === 'exp7-levels/1' && made.manifest.of.sha256 === 'a'.repeat(64)
+    && ml.every(l => l.file === l.sha256 + '.jrdm.gz' && made.files[l.file] && made.files[l.file].length === l.bytes) && sj(made.manifest.reach) === sj([0, 0, 300, 200]), sj(ml.map(l => [l.scale, l.w, l.h, l.ox, l.oy, l.bytes])));
+  let hashes = true; for (const l of ml) if (await dh(made.files[l.file]) !== l.sha256) hashes = false;
+  C.ok('1.8.192: each level file is the file its sha256 names', hashes);
+  let rt = true, rw = ''; const core = W.JRViews.__core();
+  for (const l of ml) { const raw = await LV.lvGunzip(made.files[l.file]); if (raw.length !== l.raw) { rt = false; rw += ' size' + l.scale; }
+    const s1 = core.createScene(l.w, l.h, 1); try { s1.loadMesh(raw); const again = s1.exportMesh(); if (Buffer.compare(Buffer.from(again), Buffer.from(raw)) !== 0) { rt = false; rw += ' re' + l.scale; } } catch (e) { rt = false; rw += ' ' + l.scale + ':' + e.message; } finally { s1.free(); } }
+  C.ok('1.8.192: every level unpacks and loads as a stored mesh, and gives back exactly what was stored', rt, rw);
+  C.ok('1.8.192: a finer level holds at least as many vertices (curves are cut finer), so the level drawn keeps its edges sharp', ml.every((l, k) => !k || l.raw >= ml[k - 1].raw), sj(ml.map(l => l.raw)));
+  C.ok('1.8.192: levels.json checks: the right view file passes; another version of the view, another format, a level with a name that is not its sha256, or levels out of order fail',
+    !!LV.lvCheck(made.manifest, { sha256: 'a'.repeat(64) }).m && /another version/.test(LV.lvCheck(made.manifest, { sha256: 'b'.repeat(64) }).why) && !!LV.lvCheck(Object.assign({}, made.manifest, { format: 'x' }), { sha256: 'a'.repeat(64) }).why
+    && !!LV.lvCheck(Object.assign({}, made.manifest, { levels: [Object.assign({}, ml[0], { file: 'x.jrdm.gz' })] }), { sha256: 'a'.repeat(64) }).why && !!LV.lvCheck(Object.assign({}, made.manifest, { levels: [ml[1], ml[0]] }), { sha256: 'a'.repeat(64) }).why);
+  /* where a level lands: view point p at zoom z is where the zoomed layout puts it (P + z (u - P), u its place at zoom 1), whichever level draws it */
+  const R0 = [14, 14, 1212, 793], g1 = CO.frameOf(pv, R0, null); let place = true, pw2 = '';
+  for (const z of [1.3, 2, 3.7, 8]) for (const l of ml) { const k = z * g1.s / l.scale, tx = -123, ty = -45, pad = { x: 51, y: 32 };
+    const X = tx + pad.x + R0[0] + z * (g1.ox - R0[0]) - k * l.ox, Y = ty + pad.y + R0[1] + z * (g1.oy - R0[1]) - k * l.oy;
+    for (const p of [[0, 0], [300, 200], [37, 151]]) { const q = [l.ox + l.scale * p[0], l.oy + l.scale * p[1]], got = [X + k * q[0], Y + k * q[1]], u = [g1.ox + g1.s * p[0], g1.oy + g1.s * p[1]], want = [tx + pad.x + R0[0] + z * (u[0] - R0[0]), ty + pad.y + R0[1] + z * (u[1] - R0[1])];
+      if (!near(got[0], want[0], 1e-6) || !near(got[1], want[1], 1e-6)) { place = false; pw2 += ' ' + z + '/' + l.scale + sj(p); } } }
   const live = text.slice(text.indexOf('function vzLive(){'), text.indexOf('function vzLeave(){'));
-  C.ok('1.8.190: a zoomed frame sets the root group transform (scale z / level about the stage corner) and places the baked level; it lays out nothing and loads no scene', /s\.setGroupTransform\(0,\[k,0,0,k\],\[P\[0\],P\[1\]\]\)/.test(live) && /const l=vzLodPick\(w\.z\)/.test(live) && /VV\.vm\.r\.layout\(\[\{scene:s,/.test(live) && !/fullDL|\.load\(|Exp7VM\.layout|viewerDraw\(/.test(live), live.slice(0, 200));
-  C.ok('1.8.190: once the levels are baked, the gesture frame draws the level (no CSS preview) and the commit only saves (no redraw after the gesture)', /function vzFlush\(\)\{VZ\.raf=0;if\(!VZ\.dirty\)return;VZ\.dirty=false;if\(VZ\.baked&&!VZ\.anim\)\{[^}]*\}vzLive\(\)\}else if\(VZ\.baked&&VZ\.anim\)\{vzAnimStart\(\)\}else vzPreview\(VZ\.anim\)/.test(text) && /async function vzCommit\(\)\{[^\n]*\n if\(VZ\.baked\)\{vzSave\(\);return\}/.test(text));
-  C.ok('1.8.190: the bake runs after the first draw, one level at a time with a pause between, and a failed bake is recorded (viewer_zoom fail, CONTEXT_FAILED viewer:zoom) and leaves the 1.8.189 path', /setTimeout\(vzBake,0\)/.test(text) && /await vzWait\(0\)\}/.test(text) && /rec\("viewer_zoom","fail",\{why:"levels of detail not baked: "/.test(text) && /VZ\.bakeFailed=true/.test(text) && !/new Worker|OffscreenCanvas/.test(text.slice(la, text.indexOf('function vzReady(){'))));
-  C.ok('1.8.190: a new screen size drops the levels baked for the old one and bakes again after the draw', /if\(VZ\.baked\|\|VZ\.live\)vzLodStale\(\);VZ\.key=key;/.test(text) && /if\(VZ\.stage&&!VZ\.baked&&!VZ\.baking&&!VZ\.bakeFailed\)setTimeout\(vzBake,0\)/.test(text));
+  C.ok('1.8.192: a stored level placed as the zoomed frame places it (scale z f1.s / level, at the pan) puts every view point where the zoomed layout would', place, pw2);
+  C.ok('1.8.192: the zoomed frame uses that placement, sets the root group transform and places the level; it lays out nothing, loads no scene and makes no level', /k=w\.z\*f\.s\/l/.test(live) && /const x=w\.tx\+VZ\.pad\.x\+P\[0\]\+w\.z\*\(f\.ox-P\[0\]\)-k\*lv\.ox,y=w\.ty\+VZ\.pad\.y\+P\[1\]\+w\.z\*\(f\.oy-P\[1\]\)-k\*lv\.oy/.test(live)
+    && /s\.setGroupTransform\(0,\[k,0,0,k\],\[0,0\]\)/.test(live) && /VV\.vm\.r\.layout\(\[\{scene:s,x:x,y:y,/.test(live) && !/fullDL|\.load\(|loadMesh|Exp7VM\.layout|viewerDraw\(|lvMake/.test(live), live.slice(0, 200));
+  /* the level drawn at each zoom, and the levels a screen loads (taken out of the lean and run alone) */
+  const pa = text.indexOf('function vzDpr(){'), pb = text.indexOf('/* the screen changed: leave the zoomed picture');
+  C.ok('1.8.192: the lean has the level choice (vzDpr, vzLodFor, vzLevelsWanted, vzLodPick) and a slack of 1.25', pa > 0 && pb > pa && /SLACK:1\.25,/.test(text));
+  const px = { Math, Object, Number, window: { devicePixelRatio: 1 }, LV: { SLACK: 1.25 } }; vm.createContext(px); vm.runInContext(text.slice(pa, pb), px);
+  const pick = (z, have, s, d) => { px.window.devicePixelRatio = d || 1; px.VZ = { f1: { s: s || 1 }, lods: Object.fromEntries(have.map(l => [l, {}])), MAX: 8 }; return vm.runInContext('vzLodPick(' + z + ')', px); };
+  const all = [1, 2, 4, 8, 16], tab = [[1.01, 1], [1.25, 1], [1.6, 2], [2.5, 2], [2.6, 4], [5, 4], [5.5, 8], [8, 8]], got = tab.map(([z]) => pick(z, all));
+  C.ok('1.8.192: the level drawn is the coarsest loaded level fine enough for the screen (zoom x frame scale x pixel ratio, up to 1.25 times its own scale)', sj(got) === sj(tab.map(([, l]) => l)) && pick(3, all, 1, 2) === 8 && pick(8, all, 1, 2) === 16 && pick(4, all, 0.5, 1) === 2, sj([got, pick(3, all, 1, 2), pick(8, all, 1, 2), pick(4, all, 0.5, 1)]));
+  let mag = true; for (let z = 1; z <= 8.0001; z += 0.05) for (const d of [1, 2, 3]) { const l = pick(z, all, 1, d); if (!(l * 1.25 >= z * d - 1e-9) && !(l === 16 && z * d > 20)) mag = false; }
+  C.ok('1.8.192: at every zoom from 1 to 8 and pixel ratio 1 to 3, the level drawn is never magnified more than 1.25 times (its edges stay within a quarter pixel), except past the finest level (16) on a 3x screen near the top zoom', mag);
+  C.ok('1.8.192: a level that is not loaded is not drawn: the finest loaded is used past it, and none is 0', pick(12, [2, 4], 1, 2) === 4 && pick(3, []) === 0 && pick(1.5, [4, 8]) === 4, sj([pick(12, [2, 4], 1, 2), pick(3, []), pick(1.5, [4, 8])]));
+  const want = (s, d) => { px.window.devicePixelRatio = d; px.VZ = { f1: { s }, lods: {}, MAX: 8 }; px.VV = { levels: { levels: all.map(scale => ({ scale })) } }; return vm.runInContext('vzLevelsWanted()', px); };
+  C.ok('1.8.192: a screen loads only the levels it can use, from zoom 1 to the top zoom (a phone at 3x loads the finer ones, a small frame the coarser ones; the floor plan on a 1100 px window at 2x loads 1 to 8)', sj(want(1, 1)) === sj([1, 2, 4, 8]) && sj(want(1, 2)) === sj([2, 4, 8, 16]) && sj(want(0.5, 2)) === sj([1, 2, 4, 8]) && sj(want(1, 3)) === sj([4, 8, 16]) && sj(want(0.566, 2)) === sj([1, 2, 4, 8]), sj([want(1, 1), want(1, 2), want(0.5, 2), want(1, 3), want(0.566, 2)]));
+  const lvl = text.slice(text.indexOf('function vzLevels(){'), text.indexOf('/* the canvas as the zoomed view uses it'));
+  C.ok('1.8.192: the viewer only loads levels: it reads them at the commit the view was read at, checks each file\'s sha256, unpacks it and loads the stored mesh; it tessellates nothing', /viewerRaw\(VIEWER,VV\.tip,dir\+"\/"\+lv\.file\)/.test(lvl) && /await digestHex\(b\.bytes\)!==lv\.sha256/.test(lvl) && /lvGunzip/.test(lvl) && /s\.loadMesh\(g\.raw\)/.test(lvl) && !/fullDL|lvMake|exportMesh|\.load\(/.test(lvl));
+  C.ok('1.8.192: missing or broken levels turn zoom off for that view, recorded (CONTEXT_FAILED viewer:zoom), free what was loaded, and the view still shows (fail first, no runtime bake)', /vzLodDrop\(\);vzGiveUp\("stored levels of detail not loaded: "\+why\)/.test(lvl) && /this view has no stored levels of detail/.test(text) && /its stored levels are for another version of the view/.test(text));
+  C.ok('1.8.192: the open reads levels.json with the art, waits for the levels before the load is complete (renderReady), and no zoom is taken while opening, while levels load, or when zoom is off', /const lvRead=VZ\.on\?vzLevelsRead\(V\):null;/.test(text) && /if\(drew&&VZ\.stage\)await vzLevels\(\);M\.appMount\.lodMs=/.test(text) && text.indexOf('await vzLevels();M.appMount.lodMs') < text.indexOf('M.appMount.renderReady=true;M.appMount.status=tipLine')
+    && /function vzTo\(w,anim\)\{if\(!VZ\.stage\|\|!VZ\.geo\|\|!VV\.drawn\|\|VV\.opening\|\|VZ\.loading\|\|VZ\.dead\)return;/.test(text) && /VV\.contentSha=await sha256\(got\.text\);/.test(text));
+  C.ok('1.8.192: the composer makes and writes a view\'s levels after the view is written (level files first, levels.json last), and a failure is recorded and never stops the view', /finally\{RV\.busy=false\}composerDraw\(\);composerLevels\(L\)\}/.test(text) && /rec\("composer_levels","fail"/.test(text) && text.indexOf('for(const name of Object.keys(made.files))') < text.indexOf('const w=await gh(base+mp,{method:"PUT"'));
+  C.ok('1.8.192: a new screen size keeps the levels (they do not depend on the screen) and leaves the zoomed picture; the levels it now needs are loaded after the draw', /if\(VZ\.baked\|\|VZ\.live\|\|VZ\.f1\)vzLodStale\(\);VZ\.key=key;/.test(text) && /if\(!VV\.opening&&VZ\.stage&&!VZ\.dead&&!VZ\.baked\)vzLevels\(\)/.test(text));
+  C.ok('1.8.190, kept in 1.8.192: once the levels are loaded, the gesture frame draws the level (no CSS preview) and the commit only saves (no redraw after the gesture)', /function vzFlush\(\)\{VZ\.raf=0;if\(!VZ\.dirty\)return;VZ\.dirty=false;if\(VZ\.baked&&!VZ\.anim\)\{[^}]*\}vzLive\(\)\}else if\(VZ\.baked&&VZ\.anim\)\{vzAnimStart\(\)\}else vzPreview\(VZ\.anim\)/.test(text) && /async function vzCommit\(\)\{[^\n]*\n if\(VZ\.baked\)\{vzSave\(\);return\}/.test(text));
   C.ok('1.8.190: back at 100% the zoom-1 scene is listed again and the canvas backing is its own size (the picture is the unchanged zoom-1 drawing)', /VV\.vm\._lodBack=true\}viewerDraw\(\)\}/.test(text) && /const lodBack=!!this\._lodBack&&!vp;/.test(text) && /if\(lodBack\)this\.placeScenes\(W,VH\);/.test(text));
   /* ---- opt in ---- */
   C.ok('the platform reads zoom only when it is exactly true (a viewer without it has no zoom at all)', /zoom=m\.zoom===true;/.test(text) && /if\(!VIEWER\|\|!VIEWER\.zoom\)return;VZ\.on=true/.test(text) && /const z=u\.fit\?u\.fit\.z:1;/.test(text));

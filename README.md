@@ -31,7 +31,7 @@ Ranges below are inclusive line numbers and byte offsets of the `<script>…</sc
 | `shaders/jrender.wgsl` | Core paint shader. **Derived** from wasm memory slot 6; not a separate HTML block | `GPUContext` `createShaderModule` at line 1979 | 676 |
 | `shaders/jrender-images.wgsl` | Circular-clipped image shader. **Derived** from the `var code = […]` array | `JRender.Images` `createShaderModule` at line 2915 | 828 |
 
-Wasm SHA-256: `7df86ff6fb781a1dc69b63f2f94d6efa6954ae6fd8427db3d3de5e581a3753f0` (302,784 bytes, the decoded `jr-wasm` payload of Exp7 1.8.175, which carries the projective groups below). 1.8.124 through 1.8.174 shipped `815aff38…` (299,098 bytes, exp7-jrender #50); the table above and `provenance/manifest.json` still give that build's lines and sizes. The 1.8.73 wasm was `7a384729…`, 283,095 bytes. Line numbers in the sections below still refer to 1.8.73 unless they say otherwise.
+Wasm SHA-256: `71558bd4a1cdc7dcb6624d8d4f9b6ab367e6085156690267e4680f27d10b5c7f` (307,397 bytes, the decoded `jr-wasm` payload of Exp7 1.8.192, which adds stored levels of detail: `jrd_load_mesh` / `jrd_export_mesh`, see CHANGES). 1.8.175 through 1.8.191 shipped `7df86ff6…` (302,784 bytes, which carries the projective groups below). 1.8.124 through 1.8.174 shipped `815aff38…` (299,098 bytes, exp7-jrender #50); the table above and `provenance/manifest.json` still give that build's lines and sizes. The 1.8.73 wasm was `7a384729…`, 283,095 bytes. Line numbers in the sections below still refer to 1.8.73 unless they say otherwise.
 
 ## Boot path (what actually runs)
 
