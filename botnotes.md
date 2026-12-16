@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-16 CT, Claude (layers that hide or show, 1.8.193)
+
+- Matthew, 2026-12-14: "one of the test apps should be about a layer feature where layers can hide, because that means we can have pages where each page is a overlapping layer that just hides or shows, not just layers but groups."
+- Done in 1.8.193 (composer 10, language 15, no Rust change): hidden is saved in the view. The composer's circuit gains `hidden:?logic` on a layer and the events `Hide` and `Show`; the eye in the layers view fires them, so hiding is a draft edit and, on an established view, goes live at once. Any layer can hide: art layers, copies of groups, sections of an app's layout and the layers in a group's file.
+- Nothing draws a hidden layer: not the composer's stage, not a person's app, not the public viewer (and so not its stored levels).
+- Strict fail and carry on: `hidden` is `true` or left out; any other value fails that file alone, recorded. Files saved before have no key and every layer shows. No migration, no new file version, the bridge unchanged.
+- Not yet: pages switched by the app's own data while it runs (a Button that shows one page and hides the others). That needs the agent to write an app's circuit and screens from the composer first, which is next.
+
 ### 2026-12-15 CT, Claude (stored levels of detail, 1.8.192)
 
 - Matthew, 2026-12-15: "there is a slight issue where the first zoom lags, I think it's because the lods are done then". Measured in Chrome on his Mac: 1.8.190 baked its levels 267 to 287 ms after the view was ready, so a first zoom in that time had 108 to 115 ms frame gaps.
