@@ -618,6 +618,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 - Done in 1.8.193 (composer 10, language 15, no Rust change): hidden is saved in the view. The composer's circuit gains `hidden:?logic` on a layer and the events `Hide` and `Show`; the eye in the layers view fires them, so hiding is a draft edit and, on an established view, goes live at once. Any layer can hide: art layers, copies of groups, sections of an app's layout and the layers in a group's file.
 - Nothing draws a hidden layer: not the composer's stage, not a person's app, not the public viewer (and so not its stored levels).
 - Strict fail and carry on: `hidden` is `true` or left out; any other value fails that file alone, recorded. Files saved before have no key and every layer shows. No migration, no new file version, the bridge unchanged.
+- Chrome check on his Mac (2026-12-17, made-up data): a real click on Hide took the sun off the stage and sent the view with `hidden: true`; the app made from the view drew it without the sun, and the viewer left it out; Show brought it back everywhere. No failures.
 - Not yet: pages switched by the app's own data while it runs (a Button that shows one page and hides the others). That needs the agent to write an app's circuit and screens from the composer first, which is next.
 
 ### 2026-12-15 CT, Claude (stored levels of detail, 1.8.192)
