@@ -828,7 +828,8 @@ Place.Subscribe(PlaceLayer)
 - **The layers view** is the views, then a stage beside the Layers panel (they stack on a phone). The stage shows the whole
   view shrunk to fit, never grown, and centred, with nothing drawn behind it: what shows is the layers' own art, bottom to
   top. The panel lists the layers top first, each with its live view in a small frame, its name (tap to pick it), Hide or
-  Show, Up, Down, Remove and Open. Hide is the composer's own, not saved: a hidden layer is not drawn and can't be grabbed.
+  Show, Up, Down, Remove and Open. A hidden layer is not drawn and can't be grabbed; from 1.8.193 hiding is saved in the view
+  ("Layers that hide or show").
 - **The gizmo** is on the picked layer: its box's edge and a handle on each corner (the `Gizmo` component's art in
   `exp7-views`, swappable). Drag inside a layer to move it, a corner to scale it (the opposite corner stays put; Shift frees
   its shape), just outside a corner to turn it (Shift turns in 15 degree steps). A press on another shown layer picks it.
@@ -1416,6 +1417,38 @@ Strict fail and carry on, each its own fail point, all recorded:
 What it does not do yet: the composer does not write an app's circuit or screens. Save as app still writes an empty circuit
 and no screens; they are written in the atlas repo (by the agent, in a later release). The test apps that prove this one are
 made and removed for the test.
+
+Composer 10, language 15, no Rust change. Tests in exp7-jrender `tests/layer-composer.mjs`.
+
+### Layers that hide or show (1.8.193)
+
+Matthew, 2026-12-14: "one of the test apps should be about a layer feature where layers can hide, because that means we can
+have pages where each page is a overlapping layer that just hides or shows, not just layers but groups." Until now Hide was
+the composer's own and never saved. Now hidden is part of the view:
+
+- **In the circuit.** `Layers.layer` gains `hidden:?logic`. A shown layer has no `hidden` key; a hidden one has
+  `hidden: true`. `Layers.Hide(View, Id)` hides a shown layer and fails for one already hidden; `Layers.Show(View, Id)` shows
+  a hidden one and fails for one already shown. Both are events (`Hide.Subscribe(HideLayer)`, `Show.Subscribe(ShowLayer)`).
+  `Moved` keeps `hidden`, so Up, Down, Join, Place and grouping keep it.
+- **The eye** in the layers view fires Hide or Show for real. It is an edit like any other: a draft goes to the bridge, and
+  on an established view it goes live at once (pushed right away). The row's state reads "Hidden: nothing draws it, here, in
+  the app or in the viewer".
+- **Not layers alone.** Any layer can hide: an art layer, a copy of a group (`group`), a section of an app's layout
+  (`section`), and the layers inside a group's file. A hidden copy draws none of its group; a hidden layer inside the group
+  is left out of every copy.
+- **Nothing draws a hidden layer**: not the composer's stage, not a person's app (`viewItems`, `groupDraw`), not the public
+  viewer (`viewerParseView`), and so not the viewer's stored levels of detail either, which are made from what the viewer
+  draws.
+- **Files.** Drafts and repo files keep `hidden: true` on a hidden layer, after `depth` and before `art`. `hidden` is
+  exactly `true` or left out: `false`, `"yes"`, `1` or `null` makes the file fail, left out alone, recorded
+  (`layer ID: hidden is true, or left out`). A file saved before 1.8.193 has no `hidden` key, so every layer in it is
+  shown. No migration, no new file version, and the bridge is unchanged (composer 10).
+- **Merge.** `hidden` is a field like the box: when only one side changed it, that side's wins; when both changed it,
+  this computer's wins, as for any field.
+
+What it does not do yet: switching pages while an app runs. Hiding is set in the composer, so an app shows the same layers
+every time it opens. Pages that the app's own data hides or shows (a Button that shows one page and hides the others) come
+after the composer can write an app's circuit and screens; today Save as app still writes an empty circuit.
 
 Composer 10, language 15, no Rust change. Tests in exp7-jrender `tests/layer-composer.mjs`.
 
