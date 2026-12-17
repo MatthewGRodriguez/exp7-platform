@@ -683,7 +683,7 @@ export async function layerComposer(load) {
   C.ok('Keep it keeps the view', CO.act(d6, 'composer:keepview') === true && d6.dropping === null && 'view1' in d6.atlas.views);
   const kept6 = CO.draft(d6, 'view1'); CO.act(d6, 'composer:eye:layer1'); CO.act(d6, 'composer:dropview:view1');
   C.ok('Remove it removes the view and what was kept for it, and marks it removed', CO.act(d6, 'composer:removeview:view1') === true && !('view1' in d6.atlas.views) && d6.view === null && d6.pick === null
-    && d6.removed.view1 === true && !('view1' in d6.hidden) && d6.dropping === null, JSON.stringify([d6.view, d6.pick, d6.removed, d6.hidden, d6.dropping]));
+    && d6.removed.view1 === true && d6.dropping === null, JSON.stringify([d6.view, d6.pick, d6.removed, d6.dropping]));
   CO.take(d6, [{ id: 'view1', value: kept6 }], []);
   C.ok('a removed view\'s draft is not taken back while the composer is open', !('view1' in d6.atlas.views));
   CO.repo(d6, [{ id: 'view1', value: vf('view1', 'Depths', [['a', 'A']]) }]);
@@ -1174,7 +1174,7 @@ export async function layerComposer(load) {
     C.ok('Layout again opens the view it has, made from nothing new', again === true && s.atlas.views.budget.name === 'Budget (every copy)' && s.atlas.views.budget.layers.length === 5);
     s.pick = 'calendar'; F.clear(); s.fields.x = '30'; s.fields.y = '90'; const mv = CO.act(s, 'composer:xy');
     C.ok('a section moves like any layer, and the move goes to the atlas repo at once', mv !== F.FAIL && s.atlas.views.budget.layers.find(l => l.id === 'calendar').box.x === 30 && CO.toPush(s).length === 1, JSON.stringify(F.records()));
-    s.hidden.budget = { agenda: true }; await lay(s, 760); const on = CO.onStage(s);
+    F.clear(); CO.act(s, 'composer:eye:agenda'); await lay(s, 760); const on = CO.onStage(s);
     C.ok('onStage gives the shell each section bottom first with its box as it is now, its kept box, depth and whether it is hidden', !!on && on.view === 'budget' && on.sections.map(x => x.section).join() === 'page,calendar,agenda,plan,links'
       && on.sections[1].box.x === 30 && on.sections[2].hidden === true && on.sections[0].hidden === false && on.frame.s > 0 && Array.isArray(on.layers) && on.layers.length === 0, JSON.stringify(on).slice(0, 300));
     /* 1.8.172: an art layer of the layout with its live view goes to the shell too, bottom first with the sections' fields */
@@ -1507,5 +1507,62 @@ Break.Subscribe(Broken)
     C.ok('...a screens file is read with appScreens: one that is not an app\'s gives why', out.ok && v.of[0] === '["file"]' && /is not one of an app's screens files/.test(v.of[1]), JSON.stringify(v.of));
     C.ok('the shell deletes an app made from views with its screens file, its record and its data on this computer',
       /y\.kind==="views"\?\["screens\/"\+id\+"\.json"\]/.test(sh) && /if\(y\.kind==="views"\)\{[^\n]*dbDrop\(instanceDb\(id\)\)/.test(sh)); }
+  /* 1.8.193 (Matthew 2026-12-14: "one of the test apps should be about a layer feature where layers can hide, because that means
+   * we can have pages where each page is a overlapping layer that just hides or shows, not just layers but groups"): hidden is
+   * saved in the view. Any layer (art, a copy of a group, a section) and a group file's layers can be hidden: hidden is true, or
+   * the key is left out. Hide and Show are the composer's circuit's (Layers.Hide, Layers.Show); the eye fires them. Nothing
+   * draws a hidden layer: the stage, a person's app, a copy's group layers, the viewer (and so the levels made from it). An
+   * established view sends Hide and Show at once; merge takes hidden as a field of its own. Made-up views. */
+  { const hfile = (o) => ({ format: 'exp7-view/5', id: 'home', name: 'Home', layers: [Object.assign({ id: 'a', name: 'A', box: B0, depth: 2, art: JS('a') }, o || {}), { id: 'b', name: 'B', box: Object.assign({}, B0, { x: 40 }), depth: 1, art: AR('b') }] });
+    const h = CO.start(); CO.act(h, 'composer:dismiss'); CO.repo(h, [{ id: 'home', value: hfile() }]); h.view = 'home';
+    F.clear(); const e1 = CO.act(h, 'composer:eye:a'), la = () => h.atlas.views.home.layers.find(l => l.id === 'a');
+    const p1 = CO.toPush(h);
+    C.ok('1.8.193: the eye hides a layer in the view itself (hidden: true), and an established view sends it at once', e1 !== F.FAIL && la().hidden === true && F.records().length === 0
+      && p1.length === 1 && p1[0].file.layers[0].hidden === true && JSON.stringify(Object.keys(p1[0].file.layers[0])) === '["id","name","box","depth","hidden","art"]', JSON.stringify([F.records(), p1]));
+    CO.pushed(h, 'home', p1[0].file); CO.repo(h, [{ id: 'home', value: JSON.parse(JSON.stringify(p1[0].file)) }]);
+    C.ok('...once the repo holds it, nothing more is sent (a repo view with hidden reads back the same)', CO.toPush(h).length === 0 && la().hidden === true, JSON.stringify(CO.toPush(h)));
+    const lh = await lay(h, 760);
+    C.ok('...the layers view keeps the hidden layer, with Show, and says nothing draws it', !lh.failed && lh.L.nodes.some(n => n.vm && n.vm.act === 'composer:eye:a' && n.vm.label === 'Show')
+      && texts(lh.L).some(t => /Hidden: nothing draws it, here, in the app or in the viewer/.test(t)) && lh.L.nodes.some(n => n.vm && n.vm.act === 'composer:eye:b' && n.vm.label === 'Hide'), JSON.stringify(lh.records));
+    F.clear(); CO.act(h, 'composer:down:a');
+    C.ok('...Up and Down keep it hidden', la().hidden === true && la().depth === 1 && F.records().length === 0, JSON.stringify(h.atlas.views.home));
+    const dr = CO.draft(h, 'home'), back = CO.fromDraft('home', JSON.parse(JSON.stringify(dr)));
+    C.ok('...its draft carries hidden and reads back', dr.layers.find(l => l.id === 'a').hidden === true && back !== F.FAIL && back.layers.find(l => l.id === 'a').hidden === true && !('hidden' in back.layers.find(l => l.id === 'b')));
+    F.clear(); CO.act(h, 'composer:eye:a');
+    C.ok('...the eye again shows it: the key is left out, not false, and the change is sent', !('hidden' in la()) && CO.toPush(h).length === 1 && !('hidden' in CO.toPush(h)[0].file.layers.find(l => l.id === 'a')), JSON.stringify(h.atlas.views.home));
+    /* the circuit: Hide and Show refuse a layer already so */
+    const cc = CO.circuit(), kk = L.keep(cc, { views: { home: { name: 'Home', layers: [{ id: 'a', name: 'A', box: B0, depth: 1 }] } } });
+    const f1 = kk.fire('Hide', { View: 'home', Id: 'a' }), f2 = kk.fire('Hide', { View: 'home', Id: 'a' }), f3 = kk.fire('Show', { View: 'home', Id: 'a' }), f4 = kk.fire('Show', { View: 'home', Id: 'a' }), f5 = kk.fire('Hide', { View: 'home', Id: 'zz' });
+    C.ok('the circuit\'s Hide and Show: hiding a hidden layer, showing a shown one or a layer that is not there are refused', f1.done === 1 && f2.done === 0 && f3.done === 1 && f4.done === 0 && f5.done === 0, JSON.stringify([f1, f2, f3, f4, f5]));
+    /* files: hidden is true, or left out */
+    F.clear(); const bad = [false, 'yes', 1, null].filter(x => F.context('t', () => CO.fromRepo('home', hfile({ hidden: x })), () => {}) !== F.FAIL || F.context('t', () => CO.fromDraft('home', Object.assign(JSON.parse(JSON.stringify(dr)), { layers: dr.layers.map(l => Object.assign({}, l, { hidden: x })) })), () => {}) !== F.FAIL);
+    const okr = CO.fromRepo('home', hfile({ hidden: true }));
+    C.ok('a repo view and a draft take hidden: true on a layer; false or anything else fails the file, with why', bad.length === 0 && okr !== F.FAIL && okr.layers[0].hidden === true
+      && F.records().some(r => /hidden is true, or left out/.test(r.detail)), JSON.stringify(bad));
+    const cpv = { format: 'exp7-view/5', id: 'home', name: 'Home', layers: [{ id: 'cp', name: 'Pair', box: BX(0, 0, 200, 100), depth: 2, group: 'group1', hidden: true }, { id: 'sc', name: 'Agenda', box: BX(0, 120, 50, 50), depth: 1, section: 'agenda', hidden: true }] };
+    const cpr = CO.fromRepo('home', cpv);
+    C.ok('...a copy of a group and a section can be hidden too', cpr !== F.FAIL && cpr.layers.every(l => l.hidden === true), JSON.stringify(F.records()));
+    /* merge: hidden is a field of its own */
+    const mb = { name: 'Home', layers: dep([{ id: 'a', name: 'A', box: B0 }, { id: 'b', name: 'B', box: B0 }]) }, hide = (v, id) => ({ name: v.name, layers: v.layers.map(l => l.id === id ? Object.assign({}, l, { hidden: true }) : l) });
+    const mm = (lo, re) => { const m = attempt(W, 'm', () => CO.merge(mb, lo, re, [])).value; return m && m !== F.FAIL ? m.layers.map(l => l.id + (l.hidden === true ? '-' : '+')).join() : m; };
+    C.ok('merge: hidden only in the repo comes in; hidden only here is kept; shown again only in the repo comes in; both changed: this computer\'s', mm(mb, hide(mb, 'b')) === 'a+,b-' && mm(hide(mb, 'a'), mb) === 'a-,b+'
+      && !('hidden' in attempt(W, 'm', () => CO.merge(hide(mb, 'a'), hide(mb, 'a'), mb, [])).value.layers[0]) && attempt(W, 'm', () => CO.merge(mb, hide(mb, 'a'), mb, [])).value.layers[0].hidden === true, JSON.stringify([mm(mb, hide(mb, 'b')), mm(hide(mb, 'a'), mb)]));
+    /* drawing: a person's app leaves a hidden layer out, and a copy leaves its group's hidden layers out */
+    const paths = async (uu) => { const sh = await show(uu, 760), stg = sh.L && sh.L.nodes.find(n => Array.isArray(n.stage)); return sh.failed || !stg ? -1 : stg.items.filter(it => it[0] === 'path').length; };
+    const uh = Object.assign({}, u, { art: { a: { key: 'k', piece: pc } } });
+    const n0 = await paths(Object.assign({}, uh, { v: CO.fromRepo('home', hfile()) })), n1 = await paths(Object.assign({}, uh, { v: CO.fromRepo('home', hfile({ hidden: true })) }));
+    C.ok('a person\'s app draws a shown layer and leaves a hidden one out', n0 > 0 && n1 === 0, JSON.stringify([n0, n1]));
+    const gh2 = (hid) => CO.readGroups([{ id: 'group1', value: gfile({ layers: [Object.assign({ id: 'a', name: 'A', box: BX(0, 0, 100, 50), depth: 2, art: JS('a') }, hid ? { hidden: true } : {}), { id: 'b', name: 'B', box: BX(120, 60, 80, 40), depth: 1, art: JS('b') }] }) }]).groups;
+    const cpv2 = { name: 'Home', layers: [{ id: 'cp', name: 'Pair', box: BX(0, 0, 200, 100), depth: 1, group: 'group1' }] }, gart = { 'cp:a': { key: 'k', piece: pc }, 'cp:b': { key: 'k2', piece: pc } };
+    const g0 = await paths(Object.assign({}, u, { v: cpv2, art: gart, groups: gh2(false) })), g1h = await paths(Object.assign({}, u, { v: cpv2, art: gart, groups: gh2(true) })),
+      g2 = await paths(Object.assign({}, u, { v: { name: 'Home', layers: [Object.assign({}, cpv2.layers[0], { hidden: true })] }, art: gart, groups: gh2(false) }));
+    C.ok('...a copy of a group draws only its group\'s shown layers, and a hidden copy draws none of them', g0 > 0 && g1h > 0 && g1h < g0 && g2 === 0, JSON.stringify([g0, g1h, g2]));
+    /* the viewer (and the levels it makes) leaves a hidden layer out */
+    const vb = W.__blocks.find(b => /function viewerParseView\(/.test(b.code || '')), vsrc = vb ? vb.code : '';
+    const vm = /^function viewerParseView\(id,raw\)\{[\s\S]*?\n return\{name:raw\.name,layers:layers\}\}/m.exec(vsrc), vp = vm ? new Function(vm[0] + '\nreturn viewerParseView;')() : null;
+    const v1 = vp && vp('home', hfile({ hidden: true })), v2 = vp && vp('home', hfile({ hidden: false }));
+    C.ok('the viewer leaves a hidden layer out (so its stored levels of detail do too); hidden that is not true says why', !!vp && v1.layers.map(l => l.id).join() === 'b' && v2.why === 'layer a: hidden is true, or left out', JSON.stringify([v1, v2]));
+  }
+
   return C;
 }
