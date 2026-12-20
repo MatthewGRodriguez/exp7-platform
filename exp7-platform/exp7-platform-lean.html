@@ -16567,9 +16567,13 @@ if __name__ == '__main__':
       '   it sets (its data, kept on the person\'s computer, one owner for each part); a set on a part it does not own fails, so',
       '   list every part its circuit sets. Its screens file (' + root.Exp7Screens.FORMAT + ', from.screens null when it has none',
       '   yet) has a screen for each of its views that shows parts, named by the view id, each { parts } or { parts, facts } (see',
-      '   11), and shown under that view\'s art. Its parts are only Heading { key, text }, Note { key, text } and Button { key,',
-      '   label, fires } (each and if work too): text is a string or a number, label is text, and fires names an event its',
-      '   circuit subscribes a handler to (Event.Subscribe(Handler)), fired with no arguments on the app\'s data. Its art is',
+      '   11), and shown under that view\'s art. Its parts are only Heading { key, text }, Note { key, text }, Button { key,',
+      '   label, fires } and Field { key, label, value, kind, fires, arg } (each and if work too): text is a string or a number,',
+      '   label is text, and fires names an event its circuit subscribes a handler to (Event.Subscribe(Handler)). A Button',
+      '   fires it with no arguments on the app\'s data. A Field is a box to type into: value is what it shows (a string or a',
+      '   number, often from the facts), kind is "text" or "number" and arg names a parameter, both written out; Enter fires',
+      '   its event with one argument, arg, what was typed: text as a string (at most ' + FIELD_MAX + ' characters), a number',
+      '   as a float. Every handler of that event takes exactly that one parameter, a string or a float. Its art is',
       '   null, in from and in your result: its art is its views\' layers, which you never change here.',
       '   Pages: a screen may also have shows, { LAYER: condition }, LAYER the id of a layer of that view (an art layer or a',
       '   copy of a group) and the condition one an if takes (a path, not, and, or, eq or has), worked out in the screen\'s',
@@ -16583,7 +16587,8 @@ if __name__ == '__main__':
       '   the built-in draws.',
       '   The composer checks the result: the screens must read as that kind of app\'s screens file, the circuit must load as the',
       '   app\'s, with the parts it owns, in the same language version, with no part left out, every screen\'s facts must call a',
-      '   function the circuit has, every Button of an app made from views must fire an event the circuit takes, and every art',
+      '   function the circuit has, every Button and Field of an app made from views must fire an event the circuit takes (a',
+      '   Field\'s handlers taking its arg), and every art',
       '   piece of an instance must pass its check with no slot, variant or state left without one. The person tries it, asks',
       '   for changes or approves it; approving sends it to the atlas repo. Keep checking the app drafts every few seconds while',
       '   one waits on you: a new brief starts a new run (a new id), and an ask whose round is above your result\'s round waits',
@@ -17429,6 +17434,8 @@ if __name__ == '__main__':
       /* 1.8.191: the app's own parts for this view, under its art, each its own fail point (appParts) */
       (Array.isArray(u.parts) ? u.parts : []).forEach(function (p, i) { kids.push(partNode(p, i)); });
       if (typeof u.partsWhy === 'string') kids.push(X.text('partsWhy', u.partsWhy, 'muted'));
+      /* 1.8.196: why what was typed into a Field fired nothing */
+      if (typeof u.said === 'string') kids.push(X.text('said', u.said, 'muted'));
       return { __vm: true, app: ID, tokens: T, kids: [X.col('app', kids, { role: 'view' })] };
     }, function (failure) { F.record(failure); });
   }
@@ -17445,26 +17452,36 @@ if __name__ == '__main__':
    *     Note { text }      a line of text: text is a string or a number
    *     Button { label, fires }   a button: label is a string, fires names an event of the app's circuit (Event.Subscribe);
    *                        pressing it fires that event, with no arguments, on the app's data
+   *     Field { label, value, kind, fires, arg }   a box to type into (1.8.196): label is text, value what it holds when
+   *                        drawn (a string or a number), kind 'text' or 'number' and arg the name of a parameter, both
+   *                        written out; Enter fires the event fires names with one argument, arg, what was typed: a text
+   *                        as it is (at most FIELD_MAX characters), a number as a float (a number written out, like 12.50)
    *   and nothing else (no gap, no piece of a view, no formatter): a file with any other part is not one of an app's
    *   screens files (appScreens).
    * Strict fail and carry on: a screens file that is not one is recorded and the app shows only its art; a screen's facts
    * that fail leave that screen's parts out; each top-level part that fails (a path that is not there, a prop that is not
    * the right kind) is left out alone; a press whose event no handler takes, or whose handlers all fail, changes nothing.
    * Nothing is defaulted: a Note whose text is missing is not drawn with an empty line, it is left out. */
-  var PARTS = Object.freeze({ Heading: Object.freeze(['text']), Note: Object.freeze(['text']), Button: Object.freeze(['label', 'fires']) }),
-    EVENT = /^[A-Z][A-Za-z0-9_]{0,39}$/;
+  /* 1.8.196 (Matthew 2026-12-20, "Do each one like you did before as a individual test for features for the composer"; the
+   * first gap a cash list made in the composer showed: nothing to type into): Field, a box to type into. */
+  var PARTS = Object.freeze({ Heading: Object.freeze(['text']), Note: Object.freeze(['text']), Button: Object.freeze(['label', 'fires']),
+      Field: Object.freeze(['label', 'value', 'kind', 'fires', 'arg']) }),
+    EVENT = /^[A-Z][A-Za-z0-9_]{0,39}$/, FIELD_KINDS = Object.freeze(['text', 'number']), FIELD_MAX = 200,
+    NUMBER_RE = /^-?[0-9]{1,15}(\.[0-9]{1,6})?$/;
   /* appPartsWhy(file) -> '' when every part of a screens file (one Exp7Screens.read gives) is a part an app of the person's
    * own shows, or what is wrong */
   function appPartsWhy(file) {
     function list(parts) {
       for (var i = 0; i < parts.length; i++) { var p = parts[i], w = '';
         if (own(p, 'c')) {
-          if (!own(PARTS, p.c)) return 'a ' + p.c + ', which is not Heading, Note or Button';
+          if (!own(PARTS, p.c)) return 'a ' + p.c + ', which is not Heading, Note, Button or Field';
           var want = PARTS[p.c], ks = Object.keys(p);
           for (var k = 0; k < ks.length; k++) if (ks[k] !== 'c' && ks[k] !== 'key' && want.indexOf(ks[k]) < 0) return 'a ' + p.c + ' takes no prop ' + ks[k];
           for (var m = 0; m < want.length; m++) if (!own(p, want[m])) return 'a ' + p.c + ' has no ' + want[m];
           if (!own(p, 'key')) return 'a ' + p.c + ' has no key';
-          if (p.c === 'Button' && (typeof p.fires !== 'string' || !EVENT.test(p.fires))) return 'a Button fires an event of the app\'s circuit, written out: ' + JSON.stringify(p.fires);
+          if ((p.c === 'Button' || p.c === 'Field') && (typeof p.fires !== 'string' || !EVENT.test(p.fires))) return 'a ' + p.c + ' fires an event of the app\'s circuit, written out: ' + JSON.stringify(p.fires);
+          if (p.c === 'Field' && (typeof p.kind !== 'string' || FIELD_KINDS.indexOf(p.kind) < 0)) return 'a Field\'s kind is text or number, written out: ' + JSON.stringify(p.kind);
+          if (p.c === 'Field' && (typeof p.arg !== 'string' || !EVENT.test(p.arg))) return 'a Field\'s arg names a parameter of its handler, written out: ' + JSON.stringify(p.arg);
         }
         else if (own(p, 'each')) w = list(p.parts);
         else if (own(p, 'if')) w = list(p.then) || (own(p, 'else') ? list(p.else) : '');
@@ -17571,13 +17588,28 @@ if __name__ == '__main__':
   /* partWhy(p) -> '' when a worked-out part can be drawn, or why not */
   function partWhy(p) {
     if (p.c === 'Button') return typeof p.label === 'string' && p.label !== '' ? '' : 'a Button\'s label is not text: ' + JSON.stringify(p.label);
+    if (p.c === 'Field') return typeof p.label !== 'string' || p.label === '' ? 'a Field\'s label is not text: ' + JSON.stringify(p.label)
+      : !(typeof p.value === 'string' || (typeof p.value === 'number' && isFinite(p.value))) ? 'a Field\'s value is not text or a number: ' + JSON.stringify(p.value)
+      : String(p.value).length > FIELD_MAX ? 'a Field holds at most ' + FIELD_MAX + ' characters, and its value has ' + String(p.value).length : '';
     return typeof p.text === 'string' || (typeof p.text === 'number' && isFinite(p.text)) ? '' : 'a ' + p.c + '\'s text is not text or a number: ' + JSON.stringify(p.text);
   }
   /* partNode(p) -> the composer's view node for a worked-out part */
   function partNode(p, i) {
     var k = 'part' + i + ':' + p.key; /* a part an each makes keeps its key on every item, so its place makes it one */
     if (p.c === 'Button') return X.btn(k, p.label, 'userapp:fire:' + p.fires);
+    /* 1.8.196: a Field is its label and a box to type into; the shell lays a live text field over the box, named uf + its place */
+    if (p.c === 'Field') return X.row(k, [X.text('l', p.label, 'body', { bold: true }), X.field('f', 'uf' + i, p.label, { fill: true, v: String(p.value) })]);
     return X.text(k, String(p.text), p.c === 'Heading' ? 'h' : 'body');
+  }
+  /* typed(p, text) -> what a Field gives its event for text typed into it (1.8.196): { args } with args { ARG: value }, a text
+   * as it is and a number as a float, or { why } when the text is not that kind or is too long; nothing is fired then */
+  function typed(p, text) {
+    if (typeof text !== 'string') return { why: p.label + ' was given no text' };
+    if (text.length > FIELD_MAX) return { why: p.label + ' takes at most ' + FIELD_MAX + ' characters' };
+    var a = {};
+    if (p.kind === 'number') { var t = text.trim(); if (!NUMBER_RE.test(t)) return { why: p.label + ' takes a number written out, like 12.50: ' + JSON.stringify(text) + ' is not one' };
+      a[p.arg] = parseFloat(t); return { args: a }; }
+    a[p.arg] = text; return { args: a };
   }
   /* ---------------- an instance's circuit and screens, through the agent (composer 8, 1.8.168) ----------------
    * Matthew 2026-12-06: "You should be able to change everything, including the logic of things", and "Through my agent": an
@@ -17830,13 +17862,13 @@ if __name__ == '__main__':
     var key = r.id + ':' + r.result.round + ':' + canon(m.repo.record) + ':' + r.result.circuit + ':' + r.result.owns.join() + ':' + canonOf(r.result.screens) + ':' + canonOf(r.result.art);
     if (own(st.checks, id) && st.checks[id].key === key) return st.checks[id].why;
     var why = null, views = m.kind === 'views';
-    /* an app made from views (1.8.194): its screens are one of an app's screens files (Heading, Note and Button), and it has no art pack */
+    /* an app made from views (1.8.194): its screens are one of an app's screens files (Heading, Note, Button and, since 1.8.196, Field), and it has no art pack */
     var sf = F.context('composer:appcheck:' + id, function () { return views ? appScreens(id, r.result.screens) : root.Exp7Screens.read(m.repo.record.base.app, r.result.screens); }, function (f) { why = 'its screens: ' + f.detail; });
     if (why === null && !views) { var pw = root.Exp7Screens.propsWhy(sf); if (pw) why = 'its screens: ' + pw; }
     if (why === null) { var l = loadAs(st, id); if (l.why) why = l.why;
       /* 1.8.178: each screen's facts call a function its circuit has, with the args it takes */
       else { var cw = root.Exp7Screens.callsWhy(sf, l.circuit.decls); if (cw) why = 'its screens: ' + cw;
-        /* 1.8.194: each Button fires an event its circuit's handlers take */
+        /* 1.8.194: each Button fires an event its circuit's handlers take (1.8.196: each Field too, its handlers taking its arg) */
         else if (views) { var fw = firesWhy(sf, l.circuit.decls) || pagesWhy(st, sf); if (fw) why = 'its screens: ' + fw; } } }
     if (why === null) why = views ? (r.result.art === null ? null : 'an app made from views has no art pack: its art is its views\' layers, so its art is null') : r.result.art === null ? 'its art is not an exp7-art-pack/1 pack' : packWhy(m.repo.record.base.app, r.result.art);
     st.checks[id] = { key: key, why: why };
@@ -17848,7 +17880,8 @@ if __name__ == '__main__':
     var heard = decls.filter(function (d) { return d.kind === 'subscribe'; }).map(function (d) { return d.event; });
     function list(parts) {
       for (var i = 0; i < parts.length; i++) { var p = parts[i], w = '';
-        if (own(p, 'c')) { if (p.c === 'Button' && heard.indexOf(p.fires) < 0) return 'a Button fires ' + p.fires + ', and no handler of its circuit takes ' + p.fires; }
+        if (own(p, 'c')) { if ((p.c === 'Button' || p.c === 'Field') && heard.indexOf(p.fires) < 0) return 'a ' + p.c + ' fires ' + p.fires + ', and no handler of its circuit takes ' + p.fires;
+          if (p.c === 'Field') { var fw = fieldWhy(p, decls); if (fw) return fw; } }
         else if (own(p, 'each')) w = list(p.parts);
         else if (own(p, 'if')) w = list(p.then) || (own(p, 'else') ? list(p.else) : '');
         if (w) return w;
@@ -17859,6 +17892,19 @@ if __name__ == '__main__':
     for (i = 0; i < n.length; i++) { w = list(file.pieces[n[i]].parts); if (w) return 'piece ' + n[i] + ': ' + w; }
     var r = Object.keys(file.screens);
     for (i = 0; i < r.length; i++) { w = list(file.screens[r[i]].parts); if (w) return 'screen ' + r[i] + ': ' + w; }
+    return '';
+  }
+  /* fieldWhy(p, decls) -> '' when every handler of the event Field p fires takes exactly one parameter, p.arg, a string for a
+   * text Field and a float for a number Field (1.8.196), or why not */
+  function fieldWhy(p, decls) {
+    var want = p.kind === 'number' ? 'float' : 'string', subs = decls.filter(function (d) { return d.kind === 'subscribe' && d.event === p.fires; });
+    for (var i = 0; i < subs.length; i++) {
+      var h = decls.filter(function (d) { return d.kind === 'function' && d.name === subs[i].handler; })[0];
+      if (!h) return 'a Field fires ' + p.fires + ', and its handler ' + subs[i].handler + ' is not a function of its circuit';
+      var takes = h.params.concat(h.named.map(function (n) { return '?' + n; }));
+      if (takes.length !== 1 || takes[0] !== p.arg) return 'a Field fires ' + p.fires + ' with ' + p.arg + ', and its handler ' + h.name + ' takes ' + (takes.length ? takes.join(', ') : 'nothing');
+      if (h.types[0] !== want) return 'a ' + p.kind + ' Field gives ' + p.arg + ' as a ' + want + ', and ' + h.name + ' takes it as a ' + h.types[0];
+    }
     return '';
   }
   /* pagesWhy(st, file) -> '' when every layer a screen's shows names (1.8.195) is a layer of that view as the composer has
@@ -17975,7 +18021,7 @@ if __name__ == '__main__':
     var id = st.app, m = mineOf(st, id); if (!m) return bad('the app screen needs an app your agent can change');
     var views = m.kind === 'views', r = appRun(st, id), s = appState(st, id), kids = [
       X.row('head', [X.btn('back', 'Back to views', 'composer:back'), X.text('title', m.name, 'title')]),
-      X.text('what', views ? 'An app made from your views: its circuit (its logic), the parts of its data it owns, and its screens, which show Heading, Note and Button parts on its views. Your agent writes them from your brief; you try the change and approve it, and then it goes to your atlas repo. Its art is its views\' layers, made in the layers view.' : 'An instance of Budget: its own circuit, screens, art and data. Your agent changes its circuit, screens and art from your brief; you try the change and approve it, and then it goes to your atlas repo.', 'muted')];
+      X.text('what', views ? 'An app made from your views: its circuit (its logic), the parts of its data it owns, and its screens, which show Heading, Note, Button and Field parts on its views. Your agent writes them from your brief; you try the change and approve it, and then it goes to your atlas repo. Its art is its views\' layers, made in the layers view.' : 'An instance of Budget: its own circuit, screens, art and data. Your agent changes its circuit, screens and art from your brief; you try the change and approve it, and then it goes to your atlas repo.', 'muted')];
     if (!st.bridge) kids.push(X.text('nobridge', 'This needs the bridge: your agent reads your brief and writes its result through it. Connect it in Agent setup.', 'flag'), X.row('setup', [X.btn('setup', 'Agent setup', 'composer:setup')]));
     if (m.repo === null) kids.push(X.text('repo', 'Reading its files from your atlas repo…', 'muted'));
     else if (m.repo.why) kids.push(X.text('repo', 'Its files in your atlas repo can\'t be read: ' + m.repo.why + '.', 'flag'));
@@ -18034,7 +18080,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    PARTS: PARTS, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy,
+    PARTS: PARTS, FIELD_MAX: FIELD_MAX, typed: typed, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -19464,11 +19510,11 @@ async function copyDb(from,to){const open=n=>new Promise(res=>{const q=indexedDB
  const ok=await new Promise(res=>{const t=b.transaction("kv","readwrite"),st=t.objectStore("kv");st.clear();got.keys.forEach((k,i)=>st.put(got.values[i],k));t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false)});b.close();
  return ok?{}:{why:"a copy of its data could not be made on this computer"}}
 /* a person's app (1.8.164): its view as the atlas repo holds it, its layers' live views read from the repo's art folder */
-const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false,trial:null};
+const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false,trial:null,fields:{},typed:{},said:null};
 function userApps(){const r=AA.result;return r?Object.keys(r.apps).map(id=>r.apps[id]).filter(a=>!a.builtIn&&a.views.length>0):[]}
 /* userAppMount(id, trial): trial (1.8.194, Try it in the composer) is null, or { circuit, file, db }: the agent's result's loaded
    circuit and screens file, run on the copy of the app's data in database db; the app's own data and files are not touched */
-async function userAppMount(id,trial){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.firing=false;UA.trial=trial?trial:null;
+async function userAppMount(id,trial){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.fields={};UA.typed={};UA.said=null;UA.firing=false;UA.trial=trial?trial:null;
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"App "+id,mode:"direct",appId:"user:"+id};
  setMountStatus("Mounting your app…");hideAppsOverlay();$("appShell").style.visibility="";showOnlySlot("user");
  slotEl("user").innerHTML='<div class="userAppPage"><div class="userAppBox"><canvas></canvas></div></div>';UI.mountedAppId="user:"+id;
@@ -19484,7 +19530,7 @@ function userAppNow(){const C=window.Exp7Composer,F=window.Exp7Fail,r=AA.result,
  const view=a.views.indexOf(UA.view)>=0?UA.view:a.views[0],names={};UA.view=view;
  (RV.list||[]).forEach(x=>{if(x.value&&typeof x.value.name==="string")names[x.id]=x.value.name});
  if(!Object.prototype.hasOwnProperty.call(UA.art,view))UA.art[view]={};
- const u={id:a.id,name:UA.trial?a.name+" (trying a change)":a.name,views:a.views.slice(),names,view,v:null,why:null,art:UA.art[view],groups:RG.parsed};
+ const u={id:a.id,name:UA.trial?a.name+" (trying a change)":a.name,views:a.views.slice(),names,view,v:null,why:null,art:UA.art[view],groups:RG.parsed,said:UA.said};
  if(RV.list===null){u.why="Your atlas repo's views have not been read yet.";return u}
  const item=RV.list.find(x=>x.id===view);if(!item){u.why="Its view "+view+" is not in your atlas repo.";return u}
  if(item.why){u.why="Its view "+view+" "+item.why+".";return u}
@@ -19506,8 +19552,23 @@ async function userAppPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host=
  await window.JRViews.boot();const u=userAppNow(),m=C.show(u);if(m===F.FAIL)return false;
  if(!UA.vm){UA.vm=new window.JRViews.View();UA.vm.onact=(el,act,n)=>userAppAct(n&&n.vm?n.vm.act:null)}
  const r=await UA.vm.show(cv,m,Math.max(1,cv.parentElement.clientWidth));if(r.mode==="failed")return false;
- if(u.v)userAppArt(u.view,u.v,u.groups);return true}
-function userAppAct(a){if(typeof a!=="string")return;const f=/^userapp:fire:([A-Z][A-Za-z0-9_]{0,39})$/.exec(a);if(f)return userAppFire(f[1]);
+ userAppFields(u);if(u.v)userAppArt(u.view,u.v,u.groups);return true}
+/* 1.8.196: the live text fields over the boxes the app's Fields drew (the box named uf + the Field's place among its parts).
+   What is typed is kept as it is typed; Enter gives it to the Field's event (Exp7Composer.typed): a text as it is, a number as a
+   float. Text that is not that kind fires nothing, recorded, and a muted line under the parts says why. */
+function userAppFields(u){const V=UA.vm,C=window.Exp7Composer,F=window.Exp7Fail;UA.fields={};
+ (Array.isArray(u.parts)?u.parts:[]).forEach((p,i)=>{if(p.c==="Field")UA.fields["uf"+i]=p});
+ Object.keys(UA.typed).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(UA.fields,k))delete UA.typed[k]});
+ if(!V||!V.L||!V.r)return;let i=0;
+ V.L.nodes.forEach(n=>{if(!n.tf||!n.hit||!Object.prototype.hasOwnProperty.call(UA.fields,n.tf))return;const f=n.tf,p=UA.fields[f],[x,y,w,h]=n.hit;
+  UA.typed[f]=String(p.value);
+  V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...window.Exp7VM.fieldStyle(V.L.tokens),maxLength:C.FIELD_MAX,
+   value:String(p.value),placeholder:p.label,label:p.label,oninput:v=>{UA.typed[f]=v},onsubmit:()=>{const t=C.typed(p,UA.typed[f]),id=UA.id;
+    if(t.why){UA.said=t.why;rec("userapp_fire","fail",{app:id,event:p.fires,why:t.why});
+     F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return}
+    userAppFire(p.fires,t.args)}})});
+ guardTextFieldPointer()}
+function userAppAct(a){if(typeof a!=="string")return;const f=/^userapp:fire:([A-Z][A-Za-z0-9_]{0,39})$/.exec(a);if(f)return userAppFire(f[1],{});
  const m=/^userapp:view:([A-Za-z][A-Za-z0-9_]{0,39})$/.exec(a);if(!m)return;UA.view=m[1];userAppDraw()}
 /* 1.8.191: a person's app's data and screens (docs/circuit-language.md, "A person's app runs").
    userAppScreens(id) -> null when its atlas repo has no screens/ID.json (it shows only its art), { file } when the file is
@@ -19530,23 +19591,24 @@ async function userAppAtlas(id){const d=await userAppDb(id);if(!d)return{why:"it
 /* userAppKeep(id, atlas) -> true once its database holds atlas, or false */
 async function userAppKeep(id,atlas){const d=await userAppDb(id);if(!d)return false;
  return new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(atlas,"atlas");t.oncomplete=()=>{d.close();res(true)};t.onerror=()=>{d.close();res(false)};t.onabort=()=>{d.close();res(false)}})}
-/* userAppFire(event): a Button was pressed. The app's circuit's handlers for event run on a copy of its data (Exp7Lang.propose);
+/* userAppFire(event, args): a Button was pressed (args {}), or Enter in a Field (1.8.196, args { ARG: what was typed }). The app's
+   circuit's handlers for event run, with args, on a copy of its data (Exp7Lang.propose);
    their ops are applied to the copy and the copy is kept, all of them or none: an op that does not apply, or a copy that is
    not kept, changes nothing (rolled back), recorded. An event no handler takes changes nothing, recorded. One press at a time. */
-async function userAppFire(ev){const F=window.Exp7Fail,Lg=window.Exp7Lang,r=AA.result,id=UA.id,a=r&&id&&Object.prototype.hasOwnProperty.call(r.apps,id)?r.apps[id]:null;
+async function userAppFire(ev,args){const F=window.Exp7Fail,Lg=window.Exp7Lang,r=AA.result,id=UA.id,a=r&&id&&Object.prototype.hasOwnProperty.call(r.apps,id)?r.apps[id]:null;
  if(!a||a.builtIn||a.base!==null)return;
  if(UA.firing){rec("userapp_fire","fail",{app:id,event:ev,why:"another press is still being kept"});return}
  if(UA.atlas===null){rec("userapp_fire","fail",{app:id,event:ev,why:UA.dataWhy||"its data has not been read"});return}
  UA.firing=true;
  try{const next=JSON.parse(JSON.stringify(UA.atlas));
-  const got=F.context("userapp:"+id+":fire:"+ev,()=>{const p=Lg.propose(UA.trial?UA.trial.circuit:a.circuit,ev,{},UA.atlas);if(p===F.FAIL)return F.FAIL;
+  const got=F.context("userapp:"+id+":fire:"+ev,()=>{const p=Lg.propose(UA.trial?UA.trial.circuit:a.circuit,ev,args,UA.atlas);if(p===F.FAIL)return F.FAIL;
     if(!p.done)return F.with("CIRCUIT_FAILED",{app:id,detail:p.failed?"every handler of "+ev+" failed, so nothing changed":"no handler of its circuit takes "+ev});
     const put=Lg.apply(next);for(const op of p.ops)if(!put(op))return F.with("CIRCUIT_FAILED",{app:id,detail:"an op of "+ev+" did not apply, so nothing changed"});
     return p},f=>F.record(f));
   if(got===F.FAIL){rec("userapp_fire","fail",{app:id,event:ev});return}
   if(!(await userAppKeep(id,next))){rec("userapp_fire","fail",{app:id,event:ev,why:"its data was not kept on this computer, so nothing changed"});
    F.context("userapp:"+id+":keep",()=>F.with("DATA_MISSING",{app:id,detail:"its data was not kept on this computer"}),f=>F.record(f));return}
-  if(UA.id!==id)return;UA.atlas=next;rec("userapp_fire","pass",{app:id,event:ev,ops:got.ops.length,failed:got.failed})}
+  if(UA.id!==id)return;UA.atlas=next;UA.said=null;rec("userapp_fire","pass",{app:id,event:ev,ops:got.ops.length,failed:got.failed})}
  finally{UA.firing=false}
  userAppDraw()}
 /* read the live views the shown view still needs, each its own fail point, then draw again */
@@ -19731,7 +19793,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.195",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.196",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}

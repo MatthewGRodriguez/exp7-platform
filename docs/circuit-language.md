@@ -1539,6 +1539,67 @@ Back.Subscribe(ToOne)
 Composer 11 (the bridge and drafts are unchanged), language 15, no Rust change. Tests in exp7-jrender
 `tests/layer-composer.mjs`.
 
+### A field to type into (1.8.196)
+
+Matthew, 2026-12-20: "Do each one like you did before as a individual test for features for the composer", answering what to
+do about the gaps a first piece of Budget showed when it was made in the composer alone (the cash and owned list). The first
+gap: an app made from views had nothing to type into, so its Buttons could only add the same thing every time. Now an app
+has a fourth part:
+
+| Part | Props | Shows |
+|---|---|---|
+| `Field` | `label`, `value`, `kind`, `fires`, `arg` | its label and a box to type into; `label` is text, `value` what the box holds when drawn (a string or a number, often from the facts), `kind` is `text` or `number` and `arg` names a parameter, both written out, and `fires` names an event of the app's circuit, written out |
+
+- **Enter** in the box fires the Field's event with one argument, `arg`, what was typed: a `text` Field gives it as a
+  string, as it is, at most 200 characters; a `number` Field gives a float, from a number written out (`12.50`, `-3`;
+  spaces round it are dropped). Anything else, as `12a`, `1e3` or nothing, fires nothing: it is recorded
+  (`userapp:ID:fire:EVENT`, `userapp_fire` fail) and a muted line under the parts says why
+  (`Saved takes a number written out, like 12.50: "12a" is not one`). The line goes once a press or an Enter works.
+- **The handler takes it by name.** `Event.Subscribe(Handler)` with a handler that takes exactly that one parameter, a
+  `string` for a text Field and a `float` for a number Field, as any event's arguments come by name. A two-field app, all
+  of it:
+
+```
+atlas := struct{name:?string, saved:?float}
+facts := struct{name:string, hello:string, saved:float}
+Name()<reads>:string =
+  if (N := Atlas.name?):
+    N
+  else:
+    ""
+Saved()<reads>:float =
+  if (S := Atlas.saved?):
+    S
+  else:
+    0.0
+Facts()<reads>:facts = facts{name := Name(), hello := "Hello, {Name()}", saved := Saved()}
+SetName(Text:string)<transacts><decides>:void = { set Atlas.name = option{Text} }
+SetSaved(Amount:float)<transacts><decides>:void = { set Atlas.saved = option{Amount} }
+Named.Subscribe(SetName)
+Saving.Subscribe(SetSaved)
+```
+
+```
+{"format":"exp7-screens/1","pieces":{},"screens":{"home":{"facts":{"fn":"Facts","args":{}},"parts":[
+  {"c":"Field","key":"name","label":"Your name","value":{"$":"name"},"kind":"text","fires":"Named","arg":"Text"},
+  {"c":"Note","key":"hi","text":{"$":"hello"}},
+  {"c":"Field","key":"saved","label":"Saved","value":{"$":"saved"},"kind":"number","fires":"Saving","arg":"Amount"}]}}}
+```
+
+- **Strict fail and carry on.** A Field whose `kind` or `arg` is not written out (a path, `"date"`, `"text"` for arg),
+  whose `fires` is not, with a prop missing or one it does not take, fails the screens file whole (`APP_INVALID`). A Field
+  whose label is empty, whose value is not text or a number (a path that is not there) or holds more than 200 characters is
+  left out alone, recorded (`userapp:ID:VIEW:KEY`); the parts beside it show.
+- **The composer's checks** (1.8.194's Edit) also refuse a result with a Field whose event no handler takes, or whose
+  event has a handler that takes another parameter, more than one, or the value as another type, with where and why
+  (`a Field fires Named with Text, and its handler SetName takes Who`). The prompt's step 8 tells the agent how a Field is
+  written.
+- **Buttons are unchanged**: they still fire with no arguments. Passing what was typed, or which row was pressed, from a
+  Button is a later test of its own.
+
+Composer 11 (the bridge and drafts are unchanged), language 15, no Rust change. Tests in exp7-jrender
+`tests/layer-composer.mjs`.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
