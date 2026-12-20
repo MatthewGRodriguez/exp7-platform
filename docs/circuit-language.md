@@ -1645,6 +1645,46 @@ with `AddThing(Name:string, Amount:float)` subscribed to `Add` and `RemoveThing(
 Composer 11 (the bridge and drafts are unchanged), language 15, no Rust change. Tests in exp7-jrender
 `tests/layer-composer.mjs`.
 
+### Parts placed on the art (1.8.199)
+
+The third gap the cash and owned list made in the composer showed (Matthew, 2026-12-20: "Start gap 3"): an app's parts were
+stacked in one column under its view's art, in the platform's own look, so a list could not sit on the page it was drawn
+for, and a row could not put its amount at its end. Now:
+
+- **`Line { start, end }`.** A new part: one line, `start` at its start and `end` at its end, each text or a number (a
+  name and its amount). One whose start or end is anything else is left out alone, recorded.
+- **`on`.** Heading, Note, Line and Button may have `on`, the id of a layer of the view the screen is for, written out. The
+  part is then drawn on that layer's box, over its art, and not under the art. The layer may be an art layer or a copy of
+  a group. Parts on one layer stack from its top in order, each as tall as its text; they all shrink by one factor so they
+  fit the box's height, and each line shrinks again to fit its width. Nothing is grown, cut or wrapped out of the box
+  (shrink to fit).
+- **A Button on its own layer.** A layer whose only part is a Button is that Button: the whole box is pressed, its label is
+  centred in it, and the layer's art is how it looks, so its look is swappable like any art. A Button on a layer with other
+  parts is pressed on its own line.
+- **`align` and `quiet`.** Heading and Note may have `align`, `"start"`, `"center"` or `"end"`; Note and Line may have
+  `quiet`, `true` for muted text (an as-of line). Both are written out, and both work under the art too.
+- **Strict fail and carry on.** An `on`, `align` or `quiet` that is not written out as above fails the screens file whole,
+  saying why, as any other part does. A part placed on a layer the view does not have, on a turned layer or on a section is
+  left out, recorded (`composer.app:ID:on:KEY`), and a muted line under the parts says why (`Note tilted is placed on Tilt,
+  which is turned; a part sits only on a layer that is not turned.`). A part on a layer the view or its pages hide is left
+  out with it and says nothing, so pages hide their parts too. A Field is never placed: it is drawn under the art.
+
+A cash list on a page (its view has the layers `top`, `rows` and `btn`; its circuit sets `things`):
+
+```
+{"format":"exp7-screens/1","pieces":{},"screens":{"cash":{"facts":{"fn":"Facts","args":{}},"parts":[
+  {"c":"Heading","key":"title","text":"Cash","on":"top"},
+  {"c":"Note","key":"asof","text":"Made-up figures","on":"top","align":"end","quiet":true},
+  {"each":"rows","as":"r","parts":[{"c":"Line","key":"row","start":{"$":"r.name"},"end":{"$":"r.amount"},"on":"rows"}]},
+  {"c":"Button","key":"add","label":"Add a sample","fires":"Add","on":"btn"},
+  {"c":"Line","key":"count","start":"Holdings","end":{"$":"count"},"quiet":true}]}}}
+```
+
+Checked in Chrome on Matthew's Mac with a made-up app [MEAS]: the heading and the quiet as-of on the band, each name at the
+rows box's start and its amount at its end, twenty rows shrunk to fit the box, Add pressed anywhere on its layer, the
+count under the art; approved, at 390 wide, its own data kept across a reopen. A Button's label is drawn in the
+platform's ink whatever its art, and a Field is not placed yet; both are noted, not changed.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
