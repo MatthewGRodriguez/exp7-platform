@@ -613,6 +613,17 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (composer integration with UE6, step 1: the bridge as an Unreal MCP toolset)
+
+- Matthew, 2026-12-20, his words: "Let's also start on the composer integration", after "since we are forking unreal we can assume it's a requirement for the platforms that can use the composer app, not a requirement for the platforms that run exp7". Step 1 as the research entry below proposed. **No Exp7 release:** the lean is unchanged, so this takes no version number (gap 4 keeps the next one).
+- **What it is:** an editor plugin, `ue/Plugins/Exp7Composer` in exp7-jrender (branch `claude/project-thread-i2aba4`), Exp7's own code with no Epic code. It registers the toolset `Exp7Composer` with the fork's Toolset Registry, so the editor's Unreal MCP server offers it to any agent: `Bridge`, `ListDrafts`, `ReadDraft`, `WriteDraft`, `ReadArt`, `WriteArt`, on the same drafts folder as `exp7-bridge.py` (`~/Exp7/drafts`, or `exp7.Composer.DraftsFolder`).
+- **Rules kept from Nov 29:** drafts on this computer only, never the atlas repo; no delete (the person's, in the composer); the person approves every stage in the composer. Every tool but `Bridge` takes the composer version and refuses any other (composer 11 now). Strict fail and carry on: each call fails alone with the bridge's status and why; a missing registry is logged and the editor carries on.
+- **The browser composer is unchanged:** it still reaches the drafts through the bridge script on port 47807. What an agent writes through Unreal is what the composer reads, byte for byte.
+- **Tests** (exp7-jrender `tests/layer-ue-composer.mjs`, `node tests/run.mjs uecomposer`): the plugin's composer version, formats and limits must equal the bridge script's in the lean, so a composer update fails the test until the plugin follows. Its standard C++ core is built and run against the real bridge script on one made-up folder: 49 checks pass on the box. With `EXP7_UE_MCP` and `EXP7_UE_DRAFTS` it drives the tools through the editor on Matthew's Mac.
+- **EULA:** the plugin is built only inside the fork (independently maintained, EULA at its root), depends on two experimental NoRedist plugins (Toolset Registry, Unreal MCP), so editor-only and never in a packaged build. Nothing pushed to the fork.
+- **[OPEN] on Matthew's Mac:** link the plugin into the fork checkout, build the editor, turn it on, start the MCP server, run the live test (steps in `ue/Plugins/Exp7Composer/README.md`). Not built in Unreal yet; the cloud can't build the engine.
+- **Next, when Matthew says:** step 2, Exp7's language linked natively beside JRender so the composer runs inside the editor.
+
 ### 2026-12-20 CT, Claude (1.8.201: the paused apps out of the lean)
 
 - Matthew, 2026-12-20, his words: "Paused blocks out", then his fuller brief. Versions read first: `ue6-main` is 1.8.200 (fork PR #6, `0cd0702`), so this is 1.8.201. Exp7 files only; no engine or licence file changed.
