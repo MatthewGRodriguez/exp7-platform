@@ -7,14 +7,14 @@
 
 | Field | Value |
 |-------|--------|
-| Checked | 2026-12-20 (pages, the layers an app's data shows, 1.8.195, on main's 1.8.194) [MEAS] |
-| Branch | `claude/project-thread-18ld30`, on `main` 1.8.194 (`eeb35bc`); 1.8.195 once merged |
-| Base commit | `eeb35bc` (`main`, 1.8.194) |
-| Manifest version | **1.8.195** (composer 11, language 15) |
+| Checked | 2026-12-20 (a field to type into, 1.8.196, on main's 1.8.195) [MEAS] |
+| Branch | `claude/project-thread-18ld30`, on `main` 1.8.195 (`264dd59`); 1.8.196 once merged |
+| Base commit | `264dd59` (`main`, 1.8.195) |
+| Manifest version | **1.8.196** (composer 11, language 15) |
 | Payload | `exp7-platform/exp7-platform-lean.html` |
-| Manifest SHA-256 | `c1269a43e69991f17539ef4f54af39432734f5cc54f8d6df272bcefd95e63512` (matches file bytes) |
-| Lean bytes | **4 140 501** |
-| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.191). Layers, copies of groups and sections hide or show, saved in the view (1.8.193). Your agent writes an app's circuit, the parts it owns and its screens from a brief, tried and approved in the composer (1.8.194). An app's own data picks which layers show, so its Buttons switch pages (1.8.195). See [circuit-language.md](./circuit-language.md), "Only the composer opens", "A person's app runs", "Layers that hide or show", "Your agent writes an app's logic" and "Pages: the layers an app's data shows" |
+| Manifest SHA-256 | `9535d7c295add5c7d6dd7966acd06ff0b7daaaf5ab9e54316f6663a8fbd72627` (matches file bytes) |
+| Lean bytes | **4 147 027** |
+| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.191). Layers, copies of groups and sections hide or show, saved in the view (1.8.193). Your agent writes an app's circuit, the parts it owns and its screens from a brief, tried and approved in the composer (1.8.194). An app's own data picks which layers show, so its Buttons switch pages (1.8.195). An app's Field is a box to type into, and Enter gives what was typed to its circuit (1.8.196). See [circuit-language.md](./circuit-language.md), "Only the composer opens", "A person's app runs", "Layers that hide or show", "Your agent writes an app's logic", "Pages: the layers an app's data shows" and "A field to type into" |
 | Runtime upgrade | Phase 0 is 1.8.177; phases 1 to 4 and the follow-up are 1.8.181 to 1.8.185, renumbered from the stack's 1.8.178 to 1.8.182 when they landed after main's own 1.8.178 to 1.8.180 (mapping in [version-lineage.md](./version-lineage.md), "Renumbering the runtime-upgrade stack"). See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.186.md](./user-hw-1.8.186.md) |
 | Build provenance | [build-manifest.json](./build-manifest.json): every embedded block of the lean with its size, SHA-256 and upstream (exp7-jrender `tools/build_manifest.py`) |
 | Open PRs | Re-check with `gh pr list` |
@@ -55,6 +55,7 @@ Every substantive claim should carry an evidence class (see [EVIDENCE.md](./EVID
 | [version-lineage.md](./version-lineage.md) | Demo lean history + platform release lineage (every release through 1.8.186) |
 | [runtime-upgrade.md](./runtime-upgrade.md) | **1.8.177, 1.8.181–1.8.186:** runtime upgrade phases 0–4 (probes, one engine, three tiers, resident circuit and binary codec, hygiene), the 1.8.185 follow-up (kept atlas, Exp7Lower demo, shared GPU device, host jobs, E7C1) and 1.8.186 (E7C2 is the only stored form written; E7C1 still read) |
 | [user-hw-1.8.190.md](./user-hw-1.8.190.md) | **1.8.190 [USER-HW]:** the zoom checks again, for the release with levels of detail baked ahead of time (sharp while the fingers move, no pause after) |
+| [user-hw-1.8.196.md](./user-hw-1.8.196.md) | **1.8.196 [USER-HW]:** a field to type into: Enter keeps what you typed, a bad number says why, on the Mac and the iPhone |
 | [user-hw-1.8.195.md](./user-hw-1.8.195.md) | **1.8.195 [USER-HW]:** pages an app's buttons show or hide: one page at a time, on the Mac and the iPhone |
 | [user-hw-1.8.194.md](./user-hw-1.8.194.md) | **1.8.194 [USER-HW]:** your agent writes an app's logic: the new bridge, a brief, Try it, Approve, and the app on the iPhone |
 | [user-hw-1.8.193.md](./user-hw-1.8.193.md) | **1.8.193 [USER-HW]:** layers that hide or show: a hidden layer is left out in Safari and on the iPhone too |
