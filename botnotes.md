@@ -612,6 +612,30 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 08:45 CT, Claude (Rattle tested for Exp7, then a deeper look at contracts)
+
+Matthew asked (Dec 20) whether Anthropic's Rattle (github.com/anthropics/rattle, Apache 2.0) could cut Exp7's testing time, combine with the circuit language, or replace Rust for WebAssembly. His order: test first, then look deeper and note here, then maybe implement. **Nothing is implemented and nothing changed in exp7-platform or exp7-jrender.**
+
+**What Rattle is (its README, read Dec 20):** a Rust-like language whose functions carry `requires`/`ensures` contracts, proved before the program runs; a research preview, not maintained, not for production; it builds x86-64 Linux programs only.
+
+**Test (cloud box, 4 cores, 15 GiB):**
+- The full compiler, the part that checks proofs, needs a 4 to 6 hour bootstrap on 12 cores and 32 GiB, so it wasn't built. Its proof engine (AnTT) built in 17m48s.
+- Rattle's slow bootstrap route (AnTT only, no proofs checked) built a small Exp7-shaped program (a bound driven layout column with shrink to fit, and rules that fail alone with no default): all 13 checks passed. Cold build 17.6 min; after a one-line edit 14.4 min, and the broken check was caught. Rust builds and tests the same program in 0.2 to 6 s.
+- Exp7 baselines on the same box: exp7-circuit (74 tests) 9 to 11 s, jrender runtime 4 to 6 s, wasm release builds 4 to 6 s. The Node layers that ran take about 3 min together; seven more stopped only because the shallow clone lacked old git refs. Most of that time tests JavaScript in the lean, which Rattle's proofs can't reach.
+- The compiler itself runs only on x86-64 Linux, so not natively on Matthew's Mac.
+
+**WebAssembly (Matthew knows a backend would have to be written):** Rattle's MIR is a good starting point: the target is a parameter, control flow is blocks, loops and exits by depth (taken from the WebAssembly paper), and code may assume a 32-bit `usize`. For scale, its simplest x86 code generator is about 28k lines of Rattle, plus layouts (19k), object, link and runtime (14k), and std's OS layer is Linux system calls that a browser build would replace. Keeping Rattle's proofs would also need a formal model of WebAssembly and its host; the x86 model alone is about 137k lines of AnTT. Verdict: not worth it for Exp7 now.
+
+**Deeper look: what Exp7 could borrow (ideas only, for Matthew to decide):**
+- exp7-circuit already has Rattle's shape in its effects: `<computes>`/`<reads>`/`<transacts>` match Rattle's confined and unconfined functions, a function without `<decides>` can't fail on data (Rattle's `#[never_panics]`), and every loop is bounded (stricter than Rattle, which proves termination per loop).
+- **The big difference:** Rattle's `requires` is never checked at run time; a prover shows every caller meets it. Exp7's data comes from saved records, so a contract there would have to be a failure point instead: strict fail and carry on, not a proof.
+- **`ensures` on a `<decides>` function:** checked when it returns. A broken promise fails that function alone and rolls back its writes. The load check would allow it only to read parameters, the result, and what the function's effect allows.
+- **`requires` on a function:** checked at the call, which makes the call a failable step, so it may only stand inside a failure context, under the rule the checker already has.
+- **Invariants on Atlas structs (bound driven data):** a condition on a struct, for example a part's size never below 0 or its box inside its parent's, checked on every `set`. A `set` that breaks it fails and rolls back, so no saved value can break the bounds.
+- **Not to borrow:** contracts written in AnTT, and contracts with no run-time check; both need Rattle's prover.
+- Before any syntax is chosen, check Epic's Book of Verse for a matching form, so Exp7 stays close to real Verse or notes the addition as Exp7's own, as with its library functions.
+
+**Open, for Matthew:** whether any of the three contract ideas should become a version of the circuit language. Nothing is built until he says.
 ### 2026-12-20 CT, Claude (the cash list made in the composer, and a field to type into, 1.8.196)
 
 - Matthew, 2026-12-20, "Start it": a first piece of Budget made in the composer alone, to list what is missing. Made Budget's cash and owned list (made-up data) on main 1.8.195, in Chrome on his Mac: items grouped Cash and Owned with amounts, as-of dates and totals, and an Add button. It works, with six gaps: (1) nothing to type into; (2) Buttons pass no values (what was typed, which row); (3) parts stack in one column under the art in the platform's look (no right-aligned amount column, look not swappable); (4) no today and no date picker, dates show as YYYY-MM-DD; (5) the paused Budget still owns its saved parts (items, joys, components), so an app made in the composer can't own those names; (6) money formatting took about 20 circuit lines (no number formatting).
