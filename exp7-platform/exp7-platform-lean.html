@@ -14281,6 +14281,12 @@ async function underPreview(on){const F=window.Exp7Fail,L=S.cfg,vid=on.view,y=CM
  const tk=window.Exp7Apps.tokens(window.Exp7Apps.get("budget"),"screens");
  return J.preview({atlas,file,sections,layers,hostW:tk.columnMin,day:todayKey()})}
 /* the live text fields over the field boxes the screen drew; what is typed goes into the composer's state as it is typed */
+/* guardTextFieldPointer() (from views-host, 1.8.201: the shell's own, since views-host is in the paused apps' file): the live text
+   field takes pointer events only while it has focus, so the canvas buttons under it still get their presses */
+function guardTextFieldPointer(){ const t=document.querySelector('textarea[data-jrender="textfield"]'); if(!t) return;
+  const on=document.activeElement===t; t.style.pointerEvents=on?'auto':'none';
+  if(!t._jrPeHook){ t._jrPeHook=1; t.addEventListener('focus',()=>{ t.style.pointerEvents='auto'; }); t.addEventListener('blur',()=>{ t.style.pointerEvents='none'; }); }
+}
 function composerFields(){const V=CM.view;CM.tf={};if(!V||!V.L||!V.r)return;let i=0;
  V.L.nodes.forEach(n=>{if(!n.tf||!n.hit)return;const f=n.tf,[x,y,w,h]=n.hit;
   CM.tf[f]=V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...window.Exp7VM.fieldStyle(V.L.tokens),maxLength:f==="code"?9:f==="brief"?window.Exp7Composer.BRIEF:f==="ask"?window.Exp7Composer.TEXT:f==="x"||f==="y"||f==="grid"?12:window.Exp7Composer.NAME,
