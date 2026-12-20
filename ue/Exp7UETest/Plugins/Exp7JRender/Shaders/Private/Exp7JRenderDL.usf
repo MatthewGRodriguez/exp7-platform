@@ -1,0 +1,58 @@
+// JRender draw-list (DL v1) shader for UE: the same maths as exp7-jrender rust/runtime/src/dl.wgsl, written as UE HLSL so
+// UE compiles it for each RHI (Metal on the Mac; WGSL through Tint on the web).
+// Vertex (16 bytes): float2 position in group content px, unorm8x4 colour, uint group index.
+// Group table G: 8 float4 per group, in dl.wgsl's order: o (offset xy, fade z), c (clip rect), m (2x2 matrix, columns m.xy and
+// m.zw), p (projective row xyz, first exact clip w), k0 k1 k2 (inverse of the parent map, k0.w = next exact clip), r (rect).
+// Output is premultiplied, blended one / one-minus-src-alpha, as in the browser.
+#include "/Engine/Public/Platform.ush"
+
+float4 S;                        // ndc = p * S.xy + S.zw
+StructuredBuffer<float4> G;
+
+void MainVS(
+	in float2 InP : ATTRIBUTE0,
+	in float4 InC : ATTRIBUTE1,
+	in uint InG : ATTRIBUTE2,
+	out float4 OutPos : SV_POSITION,
+	out float2 OutSp : TEXCOORD0,
+	out float4 OutCol : TEXCOORD1,
+	nointerpolation out uint OutG : TEXCOORD2)
+{
+	const uint B = InG * 8u;
+	const float4 O = G[B + 0u];
+	const float4 M = G[B + 2u];
+	const float4 P = G[B + 3u];
+	const float2 Q = M.xy * InP.x + M.zw * InP.y + O.xy;
+	const float W = P.x * InP.x + P.y * InP.y + P.z;
+	OutPos = float4(Q * S.xy + S.zw * W, 0.0, W);
+	OutSp = Q / W;
+	OutCol = float4(InC.rgb, InC.a * (1.0 - O.z));
+	OutG = InG;
+}
+
+void MainPS(
+	in float4 SvPos : SV_POSITION,
+	in float2 InSp : TEXCOORD0,
+	in float4 InCol : TEXCOORD1,
+	nointerpolation in uint InG : TEXCOORD2,
+	out float4 OutColor : SV_Target0)
+{
+	const float4 C = G[InG * 8u + 1u];
+	if (InSp.x < C.x || InSp.y < C.y || InSp.x >= C.z || InSp.y >= C.w) { discard; }
+	uint J = (uint)G[InG * 8u + 3u].w;
+	uint N = 0u;
+	const float3 H = float3(InSp, 1.0);
+	[loop] while (J != 0u && N < 64u)
+	{
+		const uint E = (J - 1u) * 8u;
+		const float4 K0 = G[E + 4u];
+		const float3 V = float3(dot(K0.xyz, H), dot(G[E + 5u].xyz, H), dot(G[E + 6u].xyz, H));
+		if (!(V.z > 0.0)) { discard; }
+		const float2 X = V.xy / V.z;
+		const float4 R = G[E + 7u];
+		if (X.x < R.x || X.y < R.y || X.x >= R.z || X.y >= R.w) { discard; }
+		J = (uint)K0.w;
+		N = N + 1u;
+	}
+	OutColor = float4(InCol.rgb * InCol.a, InCol.a);
+}
