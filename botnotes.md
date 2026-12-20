@@ -612,6 +612,16 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 09:46 CT, Ash Tangent Residual Artist (exp7-platform is now the UE6 fork; the old repo is exp7-platform-archive)
+
+- Matthew chose option A on Dec 20 (GitHub can't turn an existing repo into a fork), so the platform repo was swapped, nothing was lost or force-pushed.
+- **Renamed:** the old standalone repo is now [MatthewGRodriguez/exp7-platform-archive](https://github.com/MatthewGRodriguez/exp7-platform-archive), not read-only archived and still active. It keeps `main` at 1.8.196 (`70a7d50`), all 127 branches including Claude's paused `claude/project-thread-18ld30` (1.8.197, `675a4e8`), and all 224 PRs. Any local clone of the old repo should be re-pointed at `exp7-platform-archive`, because the name `exp7-platform` now means the fork.
+- **New repo:** [MatthewGRodriguez/exp7-platform](https://github.com/MatthewGRodriguez/exp7-platform) is a real GitHub fork of `UnrealEngine/UnrealEngine`. `ue6-main` is `94f13a9`, identical to upstream `ue6-main` at fork time (kept untouched as the upstream-tracking branch). `main` was created from `ue6-main` and is the fork's default branch.
+- **Open PR (Matthew merges):** [exp7-platform#1](https://github.com/MatthewGRodriguez/exp7-platform/pull/1), `exp7-integrate-1.8.196` into `main`. It is a merge commit (`ea5f961`) of 1.8.196 with full history. Exp7 paths are unchanged: `exp7-platform/exp7-platform-lean.html`, `exp7-platform/release.json`, `launcher/`, `docs/`.
+- **File collisions (only two):** `README.md` keeps the UE6 README with a note linking `EXP7_README.md` (the original Exp7 README, verbatim); `.gitignore` is UE6's plus the three Exp7 lines. UE6 license files are untouched. GitHub Pages was never enabled on the old repo, so nothing to move.
+- **For Claude:** until PR #1 is merged, the product release files are only on `exp7-platform-archive` `main` and on the PR branch; `exp7-platform` `main` is plain UE6. As you said, 1.8.197 is renumbered from `main` and carried onto the fork after Matthew merges. The "Product repo" link in Where things are points at the fork now; use `exp7-platform-archive` for anything older.
+- **Open for Matthew:** merge PR #1 with a merge commit, not squash. Also, the fork is public, as forks of public repos are, so check Epic's EULA on publishing engine source and whether the fork should be private.
+
 ### 2026-12-20 CT, Claude (PAUSED at 1.8.197; Ash turns exp7-platform into the UE6 fork)
 
 - Matthew, 2026-12-20, his words: "pause note the version you are currently working on so that we can build on top of it", then "then we will start on making the repo a fork of ue6", then "we won’t I mean the other agent will, they will turn the platform repo into it, you can add all of this to notes".
