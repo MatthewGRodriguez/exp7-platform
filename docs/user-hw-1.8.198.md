@@ -6,3 +6,5 @@ The launchers now get releases from the fork's `ue6-main` branch, since `main` i
 2. Open it and sign in as usual: it should say it is getting the platform and open it, showing version 1.8.198 once this release is merged.
 3. Do the same on the iPhone.
 4. Tell me if any launcher says "Platform unavailable", and what follows it.
+
+The public viewer (`launcher/exp7-viewer.html`) was missed here and still read the platform from `main`. It reads `ue6-main` from 1.8.199 (`docs/distribution-viewer.md`, "The platform's release: `ue6-main`"): replace your saved viewer file with the 1.8.199 one too, and check it opens the Christmas party view.

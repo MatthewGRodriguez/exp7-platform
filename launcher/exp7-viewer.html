@@ -23,7 +23,8 @@ const CONTENT=Object.freeze({
   ref:"main"
   /* optional: path:"views/view1.json"; zoom:true turns on zoom and pan (platform 1.8.188 and later; an older platform ignores it) */
 });
-const PLATFORM=Object.freeze({owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"main",manifest:"exp7-platform/release.json"});
+/* 1.8.199: the platform repo is a fork of Unreal Engine whose default branch is ue6-main (no main); CONTENT.ref stays the atlas repo's own */
+const PLATFORM=Object.freeze({owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"ue6-main",manifest:"exp7-platform/release.json"});
 const MIN=[1,8,174],API="https://api.github.com",RAW="https://raw.githubusercontent.com",$=id=>document.getElementById(id);
 let busy=false;
 function label(sha){return(CONTENT.path||CONTENT.id)+" | "+CONTENT.owner+"/"+CONTENT.repo+(sha?"@"+String(sha).slice(0,7)+" | live":"")}

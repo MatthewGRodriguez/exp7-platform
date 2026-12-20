@@ -7010,9 +7010,36 @@ window.x7 = window.x7 || function (t) {
       if (cur.length) lines.push(cur);
       var cy = y; lines.forEach(function (L, li) { if (L.length === 1 && L[0].block) { cy += textBlock(L[0].c, key + '/' + L[0].c.k, x, cy, w, owner) + gap; return; }
         var lh = Math.max.apply(null, L.map(function (a) { return atomH(a.c, a.w); })), ax = x;
-        if (nm.align === 'end') { var tot = L.reduce(function (s, a) { return s + a.w + gap; }, -gap); ax = x + w - tot; }
+        if (nm.align === 'end' || nm.align === 'center') { var tot = L.reduce(function (s, a) { return s + a.w + gap; }, -gap); ax = nm.align === 'end' ? x + w - tot : x + (w - tot) / 2; } /* 1.8.199: center too */
         L.forEach(function (a,ai) { if(nm.alignLast==='end'&&ai===L.length-1) ax=Math.max(ax,x+w-a.w); atom(a.c, key + '/' + a.c.k, ax, cy, a.w, lh, owner); ax += a.w + gap; }); cy += lh + gap; });
       return Math.max(0, cy - y - gap); }
+
+    /* placeBox(pl, key, owner) (1.8.199, the composer's apps): parts placed on a layer of a stage. pl is { k, box: [x, y, w, h]
+       on screen, lines }, each line a text { t: 'text', k, text, s, align } (align start, center or end), a pair { t: 'line', k,
+       start, end, s } (start at the box's start, end at its end) or a Button { t: 'btn', k, label, act }; s is 'h', 'body' or
+       'muted'. The lines stack from the box's top in order, each as tall as its text, and all shrink by one factor so they fit
+       the box's height; each line then shrinks again to fit the box's width (shrink to fit, never grown, nothing cut). A box
+       whose only line is a Button is that Button: the whole box is pressed and its label is centred in it. Nothing is drawn
+       behind them: the layer's art under them is their look. */
+    function placeBox(pl, key, owner) { var b = pl.box, L = vmLs(pl.lines).filter(Boolean); if (!L.length || !Array.isArray(b) || !(b[2] > 0) || !(b[3] > 0)) return;
+      function sz0(l) { return l.t === 'btn' ? FS : size(l.s); }
+      function heavy(l) { return l.t === 'btn' || l.s === 'h'; }
+      function inkL(l) { return l.s === 'muted' ? T.muted : T.ink; }
+      function fitW(t, sz, w, bold) { var m = tw(t, sz, bold); return m > w ? sz * w / m : sz; }
+      function words(t) { return String(t).replace(/\s+/g, ' ').trim(); }
+      if (L.length === 1 && L[0].t === 'btn') { var l0 = L[0], s0 = words(l0.label), n0 = nd(key + '/' + l0.k, l0, owner), pad0 = Math.min(8 * D, b[2] / 8);
+        setHit(n0, b[0], b[1], b[2], b[3], NF.HIT); n0.mo = 'free'; if (!s0) return;
+        var z0 = fitW(s0, Math.min(FS, b[3] / 1.45), b[2] - 2 * pad0, true), w0 = tw(s0, z0, true);
+        textItem(n0, b[0] + (b[2] - w0) / 2, b[1] + b[3] / 2 + z0 * 0.36, z0, T.ink, s0, 0, true); counts.items++; return; }
+      var nat = L.map(function (l) { return sz0(l) * 1.45; }), sum = nat.reduce(function (a, q) { return a + q; }, 0), k = Math.min(1, b[3] / sum), cy = b[1];
+      L.forEach(function (l, i) { var lh = nat[i] * k, z = sz0(l) * k, n = nd(key + '/' + l.k, l, owner), base = cy + lh / 2;
+        if (l.t === 'line') { var a = words(l.start), e = words(l.end), gap = z, tot = tw(a, z, false) + gap + tw(e, z, false); if (tot > b[2]) z = z * b[2] / tot;
+          textItem(n, b[0], base + z * 0.36, z, inkL(l), a, 0, false); textItem(n, b[0] + b[2] - tw(e, z, false), base + z * 0.36, z, inkL(l), e, 0, false); }
+        else if (l.t === 'btn') { var t = words(l.label); setHit(n, b[0], cy, b[2], lh, NF.HIT); n.mo = 'free';
+          if (t) { z = fitW(t, z, b[2], true); textItem(n, b[0] + (b[2] - tw(t, z, true)) / 2, base + z * 0.36, z, T.ink, t, 0, true); } }
+        else { var x = words(l.text), bold = heavy(l); z = fitW(x, z, b[2], bold); var xw = tw(x, z, bold);
+          textItem(n, l.align === 'end' ? b[0] + b[2] - xw : l.align === 'center' ? b[0] + (b[2] - xw) / 2 : b[0], base + z * 0.36, z, inkL(l), x, 0, bold); }
+        counts.items++; cy += lh; }); }
 
     /* a block (container or flow); returns height */
     function block(nm, key, x, y, w, owner) { if (!nm) return 0; if (nm.indent) { x += nm.indent * D; w -= nm.indent * D; }
@@ -7031,7 +7058,9 @@ window.x7 = window.x7 || function (t) {
          behind it. Its draw(rect, S) gives the items in it (placed and resolved, as Exp7Art gives them); the node keeps its
          rect (n.stage) for the pointer. */
       if (nm.t === 'stage') { var sth = Math.round(Math.min(w * nm.aspect, nm.maxH * D)); if (!(sth > 0) || !(w > 0)) return 0;
-        var stn = nd(key, nm, owner); stn.stage = [x, y, w, sth]; stn.flags = NF.HIT | NF.DRAG; stn.hit = [x, y, w, sth]; /* 1.8.163: the stage is a drag node with no act: a press on it never scroll-drags the page (the composer drags its layers) */ vmLs(nm.draw([x, y, w, sth], S)).forEach(function (it) { stn.items.push(it); counts.items++; }); return sth; }
+        var stn = nd(key, nm, owner); stn.stage = [x, y, w, sth]; stn.flags = NF.HIT | NF.DRAG; stn.hit = [x, y, w, sth]; /* 1.8.163: the stage is a drag node with no act: a press on it never scroll-drags the page (the composer drags its layers) */ vmLs(nm.draw([x, y, w, sth], S)).forEach(function (it) { stn.items.push(it); counts.items++; });
+        /* 1.8.199: places(rect) gives the parts placed on its layers, each box drawn over the stage (placeBox) */
+        if (typeof nm.places === 'function') vmLs(nm.places([x, y, w, sth])).forEach(function (pl) { if (pl) placeBox(pl, key + '/' + pl.k, owner); }); return sth; }
       if (nm.t === 'space') return typeof nm.h === 'number' ? nm.h * D : 0; /* a space with no height takes no room */
       if (nm.t === 'btn' || nm.t === 'chip' || nm.t === 'field') return row({ kids: [nm] }, key + ':r', x, y, w, owner);
       /* col: optional container role */
@@ -16567,8 +16596,9 @@ if __name__ == '__main__':
       '   it sets (its data, kept on the person\'s computer, one owner for each part); a set on a part it does not own fails, so',
       '   list every part its circuit sets. Its screens file (' + root.Exp7Screens.FORMAT + ', from.screens null when it has none',
       '   yet) has a screen for each of its views that shows parts, named by the view id, each { parts } or { parts, facts } (see',
-      '   11), and shown under that view\'s art. Its parts are only Heading { key, text }, Note { key, text }, Button { key,',
-      '   label, fires } and Field { key, label, value, kind, fires, arg } (each and if work too): text is a string or a number,',
+      '   11), and shown under that view\'s art (or on its layers, below). Its parts are only Heading { key, text }, Note { key,',
+      '   text }, Button { key, label, fires }, Field { key, label, value, kind, fires, arg } and Line (below) (each and if',
+      '   work too): text is a string or a number,',
       '   label is text, and fires names an event its circuit subscribes a handler to (Event.Subscribe(Handler)). A Button',
       '   fires it with no arguments on the app\'s data. A Field is a box to type into: value is what it shows (a string or a',
       '   number, often from the facts), kind is "text" or "number" and arg names a parameter, both written out; Enter fires',
@@ -16579,7 +16609,13 @@ if __name__ == '__main__':
       '   is ([["Item", { "$": "r.id" }]]), and takes, a list of the keys of Fields of its screen (each Field there once, made',
       '   by no each): pressing it fires its event with its with pairs and, for each Field it takes, that Field\'s arg what was',
       '   typed into it. Every handler of a Button\'s event takes exactly those parameters, by name (a Button with neither',
-      '   fires with none, so its handlers take nothing), and a taken Field\'s as a string or a float. Its art is',
+      '   fires with none, so its handlers take nothing), and a taken Field\'s as a string or a float. A Line { key, start,',
+      '   end } is one line: start at its start and end at its end, each text or a number (a name and its amount). Heading,',
+      '   Note, Line and Button may have on, the id of a layer of that view (an art layer or a copy of a group, not turned),',
+      '   written out: the part is drawn on that layer, over its art, instead of under the art. Parts on one layer stack from',
+      '   its top in order and shrink to fit it; a layer whose only part is a Button is that Button, and the layer\'s art is',
+      '   how it looks. Heading and Note may have align ("start", "center" or "end") and Note and Line quiet (true: muted',
+      '   text), each written out. A Field is never placed: it is drawn under the art. Its art is',
       '   null, in from and in your result: its art is its views\' layers, which you never change here.',
       '   Pages: a screen may also have shows, { LAYER: condition }, LAYER the id of a layer of that view (an art layer or a',
       '   copy of a group) and the condition one an if takes (a path, not, and, or, eq or has), worked out in the screen\'s',
@@ -17420,7 +17456,7 @@ if __name__ == '__main__':
    * the app's id, name and view ids, the view it shows, that view as the repo holds it (or null, why saying why it shows
    * nothing), its layers' live views and the atlas repo's groups (readGroups, or null); names holds the repo's names for its views. With more than one view, a tab for each
    * (userapp:view:VIEW). parts (1.8.191) are the view's own parts as appParts worked them out, drawn under its art in order;
-   * a Button is the act userapp:fire:EVENT. */
+   * a Button is the act userapp:fire:EVENT. Since 1.8.199 a part with on is drawn on that layer instead (onArt, placeBox). */
   function show(u) {
     return F.context('composer.app:' + u.id, function () {
       var a = root.Exp7Apps.get(ID); if (a === FAIL) return FAIL;
@@ -17428,8 +17464,12 @@ if __name__ == '__main__':
       var v = u.v, kids = [X.text('title', u.name, 'title'),
         u.views.length > 1 ? X.row('views', u.views.map(function (id) { return X.btn('v:' + id, own(u.names, id) ? u.names[id] : id, 'userapp:view:' + id, { kind: 'tab', on: id === u.view }); })) : null,
         X.text('what', v === null ? u.why : v.layers.length ? v.name : v.name + ' has no layers yet.', v === null ? 'flag' : 'muted')];
+      var oa = onArt(u);
       if (v !== null && v.layers.length) {
-        kids.push({ t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(v, u.art, rect, S, u.groups, u.fit); } });
+        kids.push({ t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(v, u.art, rect, S, u.groups, u.fit); },
+          /* 1.8.199: the parts placed on its layers, each layer's box where it shows on the stage */
+          places: function (rect) { var f = frameOf(v, rect, u.fit); if (f === null) return [];
+            return oa.on.map(function (a) { return { k: 'on:' + a.id, box: [f.ox + a.box.x * f.s, f.oy + a.box.y * f.s, a.box.w * f.s, a.box.h * f.s], lines: a.list.map(function (q) { return placedLine(q.p, q.i); }) }; }); } });
         v.layers.forEach(function (l) {
           var x = own(u.art, l.id) ? u.art[l.id] : null; if (x !== null && typeof x.why === 'string') kids.push(X.text('why:' + l.id, l.name + ' shows nothing: ' + x.why + '.', 'muted'));
           var g = isCopy(l) && u.groups !== null && own(u.groups, l.group) && u.groups[l.group].layers ? u.groups[l.group] : null;
@@ -17437,8 +17477,10 @@ if __name__ == '__main__':
             if (y !== null && typeof y.why === 'string') kids.push(X.text('why:' + l.id + ':' + gl.id, l.name + '\'s ' + gl.name + ' shows nothing: ' + y.why + '.', 'muted')); });
         });
       }
-      /* 1.8.191: the app's own parts for this view, under its art, each its own fail point (appParts) */
-      (Array.isArray(u.parts) ? u.parts : []).forEach(function (p, i) { kids.push(partNode(p, i)); });
+      /* 1.8.191: the app's own parts for this view, under its art, each its own fail point (appParts); 1.8.199: those not
+       * placed on a layer, and why any placed one is left out */
+      oa.flow.forEach(function (q) { kids.push(partNode(q.p, q.i)); });
+      oa.left.forEach(function (w, j) { kids.push(X.text('onWhy' + j, w + '.', 'muted')); });
       if (typeof u.partsWhy === 'string') kids.push(X.text('partsWhy', u.partsWhy, 'muted'));
       /* 1.8.196: why what was typed into a Field fired nothing */
       if (typeof u.said === 'string') kids.push(X.text('said', u.said, 'muted'));
@@ -17463,6 +17505,12 @@ if __name__ == '__main__':
    *                        written out; Enter fires the event fires names with one argument, arg, what was typed: a text
    *                        as it is (at most FIELD_MAX characters), a number as a float (a number written out, like 12.50).
    *                        Since 1.8.197 fires may be left out: a box of a form, whose text a Button sends.
+   *     Line { start, end }   a line (1.8.199): start at its start and end at its end, each text or a number
+   *     Heading, Note, Line and Button may also have (1.8.199) on, the id of a layer of the view, written out: the part is
+   *                        drawn on that layer's box, over its art, instead of under the art. Parts on one layer stack from
+   *                        its top in order and shrink to fit it; a layer whose only part is a Button is that Button, the
+   *                        layer's art its look. Heading and Note may have align (start, center or end) and Note and Line
+   *                        quiet (true: muted text), each written out. A Field is not placed.
    *     A Button may also have (1.8.197) with, a list of [ARG, value] pairs, each value worked out in the screen's scope
    *                        (so a Button in an each says which row it is), and takes, a list of the keys of Fields of its
    *                        screen, each giving its arg what was typed into it. Pressing it fires its event with all of
@@ -17475,11 +17523,16 @@ if __name__ == '__main__':
    * Nothing is defaulted: a Note whose text is missing is not drawn with an empty line, it is left out. */
   /* 1.8.196 (Matthew 2026-12-20, "Do each one like you did before as a individual test for features for the composer"; the
    * first gap a cash list made in the composer showed: nothing to type into): Field, a box to type into. */
+  /* 1.8.199 (Matthew 2026-12-20, "Start gap 3"; the third gap the cash list showed: parts stacked under the art in the
+   * platform's look): Line, a line with a text at its start and one at its end, and on, a part placed on a layer of its view. */
   var PARTS = Object.freeze({ Heading: Object.freeze(['text']), Note: Object.freeze(['text']), Button: Object.freeze(['label', 'fires']),
-      Field: Object.freeze(['label', 'value', 'kind', 'fires', 'arg']) }),
+      Field: Object.freeze(['label', 'value', 'kind', 'fires', 'arg']), Line: Object.freeze(['start', 'end']) }),
     /* the props a part may leave out (1.8.197): a Button with no with and no takes fires with no arguments; a Field with no
      * fires is a box of a form, its text sent by a Button that takes it */
-    LEFT_OUT = Object.freeze({ Button: Object.freeze(['with', 'takes']), Field: Object.freeze(['fires']) }), WITH_MAX = 16,
+    LEFT_OUT = Object.freeze({ Button: Object.freeze(['with', 'takes', 'on']), Field: Object.freeze(['fires']),
+      /* 1.8.199: on (the id of a layer of the view the part sits on), align (start, center or end) and quiet (muted text) */
+      Heading: Object.freeze(['on', 'align']), Note: Object.freeze(['on', 'align', 'quiet']), Line: Object.freeze(['on', 'quiet']) }), WITH_MAX = 16,
+    ALIGNS = Object.freeze(['start', 'center', 'end']),
     EVENT = /^[A-Z][A-Za-z0-9_]{0,39}$/, FIELD_KINDS = Object.freeze(['text', 'number']), FIELD_MAX = 200,
     NUMBER_RE = /^-?[0-9]{1,15}(\.[0-9]{1,6})?$/;
   /* appPartsWhy(file) -> '' when every part of a screens file (one Exp7Screens.read gives) is a part an app of the person's
@@ -17490,7 +17543,7 @@ if __name__ == '__main__':
     function list(parts, fields, inEach) {
       for (var i = 0; i < parts.length; i++) { var p = parts[i], w = '';
         if (own(p, 'c')) {
-          if (!own(PARTS, p.c)) return 'a ' + p.c + ', which is not Heading, Note, Button or Field';
+          if (!own(PARTS, p.c)) return 'a ' + p.c + ', which is not Heading, Note, Button, Field or Line';
           var want = PARTS[p.c], may = own(LEFT_OUT, p.c) ? LEFT_OUT[p.c] : [], ks = Object.keys(p);
           for (var k = 0; k < ks.length; k++) if (ks[k] !== 'c' && ks[k] !== 'key' && want.indexOf(ks[k]) < 0 && may.indexOf(ks[k]) < 0) return 'a ' + p.c + ' takes no prop ' + ks[k];
           for (var m = 0; m < want.length; m++) if (!own(p, want[m]) && may.indexOf(want[m]) < 0) return 'a ' + p.c + ' has no ' + want[m];
@@ -17499,6 +17552,7 @@ if __name__ == '__main__':
           if (p.c === 'Field' && (typeof p.kind !== 'string' || FIELD_KINDS.indexOf(p.kind) < 0)) return 'a Field\'s kind is text or number, written out: ' + JSON.stringify(p.kind);
           if (p.c === 'Field' && (typeof p.arg !== 'string' || !EVENT.test(p.arg))) return 'a Field\'s arg names a parameter of its handler, written out: ' + JSON.stringify(p.arg);
           if (p.c === 'Button') { var bw = buttonWhy(p, fields); if (bw) return bw; }
+          var pw = placeWhy(p); if (pw) return pw;
         }
         else if (own(p, 'each')) w = list(p.parts, fields, true);
         else if (own(p, 'if')) w = list(p.then, fields, inEach) || (own(p, 'else') ? list(p.else, fields, inEach) : '');
@@ -17524,6 +17578,14 @@ if __name__ == '__main__':
       if (!ID_RE.test(r[i])) return 'screen ' + r[i] + ' is not named by a view id';
       if (own(sc, 'views')) return 'screen ' + r[i] + ' has views; an app\'s screen is one column';
       w = list(sc.parts, fieldsOf(sc.parts, {}, false), false); if (w) return 'screen ' + r[i] + ': ' + w; }
+    return '';
+  }
+  /* placeWhy(p) -> '' when part p's on, align and quiet (1.8.199), as written, are ones it can have, or why not: on is the id
+   * of a layer, align start, center or end, quiet true or false, each written out */
+  function placeWhy(p) {
+    if (own(p, 'on') && (typeof p.on !== 'string' || !ID_RE.test(p.on))) return 'a ' + p.c + '\'s on is the id of a layer of its view, written out: ' + JSON.stringify(p.on);
+    if (own(p, 'align') && (typeof p.align !== 'string' || ALIGNS.indexOf(p.align) < 0)) return 'a ' + p.c + '\'s align is start, center or end, written out: ' + JSON.stringify(p.align);
+    if (own(p, 'quiet') && typeof p.quiet !== 'boolean') return 'a ' + p.c + '\'s quiet is true or false, written out: ' + JSON.stringify(p.quiet);
     return '';
   }
   /* buttonWhy(p, fields) -> '' when Button p's with and takes (1.8.197), as written, can be sent, or why not: with is a list of
@@ -17639,6 +17701,8 @@ if __name__ == '__main__':
       /* 1.8.197: each value it gives is a string, a number or true or false */
       var bad = own(p, 'with') ? p.with.filter(function (q) { return !(typeof q[1] === 'string' || typeof q[1] === 'boolean' || (typeof q[1] === 'number' && isFinite(q[1]))); })[0] : null;
       return bad ? 'a Button gives ' + bad[0] + ' ' + JSON.stringify(bad[1]) + ', which is not a string, a number, true or false' : ''; }
+    /* 1.8.199: a Line's start and end are each text or a number */
+    if (p.c === 'Line') return [p.start, p.end].every(function (t) { return typeof t === 'string' || (typeof t === 'number' && isFinite(t)); }) ? '' : 'a Line\'s start and end are text or numbers: ' + JSON.stringify([p.start, p.end]);
     if (p.c === 'Field') return typeof p.label !== 'string' || p.label === '' ? 'a Field\'s label is not text: ' + JSON.stringify(p.label)
       : !(typeof p.value === 'string' || (typeof p.value === 'number' && isFinite(p.value))) ? 'a Field\'s value is not text or a number: ' + JSON.stringify(p.value)
       : String(p.value).length > FIELD_MAX ? 'a Field holds at most ' + FIELD_MAX + ' characters, and its value has ' + String(p.value).length : '';
@@ -17651,7 +17715,38 @@ if __name__ == '__main__':
     if (p.c === 'Button') return X.btn(k, p.label, own(p, 'with') || own(p, 'takes') ? 'userapp:press:' + i : 'userapp:fire:' + p.fires);
     /* 1.8.196: a Field is its label and a box to type into; the shell lays a live text field over the box, named uf + its place */
     if (p.c === 'Field') return X.row(k, [X.text('l', p.label, 'body', { bold: true }), X.field('f', 'uf' + i, p.label, { fill: true, v: String(p.value) })]);
-    return X.text(k, String(p.text), p.c === 'Heading' ? 'h' : 'body');
+    /* 1.8.199: a Line is its start and, at the line's end, its end; quiet is muted text; align center or end moves the text */
+    var st = p.c === 'Heading' ? 'h' : p.quiet === true ? 'muted' : 'body';
+    if (p.c === 'Line') return X.row(k, [X.text('s', String(p.start), st), X.text('e', String(p.end), st)], { alignLast: 'end' });
+    if (own(p, 'align') && p.align !== 'start') return X.row(k, [X.text('t', String(p.text), st)], { align: p.align });
+    return X.text(k, String(p.text), st);
+  }
+  /* placedLine(p, i) -> the line a part placed on a layer is in its box (1.8.199; the stage's places, Exp7VM placeBox) */
+  function placedLine(p, i) {
+    var k = 'part' + i + ':' + p.key, st = p.c === 'Heading' ? 'h' : p.quiet === true ? 'muted' : 'body';
+    if (p.c === 'Button') return { t: 'btn', k: k, label: p.label, act: own(p, 'with') || own(p, 'takes') ? 'userapp:press:' + i : 'userapp:fire:' + p.fires };
+    if (p.c === 'Line') return { t: 'line', k: k, start: String(p.start), end: String(p.end), s: st };
+    return { t: 'text', k: k, text: String(p.text), s: st, align: own(p, 'align') ? p.align : 'start' };
+  }
+  /* onArt(u) -> { flow, on, left }: the parts of a person's app (u.parts, worked out) that are drawn under its art (flow:
+   * [{ p, i }]), those placed on its layers (on: [{ id, box, list: [{ p, i }] }], in the order their layers first come) and
+   * why each part placed on a layer it cannot sit on is left out (left: [text], each recorded in context
+   * composer.app:ID:on:KEY). A part sits on a layer of the view it shows, an art layer or a copy of a group, that is not
+   * turned; on a layer the view or its pages leave out (hidden) it is left out with it, and says nothing. */
+  function onArt(u) {
+    var out = { flow: [], on: [], left: [] }, v = u.v, at = {};
+    (Array.isArray(u.parts) ? u.parts : []).forEach(function (p, i) {
+      if (!own(p, 'on')) { out.flow.push({ p: p, i: i }); return; }
+      var l = v === null ? null : v.layers.filter(function (x) { return x.id === p.on; })[0], why = '';
+      if (!l) why = p.c + ' ' + p.key + ' is placed on ' + p.on + ', which is not a layer of ' + (v === null ? 'its view' : v.name);
+      else if (isSection(l)) why = p.c + ' ' + p.key + ' is placed on ' + l.name + ', a section; a part sits on an art layer or a copy of a group';
+      else if (l.box.turn !== 0) why = p.c + ' ' + p.key + ' is placed on ' + l.name + ', which is turned; a part sits only on a layer that is not turned';
+      if (why) { F.context('composer.app:' + u.id + ':on:' + p.key, function () { return F.with('APP_INVALID', { app: u.id, screen: u.view, detail: why }); }, function () {}); out.left.push(why); return; }
+      if (l.hidden === true) return;
+      if (!own(at, l.id)) { at[l.id] = { id: l.id, box: l.box, list: [] }; out.on.push(at[l.id]); }
+      at[l.id].list.push({ p: p, i: i });
+    });
+    return out;
   }
   /* pressArgs(p, parts, typed) -> what Button p (worked out) sends (1.8.197): { args }, its with pairs and, for each Field it
    * takes, that Field's arg what was typed into it (texts: { KEY: text }, as typed() takes it), or { why } (a taken Field not
@@ -18106,7 +18201,7 @@ if __name__ == '__main__':
     var id = st.app, m = mineOf(st, id); if (!m) return bad('the app screen needs an app your agent can change');
     var views = m.kind === 'views', r = appRun(st, id), s = appState(st, id), kids = [
       X.row('head', [X.btn('back', 'Back to views', 'composer:back'), X.text('title', m.name, 'title')]),
-      X.text('what', views ? 'An app made from your views: its circuit (its logic), the parts of its data it owns, and its screens, which show Heading, Note, Button and Field parts on its views. Your agent writes them from your brief; you try the change and approve it, and then it goes to your atlas repo. Its art is its views\' layers, made in the layers view.' : 'An instance of Budget: its own circuit, screens, art and data. Your agent changes its circuit, screens and art from your brief; you try the change and approve it, and then it goes to your atlas repo.', 'muted')];
+      X.text('what', views ? 'An app made from your views: its circuit (its logic), the parts of its data it owns, and its screens, which show Heading, Note, Button, Field and Line parts on its views (under their art or on their layers). Your agent writes them from your brief; you try the change and approve it, and then it goes to your atlas repo. Its art is its views\' layers, made in the layers view.' : 'An instance of Budget: its own circuit, screens, art and data. Your agent changes its circuit, screens and art from your brief; you try the change and approve it, and then it goes to your atlas repo.', 'muted')];
     if (!st.bridge) kids.push(X.text('nobridge', 'This needs the bridge: your agent reads your brief and writes its result through it. Connect it in Agent setup.', 'flag'), X.row('setup', [X.btn('setup', 'Agent setup', 'composer:setup')]));
     if (m.repo === null) kids.push(X.text('repo', 'Reading its files from your atlas repo…', 'muted'));
     else if (m.repo.why) kids.push(X.text('repo', 'Its files in your atlas repo can\'t be read: ' + m.repo.why + '.', 'flag'));
@@ -19889,7 +19984,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.198",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.199",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
