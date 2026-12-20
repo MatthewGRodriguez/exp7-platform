@@ -7,14 +7,14 @@
 
 | Field | Value |
 |-------|--------|
-| Checked | 2026-12-16 (layers that hide or show, 1.8.193, on main's 1.8.192) [MEAS] |
-| Branch | `claude/project-thread-18ld30`, on `main` 1.8.192 (`92c144a`); 1.8.193 once merged |
-| Base commit | `92c144a` (`main`, 1.8.192) |
-| Manifest version | **1.8.193** (composer 10, language 15) |
+| Checked | 2026-12-20 (your agent writes an app's logic, 1.8.194, on main's 1.8.193) [MEAS] |
+| Branch | `claude/project-thread-18ld30`, on `main` 1.8.193 (`dc3a3f1`); 1.8.194 once merged |
+| Base commit | `dc3a3f1` (`main`, 1.8.193) |
+| Manifest version | **1.8.194** (composer 11, language 15) |
 | Payload | `exp7-platform/exp7-platform-lean.html` |
-| Manifest SHA-256 | `25837b59c364d0d171ee9c828b2a6c389266850e67e8b1f77b567ffd3cb9ab11` (matches file bytes) |
-| Lean bytes | **4 124 806** |
-| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.191). Layers, copies of groups and sections hide or show, saved in the view (1.8.193). See [circuit-language.md](./circuit-language.md), "Only the composer opens", "A person's app runs" and "Layers that hide or show" |
+| Manifest SHA-256 | `f24e82a130382d6036a47cdd9209349b431774e00b76e5ba3aa0eac9cb38820e` (matches file bytes) |
+| Lean bytes | **4 133 813** |
+| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.191). Layers, copies of groups and sections hide or show, saved in the view (1.8.193). Your agent writes an app's circuit, the parts it owns and its screens from a brief, tried and approved in the composer (1.8.194). See [circuit-language.md](./circuit-language.md), "Only the composer opens", "A person's app runs", "Layers that hide or show" and "Your agent writes an app's logic" |
 | Runtime upgrade | Phase 0 is 1.8.177; phases 1 to 4 and the follow-up are 1.8.181 to 1.8.185, renumbered from the stack's 1.8.178 to 1.8.182 when they landed after main's own 1.8.178 to 1.8.180 (mapping in [version-lineage.md](./version-lineage.md), "Renumbering the runtime-upgrade stack"). See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.186.md](./user-hw-1.8.186.md) |
 | Build provenance | [build-manifest.json](./build-manifest.json): every embedded block of the lean with its size, SHA-256 and upstream (exp7-jrender `tools/build_manifest.py`) |
 | Open PRs | Re-check with `gh pr list` |
@@ -55,6 +55,7 @@ Every substantive claim should carry an evidence class (see [EVIDENCE.md](./EVID
 | [version-lineage.md](./version-lineage.md) | Demo lean history + platform release lineage (every release through 1.8.186) |
 | [runtime-upgrade.md](./runtime-upgrade.md) | **1.8.177, 1.8.181–1.8.186:** runtime upgrade phases 0–4 (probes, one engine, three tiers, resident circuit and binary codec, hygiene), the 1.8.185 follow-up (kept atlas, Exp7Lower demo, shared GPU device, host jobs, E7C1) and 1.8.186 (E7C2 is the only stored form written; E7C1 still read) |
 | [user-hw-1.8.190.md](./user-hw-1.8.190.md) | **1.8.190 [USER-HW]:** the zoom checks again, for the release with levels of detail baked ahead of time (sharp while the fingers move, no pause after) |
+| [user-hw-1.8.194.md](./user-hw-1.8.194.md) | **1.8.194 [USER-HW]:** your agent writes an app's logic: the new bridge, a brief, Try it, Approve, and the app on the iPhone |
 | [user-hw-1.8.193.md](./user-hw-1.8.193.md) | **1.8.193 [USER-HW]:** layers that hide or show: a hidden layer is left out in Safari and on the iPhone too |
 | [user-hw-1.8.192.md](./user-hw-1.8.192.md) | **1.8.192 [USER-HW]:** stored levels of detail: the first zoom is as smooth as later ones; a view with no stored levels has no zoom |
 | [user-hw-1.8.189.md](./user-hw-1.8.189.md) | **1.8.189 [USER-HW]:** the zoom checks again, for the smooth-zoom release (what to feel on the Mac, the iPhone and the Shortcuts web view) |

@@ -1452,6 +1452,43 @@ after the composer can write an app's circuit and screens; today Save as app sti
 
 Composer 10, language 15, no Rust change. Tests in exp7-jrender `tests/layer-composer.mjs`.
 
+### Your agent writes an app's logic (1.8.194, composer 11)
+
+Matthew, 2026-12-20: "ok make sure your versioning is up to date, then", answering whether the composer should write an
+app's logic next. Until now Save as app wrote an empty circuit and no screens, and only an instance of Budget could be
+changed through the agent (1.8.168). Now an app made from views can be too:
+
+- **Edit.** Your apps gives an app made from views Edit, with where its run stands. Its app screen takes a brief, as an
+  instance's does, and needs the bridge.
+- **The app draft** is `exp7-app-draft/4` (`~/Exp7/drafts/apps/ID.json`). Its run's `from` is exactly
+  `{ circuit, owns, screens, art }`: the app's circuit, the atlas parts it owns, its screens file (`null` when its atlas
+  repo has none yet) and, for an app made from views, art `null` (its art is its views' layers). The agent's `result` is
+  exactly `{ round, text, circuit, owns, screens, art }`: the whole circuit, the whole list of parts it owns, the whole
+  screens file and art `null`. An instance's draft is the same, with its art pack in `art` (an object, never `null`, in a
+  result). An `exp7-app-draft/3` file fails with no hint and is left out alone.
+- **Checks** before Try it or Approve, each saying why when it fails: the screens are one of an app's screens files
+  (Heading, Note and Button only, "A person's app runs"); the circuit loads as the app's, with the parts in `owns`, with no
+  part left out (a `set` on a part it does not own is left out at load, so it fails here); each screen's facts call a
+  `<computes>` or `<reads>` function the circuit has, with the args it takes; each Button, in each and if too, fires an
+  event a handler of the circuit takes (`Event.Subscribe(Handler)`); and art is `null`.
+- **What it changes** is shown against the atlas repo: the circuit's lines, the parts it owns added or taken out, and the
+  screens (new, or each screen and piece added, changed or taken out).
+- **Try it** opens the app with the change, in its own slot, on a copy of its data (`exp7-app-ID-try-v1`, made again each
+  time). A Button pressed there changes and keeps only the copy. Its own data and its files in the atlas repo are not
+  touched.
+- **Approve** writes `screens/ID.json`, then `apps/ID.json` with the new circuit and `owns` (everything else as the repo
+  holds it). A file the repo already holds as it is is not written again. When the record is not written, the note says
+  so, and Approve again sends what is left.
+- **Delete** also deletes the copy a change was tried on, and the app draft through the bridge.
+- **The prompt** (step 8, Apps) tells the agent how an app made from views is written: its circuit, `owns` (every part it
+  sets), a screen for each view that shows parts, Heading `{ key, text }`, Note `{ key, text }` and Button
+  `{ key, label, fires }`, and art `null`. The bridge is for composer 11: a composer 10 bridge brings the setup prompt back.
+
+What it does not do yet: pages that the app's own data hides or shows while it runs. The agent can now write the circuit
+and Buttons that such pages need; hiding a layer from the app's data comes next.
+
+Composer 11, language 15, no Rust change. Tests in exp7-jrender `tests/layer-composer.mjs`.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
