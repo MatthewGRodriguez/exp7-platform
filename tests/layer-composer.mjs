@@ -1448,7 +1448,7 @@ Break.Subscribe(Broken)
     /* a screens file an app does not show */
     const one = (parts2, extra) => Object.assign({ format: 'exp7-screens/1', pieces: {}, screens: { view1: { parts: parts2 } } }, extra || {});
     const why = v => { F.clear(); const f = CO.appScreens('water', v); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
-    const bads = [[one([{ c: 'Title', key: 't', text: 'x' }]), /not Heading, Note, Button or Field/], [one([{ c: 'Note', key: 'n', text: 'x', align: 'center' }]), /takes no prop align/],
+    const bads = [[one([{ c: 'Title', key: 't', text: 'x' }]), /not Heading, Note, Button, Field or Line/], [one([{ c: 'Note', key: 'n', text: 'x', size: 'big' }]), /takes no prop size/],
       [one([{ c: 'Button', key: 'b', label: 'x' }]), /has no fires/], [one([{ c: 'Button', key: 'b', label: 'x', fires: 'add' }]), /fires an event/], [one([{ c: 'Button', key: 'b', label: 'x', fires: { $: 'e' } }]), /fires an event/],
       [one([{ c: 'Note', text: 'x' }]), /no key/], [one([{ gap: 'g' }]), /gap part/], [one([{ c: 'Note', key: 'n', text: 'x' }], { screens: { 'not-a-view': { parts: [] } } }), /not named by a view id/],
       [{ format: 'exp7-screens/1', pieces: {}, screens: { view1: { views: [], place: [], height: 1, paper: 'p' } } }, /views/], [{ format: 'exp7-screens/1', pieces: { p: { args: [], parts: [{ c: 'Field', key: 'f' }] } }, screens: {} }, /piece p: a Field/],
@@ -1615,7 +1615,7 @@ Break.Subscribe(Broken)
     C.ok('a Button whose event no handler takes fails its checks and says which', b2 === 'its screens: screen view1: a Button fires Nope, and no handler of its circuit takes Nope', b2);
     const sc3 = JSON.parse(JSON.stringify(scr)); sc3.screens.view1.parts.push({ c: 'Title', key: 'x', text: 'Water' });
     const b3 = give({ screens: sc3 });
-    C.ok('a part an app\'s screen does not show fails its checks', /^its screens: screens\/water\.json: screen view1: a Title, which is not Heading, Note, Button or Field$/.test(b3), b3);
+    C.ok('a part an app\'s screen does not show fails its checks', /^its screens: screens\/water\.json: screen view1: a Title, which is not Heading, Note, Button, Field or Line$/.test(b3), b3);
     const sc4 = JSON.parse(JSON.stringify(scr)); sc4.screens.view1.facts.fn = 'Nowhere';
     const b4 = give({ screens: sc4 });
     C.ok('facts that call a function the circuit does not have fail its checks', b4 === 'its screens: screen view1: its facts call Nowhere, which the circuit does not have', b4);
@@ -1629,7 +1629,7 @@ Break.Subscribe(Broken)
     C.ok('once your atlas repo holds it, it is done, and Approve says so', CO.appState(s, 'water') === 'done' && CO.appApprove(s) === F.FAIL && /already holds it/.test(s.note.text) && CO.appTry(s) !== F.FAIL);
     for (const w of [390, 1240]) { const sl = await lay(s, w); C.ok('the app screen of an app made from views lays out at ' + w + ' with no failure', !sl.failed && sl.records.length === 0, JSON.stringify(sl.records)); }
     C.ok('the prompt tells the agent how an app made from views is written: owns, Heading, Note and Button, fires, art null', /An app made from views: its circuit is its logic/.test(CO.steps().replace(/\s+/g, ' '))
-      && /owns lists the top-level Atlas fields it sets/.test(CO.steps().replace(/\s+/g, ' ')) && /Its parts are only Heading \{ key, text \}, Note \{ key, text \}, Button \{ key, label, fires \} and Field \{ key, label, value, kind, fires, arg \}/.test(CO.steps().replace(/\s+/g, ' '))
+      && /owns lists the top-level Atlas fields it sets/.test(CO.steps().replace(/\s+/g, ' ')) && /Its parts are only Heading \{ key, text \}, Note \{ key, text \}, Button \{ key, label, fires \}, Field \{ key, label, value, kind, fires, arg \}/.test(CO.steps().replace(/\s+/g, ' '))
       && /every Button and Field of an app made from views must fire an event the circuit takes/.test(CO.steps().replace(/\s+/g, ' ')) && /Its art is null, in from and in your result/.test(CO.steps().replace(/\s+/g, ' ')));
 
     /* the shell: Edit's files, Try it on a copy of its data, Approve, and a press while a change is tried */
@@ -1771,7 +1771,7 @@ Break.Subscribe(Broken)
     const lscr = (ps) => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: {} }, parts: ps || lparts() } } });
     F.clear(); const lf = CO.appScreens('list', lscr());
     C.ok('1.8.197: a Button may have with and takes, and a Field may leave fires out (a box of a form); the list app\'s screens file reads', lf !== F.FAIL && F.records().length === 0
-      && CO.LEFT_OUT.Button.join() === 'with,takes' && CO.LEFT_OUT.Field.join() === 'fires', JSON.stringify(F.records()));
+      && CO.LEFT_OUT.Button.join().startsWith('with,takes') && CO.LEFT_OUT.Field.join() === 'fires', JSON.stringify(F.records()));
     const lwhy = v => { F.clear(); const f = CO.appScreens('list', v); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
     const B = o => ({ c: 'Button', key: 'b', label: 'B', fires: 'Add', ...o });
     const lbad = [[lscr(lparts({ takes: [] })), /a Button's takes is a list of the keys of 1 to 16 Fields/], [lscr(lparts({ takes: ['gone'] })), /a Button takes "gone", which is not the key of a Field of its screen/],
@@ -1830,7 +1830,86 @@ Break.Subscribe(Broken)
     for (const f of ['exp7-launcher.html', 'budget-launcher.html', 'demo-launcher.html']) {
       const t = ldir && existsSync(ldir + f) ? readFileSync(ldir + f, 'utf8') : '', m = /SRC=Object\.freeze\((\{[^}]*\})\)/.exec(t); srcs[f] = m ? JSON.parse(m[1]) : null; }
     C.ok('1.8.198: each launcher reads its release from exp7-platform/release.json on ue6-main, and from nothing else', Object.values(srcs).every(v => v && JSON.stringify(v) === '{"owner":"MatthewGRodriguez","repo":"exp7-platform","ref":"ue6-main","path":"exp7-platform/release.json"}'), JSON.stringify(srcs));
-    C.ok('...the lean says 1.8.198', /const SHELL_VERSION="1\.8\.198"/.test((W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '')); }
+    }
+
+  /* 1.8.199 (Matthew 2026-12-20: "Start gap 3"; the third gap the cash list made in the composer showed: parts stacked under the
+   * art in the platform's look, with no row whose amount sits at its end): Line { start, end }, and on, a part placed on a layer
+   * of its view and drawn over that layer's art, shrunk to fit its box; align and quiet. Made-up cash app, made-up data. */
+  { const CC = 'thing := struct{name:string, amount:string}\natlas := struct{things:?[]thing}\nfacts := struct{rows:[]thing, count:int}\n'
+      + 'Things()<reads>:[]thing =\n  if (L := Atlas.things?):\n    L\n  else:\n    array{}\nFacts()<reads>:facts = facts{rows := Things(), count := Things().Length}\n'
+      + 'AddOne()<transacts><decides>:void = { set Atlas.things = option{Things() + array{thing{name := "Coin jar", amount := "$12.50"}}} }\nAdd.Subscribe(AddOne)\n';
+    const cparts = (extra) => [{ c: 'Heading', key: 'title', text: 'Cash', on: 'top', align: 'start' }, { c: 'Note', key: 'asof', text: 'Made-up figures', on: 'top', align: 'end', quiet: true },
+      { each: 'rows', as: 'r', parts: [{ c: 'Line', key: 'row', start: { $: 'r.name' }, end: { $: 'r.amount' }, on: 'rows' }] },
+      { c: 'Button', key: 'add', label: 'Add a sample', fires: 'Add', on: 'btn' }, { c: 'Note', key: 'under', text: 'Under the art' }].concat(extra || []);
+    const cscr = (ps) => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: {} }, parts: ps || cparts() } } });
+    F.clear(); const cf = CO.appScreens('cash', cscr());
+    C.ok('1.8.199: Line { start, end } is one of an app\'s parts; Heading, Note, Line and Button may have on, Heading and Note align, Note and Line quiet; the cash app\'s screens file reads',
+      cf !== F.FAIL && F.records().length === 0 && CO.PARTS.Line.join() === 'start,end' && CO.LEFT_OUT.Button.join() === 'with,takes,on' && CO.LEFT_OUT.Heading.join() === 'on,align'
+      && CO.LEFT_OUT.Note.join() === 'on,align,quiet' && CO.LEFT_OUT.Line.join() === 'on,quiet' && CO.LEFT_OUT.Field.join() === 'fires', JSON.stringify(F.records()));
+    const cwhy = v => { F.clear(); const f = CO.appScreens('cash', v); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
+    const N = o => Object.assign({ c: 'Note', key: 'n', text: 'x' }, o);
+    const cbad = [[N({ on: { $: 'r.name' } }), /a Note's on is the id of a layer of its view, written out: \{"\$":"r.name"\}/], [N({ on: '1top' }), /a Note's on is the id of a layer of its view, written out: "1top"/],
+      [N({ align: 'right' }), /a Note's align is start, center or end, written out: "right"/], [N({ quiet: 'yes' }), /a Note's quiet is true or false, written out: "yes"/],
+      [{ c: 'Field', key: 'f', label: 'F', value: '', kind: 'text', arg: 'X', on: 'top' }, /a Field takes no prop on/], [{ c: 'Line', key: 'l', start: 'a' }, /a Line has no end/],
+      [{ c: 'Heading', key: 'h', text: 'x', quiet: true }, /a Heading takes no prop quiet/], [{ c: 'Line', key: 'l', start: 'a', end: 'b', align: 'end' }, /a Line takes no prop align/],
+      [{ c: 'Button', key: 'b', label: 'B', fires: 'Add', align: 'end' }, /a Button takes no prop align/], [{ c: 'Title', key: 't', text: 'x' }, /a Title, which is not Heading, Note, Button, Field or Line/]];
+    const cws = cbad.map(([o, re]) => [cwhy(cscr(cparts([o]))), re]);
+    C.ok('...an on that is not a layer id written out, an align that is not start, center or end, a quiet that is not true or false, a placed Field, a Line with no end, or a prop a part does not take fails the file whole and says why',
+      cws.every(([w, re]) => re.test(w)), JSON.stringify(cws.map(x => x[0])));
+    const cl = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'cash', name: 'Cash', language: L.version(), owns: ['things'], using: [], uses: [], views: ['home'], circuit: CC, base: null }] }), ccirc = cl.apps.cash.circuit;
+    const cdata = { things: [{ name: 'Wallet', amount: '$40.00' }, { name: 'Checking', amount: '$1,238.50' }] };
+    F.clear(); const cp = CO.appParts('cash', ccirc, cf, 'home', cdata);
+    C.ok('...its parts are worked out with on, align and quiet as written, and each row of the each is a Line with its own name and amount', F.records().length === 0
+      && JSON.stringify(cp) === JSON.stringify([{ c: 'Heading', key: 'title', text: 'Cash', on: 'top', align: 'start' }, { c: 'Note', key: 'asof', text: 'Made-up figures', on: 'top', align: 'end', quiet: true },
+        { c: 'Line', key: 'row', start: 'Wallet', end: '$40.00', on: 'rows' }, { c: 'Line', key: 'row', start: 'Checking', end: '$1,238.50', on: 'rows' },
+        { c: 'Button', key: 'add', label: 'Add a sample', fires: 'Add', on: 'btn' }, { c: 'Note', key: 'under', text: 'Under the art' }]), JSON.stringify([cp, F.records()]));
+    F.clear(); const cpL = CO.appParts('cash', ccirc, CO.appScreens('cash', cscr(cparts([{ c: 'Line', key: 'bad', start: { $: 'count' }, end: { $: 'rows' } }]))), 'home', cdata), crL = F.records();
+    C.ok('...a Line whose start or end is not text or a number is left out alone, recorded; the rest show', cpL.length === 6 && crL.length === 1 && crL[0].context === 'userapp:cash:home:bad' && /a Line's start and end are text or numbers/.test(crL[0].detail), JSON.stringify([cpL.length, cpL.map(p => p.key)]));
+    /* drawn on the art: a view with a top band, a rows box, a button layer, a turned layer and a hidden one */
+    const LB = (id, x, y, w, h, o) => Object.assign({ id: id, name: id[0].toUpperCase() + id.slice(1), box: { x: x, y: y, w: w, h: h, turn: 0 }, depth: 1, art: JS(id) }, o || {});
+    const cv = { name: 'Home', layers: [LB('top', 0, 0, 300, 60), LB('rows', 0, 60, 300, 200), LB('btn', 90, 280, 120, 40), LB('tilt', 0, 330, 100, 30, { box: { x: 0, y: 330, w: 100, h: 30, turn: 15 } }), LB('gone', 200, 330, 100, 30, { hidden: true })] };
+    const cu = (parts) => ({ id: 'cash', name: 'Cash', views: ['home'], names: { home: 'Home' }, view: 'home', v: cv, why: null, art: {}, groups: null, parts: parts });
+    const core = await W.JRViews.core(), wOf = it => it[0] === 'text' ? core.measure(it[7], it[3], it[5]) : core.measure(it[7], it[3][0].size, it[3][0].text);
+    const xs = it => it[0] === 'text' ? it[1] : it[1], ends = it => xs(it) + wOf(it);
+    const cpx = cp.concat([{ c: 'Note', key: 'tilted', text: 'On a turned layer', on: 'tilt' }, { c: 'Note', key: 'lost', text: 'On no layer', on: 'nope' }, { c: 'Note', key: 'hid', text: 'On a hidden layer', on: 'gone' }]);
+    for (const w of [390, 1240]) {
+      const csh = await show(cu(cpx), w), cn = csh.failed ? [] : csh.L.nodes, stg = cn.find(n => Array.isArray(n.stage)), S = stg ? stg.stage : [0, 0, 0, 0];
+      const nodeOf = k => cn.find(n => n.vm && n.vm.k === k), itemsOf = k => { const n = nodeOf(k); return n ? n.items : []; };
+      const head = itemsOf('part0:title')[0], asof = itemsOf('part1:asof')[0], r1 = itemsOf('part2:row'), r2 = itemsOf('part3:row'), add = nodeOf('part4:add');
+      const inStage = it => it && xs(it) >= S[0] - 0.5 && ends(it) <= S[0] + S[2] + 0.5 && it[2] >= S[1] && it[2] <= S[1] + S[3];
+      const left = head ? xs(head) : NaN, right = asof ? ends(asof) : NaN, bw = right - left, k = bw / 300;
+      C.ok('...at ' + w + ': the placed parts draw on the stage over their layers, with no failure: the heading at the top band\'s start, the quiet as-of at its end, each row\'s name at the rows box\'s start and its amount at its end',
+        !csh.failed && !!stg && !!head && !!asof && r1.length === 2 && r2.length === 2 && [head, asof].concat(r1, r2).every(inStage) && Math.abs(xs(r1[0]) - left) < 0.5 && Math.abs(xs(r2[0]) - left) < 0.5
+        && Math.abs(ends(r1[1]) - right) < 0.75 && Math.abs(ends(r2[1]) - right) < 0.75 && asof[0] === 'text' && head[0] === 'rich' && r1[0][2] > head[2] && r2[0][2] > r1[0][2], JSON.stringify(csh.failed ? csh.records : [S, head, asof, r1, r2]));
+      C.ok('...at ' + w + ': a layer whose only part is a Button is that Button: the whole layer box is pressed (userapp:fire:Add), its label centred; nothing else is drawn behind it',
+        !!add && add.vm.act === 'userapp:fire:Add' && Array.isArray(add.hit) && Math.abs(add.hit[2] / add.hit[3] - 3) < 0.01 && Math.abs(add.hit[2] - 120 * k) < 0.75 && Math.abs(add.hit[0] - (left + 90 * k)) < 0.75
+        && add.items.length === 1 && Math.abs((xs(add.items[0]) + ends(add.items[0])) / 2 - (add.hit[0] + add.hit[2] / 2)) < 0.75 && csh.hits.includes('userapp:fire:Add'), JSON.stringify(add ? [add.hit, add.items, k, left] : null));
+      const tx = texts(csh.L);
+      C.ok('...at ' + w + ': a part placed on a turned layer, or on one the view does not have, is left out, recorded, and a muted line says why; one on a hidden layer is left out with it; a part with no on still draws under the art',
+        tx.includes('Note tilted is placed on Tilt, which is turned; a part sits only on a layer that is not turned.') && tx.includes('Note lost is placed on nope, which is not a layer of Home.')
+        && !nodeOf('part7:hid') && !tx.some(t => /hidden/.test(t)) && tx.includes('Under the art') && csh.records.length === 2 && ['composer.app:cash:on:tilted', 'composer.app:cash:on:lost'].every(c => csh.records.some(r => r.context === c)), JSON.stringify([tx, csh.records]));
+    }
+    /* shrink to fit: forty rows on the rows box all fit inside it, smaller than body text; a long name and amount shrink to fit its width */
+    const many = Array.from({ length: 40 }, (_, i) => ({ c: 'Line', key: 'row', start: 'Item ' + i, end: '$' + i + '.00', on: 'rows' })).concat([{ c: 'Line', key: 'long', start: 'A very long made-up account name that goes on and on', end: '$123,456,789.00', on: 'top' }]);
+    const msh = await show(cu(many), 390), mn = msh.failed ? [] : msh.L.nodes, mst = mn.find(n => Array.isArray(n.stage)), rowsN = mn.filter(n => n.vm && /^part[0-9]+:row$/.test(n.vm.k)), longN = mn.find(n => n.vm && n.vm.k === 'part40:long');
+    const ys = rowsN.map(n => n.items[0][2]), top0 = Math.min.apply(null, ys), bot0 = Math.max.apply(null, ys), sz = rowsN.length ? rowsN[0].items[0][3] : 99;
+    const lsk = longN ? ends(longN.items[1]) - xs(longN.items[0]) : 0, bsh = await show(cu([{ c: 'Note', key: 'b', text: 'Body' }]), 390), bn = bsh.failed ? null : bsh.L.nodes.find(n => n.vm && n.vm.text === 'Body');
+    const FSz = bn ? bn.items[0][3] : 0;
+    C.ok('...forty rows on one layer all draw inside its box, one under the other, shrunk by one factor (smaller than body text); a line too long for its box shrinks to fit its width, its end at the box\'s end',
+      !msh.failed && rowsN.length === 40 && rowsN.every((n, i) => i === 0 || n.items[0][2] > rowsN[i - 1].items[0][2]) && rowsN.every(n => n.items[0][3] === sz) && sz < FSz && (bot0 - top0) < (200 / 300) * lsk + 0.5
+      && !!longN && longN.items.length === 2 && longN.items[0][3] < FSz && Math.abs(xs(longN.items[0]) - xs(rowsN[0].items[0])) < 0.5 && FSz > 0, JSON.stringify(msh.failed ? msh.records : [sz, top0, bot0, lsk, FSz]));
+    /* a Line, an aligned Note and a quiet Note under the art */
+    const fsh2 = await show({ id: 'cash', name: 'Cash', views: ['home'], names: {}, view: 'home', v: { name: 'Home', layers: [] }, why: null, art: {}, groups: null,
+      parts: [{ c: 'Line', key: 'l', start: 'Wallet', end: '$40.00' }, { c: 'Note', key: 'c', text: 'In the middle', align: 'center' }, { c: 'Note', key: 'q', text: 'Quiet', quiet: true }, { c: 'Note', key: 'e', text: 'At the end', align: 'end' }] }, 390);
+    const fn2 = fsh2.failed ? [] : fsh2.L.nodes, tOf = t => fn2.find(n => n.vm && n.vm.t === 'text' && n.vm.text === t), wl = tOf('Wallet'), am = tOf('$40.00'), mid = tOf('In the middle'), q = tOf('Quiet'), en = tOf('At the end');
+    C.ok('...under the art: a Line\'s end sits at the column\'s end, a Note aligned center or end moves, and a quiet Note is muted text', !fsh2.failed && !!wl && !!am && !!mid && !!q && !!en && q.vm.s === 'muted'
+      && Math.abs(ends(am.items[0]) - ends(en.items[0])) < 0.75 && xs(am.items[0]) > xs(wl.items[0]) + 100 && Math.abs((xs(mid.items[0]) + ends(mid.items[0])) / 2 - (xs(wl.items[0]) + ends(en.items[0])) / 2) < 1, JSON.stringify(fsh2.failed ? fsh2.records : null));
+    const cst = CO.steps().replace(/\s+/g, ' ');
+    C.ok('the prompt tells the agent about Line, on, align and quiet: a part placed on a layer draws over its art and shrinks to fit, a layer whose only part is a Button is that Button, and a Field is never placed',
+      /Its parts are only Heading \{ key, text \}, Note \{ key, text \}, Button \{ key, label, fires \}, Field \{ key, label, value, kind, fires, arg \} and Line \(below\)/.test(cst) && /A Line \{ key, start, end \} is one line: start at its start and end at its end/.test(cst)
+      && /Heading, Note, Line and Button may have on, the id of a layer of that view \(an art layer or a copy of a group, not turned\), written out/.test(cst) && /a layer whose only part is a Button is that Button, and the layer's art is how it looks/.test(cst)
+      && /A Field is never placed: it is drawn under the art/.test(cst));
+    C.ok('...the lean says 1.8.199', /const SHELL_VERSION="1\.8\.199"/.test((W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '')); }
 
   return C;
 }
