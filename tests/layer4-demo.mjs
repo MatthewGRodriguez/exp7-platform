@@ -26,7 +26,7 @@
  *   renderers, and the editing demo's own Doc and Panel helpers; what part 4c removed: the HTML Paths and view tabs, their
  *   renderers, and the views host's HTML builders for the side panels. */
 import { readFileSync } from 'node:fs';
-import { leanPath, blocksOf } from './lib/lean.mjs';
+import { leanPath, blocksOf, leanText } from './lib/lean.mjs';
 import { Checks } from './lib/check.mjs';
 
 const WIDTHS = [320, 390, 1024], CANVAS_TABS = ['atlas', 'console', 'sync', 'storage', 'circuit', 'paths', 'cal', 'brd', 'plan', 'about'];
@@ -380,7 +380,7 @@ export async function layer4demo(load) {
       'the HTML Paths, Calendar, Board and Plan tabs (4c)': /id="(t-paths|t-cal|t-brd|t-plan|pBody|pvTree|pPre|vb-cal|vr-brd|vd-plan|vl-cal|vp-brd|vi-plan)"/,
       'their HTML renderers, the HTML result and the tabs that stayed HTML (4c)': /renderPaths|refreshPaths|treeHTML|rowHTML|lastHTML|resultHTML|data-vp|data-pclick|data-copy|CANVAS_TABS|innerHTML/ }; /* copyDiag stays: the early boot script's panel for a boot that fails */
     for (const [k, re] of Object.entries(gone)) C.ok('removed: ' + k, !re.test(/^the HTML /.test(k) ? html : src), (re.exec(/^the HTML /.test(k) ? html : src) || [''])[0]);
-    const host = readFileSync(leanPath(), 'utf8');
+    const host = leanText(leanPath());
     C.ok('the views host writes the status notes and the what-if summary the demo draws with no arrow (the fonts have none)', !/V\.note\s*=[^;\n]*\u2192|const sum=[^;\n]*\u2192/.test(host), (host.match(/V\.note\s*=[^;\n]*\u2192[^;\n]*|const sum=[^;\n]*\u2192/) || [''])[0].slice(0, 120));
     C.ok('removed (4c): the views host\'s HTML builders for the demo\'s side panels (jvStatus, discHTML, planSide, vbtns)', !/function (jvStatus|discHTML|planSide|vbtns)\b|window\.(jvStatus|discHTML|planSide|vbtns)\b/.test(host));
     const ui = (html.match(/<script>\/\* Exp7 demo canvas[\s\S]*?<\/script>/) || [''])[0];

@@ -149,6 +149,9 @@ export async function layerComposer(load) {
     C.ok('the setup screen lays out at ' + w + ' with Copy prompt and Dismiss', !s0.failed && s0.records.length === 0 && ['composer:copy', 'composer:dismiss'].every(a => s0.hits.includes(a)), JSON.stringify(s0.records)); }
   const p = CO.prompt();
   C.ok('the prompt names the composer version the bridge must match, and says the bridge never touches the repo', p.includes('composer 11') && /never reads or writes the atlas repo/.test(p) && CO.VERSION === 11);
+  if (/Keep each change the size of the change/.test(p) || +(/SHELL_VERSION="1\.8\.(\d+)"/.exec(W.__blocks.map(b => b.code).join('\n')) || [])[1] >= 201)
+    C.ok('1.8.201: the prompt asks for changes the size of the change: a map changed one entry at a time (set Atlas.items[K] = ..., -= array{K}) or a list by += / -= array{...}, never a whole collection set again to change one entry',
+      /Keep each change the size of the change: hold a collection the app adds to and takes\n {3}from as a map \(\[string\]T, keyed by an id\) and change one entry at a time \(set Atlas\.items\[K\] = \.\.\., set Atlas\.items\[K\]\.x\n {3}\+= N, set Atlas\.items -= array\{K\}\), or a list with set Atlas\.list \+= array\{\.\.\.\} and -= array\{\.\.\.\}\. Never set a whole\n {3}collection again \(set Atlas\.list = \.\.\.\) to change one entry of it/.test(p), p.slice(p.indexOf('list every part'), p.indexOf('list every part') + 600));
   C.ok('Dismiss leaves the layers view; Agent setup brings the prompt back', CO.act(st, 'composer:dismiss') === true && st.route === 'layers'
     && CO.act(st, 'composer:setup') === true && st.route === 'setup' && CO.act(st, 'composer:dismiss') === true);
 
@@ -1954,8 +1957,14 @@ Break.Subscribe(Broken)
     C.ok('...a whole number past 2^53 is kept exactly by E7C2 (2^53 + 1 and -2^70 read back as BigInts), but the app\'s data holding one says why, naming where, since its circuit cannot take it; nothing throws',
       bu !== F.FAIL && bu.value.count === 2n ** 53n + 1n && bu.value.deep.list[1] === -(2n ** 70n) && !r8.atlas && r8.why === 'its data on this computer holds a whole number past 2^53 at count, which its circuit cannot take'
       && !r9.atlas && /at deep\/list\/1,/.test(r9.why), JSON.stringify([r8, r9]));
+    /* 1.8.201 (Matthew's brief, step 3): exp7-app-backup/1 keeps the 2^53 guard; it is enforced when the app's data is written too */
+    { const ver = +(/SHELL_VERSION="1\.8\.(\d+)"/.exec(sh0) || [])[1];
+      if (ver >= 201) { store.set('atlas', good); const before2 = store.get('atlas'); F.clear(); const k10 = await st.userAppKeep('a', { glasses: 1, deep: { n: [1, 2n ** 60n] } }), r10 = recs();
+        C.ok('1.8.201: a save holding a whole number past 2^53 is not written (DATA_MISSING, naming where), so the app\'s data never holds what its circuit and its backup refuse; the stored record is as it was',
+          k10 === false && store.get('atlas') === before2 && r10.length === 1 && /^DATA_MISSING userapp\.keep:a a whole number past 2\^53 at deep\/n\/1 is not written: its circuit and its backup do not take one$/.test(r10[0]), JSON.stringify(r10));
+        C.ok('...and the backup is not sealed from one either: ubSeal says why before anything is written', /^async function ubSeal\(id,atlas\)\{const big=userAppBig\(atlas,""\);if\(big\)throw new Error\("its data holds a whole number past 2\^53 at "\+big\+", which a backup does not take, so the backup was not changed"\);/.test(fn0('ubSeal'))); } }
     C.ok('the shell reads and writes an app\'s data only through these: userAppAtlas unstores by magic, userAppKeep packs it (Exp7Codec.stored, exp7-store/userapp)',
-      /res\(userAppUnstored\(v\)\)/.test(fn0('userAppAtlas')) && /const pk=window\.Exp7Codec\.stored\.pack\("userapp",atlas\);if\(pk===window\.Exp7Fail\.FAIL\)return false;/.test(fn0('userAppKeep')) && /put\(pk,"atlas"\)/.test(fn0('userAppKeep')));
+      /res\(userAppUnstored\(v\)\)/.test(fn0('userAppAtlas')) && (/const pk=window\.Exp7Codec\.stored\.pack\("userapp",atlas\);if\(pk===window\.Exp7Fail\.FAIL\)return false;/.test(fn0('userAppKeep')) || /const pk=window\.Exp7Codec\.stored\.pack\("userapp",atlas\);if\(pk===F\.FAIL\)return false;/.test(fn0('userAppKeep'))) && /put\(pk,"atlas"\)/.test(fn0('userAppKeep')));
     /* the kept atlas: a press and a draw send their call, not the atlas, and give what the whole-atlas path gives */
     const CC = 'thing := struct{name:string, amount:string}\natlas := struct{things:?[]thing}\nfacts := struct{rows:[]thing, count:int}\n'
       + 'Things()<reads>:[]thing =\n  if (L := Atlas.things?):\n    L\n  else:\n    array{}\nFacts()<reads>:facts = facts{rows := Things(), count := Things().Length}\n'
@@ -1991,7 +2000,7 @@ Break.Subscribe(Broken)
     C.ok('...the shell: a press proposes on the kept atlas and, once its data is kept, the kept copy adopts the new data with the same ops; the parts score their facts on it',
       /const p=K\.propose\(ev,args\)/.test(fn0('userAppFire')) && /if\(UA\.id!==id\|\|UA\.rev!==rev\)return;UA\.atlas=next;UA\.rev\+\+;UA\.none=false;F\.context\("userapp:"\+id\+":kept",\(\)=>K\.adopt\(next,got\.ops\)/.test(fn0('userAppFire'))
       && /C\.appOn\(a\.id,K,UA\.screens\.file,u\.view,UA\.atlas\)/.test(fn0('userAppPartsOf')));
-    C.ok('...the lean says 1.8.200', /const SHELL_VERSION="1\.8\.200"/.test(sh0)); }
+    C.ok('...the lean says 1.8.200 or later', /const SHELL_VERSION="1\.8\.(2\d\d)"/.test(sh0) && +/const SHELL_VERSION="1\.8\.(\d+)"/.exec(sh0)[1] >= 200); }
   /* 1.8.200, the updated brief's step 2: a Field may be placed on a layer (on), and each app of the person's own has a sealed
    * backup in their atlas repo (exp7-app-v1/apps/ID/atlas.sealed.json). Made-up apps and data; GitHub and IndexedDB are
    * stand-ins [MOCK]. */

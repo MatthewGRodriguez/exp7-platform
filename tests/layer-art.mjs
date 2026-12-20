@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
+import { loadLean, leanPath, exposeEntries, leanText } from './lib/lean.mjs';
 import { Checks, attempt } from './lib/check.mjs';
 import { HOME_STATES, WIDTHS, homeCase, homeInput } from './fixtures/budget.mjs';
 import { SCREEN_CASES, screenCase, screenLayoutOf } from './fixtures/screens.mjs';
@@ -53,7 +53,7 @@ const sameItems = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export async function layerArt(load) {
   const C = Checks('art');
   /* the pack: compiled from its sources, embedded, loaded */
-  const dir = artDir(), lean = fs.readFileSync(leanPath(), 'utf8');
+  const dir = artDir(), lean = leanText(leanPath());
   C.info('art sources', dir);
   let compiled = null; try { compiled = compilePack(dir); } catch (e) { C.ok('the pack compiles from its SVG sources', false, e.message); }
   if (compiled) { C.ok('the pack compiles from its SVG sources', true);
