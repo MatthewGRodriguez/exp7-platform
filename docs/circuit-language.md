@@ -1600,6 +1600,51 @@ Saving.Subscribe(SetSaved)
 Composer 11 (the bridge and drafts are unchanged), language 15, no Rust change. Tests in exp7-jrender
 `tests/layer-composer.mjs`.
 
+### Buttons that pass values (1.8.197)
+
+The second gap the cash and owned list made in the composer showed (Matthew, 2026-12-20: "Do each one like you did before as a
+individual test for features for the composer"): a Button fired its event with no arguments, so it could not send what was
+typed into a form, or say which row it was pressed on. Now:
+
+- **`with`.** A Button may have `with`, a list of 1 to 16 `[ARG, value]` pairs. ARG names a parameter of its handler,
+  written out; the value is worked out in the Button's scope like any prop (`{ "$": "r.id" }` inside an `each` gives that
+  row's id), and must come to a string, a number, `true` or `false`.
+- **`takes`.** A Button may have `takes`, a list of 1 to 16 keys of Fields of its screen. Pressing it sends, for each, that
+  Field's `arg` what was typed into it, as its kind (a text as it is, a number written out as a float). A Field it takes
+  is in that screen once and made by no `each` (inside an `if` is fine). A Field not typed into sends what it shows.
+- **A form's boxes.** A Field may leave `fires` out: it is then a box of a form, and Enter does nothing. A Field that fires
+  works as in 1.8.196.
+- **Pressing it** fires its event with all of them, as one set of arguments, by name. A Button with neither fires with none,
+  as before. A taken Field whose text is not its kind, or that is not shown, fires nothing: recorded
+  (`userapp:ID:fire:EVENT`) and the line under the parts says why (`Amount takes a number written out, like 12.50: "abc" is
+  not one`).
+
+A list with a form and a Remove on each row (its circuit sets `things` and `next`):
+
+```
+{"format":"exp7-screens/1","pieces":{},"screens":{"home":{"facts":{"fn":"Facts","args":{}},"parts":[
+  {"c":"Field","key":"name","label":"Name","value":"","kind":"text","arg":"Name"},
+  {"c":"Field","key":"amount","label":"Amount","value":"","kind":"number","arg":"Amount"},
+  {"c":"Button","key":"add","label":"Add","fires":"Add","takes":["name","amount"]},
+  {"each":"rows","as":"r","index":"i","parts":[
+    {"c":"Note","key":"line","text":{"$":"r.line"}},
+    {"c":"Button","key":"remove","label":"Remove","fires":"Remove","with":[["Id",{"$":"r.id"}]]}]}]}}}
+```
+
+with `AddThing(Name:string, Amount:float)` subscribed to `Add` and `RemoveThing(Id:int)` to `Remove`.
+
+- **Strict fail and carry on.** `with` that is not a list of `[ARG, value]` pairs, `takes` naming no Field of the screen, a
+  Field there twice or made by an `each`, takes in a piece, or an ARG given twice fails the screens file whole
+  (`APP_INVALID`). A Button whose `with` comes to something else (a list, a path that is not there) is left out alone,
+  recorded (`userapp:ID:VIEW:KEY`).
+- **The composer's checks** refuse a result where a Button's or a Field's handlers do not take exactly what it sends, by
+  name (`a Button fires Remove with Id, and its handler RemoveThing takes Which`), or take a taken Field's value as another
+  type. This now holds for a Button that sends nothing too: its handlers take nothing. The prompt's step 8 tells the agent
+  about forms, `with` and `takes`.
+
+Composer 11 (the bridge and drafts are unchanged), language 15, no Rust change. Tests in exp7-jrender
+`tests/layer-composer.mjs`.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
