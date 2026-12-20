@@ -1,5 +1,7 @@
 # JRenderSlate (Exp7 fork, not part of Epic's Unreal Engine)
 
+This engine is an independently maintained fork of Unreal Engine, not maintained by Epic Games.
+
 Exp7's Expense board, live inside a Slate window on Mac. The shipped page's own code runs in macOS's JavaScriptCore; the JRender
 core (native static library) does hit testing, hover, scrolling and geometry; Slate's custom draw hook draws it with Metal.
 

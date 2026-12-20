@@ -6,6 +6,7 @@
 #include "Misc/App.h"
 #include "Misc/ScopeLock.h"
 #include "Misc/EngineVersion.h"
+#include "Misc/ForkNotice.h"
 #include "Misc/EngineBuildSettings.h"
 #include "Mac/CocoaThread.h"
 
@@ -225,6 +226,7 @@ void FMacPlatformSplash::Show()
 						AppName = FText::Format( NSLOCTEXT( "UnrealEd", "UnrealEdTitle_F", "Unreal Editor - {0}" ), GameName );
 					}
 
+					VersionInfo = FText::Format( INVTEXT( "{0}  -  " UE_FORK_NOTICE_SHORT ), VersionInfo );
 					StartSetSplashText( SplashTextType::VersionInfo1, VersionInfo );
 
 					// Change the window text (which will be displayed in the taskbar)

@@ -22,6 +22,7 @@
 #include "Stats/Stats.h"
 #include "Misc/App.h"
 #include "Misc/EngineVersion.h"
+#include "Misc/ForkNotice.h"
 #include "Misc/ScopeExit.h"
 #include "Misc/CoreDelegates.h"
 #include "Misc/FileHelper.h"
@@ -1027,6 +1028,7 @@ void FWindowsPlatformSplash::Show()
 
 					FText AppName;
 					FText VersionInfo = FText::Format(NSLOCTEXT("UnrealEd", "UnrealEdTitleWithVersion_F", "Unreal Editor {0}"), Version);
+					VersionInfo = FText::Format( INVTEXT( "{0}  -  " UE_FORK_NOTICE_SHORT ), VersionInfo );
 					if( GameName.IsEmpty() )
 					{
 						AppName = NSLOCTEXT( "UnrealEd", "UnrealEdTitleNoGameName_F", "Unreal Editor" );

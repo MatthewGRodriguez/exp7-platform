@@ -20,6 +20,7 @@
 #include "Internationalization/Internationalization.h"
 #include "Misc/App.h"
 #include "Misc/EngineVersion.h"
+#include "Misc/ForkNotice.h"
 #include "Misc/EngineBuildSettings.h"
 #include "Modules/ModuleManager.h"
 #include "HAL/PlatformApplicationMisc.h"
@@ -857,6 +858,7 @@ void FLinuxPlatformSplash::Show( )
 			const FText Version = FText::FromString( FEngineVersion::Current().ToString( FEngineBuildSettings::IsPerforceBuild() ? EVersionComponent::Branch : EVersionComponent::Patch ) );
 
 			FText VersionInfo = FText::Format( NSLOCTEXT( "UnrealEd", "UnrealEdTitleWithVersionNoGameName_F", "Unreal Editor {0}" ), Version );
+			VersionInfo = FText::Format( INVTEXT( "{0}  -  " UE_FORK_NOTICE_SHORT ), VersionInfo );
 			AppName = NSLOCTEXT( "UnrealEd", "UnrealEdTitleNoGameName_F", "Unreal Editor" );
 
 			GSplashState->SetSplashText( SplashTextType::VersionInfo1, VersionInfo );
