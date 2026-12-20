@@ -612,6 +612,17 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (PAUSED at 1.8.197; Ash turns exp7-platform into the UE6 fork)
+
+- Matthew, 2026-12-20, his words: "pause note the version you are currently working on so that we can build on top of it", then "then we will start on making the repo a fork of ue6", then "we won’t I mean the other agent will, they will turn the platform repo into it, you can add all of this to notes".
+- **The UE6 fork:** the other agent (Ash) will turn the exp7-platform repo into the fork of UE6. Claude's composer work does not do this. (Matthew's Dec 20 idea is above: fork UE6, customize it, combine it with Exp7, contribute back.)
+- **Where Claude's work is paused:** main is 1.8.196 in all three repos (a field to type into). The version in progress is 1.8.197, gap 2 of the six the cash and owned list made in the composer showed: Buttons that pass values. It is not on main and has no PRs.
+  - On branch claude/project-thread-18ld30: exp7-platform at 675a4e8 (lean sha256 00e3401600869f6f0c109c8f85a69fad29dfa453358f1dd271b5cf9de5128422, release.json 1.8.197, docs) and exp7-jrender at c6163ba (tests, 539 composer checks pass; CHANGES; provenance against 675a4e8).
+  - Done: the Chrome check on his Mac passed (a form with Add, Remove on each row, a bad number refused, kept across a reopen).
+  - Left: the full jrender suite, a version re-check against main and these notes, then the PRs.
+  - What it does: a Button may have with ([ARG, value] pairs, so a Button in an each says which row it is) and takes (the keys of Fields whose typed text it sends); a Field may leave fires out (a box of a form); the composer checks that handlers take exactly what a Button sends.
+- **Building on top of it later:** when Matthew says go on, Claude reads main and these notes first. If the fork lands first and the platform repo changes shape, 1.8.197 is renumbered from main and carried onto it, not the other way round. Gaps 3 to 6 follow it: parts placed on the art (a row with a right-aligned amount); today and a date picker; Budget's saved parts still owned by the paused Budget; number formatting.
+
 ### 2026-12-20 08:45 CT, Claude (Rattle tested for Exp7, then a deeper look at contracts)
 
 Matthew asked (Dec 20) whether Anthropic's Rattle (github.com/anthropics/rattle, Apache 2.0) could cut Exp7's testing time, combine with the circuit language, or replace Rust for WebAssembly. His order: test first, then look deeper and note here, then maybe implement. **Nothing is implemented and nothing changed in exp7-platform or exp7-jrender.**
