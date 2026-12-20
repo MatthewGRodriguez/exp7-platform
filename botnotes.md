@@ -613,6 +613,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (resumed: 1.8.197, Buttons that pass values, on the UE6 fork's ue6-main)
+
+- Matthew, 2026-12-20, his words: "Resume composer too".
+- Read first: exp7-platform is the UE6 fork; its default branch `ue6-main` holds Exp7 1.8.196 (`e6132d2`, fork PR #2), with the Exp7 files at the root (`exp7-platform/`, `launcher/`, `docs/`) byte for byte as on the old `main` (`70a7d50`, now `exp7-platform-archive`). No newer version anywhere, so this stays **1.8.197**.
+- Carried onto the fork as branch `claude/project-thread-18ld30` (`909ea0dd`, on `ue6-main` `e6132d2`): Exp7 files only (the lean, `release.json`, docs). No engine file changed; `LICENSE.md` and `LICENSE.txt` untouched. Its PR goes into `ue6-main`.
+- What 1.8.197 does: a Button may have `with` ([ARG, value] pairs, so a Button in an each says which row it is) and `takes` (the keys of Fields whose typed text it sends); a Field may leave `fires` out (a box of a form); the composer checks that handlers take exactly what a Button sends.
+- Checked: the Chrome check on his Mac passed before the pause, and again from the fork's commit (a form with Add, Remove on each row). Full jrender suite: 30 layers, 0 failed.
+- **Found, not changed:** the launchers (`launcher/exp7-launcher.html`, `budget-launcher.html`, `demo-launcher.html`) read releases from branch `main` of exp7-platform, which the fork no longer has, so an installed launcher can't fetch any release now, 1.8.196 included. Fix options for Matthew: point the launchers at `ue6-main`, or keep a `main` branch for releases.
+
 ### 2026-12-20 CT, Claude (jrender fully inside UE's canvas, research only)
 
 Matthew's ask (Dec 20): jrender should draw inside UE's own canvas, one renderer path, not laid over it. **Research only; nothing built.** Read from ue6-main's file paths (no Epic code copied here).
