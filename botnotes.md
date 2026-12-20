@@ -636,6 +636,15 @@ Matthew asked (Dec 20) whether Anthropic's Rattle (github.com/anthropics/rattle,
 - Before any syntax is chosen, check Epic's Book of Verse for a matching form, so Exp7 stays close to real Verse or notes the addition as Exp7's own, as with its library functions.
 
 **Open, for Matthew:** whether any of the three contract ideas should become a version of the circuit language. Nothing is built until he says.
+### 2026-12-20 CT, Claude (PAUSED: 1.8.197, Buttons that pass values, on branch claude/project-thread-18ld30)
+
+- Matthew, 2026-12-20, his words: "pause note the version you are currently working on so that we can build on top of it".
+- Main is 1.8.196 in all three repos. The version in progress is 1.8.197, gap 2 of the cash list's six: Buttons that pass values. It is not on main and has no PRs.
+- Where it is: exp7-platform branch claude/project-thread-18ld30 at 675a4e8 (lean sha256 00e3401600869f6f0c109c8f85a69fad29dfa453358f1dd271b5cf9de5128422, release.json 1.8.197, docs written); exp7-jrender same branch (tests, 539 composer checks pass; CHANGES; provenance against 675a4e8). The Chrome check on his Mac passed (a form with Add, Remove on each row, a bad number refused).
+- What it does: a Button may have with ([ARG, value] pairs, so a Button in an each says which row it is) and takes (keys of Fields whose typed text it sends); a Field may leave fires out (a box of a form); the composer checks handlers take exactly what a Button sends.
+- Left before PRs: the full jrender suite, a version re-check against main and these notes, then three PRs. If others release first, renumber this from main (it would build on whatever main is then).
+- Gaps 3 to 6 after it: parts placed on the art with a row and right-aligned amount look; today and a date picker; Budget's saved parts still owned by the paused Budget; number formatting.
+
 ### 2026-12-20 CT, Claude (the cash list made in the composer, and a field to type into, 1.8.196)
 
 - Matthew, 2026-12-20, "Start it": a first piece of Budget made in the composer alone, to list what is missing. Made Budget's cash and owned list (made-up data) on main 1.8.195, in Chrome on his Mac: items grouped Cash and Owned with amounts, as-of dates and totals, and an Add button. It works, with six gaps: (1) nothing to type into; (2) Buttons pass no values (what was typed, which row); (3) parts stack in one column under the art in the platform's look (no right-aligned amount column, look not swappable); (4) no today and no date picker, dates show as YYYY-MM-DD; (5) the paused Budget still owns its saved parts (items, joys, components), so an app made in the composer can't own those names; (6) money formatting took about 20 circuit lines (no number formatting).
