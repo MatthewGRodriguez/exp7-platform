@@ -1553,7 +1553,7 @@ has a fourth part:
 
 | Part | Props | Shows |
 |---|---|---|
-| `Field` | `label`, `value`, `kind`, `fires`, `arg` | its label and a box to type into; `label` is text, `value` what the box holds when drawn (a string or a number, often from the facts), `kind` is `text` or `number` and `arg` names a parameter, both written out, and `fires` names an event of the app's circuit, written out |
+| `Field` | `label`, `value`, `kind`, `fires`, `arg` | its label and a box to type into; `label` is text, `value` what the box holds when drawn (a string or a number, often from the facts), `kind` is `text`, `number` or `date` (1.8.202) and `arg` names a parameter, both written out, and `fires` names an event of the app's circuit, written out |
 
 - **Enter** in the box fires the Field's event with one argument, `arg`, what was typed: a `text` Field gives it as a
   string, as it is, at most 200 characters; a `number` Field gives a float, from a number written out (`12.50`, `-3`;
@@ -1591,7 +1591,7 @@ Saving.Subscribe(SetSaved)
   {"c":"Field","key":"saved","label":"Saved","value":{"$":"saved"},"kind":"number","fires":"Saving","arg":"Amount"}]}}}
 ```
 
-- **Strict fail and carry on.** A Field whose `kind` or `arg` is not written out (a path, `"date"`, `"text"` for arg),
+- **Strict fail and carry on.** A Field whose `kind` or `arg` is not written out (a path, `"when"`, `"text"` for arg),
   whose `fires` is not, with a prop missing or one it does not take, fails the screens file whole (`APP_INVALID`). A Field
   whose label is empty, whose value is not text or a number (a path that is not there) or holds more than 200 characters is
   left out alone, recorded (`userapp:ID:VIEW:KEY`); the parts beside it show.
@@ -1714,6 +1714,46 @@ in are then the size of the change. Measured in Node on 2,000 entries, one chang
 
 A list's `+=` keeps its ops small but still checks the whole list (`IN_LIST`), so a map is the first choice. The screens and the
 app's save still read the whole data each time; that is not changed.
+
+**Dates (1.8.202).** Matthew, 2026-12-20: "Gap 4, dates", the fourth gap the cash list made in the composer showed (today's
+date and a date picker). A day is what the language's `Day[S]` gives (language 15): an int, the days since 1970-01-01 in the
+proleptic Gregorian calendar, from 0000-01-01 to 9999-12-31. Nothing in the language changes.
+
+- **A date Field.** A Field's `kind` may be `date`. Its box takes a day written `YYYY-MM-DD` (spaces round it dropped), and
+  Enter fires its event with `arg` as that day, an int; its handlers take an `int`, and so does a Button that `takes` it
+  (`a date Field gives When as an int, and SetOn takes it as a float` otherwise). Its `value` is a day (an int), a day written
+  `YYYY-MM-DD`, or `""` for none yet; the box shows a day as `YYYY-MM-DD`. A value that is none of those (`"tomorrow"`, `1.5`,
+  `"2026-02-30"`) leaves the Field out alone, recorded, saying why. Text that is not a real day fires nothing and says why
+  (`Paid on takes a day written YYYY-MM-DD, like 2026-12-20: "2026-02-30" is not one`; an empty box, `Paid on has no day yet:
+  pick one, or write it YYYY-MM-DD`).
+- **Pick a day.** Beside a date Field's box is Pick a day. It opens the month of the day the box holds (or today's month when it
+  holds none) under the Field: the month and year, Previous month and Next month, the weekdays, then the days, each a day cell of
+  the composer's art pack (`DayCell`, swappable like any art), today and the held day marked. The seven columns share the width
+  (bound driven: six weeks at most, shrink to fit). A day pressed is written into the box and closes the month; a Field with an
+  event fires it with that day, as Enter would. Pick a day again, or another view, closes it. A date Field placed on a layer
+  keeps the layer's art as its box; its Pick a day is a line under the art.
+- **today.** Every app made from views has `today` in its scope: the person's own day where they are (their computer's date),
+  an int. `{ "$": "today" }` works wherever a value does: a facts arg, a Button's `with`, a date Field's `value`. So a
+  screen's facts never give a field named `today` (`Facts gives today, which the screen has already` fails the screen).
+- **Formatters.** A value may have `fmt`, one of the app's three day formatters, each taking a day: `day` (`2026-12-20`),
+  `longday` (`Sunday, December 20, 2026`) and `shortday` (`Sun, Dec 20`). A value given one that is not a day, or a
+  formatter the app does not give, fails its part, recorded; the rest show.
+- **What was typed stays.** From 1.8.202 what was typed into a box (or picked) stays there across a draw while its Field shows
+  the same value, so a number that was refused can be fixed rather than typed again. A change kept gives each box its value
+  again.
+
+A date in a cash list, all made up:
+
+```json
+{"format":"exp7-screens/1","pieces":{},"screens":{"cash":{"facts":{"fn":"Facts","args":{"Today":{"$":"today"}}},"parts":[
+  {"c":"Field","key":"on","label":"Paid on","value":{"$":"today"},"kind":"date","arg":"On"},
+  {"c":"Field","key":"amount","label":"Amount","value":"","kind":"number","arg":"Amount"},
+  {"c":"Button","key":"add","label":"Add","fires":"Add","takes":["on","amount"]},
+  {"each":"rows","as":"r","parts":[{"c":"Line","key":"row","start":{"$":"r.on","fmt":"shortday"},"end":{"$":"r.amount"}}]}]}}}
+```
+
+Out of this release: a circuit that writes a day out in words itself (a year or month built-in, language 16). The formatters
+cover showing one.
 
 ### Budget in the app format (1.8.139, phase A7)
 
