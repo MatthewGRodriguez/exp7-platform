@@ -36,7 +36,7 @@ async function open(src, env) {
   const calls = { api: 0, raw: 0 }, out = { written: '', status: '', calls };
   const el = id => ({ id, className: '', textContent: '', append(b) { out.button = b; } }), els = { st: el('st'), off: el('off'), gate: el('gate') };
   const fetch = async url => {
-    if (url.startsWith('https://api.github.com/')) { calls.api++; const st = env.api(url);
+    if (url.startsWith('https://api.github.com/')) { calls.api++; (calls.urls = calls.urls || []).push(url); const st = env.api(url);
       return { ok: st === 200, status: st, headers: { get: k => (k === 'x-ratelimit-reset' && st !== 200 ? String(Math.floor((env.now + 3600000) / 1000)) : null) }, text: async () => JSON.stringify({ sha: /exp7-platform/.test(url) ? TIP_P : TIP_C }) }; }
     if (url.startsWith('https://raw.githubusercontent.com/')) { calls.raw++; if (env.rawDown) throw new TypeError('Failed to fetch');
       const body = /release\.json$/.test(url) ? JSON.stringify({ format: 'exp7-platform-release/1', version: '1.8.184', sha256: SHA(PLAT), file: 'exp7-platform/exp7-platform-lean.html', minLauncherMajor: 1 }) : PLAT;
@@ -71,6 +71,15 @@ export async function layerViewer() {
   C.ok('until GitHub\'s reset time no API call is made at all, and it opens', o.calls.api === 0 && /platform v1\.8\.184/.test(o.written), JSON.stringify(o.calls));
   env = { store, now: T0 + 600000, api: () => 403, rawDown: true }; o = await open(src, env);
   C.ok('limited and raw files unreachable: the last verified platform in the cache opens', /platform v1\.8\.184/.test(o.written) && o.calls.api === 0, JSON.stringify({ calls: o.calls, status: o.status }));
+  /* 1.8.199: the platform is a fork of Unreal Engine whose default branch is ue6-main, with no main (GitHub answers 422 for a
+   * branch that is not there); the atlas repo's own ref stays main */
+  env = { store: new Map(), now: T0, api: u => /exp7-platform\/commits\/main$/.test(u) ? 422 : 200 }; o = await open(src, env);
+  const pu = (o.calls.urls || []).filter(u => /exp7-platform\//.test(u)), cu = (o.calls.urls || []).filter(u => /exp7-app-data\//.test(u));
+  C.ok('1.8.199: the viewer looks up the platform\'s tip on ue6-main (a GitHub with no main), opens the checked platform, and the content\'s tip is still the atlas repo\'s main',
+    /platform v1\.8\.184/.test(o.written) && pu.length === 1 && /\/repos\/MatthewGRodriguez\/exp7-platform\/commits\/ue6-main$/.test(pu[0]) && cu.length === 1 && /\/commits\/main$/.test(cu[0]) && o.cfg && o.cfg.ref === 'main' && o.cfg.sha === TIP_C,
+    JSON.stringify({ urls: o.calls.urls, status: o.status }));
+  C.ok('...its PLATFORM.ref is ue6-main and CONTENT.ref || "main" is kept for the atlas repo', /const PLATFORM=Object\.freeze\(\{owner:"MatthewGRodriguez",repo:"exp7-platform",ref:"ue6-main",manifest:"exp7-platform\/release\.json"\}\);/.test(src)
+    && /tipSha\(CONTENT\.owner,CONTENT\.repo,CONTENT\.ref\|\|"main",0\)/.test(src) && /ref:CONTENT\.ref\|\|"main"/.test(src));
   env = { store: new Map(), now: T0, api: () => 429 }; o = await open(src, env);
   C.ok('a 429 with nothing cached says the limit was reached and opens nothing', o.bad && /rate limit/.test(o.status) && !o.written, o.status);
   env = { store: new Map(), now: T0, api: ok, idb: { refuse: true } }; o = await open(src, env);
