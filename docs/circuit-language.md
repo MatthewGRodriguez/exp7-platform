@@ -1489,6 +1489,56 @@ and Buttons that such pages need; hiding a layer from the app's data comes next.
 
 Composer 11, language 15, no Rust change. Tests in exp7-jrender `tests/layer-composer.mjs`.
 
+### Pages: the layers an app's data shows (1.8.195)
+
+Matthew, 2026-12-14: "one of the test apps should be about a layer feature where layers can hide, because that means we can
+have pages where each page is a overlapping layer that just hides or shows, not just layers but groups", and 2026-12-20,
+"Start it". 1.8.193 saved hiding in the view, set in the composer. Now an app's own data picks which layers show while it
+runs:
+
+- **shows.** A screen of an app's screens file (`screens/ID.json`, "A person's app runs") may also have `shows`,
+  `{ LAYER: condition }`: LAYER is the id of a layer of that view (an art layer or a copy of a group, so groups are pages
+  too), and the condition is one a screen's `if` takes (a path, `not`, `and`, `or`, `eq` or `has`), worked out in the
+  screen's scope, its facts included. A screen is `{ parts }`, `{ parts, facts }`, `{ parts, shows }` or
+  `{ parts, facts, shows }`; `shows` names at most 64 layers.
+- **While the app runs** (and in Try it), each layer `shows` names is drawn when its condition holds and left out when it
+  does not, whatever the view's own `hidden` says. A layer it does not name is drawn as the view says.
+- **Pages** are overlapping layers: the app keeps which page is open in its data, the screen's facts say it, `shows` names
+  each page's layer, and Buttons fire events whose handlers change it. A two-page app, all of it (view `home` has layers
+  `one` and `two` in the same place):
+
+```
+atlas := struct{page:?int}
+facts := struct{page:int}
+Page()<reads>:int =
+  if (P := Atlas.page?):
+    P
+  else:
+    1
+Facts()<reads>:facts = facts{page := Page()}
+ToTwo()<transacts><decides>:void = { set Atlas.page = option{2} }
+ToOne()<transacts><decides>:void = { set Atlas.page = option{1} }
+Next.Subscribe(ToTwo)
+Back.Subscribe(ToOne)
+```
+
+```
+{"format":"exp7-screens/1","pieces":{},"screens":{"home":{"facts":{"fn":"Facts","args":{}},
+  "shows":{"one":{"eq":[{"$":"page"},1]},"two":{"eq":[{"$":"page"},2]}},
+  "parts":[{"if":{"eq":[{"$":"page"},1]},"then":[{"c":"Button","key":"next","label":"Next page","fires":"Next"}],
+            "else":[{"c":"Button","key":"back","label":"Back","fires":"Back"}]}]}}}
+```
+
+- **Strict fail and carry on.** `shows` that is not an object of layer ids with conditions fails the screens file alone
+  (`APP_INVALID`). A condition that fails (a path that is not there) leaves its layer out, recorded
+  (`userapp:ID:VIEW:shows:LAYER`); facts that fail leave every layer `shows` names out, and no part shows. A name the view
+  has no layer for is recorded the same way and changes nothing. The other layers and the parts carry on.
+- **The composer's checks** (1.8.194's Edit) also refuse a result whose `shows` names a layer the view does not have, or a
+  view the composer does not have. The prompt's step 8 tells the agent how to write pages.
+
+Composer 11 (the bridge and drafts are unchanged), language 15, no Rust change. Tests in exp7-jrender
+`tests/layer-composer.mjs`.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a
