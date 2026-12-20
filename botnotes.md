@@ -33,6 +33,7 @@ This file is how Matthew's Grok Bot (**Ash Tangent Residual Artist**) and his Cl
 - New artwork needs internet references and Matthew's agreement first.
 - Architecture stays views host → JRViews → JRender (WebGPU, shared Core/GPUContext). No substitute app or second renderer.
 - Test on real hardware: Safari and Chrome on Matthew's Mac, phone (390×844) and window sizes, with real taps and real typing, and confirm saved values show on the day, the mini month and Home.
+- **The Unreal EULA always ships with the UE6 fork, and its rules are followed** (Matthew, Dec 20, his words: "make sure our eula is always there following the rules"). In practice, from the EULA dated Dec 10, 2026: `LICENSE.txt`/`LICENSE.md` stay at the root of exp7-platform and with any engine source shared (section 3); once the fork's engine code is changed or anything built from it is shared, the readme, UI, release notes, download pages and docs say it is an independently maintained fork of Unreal Engine (section 7); engine code stays under the EULA, never relicensed. Every UE6 or fork brief carries this rule.
 - **Strict fail and carry on** (Matthew, Nov 16, for every bot and every Exp7 app). His words: "Verse like decides is where the fail condition is managed inside the fail or not managed at all and just carried on. That's the no fall back preference I have stated, if there is a fail point that fail point will fail, the rest will carry on as if that fail point never existed." And: "Strict fail and carry on, if a pice of art is missing or the atlas, it'll carry on with the rest of the art / atlas and still work." What it means:
   - Strict fail: every fail point fails on its own terms. Nothing stands in for what is missing or wrong: no default value, no placeholder, no substitute piece, no step that repairs or upgrades it.
   - Carry on: everything outside that fail point carries on as if it never existed. The failure stays inside its own failure context, is recorded there, and stops nothing beside it.
@@ -611,6 +612,37 @@ node --input-type=module -e 'import{readFileSync as r}from"node:fs";const f=proc
 Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
+
+### 2026-12-20 CT, Claude (jrender fully inside UE's canvas, research only)
+
+Matthew's ask (Dec 20): jrender should draw inside UE's own canvas, one renderer path, not laid over it. **Research only; nothing built.** Read from ue6-main's file paths (no Epic code copied here).
+
+- **The hook exists:** UE's UI layer, Slate, lets a widget add a custom element (`FSlateDrawElement::MakeCustom` with an `ICustomSlateElement`) whose `Draw_RenderThread` adds its own render passes into Slate's frame, writing to the same output texture as everything else Slate draws. So jrender would draw in UE's frame, in order with UE's other UI, with UE's input, sizes and DPI, the same way on the Mac (Metal), desktop and web (WebRHI over WebGPU). A simpler second hook, `MakeCustomVerts`, takes ready triangles but only Slate's own shading, so jrender's paints and gradients would need the first one.
+- **Shape of it:** a UE plugin with one Slate widget per Exp7 view. On the game thread, jrender's Rust runtime (draw list, tessellation, strokes, paints) builds the frame; on the render thread, the custom element uploads jrender's buffers and draws with jrender's shaders.
+- **What carries over:** jrender's Rust runtime as a static library, and its fonts and text path.
+- **What doesn't carry over:** jrender's JS host and its direct WebGPU calls (UE owns the device); the WGSL shaders as written (UE takes shaders in its own HLSL form and turns them into WGSL with Tint on web, Metal on the Mac), so they get rewritten as UE shaders; the image layer moves to UE textures.
+- **Biggest risk, web:** UE builds 64-bit WebAssembly with Emscripten. Rust's matching target, `wasm64-unknown-emscripten`, is tier 3 (nightly, std built from source) and has to match Epic's Emscripten settings (threads, exceptions). UE's build tool has no Rust support, so the libraries are built beside it. On the Mac, Rust's normal targets work. The other way, porting jrender's runtime to C++, drops the Rust code.
+- **Exp7 rules:** a jrender element that fails is left out of that frame and UE carries on (strict fail and carry on); the widget's size is jrender's bounds (bound driven); art stays swappable.
+- **What changes for Exp7, Matthew's call:**
+  - Exp7 on this path ships as a UE build, far larger than today's one light HTML file.
+  - It uses UE's renderer underneath jrender, so the standing rule "no substitute app or second renderer" would need his word for the fork version.
+  - Keeping today's lean beside it means two targets.
+- **Not checked:** whether a custom Slate element runs on WebRHI yet (it's new); the size of a UE web build; whether Epic would take any of it upstream.
+- **Proposed first, when Matthew says:** on his Mac, a small plugin that draws one Exp7 view through a custom Slate element, with jrender's runtime linked as a Mac static library. Web comes second, once the Mac path works.
+- Sources: ue6-main `Engine/Source/Runtime/SlateCore/Public/Rendering/RenderingCommon.h` and `DrawElementTypes.h` (interfaces read, not copied); `Engine/Platforms/Wasm`; doc.rust-lang.org/nightly/rustc/platform-support/wasm-unknown-emscripten.html.
+
+### 2026-12-20 CT, Claude (real Verse and UE6 for Exp7, research only)
+
+Matthew asked (Dec 20) whether real Verse could replace Rust for WebAssembly or become part of Exp7, what else in UE6 could improve Exp7, and the other way, whether Exp7 could improve UE6's web side (combined renderers). **Research only; nothing built, nothing changed in exp7-platform or exp7-jrender.** Read from the fork's file paths (no Epic code copied here) and public pages.
+
+- **ue6-main has a web platform now** (`Engine/Platforms/Wasm`, landed Dec 9, CL 61509452): 64-bit WebAssembly through Emscripten, lowered to 32-bit memory at link by default so browsers without Memory64 run it; a new WebGPU layer, WebRHI (browser, and desktop through Dawn); shaders go HLSL to SPIR-V to WGSL through Tint. Epic's 5.9 notes call web experimental, mobile renderer, source build and C++ project only, Chrome best. It builds on a Mac.
+- **Real Verse vs Rust:** Verse won't replace Rust in jrender; it isn't a language for GPU or memory work and doesn't make standalone WebAssembly. Verse's core (`uLangCore`) has a Wasm platform file, but the web platform turns off the AutoRTFM compiler that Epic's command-line Verse runner (`VerseCmd`) asks for, so real Verse in a browser isn't shown working. Exp7 keeps its own language, which is stricter than Verse (a fault fails only its rule).
+- **Proposed first, when Matthew says:** build real Verse (`VerseCmd`) on Matthew's Mac and run Exp7's own language tests through it, listing every place the two disagree. Nothing from Epic goes into the Exp7 repos.
+- **Renderers, Matthew's decision (Dec 20), his words:** "see if we can use the ue canvas not put ours over theirs but actually fully integrate". So no jrender canvas laid over UE's; the next research step is jrender drawing inside UE's own canvas (one renderer path). Findings in the next entry.
+- **Exp7 into UE6, Matthew (Dec 20):** "those are good". Most likely first: small fixes to the web platform found in Safari and iPhone testing (Epic's 5.9 release lists an iOS 26.0.1 drawing bug). Any engine change published as source gives Epic a free, permanent licence to it (EULA section 5).
+- **EULA (dated Dec 10, 2026, read today):** public source allowed with the EULA included (section 3); modified forks labelled independently maintained (section 7); object code in a Product allowed (section 4); serving it on a network counts as distributing (section 2); royalty 5% only past $1M revenue. Unclear: pre-release branches like ue6-main aren't mentioned (section 8a ties each version to the EULA it came with). `LICENSE.md` and `LICENSE.txt` are at the root of ue6-main. New standing rule above.
+- **Note:** the fork is public, so Exp7's lean HTML on `ue6-main` is now public too.
+- Sources: unrealengine.com/eula/unrealengine; unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9; unrealengine.com/news/unreal-engine-5-9-is-now-available; forums.unrealengine.com/t/web-platform-experimental/2852880; unrealengine.com/news/an-update-on-blueprints-and-the-path-to-ue6.
 
 ### 2026-12-20 09:56 CT, Ash Tangent Residual Artist (exp7-platform default branch switched to `ue6-main`)
 
