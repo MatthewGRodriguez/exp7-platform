@@ -613,6 +613,17 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (1.8.200: an app's data as E7C2 on a kept atlas, a Field on a layer, a sealed backup per app)
+
+- Matthew's brief (2026-12-20, updated the same day). Versions read first: `ue6-main` is 1.8.199 (fork PR #5, `48061d6`), so this is 1.8.200. Exp7 files only; no engine or licence file changed.
+- An app made with the composer now stores its data (and its tried copy) as E7C2 bytes. A record from 1.8.191 to 1.8.199 reads as it is and becomes E7C2 at its next save, with nothing rewritten on reading. Strict fail: a damaged or cut record is not used and the app says why; a save E7C2 cannot hold is not written and the stored one stays; a whole number past 2^53 is kept exactly but the app says its circuit cannot take it. [OPEN] E7C2 has no checksum, so a flipped number byte is not seen.
+- Presses and draws use one kept atlas per app (sent to the circuit once, then only its changes); `proposeAsync`/`scoreAsync` reuse it. Measured: 2,000 rows score in 1.9 ms kept vs 3.5 ms whole in Node; 0.8 vs 1.5 ms in Chrome on his Mac.
+- A Field may have `on`: alone on a layer it is that box to type into, shrunk to fit; otherwise one line of the layer's stack.
+- Each app's data has a sealed backup (E7C2, gzip, AES-GCM, like Budget's) at `exp7-app-v1/apps/<ID>/atlas.sealed.json` in the atlas repo; Budget's backup is untouched. A changed-elsewhere backup is never overwritten; Restore and Replace are offered. Another computer types the app's key code.
+- Payload measured: the paused Budget and demo blocks are 22.7% of the lean (949,324 B); kept inline for now, why in `docs/payload-audit-1.8.200.md`, with moving them out as the next step.
+- Chrome on his Mac with a made-up app: typing in a placed Field, E7C2 bytes stored, backup made and restored after the app's data was cleared. Manifest check clean; app-data audit 0 errors. `docs/user-hw-1.8.200.md` is the one runbook for Safari, iPhone and Shortcuts, and the GPU_MIN sweep.
+- Next, when Matthew says: gap 4 (today and a date picker), or moving the paused blocks out of the lean.
+
 ### 2026-12-20 CT, Claude (1.8.199: parts placed on the art, gap 3 of the cash list)
 
 - Matthew, 2026-12-20, his words: "Start gap 3". Versions read first: `ue6-main` is 1.8.198 (fork PR #4, `a901cf4`), so this is 1.8.199.
