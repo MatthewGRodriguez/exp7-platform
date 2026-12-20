@@ -1475,9 +1475,9 @@ Break.Subscribe(Broken)
     const fn = n => { const m3 = new RegExp('^(?:async )?function ' + n + '\\(', 'm').exec(sh); if (!m3) throw new Error('no ' + n + ' in the shell');
       const rest = sh.slice(m3.index), e = /\n(?=(?:async )?function |\/\*|const |let |addEventListener)/.exec(rest.slice(1)); return rest.slice(0, e ? e.index + 1 : rest.length); };
     const out = await (async () => { try {
-      const names = ['userAppAct', 'userAppFire', 'userAppPartsOf', 'userAppScreensOf'], src = names.map(fn).join('\n');
-      const mk = new Function('window', 'UA', 'AA', 'rec', 'userAppKeep', 'userAppDraw', src + '\nreturn {' + names.join(',') + '};');
-      const env = o => { o = o || {}; const log = [], recs = [], kept = [], UA = { id: 'water', view: 'view1', atlas: o.atlas === undefined ? {} : o.atlas, dataWhy: o.dataWhy || null, firing: false, screens: o.screens === undefined ? { file } : o.screens };
+      const names = ['userAppAct', 'userAppFire', 'userAppPartsOf', 'userAppScreensOf', 'userAppKept'], src = names.map(fn).join('\n');
+      const mk = new Function('window', 'UA', 'AA', 'rec', 'userAppKeep', 'userAppDraw', 'var ubQueue = function (id) { (UA.__q = UA.__q || []).push(id); };\n' + src + '\nreturn {' + names.join(',') + '};');
+      const env = o => { o = o || {}; const log = [], recs = [], kept = [], UA = { id: 'water', view: 'view1', atlas: o.atlas === undefined ? {} : o.atlas, dataWhy: o.dataWhy || null, firing: false, screens: o.screens === undefined ? { file } : o.screens, k: null, rev: 0 };
         const f = mk({ Exp7Fail: F, Exp7Lang: L, Exp7Composer: CO }, UA, { result: ld }, (k, s, d) => recs.push([k, s, d]), async (id, a) => { kept.push(JSON.stringify(a)); return o.keep !== false; }, () => { log.push('draw'); });
         return { f, UA, log, recs, kept }; };
       const r = {};
@@ -1640,14 +1640,14 @@ Break.Subscribe(Broken)
     C.ok('...reads an app made from views with no art pack, and no screens file as screens null', /if\(views\)\{C\.appRepo\(CM\.st,id,\{record:f\.file\.value,screens:v,art:null\}\)/.test(fn('composerAppRepo')) && /if\(!\(views&&r\.status===404\)\)return said/.test(fn('composerAppRepo')));
     C.ok('...tries it in its own slot on a copy of its data, and Approve sends no art for it', /await userAppMount\(got\.id,\{circuit:got\.circuit,file:sf\.file,db:tryDb\(got\.id\)\}\)/.test(fn('composerAppTry')) && /copyDb\(instanceDb\(got\.id\),tryDb\(got\.id\)\)/.test(fn('composerAppTry'))
       && /sameArt=got\.kind==="views"\|\|/.test(fn('composerAppApprove')));
-    C.ok('...a tried app reads and keeps its data in the copy, and runs the tried circuit', /UA\.trial&&UA\.id===id\?UA\.trial\.db:instanceDb\(id\)/.test(fn('userAppDb')) && /Lg\.propose\(UA\.trial\?UA\.trial\.circuit:a\.circuit/.test(fn('userAppFire'))
-      && /C\.appOn\(a\.id,UA\.trial\?UA\.trial\.circuit:a\.circuit/.test(fn('userAppPartsOf')));
+    C.ok('...a tried app reads and keeps its data in the copy, and runs the tried circuit', /UA\.trial&&UA\.id===id\?UA\.trial\.db:instanceDb\(id\)/.test(fn('userAppDb')) && /c=UA\.trial\?UA\.trial\.circuit:a\.circuit;/.test(fn('userAppKept')) && /const p=K\.propose\(ev,args\)/.test(fn('userAppFire'))
+      && /C\.appOn\(a\.id,K,UA\.screens\.file,u\.view,UA\.atlas\)/.test(fn('userAppPartsOf')));
     const out = await (async () => { try {
-      const names = ['userAppFire'], src = names.map(fn).join('\n');
-      const mk = new Function('window', 'UA', 'AA', 'rec', 'userAppKeep', 'userAppDraw', src + '\nreturn {' + names.join(',') + '};');
+      const names = ['userAppFire', 'userAppKept'], src = names.map(fn).join('\n');
+      const mk = new Function('window', 'UA', 'AA', 'rec', 'userAppKeep', 'userAppDraw', 'var ubQueue = function (id) { (UA.__q = UA.__q || []).push(id); };\n' + src + '\nreturn {' + names.join(',') + '};');
       F.clear(); const ld = A.load({ builtIn: [], atlas: [Object.assign({}, wrec, { owns: ['glasses'], circuit: WC.replace('option{Count() + 1}', 'option{Count() + 0}') })] });
       const tld = A.load({ builtIn: [], atlas: [Object.assign({}, wrec, { owns: ['glasses'], circuit: WC })] });
-      const kept = [], UA = { id: 'water', view: 'view1', atlas: {}, dataWhy: null, firing: false, screens: null, trial: { circuit: tld.apps.water.circuit, file: null, db: 'exp7-app-water-try-v1' } };
+      const kept = [], UA = { id: 'water', view: 'view1', atlas: {}, dataWhy: null, firing: false, screens: null, trial: { circuit: tld.apps.water.circuit, file: null, db: 'exp7-app-water-try-v1' }, k: null, rev: 0 };
       const f = mk({ Exp7Fail: F, Exp7Lang: L, Exp7Composer: CO }, UA, { result: ld }, () => {}, async (id, a) => { kept.push(JSON.stringify(a)); return true; }, () => {});
       await f.userAppFire('Add', {}); await f.userAppFire('Add', {});
       return { ok: true, value: { atlas: UA.atlas, kept } }; } catch (e) { return { ok: false, error: String(e && e.stack || e) }; } })();
@@ -1697,7 +1697,7 @@ Break.Subscribe(Broken)
       && k2 === 'its screens: screen other shows layers of other, which is not one of your views here', JSON.stringify([k0, k1, k2]));
     C.ok('the prompt tells the agent how to write pages: shows, conditions, the page in the app\'s data and Buttons that change it', /Pages: a screen may also have shows, \{ LAYER: condition \}/.test(CO.steps().replace(/\s+/g, ' ')) && /So pages are overlapping layers/.test(CO.steps().replace(/\s+/g, ' ')));
     const sh = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
-    C.ok('the shell draws a person\'s app with the layers its data shows (and so does Try it)', /const on=C\.appOn\(a\.id,UA\.trial\?UA\.trial\.circuit:a\.circuit,UA\.screens\.file,u\.view,UA\.atlas\);u\.parts=on\.parts;/.test(sh) && /if\(u\.v\)u\.v=C\.shownView\(a\.id,u\.view,u\.v,on\.shown\)/.test(sh)); }
+    C.ok('the shell draws a person\'s app with the layers its data shows (and so does Try it)', /const on=C\.appOn\(a\.id,K,UA\.screens\.file,u\.view,UA\.atlas\);u\.parts=on\.parts;/.test(sh) && /if\(u\.v\)u\.v=C\.shownView\(a\.id,u\.view,u\.v,on\.shown\)/.test(sh)); }
 
   /* 1.8.196 (Matthew 2026-12-20: "Do each one like you did before as a individual test for features for the composer"; the first
    * gap the cash list made in the composer showed: nothing to type into): Field { key, label, value, kind, fires, arg }, a box to
@@ -1755,7 +1755,7 @@ Break.Subscribe(Broken)
     const fshell = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
     C.ok('the shell lays a live text field over each Field\'s box; Enter gives what was typed to Exp7Composer.typed and fires its event with those args, or says why and fires nothing; a Button fires with none',
       /function userAppFields\(u\)\{/.test(fshell) && /userAppFields\(u\);if\(u\.v\)userAppArt/.test(fshell) && /const t=C\.typed\(p,UA\.typed\[f\]\)/.test(fshell) && /userAppFire\(p\.fires,t\.args\)/.test(fshell)
-      && /if\(t\.why\)\{UA\.said=t\.why;/.test(fshell) && /if\(f\)return userAppFire\(f\[1\],\{\}\)/.test(fshell) && /Lg\.propose\(UA\.trial\?UA\.trial\.circuit:a\.circuit,ev,args,UA\.atlas\)/.test(fshell)); }
+      && /if\(t\.why\)\{UA\.said=t\.why;/.test(fshell) && /if\(f\)return userAppFire\(f\[1\],\{\}\)/.test(fshell) && /const p=K\.propose\(ev,args\)/.test(fshell)); }
 
   /* 1.8.197 (the second gap the cash list made in the composer showed: Buttons pass no values): a Button may have with, a list
    * of [ARG, value] pairs worked out in its scope (so a Button in an each says which row it is), and takes, the keys of Fields of
@@ -1771,7 +1771,7 @@ Break.Subscribe(Broken)
     const lscr = (ps) => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: {} }, parts: ps || lparts() } } });
     F.clear(); const lf = CO.appScreens('list', lscr());
     C.ok('1.8.197: a Button may have with and takes, and a Field may leave fires out (a box of a form); the list app\'s screens file reads', lf !== F.FAIL && F.records().length === 0
-      && CO.LEFT_OUT.Button.join().startsWith('with,takes') && CO.LEFT_OUT.Field.join() === 'fires', JSON.stringify(F.records()));
+      && CO.LEFT_OUT.Button.join().startsWith('with,takes') && CO.LEFT_OUT.Field.join().startsWith('fires'), JSON.stringify(F.records()));
     const lwhy = v => { F.clear(); const f = CO.appScreens('list', v); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
     const B = o => ({ c: 'Button', key: 'b', label: 'B', fires: 'Add', ...o });
     const lbad = [[lscr(lparts({ takes: [] })), /a Button's takes is a list of the keys of 1 to 16 Fields/], [lscr(lparts({ takes: ['gone'] })), /a Button takes "gone", which is not the key of a Field of its screen/],
@@ -1845,12 +1845,12 @@ Break.Subscribe(Broken)
     F.clear(); const cf = CO.appScreens('cash', cscr());
     C.ok('1.8.199: Line { start, end } is one of an app\'s parts; Heading, Note, Line and Button may have on, Heading and Note align, Note and Line quiet; the cash app\'s screens file reads',
       cf !== F.FAIL && F.records().length === 0 && CO.PARTS.Line.join() === 'start,end' && CO.LEFT_OUT.Button.join() === 'with,takes,on' && CO.LEFT_OUT.Heading.join() === 'on,align'
-      && CO.LEFT_OUT.Note.join() === 'on,align,quiet' && CO.LEFT_OUT.Line.join() === 'on,quiet' && CO.LEFT_OUT.Field.join() === 'fires', JSON.stringify(F.records()));
+      && CO.LEFT_OUT.Note.join() === 'on,align,quiet' && CO.LEFT_OUT.Line.join() === 'on,quiet' && CO.LEFT_OUT.Field.join().startsWith('fires'), JSON.stringify(F.records()));
     const cwhy = v => { F.clear(); const f = CO.appScreens('cash', v); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
     const N = o => Object.assign({ c: 'Note', key: 'n', text: 'x' }, o);
     const cbad = [[N({ on: { $: 'r.name' } }), /a Note's on is the id of a layer of its view, written out: \{"\$":"r.name"\}/], [N({ on: '1top' }), /a Note's on is the id of a layer of its view, written out: "1top"/],
       [N({ align: 'right' }), /a Note's align is start, center or end, written out: "right"/], [N({ quiet: 'yes' }), /a Note's quiet is true or false, written out: "yes"/],
-      [{ c: 'Field', key: 'f', label: 'F', value: '', kind: 'text', arg: 'X', on: 'top' }, /a Field takes no prop on/], [{ c: 'Line', key: 'l', start: 'a' }, /a Line has no end/],
+      [{ c: 'Field', key: 'f', label: 'F', value: '', kind: 'text', arg: 'X', on: 'top', align: 'end' }, /a Field takes no prop align/], [{ c: 'Line', key: 'l', start: 'a' }, /a Line has no end/],
       [{ c: 'Heading', key: 'h', text: 'x', quiet: true }, /a Heading takes no prop quiet/], [{ c: 'Line', key: 'l', start: 'a', end: 'b', align: 'end' }, /a Line takes no prop align/],
       [{ c: 'Button', key: 'b', label: 'B', fires: 'Add', align: 'end' }, /a Button takes no prop align/], [{ c: 'Title', key: 't', text: 'x' }, /a Title, which is not Heading, Note, Button, Field or Line/]];
     const cws = cbad.map(([o, re]) => [cwhy(cscr(cparts([o]))), re]);
@@ -1905,11 +1905,202 @@ Break.Subscribe(Broken)
     C.ok('...under the art: a Line\'s end sits at the column\'s end, a Note aligned center or end moves, and a quiet Note is muted text', !fsh2.failed && !!wl && !!am && !!mid && !!q && !!en && q.vm.s === 'muted'
       && Math.abs(ends(am.items[0]) - ends(en.items[0])) < 0.75 && xs(am.items[0]) > xs(wl.items[0]) + 100 && Math.abs((xs(mid.items[0]) + ends(mid.items[0])) / 2 - (xs(wl.items[0]) + ends(en.items[0])) / 2) < 1, JSON.stringify(fsh2.failed ? fsh2.records : null));
     const cst = CO.steps().replace(/\s+/g, ' ');
-    C.ok('the prompt tells the agent about Line, on, align and quiet: a part placed on a layer draws over its art and shrinks to fit, a layer whose only part is a Button is that Button, and a Field is never placed',
+    C.ok('the prompt tells the agent about Line, on, align and quiet: a part placed on a layer draws over its art and shrinks to fit, a layer whose only part is a Button is that Button, and (since 1.8.200) a Field may be placed too',
       /Its parts are only Heading \{ key, text \}, Note \{ key, text \}, Button \{ key, label, fires \}, Field \{ key, label, value, kind, fires, arg \} and Line \(below\)/.test(cst) && /A Line \{ key, start, end \} is one line: start at its start and end at its end/.test(cst)
-      && /Heading, Note, Line and Button may have on, the id of a layer of that view \(an art layer or a copy of a group, not turned\), written out/.test(cst) && /a layer whose only part is a Button is that Button, and the layer's art is how it looks/.test(cst)
-      && /A Field is never placed: it is drawn under the art/.test(cst));
-    C.ok('...the lean says 1.8.199', /const SHELL_VERSION="1\.8\.199"/.test((W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '')); }
+      && /Heading, Note, Line, Button and Field may have on, the id of a layer of that view \(an art layer or a copy of a group, not turned\), written out/.test(cst) && /a layer whose only part is a Button is that Button, and the layer's art is how it looks/.test(cst)
+      && /A Field may have on too: a layer whose only part is a Field is that box to type into/.test(cst));
+    }
+  /* 1.8.200 (Matthew 2026-12-20, his brief's step 2): an app's data is stored as E7C2 (Exp7Codec.stored, exp7-store/userapp) and
+   * read in any form by its magic; its presses and draws run on a kept atlas (Exp7Lang.keep). The real shell text runs here on a
+   * stand-in IndexedDB [MOCK]. Made-up data. */
+  { const sh0 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const fn0 = n => { const m3 = new RegExp('^(?:async )?function ' + n + '\\(', 'm').exec(sh0); if (!m3) throw new Error('no ' + n + ' in the shell');
+      const rest = sh0.slice(m3.index), e = /\n(?=(?:async )?function |\/\*|const |let |addEventListener)/.exec(rest.slice(1)); return rest.slice(0, e ? e.index + 1 : rest.length); };
+    const K7 = W.Exp7Codec, S = K7.stored, recs = () => F.records().map(r => r.code + ' ' + r.context + ' ' + r.detail);
+    const mkDb = store => ({ close() {}, transaction() { const tx = { objectStore: () => ({ get: k => { const q = {}; setTimeout(() => { q.result = store.has(k) ? store.get(k) : undefined; q.onsuccess && q.onsuccess(); }, 0); return q; },
+      put: (v, k) => { const q = {}; setTimeout(() => { store.set(k, v); q.onsuccess && q.onsuccess(); tx.oncomplete && tx.oncomplete(); }, 0); return q; } }) }; return tx; } });
+    const store = new Map(), sn = ['userAppAtlas', 'userAppUnstored', 'userAppBig', 'userAppKeep'];
+    const st = new Function('window', 'userAppDb', sn.map(fn0).join('\n') + '\nreturn {' + sn.join(',') + '};')({ Exp7Codec: K7, Exp7Fail: F }, async () => mkDb(store));
+    const eq = (a, b) => JSON.stringify(a, (k, v) => typeof v === 'bigint' ? 'big:' + v.toString() : v) === JSON.stringify(b, (k, v) => typeof v === 'bigint' ? 'big:' + v.toString() : v);
+    const rec1 = { glasses: 3, things: [{ id: 1, name: 'Tea', amount: 3.5 }, { id: 2, name: 'Bread', amount: -2.25 }], next: 3, note: 'made-up', on: true, nested: { a: { b: [1, 2, 3] } }, edge: 9007199254740991 };
+    F.clear(); const k1 = await st.userAppKeep('a', rec1), raw1 = store.get('atlas'), r1 = await st.userAppAtlas('a');
+    C.ok('1.8.200: a save is stored as E7C2 bytes and reads back exactly (lists, nested records, true, negative floats, 2^53 - 1 as a number), with nothing recorded',
+      k1 === true && S.isE7C2(raw1) && !!r1.atlas && eq(r1.atlas, rec1) && typeof r1.atlas.edge === 'number' && r1.atlas.edge === 9007199254740991 && F.records().length === 0, JSON.stringify([k1, r1, recs()]));
+    const legacy = { glasses: 7, list: ['x'] }; store.set('atlas', legacy); F.clear(); const r2 = await st.userAppAtlas('a');
+    C.ok('...a plain record 1.8.191 to 1.8.199 kept reads as it is, and a read writes nothing (no migration on reading)', r2.atlas === legacy && store.get('atlas') === legacy && F.records().length === 0, JSON.stringify(r2));
+    await st.userAppKeep('a', r2.atlas);
+    C.ok('...the app\'s next save writes it as E7C2', S.isE7C2(store.get('atlas')) && eq((await st.userAppAtlas('a')).atlas, legacy));
+    store.set('atlas', K7.encode('exp7-store/userapp', Object.keys(rec1).map(k => [k, rec1[k]]))); F.clear(); const r3 = await st.userAppAtlas('a');
+    C.ok('...an E7C1 record reads too, and stays E7C1 until a save', S.isE7C1(store.get('atlas')) && eq(r3.atlas, rec1) && F.records().length === 0, JSON.stringify(r3));
+    const offsets = bytes => { let i = 4; const rv = () => { let x = 0, m = 1, b; do { b = bytes[i++]; x += (b & 127) * m; m *= 128; } while (b & 128); return x; };
+      const sl = rv(); i += sl; i++; const nv = rv(), nk = rv(); for (let s = 0; s < nv + nk; s++) rv(); const bl = rv(); i += bl;
+      const nsh = rv(), shapeKeys = []; for (let h = 0; h < nsh; h++) { const kl = rv(); shapeKeys.push(kl); for (let q = 0; q < kl; q++) rv(); }
+      const nty = rv(); for (let y = 0; y < nty; y++) { const bs = rv(); for (let q = 0; q < shapeKeys[bs]; q++) { if (bytes[i++] === 5) rv(); } }
+      const ne = rv(), lens = []; for (let e = 0; e < ne; e++) { lens.push(rv()); rv(); } const starts = []; for (const l of lens) { starts.push(i); i += l; } return { starts }; };
+    const good = S.pack('userapp', rec1), dmg = good.slice(); dmg[offsets(dmg).starts[1]] = 99; store.set('atlas', dmg); F.clear(); const r4 = await st.userAppAtlas('a');
+    const cut = good.slice(0, Math.floor(good.length / 2)); store.set('atlas', cut); F.clear(); const r5 = await st.userAppAtlas('a'), r5r = recs();
+    C.ok('...a stored record with one entry damaged (an unknown tag), or cut short, is not the app\'s data: it says why, recorded, and nothing of it is used',
+      !r4.atlas && r4.why === 'its data on this computer did not read whole (recorded)' && !r5.atlas && r5.why === 'its data on this computer did not read whole (recorded)' && r5r.length > 0, JSON.stringify([r4, r5, r5r]));
+    const flip = good.slice(); flip[good.length - 3] ^= 0xff; store.set('atlas', flip); F.clear(); const r4b = await st.userAppAtlas('a');
+    C.ok('[OPEN] ...but a byte flipped inside a stored number is not seen: E7C2 has no checksum, so it reads as another number (edge 9007199254740991 read as ' + (r4b.atlas ? r4b.atlas.edge : '?') + ')',
+      !!r4b.atlas && r4b.atlas.edge !== rec1.edge && F.records().length === 0, JSON.stringify(r4b));
+    store.set('atlas', good); const before = store.get('atlas'); F.clear(); const k6 = await st.userAppKeep('a', { glasses: 1, f: function () {} }), r6r = recs();
+    C.ok('...a save E7C2 cannot hold is not written (DATA_MISSING, recorded), and the stored record is as it was', k6 === false && store.get('atlas') === before && r6r.some(x => /^DATA_MISSING codec:exp7-store\/userapp/.test(x) && /not written/.test(x)), JSON.stringify(r6r));
+    F.clear(); const k7 = await st.userAppKeep('a', [1, 2]);
+    C.ok('...a value that is not a record is not written either, recorded', k7 === false && store.get('atlas') === before && recs().some(x => /only a record/.test(x)));
+    const big = { count: 2n ** 53n + 1n, deep: { list: [1, -(2n ** 70n)] } }, bb = S.pack('userapp', big), bu = S.unpack('userapp', bb);
+    store.set('atlas', bb); F.clear(); const r8 = await st.userAppAtlas('a');
+    store.set('atlas', S.pack('userapp', { deep: { list: [1, -(2n ** 70n)] } })); const r9 = await st.userAppAtlas('a');
+    C.ok('...a whole number past 2^53 is kept exactly by E7C2 (2^53 + 1 and -2^70 read back as BigInts), but the app\'s data holding one says why, naming where, since its circuit cannot take it; nothing throws',
+      bu !== F.FAIL && bu.value.count === 2n ** 53n + 1n && bu.value.deep.list[1] === -(2n ** 70n) && !r8.atlas && r8.why === 'its data on this computer holds a whole number past 2^53 at count, which its circuit cannot take'
+      && !r9.atlas && /at deep\/list\/1,/.test(r9.why), JSON.stringify([r8, r9]));
+    C.ok('the shell reads and writes an app\'s data only through these: userAppAtlas unstores by magic, userAppKeep packs it (Exp7Codec.stored, exp7-store/userapp)',
+      /res\(userAppUnstored\(v\)\)/.test(fn0('userAppAtlas')) && /const pk=window\.Exp7Codec\.stored\.pack\("userapp",atlas\);if\(pk===window\.Exp7Fail\.FAIL\)return false;/.test(fn0('userAppKeep')) && /put\(pk,"atlas"\)/.test(fn0('userAppKeep')));
+    /* the kept atlas: a press and a draw send their call, not the atlas, and give what the whole-atlas path gives */
+    const CC = 'thing := struct{name:string, amount:string}\natlas := struct{things:?[]thing}\nfacts := struct{rows:[]thing, count:int}\n'
+      + 'Things()<reads>:[]thing =\n  if (L := Atlas.things?):\n    L\n  else:\n    array{}\nFacts()<reads>:facts = facts{rows := Things(), count := Things().Length}\n'
+      + 'AddOne()<transacts><decides>:void = { set Atlas.things = option{Things() + array{thing{name := "Coin jar", amount := "$12.50"}}} }\nAdd.Subscribe(AddOne)\n';
+    const crec = { format: 'exp7-app/3', id: 'cash', name: 'Cash', language: L.version(), owns: ['things'], using: [], uses: [], views: ['home'], circuit: CC, base: null };
+    const cld = A.load({ builtIn: [], atlas: [crec] }), cfile = CO.appScreens('cash', { format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: {} }, parts: [{ each: 'rows', as: 'r', parts: [{ c: 'Line', key: 'row', start: { $: 'r.name' }, end: { $: 'r.amount' } }] }, { c: 'Note', key: 'n', text: { $: 'count' } }] } } });
+    const kn = ['userAppFire', 'userAppKept', 'userAppPartsOf'], kmk = new Function('window', 'UA', 'AA', 'rec', 'userAppKeep', 'userAppDraw', 'var ubQueue = function (id) { (UA.__q = UA.__q || []).push(id); };\n' + kn.map(fn0).join('\n') + '\nreturn {' + kn.join(',') + '};');
+    const start = () => ({ things: [{ name: 'Wallet', amount: '$40.00' }] });
+    const kv = await (async () => { try {
+      const kept = [], recs2 = [], UA = { id: 'cash', view: 'home', atlas: start(), dataWhy: null, firing: false, screens: { file: cfile }, trial: null, k: null, rev: 0 };
+      const f = kmk({ Exp7Fail: F, Exp7Lang: L, Exp7Composer: CO }, UA, { result: cld }, (k, s, d) => recs2.push(k + ':' + s), async (id, a) => { kept.push(JSON.stringify(a)); return true; }, () => {});
+      F.clear(); const u1 = { view: 'home' }; f.userAppPartsOf(cld.apps.cash, u1); const K0 = UA.k;
+      await f.userAppFire('Add', {}); await f.userAppFire('Add', {}); const u2 = { view: 'home' }; f.userAppPartsOf(cld.apps.cash, u2);
+      const same = UA.k === K0, stats = UA.k.stats(), check = UA.k.check(), atlas = JSON.parse(JSON.stringify(UA.atlas));
+      /* the whole-atlas path, on a twin */
+      let twin = start(); for (let i = 0; i < 2; i++) { const p = L.propose(cld.apps.cash.circuit, 'Add', {}, twin), n = JSON.parse(JSON.stringify(twin)), put = L.apply(n); p.ops.forEach(o => put(o)); twin = n; }
+      const whole = CO.appParts('cash', cld.apps.cash.circuit, cfile, 'home', twin);
+      /* a remount (a new atlas read): a new kept atlas, never the old one */
+      UA.atlas = start(); const u3 = { view: 'home' }; f.userAppPartsOf(cld.apps.cash, u3);
+      /* a press whose keep lands after a remount does not take the old data */
+      const UB = { id: 'cash', view: 'home', atlas: start(), dataWhy: null, firing: false, screens: { file: cfile }, trial: null, k: null, rev: 0 };
+      const g = kmk({ Exp7Fail: F, Exp7Lang: L, Exp7Composer: CO }, UB, { result: cld }, () => {}, async () => { UB.rev++; return true; }, () => {}); const ub0 = UB.atlas; await g.userAppFire('Add', {});
+      return { ok: true, u1: u1.parts.map(p => p.text || p.start).join('|'), u2: u2.parts.map(p => p.text || p.start).join('|'), same, stats, check, atlas, twin, whole: whole.map(p => p.text || p.start).join('|'), kept, recs2, fails: F.records().length,
+        newK: UA.k !== K0 && UA.k.atlas() === UA.atlas && u3.parts.length === 2, stale: UB.atlas === ub0 };
+    } catch (e) { return { ok: false, error: String(e && e.stack || e) }; } })();
+    C.ok('kept atlas: two presses and two draws give exactly what the whole-atlas path gives (the same data and parts), with the atlas sent whole once; the kept copy equals the shown data',
+      kv.ok && kv.u1 === 'Wallet|1' && kv.u2 === 'Wallet|Coin jar|Coin jar|3' && kv.whole === kv.u2 && JSON.stringify(kv.atlas) === JSON.stringify(kv.twin) && kv.same && kv.stats.sends === 1 && kv.check === true
+      && kv.kept.length === 2 && kv.recs2.join() === 'userapp_fire:pass,userapp_fire:pass' && kv.fails === 0, kv.error || JSON.stringify(kv));
+    C.ok('...a new read of the app\'s data gets a kept atlas of its own; a press whose save lands after the app was opened again does not take its data', kv.ok && kv.newK && kv.stale, JSON.stringify([kv.newK, kv.stale]));
+    F.clear(); const KK = L.keep(cld.apps.cash.circuit, start()), fx = W.Exp7Screens.facts('cash', cfile, 'home', {}, {}, KK, start()), fxr = recs();
+    C.ok('...Exp7Screens.facts given a kept atlas scores only the very atlas it keeps: another one (even an equal copy) fails, recorded',
+      fx === F.FAIL && fxr.some(x => /the kept atlas is not the one being shown/.test(x)) && W.Exp7Screens.facts('cash', cfile, 'home', {}, {}, KK, KK.atlas()).count === 1, JSON.stringify(fxr));
+    C.ok('...the shell: a press proposes on the kept atlas and, once its data is kept, the kept copy adopts the new data with the same ops; the parts score their facts on it',
+      /const p=K\.propose\(ev,args\)/.test(fn0('userAppFire')) && /if\(UA\.id!==id\|\|UA\.rev!==rev\)return;UA\.atlas=next;UA\.rev\+\+;UA\.none=false;F\.context\("userapp:"\+id\+":kept",\(\)=>K\.adopt\(next,got\.ops\)/.test(fn0('userAppFire'))
+      && /C\.appOn\(a\.id,K,UA\.screens\.file,u\.view,UA\.atlas\)/.test(fn0('userAppPartsOf')));
+    C.ok('...the lean says 1.8.200', /const SHELL_VERSION="1\.8\.200"/.test(sh0)); }
+  /* 1.8.200, the updated brief's step 2: a Field may be placed on a layer (on), and each app of the person's own has a sealed
+   * backup in their atlas repo (exp7-app-v1/apps/ID/atlas.sealed.json). Made-up apps and data; GitHub and IndexedDB are
+   * stand-ins [MOCK]. */
+  { const sh1 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const fn1 = n => { const m3 = new RegExp('^(?:async )?function ' + n + '\\(', 'm').exec(sh1); if (!m3) throw new Error('no ' + n + ' in the shell');
+      const rest = sh1.slice(m3.index), e = /\n(?=(?:async )?function |\/\*|const |let |addEventListener)/.exec(rest.slice(1)); return rest.slice(0, e ? e.index + 1 : rest.length); };
+    const recs = () => F.records().map(r => r.code + ' ' + r.context + ' ' + r.detail);
+    /* a placed Field */
+    const FC2 = 'atlas := struct{name:?string}\nfacts := struct{name:string}\nName()<reads>:string =\n  if (N := Atlas.name?):\n    N\n  else:\n    ""\nFacts()<reads>:facts = facts{name := Name()}\n'
+      + 'SetName(Text:string)<transacts><decides>:void = { set Atlas.name = option{Text} }\nNamed.Subscribe(SetName)\n';
+    const fpart = o => Object.assign({ c: 'Field', key: 'name', label: 'Your name', value: { $: 'name' }, kind: 'text', fires: 'Named', arg: 'Text' }, o || {});
+    const fscr2 = ps => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: {} }, parts: ps } } });
+    F.clear(); const ff2 = CO.appScreens('form', fscr2([fpart({ on: 'box' }), { c: 'Note', key: 'n', text: 'Name', on: 'pair' }, fpart({ key: 'two', on: 'pair' }), fpart({ key: 'tilt', on: 'tilt' }), fpart({ key: 'hid', on: 'gone' })]));
+    const fl2 = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'form', name: 'Form', language: L.version(), owns: ['name'], using: [], uses: [], views: ['home'], circuit: FC2, base: null }] });
+    const fp2 = CO.appParts('form', fl2.apps.form.circuit, ff2, 'home', { name: 'Ann' });
+    C.ok('1.8.200: a Field may have on (a layer id written out); one with align still fails the file, saying why', ff2 !== F.FAIL && fp2.length === 5 && fp2[0].on === 'box' && F.records().length === 0
+      && /a Field takes no prop align/.test((() => { F.clear(); CO.appScreens('form', fscr2([fpart({ on: 'box', align: 'end' })])); return recs().join(); })()), JSON.stringify([fp2, recs()]));
+    const LB2 = (id, x, y, w, h, o) => Object.assign({ id: id, name: id[0].toUpperCase() + id.slice(1), box: { x: x, y: y, w: w, h: h, turn: 0 }, depth: 1, art: JS(id) }, o || {});
+    const fv = { name: 'Home', layers: [LB2('box', 20, 20, 300, 40), LB2('pair', 20, 80, 300, 30), LB2('tilt', 20, 140, 200, 30, { box: { x: 20, y: 140, w: 200, h: 30, turn: 10 } }), LB2('gone', 20, 200, 200, 30, { hidden: true })] };
+    for (const w of [390, 1240]) {
+      const fs3 = await show({ id: 'form', name: 'Form', views: ['home'], names: {}, view: 'home', v: fv, why: null, art: {}, groups: null, parts: fp2 }, w), fn3 = fs3.failed ? [] : fs3.L.nodes;
+      const one = fn3.find(n => n.tf === 'uf0'), two = fn3.find(n => n.tf === 'uf2'), note = fn3.find(n => n.vm && n.vm.k === 'part1:n'), stg = fn3.find(n => Array.isArray(n.stage));
+      const k = one ? one.hit[2] / 300 : 0, fsz = (() => { const b = fn3.find(n => n.vm && n.vm.t === 'field'); return b ? null : null; })();
+      C.ok('...at ' + w + ': a Field alone on its layer is a box to type into filling the layer\'s box (uf0), its live field sized to it and drawing no box of its own (nothing is drawn under the live field, which shows the value)',
+        !fs3.failed && !!one && Math.abs(one.hit[3] / one.hit[2] - 40 / 300) < 0.01 && one.tfArt === true && one.tfSize > 0 && one.tfSize <= 16 && one.tfPad > 0 && one.items.length === 0 && one.ph === 'Your name', JSON.stringify(one ? [one.hit, one.tfSize, one.tfPad, one.items] : fs3.records));
+      C.ok('...at ' + w + ': a Field on a layer with other parts is one line of its stack, under them, inside the layer\'s box; one on a turned layer is left out, saying why; one on a hidden layer is left out with it',
+        !!two && !!note && two.hit[1] > note.items[0][2] - 20 && two.hit[1] + two.hit[3] <= one.hit[1] + (110 - 20) * k + 0.75 && two.hit[2] > 0 && Math.abs(two.hit[2] - 300 * k) < 0.75
+        && !fn3.some(n => n.tf === 'uf3' || n.tf === 'uf4') && texts(fs3.L).includes('Field tilt is placed on Tilt, which is turned; a part sits only on a layer that is not turned.') && !texts(fs3.L).some(t => /Gone/.test(t)), JSON.stringify(two ? [two.hit, note && note.items[0], k] : null));
+    }
+    C.ok('...the shell lays the live field over a placed Field at the size its box was drawn, with no box or border of its own',
+      /const sty=n\.tfArt\?Object\.assign\(\{\},window\.Exp7VM\.fieldStyle\(V\.L\.tokens\),\{size:n\.tfSize,pad:n\.tfPad,bg:0,border:0\}\):window\.Exp7VM\.fieldStyle\(V\.L\.tokens\);/.test(fn1('userAppFields')));
+    /* the sealed backup, on the shell's own text */
+    const files = new Map(); let shaN = 0; const ghLog = [];
+    const gh = async (p, o) => { o = o || {}; const m = o.method || 'GET', path = decodeURIComponent(p.split('?')[0].replace(/^\/repos\/tester\/atlas\/contents\//, '')); ghLog.push(m + ' ' + path + (o.body && o.body.sha ? ' sha=' + o.body.sha : ''));
+      const f = files.get(path);
+      if (m === 'GET') { if (!f) return { ok: false, status: 404, data: null, sha: null }; return o.raw ? { ok: true, status: 200, data: f.text } : { ok: true, status: 200, data: { sha: f.sha }, sha: f.sha }; }
+      if (m === 'PUT') { if (f && o.body.sha !== f.sha) return { ok: false, status: 409, data: null }; if (!f && o.body.sha) return { ok: false, status: 422, data: null };
+        const text = Buffer.from(o.body.content, 'base64').toString('utf8'), sha = 's' + (++shaN); files.set(path, { text, sha }); return { ok: true, status: f ? 200 : 201, data: { content: { sha } } }; }
+      return { ok: false, status: 405 }; };
+    const idbs = new Map();
+    const indexedDB = { open(name) { const q = {}; setTimeout(() => { if (!idbs.has(name)) idbs.set(name, new Map()); const store = idbs.get(name);
+      q.result = { objectStoreNames: { contains: () => true }, createObjectStore() {}, close() {}, transaction() { const t = {}; t.objectStore = () => ({ get: k => { const r = {}; setTimeout(() => { r.result = store.get(k); r.onsuccess && r.onsuccess(); }, 0); return r; },
+        put: (v, k) => { const r = {}; setTimeout(() => { store.set(k, v); r.onsuccess && r.onsuccess(); t.oncomplete && t.oncomplete(); }, 0); return r; } }); return t; } }; q.onsuccess && q.onsuccess(); }, 0); return q; } };
+    const u8b64 = u => Buffer.from(u).toString('base64'), b64u8 = b => new Uint8Array(Buffer.from(b, 'base64')), b64url = u => u8b64(u).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+      unb64url = s0 => b64u8(String(s0).replace(/-/g, '+').replace(/_/g, '/'));
+    const bn = ['ubPath', 'ubRepo', 'ubDb', 'ubKv', 'ubLoadKey', 'ubStoreKey', 'ubCode', 'ubParseCode', 'ubDevice', 'ubAad', 'ubSeal', 'ubOpen', 'ubState', 'ubSay', 'ubView', 'ubPut', 'ubMeta', 'ubPush', 'ubQueue', 'ubCheck', 'ubRestore', 'ubReplace', 'ubUseCode', 'ubAct',
+      'bsKeyId', 'bsGzip', 'bsGunzip', 'bsTime', 'b64', 'hex', 'userAppBig'];
+    const bsrc = 'const UB_DB="exp7-apps-sync-v1",UB_FMT="exp7-app-backup/1",UB_PREFIX="exp7-apps-key-1",SEAL2="exp7-sealed/2",SHELL_VERSION="test";\nconst UB={key:null,keyId:null,note:{},typed:"",q:Promise.resolve()};\n' + bn.map(fn1).join('\n');
+    const mkB = () => { const env = { draws: 0, kept: [], aside: [], mounts: 0, recs: [] }, UA = { id: 'app1', trial: null, none: false }, S = { cfg: { owner: 'tester', repo: 'atlas', branch: 'main', tok: 'made-up-token' } };
+      const local = { atlas: { name: 'Ann' } };
+      const f = new Function('window', 'Exp7Codec', 'Exp7Fail', 'indexedDB', 'gh', 'S', 'UA', 'rec', 'userAppDraw', 'userAppAtlas', 'userAppKeep', 'userAppKeepAs', 'userAppMount', 'u8b64', 'b64u8', 'b64url', 'unb64url', 'navigator',
+        bsrc + '\nreturn {' + bn.join(',') + ', UB};')({ Exp7Codec: W.Exp7Codec, Exp7Fail: F }, W.Exp7Codec, F, indexedDB, gh, S, UA, (k, st, d) => env.recs.push(k + ':' + st), () => { env.draws++; },
+        async () => ({ atlas: JSON.parse(JSON.stringify(local.atlas)), none: false }), async (id, a) => { env.kept.push([id, JSON.stringify(a)]); local.atlas = a; return true; }, async (id, k, a) => { env.aside.push([id, k, JSON.stringify(a)]); return true; },
+        async () => { env.mounts++; }, u8b64, b64u8, b64url, unb64url, { clipboard: { writeText: async t => { env.copied = t; } } });
+      return { f, env, UA, S, local }; };
+    idbs.clear(); files.clear();
+    const A1 = mkB(); await A1.f.ubPush('app1', { name: 'Ann', list: [1, 2] });
+    const path1 = 'exp7-app-v1/apps/app1/atlas.sealed.json', sealed1 = files.get(path1), h1 = sealed1 ? JSON.parse(sealed1.text) : null;
+    C.ok('the backup: a first change on a computer with no key, the repo having no backup of the app: a key is made and the app\'s data is put, sealed, at exp7-app-v1/apps/app1/atlas.sealed.json (no sha); Budget\'s file is not touched',
+      !!h1 && h1.format === 'exp7-sealed/2' && h1.app === 'userapp:app1' && h1.cipher.name === 'AES-GCM' && typeof h1.ct === 'string' && !/Ann/.test(sealed1.text) && A1.f.UB.keyId && h1.key.id === A1.f.UB.keyId
+      && ghLog.filter(x => /^PUT/.test(x)).join() === 'PUT ' + path1 && !ghLog.some(x => /budget/.test(x)) && idbs.has('exp7-apps-sync-v1') && !idbs.has('budget-app-v1') && A1.f.UB.note.app1.line.startsWith('Kept on this computer and backed up to tester/atlas at '), JSON.stringify([ghLog, A1.f.UB.note]));
+    const opened = await A1.f.ubOpen('app1', sealed1.text, A1.f.UB.key);
+    let asOther = null; try { await A1.f.ubOpen('app2', sealed1.text, A1.f.UB.key); } catch (e) { asOther = e.message; }
+    let wrongKey = null; try { await A1.f.ubOpen('app1', sealed1.text, crypto.getRandomValues(new Uint8Array(32))); } catch (e) { wrongKey = e.message; }
+    const relabel = JSON.parse(sealed1.text); relabel.app = 'userapp:app2'; let moved = null; try { await A1.f.ubOpen('app2', JSON.stringify(relabel), A1.f.UB.key); } catch (e) { moved = e.message; }
+    C.ok('...the backup opens with the key as E7C2 exp7-app-backup/1 (format, app, savedAt, device, shell, atlas) and holds the data; it does not open as another app, even relabelled (the header is bound into the sealing), nor with another key',
+      opened.format === 'exp7-app-backup/1' && opened.app === 'app1' && JSON.stringify(opened.atlas) === '{"name":"Ann","list":[1,2]}' && /^device-[0-9a-f]{6}$/.test(opened.device)
+      && asOther === 'the file in your atlas repo is not a sealed backup of this app' && wrongKey === "this computer's key does not open the backup" && moved === "this computer's key does not open the backup", JSON.stringify([opened, asOther, wrongKey, moved]));
+    ghLog.length = 0; await A1.f.ubPush('app1', { name: 'Bo' });
+    C.ok('...the next change replaces it, naming the file it had (its sha)', ghLog.filter(x => /^PUT/.test(x)).join() === 'PUT ' + path1 + ' sha=s1' && files.get(path1).sha === 's2', JSON.stringify(ghLog));
+    /* another computer changed it */
+    files.set(path1, { text: files.get(path1).text, sha: 'elsewhere' }); ghLog.length = 0; await A1.f.ubPush('app1', { name: 'Cy' });
+    const n1 = A1.f.UB.note.app1, v1 = A1.f.ubView('app1');
+    ghLog.length = 0; await A1.f.ubPush('app1', { name: 'Di' });
+    C.ok('...when the backup changed elsewhere, nothing is replaced: it says so, offers Restore and Replace, and later changes are not pushed until one is chosen',
+      n1.kind === 'conflict' && n1.bad && /changed elsewhere, so it was not replaced/.test(n1.line) && v1.acts.join() === 'restore,replace,copy' && files.get(path1).sha === 'elsewhere' && ghLog.length === 0, JSON.stringify([n1, v1, ghLog]));
+    /* Restore: the backup (Bo) becomes this computer's data, what was here is put aside first */
+    await A1.f.ubRestore('app1');
+    C.ok('...Restore keeps this computer\'s data aside (atlas.beforeRestore), keeps the backup\'s data as the app\'s, opens the app again and pushes again from then on',
+      A1.env.aside.length === 1 && A1.env.aside[0][1] === 'atlas.beforeRestore' && JSON.stringify(A1.local.atlas) === '{"name":"Bo"}' && A1.env.mounts === 1 && /^Restored from the backup saved /.test(A1.f.UB.note.app1.line), JSON.stringify([A1.env, A1.f.UB.note]));
+    ghLog.length = 0; await A1.f.ubPush('app1', { name: 'Ed' });
+    C.ok('...after Restore the next change is backed up over it', ghLog.filter(x => /^PUT/.test(x)).join() === 'PUT ' + path1 + ' sha=elsewhere', JSON.stringify(ghLog));
+    /* Replace */
+    files.set(path1, { text: files.get(path1).text, sha: 'again' }); await A1.f.ubPush('app1', { name: 'Fi' }); ghLog.length = 0; await A1.f.ubReplace('app1');
+    C.ok('...Replace puts this computer\'s data over the backup that differs', ghLog.filter(x => /^PUT/.test(x)).join() === 'PUT ' + path1 + ' sha=again' && JSON.parse(files.get(path1).text).app === 'userapp:app1' && A1.f.UB.note.app1.kind === null, JSON.stringify(ghLog));
+    /* this computer's data cleared (its key and its record of the last push kept): the backup is offered, not called backed up */
+    { const A2 = mkB(); await A2.f.ubCheck('app1', true); const na = A2.f.UB.note.app1; await A2.f.ubCheck('app1', false); const nb0 = A2.f.UB.note.app1;
+      C.ok('...with no data here (its storage cleared) the backup is offered with Restore even though this computer pushed it last; with data that matches the last push it says it is backed up',
+        na.kind === 'available' && /Restore it to use it here/.test(na.line) && nb0.kind === null && /^Backed up to tester\/atlas/.test(nb0.line), JSON.stringify([na, nb0])); }
+    /* a second computer: no key; then the code */
+    const code = await A1.f.ubCode(); idbs.delete('exp7-apps-sync-v1');
+    const B1 = mkB(); B1.UA.none = true; await B1.f.ubCheck('app1', true); const nb = B1.f.UB.note.app1;
+    B1.f.UB.typed = 'exp7-apps-key-1.not-a-code'; await B1.f.ubUseCode('app1'); const bad = B1.f.UB.note.app1;
+    B1.f.UB.typed = code; await B1.f.ubUseCode('app1'); const nb2 = B1.f.UB.note.app1;
+    await B1.f.ubRestore('app1');
+    C.ok('...on another computer with no key it asks for the key code, refuses one that is not a code, takes the code, then offers Restore (its data was empty), and Restore brings the data over',
+      /^exp7-apps-key-1\.[A-Za-z0-9_-]{43}\.[0-9a-f]{6}$/.test(code) && nb.kind === 'key' && /no key for/.test(nb.line) && bad.kind === 'key' && /not a key code/.test(bad.line) && nb2.kind === 'available' && B1.f.UB.keyId === A1.f.UB.keyId
+      && JSON.stringify(B1.local.atlas) === JSON.stringify(A1.local.atlas), JSON.stringify([nb, bad, nb2, B1.local]));
+    const other = new Uint8Array(32).fill(7); B1.f.UB.typed = 'exp7-apps-key-1.' + b64url(other) + '.' + (await B1.f.bsKeyId(other)).slice(0, 6); await B1.f.ubUseCode('app1');
+    C.ok('...a computer that has a key does not take a different code (its other apps\' backups would no longer open)', /already has another key/.test(B1.f.UB.note.app1.line) && B1.f.UB.keyId === A1.f.UB.keyId);
+    F.clear(); let sealFail = null; try { await A1.f.ubSeal('app1', { f() {} }); } catch (e) { sealFail = e.message; }
+    C.ok('...data E7C2 cannot hold is not sealed (recorded): the backup is not changed', /could not be written as E7C2/.test(sealFail) && recs().some(x => /exp7-app-backup\/1/.test(x)), JSON.stringify([sealFail, recs()]));
+    C.ok('the shell backs up after each change kept (not while a change is tried), checks the backup when the app opens, and its buttons (Restore, Replace, Copy key code, Use key code) are userapp:backup acts',
+      /UA\.said=null;if\(!UA\.trial\)ubQueue\(id,next\);/.test(fn1('userAppFire')) && /if\(!UA\.trial&&!da\.why\)ubCheck\(id,UA\.none\)/.test(sh1) && /const bk=\/\^userapp:backup:\(restore\|replace\|copy\|code\)\$\/\.exec\(a\);if\(bk\)return ubAct\(bk\[1\]\);/.test(fn1('userAppAct'))
+      && /backup:UA\.trial\|\|!S\.cfg\?null:ubView\(a\.id\)/.test(sh1));
+    const bsh = await show({ id: 'app1', name: 'App', views: ['home'], names: {}, view: 'home', v: { name: 'Home', layers: [] }, why: null, art: {}, groups: null, parts: [], backup: { line: 'The backup differs.', bad: true, kind: 'key', acts: ['restore', 'replace', 'copy', 'nope'] } }, 390);
+    C.ok('...the app screen shows the backup\'s line, a key code box with Use key code, and the buttons it offers (an act it does not know is left out)', !bsh.failed && texts(bsh.L).includes('The backup differs.')
+      && ['userapp:backup:code', 'userapp:backup:restore', 'userapp:backup:replace', 'userapp:backup:copy'].every(a => bsh.hits.includes(a)) && !bsh.hits.some(a => /nope/.test(a)) && bsh.L.nodes.some(n => n.tf === 'ubk'), JSON.stringify(bsh.failed ? bsh.records : bsh.hits));
+  }
 
   return C;
 }

@@ -19,7 +19,7 @@ const same = (a, b) => a.length === b.length && Array.from(a).every((v, i) => (N
 export async function layerResident(load) {
   const C = Checks('resident'), W = await load({ patch: expose }), F = W.Exp7Fail, L = W.Exp7Lang, K = W.Exp7Codec;
   await L.ready;
-  C.ok('the lean says 1.8.183 and has Exp7Lang.scoreRows, Exp7Lang.resident and Exp7Codec', /SHELL_VERSION="1\.8\.(18[3-9]|19\d)"/.test(W.__blocks.map(b => b.code).join('\n')) && typeof L.scoreRows === 'function' && typeof L.resident === 'function' && !!K);
+  C.ok('the lean says 1.8.183 and has Exp7Lang.scoreRows, Exp7Lang.resident and Exp7Codec', /SHELL_VERSION="1\.8\.(18[3-9]|19\d|2\d\d)"/.test(W.__blocks.map(b => b.code).join('\n')) && typeof L.scoreRows === 'function' && typeof L.resident === 'function' && !!K);
   const built = JSON.parse(W.document.getElementById('builtin-apps').textContent), apps = W.Exp7AtlasApps.load({ builtIn: built.apps, atlas: [] });
   const bc = apps.apps.budget.circuit;
   const cost = () => ({ items: { rent: { name: 'Rent', values: { amount: -900 } } }, joys: {}, components: { costs: { items: [] }, cal: { items: ['item:rent'] } }, meta: { calId: 'cal', boardIds: { expense: 'costs' } } });

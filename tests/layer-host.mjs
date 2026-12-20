@@ -75,5 +75,22 @@ export async function layerHost(load) {
   F.clear();
   v = F.context('test.host.sync', () => L.score(c, 'Job', { K: 'a' }, {}), () => {});
   C.ok('the synchronous score of a function that awaits a job fails (PENDING), recorded: it never waits', v === F.FAIL && recs().some(r => /^CIRCUIT_FAILED test\.host\.sync .*PENDING, host job a has no answer yet/.test(r)), JSON.stringify([v, recs()]));
+  /* 1.8.200 (Matthew 2026-12-20, his brief's step 2): a kept atlas's scoreAsync and proposeAsync answer exactly as the
+   * whole-atlas ones do, and send the atlas whole once, not on every round */
+  { const A0 = { total: 1.5, log: ['x'] }, K = L.keep(c, JSON.parse(JSON.stringify(A0))), J2 = job => job === 'ok' ? [2, 3] : job === 'a' ? [1.5, 2] : job === 'b' ? [3] : Promise.reject(new Error('no ' + job));
+    F.clear(); const w1 = await L.scoreAsync(c, 'Both', {}, A0, J2), wr = recs();
+    F.clear(); const k1 = await K.scoreAsync('Both', {}, J2), kr = recs(), s1 = K.stats();
+    const k2 = await K.scoreAsync('Both', {}, J2), s2 = K.stats();
+    C.ok('1.8.200: K.scoreAsync answers as scoreAsync (6.5, the same records) over several rounds, with the atlas sent whole once; a second call sends none', w1 === 6.5 && k1 === 6.5 && k2 === 6.5 && JSON.stringify(wr) === JSON.stringify(kr)
+      && s1.sends === 1 && s1.calls >= 2 && s2.sends === 1 && s2.calls > s1.calls, JSON.stringify([w1, k1, k2, s1, s2, wr, kr]));
+    F.clear(); const wp = await L.proposeAsync(c, 'E', {}, A0, J2), wpr = recs();
+    F.clear(); const kp = await K.proposeAsync('E', {}, J2), kpr = recs(), s3 = K.stats();
+    C.ok('...K.proposeAsync gives the same ops, counts and records as proposeAsync (a spawned job that fails fails only its task), still with one whole send', wp !== F.FAIL && JSON.stringify(wp) === JSON.stringify(kp) && JSON.stringify(wpr) === JSON.stringify(kpr)
+      && kp.ops.length === 1 && kp.ops[0].path === 'total' && s3.sends === 1, JSON.stringify([wp, kp, wpr, kpr, s3]));
+    const A1 = JSON.parse(JSON.stringify(K.atlas())), put = L.apply(A1); kp.ops.forEach(o => put(o)); K.adopt(A1, kp.ops);
+    const k3 = await K.scoreAsync('Both', {}, J2), s4 = K.stats();
+    C.ok('...after adopt (the host\'s new atlas, the same ops) the kept copy is still in step: equal to the host\'s, no whole send', k3 === 6.5 && K.atlas() === A1 && K.check() === true && s4.sends === 1 && A1.total === 5, JSON.stringify([s4, A1]));
+    F.clear(); const bad = await K.scoreAsync('Both', undefined, J2);
+    C.ok('...a call with no args fails, recorded, as the whole-atlas one does', bad === F.FAIL && recs().some(x => /score needs args/.test(x))); }
   return C;
 }
