@@ -47,6 +47,15 @@ const CONTENT = Object.freeze({
 });
 ```
 
+## The platform's release: `ue6-main` (1.8.199)
+
+The viewer reads the platform the way the launchers do: the tip of `PLATFORM.ref`, then `exp7-platform/release.json` and
+the lean at that commit, SHA-256 checked. exp7-platform is now a fork of Unreal Engine whose default branch is `ue6-main`
+and has no `main`, and 1.8.198 moved the three launchers but missed this file, so a viewer opened from it said the platform
+was unavailable. From 1.8.199 `PLATFORM.ref` is `ue6-main`. `CONTENT.ref` is unchanged: it is the atlas repo's own branch
+(`main` when none is given), since an atlas repo such as `exp7-app-data` still has `main`. A viewer file saved before 1.8.199
+keeps reading the platform's `main` until it is replaced by the new one.
+
 ## Atlas repo layout (public) [REQ]
 
 Aligned with the platform's atlas paths (1.8.136+):

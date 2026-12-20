@@ -7,4 +7,5 @@ An app's parts can now sit on the layers of its view, over their art, and a Line
 3. Try it: the heading and as-of sit on the band, each amount ends at the rows box's right edge, and pressing anywhere on the button layer adds a row.
 4. Add rows until the box is full: they get smaller and stay inside it.
 5. Approve, open the app on the Mac and on the iPhone, and check the same there.
-6. Tell me if any text spills out of its layer, or a press on the button layer does nothing.
+6. Replace your saved public viewer file with the 1.8.199 one and open it: it should open the Christmas party view (it read the platform from `main` before, which is gone).
+7. Tell me if any text spills out of its layer, a press on the button layer does nothing, or the viewer says the platform is unavailable.
