@@ -612,6 +612,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (an idea for later: an Exp7 fork of UE6)
+
+- Matthew, 2026-12-20, his words: "With the new unreal eula we can actually make our fork of ue6 and improve it / customize it combine it with our exp7 project contributing back to unreal engine 6, I like that".
+- His idea, noted for later. It is not a build task: nothing is built from it now, and the composer work goes on as before.
+- He says the other bot (Ash) is already installing UE6.
+- Not checked here: what the new EULA allows. Until he decides otherwise, the Nov 22 decision above stands: UE6 is a private reference, and no Epic code is copied into his repos.
+
 ### 2026-12-20 CT, Claude (your agent writes an app's logic, 1.8.194)
 
 - Matthew, 2026-12-20: "ok make sure your versioning is up to date, then", answering whether the composer should write an app's logic next. Main and these notes were read first: main was 1.8.193 in all three repos and no other PR was open, so this is 1.8.194.
