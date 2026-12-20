@@ -44,7 +44,7 @@ export async function layerExec(load) {
   const C = Checks('exec');
   const fresh = async () => { const W = await load(); await W.Exp7Lang.ready; const c = W.Exp7Fail.context('t', () => W.Exp7Lang.load('ex', SRC, [], [], []), () => {}); return { W, F: W.Exp7Fail, L: W.Exp7Lang, X: W.Exp7Exec, c }; };
   let { W, F, L, X, c } = await fresh();
-  C.ok('the lean has Exp7Exec and says 1.8.182 or later', !!X && typeof X.scoreColumns === 'function' && /SHELL_VERSION="1\.8\.(18[2-9]|19\d)"/.test(require_text(W)));
+  C.ok('the lean has Exp7Exec and says 1.8.182 or later', !!X && typeof X.scoreColumns === 'function' && /SHELL_VERSION="1\.8\.(18[2-9]|19\d|2\d\d)"/.test(require_text(W)));
   C.ok('the test circuit loads', c !== F.FAIL, JSON.stringify(F.records()));
   const T = X.tiers();
   C.ok('tiers: 1 ready, 2 not started, 3 off with the reason (no JRender GPU in Node)', T[1].ok && T[2].state === 'unknown' && !T[3].ok && /no GPU context/.test(T[3].why), JSON.stringify(T));

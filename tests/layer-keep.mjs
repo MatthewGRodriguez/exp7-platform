@@ -15,7 +15,7 @@ import { Checks } from './lib/check.mjs';
 export async function layerKeep(load) {
   const C = Checks('keep'), W = await load(), F = W.Exp7Fail, L = W.Exp7Lang, J = W.Exp7Journal;
   await L.ready;
-  C.ok('the lean is 1.8.185+ and has Exp7Lang.keep and Exp7Journal.budgetSynced', /SHELL_VERSION="1\.8\.(18[5-9]|19\d)"/.test(W.__blocks.map(b => b.code).join('\n')) && typeof L.keep === 'function' && typeof J.budgetSynced === 'function');
+  C.ok('the lean is 1.8.185+ and has Exp7Lang.keep and Exp7Journal.budgetSynced', /SHELL_VERSION="1\.8\.(18[5-9]|19\d|2\d\d)"/.test(W.__blocks.map(b => b.code).join('\n')) && typeof L.keep === 'function' && typeof J.budgetSynced === 'function');
   const recs = () => F.records().map(r => r.code + ' ' + r.context + ' ' + r.detail);
   const SRC = 'item := struct{name:string, amount:int}\natlas := struct{items:[string]item, total:int, log:[]string}\n' +
     'Add(K:string, N:int)<transacts><decides>:void =\n  set Atlas.total += N\n  set Atlas.log += array{K}\n  N > 0\n  set Atlas.items[K] = item{name := K, amount := N}\n' +
