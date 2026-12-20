@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (the cash list made in the composer, and a field to type into, 1.8.196)
+
+- Matthew, 2026-12-20, "Start it": a first piece of Budget made in the composer alone, to list what is missing. Made Budget's cash and owned list (made-up data) on main 1.8.195, in Chrome on his Mac: items grouped Cash and Owned with amounts, as-of dates and totals, and an Add button. It works, with six gaps: (1) nothing to type into; (2) Buttons pass no values (what was typed, which row); (3) parts stack in one column under the art in the platform's look (no right-aligned amount column, look not swappable); (4) no today and no date picker, dates show as YYYY-MM-DD; (5) the paused Budget still owns its saved parts (items, joys, components), so an app made in the composer can't own those names; (6) money formatting took about 20 circuit lines (no number formatting).
+- His answer, his words: "Do each one like you did before as a individual test for features for the composer". So each gap is its own release with its own throwaway test app, in that order, numbered from main and these notes each time.
+- Done in 1.8.196 (gap 1; main and these notes read first: main was 1.8.195 in all three repos): an app's screens gain Field { key, label, value, kind, fires, arg }, a box to type into. Enter fires its event with one argument, arg: a text Field's text as it is (at most 200 characters), a number Field's number written out as a float. Other text fires nothing, recorded, and a muted line says why. The composer refuses a Field whose event has no handler, or a handler that takes another parameter or type. Buttons are unchanged. Composer 11, language 15, no Rust change.
+- Chrome check on his Mac (made-up app with Your name and Saved): typing and Enter kept the name and the amount, 12a was refused with a line saying why, Approve, and the app kept what was typed across a reopen. No other failures.
+- Next: gap 2, Buttons that pass values, once he merges this.
+
 ### 2026-12-20 CT, Claude (pages, the layers an app's data shows, 1.8.195)
 
 - Matthew, 2026-12-14: "one of the test apps should be about a layer feature where layers can hide, because that means we can have pages where each page is a overlapping layer that just hides or shows, not just layers but groups"; 2026-12-20, "Start it" (main and these notes read first: main was 1.8.194 in all three repos, so this is 1.8.195).
