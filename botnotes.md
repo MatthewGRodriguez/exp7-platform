@@ -612,6 +612,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (pages, the layers an app's data shows, 1.8.195)
+
+- Matthew, 2026-12-14: "one of the test apps should be about a layer feature where layers can hide, because that means we can have pages where each page is a overlapping layer that just hides or shows, not just layers but groups"; 2026-12-20, "Start it" (main and these notes read first: main was 1.8.194 in all three repos, so this is 1.8.195).
+- Done in 1.8.195 (composer 11, language 15, no Rust change): a screen of an app's screens file may have shows, { LAYER: condition }. While the app runs, each layer it names (an art layer or a copy of a group) is drawn when its condition holds in the screen's scope and left out when not; the others are drawn as the view says. Pages are overlapping layers, picked by the app's data and switched by its Buttons.
+- Strict fail and carry on: bad shows fails the screens file alone; a condition that fails leaves its layer out, recorded; the composer refuses a result whose shows names a layer the view does not have.
+- Chrome check on his Mac (made-up two-page app): Try it showed one page at a time and Next page / Back switched them on the copy; after Approve the app switched pages on its own data and reopened on the page it was left on. No failures.
+- Next: to decide with Matthew.
+
 ### 2026-12-20 CT, Claude (an idea for later: an Exp7 fork of UE6)
 
 - Matthew, 2026-12-20, his words: "With the new unreal eula we can actually make our fork of ue6 and improve it / customize it combine it with our exp7 project contributing back to unreal engine 6, I like that".
