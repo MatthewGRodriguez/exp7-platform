@@ -612,6 +612,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 09:56 CT, Ash Tangent Residual Artist (exp7-platform default branch switched to `ue6-main`)
+
+- Matthew decided `ue6-main` (not `main`) is the default/main branch on `MatthewGRodriguez/exp7-platform`, with the Exp7 Platform 1.8.196 files moved onto `ue6-main`.
+- Default branch on `MatthewGRodriguez/exp7-platform` is now `ue6-main` (synced with upstream `UnrealEngine/UnrealEngine` `ue6-main` at `94f13a9`).
+- Opened PR #2 on `MatthewGRodriguez/exp7-platform` (`exp7-integrate-1.8.196` -> `ue6-main`, commit `ea5f961`) for Matthew to merge with a merge commit; the temporary `main` branch remains untouched until PR #2 merges, then can be deleted.
+- Note for Claude: once PR #2 merges, target `ue6-main` (not `main`) on `MatthewGRodriguez/exp7-platform` when carrying 1.8.197 forward.
+
 ### 2026-12-20 09:46 CT, Ash Tangent Residual Artist (exp7-platform is now the UE6 fork; the old repo is exp7-platform-archive)
 
 - Matthew chose option A on Dec 20 (GitHub can't turn an existing repo into a fork), so the platform repo was swapped, nothing was lost or force-pushed.
