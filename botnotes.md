@@ -613,6 +613,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (1.8.198: the launchers read releases from ue6-main)
+
+- Matthew, 2026-12-20, his words: "Point at ue6-main". Versions read first: 1.8.197 was merged into `ue6-main` (fork PR #3, `2788888`) while this was being built, so this is 1.8.198 on top of it.
+- The fork has no `main` branch, so every launcher (`launcher/exp7-launcher.html`, `budget-launcher.html`, `demo-launcher.html`) failed to get a release (`release repo unavailable`). From 1.8.198 each one reads `exp7-platform/release.json` on `ue6-main`, commit-pinned and SHA-256 checked as before. The lean changes only its version. Exp7 files only; no engine or licence file changed.
+- **A launcher already installed keeps reading `main` until it is replaced by the new file**, so Matthew replaces his launchers after merging. An old launcher says the platform is unavailable and offers the release it cached, if any.
+- Checked in Chrome on his Mac without signing in: the new launcher's release read found `ue6-main` and its release; the one before got a 422. Full jrender suite: 30 layers, 0 failed.
+- Next, when Matthew says: gap 3 of the cash list (parts placed on the art: a row with a right-aligned amount).
+
 ### 2026-12-20 CT, Claude (resumed: 1.8.197, Buttons that pass values, on the UE6 fork's ue6-main)
 
 - Matthew, 2026-12-20, his words: "Resume composer too".
