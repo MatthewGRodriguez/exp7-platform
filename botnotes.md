@@ -613,6 +613,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (1.8.201: the paused apps out of the lean)
+
+- Matthew, 2026-12-20, his words: "Paused blocks out", then his fuller brief. Versions read first: `ue6-main` is 1.8.200 (fork PR #6, `0cd0702`), so this is 1.8.201. Exp7 files only; no engine or licence file changed.
+- The lean is 2,604,223 B (1.8.200: 4,188,146 B, -37.8%). The paused apps' packages (the old demo and Budget's page) and Budget's own scripts and data are in `exp7-platform/exp7-paused-apps.json`, named by its SHA-256 in the lean and in `release.json`, read only when a paused app or a Budget copy or instance in the composer opens. No launcher change. `art-exp7-views` stays: it is the composer's own art pack.
+- Trace in Chrome on his Mac: the composer, a made-up app (real typing) and the viewer (view1, and the Christmas party plan zoomed) run with none of Budget's code. It found one hidden link, the text fields calling `views-host`'s `guardTextFieldPointer`; the shell has its own now. Reading the paused file and running Budget's scripts worked in Chrome too.
+- Measured on his Mac: fetch 85 to 62 ms, frame load 45 to 38 ms, composer ready 75 to 68 ms, and no 2.4 ms hash at start.
+- The composer's prompt asks for maps changed one entry at a time, or lists by `+=`/`-=` (one change to 2,000 entries: 71 B of ops and 0.06 ms, against 59,824 B and 6.97 ms for the whole list set again). Backups keep the 2^53 guard, now also checked when an app's data is saved.
+- Step 1 of his brief (GPU_MIN from the sweep, Safari, iPhone and Shortcuts fixes) waits on his device results (`docs/user-hw-1.8.200.md`, now with part 5).
+
 ### 2026-12-20 CT, Claude (composer integration with UE6, research only)
 
 Matthew's ask (Dec 20), his words: "since we are forking unreal we can assume it's a requirement for the platforms that can use the composer app, not a requirement for the platforms that run exp7", and look at Unreal's render features, creation features and built-in MCP. **Research only; nothing built.** Read from ue6-main's paths (no Epic code copied here), public pages and the Mac session's results.
