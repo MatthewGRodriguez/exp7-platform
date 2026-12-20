@@ -1,11 +1,11 @@
 {
  "format": "exp7-build-manifest/1",
  "lean": {
-  "version": "1.8.200",
-  "bytes": 4188146,
-  "sha256": "a2dbb49a7d7931c741d6e972b9960650fdd0e4e816c7fbc1c7b1faf514befa8f"
+  "version": "1.8.201",
+  "bytes": 2604223,
+  "sha256": "85344e8cadfc4f7d55b4f7694c9434d8fbd4c193bf0c0ea7c09f67043e3c61e0"
  },
- "exp7_jrender_commit": "3ed8de4da39c3fa9193a108dd93ed42699d434cb",
+ "exp7_jrender_commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
  "exp7_jrender_dirty": false,
  "labels": {
   "JR_WASM_BYTES": {
@@ -103,54 +103,6 @@
    }
   },
   {
-   "block": "atlas",
-   "type": "text/javascript",
-   "bytes": 23266,
-   "sha256": "e105fa94a9dd9ff12563db0d5db2ef81541aeeace33b171be2ed650a6e179a41",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "authored_in_lean": true,
-    "same": null
-   }
-  },
-  {
-   "block": "eval",
-   "type": "text/javascript",
-   "bytes": 51242,
-   "sha256": "123ecb8281c5f5996a31e3ba4739b5cd99b3c95dcdbce2677189614811cfd2e0",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "authored_in_lean": true,
-    "same": null
-   }
-  },
-  {
-   "block": "budget-rules",
-   "type": "text/javascript",
-   "bytes": 9454,
-   "sha256": "0e30c4d4903267d9c15d2a5dd0d7ba99db0004b55e477476b8e71f78438a7c56",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "authored_in_lean": true,
-    "same": null
-   }
-  },
-  {
-   "block": "runtime-factory",
-   "type": "text/javascript",
-   "bytes": 9381,
-   "sha256": "38d26cde16e56961c3a3745d14a03d30da62dde02e73e71525e46461848daa51",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "authored_in_lean": true,
-    "same": null
-   }
-  },
-  {
    "block": "jrender",
    "type": "text/javascript",
    "bytes": 94548,
@@ -158,7 +110,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/jrender.js",
-    "commit": "3ed8de4da39c3fa9193a108dd93ed42699d434cb",
+    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
     "dirty": false,
     "file_sha256": "621a886a8ebe6922fe055cd0484f96a496fee6909a0c7d5440a6fdc708843ca3",
     "same": true
@@ -184,7 +136,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/jrender-images.js",
-    "commit": "3ed8de4da39c3fa9193a108dd93ed42699d434cb",
+    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
     "dirty": false,
     "file_sha256": "64bbfb9881574aed338553452aaa1a03e68164fc3155b8722ed970eb22245ea4",
     "same": true
@@ -212,7 +164,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/jrender.wasm",
-    "commit": "3ed8de4da39c3fa9193a108dd93ed42699d434cb",
+    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
     "dirty": false,
     "file_sha256": "71558bd4a1cdc7dcb6624d8d4f9b6ab367e6085156690267e4680f27d10b5c7f",
     "same": true
@@ -240,7 +192,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/fonts/jr-font.jrf",
-    "commit": "3ed8de4da39c3fa9193a108dd93ed42699d434cb",
+    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
     "dirty": false,
     "file_sha256": "0e0d08f8edfae28031fc5425b4918e0659d7356248f070061272df15ee730543",
     "same": true
@@ -256,7 +208,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/fonts/jr-font-bold.jrf",
-    "commit": "3ed8de4da39c3fa9193a108dd93ed42699d434cb",
+    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
     "dirty": false,
     "file_sha256": "097b5cb8a1173ebb5f53472512d2cf742b36b3a9b9666f32b7a0f7749c5bc6ea",
     "same": true
@@ -284,7 +236,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/fonts/jr-font-ss3.jrf",
-    "commit": "3ed8de4da39c3fa9193a108dd93ed42699d434cb",
+    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
     "dirty": false,
     "file_sha256": "033108ca25378014f5c5e73844ecc9150727a52045c355ce85174ea898c63910",
     "same": true
@@ -300,7 +252,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/fonts/jr-font-ss3-semibold.jrf",
-    "commit": "3ed8de4da39c3fa9193a108dd93ed42699d434cb",
+    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
     "dirty": false,
     "file_sha256": "f7d4bef21883e2520408a9628ceeabe8f83a6340d23312f06edf403382db8c28",
     "same": true
@@ -379,42 +331,6 @@
    }
   },
   {
-   "block": "exp7-views",
-   "type": "text/javascript",
-   "bytes": 21735,
-   "sha256": "6203d20f25d79a98a529eb990b8156714a491986c42b476f989695f16a414594",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "authored_in_lean": true,
-    "same": null
-   }
-  },
-  {
-   "block": "views-host",
-   "type": "text/javascript",
-   "bytes": 145644,
-   "sha256": "1ab80db4b4e2eb44289a2bf192f04ee255a69812b746d5fdd2a3bb7b4c349754",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "authored_in_lean": true,
-    "same": null
-   }
-  },
-  {
-   "block": "budget-flows",
-   "type": "text/javascript",
-   "bytes": 100232,
-   "sha256": "6fd0de10b2545004b433caf868ae85efa60c822881f9006beabe0715e406b4e5",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "authored_in_lean": true,
-    "same": null
-   }
-  },
-  {
    "block": "design-fail",
    "type": "text/javascript",
    "bytes": 4869,
@@ -436,7 +352,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "rust/web/circuit.wasm",
-    "commit": "3ed8de4da39c3fa9193a108dd93ed42699d434cb",
+    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
     "dirty": false,
     "file_sha256": "10654cbca08f3ffbc42be1daeb854aa2bd95817ec122ca90ee779b973b386d1f",
     "same": true
@@ -551,18 +467,6 @@
    }
   },
   {
-   "block": "art-budget-journal",
-   "type": "text/plain",
-   "bytes": 87205,
-   "sha256": "4cff71e2536b73ac45e5eb5d9a0f8b6695d4622eb7ac1555e6a3fe7f57f77bea",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "generated_from": "exp7-budget-studies / exp7-app-data (generator not in exp7-jrender)",
-    "same": null
-   }
-  },
-  {
    "block": "art-exp7-views",
    "type": "text/plain",
    "bytes": 83448,
@@ -647,30 +551,6 @@
    }
   },
   {
-   "block": "screens-budget",
-   "type": "text/plain",
-   "bytes": 38058,
-   "sha256": "08ea311835eeec87a8ab357fb57db6bedb587b85db08d95056510a212296ee20",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "generated_from": "exp7-budget-studies / exp7-app-data (generator not in exp7-jrender)",
-    "same": null
-   }
-  },
-  {
-   "block": "journal-views",
-   "type": "text/javascript",
-   "bytes": 154245,
-   "sha256": "f556dc65aeb94e8e07b1aa68aa6a0fa6cfde98b8638d0ebea3f7b23c43ef35a9",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "authored_in_lean": true,
-    "same": null
-   }
-  },
-  {
    "block": "composer-bridge",
    "type": "text/plain",
    "bytes": 10582,
@@ -685,8 +565,8 @@
   {
    "block": "composer",
    "type": "text/javascript",
-   "bytes": 238635,
-   "sha256": "5c315ab0fb3215ca02b4a28cb13c7b10bc1b3abd4216b95502cb53b4527d9bd2",
+   "bytes": 239311,
+   "sha256": "4f128f3f260e029d7267d78f629f6613bb935868041f9374384dff40da78ac37",
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-platform",
     "path": "exp7-platform/exp7-platform-lean.html",
@@ -695,7 +575,7 @@
    }
   },
   {
-   "block": "script-53",
+   "block": "script-43",
    "type": "text/javascript",
    "bytes": 14039,
    "sha256": "de8e59f90fbbd3b1036901a8c8da2f389f1feb56de26605a5c6189326bca19b7",
@@ -707,34 +587,10 @@
    }
   },
   {
-   "block": "apppkg",
-   "type": "application/octet-stream",
-   "bytes": 924260,
-   "sha256": "e907816e554f5e657c370f5849b5ddfb8ab61bec48af0ccbece9327abd215a1b",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "authored_in_lean": true,
-    "same": null
-   }
-  },
-  {
-   "block": "budgetpkg",
-   "type": "application/octet-stream",
-   "bytes": 25064,
-   "sha256": "a8d4825ac68e36500812929d648a37b70d574c5fd3707391682ee267b302dba4",
-   "upstream": {
-    "repo": "MatthewGRodriguez/exp7-platform",
-    "path": "exp7-platform/exp7-platform-lean.html",
-    "authored_in_lean": true,
-    "same": null
-   }
-  },
-  {
-   "block": "script-56",
+   "block": "script-44",
    "type": "text/javascript",
-   "bytes": 250533,
-   "sha256": "8eb8fec2b5ccbd4b51404d966f8b756c71d6af0ae7c9d5b182e2bb93f30bed09",
+   "bytes": 256420,
+   "sha256": "1dc0d68d958788cf0fc0eef7b523cd0dc7f1ecf9a93765bcddbafd130d2d7417",
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-platform",
     "path": "exp7-platform/exp7-platform-lean.html",
@@ -743,5 +599,100 @@
    }
   }
  ],
+ "paused": {
+  "path": "exp7-platform/exp7-paused-apps.json",
+  "bytes": 1619110,
+  "sha256": "108a0e444ff63bec3dba8ab4d6a0f459684fa02697c310616a1fa209dc21c0dd",
+  "named_sha256": "108a0e444ff63bec3dba8ab4d6a0f459684fa02697c310616a1fa209dc21c0dd",
+  "same": true,
+  "packages": [
+   {
+    "block": "apppkg",
+    "bytes": 924260,
+    "decoded_sha256": "0f202459c64f748a0d9861c0afef4af02fdbd7054be2c5325cd430ae1592e263",
+    "named_sha256": "0f202459c64f748a0d9861c0afef4af02fdbd7054be2c5325cd430ae1592e263",
+    "same": true
+   },
+   {
+    "block": "budgetpkg",
+    "bytes": 25064,
+    "decoded_sha256": "bfb12354cfa20b4f64380420e3de4a672d0f1c4bfa086653ac5e857a29c880ff",
+    "named_sha256": "bfb12354cfa20b4f64380420e3de4a672d0f1c4bfa086653ac5e857a29c880ff",
+    "same": true
+   }
+  ],
+  "blocks": [
+   {
+    "block": "atlas",
+    "after": "jbp",
+    "bytes": 23266,
+    "sha256": "e105fa94a9dd9ff12563db0d5db2ef81541aeeace33b171be2ed650a6e179a41",
+    "same": true
+   },
+   {
+    "block": "eval",
+    "after": "jbp",
+    "bytes": 51242,
+    "sha256": "123ecb8281c5f5996a31e3ba4739b5cd99b3c95dcdbce2677189614811cfd2e0",
+    "same": true
+   },
+   {
+    "block": "budget-rules",
+    "after": "jbp",
+    "bytes": 9454,
+    "sha256": "0e30c4d4903267d9c15d2a5dd0d7ba99db0004b55e477476b8e71f78438a7c56",
+    "same": true
+   },
+   {
+    "block": "runtime-factory",
+    "after": "jbp",
+    "bytes": 9381,
+    "sha256": "38d26cde16e56961c3a3745d14a03d30da62dde02e73e71525e46461848daa51",
+    "same": true
+   },
+   {
+    "block": "exp7-views",
+    "after": "exp7-vm",
+    "bytes": 21735,
+    "sha256": "6203d20f25d79a98a529eb990b8156714a491986c42b476f989695f16a414594",
+    "same": true
+   },
+   {
+    "block": "views-host",
+    "after": "exp7-vm",
+    "bytes": 145644,
+    "sha256": "1ab80db4b4e2eb44289a2bf192f04ee255a69812b746d5fdd2a3bb7b4c349754",
+    "same": true
+   },
+   {
+    "block": "budget-flows",
+    "after": "exp7-vm",
+    "bytes": 100232,
+    "sha256": "6fd0de10b2545004b433caf868ae85efa60c822881f9006beabe0715e406b4e5",
+    "same": true
+   },
+   {
+    "block": "art-budget-journal",
+    "after": "design-art",
+    "bytes": 87205,
+    "sha256": "4cff71e2536b73ac45e5eb5d9a0f8b6695d4622eb7ac1555e6a3fe7f57f77bea",
+    "same": true
+   },
+   {
+    "block": "screens-budget",
+    "after": "design-screens",
+    "bytes": 38058,
+    "sha256": "08ea311835eeec87a8ab357fb57db6bedb587b85db08d95056510a212296ee20",
+    "same": true
+   },
+   {
+    "block": "journal-views",
+    "after": "design-screens",
+    "bytes": 154245,
+    "sha256": "f556dc65aeb94e8e07b1aa68aa6a0fa6cfde98b8638d0ebea3f7b23c43ef35a9",
+    "same": true
+   }
+  ]
+ },
  "problems": []
 }

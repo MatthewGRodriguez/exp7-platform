@@ -7,14 +7,15 @@
 
 | Field | Value |
 |-------|--------|
-| Checked | 2026-12-20 (1.8.200 on `ue6-main`'s 1.8.199) [MEAS] |
-| Branch | `claude/project-thread-18ld30` on the UE6 fork, on `ue6-main` 1.8.199 (`48061d6`, the merge of fork PR #5); 1.8.200 once merged |
-| Base commit | `48061d6` (`ue6-main`, 1.8.199) |
-| Manifest version | **1.8.200** (composer 11, language 15) |
+| Checked | 2026-12-20 (1.8.201 on `ue6-main`'s 1.8.200) [MEAS] |
+| Branch | `claude/project-thread-18ld30` on the UE6 fork, on `ue6-main` 1.8.200 (`0cd0702`, the merge of fork PR #6); 1.8.201 once merged |
+| Base commit | `0cd0702` (`ue6-main`, 1.8.200) |
+| Manifest version | **1.8.201** (composer 11, language 15) |
 | Payload | `exp7-platform/exp7-platform-lean.html` |
-| Manifest SHA-256 | `a2dbb49a7d7931c741d6e972b9960650fdd0e4e816c7fbc1c7b1faf514befa8f` (matches file bytes) |
-| Lean bytes | **4 188 146** |
-| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.191). Layers, copies of groups and sections hide or show, saved in the view (1.8.193). Your agent writes an app's circuit, the parts it owns and its screens from a brief, tried and approved in the composer (1.8.194). An app's own data picks which layers show, so its Buttons switch pages (1.8.195). An app's Field is a box to type into, and Enter gives what was typed to its circuit (1.8.196). A Button sends what was typed into a form, or which row it is on (1.8.197). The launchers read releases from the fork's `ue6-main` (1.8.198). An app's parts can sit on its view's layers, over their art, and a Line ends with its amount (1.8.199). An app's data is stored as E7C2 on a kept atlas, a Field can sit on a layer, and each app has a sealed backup in the atlas repo (1.8.200). See [circuit-language.md](./circuit-language.md), "Only the composer opens", "A person's app runs", "Layers that hide or show", "Your agent writes an app's logic", "Pages: the layers an app's data shows", "A field to type into", "Buttons that pass values" and "Parts placed on the art" |
+| Manifest SHA-256 | `85344e8cadfc4f7d55b4f7694c9434d8fbd4c193bf0c0ea7c09f67043e3c61e0` (matches file bytes) |
+| Paused apps' file | `exp7-platform/exp7-paused-apps.json`, 1,619,110 B, SHA-256 `108a0e444ff63bec3dba8ab4d6a0f459684fa02697c310616a1fa209dc21c0dd`, named in the lean and in `release.json`; read only when a paused app opens (1.8.201) |
+| Lean bytes | **2 604 223** (1.8.200: 4 188 146) |
+| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept; from 1.8.201 in `exp7-platform/exp7-paused-apps.json`, read only when needed). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.191). Layers, copies of groups and sections hide or show, saved in the view (1.8.193). Your agent writes an app's circuit, the parts it owns and its screens from a brief, tried and approved in the composer (1.8.194). An app's own data picks which layers show, so its Buttons switch pages (1.8.195). An app's Field is a box to type into, and Enter gives what was typed to its circuit (1.8.196). A Button sends what was typed into a form, or which row it is on (1.8.197). The launchers read releases from the fork's `ue6-main` (1.8.198). An app's parts can sit on its view's layers, over their art, and a Line ends with its amount (1.8.199). An app's data is stored as E7C2 on a kept atlas, a Field can sit on a layer, and each app has a sealed backup in the atlas repo (1.8.200). See [circuit-language.md](./circuit-language.md), "Only the composer opens", "A person's app runs", "Layers that hide or show", "Your agent writes an app's logic", "Pages: the layers an app's data shows", "A field to type into", "Buttons that pass values" and "Parts placed on the art" |
 | Runtime upgrade | Phase 0 is 1.8.177; phases 1 to 4 and the follow-up are 1.8.181 to 1.8.185, renumbered from the stack's 1.8.178 to 1.8.182 when they landed after main's own 1.8.178 to 1.8.180 (mapping in [version-lineage.md](./version-lineage.md), "Renumbering the runtime-upgrade stack"). See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.186.md](./user-hw-1.8.186.md) |
 | Build provenance | [build-manifest.json](./build-manifest.json): every embedded block of the lean with its size, SHA-256 and upstream (exp7-jrender `tools/build_manifest.py`) |
 | Open PRs | Re-check with `gh pr list` |
@@ -56,6 +57,7 @@ Every substantive claim should carry an evidence class (see [EVIDENCE.md](./EVID
 | [runtime-upgrade.md](./runtime-upgrade.md) | **1.8.177, 1.8.181–1.8.186:** runtime upgrade phases 0–4 (probes, one engine, three tiers, resident circuit and binary codec, hygiene), the 1.8.185 follow-up (kept atlas, Exp7Lower demo, shared GPU device, host jobs, E7C1) and 1.8.186 (E7C2 is the only stored form written; E7C1 still read) |
 | [user-hw-1.8.190.md](./user-hw-1.8.190.md) | **1.8.190 [USER-HW]:** the zoom checks again, for the release with levels of detail baked ahead of time (sharp while the fingers move, no pause after) |
 | [user-hw-1.8.200.md](./user-hw-1.8.200.md) | **1.8.200 [USER-HW]:** one runbook for Mac Safari, iPhone Safari and Shortcuts: the viewer and launcher on `ue6-main`, an app's E7C2 data, forms, parts on the art, its backup, and the GPU sweep |
+| [payload-audit-1.8.201.md](./payload-audit-1.8.201.md) | **1.8.201 [MEAS]:** the paused apps' code out of the lean (-37.8%), how it is read when needed, the trace across the composer, apps and viewer, and load and boot times |
 | [payload-audit-1.8.200.md](./payload-audit-1.8.200.md) | **1.8.200 [MEAS]:** where the lean's bytes are, why the paused packages stay this release, and the plan |
 | [user-hw-1.8.199.md](./user-hw-1.8.199.md) | **1.8.199 [USER-HW]:** parts placed on the art: a cash list on its page, amounts at the row's end, on the Mac and the iPhone |
 | [user-hw-1.8.198.md](./user-hw-1.8.198.md) | **1.8.198 [USER-HW]:** replace your launchers; they read releases from `ue6-main` now |

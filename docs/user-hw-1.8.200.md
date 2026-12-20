@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.200 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.201 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -57,6 +57,19 @@ adds what was typed (a Button that takes the Field). Then, in Mac Safari and iPh
 paste `docs/tools/user-hw-1.8.186.js` into the console) in Mac Safari and Chrome, press Run platform checks, then Copy results,
 and send them back. The `gpu_sweep` field (2^12 to 2^20 words, xor and popcount) and its `suggested_GPU_MIN` settle the number.
 On the iPhone, run the same page in Safari if you can.
+
+## 5. The lean without the paused apps (1.8.201)
+
+From 1.8.201 the paused apps' code is in `exp7-platform/exp7-paused-apps.json`, not in the lean
+([payload-audit-1.8.201.md](./payload-audit-1.8.201.md)). Nothing to replace: the launchers and the viewer are the same files.
+
+1. In Mac Safari, iPhone Safari and the Shortcuts WKWebView, open the launcher and the viewer once each after the merge. Note how
+   long each takes to show the composer or the view, and say whether it feels quicker than 1.8.200.
+2. In the Shortcuts WKWebView (its page has no origin), open the composer and an app of your own, type into a Field and press a
+   Button. Nothing should ask for the paused apps' file.
+3. If you have a Budget copy or instance in the composer, open its layout once with the network on: it reads the paused file
+   (from GitHub at `ue6-main`, then from this computer). Then open it with the network off: it should open from this computer,
+   or say why it could not.
 
 ## What to send back
 

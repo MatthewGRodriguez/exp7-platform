@@ -1,5 +1,8 @@
 # Payload audit of the 1.8.200 lean (Matthew's brief, step 3) [MEAS] [OPEN]
 
+**1.8.201 did this: see [payload-audit-1.8.201.md](./payload-audit-1.8.201.md).** Group A and all of group B but `art-exp7-views`
+(the composer's own art pack) are out of the lean, in `exp7-platform/exp7-paused-apps.json`, with no launcher change.
+
 Matthew, 2026-12-20: measure the byte share of the paused apps' blocks in `exp7-platform-lean.html`, and either take them out of
 the hot release HTML (keeping exp7-jrender's sources and tests) or say why they must stay, so the viewer and iPhone and Shortcuts
 cold loads stay as lean as they can. This page is the measurement, why they stay in 1.8.200, and the plan to take them out.
