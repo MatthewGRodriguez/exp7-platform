@@ -96,6 +96,7 @@
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
 import { spawn } from 'node:child_process';
+import { leanPath } from './lib/lean.mjs';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, mkdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -103,6 +104,7 @@ import http from 'node:http';
 import { createHash } from 'node:crypto';
 
 export async function layerComposer(load) {
+  const leanDir = (() => { const p = leanPath(); return p.slice(0, p.lastIndexOf('/') + 1); })();
   const C = Checks('composer'), W = await load(), F = W.Exp7Fail, L = W.Exp7Lang, AP = W.Exp7Apps, A = W.Exp7AtlasApps, CO = W.Exp7Composer, T = W.Exp7Tokens;
   const B0 = { x: 0, y: 0, w: 320, h: 320, turn: 0 };
   /* each layer on its own depth, the top one highest (B0 boxes overlap, so no two can share one) */
@@ -1820,6 +1822,15 @@ Break.Subscribe(Broken)
     C.ok('the shell: userapp:press:N presses the Button at that place, sends what Exp7Composer.pressArgs gives or says why; a Field with no fires does nothing on Enter',
       /const b=\/\^userapp:press:\(\[0-9\]\{1,4\}\)\$\/\.exec\(a\);if\(b\)return userAppPress\(\+b\[1\]\);/.test(lsh2) && /function userAppPress\(i\)\{/.test(lsh2) && /const t=C\.pressArgs\(p,UA\.parts,texts\);/.test(lsh2)
       && /return userAppFire\(p\.fires,t\.args\)\}/.test(lsh2) && /onsubmit:\(\)=>\{if\(!Object\.prototype\.hasOwnProperty\.call\(p,"fires"\)\)return;/.test(lsh2)); }
+
+  /* 1.8.198 (Matthew 2026-12-20: "Point at ue6-main"): exp7-platform is now a fork of Unreal Engine whose default branch is
+   * ue6-main, with no main, so every launcher reads exp7-platform/release.json on ue6-main. The launchers sit beside the lean
+   * (../launcher), as in the platform repo. */
+  { const ldir = leanDir ? leanDir.replace(/exp7-platform\/?$/, '') + 'launcher/' : null, srcs = {};
+    for (const f of ['exp7-launcher.html', 'budget-launcher.html', 'demo-launcher.html']) {
+      const t = ldir && existsSync(ldir + f) ? readFileSync(ldir + f, 'utf8') : '', m = /SRC=Object\.freeze\((\{[^}]*\})\)/.exec(t); srcs[f] = m ? JSON.parse(m[1]) : null; }
+    C.ok('1.8.198: each launcher reads its release from exp7-platform/release.json on ue6-main, and from nothing else', Object.values(srcs).every(v => v && JSON.stringify(v) === '{"owner":"MatthewGRodriguez","repo":"exp7-platform","ref":"ue6-main","path":"exp7-platform/release.json"}'), JSON.stringify(srcs));
+    C.ok('...the lean says 1.8.198', /const SHELL_VERSION="1\.8\.198"/.test((W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '')); }
 
   return C;
 }
