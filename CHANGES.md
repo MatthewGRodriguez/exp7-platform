@@ -964,3 +964,15 @@
 - Chrome on Matthew's Mac (2026-12-20) [MEAS]: the trace across the composer, a made-up app (real typing and clicks) and the
   viewer (view1, and the Christmas party plan zoomed with its 5 stored levels), the paused file read and Budget's scripts run,
   and load and boot against 1.8.200 (`docs/payload-audit-1.8.201.md` in exp7-platform).
+
+## 2026-12-20 — the composer's agent bridge as an Unreal MCP toolset (no Exp7 release)
+
+- Matthew, 2026-12-20: "Let's also start on the composer integration" with UE6, after "since we are forking unreal we can
+  assume it's a requirement for the platforms that can use the composer app, not a requirement for the platforms that run
+  exp7". First step, as the research in botnotes proposed: the bridge as tools of the fork's Unreal MCP server.
+- Added `ue/Plugins/Exp7Composer`: an editor plugin with the toolset `Exp7Composer` (Bridge, ListDrafts, ReadDraft,
+  WriteDraft, ReadArt, WriteArt) on the bridge's drafts folder, for composer 11 (Exp7 1.8.201). Exp7's own code, no Epic
+  code; built only inside the fork. No change to the lean, `src/` or `rust/`, so it takes no Exp7 version number.
+- Added `tests/layer-ue-composer.mjs` and `tests/ue/core_harness.cpp` (`node tests/run.mjs uecomposer`, in the default set).
+- Checked on the box (Linux, g++ 13 and clang 18; the core also with `-Wshadow -Wconversion`): 49 checks pass. The live
+  part was run only against a stand-in MCP server here. Not yet built in the UE6 editor on Matthew's Mac [OPEN].

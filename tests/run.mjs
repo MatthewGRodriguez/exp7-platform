@@ -1,12 +1,12 @@
 /* Runs the Exp7 design-system test layers (docs/design-system.md section 9) against an exp7-platform lean file.
- *   node tests/run.mjs [static|bounds|screens|rollback|journeys|glyphs|art|xform|frames|paints|idle|views|chrome|journal|demo|app|states|lang|screensdata|perf|lower|exec|resident|keep|jfgpu|host|codec|viewer|testpage|paused|parity ...]
- *   (default: static bounds screens rollback journeys glyphs art xform frames paints idle views chrome journal demo app states lang screensdata composer perf lower exec resident keep jfgpu host codec viewer testpage paused)
+ *   node tests/run.mjs [static|bounds|screens|rollback|journeys|glyphs|art|xform|frames|paints|idle|views|chrome|journal|demo|app|states|lang|screensdata|perf|lower|exec|resident|keep|jfgpu|host|codec|viewer|testpage|paused|uecomposer|parity ...]
+ *   (default: static bounds screens rollback journeys glyphs art xform frames paints idle views chrome journal demo app states lang screensdata composer perf lower exec resident keep jfgpu host codec viewer testpage paused uecomposer)
  * EXP7_LEAN picks the lean file (default: ../exp7-platform/exp7-platform/exp7-platform-lean.html).
  * Exit code 1 when any check fails. */
 import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
 import { print } from './lib/check.mjs';
 
-const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs', 'art', 'xform', 'frames', 'paints', 'idle', 'views', 'chrome', 'journal', 'demo', 'app', 'states', 'lang', 'screensdata', 'composer', 'perf', 'lower', 'exec', 'resident', 'keep', 'jfgpu', 'host', 'codec', 'viewer', 'testpage', 'paused'];
+const want = process.argv.slice(2).length ? process.argv.slice(2) : ['static', 'bounds', 'screens', 'rollback', 'journeys', 'glyphs', 'art', 'xform', 'frames', 'paints', 'idle', 'views', 'chrome', 'journal', 'demo', 'app', 'states', 'lang', 'screensdata', 'composer', 'perf', 'lower', 'exec', 'resident', 'keep', 'jfgpu', 'host', 'codec', 'viewer', 'testpage', 'paused', 'uecomposer'];
 /* load(o): a fresh lean window; o.patch changes the lean text first (in memory only) */
 const file = leanPath(), load = o => loadLean(file, { patch: s => exposeEntries(o && o.patch ? o.patch(s) : s) });
 console.log('Lean under test: ' + file);
@@ -43,6 +43,7 @@ for (const layer of want) {
   else if (layer === 'viewer') { const { layerViewer } = await import('./layer-viewer.mjs'); const c = await layerViewer(); print(c); failed += c.failed().length; }
   else if (layer === 'testpage') { const { testpage } = await import('./testpage.mjs'); const c = await testpage(); print(c); failed += c.failed().length; }
   else if (layer === 'paused') { const { layerPaused } = await import('./layer-paused.mjs'); const c = await layerPaused(load); print(c); failed += c.failed().length; }
+  else if (layer === 'uecomposer') { const { layerUeComposer } = await import('./layer-ue-composer.mjs'); const c = await layerUeComposer(); print(c); failed += c.failed().length; }
   else if (layer === 'parity') { const { parity } = await import('./parity.mjs'); const c = await parity(load); print(c); failed += c.failed().length; }
   else { console.log('Unknown layer ' + layer); failed++; }
 }

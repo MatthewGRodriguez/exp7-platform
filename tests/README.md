@@ -256,3 +256,11 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
 - `layer-paused.mjs` (1.8.201): the paused apps' code out of the lean, into `exp7-paused-apps.json` beside it. Every other layer
   reads the lean with that file's blocks put back where they were (`tests/lib/lean.mjs` `withPaused`, or `EXP7_PAUSED` for
   another path); `loadLean(file, { noPaused: true })` loads the lean alone, as the trace checks do.
+- `layer-ue-composer.mjs` (2026-12-20, no Exp7 release): the composer's agent bridge as an Unreal MCP toolset,
+  `ue/Plugins/Exp7Composer`, for the UE6 fork. The plugin's composer version, draft formats, limits and names must be the
+  bridge script's; exactly six tools, no delete, every tool but Bridge taking the composer version; no Epic code in the
+  plugin. Its standard C++ core is built with `CXX` (default `c++`, `-fno-exceptions`, warnings as errors) and checked
+  against Node (SHA-256, ids, path parts, UTF-8) and against the real bridge script on one made-up folder: both answer the
+  same and see the same bytes. With `EXP7_UE_MCP` and `EXP7_UE_DRAFTS` (a throwaway folder set as
+  `exp7.Composer.DraftsFolder` in the editor) it also drives the tools through the UE6 editor's Unreal MCP server on
+  Matthew's Mac, the bridge script reading what Unreal wrote (`ue/Plugins/Exp7Composer/README.md`).
