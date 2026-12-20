@@ -7029,10 +7029,9 @@ window.x7 = window.x7 || function (t) {
       function inkL(l) { return l.s === 'muted' ? T.muted : T.ink; }
       function fitW(t, sz, w, bold) { var m = tw(t, sz, bold); return m > w ? sz * w / m : sz; }
       function words(t) { return String(t).replace(/\s+/g, ' ').trim(); }
-      /* a field in [x, y, w, h], its text fs px with pad px round it, the value (or the label) where the live field shows it */
-      function fieldIn(l, n, x, y, w, h, fs, pad) { n.hit = [x, y, w, h]; n.tf = l.tf; n.ph = l.label; n.tfSize = fs; n.tfPad = pad; n.tfArt = true;
-        var v = l.v == null ? '' : String(l.v).split('\n')[0], t = v || l.label; if (!t) return;
-        n.items.push(['text', x + pad, y + h / 2 + fs * 0.36, fs, U(v ? T.ink : T.muted), t, Math.max(1, w - 2 * pad), FONT]); counts.glyphs += t.replace(/\s/g, '').length; }
+      /* a field in [x, y, w, h], its text fs px with pad px round it. It draws nothing itself: the live field laid over it shows
+         its value (or its label), with no box of its own, so text drawn here would show through it */
+      function fieldIn(l, n, x, y, w, h, fs, pad) { n.hit = [x, y, w, h]; n.tf = l.tf; n.ph = l.label; n.tfSize = fs; n.tfPad = pad; n.tfArt = true; }
       if (L.length === 1 && L[0].t === 'field') { var f0 = L[0], nf = nd(key + '/' + f0.k, f0, owner), p0 = Math.min(T.fieldPad, b[3] / 6, b[2] / 6);
         fieldIn(f0, nf, b[0], b[1], b[2], b[3], Math.min(T.fieldSize, (b[3] - 2 * p0) / 1.25), p0); counts.items++; return; }
       if (L.length === 1 && L[0].t === 'btn') { var l0 = L[0], s0 = words(l0.label), n0 = nd(key + '/' + l0.k, l0, owner), pad0 = Math.min(8 * D, b[2] / 8);
