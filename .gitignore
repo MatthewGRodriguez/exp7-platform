@@ -282,3 +282,10 @@ Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/**
 # Ignore large FB data files
 /Engine/Source/ThirdParty/Facebook/IOS/**/*.yml
 /Engine/Source/ThirdParty/Facebook/IOS/**/*.json
+
+# ---- Exp7 Platform (merged from exp7-platform-archive main) ----
+
+# Private ranking_ui raw — never commit
+**/ranking_ui.RAW.PRIVATE.html
+ranking_ui_6d97.html
+*.RAW.PRIVATE.*
