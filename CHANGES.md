@@ -939,3 +939,28 @@
 - Chrome check on Matthew's Mac (2026-12-20), made-up app: a name typed into a Field placed on the band and added by a Button on its own layer; the tried copy and the app's data stored as E7C2 bytes; three changes backed up (sealed, gzip, no names readable), the kept atlas sent whole once in 13 calls; the app's data cleared, then Restore brought the three rows back. Seen and fixed: text drawn under a placed field showed through it; a cleared computer said "backed up". Seen, not changed: after Restore the status line says when it was backed up rather than that it was restored. Every database and storage cleared after.
 - `tests/layer-exec.mjs` and `tests/layer-resident.mjs` take a 1.8.2xx lean (their version check stopped at 1.8.199).
 - Full suite on the 1.8.200 lean (`7889577a`): 30 layers, 0 failed (exec 19, resident 18, composer 587, host 18, keep 25, viewer 59, testpage 111). Provenance extracted against `7889577a`.
+
+## 2026-12-20 — 1.8.201: the paused apps out of the lean (tests and tools)
+
+- Matthew, 2026-12-20: "Paused blocks out", then his fuller brief. The lean (2,604,223 B, from 4,188,146 B) no longer holds
+  apppkg, budgetpkg or Budget's scripts and data; they are in `exp7-platform/exp7-paused-apps.json`, named by its SHA-256.
+- `tests/lib/lean.mjs`: `withPaused` / `leanText` put the file's blocks back after the lean blocks they followed, exactly as they
+  were, so every layer (and every patch a layer makes to the lean's text) sees the document it was written for; `loadLean(file,
+  { noPaused: true })` loads the lean alone; blocks from the file are marked `paused`. The layers that read the lean's text
+  themselves (art, chrome, demo, views, testpage, viewer-zoom) read it through `leanText`.
+- New `tests/layer-paused.mjs` (31 checks, in the default run): the lean holds none of the moved blocks and keeps the composer's
+  art pack; the file is the one the lean and `release.json` name, with each package's SHA-256; the trace in Node (the lean alone
+  loads with nothing failing and none of group B, the composer opens with its pack, a made-up circuit fires on a kept atlas) and
+  on the text (no script left names a top-level declaration of views-host but where it declares it; it fails on the build before
+  `guardTextFieldPointer` moved into the shell); nothing is hashed or read at start; only the paused apps and the composer's
+  Budget copies and instances load the file; the shell's own functions with stand-ins [MOCK]: read once from GitHub at ue6-main
+  and kept, read from this computer after, a kept copy that is not the named one read again, Budget's ten blocks put in once in
+  order with their attributes, a throwing script, a changed file, offline, 404, a package that is not the named one, not JSON,
+  another format: each fails alone, saying why, and a failed read is tried again at the next open.
+- `tests/layer-composer.mjs`: the prompt asks for changes the size of the change; a save holding a whole number past 2^53 is not
+  written (DATA_MISSING, naming where) and `ubSeal` refuses one; the 1.8.200 version check takes later releases.
+- `tools/build_manifest.py`: lists the paused file's packages and blocks with their sizes and hashes, and `--check` fails when the
+  file beside the lean is not the one the lean names, a package or block does not match, or a block is in both.
+- Chrome on Matthew's Mac (2026-12-20) [MEAS]: the trace across the composer, a made-up app (real typing and clicks) and the
+  viewer (view1, and the Christmas party plan zoomed with its 5 stored levels), the paused file read and Budget's scripts run,
+  and load and boot against 1.8.200 (`docs/payload-audit-1.8.201.md` in exp7-platform).

@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { leanPath } from './lib/lean.mjs';
+import { leanPath, leanText } from './lib/lean.mjs';
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
 import { compilePack, leanPack, packText } from '../tools/art/compile.mjs';
@@ -39,7 +39,7 @@ function same(a, b) { if (Array.isArray(a) || Array.isArray(b)) return Array.isA
 
 export async function layer4chrome(load) {
   const C = Checks('chrome'), W = await load(), F = W.Exp7Fail, FAIL = F.FAIL, A = W.Exp7Art, X = W.Exp7Chrome, T = W.Exp7Tokens, D = W.Exp7Components, J = W.JRender;
-  const lean = fs.readFileSync(leanPath(), 'utf8'), COMPS = W.Exp7ChromeComponents;
+  const lean = leanText(leanPath()), COMPS = W.Exp7ChromeComponents;
   C.ok('nothing failed while the lean loaded', F.records().length === 0, JSON.stringify(F.records()));
 
   /* the pack and the components */

@@ -11,10 +11,27 @@ export function leanPath() {
   if (process.env.EXP7_LEAN) return path.resolve(process.env.EXP7_LEAN);
   return path.resolve(HERE, '../../../exp7-platform/exp7-platform/exp7-platform-lean.html');
 }
+/* 1.8.201: the paused apps' packages (apppkg, budgetpkg) and Budget's scripts and data are in exp7-paused-apps.json next to the lean
+ * (or EXP7_PAUSED), not in it. withPaused(text, file) puts each back after the lean block it followed, exactly as it was, so
+ * every layer, and every patch a layer makes to the lean's text, sees the document the layers were written for. A lean that still
+ * holds apppkg, or has no such file beside it, is left as it is. leanText(file, { noPaused }) reads the lean that way. */
+export function pausedPath(file) { return process.env.EXP7_PAUSED ? path.resolve(process.env.EXP7_PAUSED) : path.join(path.dirname(file), 'exp7-paused-apps.json'); }
+export function pausedDoc(file) { const p = pausedPath(file); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; }
+export function withPaused(text, file) {
+  if (/<script[^>]*id="apppkg"/.test(text)) return text;
+  const J = pausedDoc(file); if (!J) return text;
+  let out = text; const cursor = {};
+  const endOf = name => { const re = new RegExp('<script[^>]*(?:data-exp7-shared|id)="' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*>[\\s\\S]*?</script>'), m = re.exec(out); if (!m) throw new Error('paused block anchor ' + name + ' is not in the lean'); return m.index + m[0].length; };
+  for (const b of J.blocks) { const at = cursor[b.after] !== undefined ? endOf(cursor[b.after]) : endOf(b.after), tag = '\n<script ' + b.attrs + '>' + b.code + '</script>';
+    out = out.slice(0, at) + tag + out.slice(at); cursor[b.after] = b.name; }
+  const tail = Object.keys(J.packages).map(k => '\n<script type="application/octet-stream" id="' + k + '">' + J.packages[k].b64 + '</script>').join('');
+  const at = out.lastIndexOf('</body>'); return at < 0 ? out + tail : out.slice(0, at) + tail + out.slice(at);
+}
+export function leanText(file, o) { const t = fs.readFileSync(file, 'utf8'); return o && o.noPaused ? t : withPaused(t, file); }
 export function blocksOf(text) {
   const re = /<script([^>]*)>([\s\S]*?)<\/script>/g, out = []; let m;
-  while ((m = re.exec(text))) { const a = m[1], k = /data-exp7-shared="([^"]+)"/.exec(a), id = /id="([^"]+)"/.exec(a), type = /type="([^"]+)"/.exec(a), enc = /data-enc="([^"]+)"/.exec(a);
-    out.push({ key: k && k[1], id: id && id[1], type: type && type[1], enc: enc && enc[1], code: m[2] }); }
+  while ((m = re.exec(text))) { const a = m[1], k = /data-exp7-shared="([^"]+)"/.exec(a), id = /\sid="([^"]+)"/.exec(' ' + a), type = /type="([^"]+)"/.exec(a), enc = /data-enc="([^"]+)"/.exec(a), pz = /data-exp7-paused="([^"]+)"/.exec(a);
+    out.push({ key: k && k[1], id: id && id[1], type: type && type[1], enc: enc && enc[1], code: m[2], paused: pz ? pz[1] : null }); }
   return out;
 }
 function element(tag) {
@@ -26,7 +43,7 @@ function element(tag) {
 /* loadLean(file, { now, patch }) -> the vm's window, with JRViews' Core booted */
 export async function loadLean(file, opts) {
   const o = opts || {};
-  let text = fs.readFileSync(file, 'utf8'); if (o.patch) text = o.patch(text);
+  let text = leanText(file, o); if (o.patch) text = o.patch(text);
   const blocks = blocksOf(text), plain = {}, enc = {};
   blocks.forEach(b => { if (b.type === 'text/plain' && b.id) { plain[b.id] = b.code; if (b.enc) enc[b.id] = b.enc; } });
   const document = { getElementById(id) { return plain[id] != null ? { textContent: plain[id], getAttribute(k) { return k === 'data-enc' && enc[id] ? enc[id] : null; } } : null; },
@@ -39,6 +56,8 @@ export async function loadLean(file, opts) {
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
   for (const b of blocks) { if (!b.key || b.type) continue; vm.runInContext(b.code, ctx, { filename: 'lean/' + b.key + '.js' }); }
   await ctx.JRViews.core();
+  const pz = !(o && o.noPaused) ? pausedDoc(file) : null, pn = pz && !/<script[^>]*id="apppkg"/.test(fs.readFileSync(file, 'utf8')) ? new Set(pz.blocks.map(b => b.name).concat(Object.keys(pz.packages))) : null;
+  if (pn) blocks.forEach(b => { if (pn.has(b.key || b.id)) b.paused = b.key || b.id; });
   ctx.__blocks = blocks; ctx.__file = file;
   return ctx;
 }

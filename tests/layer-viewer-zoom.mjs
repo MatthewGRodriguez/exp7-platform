@@ -17,10 +17,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { Checks } from './lib/check.mjs';
-import { leanPath, loadLean } from './lib/lean.mjs';
+import { leanPath, loadLean, leanText } from './lib/lean.mjs';
 
 export async function layerViewerZoom(launcherSrc, open) {
-  const C = Checks('viewer-zoom'), lean = leanPath(), text = fs.readFileSync(lean, 'utf8'), W = await loadLean(lean), CO = W.Exp7Composer;
+  const C = Checks('viewer-zoom'), lean = leanPath(), text = leanText(lean), W = await loadLean(lean), CO = W.Exp7Composer;
   const sj = JSON.stringify, near = (a, b, e) => Math.abs(a - b) <= (e || 1e-9);
   /* ---- the composer ---- */
   const B0 = { x: 0, y: 0, w: 400, h: 200, turn: 0 }, v = { layers: [{ box: B0 }] };

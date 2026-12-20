@@ -29,7 +29,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadLean, leanPath, exposeEntries } from './lib/lean.mjs';
+import { loadLean, leanPath, exposeEntries, leanText } from './lib/lean.mjs';
 import { Checks, attempt } from './lib/check.mjs';
 import { codeOnly } from './layer1-static.mjs';
 import { viewStates, VIEW_WIDTHS } from './fixtures/views.mjs';
@@ -112,7 +112,7 @@ function differences(b, c) { const d = [];
 
 export async function layer4(load) {
   const C = Checks('views'), W = await load(), F = W.Exp7Fail, FAIL = F.FAIL, A = W.Exp7Art, X = W.Exp7VM, T = W.Exp7Tokens;
-  const lean = fs.readFileSync(leanPath(), 'utf8');
+  const lean = leanText(leanPath());
 
   /* the packs */
   for (const [dir, app] of [['exp7-views', 'exp7'], ['budget-journal', 'budget']]) { const src = path.join(artRoot(), dir);

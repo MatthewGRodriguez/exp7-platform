@@ -253,3 +253,6 @@ one. Exit code 1 means a check failed; each failure names the case and what it f
   page does it (in a Node vm, `src/`'s binaries base64 under their ids) runs with no error and no failure record, Budget's
   art pack is assigned and `Exp7Lang` starts; `src/` matches `provenance/manifest.json`. Before it, the page ran the four
   data blocks as scripts: 4 SyntaxErrors, no art and no circuit module. Drawing is checked in Chrome on a Mac.
+- `layer-paused.mjs` (1.8.201): the paused apps' code out of the lean, into `exp7-paused-apps.json` beside it. Every other layer
+  reads the lean with that file's blocks put back where they were (`tests/lib/lean.mjs` `withPaused`, or `EXP7_PAUSED` for
+  another path); `loadLean(file, { noPaused: true })` loads the lean alone, as the trace checks do.

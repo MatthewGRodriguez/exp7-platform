@@ -18,7 +18,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Checks } from './lib/check.mjs';
-import { leanPath } from './lib/lean.mjs';
+import { leanPath, leanText } from './lib/lean.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '..');
 const FILES = { 'jrender.js': 'jrender', 'jrender-images.js': 'jrender-images', 'jrender.wasm': 'jr-wasm',
@@ -49,7 +49,7 @@ export async function testpage() {
   const page = fs.readFileSync(path.join(ROOT, 'testpage/index.html'), 'utf8'), sharedPath = path.join(ROOT, 'testpage/shared.js');
   const sharedJs = fs.existsSync(sharedPath) ? fs.readFileSync(sharedPath, 'utf8') : '';
   C.ok('testpage/shared.js is there', sharedJs.length > 0);
-  const leanText = fs.readFileSync(leanPath(), 'utf8'), blocks = sharedBlocks(leanText);
+  const leanTxt = leanText(leanPath()), blocks = sharedBlocks(leanTxt);
 
   /* 1 the page uses the plan */
   const iShared = page.indexOf('<script src="shared.js"></script>'), iMain = page.indexOf('<script>');

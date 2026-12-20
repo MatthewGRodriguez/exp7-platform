@@ -47,7 +47,7 @@ Not used as JRender, and not extracted:
 
 - `window.JR_WASM_BYTES=208675` in `jr-asset-sizes` is **stale**. It is only interpolated into a views-host info string that still says `jrender_full_small.wasm`. It is not read when loading the wasm. The live module is 283,095 bytes.
 - The third `createShaderModule` in the lean HTML (line 1260) is `JFExp6GPU`, a JFactor ranking compute shader, not JRender.
-- `apppkg` and `budgetpkg` are embedded app HTML packages. They do not contain `jr-wasm` or the JRender scripts. The shell's package inject path keeps the existing `jr-wasm` / font payloads rather than replacing them.
+- `apppkg` and `budgetpkg` are app HTML packages (from exp7-platform 1.8.201 in `exp7-platform/exp7-paused-apps.json` beside the lean, with Budget's own scripts and data; the tests put them back where they were, `tests/lib/lean.mjs` `withPaused`). They do not contain `jr-wasm` or the JRender scripts. The shell's package inject path keeps the existing `jr-wasm` / font payloads rather than replacing them.
 
 ## JFEngine acceleration (not JRender, but it uses the GPU too)
 

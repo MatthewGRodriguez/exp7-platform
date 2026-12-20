@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build provenance for exp7-platform-lean.html (runtime upgrade phase 4, exp7-platform 1.8.184).
+"""Build provenance for exp7-platform-lean.html (runtime upgrade phase 4, exp7-platform 1.8.184; the paused apps' file from 1.8.201).
 
 Maps every embedded block of the lean to where it comes from, with its size and SHA-256, and checks the size labels the lean
 carries (jr-asset-sizes, the jrender block's header comment) against the bytes actually embedded.
@@ -13,7 +13,7 @@ exp7-budget-studies and exp7-app-data and are listed with their hash only (their
 --check exits 1 when a block built here differs from its file, or a size label in the lean is not the embedded size.
 """
 from __future__ import annotations
-import argparse, hashlib, json, re, subprocess, sys
+import argparse, base64, hashlib, json, re, subprocess, sys
 from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -73,10 +73,31 @@ def main() -> int:
         ok = int(h.group(1)) == by["jr-wasm"]["decoded_bytes"] and h.group(2) == by["jr-wasm"]["decoded_sha256"]
         labels["jrender header"] = {"label": "%s B, %s" % (h.group(1), h.group(2)[:12]), "embedded": "%d B, %s" % (by["jr-wasm"]["decoded_bytes"], by["jr-wasm"]["decoded_sha256"][:12]), "ok": ok}
         if not ok: problems.append("the jrender header comment says wasm %s B %s, embedded is %d B %s" % (h.group(1), h.group(2)[:12], by["jr-wasm"]["decoded_bytes"], by["jr-wasm"]["decoded_sha256"][:12]))
+    # 1.8.201: the paused apps' packages and Budget's scripts and data are in exp7-paused-apps.json beside the lean, which the lean
+    # names by its SHA-256 (PAUSED_FILE) and each package by its own; listed here with their sizes and hashes, checked against those
+    paused = None
+    pm = re.search(r'const PAUSED_FILE=Object\.freeze\(\{[^}]*path:"([^"]+)",sha256:"([0-9a-f]{64})",apppkg:"([0-9a-f]{64})",budgetpkg:"([0-9a-f]{64})"\}\);', html)
+    if pm:
+        pf = Path(a.lean).resolve().parent / Path(pm.group(1)).name
+        if not pf.exists(): problems.append("the lean names %s but it is not beside the lean" % pm.group(1))
+        else:
+            praw = pf.read_bytes(); pj = json.loads(praw.decode("utf-8"))
+            paused = {"path": pm.group(1), "bytes": len(praw), "sha256": sha(praw), "named_sha256": pm.group(2), "same": sha(praw) == pm.group(2), "packages": [], "blocks": []}
+            if sha(praw) != pm.group(2): problems.append("%s is not the one the lean names (sha256 %s, named %s)" % (pm.group(1), sha(praw)[:12], pm.group(2)[:12]))
+            for k, want in (("apppkg", pm.group(3)), ("budgetpkg", pm.group(4))):
+                e = pj.get("packages", {}).get(k); got = sha(base64.b64decode(e["b64"])) if e else None
+                paused["packages"].append({"block": k, "bytes": len(e["b64"].encode("utf-8")) if e else 0, "decoded_sha256": got, "named_sha256": want, "same": got == want})
+                if got != want: problems.append("%s in %s is not the one the lean names" % (k, pm.group(1)))
+            for b in pj.get("blocks", []):
+                bb = b["code"].encode("utf-8"); ok = sha(bb) == b.get("sha256")
+                paused["blocks"].append({"block": b["name"], "after": b.get("after"), "bytes": len(bb), "sha256": sha(bb), "same": ok})
+                if not ok: problems.append("paused block %s does not match its sha256" % b["name"])
+                if b["name"] in by: problems.append("paused block %s is also in the lean" % b["name"])
     ver = re.search(r'SHELL_VERSION="([0-9.]+)"', html)
     out = {"format": "exp7-build-manifest/1", "lean": {"version": ver.group(1) if ver else None, "bytes": len(raw), "sha256": sha(raw)},
-           "exp7_jrender_commit": commit, "exp7_jrender_dirty": dirty, "labels": labels, "blocks": blocks, "problems": problems}
+           "exp7_jrender_commit": commit, "exp7_jrender_dirty": dirty, "labels": labels, "blocks": blocks, **({"paused": paused} if paused else {}), "problems": problems}
     if a.out: Path(a.out).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    if paused: print("paused file %s: %d B, %s; %d packages, %d blocks" % (paused["path"], paused["bytes"], "the one the lean names" if paused["same"] else "NOT the one the lean names", len(paused["packages"]), len(paused["blocks"])))
     print("%d blocks; %d built in exp7-jrender (%d the same as their file); labels: %s" % (len(blocks), sum(1 for r in blocks if r["block"] in BUILT_HERE), sum(1 for r in blocks if r["upstream"].get("same") is True), ", ".join("%s %s" % (k, "ok" if v["ok"] else "WRONG") for k, v in labels.items())))
     for p in problems: print("problem: " + p)
     return 1 if (a.check and problems) else 0
