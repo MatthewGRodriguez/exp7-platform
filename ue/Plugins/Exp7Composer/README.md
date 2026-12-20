@@ -1,8 +1,12 @@
 # Exp7Composer: the composer's agent bridge as an Unreal MCP toolset
 
-Exp7's own plugin for the UE6 fork `exp7-platform`, the first step of the composer's integration with Unreal (botnotes,
+Exp7's composer bridge for the UE6 fork `exp7-platform`, the first step of the composer's integration with Unreal (botnotes,
 2026-12-20). It gives an agent, through the editor's built-in Unreal MCP server, what the bridge script
-(`exp7-bridge.py`, the lean's `composer-bridge` block) lets it do today, on the same drafts folder:
+(`exp7-bridge.py`, the lean's `composer-bridge` block) lets it do today, on the same drafts folder.
+
+**In the fork it is a module of Epic's Toolset Registry plugin**, `Engine/Plugins/Experimental/ToolsetRegistry/Source/Exp7Composer`
+(fork branch `local/exp7-composer-source`, local only), not this separate plugin. This folder is the copy the exp7-jrender
+tests check; keep the two in step. The tools:
 
 | Tool | Access | What it does |
 | --- | --- | --- |
@@ -20,7 +24,7 @@ Exp7's own plugin for the UE6 fork `exp7-platform`, the first step of the compos
 - Strict fail and carry on: every call fails alone with `[status] why` (the bridge's 400, 404 or 413). A failed write
   leaves the file as it was (a `.tmp` file, then a rename). If the Toolset Registry is missing or refuses the toolset, the
   editor logs it and carries on without these tools.
-- The browser composer still reaches the drafts through the bridge script on port 47807; this plugin does not serve that
+- The browser composer still reaches the drafts through the bridge script on port 47807; the module does not serve that
   port. Both write the same files, so what the agent writes through Unreal is what the composer reads.
 - The folder: the console variable `exp7.Composer.DraftsFolder`, or `~/Exp7/drafts` (the bridge's own default) when it is
   empty. It must be a folder the bridge script made (it holds `.exp7-bridge-code`, which this plugin never reads, and
@@ -28,24 +32,28 @@ Exp7's own plugin for the UE6 fork `exp7-platform`, the first step of the compos
 - `Source/Exp7Composer/Private/Exp7BridgeCore.*` is standard C++ with no engine headers, so the exp7-jrender tests build
   and run it against the real bridge script (`node tests/run.mjs uecomposer`). The rest is the editor module.
 
-## EULA
+## EULA and the project standard
 
-No Epic code is in this folder. The plugin is built only inside the fork, which is an independently maintained fork of
-Unreal Engine and keeps the Unreal Engine EULA (`LICENSE.md`, `LICENSE.txt`) at its root; what is built from it is under
-that EULA. It depends on two experimental, NoRedist engine plugins (Toolset Registry, Unreal MCP), so it is editor-only and
-never goes into a packaged build. Nothing is pushed to the fork for it.
+The fork follows Unreal Engine licensee practice: Exp7 code may live inside Epic's engine and plugin source, as this
+module now does inside the Toolset Registry plugin. The fork is an independently maintained fork of Unreal Engine and
+keeps the Unreal Engine EULA (`LICENSE.md`, `LICENSE.txt`) at its root; what is built from it is under that EULA. The
+files in this folder carry no Epic copyright (the uecomposer tests check that). The Toolset Registry and Unreal MCP are
+experimental and NoRedist, so the module is editor-only and never goes into a packaged build. Nothing is pushed to the
+fork for it.
 
 ## Build and try it on the Mac
 
-1. Put the plugin in the fork checkout as an engine plugin, as a local link that is not committed:
-   `ln -s ~/Home/Dev/exp7-jrender/ue/Plugins/Exp7Composer ~/UnrealEngine-ue6/Engine/Plugins/Exp7Composer`
-   (use the paths of your exp7-jrender and fork checkouts).
-2. Build the editor: from the fork, `Engine/Build/BatchFiles/Mac/Build.sh UnrealEditor Mac Development`.
-3. Open the editor, turn on **Exp7 Composer Bridge** under Edit > Plugins (Exp7), and restart. Start the MCP server in its
-   settings (Unreal MCP is off until started; default `http://127.0.0.1:8000/mcp`).
-4. The live test, with the bridge script stopped (it uses port 47807 itself) and a throwaway folder:
+1. In the fork, on `local/exp7-composer-source`, build the editor:
+   `Engine/Build/BatchFiles/Mac/Build.sh UnrealEditor Mac Development`. Do not also link this folder in as
+   `Engine/Plugins/Exp7Composer`: two modules named Exp7Composer collide.
+2. Open the editor. The module loads with the Toolset Registry and logs
+   `Exp7Composer: the composer's bridge tools are offered`. In this build the Unreal MCP server starts by itself at
+   `http://127.0.0.1:8000/mcp`.
+3. The live test, with the bridge script stopped (it uses port 47807 itself) and a throwaway folder:
    in the editor console `exp7.Composer.DraftsFolder /tmp/exp7-uetest/drafts`, then in exp7-jrender
-   `EXP7_UE_MCP=http://127.0.0.1:8000/mcp EXP7_UE_DRAFTS=/tmp/exp7-uetest/drafts node tests/run.mjs uecomposer`.
-5. For real use, clear the console variable (back to `~/Exp7/drafts`), start the bridge script as the composer's prompt
+   `EXP7_UE_MCP=http://127.0.0.1:8000/mcp EXP7_UE_DRAFTS=/tmp/exp7-uetest/drafts node tests/run.mjs uecomposer`
+   (with `EXP7_LEAN=...` if no exp7-platform checkout sits next to exp7-jrender).
+4. For real use, clear the console variable (back to `~/Exp7/drafts`), start the bridge script as the composer's prompt
    says, and connect the agent to the editor's MCP server, for Claude Code
    `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`.
+5. After changing a file here, copy it to the fork's module (or the other way), rebuild, and rerun the live test.
