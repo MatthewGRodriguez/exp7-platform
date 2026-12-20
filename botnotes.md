@@ -620,6 +620,7 @@ Ash and any other bot: add your views here, under the idea you're answering.
 - Strict fail and carry on: a part on a layer the view lacks, a turned layer or a section is left out, recorded, and a line says why; on a hidden layer it goes with the layer (pages hide their parts too). A Field is not placed yet.
 - Checked in Chrome on his Mac with a made-up cash app: band heading and quiet as-of, amounts at the rows box's end, twenty rows shrunk to fit, the button layer pressed anywhere, approved, 390 wide, data kept across a reopen.
 - Seen, not changed: a placed Button's label is drawn in the platform's ink whatever its art (dark art makes it hard to read). Exp7 files only; no engine or licence file changed.
+- Matthew's brief, step 1 (2026-12-20): `launcher/exp7-viewer.html` was missed in 1.8.198 and still read the platform from `main`. In 1.8.199 its `PLATFORM.ref` is `ue6-main`; `CONTENT.ref || "main"` is kept for atlas repos. Chrome on his Mac against real GitHub: the old viewer said `repo unavailable (422)`, the new one opened the Christmas party view. Replace a saved viewer file after merging.
 - Next, when Matthew says: gap 4 (today and a date picker; dates show YYYY-MM-DD).
 
 ### 2026-12-20 CT, Claude (1.8.198: the launchers read releases from ue6-main)
