@@ -1446,7 +1446,7 @@ Break.Subscribe(Broken)
     /* a screens file an app does not show */
     const one = (parts2, extra) => Object.assign({ format: 'exp7-screens/1', pieces: {}, screens: { view1: { parts: parts2 } } }, extra || {});
     const why = v => { F.clear(); const f = CO.appScreens('water', v); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
-    const bads = [[one([{ c: 'Title', key: 't', text: 'x' }]), /not Heading, Note or Button/], [one([{ c: 'Note', key: 'n', text: 'x', align: 'center' }]), /takes no prop align/],
+    const bads = [[one([{ c: 'Title', key: 't', text: 'x' }]), /not Heading, Note, Button or Field/], [one([{ c: 'Note', key: 'n', text: 'x', align: 'center' }]), /takes no prop align/],
       [one([{ c: 'Button', key: 'b', label: 'x' }]), /has no fires/], [one([{ c: 'Button', key: 'b', label: 'x', fires: 'add' }]), /fires an event/], [one([{ c: 'Button', key: 'b', label: 'x', fires: { $: 'e' } }]), /fires an event/],
       [one([{ c: 'Note', text: 'x' }]), /no key/], [one([{ gap: 'g' }]), /gap part/], [one([{ c: 'Note', key: 'n', text: 'x' }], { screens: { 'not-a-view': { parts: [] } } }), /not named by a view id/],
       [{ format: 'exp7-screens/1', pieces: {}, screens: { view1: { views: [], place: [], height: 1, paper: 'p' } } }, /views/], [{ format: 'exp7-screens/1', pieces: { p: { args: [], parts: [{ c: 'Field', key: 'f' }] } }, screens: {} }, /piece p: a Field/],
@@ -1480,12 +1480,12 @@ Break.Subscribe(Broken)
         return { f, UA, log, recs, kept }; };
       const r = {};
       { const e = env(); F.clear(); await e.f.userAppAct('userapp:fire:Add'); await e.f.userAppAct('userapp:fire:Add'); r.two = { atlas: e.UA.atlas, kept: e.kept, log: e.log, recs: e.recs.map(x => x[0] + ':' + x[1]), fails: F.records().length }; }
-      { const e = env({ atlas: { glasses: 2 } }); F.clear(); await e.f.userAppFire('Nobody'); r.none = { atlas: e.UA.atlas, kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1]), fails: F.records().map(x => x.context + ':' + x.detail) }; }
-      { const e = env({ atlas: {} }); F.clear(); await e.f.userAppFire('Break'); r.broke = { atlas: e.UA.atlas, kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1]), fails: F.records().map(x => x.context) }; }
-      { const e = env({ keep: false }); F.clear(); await e.f.userAppFire('Add'); r.notKept = { atlas: e.UA.atlas, log: e.log, recs: e.recs.map(x => x[0] + ':' + x[1] + ':' + (x[2].why || '')), fails: F.records().map(x => x.context) }; }
-      { const e = env({ atlas: null, dataWhy: 'its database on this computer could not be opened' }); await e.f.userAppFire('Add'); r.noData = { kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1] + ':' + x[2].why) }; }
-      { const e = env(); e.UA.firing = true; await e.f.userAppFire('Add'); r.busy = { kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1]) }; }
-      { const e = env(); const p = e.f.userAppFire('Add'), q = e.f.userAppFire('Add'); await Promise.all([p, q]); r.race = { atlas: e.UA.atlas, kept: e.kept.length }; }
+      { const e = env({ atlas: { glasses: 2 } }); F.clear(); await e.f.userAppFire('Nobody', {}); r.none = { atlas: e.UA.atlas, kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1]), fails: F.records().map(x => x.context + ':' + x.detail) }; }
+      { const e = env({ atlas: {} }); F.clear(); await e.f.userAppFire('Break', {}); r.broke = { atlas: e.UA.atlas, kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1]), fails: F.records().map(x => x.context) }; }
+      { const e = env({ keep: false }); F.clear(); await e.f.userAppFire('Add', {}); r.notKept = { atlas: e.UA.atlas, log: e.log, recs: e.recs.map(x => x[0] + ':' + x[1] + ':' + (x[2].why || '')), fails: F.records().map(x => x.context) }; }
+      { const e = env({ atlas: null, dataWhy: 'its database on this computer could not be opened' }); await e.f.userAppFire('Add', {}); r.noData = { kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1] + ':' + x[2].why) }; }
+      { const e = env(); e.UA.firing = true; await e.f.userAppFire('Add', {}); r.busy = { kept: e.kept, recs: e.recs.map(x => x[0] + ':' + x[1]) }; }
+      { const e = env(); const p = e.f.userAppFire('Add', {}), q = e.f.userAppFire('Add', {}); await Promise.all([p, q]); r.race = { atlas: e.UA.atlas, kept: e.kept.length }; }
       { const e = env(); const u = { view: 'view1' }; e.f.userAppPartsOf(wa, u); r.parts = u.parts.map(x => x.key);
         const e2 = env({ screens: null }); const u2 = { view: 'view1' }; e2.f.userAppPartsOf(wa, u2); r.noFile = [u2.parts.length, u2.partsWhy === undefined];
         const e3 = env({ screens: { why: 'its screens file screens/water.json is not JSON' } }); const u3 = { view: 'view1' }; e3.f.userAppPartsOf(wa, u3); r.badFile = [u3.parts.length, u3.partsWhy];
@@ -1613,7 +1613,7 @@ Break.Subscribe(Broken)
     C.ok('a Button whose event no handler takes fails its checks and says which', b2 === 'its screens: screen view1: a Button fires Nope, and no handler of its circuit takes Nope', b2);
     const sc3 = JSON.parse(JSON.stringify(scr)); sc3.screens.view1.parts.push({ c: 'Title', key: 'x', text: 'Water' });
     const b3 = give({ screens: sc3 });
-    C.ok('a part an app\'s screen does not show fails its checks', /^its screens: screens\/water\.json: screen view1: a Title, which is not Heading, Note or Button$/.test(b3), b3);
+    C.ok('a part an app\'s screen does not show fails its checks', /^its screens: screens\/water\.json: screen view1: a Title, which is not Heading, Note, Button or Field$/.test(b3), b3);
     const sc4 = JSON.parse(JSON.stringify(scr)); sc4.screens.view1.facts.fn = 'Nowhere';
     const b4 = give({ screens: sc4 });
     C.ok('facts that call a function the circuit does not have fail its checks', b4 === 'its screens: screen view1: its facts call Nowhere, which the circuit does not have', b4);
@@ -1627,8 +1627,8 @@ Break.Subscribe(Broken)
     C.ok('once your atlas repo holds it, it is done, and Approve says so', CO.appState(s, 'water') === 'done' && CO.appApprove(s) === F.FAIL && /already holds it/.test(s.note.text) && CO.appTry(s) !== F.FAIL);
     for (const w of [390, 1240]) { const sl = await lay(s, w); C.ok('the app screen of an app made from views lays out at ' + w + ' with no failure', !sl.failed && sl.records.length === 0, JSON.stringify(sl.records)); }
     C.ok('the prompt tells the agent how an app made from views is written: owns, Heading, Note and Button, fires, art null', /An app made from views: its circuit is its logic/.test(CO.steps().replace(/\s+/g, ' '))
-      && /owns lists the top-level Atlas fields it sets/.test(CO.steps().replace(/\s+/g, ' ')) && /Its parts are only Heading \{ key, text \}, Note \{ key, text \} and Button \{ key, label, fires \}/.test(CO.steps().replace(/\s+/g, ' '))
-      && /every Button of an app made from views must fire an event the circuit takes/.test(CO.steps().replace(/\s+/g, ' ')) && /Its art is null, in from and in your result/.test(CO.steps().replace(/\s+/g, ' ')));
+      && /owns lists the top-level Atlas fields it sets/.test(CO.steps().replace(/\s+/g, ' ')) && /Its parts are only Heading \{ key, text \}, Note \{ key, text \}, Button \{ key, label, fires \} and Field \{ key, label, value, kind, fires, arg \}/.test(CO.steps().replace(/\s+/g, ' '))
+      && /every Button and Field of an app made from views must fire an event the circuit takes/.test(CO.steps().replace(/\s+/g, ' ')) && /Its art is null, in from and in your result/.test(CO.steps().replace(/\s+/g, ' ')));
 
     /* the shell: Edit's files, Try it on a copy of its data, Approve, and a press while a change is tried */
     const sh = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
@@ -1647,7 +1647,7 @@ Break.Subscribe(Broken)
       const tld = A.load({ builtIn: [], atlas: [Object.assign({}, wrec, { owns: ['glasses'], circuit: WC })] });
       const kept = [], UA = { id: 'water', view: 'view1', atlas: {}, dataWhy: null, firing: false, screens: null, trial: { circuit: tld.apps.water.circuit, file: null, db: 'exp7-app-water-try-v1' } };
       const f = mk({ Exp7Fail: F, Exp7Lang: L, Exp7Composer: CO }, UA, { result: ld }, () => {}, async (id, a) => { kept.push(JSON.stringify(a)); return true; }, () => {});
-      await f.userAppFire('Add'); await f.userAppFire('Add');
+      await f.userAppFire('Add', {}); await f.userAppFire('Add', {});
       return { ok: true, value: { atlas: UA.atlas, kept } }; } catch (e) { return { ok: false, error: String(e && e.stack || e) }; } })();
     C.ok('...a press while a change is tried runs the tried circuit (the app\'s own adds nothing here)', out.ok && JSON.stringify(out.value.atlas) === '{"glasses":2}' && out.value.kept.length === 2, out.error || JSON.stringify(out.value)); }
 
@@ -1696,6 +1696,64 @@ Break.Subscribe(Broken)
     C.ok('the prompt tells the agent how to write pages: shows, conditions, the page in the app\'s data and Buttons that change it', /Pages: a screen may also have shows, \{ LAYER: condition \}/.test(CO.steps().replace(/\s+/g, ' ')) && /So pages are overlapping layers/.test(CO.steps().replace(/\s+/g, ' ')));
     const sh = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
     C.ok('the shell draws a person\'s app with the layers its data shows (and so does Try it)', /const on=C\.appOn\(a\.id,UA\.trial\?UA\.trial\.circuit:a\.circuit,UA\.screens\.file,u\.view,UA\.atlas\);u\.parts=on\.parts;/.test(sh) && /if\(u\.v\)u\.v=C\.shownView\(a\.id,u\.view,u\.v,on\.shown\)/.test(sh)); }
+
+  /* 1.8.196 (Matthew 2026-12-20: "Do each one like you did before as a individual test for features for the composer"; the first
+   * gap the cash list made in the composer showed: nothing to type into): Field { key, label, value, kind, fires, arg }, a box to
+   * type into. Enter fires its event with one argument, arg: a text as it is, a number as a float. Made-up app, made-up data. */
+  { const FC = 'atlas := struct{name:?string, saved:?float}\nfacts := struct{name:string, hello:string, saved:float}\nName()<reads>:string =\n  if (N := Atlas.name?):\n    N\n  else:\n    ""\n'
+      + 'Saved()<reads>:float =\n  if (S := Atlas.saved?):\n    S\n  else:\n    0.0\nFacts()<reads>:facts = facts{name := Name(), hello := "Hello, {Name()}", saved := Saved()}\n'
+      + 'SetName(Text:string)<transacts><decides>:void = { set Atlas.name = option{Text} }\nSetSaved(Amount:float)<transacts><decides>:void = { set Atlas.saved = option{Amount} }\nNamed.Subscribe(SetName)\nSaving.Subscribe(SetSaved)\n';
+    const fld = (o) => Object.assign({ c: 'Field', key: 'name', label: 'Your name', value: { $: 'name' }, kind: 'text', fires: 'Named', arg: 'Text' }, o || {});
+    const fscr = (extra) => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: {} }, parts: [fld(), { c: 'Note', key: 'hi', text: { $: 'hello' } },
+      fld({ key: 'saved', label: 'Saved', value: { $: 'saved' }, kind: 'number', fires: 'Saving', arg: 'Amount' })].concat(extra || []) } } });
+    F.clear(); const ff = CO.appScreens('fields', fscr());
+    C.ok('1.8.196: a Field { key, label, value, kind, fires, arg } is one of an app\'s parts; its screens file reads', ff !== F.FAIL && F.records().length === 0 && CO.PARTS.Field.join() === 'label,value,kind,fires,arg', JSON.stringify(F.records()));
+    const fwhy = v => { F.clear(); const f = CO.appScreens('fields', v); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
+    const fone = o => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { parts: [o] } } });
+    const fbad = [[fld({ kind: 'date' }), /a Field's kind is text or number, written out: "date"/], [fld({ kind: { $: 'k' } }), /kind is text or number/], [fld({ arg: 'text' }), /a Field's arg names a parameter of its handler, written out: "text"/],
+      [fld({ fires: 'named' }), /a Field fires an event of the app's circuit, written out/], [(() => { const x = fld(); delete x.value; return x; })(), /a Field has no value/], [fld({ size: 3 }), /a Field takes no prop size/]];
+    const fws = fbad.map(([o, re]) => [fwhy(fone(o)), re]);
+    C.ok('...a Field whose kind or arg is not written out, whose event is not, with a prop missing or one it does not take, fails the file whole and says why', fws.every(([w, re]) => re.test(w)), JSON.stringify(fws.map(x => x[0])));
+    const fl = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'fields', name: 'Fields', language: L.version(), owns: ['name', 'saved'], using: [], uses: [], views: ['home'], circuit: FC, base: null }] }), fcirc = fl.apps.fields.circuit;
+    F.clear(); const fp = CO.appParts('fields', fcirc, ff, 'home', { name: 'Ann', saved: 12.5 });
+    C.ok('...its label and kind as written, its value worked out from the facts: what the app\'s data holds', JSON.stringify(fp) === JSON.stringify([{ c: 'Field', key: 'name', label: 'Your name', value: 'Ann', kind: 'text', fires: 'Named', arg: 'Text' }, { c: 'Note', key: 'hi', text: 'Hello, Ann' },
+      { c: 'Field', key: 'saved', label: 'Saved', value: 12.5, kind: 'number', fires: 'Saving', arg: 'Amount' }]) && F.records().length === 0, JSON.stringify([fp, F.records()]));
+    const ff2 = CO.appScreens('fields', fscr([fld({ key: 'e', label: '' }), fld({ key: 'v', value: { $: 'nothere' } }), fld({ key: 'w', value: 'x'.repeat(201) })]));
+    F.clear(); const fp2 = CO.appParts('fields', fcirc, ff2, 'home', { name: 'Ann' }), fr2 = F.records();
+    C.ok('...a Field with an empty label, a value whose path is not there or a value past 200 characters is left out alone, recorded; the rest show', fp2.length === 3 && fr2.length === 3
+      && ['userapp:fields:home:e', 'userapp:fields:home:v', 'userapp:fields:home:w'].every(c => fr2.some(r => r.context === c)) && fr2.some(r => /a Field holds at most 200 characters, and its value has 201/.test(r.detail)), JSON.stringify(fr2));
+    const ty = [CO.typed(fp[0], 'Bo'), CO.typed(fp[0], ''), CO.typed(fp[2], ' 40.25 '), CO.typed(fp[2], '-3'), CO.typed(fp[2], '12a'), CO.typed(fp[2], '1e3'), CO.typed(fp[2], ''), CO.typed(fp[0], 'y'.repeat(201))];
+    C.ok('typed: a text Field gives what was typed as it is, a number Field a float (a number written out, spaces round it dropped); anything else gives why and nothing to fire',
+      JSON.stringify(ty.slice(0, 4)) === JSON.stringify([{ args: { Text: 'Bo' } }, { args: { Text: '' } }, { args: { Amount: 40.25 } }, { args: { Amount: -3 } }])
+      && ty[4].why === 'Saved takes a number written out, like 12.50: "12a" is not one' && /"1e3" is not one/.test(ty[5].why) && /"" is not one/.test(ty[6].why) && ty[7].why === 'Your name takes at most 200 characters', JSON.stringify(ty));
+    /* what was typed changes the app's data through its circuit, and the Field shows it */
+    const fput = (atlas, ev, args) => { const p = L.propose(fcirc, ev, args, atlas); const n = JSON.parse(JSON.stringify(atlas)), put = L.apply(n); p.ops.forEach(o => put(o)); return n; };
+    F.clear(); const a1 = fput({}, 'Named', CO.typed(fp[0], 'Bo').args), a2 = fput(a1, 'Saving', CO.typed(fp[2], '40.25').args), fp3 = CO.appParts('fields', fcirc, ff, 'home', a2);
+    C.ok('...Enter in Your name, then in Saved: the circuit keeps both, and the parts show Bo, Hello, Bo and 40.25', JSON.stringify(a2) === '{"name":"Bo","saved":40.25}' && fp3[0].value === 'Bo' && fp3[1].text === 'Hello, Bo' && fp3[2].value === 40.25 && F.records().length === 0, JSON.stringify([a2, fp3, F.records()]));
+    /* drawn: its label and a box named uf + its place, and why typed text fired nothing */
+    const fsh = await show({ id: 'fields', name: 'Fields', views: ['home'], names: { home: 'Home' }, view: 'home', v: { name: 'Home', layers: [] }, why: null, art: {}, groups: null, parts: fp, said: ty[4].why }, 390);
+    const fnodes = fsh.failed ? [] : fsh.L.nodes, fbox = fnodes.filter(n => n.tf === 'uf0' || n.tf === 'uf2');
+    C.ok('...a Field draws its label and a box to type into (uf0, uf2: its place among the parts), at 390 with no failure, and a muted line says why typed text fired nothing',
+      !fsh.failed && fbox.length === 2 && fbox.every(n => Array.isArray(n.hit) && n.hit[2] > 40) && fnodes.some(n => n.vm && n.vm.t === 'text' && n.vm.text === 'Saved takes a number written out, like 12.50: "12a" is not one'), JSON.stringify(fsh.failed ? fsh.records : fbox.map(n => [n.tf, n.hit])));
+    /* the composer checks each Field's event and its handlers' parameter */
+    const fs = CO.start(); CO.act(fs, 'composer:dismiss'); CO.repo(fs, [{ id: 'home', value: { format: 'exp7-view/5', id: 'home', name: 'Home', layers: [{ id: 'one', name: 'Page', box: B0, depth: 1, art: JS('a') }] } }]);
+    const frec = { format: 'exp7-app/3', id: 'fields', name: 'Fields', language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '', base: null };
+    CO.yours(fs, [{ id: 'fields', name: 'Fields', kind: 'views' }]); CO.mine(fs, [{ id: 'fields', name: 'Fields', kind: 'views' }]); CO.act(fs, 'composer:appedit:fields');
+    CO.appRepo(fs, 'fields', { record: JSON.parse(JSON.stringify(frec)), screens: null, art: null }); fs.bridge = true; fs.fields.brief = 'A name and what I saved'; CO.act(fs, 'composer:appbrief');
+    const fgive = (circ, sc) => { CO.appTake(fs, [{ id: 'fields', value: Object.assign(JSON.parse(JSON.stringify(CO.appDraft(fs, 'fields'))), { run: Object.assign(JSON.parse(JSON.stringify(CO.appDraft(fs, 'fields').run)), { result: { round: 0, text: 'Two fields', circuit: circ, owns: ['name', 'saved'], screens: sc, art: null } }) }) }], []); return CO.checked(fs, 'fields'); };
+    const g0 = fgive(FC, fscr()), g1 = fgive(FC.replace('SetName(Text:string)', 'SetName(Who:string)').replace('option{Text}', 'option{Who}'), fscr()),
+      g2 = fgive(FC.replace('SetSaved(Amount:float)', 'SetSaved(Amount:string)').replace('saved:?float}', 'saved:?string}').replace('Saved()<reads>:float', 'Saved()<reads>:string').replace('    0.0', '    ""').replace('saved:float}', 'saved:string}'), fscr()),
+      g3 = fgive(FC, fscr([fld({ key: 'x', fires: 'Gone' })])), g4 = fgive(FC.replace('Named.Subscribe(SetName)', 'Named.Subscribe(SetName)\nNamed.Subscribe(SetSaved)'), fscr());
+    C.ok('the composer passes the two-field result, and refuses one whose handler takes another parameter or another type, a Field whose event no handler takes, or an event with a handler that takes another name',
+      g0 === null && g1 === 'its screens: screen home: a Field fires Named with Text, and its handler SetName takes Who' && g2 === 'its screens: screen home: a number Field gives Amount as a float, and SetSaved takes it as a string'
+      && g3 === 'its screens: screen home: a Field fires Gone, and no handler of its circuit takes Gone' && g4 === 'its screens: screen home: a Field fires Named with Text, and its handler SetSaved takes Amount', JSON.stringify([g0, g1, g2, g3, g4]));
+    const fst = CO.steps().replace(/\s+/g, ' ');
+    C.ok('the prompt tells the agent how to write a Field: a box to type into, value, kind text or number, arg, Enter fires its event with what was typed, its handlers take exactly that parameter',
+      /A Field is a box to type into: value is what it shows/.test(fst) && /kind is "text" or "number" and arg names a parameter, both written out; Enter fires its event with one argument, arg, what was typed: text as a string \(at most 200 characters\), a number as a float/.test(fst) && /Every handler of that event takes exactly that one parameter, a string or a float/.test(fst));
+    const fshell = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    C.ok('the shell lays a live text field over each Field\'s box; Enter gives what was typed to Exp7Composer.typed and fires its event with those args, or says why and fires nothing; a Button fires with none',
+      /function userAppFields\(u\)\{/.test(fshell) && /userAppFields\(u\);if\(u\.v\)userAppArt/.test(fshell) && /const t=C\.typed\(p,UA\.typed\[f\]\)/.test(fshell) && /userAppFire\(p\.fires,t\.args\)/.test(fshell)
+      && /if\(t\.why\)\{UA\.said=t\.why;/.test(fshell) && /if\(f\)return userAppFire\(f\[1\],\{\}\)/.test(fshell) && /Lg\.propose\(UA\.trial\?UA\.trial\.circuit:a\.circuit,ev,args,UA\.atlas\)/.test(fshell)); }
 
   return C;
 }
