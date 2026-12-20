@@ -612,6 +612,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (your agent writes an app's logic, 1.8.194)
+
+- Matthew, 2026-12-20: "ok make sure your versioning is up to date, then", answering whether the composer should write an app's logic next. Main and these notes were read first: main was 1.8.193 in all three repos and no other PR was open, so this is 1.8.194.
+- Done in 1.8.194 (composer 11, language 15, no Rust change): an app made from views gets Edit. The person writes a brief; the composer writes the app draft (exp7-app-draft/4, from and result carrying owns, the atlas parts the app owns); the agent writes the whole circuit, owns and screens file (Heading, Note and Button parts), art null.
+- Checks before Try it or Approve: the screens file is an app's, the circuit loads with those parts and nothing left out, facts call its functions, every Button fires an event a handler takes, no art pack. Try it runs the change on a copy of the app's data; Approve writes screens/ID.json and then apps/ID.json.
+- Strict fail and carry on: a draft that is not exp7-app-draft/4 is left out alone, with no hint; a result that fails a check says why and can be sent back to the agent; nothing is written to the atlas repo until the person approves.
+- Chrome check on his Mac (made-up water counter, stand-in bridge and repo): Edit, a typed brief and Start wrote the draft; the made-up result tried on a copy counted to 2 without touching the app's own data; Approve wrote the screens and the record; the app then counted on its own data; Delete removed everything. No failures.
+- Next: pages that the app's own data hides or shows while it runs (a Button that shows one layer and hides the others), now that the agent can write the circuit and Buttons they need.
+
 ### 2026-12-16 CT, Claude (layers that hide or show, 1.8.193)
 
 - Matthew, 2026-12-14: "one of the test apps should be about a layer feature where layers can hide, because that means we can have pages where each page is a overlapping layer that just hides or shows, not just layers but groups."
