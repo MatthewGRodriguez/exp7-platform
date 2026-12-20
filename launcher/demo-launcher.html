@@ -14,7 +14,7 @@
 window.addEventListener("error",function(){var s=document.getElementById("st");if(s&&document.getElementById("gate"))s.textContent="Launcher error — reload the page."});
 (function(){"use strict";
 const APP="exp7",APP_NAME="Exp7 Demo",MIN=[1,8,60];
-const API="https://api.github.com",SRC=Object.freeze({"owner": "MatthewGRodriguez", "repo": "exp7-platform", "ref": "main", "path": "exp7-platform/release.json"}),$=id=>document.getElementById(id);let busy=false,deb=null;
+const API="https://api.github.com",SRC=Object.freeze({"owner": "MatthewGRodriguez", "repo": "exp7-platform", "ref": "ue6-main", "path": "exp7-platform/release.json"}),$=id=>document.getElementById(id);let busy=false,deb=null;
 function idb(){return new Promise((res,rej)=>{const q=indexedDB.open("exp7-launcher",1);q.onupgradeneeded=()=>q.result.createObjectStore("kv");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function kv(op,k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("kv",op==="get"?"readonly":"readwrite"),s=t.objectStore("kv");let r;const q=op==="get"?s.get(k):s.put(v,k);q.onsuccess=()=>r=q.result;t.oncomplete=()=>{d.close();res(r)};t.onerror=()=>{d.close();rej(t.error)}})}
 async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,"0")).join("")}
