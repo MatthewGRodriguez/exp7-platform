@@ -180,3 +180,69 @@ The ten node kinds (item, joy, math, condition, view, days, accumulate, formula,
 2. **Lowering.** item, joy and view are reads (a missing one fails the node with `<decides>`, DATA_MISSING at the host, as Exp7Lower does now); math and formula are expressions; condition is `if`; days is a `for` over the range keys; accumulate and sum are `for` folds; walk is a bounded `for` over the item graph (bound = item count, as the step bound already enforces).
 3. **Reactivity.** The host keeps which paths each node read (circuit-wasm can list them per call: a small addition beside `atlas_patch`) and re-runs a node only when a patch touches one of them; with the kept atlas this costs one `score_open` with no atlas.
 4. **Tests for that PR.** For every node kind, the lowered value equals JAtlasEval's on made-up atlases; a write in a lowered node is refused at load (EFFECT); a missing read fails only that node.
+
+## 1.8.200: an app's own data as E7C2, on a kept atlas
+
+Matthew, 2026-12-20 (his brief, step 2): the apps made in the composer are now the platform's main runtime while Budget and the
+Exp7 demo are paused, yet they still stored plain records and sent their whole atlas on every press and every draw.
+
+- **Stored as E7C2.** `userAppKeep` writes the app's record (`exp7-app-ID-v1` and, while a change is tried, `exp7-app-ID-try-v1`,
+  key `atlas`) with `Exp7Codec.stored.pack("userapp", …)`, always, as Budget's records have been since 1.8.186. A record E7C2
+  cannot hold (a function, a value that is not a record) is not written: DATA_MISSING (`codec:exp7-store/userapp`), the press
+  is rolled back and says why, and the database keeps what it had.
+- **Read by its magic.** `userAppAtlas` reads E7C2, E7C1, or the plain record 1.8.191 to 1.8.199 kept, as it is. Nothing is
+  converted on reading; a plain record becomes E7C2 at the app's next save. A coded record that does not read whole (an entry
+  with an unknown tag, bytes cut short) is not the app's data: it says why, recorded, and none of it is used.
+- **Integers past 2^53.** E7C2 keeps them exactly (as BigInts), but the circuit language takes its atlas as JSON, so a record
+  holding one is refused as the app's data, naming where (`… holds a whole number past 2^53 at count, which its circuit cannot
+  take`). Nothing throws. The circuit itself never writes one: its numbers come back as JSON numbers.
+- **[OPEN] No checksum.** E7C2 has no checksum, so a byte flipped inside a stored number reads back as another number with nothing
+  recorded (a test shows it). A damaged tag or a cut is caught; a damaged value is not.
+- **A kept atlas.** `userAppKept` makes one `Exp7Lang.keep(circuit, atlas)` per atlas read and circuit (the app's own, or the one
+  being tried). A press proposes on it (`K.propose`); once the new data is kept on this computer, the kept copy adopts it with the
+  same ops (`K.adopt`, new in 1.8.200), so it stays in step without the atlas being sent again. The parts score their facts on it
+  (`Exp7Composer.appOn` and `Exp7Screens.facts` take a kept atlas in place of a circuit). The guard: a kept atlas answers only for
+  the very atlas it keeps (`Exp7Screens.facts` fails, recorded, for any other, even an equal copy), and a press whose save lands
+  after the app was opened again (`UA.rev` moved) takes nothing.
+- **Host jobs.** `K.scoreAsync` and `K.proposeAsync` (new) answer as `Exp7Lang.scoreAsync` and `proposeAsync` do, round by round,
+  but send the atlas whole at most once and then only the call and the answers so far. `hostRounds` now gives each round its own
+  copy of the request. Apps made in the composer do not run `<suspends>` handlers yet, so nothing in the shell calls them.
+
+### Measured [MEAS] (Node 22 on the box, made-up cash atlas, mean of 30 runs)
+
+| Things | JSON bytes | E7C2 bytes | pack ms | unpack ms | score, whole / kept ms | propose, whole / kept ms |
+|---:|---:|---:|---:|---:|---:|---:|
+| 20 | 732 | 426 | 0.062 | 0.037 | 0.089 / 0.043 | 0.145 / 0.117 |
+| 200 | 7,592 | 4,049 | 0.271 | 0.068 | 0.456 / 0.198 | 0.849 / 0.655 |
+| 2,000 | 79,792 | 43,850 | 1.474 | 0.394 | 3.508 / 1.870 | 7.443 / 5.830 |
+
+In Chrome 159 on Matthew's Mac (median of 15; the timer's step is 0.1 ms) [MEAS]: 200 things pack 0.1 ms, unpack 0.1 ms, score whole
+0.3 ms against kept 0.1 ms; 2,000 things pack 0.2 ms, unpack 0.2 ms, score whole 1.5 ms against kept 0.8 ms. A made-up app there
+(a Field on the band, three presses of a Button on its own layer) sent its atlas whole once in 13 calls, and its record was
+stored as E7C2 bytes.
+
+The kept atlas sent the atlas whole once in every run. A press gains less than a draw here because this app's handler sets the
+whole list (`set Atlas.things = …`), so its answer carries the whole list back. Safari and the Mac: [USER-HW]
+(`docs/user-hw-1.8.200.md`).
+
+### A sealed backup of each app, in the atlas repo (1.8.200)
+
+Matthew's brief, 2026-12-20, step 2: an app made in the composer lost its data when the browser's storage was cleared, and had
+none on another computer. Each app of the person's own (not Budget, whose backup is unchanged) now has a sealed backup in their
+atlas repo, `exp7-app-v1/apps/ID/atlas.sealed.json`:
+
+- **What is sealed.** E7C2 `exp7-app-backup/1` (`format`, `app`, `savedAt`, `device`, `shell`, `atlas`), gzip-compressed when
+  smaller, AES-GCM, as Budget's `bsSeal`. The header (`exp7-sealed/2`, `app: "userapp:ID"`, key id, cipher, iv, `z`) is bound
+  into the authenticated data, so one app's backup never opens as another's, even renamed.
+- **The key.** One key for all the person's apps, kept in its own database (`exp7-apps-sync-v1`), never in Budget's. It is made
+  only when the repo has no backup of the app. Another computer takes it as a key code (`exp7-apps-key-1.KEY.ID6`, Copy key code
+  on one that has it); a computer that already has a key does not take a different code.
+- **When.** After each change kept on this computer (not while a change is tried), one at a time, naming the file it replaces
+  (its sha). When the app opens, the backup is checked: the same as the last one pushed says when; none says nothing.
+- **Nothing is taken on its own.** A backup that changed elsewhere (409 or 422), or differs when the app opens, is not replaced
+  and nothing is pushed until the person chooses **Restore its backup** (this computer's data is put aside as
+  `atlas.beforeRestore`, then the backup's is kept and the app opens again) or **Replace the backup** (this computer's data goes
+  over it). On a computer with no data for the app, a backup is offered with Restore. A backup with an integer past 2^53, one
+  that does not read whole, or another app's, is refused, saying why.
+- **Tested [MOCK]** on the shell's own text with a stand-in GitHub and IndexedDB (exp7-jrender `tests/layer-composer.mjs`). Real
+  GitHub, Safari and another computer: [USER-HW] (`docs/user-hw-1.8.200.md`).

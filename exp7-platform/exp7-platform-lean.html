@@ -7016,25 +7016,33 @@ window.x7 = window.x7 || function (t) {
 
     /* placeBox(pl, key, owner) (1.8.199, the composer's apps): parts placed on a layer of a stage. pl is { k, box: [x, y, w, h]
        on screen, lines }, each line a text { t: 'text', k, text, s, align } (align start, center or end), a pair { t: 'line', k,
-       start, end, s } (start at the box's start, end at its end) or a Button { t: 'btn', k, label, act }; s is 'h', 'body' or
+       start, end, s } (start at the box's start, end at its end), a Button { t: 'btn', k, label, act } or (1.8.200) a box to type
+       into { t: 'field', k, tf, label, v }, the live text field laid over it named tf; s is 'h', 'body' or
        'muted'. The lines stack from the box's top in order, each as tall as its text, and all shrink by one factor so they fit
        the box's height; each line then shrinks again to fit the box's width (shrink to fit, never grown, nothing cut). A box
-       whose only line is a Button is that Button: the whole box is pressed and its label is centred in it. Nothing is drawn
-       behind them: the layer's art under them is their look. */
+       whose only line is a Button is that Button: the whole box is pressed and its label is centred in it; one whose only line
+       is a field is that field, the whole box typed into. A field's node keeps the size and padding its live text field takes
+       (tfSize, tfPad; tfArt: it draws no box of its own). Nothing is drawn behind them: the layer's art under them is their look. */
     function placeBox(pl, key, owner) { var b = pl.box, L = vmLs(pl.lines).filter(Boolean); if (!L.length || !Array.isArray(b) || !(b[2] > 0) || !(b[3] > 0)) return;
       function sz0(l) { return l.t === 'btn' ? FS : size(l.s); }
       function heavy(l) { return l.t === 'btn' || l.s === 'h'; }
       function inkL(l) { return l.s === 'muted' ? T.muted : T.ink; }
       function fitW(t, sz, w, bold) { var m = tw(t, sz, bold); return m > w ? sz * w / m : sz; }
       function words(t) { return String(t).replace(/\s+/g, ' ').trim(); }
+      /* a field in [x, y, w, h], its text fs px with pad px round it. It draws nothing itself: the live field laid over it shows
+         its value (or its label), with no box of its own, so text drawn here would show through it */
+      function fieldIn(l, n, x, y, w, h, fs, pad) { n.hit = [x, y, w, h]; n.tf = l.tf; n.ph = l.label; n.tfSize = fs; n.tfPad = pad; n.tfArt = true; }
+      if (L.length === 1 && L[0].t === 'field') { var f0 = L[0], nf = nd(key + '/' + f0.k, f0, owner), p0 = Math.min(T.fieldPad, b[3] / 6, b[2] / 6);
+        fieldIn(f0, nf, b[0], b[1], b[2], b[3], Math.min(T.fieldSize, (b[3] - 2 * p0) / 1.25), p0); counts.items++; return; }
       if (L.length === 1 && L[0].t === 'btn') { var l0 = L[0], s0 = words(l0.label), n0 = nd(key + '/' + l0.k, l0, owner), pad0 = Math.min(8 * D, b[2] / 8);
         setHit(n0, b[0], b[1], b[2], b[3], NF.HIT); n0.mo = 'free'; if (!s0) return;
         var z0 = fitW(s0, Math.min(FS, b[3] / 1.45), b[2] - 2 * pad0, true), w0 = tw(s0, z0, true);
         textItem(n0, b[0] + (b[2] - w0) / 2, b[1] + b[3] / 2 + z0 * 0.36, z0, T.ink, s0, 0, true); counts.items++; return; }
-      var nat = L.map(function (l) { return sz0(l) * 1.45; }), sum = nat.reduce(function (a, q) { return a + q; }, 0), k = Math.min(1, b[3] / sum), cy = b[1];
+      var nat = L.map(function (l) { return l.t === 'field' ? T.fieldH : sz0(l) * 1.45; }), sum = nat.reduce(function (a, q) { return a + q; }, 0), k = Math.min(1, b[3] / sum), cy = b[1];
       L.forEach(function (l, i) { var lh = nat[i] * k, z = sz0(l) * k, n = nd(key + '/' + l.k, l, owner), base = cy + lh / 2;
         if (l.t === 'line') { var a = words(l.start), e = words(l.end), gap = z, tot = tw(a, z, false) + gap + tw(e, z, false); if (tot > b[2]) z = z * b[2] / tot;
           textItem(n, b[0], base + z * 0.36, z, inkL(l), a, 0, false); textItem(n, b[0] + b[2] - tw(e, z, false), base + z * 0.36, z, inkL(l), e, 0, false); }
+        else if (l.t === 'field') fieldIn(l, n, b[0], cy, b[2], lh, T.fieldSize * k, T.fieldPad * k);
         else if (l.t === 'btn') { var t = words(l.label); setHit(n, b[0], cy, b[2], lh, NF.HIT); n.mo = 'free';
           if (t) { z = fitW(t, z, b[2], true); textItem(n, b[0] + (b[2] - tw(t, z, true)) / 2, base + z * 0.36, z, T.ink, t, 0, true); } }
         else { var x = words(l.text), bold = heavy(l); z = fitW(x, z, b[2], bold); var xw = tw(x, z, bold);
@@ -10253,7 +10261,8 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
    * is pending (at most MAX_HOST_ROUNDS rounds; more is CIRCUIT_FAILED for the call). A job that rejects, or answers what is
    * not a list of finite numbers, is answered {failed: why}: the task awaiting it faults (HOST) and is recorded alone
    * (CIRCUIT_FAILED in the call's context) while the rest carry on, as any task that fails alone. Only the last round's
-   * answer counts; the rounds before it are recorded nowhere. The atlas is sent whole each round (no kept atlas here). */
+   * answer counts; the rounds before it are recorded nowhere. The atlas is sent whole each round here; a kept atlas's
+   * K.scoreAsync and K.proposeAsync (1.8.200) send it whole at most once and then only the call and the answers so far. */
   var MAX_HOST_ROUNDS = 8;
   function hostAnswer(job, v) {
     if (v === null || typeof v !== 'object' || typeof v.length !== 'number') return { failed: 'host job ' + job + ' answered no list of numbers' };
@@ -10261,12 +10270,14 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     for (var i = 0; i < v.length; i++) { if (typeof v[i] !== 'number' || !isFinite(v[i])) return { failed: 'host job ' + job + ' answered ' + String(v[i]) + ' at ' + i + ', not a finite number' }; out[i] = v[i]; }
     return { values: out };
   }
-  function hostRounds(context, c, req, jobs) {
-    var host = {}, round = 0;
+  /* caller(req) sends one round (callOpen with the whole atlas, or a kept atlas's send, 1.8.200); each round gets its own
+   * copy of req, so what a round adds to it (a handle, the atlas) is never carried into the next */
+  function hostRounds(context, c, req, jobs, caller) {
+    var host = {}, round = 0, send1 = typeof caller === 'function' ? caller : function (r) { return callOpen(c, r); };
     function go() {
       round++;
-      if (Object.keys(host).length) req.host = host;
-      var a = F.context(context, function () { return callOpen(c, req); }, function () {});
+      var r = Object.assign({}, req); if (Object.keys(host).length) r.host = host;
+      var a = F.context(context, function () { return send1(r); }, function () {});
       if (a === FAIL) return Promise.resolve(FAIL);
       var need = a.needs;
       if (!need || !need.length) return Promise.resolve(a);
@@ -10408,6 +10419,28 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
         var flat = flatOf(name, cols); if (flat === FAIL) return FAIL;
         var n = cols.length ? cols[0].length : 0;
         return rowed(name, send({ op: 'score_cols', name: name, names: names, rows: n }, flat, n));
+      },
+      /* 1.8.200: adopt(a, ops): the host's atlas is now a, the one it had with ops applied (as Exp7Lang.apply applies them),
+       * so the kept copy is patched with ops and stays in step; a kept copy not in step is sent whole on the next call */
+      adopt: function (a, ops) {
+        if (typeof a !== 'object' || a === null) return F.with('CIRCUIT_FAILED', { id: c.name, detail: 'adopt needs an atlas' });
+        k.ref = a; return K.patch(ops);
+      },
+      /* 1.8.200: scoreAsync and proposeAsync answer as Exp7Lang's do (host jobs, round by round), against the kept atlas:
+       * the first round sends it whole when it is not kept now, and every later round sends only the call and the answers */
+      scoreAsync: function (name, args, jobs) {
+        var cx = 'circuit:' + c.name + ':' + name;
+        if (args === undefined) { rec('CIRCUIT_FAILED', cx, name, 'score needs args'); return Promise.resolve(FAIL); }
+        return hostRounds(cx, c, { op: 'score_open', name: name, args: args }, jobs, send).then(function (a) {
+          return a === FAIL ? FAIL : F.context(cx, function () { return scored(c, name, a); }, function () {}); });
+      },
+      proposeAsync: function (event, args, jobs) {
+        var cx = 'circuit:' + c.name + ':' + event;
+        if (args === undefined) { rec('CIRCUIT_FAILED', cx, event, 'fire needs args'); return Promise.resolve(FAIL); }
+        return hostRounds(cx, c, { op: 'fire_open', event: event, args: args }, jobs, send).then(function (a) {
+          if (a === FAIL) return FAIL;
+          var ops = [], n = ruled(c, event, a, function (tx, op) { ops.push(op); });
+          return n === FAIL ? FAIL : { ops: ops, done: n.done, failed: n.failed, tasks: n.tasks }; });
       },
       check: function () {
         if (!inStep()) return F.with('CIRCUIT_FAILED', { id: c.name, detail: 'the atlas is not kept now (it is sent whole on the next call)' });
@@ -13957,7 +13990,11 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
     var ctx = { pieces: file.pieces, fmt: fmt, where: where }, args = {}, ks = Object.keys(s.facts.args);
     for (var i = 0; i < ks.length; i++) { var v = value(s.facts.args[ks[i]], scope, ctx, false); if (v === FAIL) return FAIL; args[ks[i]] = v; }
     if (!root.Exp7Lang) return F.with('CIRCUIT_FAILED', Object.assign({ detail: 'the circuit language is not in this page' }, where));
-    var got = root.Exp7Lang.score(circuit, s.facts.fn, args, atlas); if (got === FAIL) return FAIL;
+    /* 1.8.200: circuit may be a kept atlas (Exp7Lang.keep): its score answers against the copy it keeps, and only while it
+     * keeps this very atlas (the one being shown), so a draw never reads an older one */
+    var kept = circuit !== null && typeof circuit === 'object' && typeof circuit.kept === 'function' && typeof circuit.score === 'function';
+    if (kept && circuit.atlas() !== atlas) return F.with('CIRCUIT_FAILED', Object.assign({ detail: 'the kept atlas is not the one being shown' }, where));
+    var got = kept ? circuit.score(s.facts.fn, args) : root.Exp7Lang.score(circuit, s.facts.fn, args, atlas); if (got === FAIL) return FAIL;
     if (!isObj(got)) return F.with('CIRCUIT_FAILED', Object.assign({ detail: s.facts.fn + ' gave ' + JSON.stringify(got) + ', not a record of facts' }, where));
     var out = {}; Object.keys(scope).forEach(function (k) { out[k] = scope[k]; });
     var gk = Object.keys(got);
@@ -16611,11 +16648,12 @@ if __name__ == '__main__':
       '   typed into it. Every handler of a Button\'s event takes exactly those parameters, by name (a Button with neither',
       '   fires with none, so its handlers take nothing), and a taken Field\'s as a string or a float. A Line { key, start,',
       '   end } is one line: start at its start and end at its end, each text or a number (a name and its amount). Heading,',
-      '   Note, Line and Button may have on, the id of a layer of that view (an art layer or a copy of a group, not turned),',
+      '   Note, Line, Button and Field may have on, the id of a layer of that view (an art layer or a copy of a group, not turned),',
       '   written out: the part is drawn on that layer, over its art, instead of under the art. Parts on one layer stack from',
       '   its top in order and shrink to fit it; a layer whose only part is a Button is that Button, and the layer\'s art is',
       '   how it looks. Heading and Note may have align ("start", "center" or "end") and Note and Line quiet (true: muted',
-      '   text), each written out. A Field is never placed: it is drawn under the art. Its art is',
+      '   text), each written out. A Field may have on too: a layer whose only part is a Field is that box to type into, and',
+      '   on a layer with other parts it is one line of the stack. Its art is',
       '   null, in from and in your result: its art is its views\' layers, which you never change here.',
       '   Pages: a screen may also have shows, { LAYER: condition }, LAYER the id of a layer of that view (an art layer or a',
       '   copy of a group) and the condition one an if takes (a path, not, and, or, eq or has), worked out in the screen\'s',
@@ -17452,6 +17490,7 @@ if __name__ == '__main__':
     });
     return out;
   }
+  var BACKUP_ACTS = Object.freeze({ restore: 'Restore its backup', replace: 'Replace the backup', copy: 'Copy key code' });
   /* show(u) -> the screen of a person's app, or FAIL (composer.app:ID): u is { id, name, views, names, view, v, why, art, groups, parts }:
    * the app's id, name and view ids, the view it shows, that view as the repo holds it (or null, why saying why it shows
    * nothing), its layers' live views and the atlas repo's groups (readGroups, or null); names holds the repo's names for its views. With more than one view, a tab for each
@@ -17484,6 +17523,12 @@ if __name__ == '__main__':
       if (typeof u.partsWhy === 'string') kids.push(X.text('partsWhy', u.partsWhy, 'muted'));
       /* 1.8.196: why what was typed into a Field fired nothing */
       if (typeof u.said === 'string') kids.push(X.text('said', u.said, 'muted'));
+      /* 1.8.200: its sealed backup in the atlas repo (the shell's u.backup: { line, bad, kind, acts }) */
+      if (u.backup !== null && typeof u.backup === 'object') { var bk = u.backup;
+        if (typeof bk.line === 'string') kids.push(X.text('backup', bk.line, bk.bad ? 'flag' : 'muted'));
+        if (bk.kind === 'key') kids.push(X.row('bkey', [X.field('f', 'ubk', 'Key code (exp7-apps-key-1.…)', { fill: true, v: '' }), X.btn('use', 'Use key code', 'userapp:backup:code')]));
+        var bacts = Array.isArray(bk.acts) ? bk.acts.filter(function (a) { return own(BACKUP_ACTS, a); }) : [];
+        if (bacts.length) kids.push(X.row('backupActs', bacts.map(function (a) { return X.btn(a, BACKUP_ACTS[a], 'userapp:backup:' + a); }))); }
       return { __vm: true, app: ID, tokens: T, kids: [X.col('app', kids, { role: 'view' })] };
     }, function (failure) { F.record(failure); });
   }
@@ -17510,7 +17555,9 @@ if __name__ == '__main__':
    *                        drawn on that layer's box, over its art, instead of under the art. Parts on one layer stack from
    *                        its top in order and shrink to fit it; a layer whose only part is a Button is that Button, the
    *                        layer's art its look. Heading and Note may have align (start, center or end) and Note and Line
-   *                        quiet (true: muted text), each written out. A Field is not placed.
+   *                        quiet (true: muted text), each written out. Since 1.8.200 a Field may have on too: its box
+   *                        is a line of that layer's stack (the whole box when it is alone there), its live text field
+   *                        laid over it, sized to it, and the layer's art its look.
    *     A Button may also have (1.8.197) with, a list of [ARG, value] pairs, each value worked out in the screen's scope
    *                        (so a Button in an each says which row it is), and takes, a list of the keys of Fields of its
    *                        screen, each giving its arg what was typed into it. Pressing it fires its event with all of
@@ -17529,7 +17576,7 @@ if __name__ == '__main__':
       Field: Object.freeze(['label', 'value', 'kind', 'fires', 'arg']), Line: Object.freeze(['start', 'end']) }),
     /* the props a part may leave out (1.8.197): a Button with no with and no takes fires with no arguments; a Field with no
      * fires is a box of a form, its text sent by a Button that takes it */
-    LEFT_OUT = Object.freeze({ Button: Object.freeze(['with', 'takes', 'on']), Field: Object.freeze(['fires']),
+    LEFT_OUT = Object.freeze({ Button: Object.freeze(['with', 'takes', 'on']), Field: Object.freeze(['fires', 'on']), /* Field on: 1.8.200 */
       /* 1.8.199: on (the id of a layer of the view the part sits on), align (start, center or end) and quiet (muted text) */
       Heading: Object.freeze(['on', 'align']), Note: Object.freeze(['on', 'align', 'quiet']), Line: Object.freeze(['on', 'quiet']) }), WITH_MAX = 16,
     ALIGNS = Object.freeze(['start', 'center', 'end']),
@@ -17726,6 +17773,7 @@ if __name__ == '__main__':
     var k = 'part' + i + ':' + p.key, st = p.c === 'Heading' ? 'h' : p.quiet === true ? 'muted' : 'body';
     if (p.c === 'Button') return { t: 'btn', k: k, label: p.label, act: own(p, 'with') || own(p, 'takes') ? 'userapp:press:' + i : 'userapp:fire:' + p.fires };
     if (p.c === 'Line') return { t: 'line', k: k, start: String(p.start), end: String(p.end), s: st };
+    if (p.c === 'Field') return { t: 'field', k: k, tf: 'uf' + i, label: p.label, v: String(p.value) }; /* 1.8.200 */
     return { t: 'text', k: k, text: String(p.text), s: st, align: own(p, 'align') ? p.align : 'start' };
   }
   /* onArt(u) -> { flow, on, left }: the parts of a person's app (u.parts, worked out) that are drawn under its art (flow:
@@ -19690,17 +19738,19 @@ async function copyDb(from,to){const open=n=>new Promise(res=>{const q=indexedDB
  const ok=await new Promise(res=>{const t=b.transaction("kv","readwrite"),st=t.objectStore("kv");st.clear();got.keys.forEach((k,i)=>st.put(got.values[i],k));t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false)});b.close();
  return ok?{}:{why:"a copy of its data could not be made on this computer"}}
 /* a person's app (1.8.164): its view as the atlas repo holds it, its layers' live views read from the repo's art folder */
-const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false,trial:null,fields:{},typed:{},said:null,parts:[]};
+const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false,trial:null,fields:{},typed:{},said:null,parts:[],k:null,rev:0,none:false};
 function userApps(){const r=AA.result;return r?Object.keys(r.apps).map(id=>r.apps[id]).filter(a=>!a.builtIn&&a.views.length>0):[]}
 /* userAppMount(id, trial): trial (1.8.194, Try it in the composer) is null, or { circuit, file, db }: the agent's result's loaded
    circuit and screens file, run on the copy of the app's data in database db; the app's own data and files are not touched */
-async function userAppMount(id,trial){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.fields={};UA.typed={};UA.said=null;UA.parts=[];UA.firing=false;UA.trial=trial?trial:null;
+async function userAppMount(id,trial){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.fields={};UA.typed={};UA.said=null;UA.parts=[];UA.firing=false;UA.trial=trial?trial:null;UA.k=null;UA.rev++;
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"App "+id,mode:"direct",appId:"user:"+id};
  setMountStatus("Mounting your app…");hideAppsOverlay();$("appShell").style.visibility="";showOnlySlot("user");
  slotEl("user").innerHTML='<div class="userAppPage"><div class="userAppBox"><canvas></canvas></div></div>';UI.mountedAppId="user:"+id;
  /* 1.8.191: its screens file and its data, each its own fail point, before its first draw */
  const [sc,da]=await Promise.all([UA.trial?Promise.resolve({file:UA.trial.file}):userAppScreens(id),userAppAtlas(id)]);if(UA.id!==id)return;UA.screens=sc;
- if(da.why){UA.dataWhy=da.why;window.Exp7Fail.context("userapp:"+id+":data",()=>window.Exp7Fail.with("DATA_MISSING",{app:id,detail:da.why}),f=>window.Exp7Fail.record(f))}else UA.atlas=da.atlas;
+ if(da.why){UA.dataWhy=da.why;window.Exp7Fail.context("userapp:"+id+":data",()=>window.Exp7Fail.with("DATA_MISSING",{app:id,detail:da.why}),f=>window.Exp7Fail.record(f))}else{UA.atlas=da.atlas;UA.none=da.none===true}
+ /* 1.8.200: what its backup in the atlas repo holds (not while a change is tried) */
+ if(!UA.trial&&!da.why)ubCheck(id,UA.none).catch(e=>ubSay(id,"Its backup could not be checked: "+String(e&&e.message||e)+".",true,null));
  if(!(await userAppDraw())){M.appMount.error="its screen did not draw (see the failure records)";rec("app_mount","fail",{appId:"user:"+id,error:M.appMount.error});return setMountStatus("Your app: "+M.appMount.error)}
  M.appMount.renderReady=true;M.appMount.readyMs=Math.round(performance.now()-t0);rec("app_mount","pass",{appId:"user:"+id,readyMs:M.appMount.readyMs});
  setMountStatus(`App render-ready in ${M.appMount.readyMs} ms`);layoutReservedChrome()}
@@ -19710,7 +19760,7 @@ function userAppNow(){const C=window.Exp7Composer,F=window.Exp7Fail,r=AA.result,
  const view=a.views.indexOf(UA.view)>=0?UA.view:a.views[0],names={};UA.view=view;
  (RV.list||[]).forEach(x=>{if(x.value&&typeof x.value.name==="string")names[x.id]=x.value.name});
  if(!Object.prototype.hasOwnProperty.call(UA.art,view))UA.art[view]={};
- const u={id:a.id,name:UA.trial?a.name+" (trying a change)":a.name,views:a.views.slice(),names,view,v:null,why:null,art:UA.art[view],groups:RG.parsed,said:UA.said};
+ const u={id:a.id,name:UA.trial?a.name+" (trying a change)":a.name,views:a.views.slice(),names,view,v:null,why:null,art:UA.art[view],groups:RG.parsed,said:UA.said,backup:UA.trial||!S.cfg?null:ubView(a.id)};
  if(RV.list===null){u.why="Your atlas repo's views have not been read yet.";return u}
  const item=RV.list.find(x=>x.id===view);if(!item){u.why="Its view "+view+" is not in your atlas repo.";return u}
  if(item.why){u.why="Its view "+view+" "+item.why+".";return u}
@@ -19722,7 +19772,9 @@ function userAppPartsOf(a,u){const C=window.Exp7Composer;u.parts=[];
  if(a.base!==null||UA.screens===null)return;
  if(UA.screens.why){u.partsWhy="Its parts show nothing: "+UA.screens.why+".";return}
  if(UA.atlas===null){u.partsWhy="Its parts show nothing: "+(UA.dataWhy||"its data on this computer has not been read")+".";return}
- const on=C.appOn(a.id,UA.trial?UA.trial.circuit:a.circuit,UA.screens.file,u.view,UA.atlas);u.parts=on.parts;
+ /* 1.8.200: its facts are scored on the kept atlas */
+ const K=userAppKept(a);if(!K){u.partsWhy="Its parts show nothing: its data could not be kept for its circuit (recorded).";return}
+ const on=C.appOn(a.id,K,UA.screens.file,u.view,UA.atlas);u.parts=on.parts;
  /* 1.8.195: the layers its data shows or leaves out (pages) */
  if(u.v)u.v=C.shownView(a.id,u.view,u.v,on.shown)}
 async function userAppDraw(){if(UA.drawing){UA.again=true;return true}UA.drawing=true;let ok=false;
@@ -19740,9 +19792,14 @@ function userAppFields(u){const V=UA.vm,C=window.Exp7Composer,F=window.Exp7Fail;
  UA.parts.forEach((p,i)=>{if(p.c==="Field")UA.fields["uf"+i]=p});
  Object.keys(UA.typed).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(UA.fields,k))delete UA.typed[k]});
  if(!V||!V.L||!V.r)return;let i=0;
- V.L.nodes.forEach(n=>{if(!n.tf||!n.hit||!Object.prototype.hasOwnProperty.call(UA.fields,n.tf))return;const f=n.tf,p=UA.fields[f],[x,y,w,h]=n.hit;
+ V.L.nodes.forEach(n=>{if(n.tf==="ubk"&&n.hit){const[x,y,w,h]=n.hit;
+   V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...window.Exp7VM.fieldStyle(V.L.tokens),maxLength:80,value:UB.typed,placeholder:"Key code",label:"Key code",oninput:v=>{UB.typed=v},onsubmit:()=>ubAct("code")});return}
+  if(!n.tf||!n.hit||!Object.prototype.hasOwnProperty.call(UA.fields,n.tf))return;const f=n.tf,p=UA.fields[f],[x,y,w,h]=n.hit;
   UA.typed[f]=String(p.value);
-  V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...window.Exp7VM.fieldStyle(V.L.tokens),maxLength:C.FIELD_MAX,
+  /* 1.8.200: a Field placed on a layer: its text and padding as its box was sized, and no box or border of its own (the
+     layer's art is its look; the focus ring still shows) */
+  const sty=n.tfArt?Object.assign({},window.Exp7VM.fieldStyle(V.L.tokens),{size:n.tfSize,pad:n.tfPad,bg:0,border:0}):window.Exp7VM.fieldStyle(V.L.tokens);
+  V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...sty,maxLength:C.FIELD_MAX,
    value:String(p.value),placeholder:p.label,label:p.label,oninput:v=>{UA.typed[f]=v},onsubmit:()=>{if(!Object.prototype.hasOwnProperty.call(p,"fires"))return;const t=C.typed(p,UA.typed[f]),id=UA.id;
     if(t.why){UA.said=t.why;rec("userapp_fire","fail",{app:id,event:p.fires,why:t.why});
      F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return}
@@ -19758,6 +19815,7 @@ function userAppPress(i){const C=window.Exp7Composer,F=window.Exp7Fail,p=UA.part
   F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return}
  return userAppFire(p.fires,t.args)}
 function userAppAct(a){if(typeof a!=="string")return;const f=/^userapp:fire:([A-Z][A-Za-z0-9_]{0,39})$/.exec(a);if(f)return userAppFire(f[1],{});
+ const bk=/^userapp:backup:(restore|replace|copy|code)$/.exec(a);if(bk)return ubAct(bk[1]);
  const b=/^userapp:press:([0-9]{1,4})$/.exec(a);if(b)return userAppPress(+b[1]);
  const m=/^userapp:view:([A-Za-z][A-Za-z0-9_]{0,39})$/.exec(a);if(!m)return;UA.view=m[1];userAppDraw()}
 /* 1.8.191: a person's app's data and screens (docs/circuit-language.md, "A person's app runs").
@@ -19776,11 +19834,133 @@ function userAppDb(id){return new Promise(res=>{const q=indexedDB.open(UA.trial&
 /* userAppAtlas(id) -> { atlas }: the parts it owns as its database holds them (a record; {} before it has set any), or { why } */
 async function userAppAtlas(id){const d=await userAppDb(id);if(!d)return{why:"its database on this computer could not be opened"};
  return new Promise(res=>{const q=d.transaction("kv","readonly").objectStore("kv").get("atlas");
-  q.onsuccess=()=>{d.close();const v=q.result;if(v===undefined)return res({atlas:{}});res(v!==null&&typeof v==="object"&&!Array.isArray(v)?{atlas:v}:{why:"its data on this computer is not a record"})};
+  q.onsuccess=()=>{d.close();const v=q.result;if(v===undefined)return res({atlas:{},none:true});res(userAppUnstored(v))};
   q.onerror=()=>{d.close();res({why:"its data on this computer could not be read"})}})}
-/* userAppKeep(id, atlas) -> true once its database holds atlas, or false */
-async function userAppKeep(id,atlas){const d=await userAppDb(id);if(!d)return false;
- return new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(atlas,"atlas");t.oncomplete=()=>{d.close();res(true)};t.onerror=()=>{d.close();res(false)};t.onabort=()=>{d.close();res(false)}})}
+/* 1.8.200 (Matthew 2026-12-20, his brief's step 2): an app's data is stored as E7C2 (Exp7Codec.stored, exp7-store/userapp),
+   as Budget's has been since 1.8.186. A read takes any form by its magic: E7C2, E7C1, or the plain record 1.8.191 to 1.8.199
+   kept, as it is, with nothing converted on reading (it becomes E7C2 at the app's next save). A coded record that does not read
+   whole is not the app's data (recorded, and it says why); so is a record holding a whole number past 2^53, which E7C2 keeps
+   exactly but the circuit language cannot take. */
+function userAppUnstored(v){const S=window.Exp7Codec.stored,F=window.Exp7Fail;let rec0=v;
+ if(S.isCoded(v)){const u=S.unpack("userapp",v);if(u===F.FAIL||u.skipped.length)return{why:"its data on this computer did not read whole (recorded)"};rec0=u.value}
+ if(rec0===null||typeof rec0!=="object"||Array.isArray(rec0))return{why:"its data on this computer is not a record"};
+ const big=userAppBig(rec0,"");if(big)return{why:"its data on this computer holds a whole number past 2^53 at "+big+", which its circuit cannot take"};
+ return{atlas:rec0}}
+/* userAppBig(v, path) -> the path of the first BigInt in v, or "" */
+function userAppBig(v,path){if(typeof v==="bigint")return path||"(the record)";if(v===null||typeof v!=="object")return"";
+ for(const k of Object.keys(v)){const b=userAppBig(v[k],path?path+"/"+k:k);if(b)return b}return""}
+/* userAppKeep(id, atlas) -> true once its database holds atlas, as E7C2, or false: a record E7C2 cannot hold is not written
+   (recorded by the codec), so the database keeps what it had */
+async function userAppKeep(id,atlas){const pk=window.Exp7Codec.stored.pack("userapp",atlas);if(pk===window.Exp7Fail.FAIL)return false;
+ const d=await userAppDb(id);if(!d)return false;
+ return new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(pk,"atlas");t.oncomplete=()=>{d.close();res(true)};t.onerror=()=>{d.close();res(false)};t.onabort=()=>{d.close();res(false)}})}
+/* userAppKept(a) -> the kept atlas (Exp7Lang.keep, 1.8.200) of the app's data with the circuit it runs now (its own, or the one
+   being tried), or null (recorded): made once per atlas read and circuit, so a press or a draw sends only its call, and the
+   whole atlas only when it is not kept (the first call, or after anything moved it out of step) */
+function userAppKept(a){const Lg=window.Exp7Lang,F=window.Exp7Fail,c=UA.trial?UA.trial.circuit:a.circuit;
+ if(UA.k&&UA.k.circuit()===c&&UA.k.atlas()===UA.atlas)return UA.k;
+ const K=F.context("userapp:"+a.id+":kept",()=>Lg.keep(c,UA.atlas),f=>F.record(f));UA.k=K===F.FAIL?null:K;return UA.k}
+/* ---- 1.8.200 (Matthew 2026-12-20, his brief's step 2): a sealed backup of each app of the person's own, in their atlas repo ----
+   As Budget's (bsSeal), and apart from it: the app's data is written as E7C2 (exp7-app-backup/1: format, app, savedAt, device,
+   shell, atlas), gzip-compressed when that is smaller, sealed with AES-GCM under one key for all the person's apps (kept in
+   exp7-apps-sync-v1, never in Budget's database), the header bound into the authenticated data, with app "userapp:ID", so one
+   app's copy never opens as another's. It goes to exp7-app-v1/apps/ID/atlas.sealed.json after each change kept on this computer
+   (not while a change is tried). Nothing is taken from the repo on its own: a backup that differs from this computer's data is
+   left as it is and says so, and the person restores it or replaces it. A key is made only when the repo has no backup of the
+   app; on another computer the person gives the key code (exp7-apps-key-1.KEY.ID6) from one that has it. */
+const UB_DB="exp7-apps-sync-v1",UB_FMT="exp7-app-backup/1",UB_PREFIX="exp7-apps-key-1";
+const UB={key:null,keyId:null,note:{},typed:"",q:Promise.resolve()};
+function ubPath(id){return"exp7-app-v1/apps/"+id+"/atlas.sealed.json"}
+function ubRepo(L){return L.owner+"/"+L.repo}
+function ubDb(){return new Promise(res=>{const q=indexedDB.open(UB_DB,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains("kv"))q.result.createObjectStore("kv")};q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);q.onblocked=()=>res(null)})}
+async function ubKv(op,k,v){const d=await ubDb();if(!d)throw new Error("the backups' database on this computer could not be opened");
+ return new Promise((res,rej)=>{const t=d.transaction("kv",op==="get"?"readonly":"readwrite"),st=t.objectStore("kv"),q=op==="get"?st.get(k):st.put(v,k);
+  q.onsuccess=()=>{d.close();res(op==="get"?q.result:true)};q.onerror=()=>{d.close();rej(new Error("the backups' database on this computer could not be "+(op==="get"?"read":"written")))}})}
+async function ubLoadKey(){if(UB.key)return UB.key;const k=await ubKv("get","key");if(k&&k.raw){UB.key=b64u8(k.raw);UB.keyId=k.id}return UB.key}
+async function ubStoreKey(raw){const id=await bsKeyId(raw);await ubKv("put","key",{raw:u8b64(raw),id,at:Date.now()});UB.key=raw;UB.keyId=id;return id}
+async function ubCode(){await ubLoadKey();return UB.key?UB_PREFIX+"."+b64url(UB.key)+"."+UB.keyId.slice(0,6):null}
+async function ubParseCode(s){const m=/^\s*exp7-apps-key-1\.([A-Za-z0-9_-]{43})\.([0-9a-f]{6})\s*$/.exec(String(s||""));if(!m)return null;let raw;try{raw=unb64url(m[1])}catch{return null}
+ if(raw.length!==32)return null;const id=await bsKeyId(raw);return id.slice(0,6)===m[2]?{raw,id}:null}
+async function ubDevice(){let d=await ubKv("get","device");if(!d){d="device-"+hex(3);await ubKv("put","device",d)}return d}
+function ubAad(h){return new TextEncoder().encode([h.format,h.app,h.key.id,h.cipher.name,h.cipher.iv].concat(h.z?[h.z]:[]).join("|"))}
+/* ubSeal(id, atlas) -> the sealed file's text; throws (its data not written as E7C2, recorded) */
+async function ubSeal(id,atlas){const plain=Exp7Codec.stored.body(UB_FMT,{format:UB_FMT,app:id,savedAt:new Date().toISOString(),device:await ubDevice(),shell:SHELL_VERSION,atlas});
+ if(plain===Exp7Fail.FAIL)throw new Error("its data could not be written as E7C2 (recorded), so the backup was not changed");
+ const iv=crypto.getRandomValues(new Uint8Array(12)),h={format:SEAL2,app:"userapp:"+id,key:{id:UB.keyId},cipher:{name:"AES-GCM",iv:u8b64(iv)}};
+ let data=plain;const z=await bsGzip(data);if(z&&z.length<data.length){h.z="gzip";data=z}
+ const k=await crypto.subtle.importKey("raw",UB.key,"AES-GCM",false,["encrypt"]);h.ct=u8b64(new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:ubAad(h)},k,data)));return JSON.stringify(h)}
+/* ubOpen(id, text, raw) -> the backup { format, app, savedAt, device, shell, atlas }; throws, saying why */
+async function ubOpen(id,text,raw){let h=null;try{h=JSON.parse(text)}catch{}
+ if(!h||h.format!==SEAL2||h.app!=="userapp:"+id||!h.key||!h.cipher||typeof h.ct!=="string")throw new Error("the file in your atlas repo is not a sealed backup of this app");
+ const k=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);let pt;
+ try{pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64u8(h.cipher.iv),additionalData:ubAad(h)},k,b64u8(h.ct)))}catch{throw new Error("this computer's key does not open the backup")}
+ if(h.z&&h.z!=="gzip")throw new Error("the backup uses a format this version cannot read");
+ const r=Exp7Codec.stored.read(UB_FMT,h.z?await bsGunzip(pt):pt);if(r===Exp7Fail.FAIL||r.skipped.length)throw new Error("the backup did not read whole (recorded)");
+ const v=r.value;if(!v||v.format!==UB_FMT||v.app!==id||v.atlas===null||typeof v.atlas!=="object"||Array.isArray(v.atlas))throw new Error("the backup is not this app's data");
+ const big=userAppBig(v.atlas,"");if(big)throw new Error("the backup holds a whole number past 2^53 at "+big+", which its circuit cannot take");return v}
+async function ubState(L,id){const st=await ubKv("get","state:"+id);return st&&st.repo===ubRepo(L)?st:null}
+function ubSay(id,line,bad,kind){UB.note[id]={line:line,bad:!!bad,kind:kind||null};if(UA.id===id&&!UA.trial)userAppDraw()}
+function ubView(id){const n=UB.note[id]||{line:null,bad:false,kind:null},acts=[];if(n.kind==="available")acts.push("restore");if(n.kind==="conflict")acts.push("restore","replace");if(UB.keyId)acts.push("copy");
+ return{line:n.line,bad:n.bad,kind:n.kind,acts}}
+/* ubPut(L, id, atlas, sha) -> true once the repo holds this computer's data sealed (sha: the file it replaces, or null) */
+async function ubPut(L,id,atlas,sha){const sealed=await ubSeal(id,atlas),body={message:"exp7 app "+id+" data (sealed)",content:b64(sealed),branch:L.branch};if(sha)body.sha=sha;
+ const w=await gh("/repos/"+L.owner+"/"+L.repo+"/contents/"+ubPath(id),{method:"PUT",tok:L.tok,body});
+ if(w.ok&&w.data&&w.data.content&&w.data.content.sha){const at=Date.now();await ubKv("put","state:"+id,{repo:ubRepo(L),sha:w.data.content.sha,at});ubSay(id,"Kept on this computer and backed up to "+ubRepo(L)+" at "+bsTime(at)+".",false,null);rec("userapp_backup","pass",{app:id,dir:"push"});return true}
+ if(w.status===0||w.network){ubSay(id,"Kept on this computer. GitHub cannot be reached; it is backed up at its next change.",false,null);return false}
+ if(w.status===409||w.status===422){await ubKv("put","state:"+id,Object.assign({repo:ubRepo(L)},(await ubState(L,id))||{},{stopped:true}));
+  ubSay(id,"Kept on this computer. The backup in your atlas repo changed elsewhere, so it was not replaced: restore it here, or replace it with this computer's data.",true,"conflict");rec("userapp_backup","fail",{app:id,dir:"push",status:w.status});return false}
+ ubSay(id,"Kept on this computer. Not backed up ("+w.status+").",true,null);rec("userapp_backup","fail",{app:id,dir:"push",status:w.status});return false}
+function ubMeta(L,id){return gh("/repos/"+L.owner+"/"+L.repo+"/contents/"+ubPath(id)+"?ref="+encodeURIComponent(L.branch),{tok:L.tok})}
+/* ubPush(id, atlas): after a change is kept on this computer */
+async function ubPush(id,atlas){const L=S.cfg;if(!L||!L.tok){ubSay(id,"Kept on this computer. Sign in to back it up to your atlas repo.",false,null);return}
+ const st=await ubState(L,id);if(st&&st.stopped)return;
+ await ubLoadKey();
+ if(!UB.key){const g=await ubMeta(L,id);
+  if(g.ok){ubSay(id,"Kept on this computer. Your atlas repo has a backup of this app that this computer has no key for: give its key code (Copy key code, on the computer that made it).",true,"key");return}
+  if(g.status!==404){ubSay(id,"Kept on this computer. Its backup could not be checked ("+g.status+").",true,null);return}
+  await ubStoreKey(crypto.getRandomValues(new Uint8Array(32)))}
+ await ubPut(L,id,atlas,st&&st.sha?st.sha:null)}
+function ubQueue(id,atlas){UB.q=UB.q.then(()=>ubPush(id,atlas)).catch(e=>{ubSay(id,"Kept on this computer. Not backed up: "+String(e&&e.message||e)+".",true,null);rec("userapp_backup","fail",{app:id,why:String(e&&e.message||e)})})}
+/* ubCheck(id, none): when the app opens; none: this computer had no data for it */
+async function ubCheck(id,none){const L=S.cfg;if(!L||!L.tok)return;const g=await ubMeta(L,id);if(UA.id!==id||S.cfg!==L)return;
+ if(g.status===404){ubSay(id,null,false,null);return}
+ if(!g.ok){ubSay(id,"Its backup could not be checked ("+g.status+").",true,null);return}
+ await ubLoadKey();const st=await ubState(L,id);
+ /* no data here (a new computer, or its storage cleared) comes first: the backup is offered even when this computer pushed it */
+ if(!UB.key){ubSay(id,"Your atlas repo has a backup of this app that this computer has no key for: give its key code (Copy key code, on the computer that made it).",true,"key");return}
+ if(none){ubSay(id,"Your atlas repo has a backup of this app. Restore it to use it here.",false,"available");return}
+ if(st&&!st.stopped&&st.sha===g.sha){ubSay(id,"Backed up to "+ubRepo(L)+(st.at?" at "+bsTime(st.at):"")+".",false,null);return}
+ await ubKv("put","state:"+id,Object.assign({repo:ubRepo(L)},st||{},{stopped:true}));
+ ubSay(id,"The backup in your atlas repo differs from this computer's data, so neither was changed: restore it here, or replace it with this computer's data.",true,"conflict")}
+/* ubRestore(id): the backup becomes this computer's data; what was here is kept beside it (atlas.beforeRestore) */
+async function ubRestore(id){const L=S.cfg;if(!L||!L.tok){ubSay(id,"Sign in to restore its backup.",true,null);return}
+ const g=await ubMeta(L,id);if(!g.ok){ubSay(id,g.status===404?"Your atlas repo has no backup of this app.":"Its backup could not be read ("+g.status+").",true,null);return}
+ const raw=await gh("/repos/"+L.owner+"/"+L.repo+"/contents/"+ubPath(id)+"?ref="+encodeURIComponent(L.branch),{tok:L.tok,raw:true});if(!raw.ok){ubSay(id,"Its backup could not be read ("+raw.status+").",true,null);return}
+ await ubLoadKey();if(!UB.key){ubSay(id,"This computer has no key for this app's backup: give its key code.",true,"key");return}
+ let v;try{v=await ubOpen(id,raw.data,UB.key)}catch(e){ubSay(id,"Not restored: "+String(e&&e.message||e)+".",true,UB.note[id]&&UB.note[id].kind);return}
+ const before=await userAppAtlas(id);if(before.atlas&&!before.none&&!(await userAppKeepAs(id,"atlas.beforeRestore",before.atlas))){ubSay(id,"Not restored: this computer's data could not be put aside first.",true,UB.note[id]&&UB.note[id].kind);return}
+ if(!(await userAppKeep(id,v.atlas))){ubSay(id,"Not restored: the backup could not be kept on this computer.",true,UB.note[id]&&UB.note[id].kind);return}
+ await ubKv("put","state:"+id,{repo:ubRepo(L),sha:g.sha,at:Date.now()});rec("userapp_backup","pass",{app:id,dir:"restore"});
+ const line="Restored from the backup saved "+bsTime(Date.parse(v.savedAt))+" on "+v.device+".";
+ if(UA.id===id&&!UA.trial)await userAppMount(id,null);ubSay(id,line,false,null)}
+/* ubReplace(id): this computer's data replaces the backup that differs */
+async function ubReplace(id){const L=S.cfg;if(!L||!L.tok){ubSay(id,"Sign in to replace its backup.",true,null);return}
+ const g=await ubMeta(L,id);if(!g.ok&&g.status!==404){ubSay(id,"Its backup could not be checked ("+g.status+").",true,"conflict");return}
+ const a=await userAppAtlas(id);if(a.why){ubSay(id,"Not replaced: "+a.why+".",true,"conflict");return}
+ await ubLoadKey();if(!UB.key){ubSay(id,"This computer has no key for this app's backup: give its key code.",true,"key");return}
+ await ubKv("put","state:"+id,{repo:ubRepo(L),sha:g.ok?g.sha:null,at:Date.now()});await ubPut(L,id,a.atlas,g.ok?g.sha:null)}
+/* ubUseCode(id): the key code typed in; a computer that has a key keeps it (a different code is not taken) */
+async function ubUseCode(id){const c=await ubParseCode(UB.typed);if(!c){ubSay(id,"That is not a key code for your apps' backups (exp7-apps-key-1.…).",true,"key");return}
+ await ubLoadKey();if(UB.key&&UB.keyId!==c.id){ubSay(id,"This computer already has another key for its apps' backups, so the code was not taken.",true,"key");return}
+ if(!UB.key)await ubStoreKey(c.raw);UB.typed="";await ubCheck(id,UA.none===true)}
+async function ubCopy(id){const c=await ubCode(),k=UB.note[id]&&UB.note[id].kind;if(!c){ubSay(id,"There is no key yet: one is made at this app's first backup.",true,k);return}
+ try{await navigator.clipboard.writeText(c);ubSay(id,"Key code copied. Keep it safe: it opens your apps' backups on another computer.",false,k)}catch{ubSay(id,"The key code could not be copied here.",true,k)}}
+function ubAct(what){const id=UA.id;if(!id||UA.trial)return;const run=what==="restore"?ubRestore:what==="replace"?ubReplace:what==="copy"?ubCopy:ubUseCode;
+ UB.q=UB.q.then(()=>run(id)).catch(e=>{ubSay(id,"That did not finish: "+String(e&&e.message||e)+".",true,UB.note[id]&&UB.note[id].kind);rec("userapp_backup","fail",{app:id,what,why:String(e&&e.message||e)})})}
+/* userAppKeepAs(id, key, atlas) -> true once its database holds atlas, as E7C2, under key */
+async function userAppKeepAs(id,key,atlas){const pk=window.Exp7Codec.stored.pack("userapp",atlas);if(pk===window.Exp7Fail.FAIL)return false;
+ const d=await userAppDb(id);if(!d)return false;
+ return new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(pk,key);t.oncomplete=()=>{d.close();res(true)};t.onerror=()=>{d.close();res(false)};t.onabort=()=>{d.close();res(false)}})}
 /* userAppFire(event, args): a Button was pressed (args {}, or since 1.8.197 what it sends), or Enter in a Field (1.8.196, args
    { ARG: what was typed }). The app's
    circuit's handlers for event run, with args, on a copy of its data (Exp7Lang.propose);
@@ -19790,16 +19970,18 @@ async function userAppFire(ev,args){const F=window.Exp7Fail,Lg=window.Exp7Lang,r
  if(!a||a.builtIn||a.base!==null)return;
  if(UA.firing){rec("userapp_fire","fail",{app:id,event:ev,why:"another press is still being kept"});return}
  if(UA.atlas===null){rec("userapp_fire","fail",{app:id,event:ev,why:UA.dataWhy||"its data has not been read"});return}
- UA.firing=true;
+ /* 1.8.200: the press runs on the kept atlas; once the new data is kept on this computer, the kept copy takes the same ops */
+ const K=userAppKept(a);if(!K){rec("userapp_fire","fail",{app:id,event:ev,why:"its data could not be kept for its circuit"});return}
+ UA.firing=true;const rev=UA.rev;
  try{const next=JSON.parse(JSON.stringify(UA.atlas));
-  const got=F.context("userapp:"+id+":fire:"+ev,()=>{const p=Lg.propose(UA.trial?UA.trial.circuit:a.circuit,ev,args,UA.atlas);if(p===F.FAIL)return F.FAIL;
+  const got=F.context("userapp:"+id+":fire:"+ev,()=>{const p=K.propose(ev,args);if(p===F.FAIL)return F.FAIL;
     if(!p.done)return F.with("CIRCUIT_FAILED",{app:id,detail:p.failed?"every handler of "+ev+" failed, so nothing changed":"no handler of its circuit takes "+ev});
     const put=Lg.apply(next);for(const op of p.ops)if(!put(op))return F.with("CIRCUIT_FAILED",{app:id,detail:"an op of "+ev+" did not apply, so nothing changed"});
     return p},f=>F.record(f));
   if(got===F.FAIL){rec("userapp_fire","fail",{app:id,event:ev});return}
   if(!(await userAppKeep(id,next))){rec("userapp_fire","fail",{app:id,event:ev,why:"its data was not kept on this computer, so nothing changed"});
    F.context("userapp:"+id+":keep",()=>F.with("DATA_MISSING",{app:id,detail:"its data was not kept on this computer"}),f=>F.record(f));return}
-  if(UA.id!==id)return;UA.atlas=next;UA.said=null;rec("userapp_fire","pass",{app:id,event:ev,ops:got.ops.length,failed:got.failed})}
+  if(UA.id!==id||UA.rev!==rev)return;UA.atlas=next;UA.rev++;UA.none=false;F.context("userapp:"+id+":kept",()=>K.adopt(next,got.ops),f=>F.record(f));UA.said=null;if(!UA.trial)ubQueue(id,next);rec("userapp_fire","pass",{app:id,event:ev,ops:got.ops.length,failed:got.failed})}
  finally{UA.firing=false}
  userAppDraw()}
 /* read the live views the shown view still needs, each its own fail point, then draw again */
@@ -19984,7 +20166,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.199",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.200",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}

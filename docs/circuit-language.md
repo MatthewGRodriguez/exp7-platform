@@ -1361,6 +1361,8 @@ now also has:
 - **Its data.** The atlas parts it owns, kept in its own database on this computer (`exp7-app-ID-v1`, key `atlas`), one owner
   per part as before. Its circuit sees exactly that record as the `Atlas`; a part it has never set is not there. No data yet
   is an empty record.
+  Since 1.8.200 the record is stored as E7C2 bytes (`Exp7Codec.stored`, `exp7-store/userapp`) and read in any form by its magic
+  (`docs/runtime-upgrade.md`, "An app's own data as E7C2, on a kept atlas").
 - **Its screens.** The atlas repo's `screens/ID.json`, an `exp7-screens/1` file whose screens are named by the app's view
   ids, each one column (`{ parts }` or `{ parts, facts }`). A view with no screen shows only its art.
 - **Its parts**, from this catalog only (`Exp7Composer.PARTS`), drawn under the view's art:
@@ -1684,6 +1686,14 @@ Checked in Chrome on Matthew's Mac with a made-up app [MEAS]: the heading and th
 rows box's start and its amount at its end, twenty rows shrunk to fit the box, Add pressed anywhere on its layer, the
 count under the art; approved, at 390 wide, its own data kept across a reopen. A Button's label is drawn in the
 platform's ink whatever its art, and a Field is not placed yet; both are noted, not changed.
+
+**A Field on a layer (1.8.200).** Matthew's brief, 2026-12-20: a Field may have `on` too. A layer whose only part is a
+Field is that box to type into: the live text field is laid over the whole box, its text sized to it (at most the
+platform's field size, shrunk to fit), and it draws no box or border of its own, so the layer's art is how it looks; the
+focus ring still shows. On a layer with other parts it is one line of the stack, as tall as a field, shrunk with the rest.
+It shows what its value comes to, or its label when that is empty. The same rules hold: a Field on a turned layer, a
+section or a layer the view lacks is left out, recorded, with a line saying why, and one on a hidden layer goes with it
+(so its live field is not laid). A Field still takes no `align` or `quiet`.
 
 ### Budget in the app format (1.8.139, phase A7)
 
