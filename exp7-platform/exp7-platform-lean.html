@@ -16573,7 +16573,13 @@ if __name__ == '__main__':
       '   fires it with no arguments on the app\'s data. A Field is a box to type into: value is what it shows (a string or a',
       '   number, often from the facts), kind is "text" or "number" and arg names a parameter, both written out; Enter fires',
       '   its event with one argument, arg, what was typed: text as a string (at most ' + FIELD_MAX + ' characters), a number',
-      '   as a float. Every handler of that event takes exactly that one parameter, a string or a float. Its art is',
+      '   as a float. Every handler of that event takes exactly that one parameter, a string or a float. A Field may leave',
+      '   fires out: it is then a box of a form, and Enter does nothing. A Button may also have with, a list of [ARG, value]',
+      '   pairs (at most ' + WITH_MAX + '), each value worked out in the screen\'s scope, so a Button in an each says which row it',
+      '   is ([["Item", { "$": "r.id" }]]), and takes, a list of the keys of Fields of its screen (each Field there once, made',
+      '   by no each): pressing it fires its event with its with pairs and, for each Field it takes, that Field\'s arg what was',
+      '   typed into it. Every handler of a Button\'s event takes exactly those parameters, by name (a Button with neither',
+      '   fires with none, so its handlers take nothing), and a taken Field\'s as a string or a float. Its art is',
       '   null, in from and in your result: its art is its views\' layers, which you never change here.',
       '   Pages: a screen may also have shows, { LAYER: condition }, LAYER the id of a layer of that view (an art layer or a',
       '   copy of a group) and the condition one an if takes (a path, not, and, or, eq or has), worked out in the screen\'s',
@@ -16587,8 +16593,8 @@ if __name__ == '__main__':
       '   the built-in draws.',
       '   The composer checks the result: the screens must read as that kind of app\'s screens file, the circuit must load as the',
       '   app\'s, with the parts it owns, in the same language version, with no part left out, every screen\'s facts must call a',
-      '   function the circuit has, every Button and Field of an app made from views must fire an event the circuit takes (a',
-      '   Field\'s handlers taking its arg), and every art',
+      '   function the circuit has, every Button and Field of an app made from views must fire an event the circuit takes (its',
+      '   handlers taking exactly what it sends), and every art',
       '   piece of an instance must pass its check with no slot, variant or state left without one. The person tries it, asks',
       '   for changes or approves it; approving sends it to the atlas repo. Keep checking the app drafts every few seconds while',
       '   one waits on you: a new brief starts a new run (a new id), and an ask whose round is above your result\'s round waits',
@@ -17455,7 +17461,12 @@ if __name__ == '__main__':
    *     Field { label, value, kind, fires, arg }   a box to type into (1.8.196): label is text, value what it holds when
    *                        drawn (a string or a number), kind 'text' or 'number' and arg the name of a parameter, both
    *                        written out; Enter fires the event fires names with one argument, arg, what was typed: a text
-   *                        as it is (at most FIELD_MAX characters), a number as a float (a number written out, like 12.50)
+   *                        as it is (at most FIELD_MAX characters), a number as a float (a number written out, like 12.50).
+   *                        Since 1.8.197 fires may be left out: a box of a form, whose text a Button sends.
+   *     A Button may also have (1.8.197) with, a list of [ARG, value] pairs, each value worked out in the screen's scope
+   *                        (so a Button in an each says which row it is), and takes, a list of the keys of Fields of its
+   *                        screen, each giving its arg what was typed into it. Pressing it fires its event with all of
+   *                        them, or nothing when a taken Field's text is not its kind.
    *   and nothing else (no gap, no piece of a view, no formatter): a file with any other part is not one of an app's
    *   screens files (appScreens).
    * Strict fail and carry on: a screens file that is not one is recorded and the app shows only its art; a screen's facts
@@ -17466,38 +17477,75 @@ if __name__ == '__main__':
    * first gap a cash list made in the composer showed: nothing to type into): Field, a box to type into. */
   var PARTS = Object.freeze({ Heading: Object.freeze(['text']), Note: Object.freeze(['text']), Button: Object.freeze(['label', 'fires']),
       Field: Object.freeze(['label', 'value', 'kind', 'fires', 'arg']) }),
+    /* the props a part may leave out (1.8.197): a Button with no with and no takes fires with no arguments; a Field with no
+     * fires is a box of a form, its text sent by a Button that takes it */
+    LEFT_OUT = Object.freeze({ Button: Object.freeze(['with', 'takes']), Field: Object.freeze(['fires']) }), WITH_MAX = 16,
     EVENT = /^[A-Z][A-Za-z0-9_]{0,39}$/, FIELD_KINDS = Object.freeze(['text', 'number']), FIELD_MAX = 200,
     NUMBER_RE = /^-?[0-9]{1,15}(\.[0-9]{1,6})?$/;
   /* appPartsWhy(file) -> '' when every part of a screens file (one Exp7Screens.read gives) is a part an app of the person's
    * own shows, or what is wrong */
   function appPartsWhy(file) {
-    function list(parts) {
+    /* fields: for a screen, its Fields by key ({ key: { kind, arg, n, inEach } }); for a piece, null (a Button in a piece takes
+     * no Fields) */
+    function list(parts, fields, inEach) {
       for (var i = 0; i < parts.length; i++) { var p = parts[i], w = '';
         if (own(p, 'c')) {
           if (!own(PARTS, p.c)) return 'a ' + p.c + ', which is not Heading, Note, Button or Field';
-          var want = PARTS[p.c], ks = Object.keys(p);
-          for (var k = 0; k < ks.length; k++) if (ks[k] !== 'c' && ks[k] !== 'key' && want.indexOf(ks[k]) < 0) return 'a ' + p.c + ' takes no prop ' + ks[k];
-          for (var m = 0; m < want.length; m++) if (!own(p, want[m])) return 'a ' + p.c + ' has no ' + want[m];
+          var want = PARTS[p.c], may = own(LEFT_OUT, p.c) ? LEFT_OUT[p.c] : [], ks = Object.keys(p);
+          for (var k = 0; k < ks.length; k++) if (ks[k] !== 'c' && ks[k] !== 'key' && want.indexOf(ks[k]) < 0 && may.indexOf(ks[k]) < 0) return 'a ' + p.c + ' takes no prop ' + ks[k];
+          for (var m = 0; m < want.length; m++) if (!own(p, want[m]) && may.indexOf(want[m]) < 0) return 'a ' + p.c + ' has no ' + want[m];
           if (!own(p, 'key')) return 'a ' + p.c + ' has no key';
-          if ((p.c === 'Button' || p.c === 'Field') && (typeof p.fires !== 'string' || !EVENT.test(p.fires))) return 'a ' + p.c + ' fires an event of the app\'s circuit, written out: ' + JSON.stringify(p.fires);
+          if ((p.c === 'Button' || (p.c === 'Field' && own(p, 'fires'))) && (typeof p.fires !== 'string' || !EVENT.test(p.fires))) return 'a ' + p.c + ' fires an event of the app\'s circuit, written out: ' + JSON.stringify(p.fires);
           if (p.c === 'Field' && (typeof p.kind !== 'string' || FIELD_KINDS.indexOf(p.kind) < 0)) return 'a Field\'s kind is text or number, written out: ' + JSON.stringify(p.kind);
           if (p.c === 'Field' && (typeof p.arg !== 'string' || !EVENT.test(p.arg))) return 'a Field\'s arg names a parameter of its handler, written out: ' + JSON.stringify(p.arg);
+          if (p.c === 'Button') { var bw = buttonWhy(p, fields); if (bw) return bw; }
         }
-        else if (own(p, 'each')) w = list(p.parts);
-        else if (own(p, 'if')) w = list(p.then) || (own(p, 'else') ? list(p.else) : '');
+        else if (own(p, 'each')) w = list(p.parts, fields, true);
+        else if (own(p, 'if')) w = list(p.then, fields, inEach) || (own(p, 'else') ? list(p.else, fields, inEach) : '');
         else if (own(p, 'use')) w = '';
         else return 'a ' + Object.keys(p)[0] + ' part, which an app\'s screen does not have';
         if (w) return w;
       }
       return '';
     }
+    /* a screen's Fields by key (a key written out), and whether one is made by an each */
+    function fieldsOf(parts, out, inEach) {
+      parts.forEach(function (p) {
+        if (own(p, 'c')) { if (p.c === 'Field' && typeof p.key === 'string') { if (!own(out, p.key)) out[p.key] = { kind: p.kind, arg: p.arg, n: 0, inEach: false }; out[p.key].n++; if (inEach) out[p.key].inEach = true; } }
+        else if (own(p, 'each') && Array.isArray(p.parts)) fieldsOf(p.parts, out, true);
+        else if (own(p, 'if')) { if (Array.isArray(p.then)) fieldsOf(p.then, out, inEach); if (Array.isArray(p.else)) fieldsOf(p.else, out, inEach); }
+      });
+      return out;
+    }
     var n = Object.keys(file.pieces), i, w;
-    for (i = 0; i < n.length; i++) { w = list(file.pieces[n[i]].parts); if (w) return 'piece ' + n[i] + ': ' + w; }
+    for (i = 0; i < n.length; i++) { w = list(file.pieces[n[i]].parts, null, false); if (w) return 'piece ' + n[i] + ': ' + w; }
     var r = Object.keys(file.screens);
     for (i = 0; i < r.length; i++) { var sc = file.screens[r[i]];
       if (!ID_RE.test(r[i])) return 'screen ' + r[i] + ' is not named by a view id';
       if (own(sc, 'views')) return 'screen ' + r[i] + ' has views; an app\'s screen is one column';
-      w = list(sc.parts); if (w) return 'screen ' + r[i] + ': ' + w; }
+      w = list(sc.parts, fieldsOf(sc.parts, {}, false), false); if (w) return 'screen ' + r[i] + ': ' + w; }
+    return '';
+  }
+  /* buttonWhy(p, fields) -> '' when Button p's with and takes (1.8.197), as written, can be sent, or why not: with is a list of
+   * at most 16 [ARG, value] pairs, ARG a parameter name written out; takes a list of at most 16 keys of Fields its screen has
+   * once, made by no each (fields null: a piece's Button takes none); no ARG given twice */
+  function buttonWhy(p, fields) {
+    var names = [];
+    if (own(p, 'with')) {
+      if (!Array.isArray(p.with) || !p.with.length || p.with.length > WITH_MAX) return 'a Button\'s with is a list of 1 to ' + WITH_MAX + ' [ARG, value] pairs';
+      for (var i = 0; i < p.with.length; i++) { var q = p.with[i];
+        if (!Array.isArray(q) || q.length !== 2 || typeof q[0] !== 'string' || !EVENT.test(q[0])) return 'a Button\'s with is a list of [ARG, value] pairs, ARG a parameter name written out: ' + JSON.stringify(q);
+        names.push(q[0]); }
+    }
+    if (own(p, 'takes')) {
+      if (!Array.isArray(p.takes) || !p.takes.length || p.takes.length > WITH_MAX) return 'a Button\'s takes is a list of the keys of 1 to ' + WITH_MAX + ' Fields';
+      if (fields === null) return 'a Button in a piece takes no Fields';
+      for (var j = 0; j < p.takes.length; j++) { var k = p.takes[j];
+        if (typeof k !== 'string' || !own(fields, k)) return 'a Button takes ' + JSON.stringify(k) + ', which is not the key of a Field of its screen';
+        if (fields[k].n > 1 || fields[k].inEach) return 'a Button takes ' + k + ', and its screen has more than one Field ' + k;
+        names.push(fields[k].arg); }
+    }
+    for (var m = 0; m < names.length; m++) if (names.indexOf(names[m]) !== m) return 'a Button gives ' + names[m] + ' twice';
     return '';
   }
   var ID_RE = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
@@ -17587,7 +17635,10 @@ if __name__ == '__main__':
   }
   /* partWhy(p) -> '' when a worked-out part can be drawn, or why not */
   function partWhy(p) {
-    if (p.c === 'Button') return typeof p.label === 'string' && p.label !== '' ? '' : 'a Button\'s label is not text: ' + JSON.stringify(p.label);
+    if (p.c === 'Button') { if (typeof p.label !== 'string' || p.label === '') return 'a Button\'s label is not text: ' + JSON.stringify(p.label);
+      /* 1.8.197: each value it gives is a string, a number or true or false */
+      var bad = own(p, 'with') ? p.with.filter(function (q) { return !(typeof q[1] === 'string' || typeof q[1] === 'boolean' || (typeof q[1] === 'number' && isFinite(q[1]))); })[0] : null;
+      return bad ? 'a Button gives ' + bad[0] + ' ' + JSON.stringify(bad[1]) + ', which is not a string, a number, true or false' : ''; }
     if (p.c === 'Field') return typeof p.label !== 'string' || p.label === '' ? 'a Field\'s label is not text: ' + JSON.stringify(p.label)
       : !(typeof p.value === 'string' || (typeof p.value === 'number' && isFinite(p.value))) ? 'a Field\'s value is not text or a number: ' + JSON.stringify(p.value)
       : String(p.value).length > FIELD_MAX ? 'a Field holds at most ' + FIELD_MAX + ' characters, and its value has ' + String(p.value).length : '';
@@ -17596,10 +17647,26 @@ if __name__ == '__main__':
   /* partNode(p) -> the composer's view node for a worked-out part */
   function partNode(p, i) {
     var k = 'part' + i + ':' + p.key; /* a part an each makes keeps its key on every item, so its place makes it one */
-    if (p.c === 'Button') return X.btn(k, p.label, 'userapp:fire:' + p.fires);
+    /* 1.8.197: a Button that sends values is the act userapp:press:PLACE, so the shell knows which one it was */
+    if (p.c === 'Button') return X.btn(k, p.label, own(p, 'with') || own(p, 'takes') ? 'userapp:press:' + i : 'userapp:fire:' + p.fires);
     /* 1.8.196: a Field is its label and a box to type into; the shell lays a live text field over the box, named uf + its place */
     if (p.c === 'Field') return X.row(k, [X.text('l', p.label, 'body', { bold: true }), X.field('f', 'uf' + i, p.label, { fill: true, v: String(p.value) })]);
     return X.text(k, String(p.text), p.c === 'Heading' ? 'h' : 'body');
+  }
+  /* pressArgs(p, parts, typed) -> what Button p (worked out) sends (1.8.197): { args }, its with pairs and, for each Field it
+   * takes, that Field's arg what was typed into it (texts: { KEY: text }, as typed() takes it), or { why } (a taken Field not
+   * shown, or its text not its kind); nothing is fired then */
+  function pressArgs(p, parts, texts) {
+    var a = {};
+    if (own(p, 'with')) p.with.forEach(function (q) { a[q[0]] = q[1]; });
+    var ks = own(p, 'takes') ? p.takes : [];
+    for (var i = 0; i < ks.length; i++) {
+      var f = parts.filter(function (x) { return x.c === 'Field' && x.key === ks[i]; })[0];
+      if (!f) return { why: p.label + ' takes ' + ks[i] + ', which is not shown' };
+      var t = typed(f, own(texts, ks[i]) ? texts[ks[i]] : String(f.value)); if (t.why) return t;
+      a[f.arg] = t.args[f.arg];
+    }
+    return { args: a };
   }
   /* typed(p, text) -> what a Field gives its event for text typed into it (1.8.196): { args } with args { ARG: value }, a text
    * as it is and a number as a float, or { why } when the text is not that kind or is too long; nothing is fired then */
@@ -17875,35 +17942,53 @@ if __name__ == '__main__':
     return why;
   }
   /* firesWhy(file, decls) -> '' when every Button in an app's screens file (its pieces' and its screens' parts, in each and
-   * if too) fires an event a subscribe among decls takes, or why not (1.8.194) */
+   * if too) fires an event a subscribe among decls takes, or why not (1.8.194); since 1.8.196 a Field that fires too, and
+   * since 1.8.197 each handler takes exactly what the part sends (argsWhy) */
   function firesWhy(file, decls) {
     var heard = decls.filter(function (d) { return d.kind === 'subscribe'; }).map(function (d) { return d.event; });
-    function list(parts) {
+    function list(parts, fields) {
       for (var i = 0; i < parts.length; i++) { var p = parts[i], w = '';
-        if (own(p, 'c')) { if ((p.c === 'Button' || p.c === 'Field') && heard.indexOf(p.fires) < 0) return 'a ' + p.c + ' fires ' + p.fires + ', and no handler of its circuit takes ' + p.fires;
-          if (p.c === 'Field') { var fw = fieldWhy(p, decls); if (fw) return fw; } }
-        else if (own(p, 'each')) w = list(p.parts);
-        else if (own(p, 'if')) w = list(p.then) || (own(p, 'else') ? list(p.else) : '');
+        if (own(p, 'c')) {
+          if ((p.c === 'Button' || (p.c === 'Field' && own(p, 'fires'))) && heard.indexOf(p.fires) < 0) return 'a ' + p.c + ' fires ' + p.fires + ', and no handler of its circuit takes ' + p.fires;
+          if (p.c === 'Field' && own(p, 'fires')) { var fw = argsWhy('a Field', p.fires, [{ name: p.arg, type: p.kind === 'number' ? 'float' : 'string', kind: p.kind }], decls); if (fw) return fw; }
+          /* 1.8.197: a Button's handlers take exactly what it sends: its with names, and each taken Field's arg as its kind */
+          if (p.c === 'Button') { var args = (own(p, 'with') ? p.with : []).map(function (q) { return { name: q[0], type: null }; })
+              .concat((own(p, 'takes') ? p.takes : []).map(function (k) { var f = fields[k]; return { name: f.arg, type: f.kind === 'number' ? 'float' : 'string', kind: f.kind }; }));
+            var bw = argsWhy('a Button', p.fires, args, decls); if (bw) return bw; }
+        }
+        else if (own(p, 'each')) w = list(p.parts, fields);
+        else if (own(p, 'if')) w = list(p.then, fields) || (own(p, 'else') ? list(p.else, fields) : '');
         if (w) return w;
       }
       return '';
     }
+    function fieldsOf(parts, out) {
+      parts.forEach(function (p) {
+        if (own(p, 'c')) { if (p.c === 'Field') out[p.key] = p; }
+        else if (own(p, 'if')) { fieldsOf(p.then, out); if (own(p, 'else')) fieldsOf(p.else, out); }
+      });
+      return out;
+    }
     var n = Object.keys(file.pieces), i, w;
-    for (i = 0; i < n.length; i++) { w = list(file.pieces[n[i]].parts); if (w) return 'piece ' + n[i] + ': ' + w; }
+    for (i = 0; i < n.length; i++) { w = list(file.pieces[n[i]].parts, {}); if (w) return 'piece ' + n[i] + ': ' + w; }
     var r = Object.keys(file.screens);
-    for (i = 0; i < r.length; i++) { w = list(file.screens[r[i]].parts); if (w) return 'screen ' + r[i] + ': ' + w; }
+    for (i = 0; i < r.length; i++) { w = list(file.screens[r[i]].parts, fieldsOf(file.screens[r[i]].parts, {})); if (w) return 'screen ' + r[i] + ': ' + w; }
     return '';
   }
-  /* fieldWhy(p, decls) -> '' when every handler of the event Field p fires takes exactly one parameter, p.arg, a string for a
-   * text Field and a float for a number Field (1.8.196), or why not */
-  function fieldWhy(p, decls) {
-    var want = p.kind === 'number' ? 'float' : 'string', subs = decls.filter(function (d) { return d.kind === 'subscribe' && d.event === p.fires; });
+  /* argsWhy(what, ev, args, decls) -> '' when every handler of event ev takes exactly the parameters args names (by name, as
+   * an event's arguments come), each { name, type } with type null when only the screen's scope can say it (1.8.196 for a
+   * Field, 1.8.197 for a Button, which sends none, its with and the Fields it takes), or why not */
+  function argsWhy(what, ev, args, decls) {
+    var subs = decls.filter(function (d) { return d.kind === 'subscribe' && d.event === ev; }), want = args.map(function (a) { return a.name; });
+    var gives = want.length ? want.join(', ') : 'nothing';
     for (var i = 0; i < subs.length; i++) {
       var h = decls.filter(function (d) { return d.kind === 'function' && d.name === subs[i].handler; })[0];
-      if (!h) return 'a Field fires ' + p.fires + ', and its handler ' + subs[i].handler + ' is not a function of its circuit';
-      var takes = h.params.concat(h.named.map(function (n) { return '?' + n; }));
-      if (takes.length !== 1 || takes[0] !== p.arg) return 'a Field fires ' + p.fires + ' with ' + p.arg + ', and its handler ' + h.name + ' takes ' + (takes.length ? takes.join(', ') : 'nothing');
-      if (h.types[0] !== want) return 'a ' + p.kind + ' Field gives ' + p.arg + ' as a ' + want + ', and ' + h.name + ' takes it as a ' + h.types[0];
+      if (!h) return what + ' fires ' + ev + ', and its handler ' + subs[i].handler + ' is not a function of its circuit';
+      var takes = h.params.concat(h.named), types = h.types.concat(h.named_types);
+      if (takes.length !== want.length || want.some(function (nm) { return takes.indexOf(nm) < 0; }))
+        return what + ' fires ' + ev + ' with ' + gives + ', and its handler ' + h.name + ' takes ' + (takes.length ? h.params.concat(h.named.map(function (x) { return '?' + x; })).join(', ') : 'nothing');
+      for (var j = 0; j < args.length; j++) { var t = types[takes.indexOf(args[j].name)];
+        if (args[j].type !== null && t !== args[j].type) return 'a ' + args[j].kind + ' Field gives ' + args[j].name + ' as a ' + args[j].type + ', and ' + h.name + ' takes it as a ' + t; }
     }
     return '';
   }
@@ -18080,7 +18165,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    PARTS: PARTS, FIELD_MAX: FIELD_MAX, typed: typed, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy,
+    PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -19510,11 +19595,11 @@ async function copyDb(from,to){const open=n=>new Promise(res=>{const q=indexedDB
  const ok=await new Promise(res=>{const t=b.transaction("kv","readwrite"),st=t.objectStore("kv");st.clear();got.keys.forEach((k,i)=>st.put(got.values[i],k));t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false)});b.close();
  return ok?{}:{why:"a copy of its data could not be made on this computer"}}
 /* a person's app (1.8.164): its view as the atlas repo holds it, its layers' live views read from the repo's art folder */
-const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false,trial:null,fields:{},typed:{},said:null};
+const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false,trial:null,fields:{},typed:{},said:null,parts:[]};
 function userApps(){const r=AA.result;return r?Object.keys(r.apps).map(id=>r.apps[id]).filter(a=>!a.builtIn&&a.views.length>0):[]}
 /* userAppMount(id, trial): trial (1.8.194, Try it in the composer) is null, or { circuit, file, db }: the agent's result's loaded
    circuit and screens file, run on the copy of the app's data in database db; the app's own data and files are not touched */
-async function userAppMount(id,trial){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.fields={};UA.typed={};UA.said=null;UA.firing=false;UA.trial=trial?trial:null;
+async function userAppMount(id,trial){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.fields={};UA.typed={};UA.said=null;UA.parts=[];UA.firing=false;UA.trial=trial?trial:null;
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"App "+id,mode:"direct",appId:"user:"+id};
  setMountStatus("Mounting your app…");hideAppsOverlay();$("appShell").style.visibility="";showOnlySlot("user");
  slotEl("user").innerHTML='<div class="userAppPage"><div class="userAppBox"><canvas></canvas></div></div>';UI.mountedAppId="user:"+id;
@@ -19556,19 +19641,29 @@ async function userAppPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host=
 /* 1.8.196: the live text fields over the boxes the app's Fields drew (the box named uf + the Field's place among its parts).
    What is typed is kept as it is typed; Enter gives it to the Field's event (Exp7Composer.typed): a text as it is, a number as a
    float. Text that is not that kind fires nothing, recorded, and a muted line under the parts says why. */
-function userAppFields(u){const V=UA.vm,C=window.Exp7Composer,F=window.Exp7Fail;UA.fields={};
- (Array.isArray(u.parts)?u.parts:[]).forEach((p,i)=>{if(p.c==="Field")UA.fields["uf"+i]=p});
+function userAppFields(u){const V=UA.vm,C=window.Exp7Composer,F=window.Exp7Fail;UA.fields={};UA.parts=Array.isArray(u.parts)?u.parts:[];
+ UA.parts.forEach((p,i)=>{if(p.c==="Field")UA.fields["uf"+i]=p});
  Object.keys(UA.typed).forEach(k=>{if(!Object.prototype.hasOwnProperty.call(UA.fields,k))delete UA.typed[k]});
  if(!V||!V.L||!V.r)return;let i=0;
  V.L.nodes.forEach(n=>{if(!n.tf||!n.hit||!Object.prototype.hasOwnProperty.call(UA.fields,n.tf))return;const f=n.tf,p=UA.fields[f],[x,y,w,h]=n.hit;
   UA.typed[f]=String(p.value);
   V.textField({id:(0x50000000+(i++))>>>0,parent:window.JRViews.GID,x,y,w,h,...window.Exp7VM.fieldStyle(V.L.tokens),maxLength:C.FIELD_MAX,
-   value:String(p.value),placeholder:p.label,label:p.label,oninput:v=>{UA.typed[f]=v},onsubmit:()=>{const t=C.typed(p,UA.typed[f]),id=UA.id;
+   value:String(p.value),placeholder:p.label,label:p.label,oninput:v=>{UA.typed[f]=v},onsubmit:()=>{if(!Object.prototype.hasOwnProperty.call(p,"fires"))return;const t=C.typed(p,UA.typed[f]),id=UA.id;
     if(t.why){UA.said=t.why;rec("userapp_fire","fail",{app:id,event:p.fires,why:t.why});
      F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return}
     userAppFire(p.fires,t.args)}})});
  guardTextFieldPointer()}
+/* 1.8.197: a Button that sends values was pressed (its place among the parts): its with pairs and what was typed into the
+   Fields it takes (Exp7Composer.pressArgs), then its event fires with them; a taken Field's text that is not its kind fires
+   nothing, recorded, and the line under the parts says why. */
+function userAppPress(i){const C=window.Exp7Composer,F=window.Exp7Fail,p=UA.parts[i],id=UA.id;if(!p||p.c!=="Button")return;
+ const texts={};Object.keys(UA.fields).forEach(f=>{texts[UA.fields[f].key]=UA.typed[f]});
+ const t=C.pressArgs(p,UA.parts,texts);
+ if(t.why){UA.said=t.why;rec("userapp_fire","fail",{app:id,event:p.fires,why:t.why});
+  F.context("userapp:"+id+":fire:"+p.fires,()=>F.with("DATA_MISSING",{app:id,detail:t.why}),r=>F.record(r));userAppDraw();return}
+ return userAppFire(p.fires,t.args)}
 function userAppAct(a){if(typeof a!=="string")return;const f=/^userapp:fire:([A-Z][A-Za-z0-9_]{0,39})$/.exec(a);if(f)return userAppFire(f[1],{});
+ const b=/^userapp:press:([0-9]{1,4})$/.exec(a);if(b)return userAppPress(+b[1]);
  const m=/^userapp:view:([A-Za-z][A-Za-z0-9_]{0,39})$/.exec(a);if(!m)return;UA.view=m[1];userAppDraw()}
 /* 1.8.191: a person's app's data and screens (docs/circuit-language.md, "A person's app runs").
    userAppScreens(id) -> null when its atlas repo has no screens/ID.json (it shows only its art), { file } when the file is
@@ -19591,7 +19686,8 @@ async function userAppAtlas(id){const d=await userAppDb(id);if(!d)return{why:"it
 /* userAppKeep(id, atlas) -> true once its database holds atlas, or false */
 async function userAppKeep(id,atlas){const d=await userAppDb(id);if(!d)return false;
  return new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(atlas,"atlas");t.oncomplete=()=>{d.close();res(true)};t.onerror=()=>{d.close();res(false)};t.onabort=()=>{d.close();res(false)}})}
-/* userAppFire(event, args): a Button was pressed (args {}), or Enter in a Field (1.8.196, args { ARG: what was typed }). The app's
+/* userAppFire(event, args): a Button was pressed (args {}, or since 1.8.197 what it sends), or Enter in a Field (1.8.196, args
+   { ARG: what was typed }). The app's
    circuit's handlers for event run, with args, on a copy of its data (Exp7Lang.propose);
    their ops are applied to the copy and the copy is kept, all of them or none: an op that does not apply, or a copy that is
    not kept, changes nothing (rolled back), recorded. An event no handler takes changes nothing, recorded. One press at a time. */
@@ -19793,7 +19889,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.196",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.197",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
