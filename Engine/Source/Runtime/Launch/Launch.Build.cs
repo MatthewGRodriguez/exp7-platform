@@ -158,6 +158,7 @@ public class Launch : ModuleRules
 			{
 				DynamicallyLoadedModuleNames.AddRange(new string[] {
 					"AudioMixerCoreAudio",
+					"JRenderSlate", // Exp7 fork
 				});
 			}
 			else if (Target.IsInPlatformGroup(UnrealPlatformGroup.Unix))
