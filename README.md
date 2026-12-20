@@ -1,6 +1,11 @@
 Unreal Engine
 =============
 
+> [!NOTE]
+> **This repository is `MatthewGRodriguez/exp7-platform`: a fork of Unreal Engine 6 (`ue6-main`) that also carries the Exp7 Platform.**
+> The Exp7 Platform files (`exp7-platform/`, `launcher/`, `docs/`) live at the repository root next to the engine. The original Exp7 README is preserved verbatim in [EXP7_README.md](EXP7_README.md).
+> `ue6-main` tracks upstream `UnrealEngine/UnrealEngine` `ue6-main` unchanged. The previous standalone repository is kept as `MatthewGRodriguez/exp7-platform-archive`.
+
 Unreal&reg; Engine, Copyright 1998 - 2026, Epic Games, Inc. All rights reserved.
 
 Welcome to the Unreal Engine source code!
