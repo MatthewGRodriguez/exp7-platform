@@ -613,6 +613,15 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (1.8.199: parts placed on the art, gap 3 of the cash list)
+
+- Matthew, 2026-12-20, his words: "Start gap 3". Versions read first: `ue6-main` is 1.8.198 (fork PR #4, `a901cf4`), so this is 1.8.199.
+- An app's parts can now sit on its view's layers, over their art, instead of only stacking under it. New part `Line { start, end }` (a name at the start, its amount at the end). Heading, Note, Line and Button may have `on`, a layer id written out: drawn on that layer's box, stacked from its top and shrunk to fit. A layer whose only part is a Button is that Button, the layer's art its look (swappable). Heading and Note may have `align`, Note and Line `quiet` (muted). Spec: `docs/circuit-language.md` "Parts placed on the art".
+- Strict fail and carry on: a part on a layer the view lacks, a turned layer or a section is left out, recorded, and a line says why; on a hidden layer it goes with the layer (pages hide their parts too). A Field is not placed yet.
+- Checked in Chrome on his Mac with a made-up cash app: band heading and quiet as-of, amounts at the rows box's end, twenty rows shrunk to fit, the button layer pressed anywhere, approved, 390 wide, data kept across a reopen.
+- Seen, not changed: a placed Button's label is drawn in the platform's ink whatever its art (dark art makes it hard to read). Exp7 files only; no engine or licence file changed.
+- Next, when Matthew says: gap 4 (today and a date picker; dates show YYYY-MM-DD).
+
 ### 2026-12-20 CT, Claude (1.8.198: the launchers read releases from ue6-main)
 
 - Matthew, 2026-12-20, his words: "Point at ue6-main". Versions read first: 1.8.197 was merged into `ue6-main` (fork PR #3, `2788888`) while this was being built, so this is 1.8.198 on top of it.
