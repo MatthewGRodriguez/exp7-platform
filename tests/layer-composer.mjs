@@ -1755,5 +1755,71 @@ Break.Subscribe(Broken)
       /function userAppFields\(u\)\{/.test(fshell) && /userAppFields\(u\);if\(u\.v\)userAppArt/.test(fshell) && /const t=C\.typed\(p,UA\.typed\[f\]\)/.test(fshell) && /userAppFire\(p\.fires,t\.args\)/.test(fshell)
       && /if\(t\.why\)\{UA\.said=t\.why;/.test(fshell) && /if\(f\)return userAppFire\(f\[1\],\{\}\)/.test(fshell) && /Lg\.propose\(UA\.trial\?UA\.trial\.circuit:a\.circuit,ev,args,UA\.atlas\)/.test(fshell)); }
 
+  /* 1.8.197 (the second gap the cash list made in the composer showed: Buttons pass no values): a Button may have with, a list
+   * of [ARG, value] pairs worked out in its scope (so a Button in an each says which row it is), and takes, the keys of Fields of
+   * its screen, each giving its arg what was typed. A Field may leave fires out: a box of a form. Made-up list app. */
+  { const LC = 'thing := struct{id:int, name:string, amount:float}\natlas := struct{things:?[]thing, next:?int}\nrow := struct{id:int, line:string}\nfacts := struct{rows:[]row, count:int}\n'
+      + 'Things()<reads>:[]thing =\n  if (L := Atlas.things?):\n    L\n  else:\n    array{}\nNext()<reads>:int =\n  if (N := Atlas.next?):\n    N\n  else:\n    1\n'
+      + 'Facts()<reads>:facts = facts{rows := for (T : Things()) { row{id := T.id, line := "{T.name}: {T.amount}"} }, count := Things().Length}\n'
+      + 'AddThing(Name:string, Amount:float)<transacts><decides>:void =\n  T := thing{id := Next(), name := Name, amount := Amount}\n  set Atlas.things = option{Things() + array{T}}\n  set Atlas.next = option{Next() + 1}\n'
+      + 'RemoveThing(Id:int)<transacts><decides>:void =\n  set Atlas.things = option{for (T : Things(), T.id <> Id) { T }}\nAdd.Subscribe(AddThing)\nRemove.Subscribe(RemoveThing)\n';
+    const lparts = (o) => [{ c: 'Field', key: 'name', label: 'Name', value: '', kind: 'text', arg: 'Name' }, { c: 'Field', key: 'amount', label: 'Amount', value: '', kind: 'number', arg: 'Amount' },
+      Object.assign({ c: 'Button', key: 'add', label: 'Add', fires: 'Add', takes: ['name', 'amount'] }, o || {}),
+      { each: 'rows', as: 'r', index: 'i', parts: [{ c: 'Note', key: 'line', text: { $: 'r.line' } }, { c: 'Button', key: 'remove', label: 'Remove', fires: 'Remove', with: [['Id', { $: 'r.id' }]] }] }];
+    const lscr = (ps) => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: {} }, parts: ps || lparts() } } });
+    F.clear(); const lf = CO.appScreens('list', lscr());
+    C.ok('1.8.197: a Button may have with and takes, and a Field may leave fires out (a box of a form); the list app\'s screens file reads', lf !== F.FAIL && F.records().length === 0
+      && CO.LEFT_OUT.Button.join() === 'with,takes' && CO.LEFT_OUT.Field.join() === 'fires', JSON.stringify(F.records()));
+    const lwhy = v => { F.clear(); const f = CO.appScreens('list', v); const r = F.records(); return f === F.FAIL && r.length === 1 && r[0].code === 'APP_INVALID' ? r[0].detail : 'read: ' + JSON.stringify(f); };
+    const B = o => ({ c: 'Button', key: 'b', label: 'B', fires: 'Add', ...o });
+    const lbad = [[lscr(lparts({ takes: [] })), /a Button's takes is a list of the keys of 1 to 16 Fields/], [lscr(lparts({ takes: ['gone'] })), /a Button takes "gone", which is not the key of a Field of its screen/],
+      [lscr(lparts().concat([B({ with: [['id', 1]] })])), /a Button's with is a list of \[ARG, value\] pairs, ARG a parameter name written out: \["id",1\]/],
+      [lscr(lparts().concat([B({ with: [] })])), /a Button's with is a list of 1 to 16 \[ARG, value\] pairs/], [lscr(lparts().concat([B({ with: [['Name', 'x']], takes: ['name'] })])), /a Button gives Name twice/],
+      [lscr(lparts().concat([{ each: 'rows', as: 'r', parts: [{ c: 'Field', key: 'name', label: 'N', value: '', kind: 'text', arg: 'X' }] }])), /a Button takes name, and its screen has more than one Field name/],
+      [{ format: 'exp7-screens/1', pieces: { p: { args: [], parts: [B({ takes: ['name'] })] } }, screens: { home: { parts: lparts() } } }, /piece p: a Button in a piece takes no Fields/],
+      [lscr(lparts().concat([B({ size: 2 })])), /a Button takes no prop size/], [lscr(lparts().concat([{ c: 'Field', key: 'f', label: 'F', value: '', kind: 'text' }])), /a Field has no arg/]];
+    const lws = lbad.map(([v, re]) => [lwhy(v), re]);
+    C.ok('...takes that names no Field of the screen, one an each makes or one there twice, with that is not [ARG, value] pairs, an ARG given twice, takes in a piece, a prop a Button does not take, or a Field with no arg fails the file whole and says why',
+      lws.every(([w, re]) => re.test(w)), JSON.stringify(lws.map(x => x[0])));
+    const ll = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'list', name: 'List', language: L.version(), owns: ['things', 'next'], using: [], uses: [], views: ['home'], circuit: LC, base: null }] }), lcirc = ll.apps.list.circuit;
+    const lput = (atlas, ev, args) => { const p = L.propose(lcirc, ev, args, atlas), n = JSON.parse(JSON.stringify(atlas)), ap = L.apply(n); p.ops.forEach(o => ap(o)); return n; };
+    F.clear(); let lp = CO.appParts('list', lcirc, lf, 'home', {}), la = {};
+    const t1 = CO.pressArgs(lp[2], lp, { name: 'Tea', amount: ' 3.5 ' }); la = lput(la, 'Add', t1.args);
+    const t2 = CO.pressArgs(lp[2], lp, { name: 'Bread', amount: '2' }); la = lput(la, 'Add', t2.args);
+    const lp2 = CO.appParts('list', lcirc, lf, 'home', la);
+    C.ok('pressArgs: Add sends what was typed into the Fields it takes, each to its arg as its kind; each row\'s Remove has its own Id', JSON.stringify(t1) === '{"args":{"Name":"Tea","Amount":3.5}}'
+      && JSON.stringify(lp2.filter(p => p.c === 'Button' && p.key === 'remove').map(p => p.with)) === '[[["Id",1]],[["Id",2]]]' && lp2.filter(p => p.c === 'Note').map(p => p.text).join('|') === 'Tea: 3.5|Bread: 2.0' && F.records().length === 0, JSON.stringify([t1, lp2, F.records()]));
+    const t3 = CO.pressArgs(lp2[4], lp2, {}), la2 = lput(la, 'Remove', t3.args);
+    C.ok('...Remove on the first row sends Id 1, and only that row goes', JSON.stringify(t3) === '{"args":{"Id":1}}' && JSON.stringify(la2) === '{"things":[{"id":2,"name":"Bread","amount":2}],"next":3}', JSON.stringify([t3, la2]));
+    const t4 = CO.pressArgs(lp[2], lp, { name: 'x', amount: 'abc' }), t5 = CO.pressArgs(lp[2], lp.filter(p => p.key !== 'amount'), { name: 'x' }), t6 = CO.pressArgs(lp[2], lp, {});
+    C.ok('...a taken Field\'s text that is not its kind, or a taken Field that is not shown, gives why and nothing to fire; a Field not typed into sends what it shows',
+      t4.why === 'Amount takes a number written out, like 12.50: "abc" is not one' && t5.why === 'Add takes amount, which is not shown' && /"" is not one/.test(t6.why), JSON.stringify([t4, t5, t6]));
+    const lf2 = CO.appScreens('list', lscr(lparts().concat([B({ key: 'odd', with: [['Name', { $: 'rows' }]] }), B({ key: 'gone', with: [['Name', { $: 'nothere' }]] })])));
+    F.clear(); const lp3 = CO.appParts('list', lcirc, lf2, 'home', la), lr3 = F.records();
+    C.ok('...a Button whose with gives something that is not a string, a number, true or false, or a path that is not there, is left out alone, recorded',
+      !lp3.some(p => p.key === 'odd' || p.key === 'gone') && lp3.length === 7 && lr3.length === 2 && lr3.some(r => r.context === 'userapp:list:home:odd' && /a Button gives Name \[/.test(r.detail)) && lr3.some(r => r.context === 'userapp:list:home:gone'), JSON.stringify(lr3));
+    const lsh = await show({ id: 'list', name: 'List', views: ['home'], names: { home: 'Home' }, view: 'home', v: { name: 'Home', layers: [] }, why: null, art: {}, groups: null, parts: lp2 }, 390);
+    C.ok('...drawn at 390: a Button that sends values is the act userapp:press: its place; one that sends none stays userapp:fire:EVENT; the form\'s boxes are uf0 and uf1',
+      !lsh.failed && JSON.stringify(lsh.hits.filter(h => /^userapp:/.test(h))) === '["userapp:press:2","userapp:press:4","userapp:press:6"]' && lsh.L.nodes.filter(n => n.tf === 'uf0' || n.tf === 'uf1').length === 2, JSON.stringify(lsh.failed ? lsh.records : lsh.hits));
+    /* the composer checks what each Button sends against its handlers */
+    const ls = CO.start(); CO.act(ls, 'composer:dismiss'); CO.repo(ls, [{ id: 'home', value: { format: 'exp7-view/5', id: 'home', name: 'Home', layers: [{ id: 'one', name: 'Page', box: B0, depth: 1, art: JS('a') }] } }]);
+    CO.yours(ls, [{ id: 'list', name: 'List', kind: 'views' }]); CO.mine(ls, [{ id: 'list', name: 'List', kind: 'views' }]); CO.act(ls, 'composer:appedit:list');
+    CO.appRepo(ls, 'list', { record: { format: 'exp7-app/3', id: 'list', name: 'List', language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '', base: null }, screens: null, art: null }); ls.bridge = true; ls.fields.brief = 'A list I add to and remove from'; CO.act(ls, 'composer:appbrief');
+    const lgive = (circ, sc) => { CO.appTake(ls, [{ id: 'list', value: Object.assign(JSON.parse(JSON.stringify(CO.appDraft(ls, 'list'))), { run: Object.assign(JSON.parse(JSON.stringify(CO.appDraft(ls, 'list').run)), { result: { round: 0, text: 'A list', circuit: circ, owns: ['things', 'next'], screens: sc, art: null } }) }) }], []); return CO.checked(ls, 'list'); };
+    const h0 = lgive(LC, lscr()), h1 = lgive(LC.replace('RemoveThing(Id:int)', 'RemoveThing(Which:int)').replace('T.id <> Id', 'T.id <> Which'), lscr()),
+      h2 = lgive(LC.replace('AddThing(Name:string, Amount:float)', 'AddThing(Name:string, Amount:string)').replace('amount:float}', 'amount:string}'), lscr()),
+      h3 = lgive(LC, lscr(lparts().map(p => ('each' in p) ? { each: 'rows', as: 'r', parts: [{ c: 'Button', key: 'remove', label: 'Remove', fires: 'Remove' }] } : p))),
+      h4 = lgive(LC.replace('AddThing(Name:string, Amount:float)', 'AddThing(Name:string)').replace(', amount := Amount}', ', amount := 0.0}'), lscr());
+    C.ok('the composer passes the list result, and refuses a Button whose handler takes another name, a taken Field\'s value as another type, a Button that sends nothing to a handler that takes something, or one that sends more than its handler takes',
+      h0 === null && h1 === 'its screens: screen home: a Button fires Remove with Id, and its handler RemoveThing takes Which' && h2 === 'its screens: screen home: a number Field gives Amount as a float, and AddThing takes it as a string'
+      && h3 === 'its screens: screen home: a Button fires Remove with nothing, and its handler RemoveThing takes Id' && h4 === 'its screens: screen home: a Button fires Add with Name, Amount, and its handler AddThing takes Name', JSON.stringify([h0, h1, h2, h3, h4]));
+    const lst = CO.steps().replace(/\s+/g, ' ');
+    C.ok('the prompt tells the agent about forms, with and takes: a Field may leave fires out, a Button sends its with pairs and the Fields it takes, and its handlers take exactly those',
+      /A Field may leave fires out: it is then a box of a form, and Enter does nothing/.test(lst) && /A Button may also have with, a list of \[ARG, value\] pairs \(at most 16\)/.test(lst) && /and takes, a list of the keys of Fields of its screen/.test(lst) && /Every handler of a Button's event takes exactly those parameters, by name/.test(lst));
+    const lsh2 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    C.ok('the shell: userapp:press:N presses the Button at that place, sends what Exp7Composer.pressArgs gives or says why; a Field with no fires does nothing on Enter',
+      /const b=\/\^userapp:press:\(\[0-9\]\{1,4\}\)\$\/\.exec\(a\);if\(b\)return userAppPress\(\+b\[1\]\);/.test(lsh2) && /function userAppPress\(i\)\{/.test(lsh2) && /const t=C\.pressArgs\(p,UA\.parts,texts\);/.test(lsh2)
+      && /return userAppFire\(p\.fires,t\.args\)\}/.test(lsh2) && /onsubmit:\(\)=>\{if\(!Object\.prototype\.hasOwnProperty\.call\(p,"fires"\)\)return;/.test(lsh2)); }
+
   return C;
 }
