@@ -7,14 +7,14 @@
 
 | Field | Value |
 |-------|--------|
-| Checked | 2026-12-20 (Buttons that pass values, 1.8.197, on main's 1.8.196) [MEAS] |
-| Branch | `claude/project-thread-18ld30` on the UE6 fork, on `ue6-main` 1.8.196 (`e6132d2`, the merge of fork PR #2); 1.8.197 once merged |
+| Checked | 2026-12-20 (Buttons that pass values, 1.8.197, and launchers reading `ue6-main`, 1.8.198, on `ue6-main`'s 1.8.196) [MEAS] |
+| Branch | `claude/project-thread-18ld30` on the UE6 fork, on `ue6-main` 1.8.196 (`e6132d2`, the merge of fork PR #2); 1.8.197 and 1.8.198 once merged |
 | Base commit | `e6132d2` (`ue6-main`, 1.8.196; the same 1.8.196 files as `70a7d50` on the old repo, now `exp7-platform-archive`) |
-| Manifest version | **1.8.197** (composer 11, language 15) |
+| Manifest version | **1.8.198** (composer 11, language 15) |
 | Payload | `exp7-platform/exp7-platform-lean.html` |
-| Manifest SHA-256 | `00e3401600869f6f0c109c8f85a69fad29dfa453358f1dd271b5cf9de5128422` (matches file bytes) |
+| Manifest SHA-256 | `96a66e5e70b31e798ba9c92172e5b041c5c6ca67a312fd8fe89ec824004e5cde` (matches file bytes) |
 | Lean bytes | **4 155 666** |
-| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.191). Layers, copies of groups and sections hide or show, saved in the view (1.8.193). Your agent writes an app's circuit, the parts it owns and its screens from a brief, tried and approved in the composer (1.8.194). An app's own data picks which layers show, so its Buttons switch pages (1.8.195). An app's Field is a box to type into, and Enter gives what was typed to its circuit (1.8.196). A Button sends what was typed into a form, or which row it is on (1.8.197). See [circuit-language.md](./circuit-language.md), "Only the composer opens", "A person's app runs", "Layers that hide or show", "Your agent writes an app's logic", "Pages: the layers an app's data shows", "A field to type into" and "Buttons that pass values" |
+| Apps | Only the composer and the apps made from views open; Budget and the Exp7 demo are paused (code kept). An app of the person's own runs its circuit on its own data and shows Heading, Note and Button parts (1.8.191). Layers, copies of groups and sections hide or show, saved in the view (1.8.193). Your agent writes an app's circuit, the parts it owns and its screens from a brief, tried and approved in the composer (1.8.194). An app's own data picks which layers show, so its Buttons switch pages (1.8.195). An app's Field is a box to type into, and Enter gives what was typed to its circuit (1.8.196). A Button sends what was typed into a form, or which row it is on (1.8.197). The launchers read releases from the fork's `ue6-main` (1.8.198). See [circuit-language.md](./circuit-language.md), "Only the composer opens", "A person's app runs", "Layers that hide or show", "Your agent writes an app's logic", "Pages: the layers an app's data shows", "A field to type into" and "Buttons that pass values" |
 | Runtime upgrade | Phase 0 is 1.8.177; phases 1 to 4 and the follow-up are 1.8.181 to 1.8.185, renumbered from the stack's 1.8.178 to 1.8.182 when they landed after main's own 1.8.178 to 1.8.180 (mapping in [version-lineage.md](./version-lineage.md), "Renumbering the runtime-upgrade stack"). See [runtime-upgrade.md](./runtime-upgrade.md); Mac checks: [user-hw-1.8.186.md](./user-hw-1.8.186.md) |
 | Build provenance | [build-manifest.json](./build-manifest.json): every embedded block of the lean with its size, SHA-256 and upstream (exp7-jrender `tools/build_manifest.py`) |
 | Open PRs | Re-check with `gh pr list` |
@@ -55,6 +55,7 @@ Every substantive claim should carry an evidence class (see [EVIDENCE.md](./EVID
 | [version-lineage.md](./version-lineage.md) | Demo lean history + platform release lineage (every release through 1.8.186) |
 | [runtime-upgrade.md](./runtime-upgrade.md) | **1.8.177, 1.8.181–1.8.186:** runtime upgrade phases 0–4 (probes, one engine, three tiers, resident circuit and binary codec, hygiene), the 1.8.185 follow-up (kept atlas, Exp7Lower demo, shared GPU device, host jobs, E7C1) and 1.8.186 (E7C2 is the only stored form written; E7C1 still read) |
 | [user-hw-1.8.190.md](./user-hw-1.8.190.md) | **1.8.190 [USER-HW]:** the zoom checks again, for the release with levels of detail baked ahead of time (sharp while the fingers move, no pause after) |
+| [user-hw-1.8.198.md](./user-hw-1.8.198.md) | **1.8.198 [USER-HW]:** replace your launchers; they read releases from `ue6-main` now |
 | [user-hw-1.8.197.md](./user-hw-1.8.197.md) | **1.8.197 [USER-HW]:** Buttons that pass values: a form's Add and each row's Remove, on the Mac and the iPhone |
 | [user-hw-1.8.196.md](./user-hw-1.8.196.md) | **1.8.196 [USER-HW]:** a field to type into: Enter keeps what you typed, a bad number says why, on the Mac and the iPhone |
 | [user-hw-1.8.195.md](./user-hw-1.8.195.md) | **1.8.195 [USER-HW]:** pages an app's buttons show or hide: one page at a time, on the Mac and the iPhone |

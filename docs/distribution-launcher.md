@@ -14,13 +14,20 @@ Release format: `exp7-platform-release/1` with `version`, `file`, `sha256`, `min
 ## Launcher requirements [REQ]
 
 - One small HTML file; **embeds no platform**.  
-- Fixed source: owner / repo / `main` / `release.json` — no visible source config, file pickers, or manual manifest install in the happy path.  
+- Fixed source: owner / repo / `ue6-main` / `release.json` — no visible source config, file pickers, or manual manifest install in the happy path. (Branch `main` until 1.8.198; see below.)  
 - **Gate:** masked key box + Register only. Paste / Enter / typing pause triggers check.  
 - Fetch release **read-only without the key**, commit-pin, SHA-256 verify.  
 - Cache in IndexedDB: current + previous; offline last-working fallback.  
 - On success: gate disappears; platform fills the window.  
 - **Key handoff:** in-memory same-window `postMessage`; platform accepts once, only if `e.source === window`, within ~15 s.  
 - **Allow** a key that can also write the software repo, with a note in the status line (since launcher change 2026-11-10; it used to refuse one). A key that can create the data repo usually has that access. The launcher reads the platform without the key, pinned to a commit and checked against `release.json`, so the key is never used on the software repo.
+
+## Releases from `ue6-main` (1.8.198)
+
+Matthew, 2026-12-20, "Point at ue6-main". `MatthewGRodriguez/exp7-platform` is now a fork of Unreal Engine whose default branch is `ue6-main`, with the Exp7 files at its root; it has no `main` branch. Until 1.8.198 every launcher (`exp7-launcher.html`, `budget-launcher.html`, `demo-launcher.html`) read the release from `main`, so after the move it could not get one: it says `Platform unavailable: release repo unavailable (404)`, and offers "Open last working platform" when it has one cached. From 1.8.198 each one reads `exp7-platform/release.json` on `ue6-main`, commit-pinned and checked against its SHA-256 as before. Nothing else in the launchers changed.
+
+- **A launcher already installed** keeps reading `main` until it is replaced by the new file: open the 1.8.198 launcher (or save it again where the old one was). Strict fail and carry on: an old launcher fails its fetch, says so and offers the release it cached, if any; it never reads another branch.
+- The viewer (`exp7-viewer.html`) reads the person's public atlas repo, not this one, so it is unchanged.
 
 ## Launcher variants (1.8.60; on `main` since PR #92) [REQ 2026-11-11]
 
