@@ -32,6 +32,12 @@
 			"Type": "Editor",
 			"LoadingPhase": "Default",
 			"TargetAllowList": ["Editor"]
+		},
+		{
+			"Name": "Exp7Composer",
+			"Type": "Editor",
+			"LoadingPhase": "PostEngineInit",
+			"TargetAllowList": ["Editor"]
 		}
 	],
 	"Plugins": [
