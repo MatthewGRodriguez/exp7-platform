@@ -15507,9 +15507,9 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 </script>
 <script type="text/plain" id="composer-bridge" data-exp7-shared="composer-bridge">
 #!/usr/bin/env python3
-# Exp7 bridge for composer 10 (exp7-bridge/1). It links the Exp7 composer, open in a browser on this computer, to the
-# view drafts kept in a folder on this computer and the app drafts kept in FOLDER/apps (an instance's circuit, screens
-# and art, changed by the agent), and gives the composer the art files the agent made there (FOLDER/art/VIEW/LAYER/RUN/...) to
+# Exp7 bridge for composer 11 (exp7-bridge/1). It links the Exp7 composer, open in a browser on this computer, to the
+# view drafts kept in a folder on this computer and the app drafts kept in FOLDER/apps (an app's circuit, the parts it owns,
+# its screens and, for an instance, its art, changed by the agent), and gives the composer the art files the agent made there (FOLDER/art/VIEW/LAYER/RUN/...) to
 # send with a view. It never reads or writes the atlas repo, and listens only on this
 # computer (127.0.0.1). Python 3.8 or later, standard library only. Strict fail and carry on: a request that is wrong
 # fails alone and the bridge keeps serving; a bridge that can't start (the port is taken, the folder can't be made, the
@@ -15518,7 +15518,7 @@ window.whereDay = typeof whereDay==='function' ? whereDay : window.whereDay;
 import argparse, hashlib, hmac, json, os, re, secrets, sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-COMPOSER = 10                    # the composer version this bridge is for; the composer refuses any other
+COMPOSER = 11                    # the composer version this bridge is for; the composer refuses any other
 PORT = 47807
 MAX_FILE = 1024 * 1024           # a draft is at most 1 MiB
 MAX_DRAFTS = 64                  # at most 64 drafts are listed, in name order (and at most 64 app drafts)
@@ -15667,7 +15667,7 @@ def handler(folder, code):
                 value = json.loads(data.decode('utf-8'))
             except ValueError:
                 return self.reply(400, {'error': 'not JSON'})
-            want = 'exp7-view-draft/5' if got[2] == 'drafts' else 'exp7-app-draft/3'
+            want = 'exp7-view-draft/5' if got[2] == 'drafts' else 'exp7-app-draft/4'
             if not isinstance(value, dict) or value.get('format') != want or value.get('id') != got[0]:
                 return self.reply(400, {'error': 'not an ' + want + ' for ' + got[0]})
             if len([n for n in os.listdir(got[3]) if n.endswith('.json')]) >= MAX_DRAFTS and not os.path.exists(got[1]):
@@ -15807,6 +15807,12 @@ if __name__ == '__main__':
  *   acts it fires. In an instance's layout it takes a brief: the run is the instance's (its app draft, exp7-app-draft/3), and
  *   its section ({ id, name, part, acts }) goes to the agent with the circuit, screens and art, so the section's logic is in
  *   what the agent reads. A copy runs Budget as it ships, so a copy's section page shows its logic and takes no brief.
+ * - an app made from views changed through the agent (composer 11, 1.8.194, Matthew 2026-12-20: "ok make sure your versioning
+ *   is up to date, then", answering whether the composer should write an app's logic next): Your apps gives an app made
+ *   from views Edit too. Its run's from is its circuit, the parts it owns and its screens file (null when it has none);
+ *   the agent writes the whole new circuit, the parts it owns and the screens file; the person tries it on a copy of the
+ *   app's data and approves it, which sends screens/ID.json and then apps/ID.json (circuit and owns) to the atlas repo.
+ *   App drafts are exp7-app-draft/4: from and result carry owns; an exp7-app-draft/3 file fails with no hint.
  * - deleting an app of the person's own (1.8.169, Matthew 2026-12-06: "we also need a way to delete these user apps"): Your
  *   apps lists every copy, instance and app made from views, each with Delete; Delete, then Delete it, and the shell deletes
  *   its files from the atlas repo (an instance's entries on this computer too), then appGone forgets it.
@@ -15819,14 +15825,14 @@ if __name__ == '__main__':
 (function (root) {
   'use strict';
   var F = root.Exp7Fail, FAIL = F.FAIL, X = root.Exp7VM;
-  var ID = 'composer', VERSION = 10, MAX = 64, NAME = 60, BRIEF = 2000, TEXT = 2000, FILES = 32;
+  var ID = 'composer', VERSION = 11, MAX = 64, NAME = 60, BRIEF = 2000, TEXT = 2000, FILES = 32;
   var ROUTES = ['setup', 'layers', 'layer', 'app'];
   /* a layer's box (1.8.157): where it sits in its view, in view pixels, and its turn in degrees. first is a new layer's box in a view
    * with no layers (in a view with layers, a new layer covers the view's bounds). PAD is the stage's margin around the view. */
   var BOX = Object.freeze({ max: 100000, first: Object.freeze({ x: 0, y: 0, w: 320, h: 320, turn: 0 }) }), PAD = 24, HANDLE = 8, TURN_ZONE = 26, SNAP = 15, STAGE_MAX_H = 640, THUMB = 40;
   /* a layer's live view (1.8.157): its art pack's piece for the Layer component, drawn in the layer's box */
   var ART = Object.freeze({ component: 'Layer', slot: 'layer.art', variant: 'layer', state: 'idle' });
-  var BRIDGE = Object.freeze({ format: 'exp7-bridge/1', draft: 'exp7-view-draft/5', app: 'exp7-app-draft/3', url: 'http://127.0.0.1:47807', MAX_FILE: 1048576 });
+  var BRIDGE = Object.freeze({ format: 'exp7-bridge/1', draft: 'exp7-view-draft/5', app: 'exp7-app-draft/4', url: 'http://127.0.0.1:47807', MAX_FILE: 1048576 });
   var REPO = Object.freeze({ folder: 'views', art: 'art', groups: 'groups', group: 'exp7-group/1', format: 'exp7-view/5', MAX_FILE: 1048576, MAX_ART: 2097152, TYPES: Object.freeze(['svg', 'png', 'webp', 'json']) });
   /* the positioning grid (1.8.161): a step from 1 to 10000 view pixels; lines closer than gap screen pixels are drawn every few steps */
   var GRID = Object.freeze({ min: 1, max: 10000, gap: 8 }), NUM = /^-?[0-9]+(\.[0-9]+)?$/;
@@ -16005,7 +16011,7 @@ if __name__ == '__main__':
           if (fire(st, 'InstanceGroup', { View: st.view, Ks: pc.ks }) === FAIL) return FAIL;
           var cv = st.view; tx.stage(function () { Object.keys(pc.art).forEach(function (id) { slot(st.copied, cv)[id] = pc.art[id]; }); });
         } }
-      else if (verb === 'appedit') { if (!mineOf(st, arg)) return bad('no instance ' + arg); to = { route: 'app', app: arg }; }
+      else if (verb === 'appedit') { if (!mineOf(st, arg)) return bad('no app of yours your agent can change: ' + arg); to = { route: 'app', app: arg }; }
       /* an app of the person's own is deleted only when the person says so twice: Delete, then Delete it (1.8.169); the shell
        * then deletes its files, and Exp7Composer.appGone forgets it once they are gone */
       else if (verb === 'appdrop') { if (!own(st.yours, arg)) return bad('no app of yours is ' + arg); to = { deleting: arg }; }
@@ -16016,7 +16022,7 @@ if __name__ == '__main__':
         to = { deleting: null }; }
       else if (verb === 'appbrief') {
         /* a new brief starts a run from what the atlas repo holds now (composer 8, 1.8.168; its art too, composer 9, 1.8.169) */
-        if (!mineOf(st, st.app)) return bad('no instance is open');
+        if (!mineOf(st, st.app)) return bad('no app is open');
         var ar = startRun(st, st.app, null); if (ar === FAIL) return FAIL; tx.stage(ar); }
       else if (verb === 'appask' || verb === 'appbad') {
         var qs = appState(st, st.app), qr = appRun(st, st.app);
@@ -16546,29 +16552,42 @@ if __name__ == '__main__':
       '   exp7-art-pack/1, with a piece for component ' + ART.component + ', slot ' + ART.slot + ', variant ' + ART.variant + ', state ' + ART.state + ' (its',
       '   items in the piece\'s viewBox, fit stretch). It shows the latest stage that made files until the art is released. Nothing is drawn behind the',
       '   layers: leave the background out of the art unless the layer is meant to have one.',
-      '8. Instances. The person can have you change an instance of a built-in app: its circuit (its logic, in the Exp7 circuit',
-      '   language), its screens file (' + root.Exp7Screens.FORMAT + ') and its art pack (exp7-art-pack/1, the same pieces as a layer\'s',
-      '   art pack, one for each component and slot its screens draw). Each is an app draft, ~/Exp7/drafts/apps/ID.json, ' + BRIDGE.app + ',',
-      '   exactly { format, id, name, run }, run exactly { id, brief, section, from, asked, result }. The composer writes id, brief, section and from',
-      '   ({ circuit, screens, art }: the instance\'s circuit as text, its screens file and its art pack as the atlas repo holds',
-      '   them, art null when it has none there) when the person writes a brief, and asked (null or { round, text }) when they ask',
-      '   for changes. Never write those. result is yours: null until you write { round, text, circuit, screens, art }: one plain',
-      '   line on what you changed, the whole new circuit as text, the whole new screens file and the whole new art pack as objects.',
-      '   round is the round of the ask you answer: 0 for the brief, then asked.round. Start from from, change only what the brief',
-      '   or the ask needs, and write the result only when it is whole. When from.art is null, make the whole pack: a piece for',
-      '   every slot, variant and state of every component the built-in draws. The composer checks the result (the screens must',
-      '   read as a screens file, the circuit must load as the instance\'s, in the same language version, and every art piece must',
-      '   pass its check with no slot, variant or state left without one) and the person tries it, asks for changes or approves it;',
-      '   approving sends it to the atlas repo. Keep checking the app',
-      '   drafts every few seconds while one waits on you: a new brief starts a new run (a new id), and an ask whose round is',
-      '   above your result\'s round waits on you. Never copy app drafts into the atlas repo yourself.',
+      '8. Apps. The person can have you change an app of theirs: an app made from their views, or an instance of a built-in',
+      '   app. Each is an app draft, ~/Exp7/drafts/apps/ID.json, ' + BRIDGE.app + ', exactly { format, id, name, run }, run exactly',
+      '   { id, brief, section, from, asked, result }. The composer writes id, brief, section and from ({ circuit, owns, screens,',
+      '   art }: the app\'s circuit as text, the atlas parts it owns as a list of names, and its screens file and art pack as the',
+      '   atlas repo holds them) when the person writes a brief, and asked (null or { round, text }) when they ask for changes.',
+      '   Never write those. result is yours: null until you write { round, text, circuit, owns, screens, art }: one plain line on',
+      '   what you changed, the whole new circuit as text, the whole list of parts it owns, the whole new screens file as an object',
+      '   and the art (below). round is the round of the ask you answer: 0 for the brief, then asked.round. Start from from, change',
+      '   only what the brief or the ask needs, and write the result only when it is whole.',
+      '   An app made from views: its circuit is its logic, in the Exp7 circuit language. owns lists the top-level Atlas fields',
+      '   it sets (its data, kept on the person\'s computer, one owner for each part); a set on a part it does not own fails, so',
+      '   list every part its circuit sets. Its screens file (' + root.Exp7Screens.FORMAT + ', from.screens null when it has none',
+      '   yet) has a screen for each of its views that shows parts, named by the view id, each { parts } or { parts, facts } (see',
+      '   11), and shown under that view\'s art. Its parts are only Heading { key, text }, Note { key, text } and Button { key,',
+      '   label, fires } (each and if work too): text is a string or a number, label is text, and fires names an event its',
+      '   circuit subscribes a handler to (Event.Subscribe(Handler)), fired with no arguments on the app\'s data. Its art is',
+      '   null, in from and in your result: its art is its views\' layers, which you never change here.',
+      '   An instance of a built-in: its circuit, owns, its screens file and its art pack (exp7-art-pack/1, the same pieces as a',
+      '   layer\'s art pack, one for each component and slot its screens draw), from.art null when it has none there. Your result',
+      '   always has the whole pack: when from.art is null, make it: a piece for every slot, variant and state of every component',
+      '   the built-in draws.',
+      '   The composer checks the result: the screens must read as that kind of app\'s screens file, the circuit must load as the',
+      '   app\'s, with the parts it owns, in the same language version, with no part left out, every screen\'s facts must call a',
+      '   function the circuit has, every Button of an app made from views must fire an event the circuit takes, and every art',
+      '   piece of an instance must pass its check with no slot, variant or state left without one. The person tries it, asks',
+      '   for changes or approves it; approving sends it to the atlas repo. Keep checking the app drafts every few seconds while',
+      '   one waits on you: a new brief starts a new run (a new id), and an ask whose round is above your result\'s round waits',
+      '   on you. Never copy app drafts into the atlas repo yourself.',
       '9. A section. The person can write the brief for one section of an instance, from its layout. Then section is',
       '   { id, name, part, acts } (otherwise null, and the brief is about the whole instance): id names the section, part is',
       '   that section as from.screens holds it (the view in screens.home.views whose name is id) and acts are the acts its parts',
       '   fire. The brief is about that section: what it shows and what it does. Its logic is the circuit\'s and the screens\'',
       '   part in what its acts reach, so change it wherever it lives (the circuit, the screens file, the art pack) and leave',
       '   every other section as it is. The section\'s box in the layout is the person\'s: never change the layout. You write',
-      '   the result as for any instance run, the whole circuit, screens file and art pack.',
+      '   the result as for any instance run, the whole circuit, owns, screens file and art pack. An app made from views has no',
+      '   sections: its section is always null.',
       '10. Components. A part in a screens file that draws is { c, key, ... }: c names a component, key names the part, and the',
       '   rest are the component\'s props. Each component takes only these props:',
       root.Exp7Components.names().map(function (n) { return '   ' + n + ': ' + root.Exp7Components.get(n).props.join(', ') + '.'; }).join('\n'),
@@ -17522,14 +17541,14 @@ if __name__ == '__main__':
    * the brief, from is what the atlas repo holds now, and section is null (the whole instance) or one section of it
    * ({ id, name, part, acts }, 1.8.171). The run's id is the next runN. */
   function startRun(st, aid, section) {
-    var am = mineOf(st, aid); if (!am) return bad('no instance ' + aid);
+    var am = mineOf(st, aid); if (!am) return bad('no app of yours your agent can change: ' + aid);
     if (!st.bridge) return F.with('DATA_MISSING', { app: ID, detail: 'your agent reads a brief through the bridge, and none is connected' });
-    if (am.repo === null || am.repo.why) return F.with('DATA_MISSING', { app: ID, detail: am.repo === null ? 'its circuit, screens and art have not been read from your atlas repo yet' : am.repo.why });
+    if (am.repo === null || am.repo.why) return F.with('DATA_MISSING', { app: ID, detail: am.repo === null ? 'its files have not been read from your atlas repo yet' : am.repo.why });
     var ab = st.fields.brief.trim();
     if (!ab.length || ab.length > BRIEF) return F.with('DATA_MISSING', { app: ID, detail: 'a brief is 1 to ' + BRIEF + ' characters' });
     if (!own(st.apps, aid) && Object.keys(st.apps).length >= MAX) return F.with('DATA_MISSING', { app: ID, detail: 'the composer holds at most ' + MAX + ' app drafts' });
     var aw = appRun(st, aid), arid = aw && /^run[0-9]+$/.test(aw.id) ? 'run' + (Number(aw.id.slice(3)) + 1) : 'run1';
-    return function () { st.apps[aid] = { name: am.name, run: { id: arid, brief: ab, section: section, from: { circuit: am.repo.record.circuit, screens: JSON.parse(JSON.stringify(am.repo.screens)), art: am.repo.art === null ? null : JSON.parse(JSON.stringify(am.repo.art)) }, asked: null, result: null } }; st.fields.brief = ''; };
+    return function () { st.apps[aid] = { name: am.name, run: { id: arid, brief: ab, section: section, from: { circuit: am.repo.record.circuit, owns: am.repo.record.owns.slice(), screens: am.repo.screens === null ? null : JSON.parse(JSON.stringify(am.repo.screens)), art: am.repo.art === null ? null : JSON.parse(JSON.stringify(am.repo.art)) }, asked: null, result: null } }; st.fields.brief = ''; };
   }
   /* ---------------- a section opened from an app's layout (composer 10, 1.8.171) ----------------
    * Matthew 2026-12-06: "There needs to be a open button for each of the layers of the copy or instance when editing the
@@ -17568,7 +17587,7 @@ if __name__ == '__main__':
    * instance's layout (its view id is the instance's) takes the brief; a copy's (budget, shared by every copy) runs Budget as
    * it ships and takes none */
   function sectionRun(st, vid, l) {
-    var m = mineOf(st, vid);
+    var m = mineOf(st, vid); if (m && m.kind !== 'instance') m = null;
     if (!m) return F.with('DATA_MISSING', { app: ID, detail: vid === 'budget' ? 'a copy runs Budget as it ships, so its logic is Budget\'s own and the same for every copy; make an instance to change it' : 'this layout is not one of your instances' });
     if (m.repo === null || m.repo.why) return F.with('DATA_MISSING', { app: ID, detail: m.repo === null ? 'its circuit, screens and art have not been read from your atlas repo yet' : m.repo.why });
     var s = sectionOf(m.repo.screens, l.section); if (s === FAIL) return FAIL;
@@ -17576,7 +17595,7 @@ if __name__ == '__main__':
   }
   /* sectionInfo(st, v, l) -> the section page's rows: what the section is, what it does, and (in an instance's layout) its brief */
   function sectionInfo(st, v, l) {
-    var vid = st.view, m = mineOf(st, vid), out = [X.text('h', 'What it does', 'h')];
+    var vid = st.view, m = mineOf(st, vid), out = [X.text('h', 'What it does', 'h')]; if (m && m.kind !== 'instance') m = null;
     var file = m ? (m.repo === null || m.repo.why ? null : m.repo.screens) : vid === 'budget' ? builtScreens() : null;
     /* the page only says what is there: a section its screens file lacks is said, not recorded; the brief fails on it */
     var has = file !== null && file !== FAIL && isMap(file.screens) && isMap(file.screens.home) && Array.isArray(file.screens.home.views) && file.screens.home.views.some(function (x) { return isMap(x) && x.name === l.section; });
@@ -17610,11 +17629,12 @@ if __name__ == '__main__':
   var canons = new WeakMap();
   function canonOf(v) { if (v === null || typeof v !== 'object') return canon(v); if (!canons.has(v)) canons.set(v, canon(v)); return canons.get(v); }
   function isMap(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
-  /* mine(st, list): the person's instances as the shell found them in the atlas repo's apps ([{ id, name }]); what was read
-   * of one stays while it is listed, and an app screen on one that is gone goes back to the layers view */
+  /* mine(st, list): the apps the person's agent can change, as the shell found them in the atlas repo's apps ([{ id, name,
+   * kind }], kind 'instance' or, from 1.8.194, 'views'); what was read of one stays while it is listed and its kind is the
+   * same, and an app screen on one that is gone goes back to the layers view */
   function mine(st, list) {
     var next = {};
-    list.forEach(function (x) { next[x.id] = { name: x.name, repo: own(st.mine, x.id) ? st.mine[x.id].repo : null }; });
+    list.forEach(function (x) { var was = own(st.mine, x.id) && st.mine[x.id].kind === x.kind ? st.mine[x.id].repo : null; next[x.id] = { name: x.name, kind: x.kind, repo: was }; });
     st.mine = next;
     if (st.route === 'app' && !own(st.mine, st.app)) { st.route = 'layers'; st.app = null; }
   }
@@ -17638,16 +17658,26 @@ if __name__ == '__main__':
     if (st.deleting === id) st.deleting = null;
     if (st.route === 'app' && st.app === id) { st.route = 'layers'; st.app = null; }
   }
-  /* appRepo(st, id, got): what the atlas repo holds for instance id, as the shell read it: { record, screens, art } (its app
-   * record, its screens file's value and its art pack file's value, or null when there is no art pack file) or { why }. A
-   * record that is not an instance of a built-in, or a screens or art file that is not an object, is { why }. */
+  /* appRepo(st, id, got): what the atlas repo holds for app id, as the shell read it: { record, screens, art } (its app
+   * record, its screens file's value and its art pack file's value, or null when there is no art pack file) or { why }. An
+   * instance's record is an instance of a built-in and its screens file an object; an app made from views (1.8.194) has base
+   * null, its screens file is an object or null (it has none yet) and its art null (its art is its views' layers). Anything
+   * else is { why }. */
   function appRepo(st, id, got) {
     var m = mineOf(st, id); if (m === null) return;
     if (typeof got.why === 'string') { m.repo = { why: got.why }; return; }
+    var views = m.kind === 'views';
     var r = F.context('composer:apprepo:' + id, function () { var c = root.Exp7AtlasApps.check(got.record); if (c === FAIL) return FAIL;
+      if (views) return c.base === null ? c : bad(id + ' is not an app made from views');
       return c.base !== null && c.base.as === 'instance' ? c : bad(id + ' is not an instance of a built-in'); }, function () {});
-    m.repo = r === FAIL ? { why: 'its record in your atlas repo is not one the composer reads (see the failure records)' } : !isMap(got.screens) ? { why: 'its screens file is not a JSON object' }
+    m.repo = r === FAIL ? { why: 'its record in your atlas repo is not one the composer reads (see the failure records)' }
+      : !isMap(got.screens) && !(views && got.screens === null) ? { why: 'its screens file is not a JSON object' }
+      : views && got.art !== null ? { why: 'an app made from views has no art pack' }
       : got.art !== null && !isMap(got.art) ? { why: 'its art pack file is not a JSON object' } : { record: r, screens: got.screens, art: got.art };
+  }
+  /* partNames(v) -> true when v is a list of atlas part names (each a name, once, at most 256), as a record's owns is */
+  function partNames(v) {
+    return Array.isArray(v) && v.length <= 256 && v.every(function (x, i) { return typeof x === 'string' && IDS.test(x) && v.indexOf(x) === i; });
   }
   /* fromAppDraft(id, value) -> { name, run }, or FAIL: an app draft, exactly { format, id, name, run }, the run as above */
   function fromAppDraft(id, d) {
@@ -17660,16 +17690,16 @@ if __name__ == '__main__':
     var sw = r.section === null ? null : sectionWhy(r.section); if (sw !== null) return bad(sw);
     if (typeof r.id !== 'string' || !IDS.test(r.id)) return bad('a run\'s id is a name');
     if (typeof r.brief !== 'string' || !r.brief.trim().length || r.brief.length > BRIEF) return bad('a brief is 1 to ' + BRIEF + ' characters');
-    if (!isMap(r.from) || !keys(r.from, ['circuit', 'screens', 'art']) || typeof r.from.circuit !== 'string' || !isMap(r.from.screens) || (r.from.art !== null && !isMap(r.from.art)))
-      return bad('from is exactly { circuit, screens, art }: the circuit as text, the screens file as an object, the art pack as an object or null');
+    if (!isMap(r.from) || !keys(r.from, ['circuit', 'owns', 'screens', 'art']) || typeof r.from.circuit !== 'string' || !partNames(r.from.owns) || (r.from.screens !== null && !isMap(r.from.screens)) || (r.from.art !== null && !isMap(r.from.art)))
+      return bad('from is exactly { circuit, owns, screens, art }: the circuit as text, the parts it owns as a list of names, the screens file as an object or null, the art pack as an object or null');
     if (r.asked !== null && (!isMap(r.asked) || !keys(r.asked, ['round', 'text']) || !Number.isInteger(r.asked.round) || r.asked.round < 1 || typeof r.asked.text !== 'string' || !r.asked.text.trim().length || r.asked.text.length > TEXT))
       return bad('asked is null or exactly { round, text }: round a whole number from 1, text 1 to ' + TEXT + ' characters');
     var g = r.result;
     if (g !== null) {
-      if (!isMap(g) || !keys(g, ['round', 'text', 'circuit', 'screens', 'art'])) return bad('a result is null or exactly { round, text, circuit, screens, art }');
+      if (!isMap(g) || !keys(g, ['round', 'text', 'circuit', 'owns', 'screens', 'art'])) return bad('a result is null or exactly { round, text, circuit, owns, screens, art }');
       if (!Number.isInteger(g.round) || g.round < 0 || g.round > (r.asked === null ? 0 : r.asked.round)) return bad('a result\'s round is the round of the ask it answers: 0 for the first, never past the last ask');
       if (typeof g.text !== 'string' || !g.text.trim().length || g.text.length > TEXT) return bad('a result\'s text is 1 to ' + TEXT + ' characters');
-      if (typeof g.circuit !== 'string' || !isMap(g.screens) || !isMap(g.art)) return bad('a result\'s circuit is text, and its screens and art objects');
+      if (typeof g.circuit !== 'string' || !partNames(g.owns) || !isMap(g.screens) || (g.art !== null && !isMap(g.art))) return bad('a result\'s circuit is text, its owns a list of part names, its screens an object and its art an object or null');
     }
     return { name: d.name, run: { id: r.id, brief: r.brief, section: r.section, from: r.from, asked: r.asked, result: g } };
   }
@@ -17708,7 +17738,7 @@ if __name__ == '__main__':
   /* candidate(st, id) -> instance id's record from the atlas repo with the result's circuit, or FAIL */
   function candidate(st, id) {
     var m = mineOf(st, id), r = appRun(st, id); if (!m || !m.repo || !m.repo.record || !r || !r.result) return bad('no result to check');
-    var c = {}; Object.keys(m.repo.record).forEach(function (k) { c[k] = m.repo.record[k]; }); c.circuit = r.result.circuit;
+    var c = {}; Object.keys(m.repo.record).forEach(function (k) { c[k] = m.repo.record[k]; }); c.circuit = r.result.circuit; c.owns = r.result.owns.slice();
     return root.Exp7AtlasApps.check(c);
   }
   /* loadAs(st, id) -> the result's circuit loaded as instance id's (Exp7AtlasApps.load with the built-ins), or the reason it
@@ -17733,17 +17763,39 @@ if __name__ == '__main__':
     var r = appRun(st, id), m = mineOf(st, id); if (!r || !r.result) return 'there is no result yet';
     if (!m || !m.repo) return 'your atlas repo has not been read for it yet';
     if (m.repo.why) return m.repo.why;
-    var key = r.id + ':' + r.result.round + ':' + canon(m.repo.record) + ':' + r.result.circuit + ':' + canonOf(r.result.screens) + ':' + canonOf(r.result.art);
+    var key = r.id + ':' + r.result.round + ':' + canon(m.repo.record) + ':' + r.result.circuit + ':' + r.result.owns.join() + ':' + canonOf(r.result.screens) + ':' + canonOf(r.result.art);
     if (own(st.checks, id) && st.checks[id].key === key) return st.checks[id].why;
-    var why = null;
-    var sf = F.context('composer:appcheck:' + id, function () { return root.Exp7Screens.read(m.repo.record.base.app, r.result.screens); }, function (f) { why = 'its screens: ' + f.detail; });
-    if (why === null) { var pw = root.Exp7Screens.propsWhy(sf); if (pw) why = 'its screens: ' + pw; }
+    var why = null, views = m.kind === 'views';
+    /* an app made from views (1.8.194): its screens are one of an app's screens files (Heading, Note and Button), and it has no art pack */
+    var sf = F.context('composer:appcheck:' + id, function () { return views ? appScreens(id, r.result.screens) : root.Exp7Screens.read(m.repo.record.base.app, r.result.screens); }, function (f) { why = 'its screens: ' + f.detail; });
+    if (why === null && !views) { var pw = root.Exp7Screens.propsWhy(sf); if (pw) why = 'its screens: ' + pw; }
     if (why === null) { var l = loadAs(st, id); if (l.why) why = l.why;
       /* 1.8.178: each screen's facts call a function its circuit has, with the args it takes */
-      else { var cw = root.Exp7Screens.callsWhy(sf, l.circuit.decls); if (cw) why = 'its screens: ' + cw; } }
-    if (why === null) why = packWhy(m.repo.record.base.app, r.result.art);
+      else { var cw = root.Exp7Screens.callsWhy(sf, l.circuit.decls); if (cw) why = 'its screens: ' + cw;
+        /* 1.8.194: each Button fires an event its circuit's handlers take */
+        else if (views) { var fw = firesWhy(sf, l.circuit.decls); if (fw) why = 'its screens: ' + fw; } } }
+    if (why === null) why = views ? (r.result.art === null ? null : 'an app made from views has no art pack: its art is its views\' layers, so its art is null') : r.result.art === null ? 'its art is not an exp7-art-pack/1 pack' : packWhy(m.repo.record.base.app, r.result.art);
     st.checks[id] = { key: key, why: why };
     return why;
+  }
+  /* firesWhy(file, decls) -> '' when every Button in an app's screens file (its pieces' and its screens' parts, in each and
+   * if too) fires an event a subscribe among decls takes, or why not (1.8.194) */
+  function firesWhy(file, decls) {
+    var heard = decls.filter(function (d) { return d.kind === 'subscribe'; }).map(function (d) { return d.event; });
+    function list(parts) {
+      for (var i = 0; i < parts.length; i++) { var p = parts[i], w = '';
+        if (own(p, 'c')) { if (p.c === 'Button' && heard.indexOf(p.fires) < 0) return 'a Button fires ' + p.fires + ', and no handler of its circuit takes ' + p.fires; }
+        else if (own(p, 'each')) w = list(p.parts);
+        else if (own(p, 'if')) w = list(p.then) || (own(p, 'else') ? list(p.else) : '');
+        if (w) return w;
+      }
+      return '';
+    }
+    var n = Object.keys(file.pieces), i, w;
+    for (i = 0; i < n.length; i++) { w = list(file.pieces[n[i]].parts); if (w) return 'piece ' + n[i] + ': ' + w; }
+    var r = Object.keys(file.screens);
+    for (i = 0; i < r.length; i++) { w = list(file.screens[r[i]].parts); if (w) return 'screen ' + r[i] + ': ' + w; }
+    return '';
   }
   /* packWhy(base, art) -> null when art is a whole pack for an instance of base, or why not: it is an exp7-art-pack/1 pack,
    * every piece passes its check (Exp7Art.load leaves none out) and it draws every slot, variant and state of every component
@@ -17766,7 +17818,7 @@ if __name__ == '__main__':
     var r = appRun(st, id); if (!r) return 'none';
     if (r.result === null || (r.asked !== null && r.result.round < r.asked.round)) return 'agent';
     var m = mineOf(st, id);
-    if (m && m.repo && m.repo.record && m.repo.record.circuit === r.result.circuit && canonOf(m.repo.screens) === canonOf(r.result.screens) && canonOf(m.repo.art) === canonOf(r.result.art)) return 'done';
+    if (m && m.repo && m.repo.record && m.repo.record.circuit === r.result.circuit && m.repo.record.owns.join() === r.result.owns.join() && canonOf(m.repo.screens) === canonOf(r.result.screens) && canonOf(m.repo.art) === canonOf(r.result.art)) return 'done';
     return checked(st, id) === null ? 'review' : 'bad';
   }
   /* changes(from, to) -> lines on what a result changes against what the atlas repo holds: the circuit's lines taken out and
@@ -17777,14 +17829,18 @@ if __name__ == '__main__':
     var added = 0; b.forEach(function (x) { if (own(count, x) && count[x] > 0) count[x]--; else added++; });
     var gone = Object.keys(count).reduce(function (n, k) { return n + count[k]; }, 0);
     out.push(added || gone ? 'Circuit: ' + added + (added === 1 ? ' line' : ' lines') + ' put in, ' + gone + ' taken out.' : 'Circuit: unchanged.');
-    ['screens', 'pieces'].forEach(function (part) {
+    /* 1.8.194: the parts it owns, each added or taken out */
+    var oa = to.owns.filter(function (x) { return from.owns.indexOf(x) < 0; }), og = from.owns.filter(function (x) { return to.owns.indexOf(x) < 0; });
+    out.push(oa.length || og.length ? 'Owns: ' + oa.map(function (x) { return x + ' added'; }).concat(og.map(function (x) { return x + ' taken out'; })).join(', ') + '.' : 'Owns: unchanged.');
+    if (from.screens === null) out.push('Screens: new, ' + Object.keys(to.screens.screens).length + (Object.keys(to.screens.screens).length === 1 ? ' screen' : ' screens') + ' (your atlas repo has none for it).');
+    else ['screens', 'pieces'].forEach(function (part) {
       var p = isMap(from.screens[part]) ? from.screens[part] : {}, q = isMap(to.screens[part]) ? to.screens[part] : {}, said = [];
       Object.keys(q).sort().forEach(function (k) { if (!own(p, k)) said.push(k + ' added'); else if (canon(p[k]) !== canon(q[k])) said.push(k + ' changed'); });
       Object.keys(p).sort().forEach(function (k) { if (!own(q, k)) said.push(k + ' taken out'); });
       out.push((part === 'screens' ? 'Screens: ' : 'Pieces: ') + (said.length ? said.join(', ') + '.' : 'unchanged.'));
     });
-    if (canonOf(from.screens) !== canonOf(to.screens) && out[1] === 'Screens: unchanged.' && out[2] === 'Pieces: unchanged.') out.push('The screens file changed outside its screens and pieces.');
-    out.push(artChanges(from.art, to.art));
+    if (from.screens !== null && canonOf(from.screens) !== canonOf(to.screens) && out[2] === 'Screens: unchanged.' && out[3] === 'Pieces: unchanged.') out.push('The screens file changed outside its screens and pieces.');
+    if (!(from.art === null && to.art === null)) out.push(artChanges(from.art, to.art));
     return out;
   }
   /* artChanges(from, to) -> one line on what the result's art pack changes against the one the atlas repo holds (null: none):
@@ -17803,22 +17859,22 @@ if __name__ == '__main__':
    * and the new screens file), or FAIL (composer:appapprove; the note says why) */
   function appApprove(st) {
     return F.context('composer:appapprove', function (tx) {
-      var id = st.app, m = mineOf(st, id); if (!m) return bad('no instance is open');
+      var id = st.app, m = mineOf(st, id); if (!m) return bad('no app is open');
       var s = appState(st, id); if (s !== 'review') return F.with('DATA_MISSING', { app: ID, detail: s === 'done' ? 'your atlas repo already holds it' : s === 'bad' ? checked(st, id) : 'there is nothing waiting for your review' });
       var l = loadAs(st, id); if (l.why) return F.with('DATA_MISSING', { app: ID, detail: l.why });
       tx.stage(function () { st.note = null; });
-      return { id: id, name: m.name, record: l.record, screens: appRun(st, id).result.screens, art: appRun(st, id).result.art };
+      return { id: id, name: m.name, kind: m.kind, record: l.record, screens: appRun(st, id).result.screens, art: appRun(st, id).result.art };
     }, function (failure) { st.note = { text: says('appapprove', failure), bad: true }; });
   }
   /* appTry(st) -> { id, name, circuit, screens, art }: the open instance's result, loaded to run on a copy of its data, or FAIL
    * (composer:apptry; the note says why) */
   function appTry(st) {
     return F.context('composer:apptry', function (tx) {
-      var id = st.app, m = mineOf(st, id); if (!m) return bad('no instance is open');
+      var id = st.app, m = mineOf(st, id); if (!m) return bad('no app is open');
       var s = appState(st, id); if (s !== 'review' && s !== 'done') return F.with('DATA_MISSING', { app: ID, detail: s === 'bad' ? checked(st, id) : 'there is no result to try yet' });
       var l = loadAs(st, id); if (l.why) return F.with('DATA_MISSING', { app: ID, detail: l.why });
       tx.stage(function () { st.note = null; });
-      return { id: id, name: m.name, circuit: l.circuit, screens: appRun(st, id).result.screens, art: appRun(st, id).result.art };
+      return { id: id, name: m.name, kind: m.kind, circuit: l.circuit, screens: appRun(st, id).result.screens, art: appRun(st, id).result.art };
     }, function (failure) { st.note = { text: says('apptry', failure), bad: true }; });
   }
   /* mineList(st): every app of the person's own (1.8.169: Your apps), each with Delete; an instance also with where its run
@@ -17827,38 +17883,39 @@ if __name__ == '__main__':
   function mineList(st) {
     var ids = Object.keys(st.yours).sort(), rows = [];
     ids.forEach(function (id) {
-      var y = st.yours[id], inst = y.kind === 'instance' && own(st.mine, id);
+      var y = st.yours[id], inst = (y.kind === 'instance' || y.kind === 'views') && own(st.mine, id);
       rows.push(X.row('m:' + id, [X.text('name', y.name, 'h'), X.text('kind', KINDSAYS[y.kind], 'muted')].concat(inst ? [X.text('state', APPSAYS[appState(st, id)], 'muted'), X.btn('edit', 'Edit', 'composer:appedit:' + id)] : [],
         y.kind === 'views' ? [] : [X.btn('layout', 'Layout', 'composer:applayout:' + id)], [X.btn('drop', 'Delete', 'composer:appdrop:' + id)]), { alignLast: 'end' }));
       if (st.deleting === id) rows.push(X.col('ask:' + id, [X.text('ask', 'Delete ' + y.name + '? ' + (y.kind === 'instance' ? 'Its app record, screens, art and layout go from your atlas repo, and its entries from this computer.' : y.kind === 'views' ? 'Its app record goes from your atlas repo; its views stay.' : 'Its app record goes from your atlas repo; Budget\'s entries stay.') + ' This can\'t be undone.', 'flag'),
         X.row('do', [X.btn('yes', 'Delete it', 'composer:appdelete:' + id, { kind: 'primary' }), X.btn('no', 'Keep it', 'composer:appkeep')])]));
     });
     return X.col('mine', [X.text('title', 'Your apps', 'h'),
-      X.text('what', !BASES.length ? (ids.length ? 'Open each from Apps.' : 'No apps of your own yet. Save a view as an app.') : ids.length ? 'Layout opens a copy or an instance as a view, its sections as layers you move, resize and turn; every copy shares one layout. Edit an instance to have your agent change its circuit, screens and art. You try each change and approve it before it goes to your atlas repo.' : 'No apps of your own yet. Make a copy or an instance of a built-in above, or save a view as an app.', 'muted')].concat(rows), { role: 'section' });
+      X.text('what', !BASES.length ? (ids.length ? 'Open each from Apps. Edit one to have your agent write its logic, the parts it owns and its screens; you try each change and approve it before it goes to your atlas repo.' : 'No apps of your own yet. Save a view as an app.') : ids.length ? 'Layout opens a copy or an instance as a view, its sections as layers you move, resize and turn; every copy shares one layout. Edit an instance to have your agent change its circuit, screens and art. You try each change and approve it before it goes to your atlas repo.' : 'No apps of your own yet. Make a copy or an instance of a built-in above, or save a view as an app.', 'muted')].concat(rows), { role: 'section' });
   }
   var APPSAYS = { none: 'No brief yet', agent: 'Waiting on your agent', review: 'Waiting for your review', bad: 'Your agent\'s result does not pass its checks', done: 'In your atlas repo' };
   /* appScreen(st): one instance: its brief, where its run stands, the agent's result, what it changes, and Try it, Approve and
    * Ask for changes; with no bridge, the brief and the result need one and say so */
   function appScreen(st) {
-    var id = st.app, m = mineOf(st, id); if (!m) return bad('the app screen needs an instance');
-    var r = appRun(st, id), s = appState(st, id), kids = [
+    var id = st.app, m = mineOf(st, id); if (!m) return bad('the app screen needs an app your agent can change');
+    var views = m.kind === 'views', r = appRun(st, id), s = appState(st, id), kids = [
       X.row('head', [X.btn('back', 'Back to views', 'composer:back'), X.text('title', m.name, 'title')]),
-      X.text('what', 'An instance of Budget: its own circuit, screens, art and data. Your agent changes its circuit, screens and art from your brief; you try the change and approve it, and then it goes to your atlas repo.', 'muted')];
+      X.text('what', views ? 'An app made from your views: its circuit (its logic), the parts of its data it owns, and its screens, which show Heading, Note and Button parts on its views. Your agent writes them from your brief; you try the change and approve it, and then it goes to your atlas repo. Its art is its views\' layers, made in the layers view.' : 'An instance of Budget: its own circuit, screens, art and data. Your agent changes its circuit, screens and art from your brief; you try the change and approve it, and then it goes to your atlas repo.', 'muted')];
     if (!st.bridge) kids.push(X.text('nobridge', 'This needs the bridge: your agent reads your brief and writes its result through it. Connect it in Agent setup.', 'flag'), X.row('setup', [X.btn('setup', 'Agent setup', 'composer:setup')]));
-    if (m.repo === null) kids.push(X.text('repo', 'Reading its circuit, screens and art from your atlas repo…', 'muted'));
+    if (m.repo === null) kids.push(X.text('repo', 'Reading its files from your atlas repo…', 'muted'));
     else if (m.repo.why) kids.push(X.text('repo', 'Its files in your atlas repo can\'t be read: ' + m.repo.why + '.', 'flag'));
-    else if (m.repo.art === null) kids.push(X.text('noart', 'It has no art in your atlas repo (packs/' + id + '.json), so it draws none. A brief to your agent can make its art.', 'flag'));
+    else if (views && m.repo.screens === null) kids.push(X.text('noscreens', 'It has no screens in your atlas repo (screens/' + id + '.json), so it shows only its views\' art. A brief to your agent can give it screens.', 'muted'));
+    else if (!views && m.repo.art === null) kids.push(X.text('noart', 'It has no art in your atlas repo (packs/' + id + '.json), so it draws none. A brief to your agent can make its art.', 'flag'));
     if (r === null) kids.push(X.text('nobrief', 'Write a brief: what should change? It can be anything, its screens or its logic.', 'muted'));
     else {
       kids.push(X.col('brief', [X.text('h', r.section === null ? 'Brief' : 'Brief for its ' + r.section.name + ' section', 'muted'), X.text('t', r.brief)], { role: 'section' }), X.text('state', APPSAYS[s] + '.', s === 'review' ? 'h' : s === 'bad' ? 'flag' : 'muted'));
       if (r.asked !== null && s === 'agent') kids.push(X.text('ask', 'You asked: ' + r.asked.text, 'muted'));
       if (r.result !== null && s !== 'agent') {
         var res = [X.text('h', 'Your agent\'s change', 'muted'), X.text('t', r.result.text)];
-        if (m.repo && m.repo.record) changes({ circuit: m.repo.record.circuit, screens: m.repo.screens, art: m.repo.art }, r.result).forEach(function (x, i) { res.push(X.text('c' + i, x, 'muted')); });
+        if (m.repo && m.repo.record) changes({ circuit: m.repo.record.circuit, owns: m.repo.record.owns, screens: m.repo.screens, art: m.repo.art }, r.result).forEach(function (x, i) { res.push(X.text('c' + i, x, 'muted')); });
         kids.push(X.col('result', res, { role: 'section' }));
         if (s === 'bad') kids.push(X.text('why', 'It does not pass its checks: ' + checked(st, id) + '.', 'flag'), X.row('bad', [X.btn('send', 'Send this to your agent', 'composer:appbad')]));
         if (s === 'review' || s === 'done') kids.push(X.row('do', [X.btn('try', 'Try it', 'composer:apptry'), s === 'review' ? X.btn('approve', 'Approve', 'composer:appapprove', { kind: 'primary' }) : null]),
-          X.text('tryhow', 'Try it opens the instance with this change on a copy of its data, kept apart and made again each time. Approve sends the change to your atlas repo.', 'muted'));
+          X.text('tryhow', 'Try it opens the ' + (views ? 'app' : 'instance') + ' with this change on a copy of its data, kept apart and made again each time. Approve sends the change to your atlas repo.', 'muted'));
         if (s === 'review' || s === 'bad') kids.push(X.row('ask', [X.field('ask', 'ask', 'What should change?', { fill: true, v: st.fields.ask }), X.btn('changes', 'Ask for changes', 'composer:appask')]));
       }
     }
@@ -19241,13 +19298,14 @@ async function seedInstance(id){
    with its kind, and the instances of Budget again for their app screens */
 function composerMine(){if(!CM.st)return;const C=window.Exp7Composer,r=AA.result,own=r?Object.keys(r.apps).map(id=>r.apps[id]).filter(a=>!a.builtIn&&(a.base===null||(a.base.app==="budget"&&!pausedApp("budget")))):[];
  C.yours(CM.st,own.map(a=>({id:a.id,name:a.name,kind:a.base===null?"views":a.base.as})));
- C.mine(CM.st,pausedApp("budget")?[]:baseApps().filter(a=>a.base.as==="instance").map(a=>({id:a.id,name:a.name})))}
+ /* 1.8.194: the apps the person's agent can change: every app made from views, and Budget's instances while Budget is not paused */
+ C.mine(CM.st,own.filter(a=>a.base===null).map(a=>({id:a.id,name:a.name,kind:"views"})).concat(pausedApp("budget")?[]:baseApps().filter(a=>a.base.as==="instance").map(a=>({id:a.id,name:a.name,kind:"instance"}))))}
 /* Delete (1.8.169, Matthew 2026-12-06: "we also need a way to delete these user apps"): once the person says so twice, an app
    of their own goes from the atlas repo: an instance's screens and art files first, then its app record (a file already gone
    counts as gone), then, for an instance, its entries on this computer (its database and its try database) and its draft
    through the bridge when one is connected. A copy is its app record alone: Budget's entries stay. An app made from views is
-   its screens file (1.8.191; none there counts as gone), then its record, then its data on this computer (its database); its
-   views stay. When a step fails, nothing after it runs and the note says what is left. */
+   its screens file (1.8.191; none there counts as gone), then its record, then its data on this computer (its database, and
+   from 1.8.194 the copy a change was tried on) and its draft through the bridge; its views stay. When a step fails, nothing after it runs and the note says what is left. */
 async function repoDel(L,path,msg){const at="/repos/"+L.owner+"/"+L.repo+"/contents/"+path;
  const m=await gh(at+"?ref="+encodeURIComponent(L.branch),{tok:L.tok});if(m.status===404)return{ok:true};if(!m.ok||!m.sha)return{ok:false,cat:m.ok?"no sha":m.cat};
  const w=await gh(at,{method:"DELETE",tok:L.tok,body:{message:msg,sha:m.sha,branch:L.branch}});return w.ok||w.status===404?{ok:true}:{ok:false,cat:w.cat}}
@@ -19264,19 +19322,23 @@ async function composerDeleteApp(id){const C=window.Exp7Composer,A=window.Exp7At
  const hadView=!!CM.st.atlas.views[id];C.appGone(CM.st,id);const left=[];if(hadView){kvPut("global|composerDecisions",C.decisions(CM.st)).catch(()=>rec("composer_decisions","fail",{why:"not kept"}));await composerSave();await composerPush()}
  if(y.kind==="instance"){for(const n of [instanceDb(id),tryDb(id)])if(!(await dbDrop(n)))left.push(n);
   if(CM.st.bridge&&CB.ashas[id]!==undefined){const r=await bridgeAsk("/apps/"+id,"DELETE");if(r.ok||r.status===404){delete CB.ashas[id];delete CB.asent[id]}else left.push("its draft through the bridge ("+r.why+")")}}
- if(y.kind==="views"){if(UA.id===id&&UI.mountedAppId==="user:"+id){clearSlot("user");UA.id=null}if(!(await dbDrop(instanceDb(id))))left.push(instanceDb(id))}
+ if(y.kind==="views"){if(UA.id===id&&UI.mountedAppId==="user:"+id){clearSlot("user");UA.id=null;UA.trial=null}for(const n of [instanceDb(id),tryDb(id)])if(!(await dbDrop(n)))left.push(n);
+  if(CM.st.bridge&&CB.ashas[id]!==undefined){const r=await bridgeAsk("/apps/"+id,"DELETE");if(r.ok||r.status===404){delete CB.ashas[id];delete CB.asent[id]}else left.push("its draft through the bridge ("+r.why+")")}}
  rec("composer_appdelete",left.length?"fail":"pass",{app:id,left});AA.key=null;await readAtlasApps(L);
  composerNote(y.name+" is deleted from your atlas repo."+(left.length?" Not deleted on this computer: "+left.join("; ")+".":""),left.length>0)}
-/* composerAppRepo(id): what the atlas repo holds for instance id, for the composer: its record as the apps folder was last read
-   and its screens file and art pack file, read now (no art pack file there is art null; 1.8.169) */
+/* composerAppRepo(id): what the atlas repo holds for app id, for the composer: its record as the apps folder was last read
+   and its screens file and art pack file, read now (no art pack file there is art null; 1.8.169). An app made from views
+   (1.8.194) has no art pack, and no screens file there is screens null (it shows only its views' art). */
 async function composerAppRepo(id){const C=window.Exp7Composer,L=S.cfg;if(!CM.st)return;
  const said=why=>{C.appRepo(CM.st,id,{why});composerDraw()};
  if(!L)return said("GitHub is not connected here");
+ const m=CM.st.mine[id],views=!!m&&m.kind==="views";
  const f=AA.files[id+".json"];if(!f||!f.file||f.file.why)return said("its record apps/"+id+".json has not been read");
  const r=await gh("/repos/"+L.owner+"/"+L.repo+"/contents/screens/"+encodeURIComponent(id)+".json?ref="+encodeURIComponent(L.branch),{tok:L.tok,raw:true});
  if(S.cfg!==L||!CM.st)return;
- if(!r.ok)return said("its screens file screens/"+id+".json could not be read ("+r.cat+")");
- let v;try{v=JSON.parse(r.data)}catch{return said("its screens file screens/"+id+".json is not JSON")}
+ let v=null;if(!r.ok){if(!(views&&r.status===404))return said("its screens file screens/"+id+".json could not be read ("+r.cat+")")}
+ else{try{v=JSON.parse(r.data)}catch{return said("its screens file screens/"+id+".json is not JSON")}}
+ if(views){C.appRepo(CM.st,id,{record:f.file.value,screens:v,art:null});composerDraw();return}
  const a=await readPack(L,id);if(S.cfg!==L||!CM.st)return;if(a.why)return said(a.why);
  C.appRepo(CM.st,id,{record:f.file.value,screens:v,art:a.art});composerDraw()}
 /* readPack(L, id) -> { art }: instance id's art pack file, packs/ID.json, as a value, art null when there is none; or { why } */
@@ -19288,13 +19350,13 @@ async function repoPut(L,path,text,message){const at="/repos/"+L.owner+"/"+L.rep
  const cur=await gh(at+"?ref="+encodeURIComponent(L.branch),{tok:L.tok});if(!cur.ok&&cur.status!==404)return cur;
  const body={message,content:b64(text),branch:L.branch};if(cur.ok&&cur.data&&typeof cur.data.sha==="string")body.sha=cur.data.sha;
  return gh(at,{method:"PUT",tok:L.tok,body})}
-/* Approve: the new screens file goes to screens/ID.json, the new art pack to packs/ID.json (1.8.169), then the record with the
-   new circuit to apps/ID.json; a file the repo already holds as it is is not written again. The apps folder is read again, and the instance runs the change the next time
+/* Approve: the new screens file goes to screens/ID.json, the new art pack to packs/ID.json (1.8.169; an app made from views,
+   1.8.194, has none), then the record with the new circuit and the parts it owns to apps/ID.json; a file the repo already holds as it is is not written again. The apps folder is read again, and the instance runs the change the next time
    it opens. When the circuit is not written, the note says so: Approve again sends what is left. */
 async function composerAppApprove(){const C=window.Exp7Composer,F=window.Exp7Fail,L=S.cfg;if(!CM.st)return;CM.underFile={};
- if(!L)return composerNote("That was not approved: an instance's circuit, screens and art go to your atlas repo, and GitHub is not connected here.",true);
+ if(!L)return composerNote("That was not approved: an app's circuit and screens go to your atlas repo, and GitHub is not connected here.",true);
  const got=C.appApprove(CM.st);if(got===F.FAIL){rec("composer_appapprove","fail",{note:CM.st.note&&CM.st.note.text});return composerDraw()}
- const m=CM.st.mine[got.id],sameScreens=m&&m.repo&&m.repo.screens&&C.canon(m.repo.screens)===C.canon(got.screens),sameArt=m&&m.repo&&m.repo.art&&C.canon(m.repo.art)===C.canon(got.art);
+ const m=CM.st.mine[got.id],sameScreens=m&&m.repo&&m.repo.screens&&C.canon(m.repo.screens)===C.canon(got.screens),sameArt=got.kind==="views"||(m&&m.repo&&m.repo.art&&C.canon(m.repo.art)===C.canon(got.art));
  composerNote("Sending "+got.name+"'s change to your atlas repo…",false);
  if(!sameScreens){const w=await repoPut(L,"screens/"+got.id+".json",JSON.stringify(got.screens,null,1)+"\n","exp7 screens "+got.id);if(S.cfg!==L)return;
   if(!w.ok){rec("composer_appapprove","fail",{app:got.id,screens:w.status});return composerNote("That was not approved: the new screens were not written to your atlas repo ("+w.cat+"). Nothing there changed.",true)}}
@@ -19304,32 +19366,38 @@ async function composerAppApprove(){const C=window.Exp7Composer,F=window.Exp7Fai
  if(!w.ok){rec("composer_appapprove","fail",{app:got.id,record:w.status});await composerAppRepo(got.id);return composerNote((sameScreens&&sameArt?"That was not approved":"Only the new "+(sameScreens?"art":sameArt?"screens":"screens and art")+" reached your atlas repo")+": the new circuit was not written ("+w.cat+"). Approve again to send it.",true)}
  rec("composer_appapprove","pass",{app:got.id});AA.key=null;await readAtlasApps(L);
  if(UI.budgetRun==="user:"+got.id){clearSlot("budget");UI.budgetRun=null}
+ if(UA.id===got.id&&UI.mountedAppId==="user:"+got.id){clearSlot("user");UA.id=null;UA.trial=null}
  await composerAppRepo(got.id);composerNote(got.name+"'s change is in your atlas repo. Open it from Apps to use it.",false)}
 /* Try it: the result runs as the instance, on a copy of the instance's data made again each time (tryDb), in the budget slot;
-   the instance's own data and its files in the atlas repo are not touched */
+   the instance's own data and its files in the atlas repo are not touched. An app made from views (1.8.194) runs the same way
+   in its own slot: its new circuit and screens, on a copy of its data (tryDb), kept there when a Button is pressed. */
 function tryDb(id){return "exp7-app-"+id+"-try-v1"}
 async function composerAppTry(){const C=window.Exp7Composer,F=window.Exp7Fail;if(!CM.st)return;
  const got=C.appTry(CM.st);if(got===F.FAIL){rec("composer_apptry","fail",{note:CM.st.note&&CM.st.note.text});return composerDraw()}
  const s=await copyDb(instanceDb(got.id),tryDb(got.id));if(s.why){rec("composer_apptry","fail",{app:got.id,why:s.why});return composerNote("That can't be tried: "+s.why+".",true)}
+ if(got.kind==="views"){const sf=userAppScreensOf(got.id,got.screens);if(sf.why){rec("composer_apptry","fail",{app:got.id,why:sf.why});return composerNote("That can't be tried: "+sf.why+".",true)}
+  rec("composer_apptry","pass",{app:got.id});await userAppMount(got.id,{circuit:got.circuit,file:sf.file,db:tryDb(got.id)});return}
  UI.trial={id:got.id,name:got.name,circuit:got.circuit,screens:got.screens,art:got.art};rec("composer_apptry","pass",{app:got.id});
  if(UI.budgetRun==="try:"+got.id)UI.budgetRun=null;await mountAppFresh("try:"+got.id)}
 /* copyDb(from, to) -> {} once database to holds exactly what database from holds (its kv store), or { why } */
 async function copyDb(from,to){const open=n=>new Promise(res=>{const q=indexedDB.open(n,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains("kv"))q.result.createObjectStore("kv")};q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);q.onblocked=()=>res(null)});
- const a=await open(from);if(!a)return{why:"the instance's data on this computer could not be read"};
+ const a=await open(from);if(!a)return{why:"the app's data on this computer could not be read"};
  const got=await new Promise(res=>{const st=a.transaction("kv","readonly").objectStore("kv"),k=st.getAllKeys(),v=st.getAll();v.onsuccess=()=>res({keys:k.result,values:v.result});v.onerror=()=>res(null)});a.close();
- if(!got)return{why:"the instance's data on this computer could not be read"};
+ if(!got)return{why:"the app's data on this computer could not be read"};
  const b=await open(to);if(!b)return{why:"a copy of its data could not be made on this computer"};
  const ok=await new Promise(res=>{const t=b.transaction("kv","readwrite"),st=t.objectStore("kv");st.clear();got.keys.forEach((k,i)=>st.put(got.values[i],k));t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false)});b.close();
  return ok?{}:{why:"a copy of its data could not be made on this computer"}}
 /* a person's app (1.8.164): its view as the atlas repo holds it, its layers' live views read from the repo's art folder */
-const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false};
+const UA={id:null,view:null,vm:null,art:{},busy:{},drawing:false,again:false,screens:null,atlas:null,dataWhy:null,firing:false,trial:null};
 function userApps(){const r=AA.result;return r?Object.keys(r.apps).map(id=>r.apps[id]).filter(a=>!a.builtIn&&a.views.length>0):[]}
-async function userAppMount(id){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.firing=false;
+/* userAppMount(id, trial): trial (1.8.194, Try it in the composer) is null, or { circuit, file, db }: the agent's result's loaded
+   circuit and screens file, run on the copy of the app's data in database db; the app's own data and files are not touched */
+async function userAppMount(id,trial){const t0=performance.now();clearSlot("user");UA.id=id;UA.view=null;UA.vm=null;UA.art={};UA.busy={};UA.screens=null;UA.atlas=null;UA.dataWhy=null;UA.firing=false;UA.trial=trial?trial:null;
  M.appMount={loadEvent:true,renderReady:false,error:null,loadEventMs:0,readyMs:null,proof:null,package:"App "+id,mode:"direct",appId:"user:"+id};
  setMountStatus("Mounting your app…");hideAppsOverlay();$("appShell").style.visibility="";showOnlySlot("user");
  slotEl("user").innerHTML='<div class="userAppPage"><div class="userAppBox"><canvas></canvas></div></div>';UI.mountedAppId="user:"+id;
  /* 1.8.191: its screens file and its data, each its own fail point, before its first draw */
- const [sc,da]=await Promise.all([userAppScreens(id),userAppAtlas(id)]);if(UA.id!==id)return;UA.screens=sc;
+ const [sc,da]=await Promise.all([UA.trial?Promise.resolve({file:UA.trial.file}):userAppScreens(id),userAppAtlas(id)]);if(UA.id!==id)return;UA.screens=sc;
  if(da.why){UA.dataWhy=da.why;window.Exp7Fail.context("userapp:"+id+":data",()=>window.Exp7Fail.with("DATA_MISSING",{app:id,detail:da.why}),f=>window.Exp7Fail.record(f))}else UA.atlas=da.atlas;
  if(!(await userAppDraw())){M.appMount.error="its screen did not draw (see the failure records)";rec("app_mount","fail",{appId:"user:"+id,error:M.appMount.error});return setMountStatus("Your app: "+M.appMount.error)}
  M.appMount.renderReady=true;M.appMount.readyMs=Math.round(performance.now()-t0);rec("app_mount","pass",{appId:"user:"+id,readyMs:M.appMount.readyMs});
@@ -19340,7 +19408,7 @@ function userAppNow(){const C=window.Exp7Composer,F=window.Exp7Fail,r=AA.result,
  const view=a.views.indexOf(UA.view)>=0?UA.view:a.views[0],names={};UA.view=view;
  (RV.list||[]).forEach(x=>{if(x.value&&typeof x.value.name==="string")names[x.id]=x.value.name});
  if(!Object.prototype.hasOwnProperty.call(UA.art,view))UA.art[view]={};
- const u={id:a.id,name:a.name,views:a.views.slice(),names,view,v:null,why:null,art:UA.art[view],groups:RG.parsed};
+ const u={id:a.id,name:UA.trial?a.name+" (trying a change)":a.name,views:a.views.slice(),names,view,v:null,why:null,art:UA.art[view],groups:RG.parsed};
  if(RV.list===null){u.why="Your atlas repo's views have not been read yet.";return u}
  const item=RV.list.find(x=>x.id===view);if(!item){u.why="Its view "+view+" is not in your atlas repo.";return u}
  if(item.why){u.why="Its view "+view+" "+item.why+".";return u}
@@ -19352,7 +19420,7 @@ function userAppPartsOf(a,u){const C=window.Exp7Composer;u.parts=[];
  if(a.base!==null||UA.screens===null)return;
  if(UA.screens.why){u.partsWhy="Its parts show nothing: "+UA.screens.why+".";return}
  if(UA.atlas===null){u.partsWhy="Its parts show nothing: "+(UA.dataWhy||"its data on this computer has not been read")+".";return}
- u.parts=C.appParts(a.id,a.circuit,UA.screens.file,u.view,UA.atlas)}
+ u.parts=C.appParts(a.id,UA.trial?UA.trial.circuit:a.circuit,UA.screens.file,u.view,UA.atlas)}
 async function userAppDraw(){if(UA.drawing){UA.again=true;return true}UA.drawing=true;let ok=false;
  do{UA.again=false;ok=await userAppPass()}while(UA.again);UA.drawing=false;return ok}
 async function userAppPass(){const C=window.Exp7Composer,F=window.Exp7Fail,host=slotEl("user"),cv=host&&host.querySelector("canvas");
@@ -19374,8 +19442,8 @@ async function userAppScreens(id){const L=S.cfg,F=window.Exp7Fail;if(!L)return{w
  return userAppScreensOf(id,v)}
 function userAppScreensOf(id,v){const F=window.Exp7Fail,f=F.context("userapp:"+id+":screens",()=>window.Exp7Composer.appScreens(id,v),()=>{});
  return f===F.FAIL?{why:"its screens file screens/"+id+".json is not one of an app's screens files (see the failure records)"}:{file:f}}
-/* userAppDb(id) -> its database (exp7-app-ID-v1, one kv store), or null */
-function userAppDb(id){return new Promise(res=>{const q=indexedDB.open(instanceDb(id),1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains("kv"))q.result.createObjectStore("kv")};q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);q.onblocked=()=>res(null)})}
+/* userAppDb(id) -> its database (exp7-app-ID-v1, one kv store; while a change is tried, 1.8.194, the copy, exp7-app-ID-try-v1), or null */
+function userAppDb(id){return new Promise(res=>{const q=indexedDB.open(UA.trial&&UA.id===id?UA.trial.db:instanceDb(id),1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains("kv"))q.result.createObjectStore("kv")};q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);q.onblocked=()=>res(null)})}
 /* userAppAtlas(id) -> { atlas }: the parts it owns as its database holds them (a record; {} before it has set any), or { why } */
 async function userAppAtlas(id){const d=await userAppDb(id);if(!d)return{why:"its database on this computer could not be opened"};
  return new Promise(res=>{const q=d.transaction("kv","readonly").objectStore("kv").get("atlas");
@@ -19393,7 +19461,7 @@ async function userAppFire(ev){const F=window.Exp7Fail,Lg=window.Exp7Lang,r=AA.r
  if(UA.atlas===null){rec("userapp_fire","fail",{app:id,event:ev,why:UA.dataWhy||"its data has not been read"});return}
  UA.firing=true;
  try{const next=JSON.parse(JSON.stringify(UA.atlas));
-  const got=F.context("userapp:"+id+":fire:"+ev,()=>{const p=Lg.propose(a.circuit,ev,{},UA.atlas);if(p===F.FAIL)return F.FAIL;
+  const got=F.context("userapp:"+id+":fire:"+ev,()=>{const p=Lg.propose(UA.trial?UA.trial.circuit:a.circuit,ev,{},UA.atlas);if(p===F.FAIL)return F.FAIL;
     if(!p.done)return F.with("CIRCUIT_FAILED",{app:id,detail:p.failed?"every handler of "+ev+" failed, so nothing changed":"no handler of its circuit takes "+ev});
     const put=Lg.apply(next);for(const op of p.ops)if(!put(op))return F.with("CIRCUIT_FAILED",{app:id,detail:"an op of "+ev+" did not apply, so nothing changed"});
     return p},f=>F.record(f));
@@ -19585,7 +19653,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.193",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
+const SHELL_VERSION="1.8.194",SHELL_MAJOR=1;let BUILTIN_SHA="",BUILTIN_TEXT=null,STAGED=null;
 function builtinText(){if(BUILTIN_TEXT===null){const b=atob(document.getElementById("apppkg").textContent.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);BUILTIN_TEXT=new TextDecoder().decode(u)}return BUILTIN_TEXT}
 async function sha256bytes(b64){const b=atob(b64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return digestHex(u)}
 async function pkgState(){return(await kvGet("global|pkg"))||{active:{kind:"builtin",sha:BUILTIN_SHA,label:"Exp7 lean (built-in)"},previous:null,trial:false}}
