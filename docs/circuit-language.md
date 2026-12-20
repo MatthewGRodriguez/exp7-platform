@@ -1363,6 +1363,9 @@ now also has:
   is an empty record.
   Since 1.8.200 the record is stored as E7C2 bytes (`Exp7Codec.stored`, `exp7-store/userapp`) and read in any form by its magic
   (`docs/runtime-upgrade.md`, "An app's own data as E7C2, on a kept atlas").
+  From 1.8.201 a record holding a whole number past 2^53 is not written either (`DATA_MISSING`, naming where): the circuit never
+  makes one (an int past 2^53 - 1 written to the Atlas is a `NUMBER` fault), and its backup does not take one, so a save never
+  holds what the circuit and the backup refuse (`docs/runtime-upgrade.md`, "1.8.201").
 - **Its screens.** The atlas repo's `screens/ID.json`, an `exp7-screens/1` file whose screens are named by the app's view
   ids, each one column (`{ parts }` or `{ parts, facts }`). A view with no screen shows only its art.
 - **Its parts**, from this catalog only (`Exp7Composer.PARTS`), drawn under the view's art:
@@ -1694,6 +1697,23 @@ focus ring still shows. On a layer with other parts it is one line of the stack,
 It shows what its value comes to, or its label when that is empty. The same rules hold: a Field on a turned layer, a
 section or a layer the view lacks is left out, recorded, with a line saying why, and one on a hidden layer goes with it
 (so its live field is not laid). A Field still takes no `align` or `quiet`.
+
+**Changes the size of the change (1.8.201).** Matthew's brief, 2026-12-20: the composer's agent setup prompt asks for a circuit
+whose changes stay the size of the change as an app's lists grow. A collection the app adds to and takes from is held as a map
+(`[string]T`, keyed by an id) and changed one entry at a time (`set Atlas.items[K] = ...`, `set Atlas.items[K].x += N`,
+`set Atlas.items -= array{K}`), or as a list changed with `set Atlas.list += array{...}` and `-= array{...}`; never a whole
+collection set again to change one entry (`set Atlas.list = ...`). What a press sends back (its ops) and what the kept atlas takes
+in are then the size of the change. Measured in Node on 2,000 entries, one change each [MEAS]:
+
+| One change to 2,000 entries | Ops | Propose (median of 25) |
+|---|---:|---:|
+| `set Atlas.items[K] = ...` (a map entry) | 71 B | 0.06 ms |
+| `set Atlas.list += array{...}` (one more) | 63 B | 1.97 ms |
+| `set Atlas.list = Atlas.list + array{...}` (one more, the whole list again) | 60,473 B | 4.92 ms |
+| `set Atlas.list = for ...` (one entry changed, the whole list again) | 59,824 B | 6.97 ms |
+
+A list's `+=` keeps its ops small but still checks the whole list (`IN_LIST`), so a map is the first choice. The screens and the
+app's save still read the whole data each time; that is not changed.
 
 ### Budget in the app format (1.8.139, phase A7)
 

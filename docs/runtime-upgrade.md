@@ -246,3 +246,23 @@ atlas repo, `exp7-app-v1/apps/ID/atlas.sealed.json`:
   that does not read whole, or another app's, is refused, saying why.
 - **Tested [MOCK]** on the shell's own text with a stand-in GitHub and IndexedDB (exp7-jrender `tests/layer-composer.mjs`). Real
   GitHub, Safari and another computer: [USER-HW] (`docs/user-hw-1.8.200.md`).
+
+## 1.8.201: the paused apps out of the lean, changes the size of the change, and 2^53 at write time
+
+Matthew's brief, 2026-12-20 ("Paused blocks out", then his fuller brief, steps 2 and 3; step 1 waits on his device results).
+
+- **The paused apps' code is out of the lean.** 4,188,146 B to 2,604,223 B (-37.8%): the paused packages and Budget's own scripts
+  and data are in `exp7-platform/exp7-paused-apps.json`, read only when a paused app or a Budget copy or instance in the composer
+  opens, with no launcher change. The bytes, how it is read, the trace and the load and boot times are in
+  [payload-audit-1.8.201.md](./payload-audit-1.8.201.md).
+- **Changes the size of the change.** The composer's prompt asks for maps changed one entry at a time, or lists changed with `+=`
+  and `-=`, never a whole collection set again for one change, so `Exp7Lang.keep`'s ops stay the size of the change
+  ([circuit-language.md](./circuit-language.md), "Changes the size of the change"): one change to 2,000 entries is 71 B of ops and
+  0.06 ms as a map entry, against 59,824 B and 6.97 ms as the whole list set again [MEAS].
+- **Whole numbers past 2^53: the guard stays, and is enforced at write time too (decided).** `exp7-app-backup/1` does not take
+  BigInts. The circuit already never writes one (an int past 2^53 - 1 written to the Atlas is a `NUMBER` fault, the Atlas kept),
+  and from 1.8.201 `userAppKeep` refuses a record holding one (`DATA_MISSING`, naming where; the stored record stays) and `ubSeal`
+  refuses to seal one, saying why. So a local E7C2 save never holds data its circuit and its backup refuse. Matching E7C2's BigInts
+  in backups was not chosen: the circuit takes its atlas as JSON and could not read them back. Tested [MOCK] in exp7-jrender
+  `tests/layer-composer.mjs`.
+
