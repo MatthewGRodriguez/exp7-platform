@@ -19926,9 +19926,10 @@ async function ubCheck(id,none){const L=S.cfg;if(!L||!L.tok)return;const g=await
  if(g.status===404){ubSay(id,null,false,null);return}
  if(!g.ok){ubSay(id,"Its backup could not be checked ("+g.status+").",true,null);return}
  await ubLoadKey();const st=await ubState(L,id);
- if(st&&!st.stopped&&st.sha===g.sha){ubSay(id,"Backed up to "+ubRepo(L)+(st.at?" at "+bsTime(st.at):"")+".",false,null);return}
+ /* no data here (a new computer, or its storage cleared) comes first: the backup is offered even when this computer pushed it */
  if(!UB.key){ubSay(id,"Your atlas repo has a backup of this app that this computer has no key for: give its key code (Copy key code, on the computer that made it).",true,"key");return}
  if(none){ubSay(id,"Your atlas repo has a backup of this app. Restore it to use it here.",false,"available");return}
+ if(st&&!st.stopped&&st.sha===g.sha){ubSay(id,"Backed up to "+ubRepo(L)+(st.at?" at "+bsTime(st.at):"")+".",false,null);return}
  await ubKv("put","state:"+id,Object.assign({repo:ubRepo(L)},st||{},{stopped:true}));
  ubSay(id,"The backup in your atlas repo differs from this computer's data, so neither was changed: restore it here, or replace it with this computer's data.",true,"conflict")}
 /* ubRestore(id): the backup becomes this computer's data; what was here is kept beside it (atlas.beforeRestore) */
