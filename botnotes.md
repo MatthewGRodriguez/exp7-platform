@@ -613,6 +613,22 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (composer integration with UE6, research only)
+
+Matthew's ask (Dec 20), his words: "since we are forking unreal we can assume it's a requirement for the platforms that can use the composer app, not a requirement for the platforms that run exp7", and look at Unreal's render features, creation features and built-in MCP. **Research only; nothing built.** Read from ue6-main's paths (no Epic code copied here), public pages and the Mac session's results.
+
+- **The split works because the core is shared:** JRender's Rust runtime, built natively, gives byte-identical vertices, group table, uniform and draw ranges to the shipped wasm for the composer's opening screen (checked Dec 20). So the composer inside UE shows exactly what the lean draws in a browser. Exp7's language (`rust/lang`) is Rust too and can be linked the same way (not tested yet).
+- **Unreal MCP** (`Engine/Plugins/Experimental/ModelContextProtocol`, experimental, NoRedist): an MCP server inside the editor (HTTP, its own port, path and allowed origins, tool search, resources, tasks; a stdio proxy for clients). Tools come from the Toolset Registry, with about 50 toolsets in ue6-main. `MCPClientToolset` lets the editor call other MCP servers, and `AgentPluginToolset` reads Claude and Codex plugins.
+  - **Proposed first:** the composer's agent bridge (today the bridge script on port 47807) becomes a composer toolset on Unreal MCP: read and write drafts, run stages, report the composer version. The Nov 29 rules stay: the bridge links the agent to local drafts only, never reads or writes the atlas repo, and a version mismatch fails.
+  - **NoRedist:** it can't go in a packaged build. That's fine on Matthew's Mac; anyone he shares the composer with builds the fork themselves.
+- **A2UI** (open spec, a2ui.org v1.0; `Engine/Plugins/Experimental/A2UI`): JSON screens over a data model, drawn natively in the editor and served to agents and web clients over MCP. Custom component types can be registered, so a JRender view could sit inside one. It fills in default values for missing data, so editor-side panels only, never Exp7 content.
+- **Also useful:** toolsets that let agents inspect Slate and UMG UI, UMG Live Edit, the Verse Code Model.
+- **Render:** JRender stays the renderer. The Mac session has Exp7's Expense board drawing live inside UE6 (an engine module, local branch `local/jrender-slate` on Matthew's Mac, not pushed). Later: 4x MSAA, views drawn onto 3D panels (fits the life-simulator goal), preview captures.
+- **Skip for now:** UE's binary assets as the source of truth (the atlas repo stays JSON); Unreal Canvas (AI art generation, NoRedist); UE's text rendering instead of JRender's fonts; Nanite.
+- **Second, when Matthew says:** link Exp7's language natively beside JRender, so the composer runs app logic inside the editor exactly as the browser does.
+- **EULA:** the Mac session shows the independently maintained fork notice in the editor's title bar, splash, About window, start-up log and the readmes. Before a modified engine is shared, the EULA also asks for a Release Form to Epic.
+- Sources: unrealengine.com/news/unreal-engine-5-9-is-now-available; a2ui.org/specification/v1.0-a2ui; unrealengine.com/eula/unrealengine; ue6-main `Engine/Plugins/Experimental` (ModelContextProtocol, ToolsetRegistry, Toolsets, A2UI, AIAssistant) and `Engine/Plugins/Developer/UnrealCanvas`.
+
 ### 2026-12-20 CT, Claude (1.8.200: an app's data as E7C2 on a kept atlas, a Field on a layer, a sealed backup per app)
 
 - Matthew's brief (2026-12-20, updated the same day). Versions read first: `ue6-main` is 1.8.199 (fork PR #5, `48061d6`), so this is 1.8.200. Exp7 files only; no engine or licence file changed.
