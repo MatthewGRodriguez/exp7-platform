@@ -11,7 +11,8 @@ public class Exp7Composer : ModuleRules
 		// alone, the same way the exp7-jrender tests compile it.
 		PCHUsage = ModuleRules.PCHUsageMode.NoPCHs;
 		bUseUnity = false;
-		CppStandard = CppStandardVersion.Cpp20;
+		// No CppStandard here: the engine's own headers use C++23 (if consteval), so the module takes the engine's
+		// default standard. Exp7BridgeCore.cpp stays standard C++20 and builds under it too.
 
 		PrivateDependencyModuleNames.AddRange(new string[]
 		{
