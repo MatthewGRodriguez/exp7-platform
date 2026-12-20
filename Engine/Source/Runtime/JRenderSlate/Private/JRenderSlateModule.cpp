@@ -5,16 +5,21 @@
 #include "SJRenderBoard.h"
 #include "JRenderCore.h"
 #include "Containers/Ticker.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
 #include "ImageUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/CoreDelegates.h"
 #include "Misc/FileHelper.h"
+#include "Misc/ForkNotice.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
+#include "Widgets/SViewport.h"
 #include "Widgets/SWindow.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogJRenderSlate, Log, All);
@@ -59,14 +64,27 @@ class FJRenderSlateModule : public IModuleInterface
 	{
 		if (!FSlateApplication::IsInitialized() || IsRunningCommandlet()) { return; }
 		if (Window) { Window->BringToFront(); return; }
-		SAssignNew(Window, SWindow).Title(FText::FromString(TEXT("Exp7 Expense board"))).ClientSize(FVector2f(1064, 836)).SupportsMaximize(false)
+		SAssignNew(Window, SWindow).Title(FText::FromString(TEXT("Exp7 Expense board - " UE_FORK_NOTICE_SHORT))).ClientSize(FVector2f(1064, 836)).SupportsMaximize(false)
 		[
 			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.02f, 0.03f, 0.05f)).Padding(20.f).HAlign(HAlign_Left).VAlign(VAlign_Top)
 			[ SAssignNew(Board, SJRenderBoard).From(TestDir.IsEmpty() ? FString() : FString(TEXT("2026-11-14T12:00:00"))) ] // the fixture's own date
 		];
 		Window->SetOnWindowClosed(FOnWindowClosed::CreateLambda([this](const TSharedRef<SWindow>&) { FTSTicker::RemoveTicker(Ticker); Board.Reset(); Window.Reset(); }));
 		FSlateApplication::Get().AddWindow(Window.ToSharedRef());
+		FreeMouse();
 		FSlateApplication::Get().SetKeyboardFocus(Board, EFocusCause::SetDirectly);
+	}
+
+	/** A game's window takes and hides the mouse whenever it has focus. With the board open the mouse stays visible and free. */
+	void FreeMouse()
+	{
+		UGameViewportClient* Game = GEngine ? GEngine->GameViewport.Get() : nullptr;
+		if (!Game) { return; } // the editor
+		Game->SetMouseCaptureMode(EMouseCaptureMode::NoCapture);
+		Game->SetMouseLockMode(EMouseLockMode::DoNotLock);
+		Game->SetHideCursorDuringCapture(false);
+		if (APlayerController* Player = GEngine->GetFirstLocalPlayerController(Game->GetWorld())) { Player->SetShowMouseCursor(true); }
+		FSlateApplication::Get().ReleaseAllPointerCapture();
 	}
 
 	// ---- the check: real Slate events through FSlateApplication, then what the board and the screen show ----
@@ -115,6 +133,13 @@ class FJRenderSlateModule : public IModuleInterface
 	void Wheel(float Steps) { FSlateApplication::Get().ProcessMouseWheelOrGestureEvent(Event(Mouse, false, EKeys::Invalid, Steps), nullptr); }
 	bool Has(const TCHAR* Text) { return Ask("report").Contains(Text, ESearchCase::CaseSensitive); }
 
+	bool MouseFree()
+	{
+		const FSlateApplication& App = FSlateApplication::Get(); const APlayerController* Player = GEngine->GetFirstLocalPlayerController(GEngine->GameViewport->GetWorld());
+		UE_LOGF(LogJRenderSlate, Display, "MOUSE captured %d, raw movement %d, cursor shown %d", App.HasAnyMouseCaptor(), App.IsUsingHighPrecisionMouseMovment(), Player && Player->ShouldShowMouseCursor());
+		return !App.HasAnyMouseCaptor() && !App.IsUsingHighPrecisionMouseMovment() && Player && Player->ShouldShowMouseCursor();
+	}
+
 	bool Test(float)
 	{
 		if (!Board) { return false; }
@@ -123,8 +148,6 @@ class FJRenderSlateModule : public IModuleInterface
 		const double Now = FPlatformTime::Seconds(); FSlateApplication& App = FSlateApplication::Get();
 		if (GiveUp == 0) { GiveUp = Now + 30; }
 		if (State != TEXT("ready") || Board->Composites() == 0) { if (Now < GiveUp) { return true; } Expect(false, TEXT("the board is drawn within 30 s")); return Done(); }
-		// the game's own viewport holds the mouse until a person makes another window active; the check lets go of it itself
-		if (Step == 0) { App.ReleaseAllPointerCapture(); }
 		if (Step == 1) { Move(Mouse); } // stay on the button: Slate keeps reporting the real cursor, which is elsewhere
 		if (Now < Next) { return true; }
 		Next = Now + 0.6; // time for the step's motion to settle and be drawn
@@ -142,6 +165,17 @@ class FJRenderSlateModule : public IModuleInterface
 		case 6: Expect(Has(TEXT("\"form\":null")) && !Has(TEXT("Coffee")), TEXT("Cancel closes the form and adds nothing")); Save(TEXT("6-cancelled")); Move(Find(TEXT("act:new"))); Down(Mouse); Up(Mouse); break;
 		case 7: Type(TEXT("Coffee")); Key(EKeys::Enter); break;
 		case 8: Expect(Has(TEXT("\"form\":null")) && Has(TEXT("\"Coffee\"")), TEXT("Enter adds the item to the board")); Save(TEXT("7-added")); break;
+		case 9: // click the game's own window, which is what used to take the mouse
+			if (const TSharedPtr<SWindow> Game = GEngine->GameViewport->GetWindow())
+			{
+				Expect(MouseFree(), TEXT("the mouse is free with the board open"));
+				App.SetAllUserFocus(GEngine->GameViewport->GetGameViewportWidget(), EFocusCause::Mouse);
+				const FVector2f At(Game->GetPositionInScreen() + Game->GetSizeInScreen() / 2);
+				App.ProcessMouseButtonDownEvent(Game->GetNativeWindow(), Event(At, true, EKeys::LeftMouseButton)); Up(At);
+			}
+			else { Expect(false, TEXT("the game has a window")); }
+			break;
+		case 10: Expect(MouseFree(), TEXT("the mouse is still free after clicking the game's window")); break;
 		default: Expect(Board->GetScript().ErrorCount() == 0, TEXT("no script errors")); return Done();
 		}
 		return true;
