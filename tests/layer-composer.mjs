@@ -1639,7 +1639,7 @@ Break.Subscribe(Broken)
     C.ok('...tries it in its own slot on a copy of its data, and Approve sends no art for it', /await userAppMount\(got\.id,\{circuit:got\.circuit,file:sf\.file,db:tryDb\(got\.id\)\}\)/.test(fn('composerAppTry')) && /copyDb\(instanceDb\(got\.id\),tryDb\(got\.id\)\)/.test(fn('composerAppTry'))
       && /sameArt=got\.kind==="views"\|\|/.test(fn('composerAppApprove')));
     C.ok('...a tried app reads and keeps its data in the copy, and runs the tried circuit', /UA\.trial&&UA\.id===id\?UA\.trial\.db:instanceDb\(id\)/.test(fn('userAppDb')) && /Lg\.propose\(UA\.trial\?UA\.trial\.circuit:a\.circuit/.test(fn('userAppFire'))
-      && /C\.appParts\(a\.id,UA\.trial\?UA\.trial\.circuit:a\.circuit/.test(fn('userAppPartsOf')));
+      && /C\.appOn\(a\.id,UA\.trial\?UA\.trial\.circuit:a\.circuit/.test(fn('userAppPartsOf')));
     const out = await (async () => { try {
       const names = ['userAppFire'], src = names.map(fn).join('\n');
       const mk = new Function('window', 'UA', 'AA', 'rec', 'userAppKeep', 'userAppDraw', src + '\nreturn {' + names.join(',') + '};');
@@ -1650,6 +1650,52 @@ Break.Subscribe(Broken)
       await f.userAppFire('Add'); await f.userAppFire('Add');
       return { ok: true, value: { atlas: UA.atlas, kept } }; } catch (e) { return { ok: false, error: String(e && e.stack || e) }; } })();
     C.ok('...a press while a change is tried runs the tried circuit (the app\'s own adds nothing here)', out.ok && JSON.stringify(out.value.atlas) === '{"glasses":2}' && out.value.kept.length === 2, out.error || JSON.stringify(out.value)); }
+
+  /* 1.8.195 (Matthew 2026-12-14: "one of the test apps should be about a layer feature where layers can hide, because that means
+   * we can have pages where each page is a overlapping layer that just hides or shows, not just layers but groups"; 2026-12-20,
+   * "Start it"): a screen's shows names layers of its view, each with a condition worked out in the screen's scope. While the
+   * app runs, each is drawn when its condition holds and left out when not; the others as the view says. Made-up two-page app. */
+  { const PC = 'atlas := struct{page:?int}\nfacts := struct{page:int}\nPage()<reads>:int =\n  if (P := Atlas.page?):\n    P\n  else:\n    1\n'
+      + 'Facts()<reads>:facts = facts{page := Page()}\nToTwo()<transacts><decides>:void = { set Atlas.page = option{2} }\nToOne()<transacts><decides>:void = { set Atlas.page = option{1} }\nNext.Subscribe(ToTwo)\nBack.Subscribe(ToOne)\n';
+    const on = n => ({ eq: [{ $: 'page' }, n] });
+    const pscr = () => ({ format: 'exp7-screens/1', pieces: {}, screens: { home: { facts: { fn: 'Facts', args: {} }, shows: { one: on(1), two: on(2) },
+      parts: [{ if: { eq: [{ $: 'page' }, 1] }, then: [{ c: 'Button', key: 'next', label: 'Next page', fires: 'Next' }], else: [{ c: 'Button', key: 'back', label: 'Back', fires: 'Back' }] }] } } });
+    F.clear(); const pf = CO.appScreens('pages', pscr());
+    C.ok('1.8.195: an app\'s screen may have shows, { LAYER: condition }; it is taken out of the screen and kept beside it', pf !== F.FAIL && JSON.stringify(pf.shows) === JSON.stringify({ home: { one: on(1), two: on(2) } }) && !('shows' in pf.screens.home) && F.records().length === 0, JSON.stringify(F.records()));
+    const sBad = [x => { x.screens.home.shows = []; }, x => { x.screens.home.shows = { '1x': 'page' }; }, x => { x.screens.home.shows = { one: { maybe: 'page' } }; }, x => { x.screens.home.shows = { one: 'no path' }; },
+      x => { x.screens.home.shows = Object.fromEntries(Array.from({ length: 65 }, (_, i) => ['l' + i, 'page'])); }];
+    C.ok('...shows that is not an object of layer ids with conditions, or names more than 64 layers, fails the file alone and says why', sBad.every(f => { const x = pscr(); f(x); F.clear(); const r = CO.appScreens('pages', x); return r === F.FAIL && F.records().some(q => q.code === 'APP_INVALID' && /screens\/pages\.json: screen home: shows/.test(q.detail)); }));
+    const ld = A.load({ builtIn: [], atlas: [{ format: 'exp7-app/3', id: 'pages', name: 'Pages', language: L.version(), owns: ['page'], using: [], uses: [], views: ['home'], circuit: PC, base: null }] }), pcirc = ld.apps.pages.circuit;
+    F.clear(); const o1 = CO.appOn('pages', pcirc, pf, 'home', {}), o2 = CO.appOn('pages', pcirc, pf, 'home', { page: 2 });
+    C.ok('the app\'s data picks the page: page 1 shows one and leaves two out, page 2 the other way; the parts follow the same facts', JSON.stringify(o1.shown) === '{"one":true,"two":false}' && JSON.stringify(o2.shown) === '{"one":false,"two":true}'
+      && o1.parts.map(p => p.label).join() === 'Next page' && o2.parts.map(p => p.label).join() === 'Back' && F.records().length === 0 && JSON.stringify(CO.appParts('pages', pcirc, pf, 'home', {})) === JSON.stringify(o1.parts), JSON.stringify([o1, o2, F.records()]));
+    const pf2 = CO.appScreens('pages', (() => { const x = pscr(); x.screens.home.shows.two = 'nothere'; return x; })());
+    F.clear(); const o3 = CO.appOn('pages', pcirc, pf2, 'home', {});
+    C.ok('a condition that fails leaves its layer out, recorded, and the rest carries on', JSON.stringify(o3.shown) === '{"one":true,"two":false}' && F.records().length === 1 && F.records()[0].context === 'userapp:pages:home:shows:two' && o3.parts.length === 1, JSON.stringify(F.records()));
+    const pf3 = CO.appScreens('pages', (() => { const x = pscr(); x.screens.home.facts.fn = 'Gone'; return x; })());
+    F.clear(); const o4 = CO.appOn('pages', pcirc, pf3, 'home', {});
+    C.ok('...facts that fail leave every layer shows names out, and no part shows', JSON.stringify(o4.shown) === '{"one":false,"two":false}' && o4.parts.length === 0 && F.records().some(r => r.context === 'userapp:pages:home:facts'), JSON.stringify([o4, F.records()]));
+    const pv = { name: 'Home', layers: [{ id: 'one', name: 'Page one', box: B0, depth: 1, art: JS('a'), hidden: true }, { id: 'two', name: 'Page two', box: B0, depth: 1, art: JS('a') }, { id: 'frame', name: 'Frame', box: Object.assign({}, B0, { x: 400 }), depth: 1, art: JS('a'), hidden: true }] };
+    F.clear(); const sv1 = CO.shownView('pages', 'home', pv, o1.shown), sv2 = CO.shownView('pages', 'home', pv, Object.assign({ ghost: true }, o2.shown));
+    C.ok('shownView: a layer shows names is drawn or left out whatever the view says, the others stay as the view says, and the view is not changed', sv1.layers.map(l => l.id + ':' + (l.hidden === true)).join() === 'one:false,two:true,frame:true'
+      && sv2.layers.map(l => l.id + ':' + (l.hidden === true)).join() === 'one:true,two:false,frame:true' && pv.layers[0].hidden === true && !('hidden' in pv.layers[1]) && CO.shownView('pages', 'home', pv, {}) === pv
+      && F.records().length === 1 && F.records()[0].context === 'userapp:pages:home:shows:ghost' && /shows ghost, which is not a layer of home/.test(F.records()[0].detail), JSON.stringify(F.records()));
+    const uu = { id: 'pages', name: 'Pages', views: ['home'], names: { home: 'Home' }, view: 'home', why: null, art: { one: { key: 'k1', piece: pc }, two: { key: 'k2', piece: pc }, frame: { key: 'k3', piece: pc } }, groups: null, parts: [] };
+    const np = async v => { const sh = await show(Object.assign({}, uu, { v }), 760), stg = sh.L && sh.L.nodes.find(n => Array.isArray(n.stage)); return sh.failed || !stg ? -1 : stg.items.filter(it => it[0] === 'path').length; };
+    const d1 = await np(sv1), d2 = await np(sv2), dAll = await np({ name: 'Home', layers: pv.layers.map(l => { const c = Object.assign({}, l); delete c.hidden; return c; }) });
+    C.ok('...so the app draws one page at a time: page 1, then page 2, each fewer paths than every layer drawn', d1 > 0 && d2 > 0 && d1 < dAll && d2 < dAll, JSON.stringify([d1, d2, dAll]));
+    /* the composer checks the layers a result's shows names against the view */
+    const s = CO.start(); CO.act(s, 'composer:dismiss'); CO.repo(s, [{ id: 'home', value: { format: 'exp7-view/5', id: 'home', name: 'Home', layers: [{ id: 'one', name: 'Page one', box: B0, depth: 2, art: JS('a') }, { id: 'two', name: 'Page two', box: Object.assign({}, B0, { x: 400 }), depth: 1, art: JS('a') }] } }]);
+    const wrec = { format: 'exp7-app/3', id: 'pages', name: 'Pages', language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '', base: null };
+    CO.yours(s, [{ id: 'pages', name: 'Pages', kind: 'views' }]); CO.mine(s, [{ id: 'pages', name: 'Pages', kind: 'views' }]); CO.act(s, 'composer:appedit:pages');
+    CO.appRepo(s, 'pages', { record: JSON.parse(JSON.stringify(wrec)), screens: null, art: null }); s.bridge = true; s.fields.brief = 'Two pages, with buttons between them'; CO.act(s, 'composer:appbrief');
+    const give = (sc) => { CO.appTake(s, [{ id: 'pages', value: Object.assign(JSON.parse(JSON.stringify(CO.appDraft(s, 'pages'))), { run: Object.assign(JSON.parse(JSON.stringify(CO.appDraft(s, 'pages').run)), { result: { round: 0, text: 'Two pages', circuit: PC, owns: ['page'], screens: sc, art: null } }) }) }], []); return CO.checked(s, 'pages'); };
+    const k0 = give(pscr()), k1 = give((() => { const x = pscr(); x.screens.home.shows.three = on(3); return x; })()), k2 = give((() => { const x = pscr(); x.screens.other = { parts: [], shows: { one: 'page' } }; return x; })());
+    C.ok('the composer passes a two-page result, and refuses one whose shows names a layer the view does not have, or a view it does not have', k0 === null && k1 === 'its screens: screen home shows three, which is not a layer of home'
+      && k2 === 'its screens: screen other shows layers of other, which is not one of your views here', JSON.stringify([k0, k1, k2]));
+    C.ok('the prompt tells the agent how to write pages: shows, conditions, the page in the app\'s data and Buttons that change it', /Pages: a screen may also have shows, \{ LAYER: condition \}/.test(CO.steps().replace(/\s+/g, ' ')) && /So pages are overlapping layers/.test(CO.steps().replace(/\s+/g, ' ')));
+    const sh = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    C.ok('the shell draws a person\'s app with the layers its data shows (and so does Try it)', /const on=C\.appOn\(a\.id,UA\.trial\?UA\.trial\.circuit:a\.circuit,UA\.screens\.file,u\.view,UA\.atlas\);u\.parts=on\.parts;/.test(sh) && /if\(u\.v\)u\.v=C\.shownView\(a\.id,u\.view,u\.v,on\.shown\)/.test(sh)); }
 
   return C;
 }
