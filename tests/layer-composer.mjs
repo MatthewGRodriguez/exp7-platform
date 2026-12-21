@@ -2281,5 +2281,49 @@ Break.Subscribe(Broken)
     C.ok('1.8.203: the prompt tells the agent about the money formatters and to show every amount through one, never as the number alone',
       /"money" \(1,234\.50\), "dollars" \(\$1,234\.50\) or "signed" \(\+1,234\.50, a minus below zero\)/.test(mst) && /Show every amount through one of these, never as the number alone \(42\.1\)/.test(mst));
   }
+  /* 1.8.204 (Matthew 2026-12-20: "Start data names", the last gap the cash list made in the composer showed: the paused Budget
+   * still owned items, joys and components, so an app of the person's own could not use Budget's names). A paused built-in is
+   * not loaded and claims nothing. Made-up apps. */
+  { const sh4 = (W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || '';
+    const recs = () => F.records().map(r => r.code + ' ' + r.context + ' ' + r.detail);
+    const rec = (id, o) => Object.assign({ format: 'exp7-app/3', id: id, name: id, language: L.version(), owns: [], using: [], uses: [], views: ['home'], circuit: '', base: null }, o || {});
+    const IC = 'thing := struct{name:string, amount:float}\natlas := struct{items:[string]thing, joys:[string]float}\nAdd(K:string, N:string)<transacts><decides>:void = { set Atlas.items[K] = thing{name := N, amount := 0.0} }\nAdded.Subscribe(Add)\n';
+    const mine = rec('cash', { owns: ['items', 'joys'], circuit: IC });
+    C.ok('1.8.204: the lean says 1.8.204 or later; the shell tells the composer its paused apps when it starts, and loads a person\'s apps with them',
+      +/const SHELL_VERSION="1\.8\.(\d+)"/.exec(sh4)[1] >= 204 && /^const PAUSED_APPS=Object\.freeze\(\["budget","exp7"\]\);\n\/\*[^\n]*\*\/\nif\(window\.Exp7Composer\)window\.Exp7Composer\.pause\(PAUSED_APPS\);$/m.test(sh4)
+      && /A\.load\(\{builtIn:built,atlas:recs,paused:PAUSED_APPS\}\)/.test(sh4));
+    F.clear(); const g0 = A.load({ builtIn: built.apps, atlas: [mine] }), r0 = recs();
+    C.ok('...before: with Budget not paused, an app claiming items and joys is refused them (Budget owns them), as it was',
+      g0 !== F.FAIL && g0.owners.items === 'budget' && g0.owners.joys === 'budget' && r0.some(x => /claims items, which a built-in app owns/.test(x)) && r0.some(x => /claims joys, which a built-in app owns/.test(x)), JSON.stringify(r0));
+    F.clear(); const g1 = A.load({ builtIn: built.apps, atlas: [mine], paused: ['budget', 'exp7'] }), r1 = recs();
+    C.ok('1.8.204: with Budget paused, it is not loaded and claims nothing: the app owns items and joys, its circuit loads whole, and nothing is recorded; the composer still loads and owns views',
+      g1 !== F.FAIL && !('budget' in g1.apps) && g1.owners.items === 'cash' && g1.owners.joys === 'cash' && !('components' in g1.owners) && g1.apps.cash.owns.join() === 'items,joys' && g1.apps.cash.circuit.invalid.length === 0
+      && g1.owners.views === 'composer' && r1.length === 0, JSON.stringify([g1.owners, r1]));
+    F.clear(); const g2 = A.load({ builtIn: built.apps, atlas: [mine, rec('other', { owns: ['items'], circuit: IC.replace('items:[string]thing, joys:[string]float', 'items:[string]thing') })], paused: ['budget'] }), r2 = recs();
+    C.ok('...two of a person\'s apps claiming items: neither owns it, as ever (each claim fails alone)', g2 !== F.FAIL && !('items' in g2.owners) && g2.owners.joys === 'cash' && r2.filter(x => /claims items, which (cash|other) also claims/.test(x)).length === 2, JSON.stringify(r2));
+    F.clear(); const g3 = A.load({ builtIn: built.apps, atlas: [rec('budget'), rec('exp7'), rec('cp', { base: { app: 'budget', as: 'copy' }, views: [] }), rec('inst', { base: { app: 'budget', as: 'instance' }, views: [] }),
+      rec('user', { using: ['budget'] }), rec('lister', { using: ['composer'], uses: ['/budget/Budget.Rename'] }), mine], paused: ['budget', 'exp7'] }), r3 = recs();
+    C.ok('...a person\'s app named budget or exp7, a copy or an instance of Budget, and one listing Budget\'s functions are left out alone, each saying Budget is paused; one using Budget loads without that use; the rest load',
+      g3 !== F.FAIL && Object.keys(g3.apps).sort().join() === 'cash,composer,lister,user' && g3.apps.user.using.length === 0 && g3.apps.lister.uses.length === 0
+      && r3.some(x => /apps:budget budget is a built-in app \(paused\)/.test(x)) && r3.some(x => /apps:exp7 exp7 is a built-in app \(paused\)/.test(x))
+      && r3.some(x => /apps:cp its base budget is paused, so a copy of it opens nowhere until it is back/.test(x)) && r3.some(x => /apps:inst its base budget is paused, so an instance of it opens nowhere until it is back/.test(x))
+      && r3.some(x => /uses budget, which is paused/.test(x)) && r3.some(x => /lists \/budget\/Budget\.Rename, but budget is paused/.test(x)), JSON.stringify(r3));
+    const bads = [A.load({ builtIn: built.apps, atlas: [], paused: 'budget' }), A.load({ builtIn: built.apps, atlas: [], paused: ['budget', 'budget'] }), A.load({ builtIn: built.apps, atlas: [], paused: ['9x'] }), A.load({ builtIn: built.apps, atlas: [], pause: [] })];
+    C.ok('...load fails whole, saying why, when paused is not a list of ids each once, or it is given a key it does not take', bads.every(x => x === F.FAIL));
+    /* the composer's check: a result owning Budget's names passes while Budget is paused */
+    const ps = CO.start(); CO.act(ps, 'composer:dismiss'); CO.repo(ps, [{ id: 'home', value: { format: 'exp7-view/5', id: 'home', name: 'Home', layers: [{ id: 'one', name: 'Page', box: B0, depth: 1, art: JS('a') }] } }]);
+    CO.yours(ps, [{ id: 'cash', name: 'Cash', kind: 'views' }]); CO.mine(ps, [{ id: 'cash', name: 'Cash', kind: 'views' }]); CO.act(ps, 'composer:appedit:cash');
+    CO.appRepo(ps, 'cash', { record: rec('cash', { name: 'Cash' }), screens: null, art: null }); ps.bridge = true; ps.fields.brief = 'Budget\'s items, by its own names'; CO.act(ps, 'composer:appbrief');
+    const pscr = { format: 'exp7-screens/1', pieces: {}, screens: { home: { parts: [{ c: 'Button', key: 'add', label: 'Add', fires: 'Added', with: [['K', 'a'], ['N', 'Coin jar']] }] } } };
+    const pgive = (owns, tag) => { CO.appTake(ps, [{ id: 'cash', value: Object.assign(JSON.parse(JSON.stringify(CO.appDraft(ps, 'cash'))), { run: Object.assign(JSON.parse(JSON.stringify(CO.appDraft(ps, 'cash').run)), { result: { round: 0, text: 'Items', circuit: IC + '# ' + tag + '\n', owns: owns, screens: pscr, art: null } }) }) }], []); return CO.checked(ps, 'cash'); };
+    const k0 = pgive(['items', 'joys'], 'before'); CO.pause(['budget', 'exp7']); const k1 = pgive(['items', 'joys'], 'paused'), pz = CO.paused().join();
+    F.clear(); const pb = [CO.pause('budget'), CO.pause(['budget', 'budget']), CO.pause([1])], pz2 = CO.paused().join(), pr = recs(); CO.pause([]);
+    C.ok('1.8.204: the composer on its own pauses nothing (a result setting items does not load: Budget owns it); once told Budget is paused (pause), it passes a result that owns items and joys, Budget\'s names',
+      /OWNER, changes Atlas\.items, which this circuit doesn't own/.test(String(k0)) && k1 === null && pz === 'budget,exp7', JSON.stringify([k0, k1, pz]));
+    C.ok('...pause takes a list of app ids, each once; anything else fails, saying so, and changes nothing', pb.every(x => x === F.FAIL) && pz2 === 'budget,exp7' && pr.length === 3 && pr.every(x => /pause takes a list of app ids, each once/.test(x)) && CO.paused().length === 0, JSON.stringify(pr));
+    const pst = CO.steps().replace(/\s+/g, ' ');
+    C.ok('1.8.204: the prompt tells the agent a paused built-in owns nothing, so an app may keep Budget\'s names (items, joys, components)',
+      /A paused built-in app owns nothing: while Budget is paused, its part names \(items, joys, components\) are free for an app of the person's own/.test(pst));
+  }
   return C;
 }

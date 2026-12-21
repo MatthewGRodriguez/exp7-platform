@@ -992,6 +992,17 @@
   signed total, a value that is text or past the bound left out alone saying why; drawn at 390 and 1240; the prompt.
   `provenance/manifest.json` from fork commit `4552dee`.
 
+## 2026-12-20 — 1.8.204: a paused built-in owns nothing, so an app may use Budget's data names (tests)
+
+- Matthew, 2026-12-20: "Start data names", the last gap the cash list showed: the paused Budget still claimed items, joys and
+  components. `Exp7AtlasApps.load` takes `paused`; a paused built-in is not loaded and claims nothing. The shell tells the
+  composer (`Exp7Composer.pause`).
+- `tests/layer-composer.mjs` (a 1.8.204 block, 9 checks): the shell's line and load call; before (Budget not paused, the claim
+  refused) and after (the app owns items and joys, its circuit whole, nothing recorded, the composer still owning views); two
+  person apps claiming items (neither); a person's app named budget or exp7, a copy and an instance of Budget, an app using it and
+  one listing its functions, each left out alone saying it is paused; load failing whole on a bad paused list or key; the
+  composer's check before and after `pause`, and `pause` refusing what is not a list of ids; the prompt.
+  `provenance/manifest.json` from fork commit `a09be2c`.
 ## 2026-12-20 — the composer's agent bridge as an Unreal MCP toolset (no Exp7 release)
 
 - Matthew, 2026-12-20: "Let's also start on the composer integration" with UE6, after "since we are forking unreal we can
