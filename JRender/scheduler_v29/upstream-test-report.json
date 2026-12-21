@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "checks": 190,
+  "produced": 36,
+  "nativeGains": 12,
+  "exactModels": 6,
+  "exactInfeasible": 2,
+  "jvmCases": 6,
+  "details": [
+    {
+      "id": "upstream-0",
+      "oracle": [
+        2,
+        0,
+        4,
+        0
+      ]
+    },
+    {
+      "id": "upstream-1",
+      "infeasible": true
+    },
+    {
+      "id": "upstream-2",
+      "infeasible": true
+    },
+    {
+      "id": "upstream-3",
+      "oracle": [
+        2,
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "upstream-4",
+      "oracle": [
+        2,
+        0,
+        5,
+        0
+      ]
+    },
+    {
+      "id": "upstream-5",
+      "oracle": [
+        3,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "note": "External greedybranch/cohortconstruction, originalBestselects globally; no optimalityclaim beyondtinyoracle."
+}

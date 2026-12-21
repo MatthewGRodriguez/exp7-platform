@@ -1,0 +1,126 @@
+LEGACY MAPPING 116 45 [
+  {
+    model: 'calendar-oracle-0',
+    variant: 'v18-live',
+    objective: [ 1, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-0',
+    variant: 'v20-live',
+    objective: [ 1, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-1',
+    variant: 'v18-live',
+    objective: [ 0, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-1',
+    variant: 'v20-live',
+    objective: [ 0, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-2',
+    variant: 'v18-live',
+    objective: [ 0, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-2',
+    variant: 'v20-live',
+    objective: [ 0, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-5',
+    variant: 'v18-live',
+    objective: [ 0, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-5',
+    variant: 'v20-live',
+    objective: [ 0, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-6',
+    variant: 'v18-live',
+    objective: [ 0, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-6',
+    variant: 'v20-live',
+    objective: [ 0, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-7',
+    variant: 'v18-live',
+    objective: [ 0, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-7',
+    variant: 'v20-live',
+    objective: [ 0, 0, 0, 0 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-8',
+    variant: 'v18-live',
+    objective: [ 1099511627775, 0, 1, 34359738338 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  {
+    model: 'calendar-oracle-8',
+    variant: 'v20-live',
+    objective: [ 1099511627775, 0, 1, 34359738338 ],
+    status: 'optimal-proven',
+    nativeContribution: 'Only explicit actualJFactor selection improvement is native; v18 branchbound ALWAYS external'
+  },
+  { model: 'heldout-tight-128', supported: true, reason: undefined },
+  {
+    model: 'v25-observed-tight-family-scaled-1000',
+    supported: true,
+    reason: undefined
+  },
+  {
+    model: 'v27-maintenance-forkjoin-160',
+    supported: true,
+    reason: undefined
+  },
+  {
+    model: 'v33-preregistered-conditional-expander96-730021',
+    supported: false,
+    reason: 'Original v18 conditionalunion ordering cycle/missingdependency: unrankable, NOT infeasible'
+  },
+  {
+    model: 'v37-frozen-layered96-371003',
+    supported: true,
+    reason: undefined
+  },
+  {
+    model: 'v38-frozen-bipartite4key96-381007',
+    supported: true,
+    reason: undefined
+  }
+]

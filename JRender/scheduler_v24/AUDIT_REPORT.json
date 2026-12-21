@@ -1,0 +1,3405 @@
+{
+  "native-audit.jsonl": {
+    "ok": true,
+    "requests": 120,
+    "measuredV24": {
+      "nativeEvents": 615,
+      "completedGains": 571,
+      "calls": 3131,
+      "outer": 3116,
+      "completed": 3108,
+      "interrupted": 8,
+      "preBestInterrupted": 15
+    },
+    "nativeOrigins": {
+      "unscreened multi-step appointment-retention eviction": 25,
+      "unscreened adjacent interval order exchange": 487,
+      "unscreened concurrent-start cohort shift": 30,
+      "unscreened one-grid displacement step": 54,
+      "unscreened previous/window placement": 19
+    },
+    "decidingComponents": {
+      "changedAppointments": 31,
+      "displacement": 584
+    },
+    "requestChecks": [
+      {
+        "request": 1,
+        "dataset": "heldout-tight-128",
+        "variant": "constructor",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 2,
+        "dataset": "heldout-tight-128",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 3,
+        "dataset": "heldout-tight-128",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 4,
+        "dataset": "heldout-branch-384",
+        "variant": "constructor",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 5,
+        "dataset": "heldout-branch-384",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 6,
+        "dataset": "heldout-branch-384",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 1,
+        "outer": 1,
+        "completed": 0,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 7,
+        "dataset": "heldout-capacity-1000",
+        "variant": "constructor",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 8,
+        "dataset": "heldout-capacity-1000",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 9,
+        "dataset": "heldout-capacity-1000",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 3,
+        "outer": 2,
+        "completed": 2,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 10,
+        "dataset": "heldout-disruption-384",
+        "variant": "constructor",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 11,
+        "dataset": "heldout-disruption-384",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 12,
+        "dataset": "heldout-disruption-384",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 8,
+        "outer": 8,
+        "completed": 7,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 13,
+        "dataset": "new-duration-exchange-192",
+        "variant": "constructor",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 14,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 9,
+        "origins": {
+          "unscreened adjacent interval order exchange": 9
+        },
+        "components": {
+          "displacement": 9
+        }
+      },
+      {
+        "request": 15,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 21,
+        "outer": 21,
+        "completed": 21,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 10,
+        "nativeEvents": 10,
+        "origins": {
+          "unscreened adjacent interval order exchange": 9,
+          "unscreened multi-step appointment-retention eviction": 1
+        },
+        "components": {
+          "displacement": 9,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 16,
+        "dataset": "new-release-branches-240",
+        "variant": "constructor",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 17,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 1,
+        "origins": {
+          "unscreened adjacent interval order exchange": 1
+        },
+        "components": {
+          "displacement": 1
+        }
+      },
+      {
+        "request": 18,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 5,
+        "outer": 5,
+        "completed": 4,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 1,
+        "nativeEvents": 1,
+        "origins": {
+          "unscreened adjacent interval order exchange": 1
+        },
+        "components": {
+          "displacement": 1
+        }
+      },
+      {
+        "request": 19,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "constructor",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 20,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 21,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 2,
+        "outer": 1,
+        "completed": 1,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 22,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "constructor",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 23,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 1,
+        "origins": {
+          "unscreened adjacent interval order exchange": 1
+        },
+        "components": {
+          "displacement": 1
+        }
+      },
+      {
+        "request": 24,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 8,
+        "outer": 8,
+        "completed": 7,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 2,
+        "nativeEvents": 2,
+        "origins": {
+          "unscreened adjacent interval order exchange": 2
+        },
+        "components": {
+          "displacement": 2
+        }
+      },
+      {
+        "request": 25,
+        "dataset": "heldout-tight-128",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 26,
+        "dataset": "heldout-tight-128",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 27,
+        "dataset": "heldout-tight-128",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 28,
+        "dataset": "heldout-branch-384",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 29,
+        "dataset": "heldout-branch-384",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 4,
+        "outer": 4,
+        "completed": 3,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 30,
+        "dataset": "heldout-branch-384",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 31,
+        "dataset": "heldout-capacity-1000",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 13,
+        "outer": 12,
+        "completed": 12,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 32,
+        "dataset": "heldout-capacity-1000",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 33,
+        "dataset": "heldout-capacity-1000",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 34,
+        "dataset": "heldout-disruption-384",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 35,
+        "dataset": "heldout-disruption-384",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 36,
+        "dataset": "heldout-disruption-384",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 51,
+        "outer": 50,
+        "completed": 50,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 37,
+        "dataset": "new-duration-exchange-192",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 38,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 44,
+        "origins": {
+          "unscreened adjacent interval order exchange": 44
+        },
+        "components": {
+          "displacement": 44
+        }
+      },
+      {
+        "request": 39,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 106,
+        "outer": 105,
+        "completed": 105,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 34,
+        "nativeEvents": 38,
+        "origins": {
+          "unscreened multi-step appointment-retention eviction": 1,
+          "unscreened adjacent interval order exchange": 30,
+          "unscreened concurrent-start cohort shift": 4,
+          "unscreened one-grid displacement step": 3
+        },
+        "components": {
+          "changedAppointments": 1,
+          "displacement": 37
+        }
+      },
+      {
+        "request": 40,
+        "dataset": "new-release-branches-240",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 41,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 2,
+        "origins": {
+          "unscreened adjacent interval order exchange": 2
+        },
+        "components": {
+          "displacement": 2
+        }
+      },
+      {
+        "request": 42,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 21,
+        "outer": 21,
+        "completed": 21,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 2,
+        "nativeEvents": 2,
+        "origins": {
+          "unscreened adjacent interval order exchange": 2
+        },
+        "components": {
+          "displacement": 2
+        }
+      },
+      {
+        "request": 43,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 44,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 12,
+        "outer": 11,
+        "completed": 11,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 45,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 46,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 42,
+        "outer": 42,
+        "completed": 41,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 16,
+        "nativeEvents": 20,
+        "origins": {
+          "unscreened adjacent interval order exchange": 10,
+          "unscreened multi-step appointment-retention eviction": 5,
+          "unscreened one-grid displacement step": 2,
+          "unscreened previous/window placement": 3
+        },
+        "components": {
+          "displacement": 14,
+          "changedAppointments": 6
+        }
+      },
+      {
+        "request": 47,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 48,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 17,
+        "origins": {
+          "unscreened adjacent interval order exchange": 17
+        },
+        "components": {
+          "displacement": 17
+        }
+      },
+      {
+        "request": 49,
+        "dataset": "heldout-branch-384",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 50,
+        "dataset": "heldout-branch-384",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 4,
+        "outer": 4,
+        "completed": 3,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 51,
+        "dataset": "heldout-branch-384",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 52,
+        "dataset": "heldout-capacity-1000",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 13,
+        "outer": 13,
+        "completed": 13,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 53,
+        "dataset": "heldout-capacity-1000",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 54,
+        "dataset": "heldout-capacity-1000",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 55,
+        "dataset": "heldout-disruption-384",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 56,
+        "dataset": "heldout-disruption-384",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 57,
+        "dataset": "heldout-disruption-384",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 50,
+        "outer": 50,
+        "completed": 50,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 58,
+        "dataset": "new-duration-exchange-192",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 59,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 38,
+        "origins": {
+          "unscreened adjacent interval order exchange": 38
+        },
+        "components": {
+          "displacement": 38
+        }
+      },
+      {
+        "request": 60,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 101,
+        "outer": 100,
+        "completed": 100,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 39,
+        "nativeEvents": 41,
+        "origins": {
+          "unscreened adjacent interval order exchange": 35,
+          "unscreened multi-step appointment-retention eviction": 1,
+          "unscreened one-grid displacement step": 5
+        },
+        "components": {
+          "displacement": 40,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 61,
+        "dataset": "new-release-branches-240",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 62,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 3,
+        "origins": {
+          "unscreened adjacent interval order exchange": 3
+        },
+        "components": {
+          "displacement": 3
+        }
+      },
+      {
+        "request": 63,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 21,
+        "outer": 21,
+        "completed": 20,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 2,
+        "nativeEvents": 2,
+        "origins": {
+          "unscreened adjacent interval order exchange": 2
+        },
+        "components": {
+          "displacement": 2
+        }
+      },
+      {
+        "request": 64,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 65,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 12,
+        "outer": 11,
+        "completed": 11,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 66,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 67,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 39,
+        "outer": 38,
+        "completed": 38,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 17,
+        "nativeEvents": 18,
+        "origins": {
+          "unscreened adjacent interval order exchange": 11,
+          "unscreened multi-step appointment-retention eviction": 3,
+          "unscreened previous/window placement": 2,
+          "unscreened one-grid displacement step": 1,
+          "unscreened concurrent-start cohort shift": 1
+        },
+        "components": {
+          "displacement": 14,
+          "changedAppointments": 4
+        }
+      },
+      {
+        "request": 68,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 69,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 13,
+        "origins": {
+          "unscreened adjacent interval order exchange": 13
+        },
+        "components": {
+          "displacement": 13
+        }
+      },
+      {
+        "request": 70,
+        "dataset": "heldout-tight-128",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 71,
+        "dataset": "heldout-tight-128",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 72,
+        "dataset": "heldout-tight-128",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 73,
+        "dataset": "heldout-tight-128",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 74,
+        "dataset": "heldout-tight-128",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 75,
+        "dataset": "heldout-tight-128",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 76,
+        "dataset": "heldout-branch-384",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 77,
+        "dataset": "heldout-branch-384",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 18,
+        "outer": 18,
+        "completed": 17,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 78,
+        "dataset": "heldout-branch-384",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 79,
+        "dataset": "heldout-capacity-1000",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 73,
+        "outer": 72,
+        "completed": 72,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 80,
+        "dataset": "heldout-capacity-1000",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 81,
+        "dataset": "heldout-capacity-1000",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 82,
+        "dataset": "heldout-disruption-384",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 83,
+        "dataset": "heldout-disruption-384",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 84,
+        "dataset": "heldout-disruption-384",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 268,
+        "outer": 267,
+        "completed": 267,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 85,
+        "dataset": "new-duration-exchange-192",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 86,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 196,
+        "origins": {
+          "unscreened adjacent interval order exchange": 196
+        },
+        "components": {
+          "displacement": 196
+        }
+      },
+      {
+        "request": 87,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 561,
+        "outer": 560,
+        "completed": 560,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 139,
+        "nativeEvents": 151,
+        "origins": {
+          "unscreened multi-step appointment-retention eviction": 1,
+          "unscreened adjacent interval order exchange": 128,
+          "unscreened concurrent-start cohort shift": 8,
+          "unscreened one-grid displacement step": 14
+        },
+        "components": {
+          "changedAppointments": 1,
+          "displacement": 150
+        }
+      },
+      {
+        "request": 88,
+        "dataset": "new-release-branches-240",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 89,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 11,
+        "origins": {
+          "unscreened adjacent interval order exchange": 11
+        },
+        "components": {
+          "displacement": 11
+        }
+      },
+      {
+        "request": 90,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 112,
+        "outer": 112,
+        "completed": 111,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 13,
+        "nativeEvents": 13,
+        "origins": {
+          "unscreened adjacent interval order exchange": 12,
+          "unscreened multi-step appointment-retention eviction": 1
+        },
+        "components": {
+          "displacement": 11,
+          "changedAppointments": 2
+        }
+      },
+      {
+        "request": 91,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 92,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 63,
+        "outer": 62,
+        "completed": 62,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 93,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 94,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 217,
+        "outer": 217,
+        "completed": 216,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 61,
+        "nativeEvents": 70,
+        "origins": {
+          "unscreened adjacent interval order exchange": 47,
+          "unscreened multi-step appointment-retention eviction": 5,
+          "unscreened one-grid displacement step": 4,
+          "unscreened previous/window placement": 8,
+          "unscreened concurrent-start cohort shift": 6
+        },
+        "components": {
+          "displacement": 64,
+          "changedAppointments": 6
+        }
+      },
+      {
+        "request": 95,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 96,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 59,
+        "origins": {
+          "unscreened adjacent interval order exchange": 59
+        },
+        "components": {
+          "displacement": 59
+        }
+      },
+      {
+        "request": 97,
+        "dataset": "heldout-branch-384",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 98,
+        "dataset": "heldout-branch-384",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 20,
+        "outer": 20,
+        "completed": 19,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 99,
+        "dataset": "heldout-branch-384",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 100,
+        "dataset": "heldout-capacity-1000",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 73,
+        "outer": 72,
+        "completed": 72,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 101,
+        "dataset": "heldout-capacity-1000",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 102,
+        "dataset": "heldout-capacity-1000",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 103,
+        "dataset": "heldout-disruption-384",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 104,
+        "dataset": "heldout-disruption-384",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 105,
+        "dataset": "heldout-disruption-384",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 271,
+        "outer": 271,
+        "completed": 271,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 106,
+        "dataset": "new-duration-exchange-192",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 107,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 190,
+        "origins": {
+          "unscreened adjacent interval order exchange": 190
+        },
+        "components": {
+          "displacement": 188,
+          "changedAppointments": 2
+        }
+      },
+      {
+        "request": 108,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 563,
+        "outer": 563,
+        "completed": 563,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 161,
+        "nativeEvents": 166,
+        "origins": {
+          "unscreened adjacent interval order exchange": 145,
+          "unscreened multi-step appointment-retention eviction": 1,
+          "unscreened one-grid displacement step": 16,
+          "unscreened concurrent-start cohort shift": 4
+        },
+        "components": {
+          "displacement": 165,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 109,
+        "dataset": "new-release-branches-240",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 110,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 15,
+        "origins": {
+          "unscreened adjacent interval order exchange": 15
+        },
+        "components": {
+          "displacement": 15
+        }
+      },
+      {
+        "request": 111,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 112,
+        "outer": 111,
+        "completed": 111,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 13,
+        "nativeEvents": 13,
+        "origins": {
+          "unscreened adjacent interval order exchange": 11,
+          "unscreened multi-step appointment-retention eviction": 1,
+          "unscreened one-grid displacement step": 1
+        },
+        "components": {
+          "displacement": 12,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 112,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 113,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 64,
+        "outer": 63,
+        "completed": 63,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 114,
+        "dataset": "new-dense-forkjoin-320",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 115,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 227,
+        "outer": 226,
+        "completed": 226,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 74,
+        "nativeEvents": 81,
+        "origins": {
+          "unscreened adjacent interval order exchange": 54,
+          "unscreened multi-step appointment-retention eviction": 6,
+          "unscreened previous/window placement": 6,
+          "unscreened one-grid displacement step": 8,
+          "unscreened concurrent-start cohort shift": 7
+        },
+        "components": {
+          "displacement": 73,
+          "changedAppointments": 8
+        }
+      },
+      {
+        "request": 116,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 117,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 71,
+        "origins": {
+          "unscreened adjacent interval order exchange": 69,
+          "v22 exploratory mode 4": 1,
+          "unscreened concurrent-start cohort shift": 1
+        },
+        "components": {
+          "displacement": 71
+        }
+      },
+      {
+        "request": 118,
+        "dataset": "heldout-tight-128",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 119,
+        "dataset": "heldout-tight-128",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 120,
+        "dataset": "heldout-tight-128",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 5000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      }
+    ]
+  },
+  "long-native-audit.jsonl": {
+    "ok": true,
+    "requests": 60,
+    "measuredV24": {
+      "nativeEvents": 2407,
+      "completedGains": 2287,
+      "calls": 9519,
+      "outer": 9510,
+      "completed": 9496,
+      "interrupted": 14,
+      "preBestInterrupted": 9
+    },
+    "nativeOrigins": {
+      "unscreened multi-step appointment-retention eviction": 18,
+      "unscreened adjacent interval order exchange": 1758,
+      "unscreened concurrent-start cohort shift": 259,
+      "unscreened one-grid displacement step": 344,
+      "unscreened previous/window placement": 25,
+      "v22 exploratory mode 6": 2,
+      "v22 exploratory mode 4": 1
+    },
+    "decidingComponents": {
+      "changedAppointments": 27,
+      "displacement": 2380
+    },
+    "requestChecks": [
+      {
+        "request": 1,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 7,
+        "origins": {
+          "unscreened adjacent interval order exchange": 7
+        },
+        "components": {
+          "displacement": 7
+        }
+      },
+      {
+        "request": 2,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 10,
+        "outer": 9,
+        "completed": 9,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 4,
+        "nativeEvents": 4,
+        "origins": {
+          "unscreened adjacent interval order exchange": 3,
+          "unscreened multi-step appointment-retention eviction": 1
+        },
+        "components": {
+          "displacement": 3,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 3,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 1,
+        "origins": {
+          "unscreened adjacent interval order exchange": 1
+        },
+        "components": {
+          "displacement": 1
+        }
+      },
+      {
+        "request": 4,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 4,
+        "outer": 4,
+        "completed": 3,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 1,
+        "nativeEvents": 1,
+        "origins": {
+          "unscreened adjacent interval order exchange": 1
+        },
+        "components": {
+          "displacement": 1
+        }
+      },
+      {
+        "request": 5,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 1,
+        "origins": {
+          "unscreened adjacent interval order exchange": 1
+        },
+        "components": {
+          "displacement": 1
+        }
+      },
+      {
+        "request": 6,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 98,
+        "budgetMs": 250,
+        "calls": 8,
+        "outer": 8,
+        "completed": 7,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 2,
+        "nativeEvents": 2,
+        "origins": {
+          "unscreened adjacent interval order exchange": 2
+        },
+        "components": {
+          "displacement": 2
+        }
+      },
+      {
+        "request": 7,
+        "dataset": "new-duration-exchange-192",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 30000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 8,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 43,
+        "origins": {
+          "unscreened adjacent interval order exchange": 43
+        },
+        "components": {
+          "displacement": 43
+        }
+      },
+      {
+        "request": 9,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 4000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 159,
+        "origins": {
+          "unscreened adjacent interval order exchange": 159
+        },
+        "components": {
+          "displacement": 159
+        }
+      },
+      {
+        "request": 10,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 10000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 348,
+        "origins": {
+          "unscreened adjacent interval order exchange": 348
+        },
+        "components": {
+          "displacement": 347,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 11,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 15000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 374,
+        "origins": {
+          "unscreened adjacent interval order exchange": 372,
+          "v22 exploratory mode 4": 2
+        },
+        "components": {
+          "displacement": 372,
+          "changedAppointments": 2
+        }
+      },
+      {
+        "request": 12,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 92,
+        "outer": 92,
+        "completed": 91,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 33,
+        "nativeEvents": 37,
+        "origins": {
+          "unscreened multi-step appointment-retention eviction": 1,
+          "unscreened adjacent interval order exchange": 30,
+          "unscreened concurrent-start cohort shift": 4,
+          "unscreened one-grid displacement step": 2
+        },
+        "components": {
+          "changedAppointments": 1,
+          "displacement": 36
+        }
+      },
+      {
+        "request": 13,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 4000,
+        "calls": 458,
+        "outer": 458,
+        "completed": 458,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 102,
+        "nativeEvents": 109,
+        "origins": {
+          "unscreened one-grid displacement step": 12,
+          "unscreened concurrent-start cohort shift": 3,
+          "unscreened adjacent interval order exchange": 94
+        },
+        "components": {
+          "displacement": 109
+        }
+      },
+      {
+        "request": 14,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 10000,
+        "calls": 1128,
+        "outer": 1127,
+        "completed": 1127,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 303,
+        "nativeEvents": 320,
+        "origins": {
+          "unscreened concurrent-start cohort shift": 28,
+          "unscreened adjacent interval order exchange": 252,
+          "unscreened one-grid displacement step": 36,
+          "unscreened multi-step appointment-retention eviction": 2,
+          "unscreened previous/window placement": 2
+        },
+        "components": {
+          "displacement": 316,
+          "changedAppointments": 4
+        }
+      },
+      {
+        "request": 15,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 15000,
+        "calls": 1581,
+        "outer": 1580,
+        "completed": 1580,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 397,
+        "nativeEvents": 419,
+        "origins": {
+          "unscreened concurrent-start cohort shift": 44,
+          "unscreened adjacent interval order exchange": 311,
+          "unscreened one-grid displacement step": 63,
+          "v22 exploratory mode 6": 1
+        },
+        "components": {
+          "displacement": 419
+        }
+      },
+      {
+        "request": 16,
+        "dataset": "new-release-branches-240",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 30000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 17,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 1,
+        "origins": {
+          "unscreened adjacent interval order exchange": 1
+        },
+        "components": {
+          "displacement": 1
+        }
+      },
+      {
+        "request": 18,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 4000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 4,
+        "origins": {
+          "unscreened adjacent interval order exchange": 4
+        },
+        "components": {
+          "displacement": 4
+        }
+      },
+      {
+        "request": 19,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 10000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 22,
+        "origins": {
+          "unscreened adjacent interval order exchange": 22
+        },
+        "components": {
+          "displacement": 22
+        }
+      },
+      {
+        "request": 20,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 15000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 19,
+        "origins": {
+          "unscreened adjacent interval order exchange": 19
+        },
+        "components": {
+          "displacement": 19
+        }
+      },
+      {
+        "request": 21,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 15,
+        "outer": 15,
+        "completed": 14,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 22,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 4000,
+        "calls": 66,
+        "outer": 66,
+        "completed": 65,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 10,
+        "nativeEvents": 10,
+        "origins": {
+          "unscreened adjacent interval order exchange": 9,
+          "unscreened multi-step appointment-retention eviction": 1
+        },
+        "components": {
+          "displacement": 8,
+          "changedAppointments": 2
+        }
+      },
+      {
+        "request": 23,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 10000,
+        "calls": 162,
+        "outer": 162,
+        "completed": 161,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 19,
+        "nativeEvents": 19,
+        "origins": {
+          "unscreened adjacent interval order exchange": 12,
+          "unscreened previous/window placement": 1,
+          "unscreened concurrent-start cohort shift": 3,
+          "unscreened one-grid displacement step": 3
+        },
+        "components": {
+          "displacement": 18,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 24,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 15000,
+        "calls": 238,
+        "outer": 238,
+        "completed": 237,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 31,
+        "nativeEvents": 31,
+        "origins": {
+          "unscreened one-grid displacement step": 5,
+          "unscreened concurrent-start cohort shift": 2,
+          "unscreened adjacent interval order exchange": 23,
+          "v22 exploratory mode 4": 1
+        },
+        "components": {
+          "displacement": 31
+        }
+      },
+      {
+        "request": 25,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "constructor",
+        "seed": 0,
+        "budgetMs": 30000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 26,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 13,
+        "origins": {
+          "unscreened adjacent interval order exchange": 13
+        },
+        "components": {
+          "displacement": 13
+        }
+      },
+      {
+        "request": 27,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 4000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 38,
+        "origins": {
+          "unscreened adjacent interval order exchange": 38
+        },
+        "components": {
+          "displacement": 38
+        }
+      },
+      {
+        "request": 28,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 10000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 87,
+        "origins": {
+          "unscreened adjacent interval order exchange": 85,
+          "unscreened one-grid displacement step": 2
+        },
+        "components": {
+          "displacement": 87
+        }
+      },
+      {
+        "request": 29,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 0,
+        "budgetMs": 15000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 143,
+        "origins": {
+          "unscreened adjacent interval order exchange": 133,
+          "unscreened one-grid displacement step": 6,
+          "v22 exploratory mode 4": 1,
+          "unscreened concurrent-start cohort shift": 3
+        },
+        "components": {
+          "displacement": 142,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 30,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 1000,
+        "calls": 35,
+        "outer": 34,
+        "completed": 34,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 13,
+        "nativeEvents": 15,
+        "origins": {
+          "unscreened adjacent interval order exchange": 8,
+          "unscreened multi-step appointment-retention eviction": 4,
+          "unscreened one-grid displacement step": 1,
+          "unscreened previous/window placement": 2
+        },
+        "components": {
+          "displacement": 10,
+          "changedAppointments": 5
+        }
+      },
+      {
+        "request": 31,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 4000,
+        "calls": 148,
+        "outer": 148,
+        "completed": 147,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 41,
+        "nativeEvents": 44,
+        "origins": {
+          "unscreened adjacent interval order exchange": 29,
+          "unscreened previous/window placement": 5,
+          "unscreened multi-step appointment-retention eviction": 1,
+          "unscreened concurrent-start cohort shift": 7,
+          "unscreened one-grid displacement step": 2
+        },
+        "components": {
+          "displacement": 43,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 32,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 10000,
+        "calls": 369,
+        "outer": 369,
+        "completed": 368,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 116,
+        "nativeEvents": 124,
+        "origins": {
+          "unscreened adjacent interval order exchange": 78,
+          "unscreened one-grid displacement step": 26,
+          "unscreened previous/window placement": 5,
+          "unscreened concurrent-start cohort shift": 15
+        },
+        "components": {
+          "displacement": 123,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 33,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 0,
+        "budgetMs": 15000,
+        "calls": 546,
+        "outer": 546,
+        "completed": 545,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 122,
+        "nativeEvents": 129,
+        "origins": {
+          "unscreened one-grid displacement step": 33,
+          "unscreened concurrent-start cohort shift": 34,
+          "unscreened adjacent interval order exchange": 62
+        },
+        "components": {
+          "displacement": 129
+        }
+      },
+      {
+        "request": 34,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 92,
+        "outer": 91,
+        "completed": 91,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 36,
+        "nativeEvents": 37,
+        "origins": {
+          "unscreened adjacent interval order exchange": 32,
+          "unscreened multi-step appointment-retention eviction": 1,
+          "unscreened one-grid displacement step": 4
+        },
+        "components": {
+          "displacement": 36,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 35,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 4000,
+        "calls": 451,
+        "outer": 450,
+        "completed": 450,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 123,
+        "nativeEvents": 131,
+        "origins": {
+          "unscreened adjacent interval order exchange": 117,
+          "unscreened one-grid displacement step": 9,
+          "unscreened concurrent-start cohort shift": 5
+        },
+        "components": {
+          "displacement": 131
+        }
+      },
+      {
+        "request": 36,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 10000,
+        "calls": 1092,
+        "outer": 1091,
+        "completed": 1091,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 247,
+        "nativeEvents": 253,
+        "origins": {
+          "unscreened adjacent interval order exchange": 214,
+          "unscreened one-grid displacement step": 25,
+          "unscreened concurrent-start cohort shift": 12,
+          "v22 exploratory mode 6": 1,
+          "unscreened multi-step appointment-retention eviction": 1
+        },
+        "components": {
+          "displacement": 252,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 37,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 15000,
+        "calls": 1477,
+        "outer": 1476,
+        "completed": 1476,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 370,
+        "nativeEvents": 392,
+        "origins": {
+          "unscreened adjacent interval order exchange": 253,
+          "unscreened one-grid displacement step": 68,
+          "unscreened concurrent-start cohort shift": 67,
+          "unscreened multi-step appointment-retention eviction": 1,
+          "unscreened previous/window placement": 3
+        },
+        "components": {
+          "displacement": 388,
+          "changedAppointments": 4
+        }
+      },
+      {
+        "request": 38,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 40,
+        "origins": {
+          "unscreened adjacent interval order exchange": 40
+        },
+        "components": {
+          "displacement": 40
+        }
+      },
+      {
+        "request": 39,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 4000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 137,
+        "origins": {
+          "unscreened adjacent interval order exchange": 137
+        },
+        "components": {
+          "displacement": 135,
+          "changedAppointments": 2
+        }
+      },
+      {
+        "request": 40,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 10000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 278,
+        "origins": {
+          "unscreened adjacent interval order exchange": 278
+        },
+        "components": {
+          "displacement": 278
+        }
+      },
+      {
+        "request": 41,
+        "dataset": "new-duration-exchange-192",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 15000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 398,
+        "origins": {
+          "unscreened adjacent interval order exchange": 397,
+          "v22 exploratory mode 4": 1
+        },
+        "components": {
+          "displacement": 397,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 42,
+        "dataset": "new-duration-exchange-192",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 30000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 43,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 15,
+        "outer": 15,
+        "completed": 14,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 2,
+        "nativeEvents": 2,
+        "origins": {
+          "unscreened adjacent interval order exchange": 2
+        },
+        "components": {
+          "displacement": 2
+        }
+      },
+      {
+        "request": 44,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 4000,
+        "calls": 63,
+        "outer": 63,
+        "completed": 62,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 9,
+        "nativeEvents": 9,
+        "origins": {
+          "unscreened adjacent interval order exchange": 8,
+          "unscreened multi-step appointment-retention eviction": 1
+        },
+        "components": {
+          "displacement": 8,
+          "changedAppointments": 1
+        }
+      },
+      {
+        "request": 45,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 10000,
+        "calls": 173,
+        "outer": 173,
+        "completed": 172,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 19,
+        "nativeEvents": 19,
+        "origins": {
+          "unscreened one-grid displacement step": 3,
+          "unscreened adjacent interval order exchange": 15,
+          "unscreened concurrent-start cohort shift": 1
+        },
+        "components": {
+          "displacement": 19
+        }
+      },
+      {
+        "request": 46,
+        "dataset": "new-release-branches-240",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 15000,
+        "calls": 260,
+        "outer": 259,
+        "completed": 259,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 24,
+        "nativeEvents": 24,
+        "origins": {
+          "unscreened adjacent interval order exchange": 18,
+          "unscreened one-grid displacement step": 5,
+          "unscreened concurrent-start cohort shift": 1
+        },
+        "components": {
+          "displacement": 24
+        }
+      },
+      {
+        "request": 47,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 3,
+        "origins": {
+          "unscreened adjacent interval order exchange": 3
+        },
+        "components": {
+          "displacement": 3
+        }
+      },
+      {
+        "request": 48,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 4000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 9,
+        "origins": {
+          "unscreened adjacent interval order exchange": 9
+        },
+        "components": {
+          "displacement": 9
+        }
+      },
+      {
+        "request": 49,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 10000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 20,
+        "origins": {
+          "unscreened adjacent interval order exchange": 20
+        },
+        "components": {
+          "displacement": 20
+        }
+      },
+      {
+        "request": 50,
+        "dataset": "new-release-branches-240",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 15000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 15,
+        "origins": {
+          "unscreened adjacent interval order exchange": 15
+        },
+        "components": {
+          "displacement": 15
+        }
+      },
+      {
+        "request": 51,
+        "dataset": "new-release-branches-240",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 30000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      },
+      {
+        "request": 52,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 30,
+        "outer": 30,
+        "completed": 29,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 13,
+        "nativeEvents": 13,
+        "origins": {
+          "unscreened adjacent interval order exchange": 9,
+          "unscreened multi-step appointment-retention eviction": 2,
+          "unscreened previous/window placement": 1,
+          "unscreened one-grid displacement step": 1
+        },
+        "components": {
+          "displacement": 11,
+          "changedAppointments": 2
+        }
+      },
+      {
+        "request": 53,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 4000,
+        "calls": 140,
+        "outer": 140,
+        "completed": 139,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 39,
+        "nativeEvents": 40,
+        "origins": {
+          "unscreened multi-step appointment-retention eviction": 2,
+          "unscreened previous/window placement": 4,
+          "unscreened adjacent interval order exchange": 29,
+          "unscreened one-grid displacement step": 3,
+          "unscreened concurrent-start cohort shift": 2
+        },
+        "components": {
+          "changedAppointments": 3,
+          "displacement": 37
+        }
+      },
+      {
+        "request": 54,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 10000,
+        "calls": 358,
+        "outer": 357,
+        "completed": 357,
+        "interrupted": 0,
+        "preBestInterrupted": 1,
+        "completedGains": 84,
+        "nativeEvents": 91,
+        "origins": {
+          "unscreened adjacent interval order exchange": 63,
+          "unscreened one-grid displacement step": 12,
+          "unscreened concurrent-start cohort shift": 14,
+          "unscreened previous/window placement": 1,
+          "unscreened multi-step appointment-retention eviction": 1
+        },
+        "components": {
+          "displacement": 91
+        }
+      },
+      {
+        "request": 55,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v24",
+        "seed": 1,
+        "budgetMs": 15000,
+        "calls": 530,
+        "outer": 530,
+        "completed": 529,
+        "interrupted": 1,
+        "preBestInterrupted": 0,
+        "completedGains": 134,
+        "nativeEvents": 139,
+        "origins": {
+          "unscreened adjacent interval order exchange": 90,
+          "unscreened one-grid displacement step": 31,
+          "unscreened concurrent-start cohort shift": 17,
+          "unscreened previous/window placement": 1
+        },
+        "components": {
+          "displacement": 139
+        }
+      },
+      {
+        "request": 56,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 1000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 10,
+        "origins": {
+          "unscreened adjacent interval order exchange": 10
+        },
+        "components": {
+          "displacement": 10
+        }
+      },
+      {
+        "request": 57,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 4000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 47,
+        "origins": {
+          "unscreened adjacent interval order exchange": 46,
+          "unscreened one-grid displacement step": 1
+        },
+        "components": {
+          "displacement": 47
+        }
+      },
+      {
+        "request": 58,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 10000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 101,
+        "origins": {
+          "unscreened adjacent interval order exchange": 97,
+          "v22 exploratory mode 4": 2,
+          "unscreened one-grid displacement step": 2
+        },
+        "components": {
+          "displacement": 101
+        }
+      },
+      {
+        "request": 59,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "v23",
+        "seed": 1,
+        "budgetMs": 15000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 130,
+        "origins": {
+          "unscreened adjacent interval order exchange": 122,
+          "unscreened concurrent-start cohort shift": 4,
+          "unscreened one-grid displacement step": 4
+        },
+        "components": {
+          "displacement": 130
+        }
+      },
+      {
+        "request": 60,
+        "dataset": "new-maintenance-routing-256",
+        "variant": "constructor",
+        "seed": 1,
+        "budgetMs": 30000,
+        "calls": 0,
+        "outer": 0,
+        "completed": 0,
+        "interrupted": 0,
+        "preBestInterrupted": 0,
+        "completedGains": 0,
+        "nativeEvents": 0,
+        "origins": {},
+        "components": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "mode": "scan",
+      "selected": 24072,
+      "admissions": 1614,
+      "commits": 100,
+      "objective": [
+        342,
+        645,
+        0,
+        0
+      ],
+      "decisionProvenanceSHA256": "b0339403e606c19c5aec450e99f6670f4a1e16519c84a7c1877e3a103b07d66f",
+      "fullCallerMs": 8258.979458,
+      "checker": {
+        "stats": {
+          "builds": 1,
+          "buildTasks": 1000,
+          "buildOptions": 3000,
+          "buildDependencyIncidences": 936,
+          "buildEvents": 3528,
+          "assessStarted": 24172,
+          "assessCompleted": 24172,
+          "assessInterrupted": 0,
+          "assessErrors": 0,
+          "editedRows": 106926,
+          "localRows": 140812,
+          "dependencyChecks": 137277,
+          "capacityEvents": 49181636,
+          "resourceChecks": 48340,
+          "commits": 100,
+          "rollbacks": 0,
+          "commitStarted": 100,
+          "commitCompleted": 100,
+          "commitInterrupted": 0,
+          "commitErrors": 0,
+          "rollbackStarted": 0,
+          "rollbackCompleted": 0,
+          "rollbackInterrupted": 0,
+          "rollbackErrors": 0,
+          "resumes": 0,
+          "maxResidentEvents": 3662
+        },
+        "costs": {
+          "buildMs": 14.797166000000004,
+          "assessmentMs": 4751.082514999928,
+          "commitMs": 13.479337999998847,
+          "resumeMs": 0
+        },
+        "range": null,
+        "rangeCosts": null
+      },
+      "frontier": {
+        "stats": {
+          "builds": 1,
+          "oracleCalls": 101,
+          "initialOracleCalls": 1,
+          "stageStarted": 100,
+          "stageCompleted": 100,
+          "stageInterrupted": 0,
+          "stageErrors": 0,
+          "commitStarted": 100,
+          "commitCompleted": 100,
+          "commitInterrupted": 0,
+          "commitErrors": 0,
+          "abortedStages": 0,
+          "invalidations": 100,
+          "resumes": 0,
+          "clones": 0,
+          "snapshots": 1,
+          "compares": 1614,
+          "modelChecks": 100
+        },
+        "costs": {
+          "modelOwnershipMs": 14.784458,
+          "initialOwnershipMs": 2.228541000000007,
+          "initialFullOracleMs": 7.002084000000025,
+          "modelEqualityMs": 230.94829900000042,
+          "stageOwnershipMs": 219.9738720000002,
+          "stageFullOracleMs": 670.2954229999989,
+          "stageTotalMs": 1122.8573780000013,
+          "commitTotalMs": 0.24834099999765158,
+          "snapshotCopyMs": 0.004041000000142958,
+          "resumeAdminMs": 0
+        }
+      },
+      "certificate": {
+        "stats": {
+          "modelBuilds": 1,
+          "verificationStarted": 1615,
+          "verificationCompleted": 1615,
+          "verificationInterrupted": 0,
+          "verificationErrors": 0,
+          "hits": 1513,
+          "misses": 102,
+          "oracleCalls": 102,
+          "invalidResults": 0,
+          "assignmentMismatch": 0,
+          "versionMismatch": 1,
+          "modelMismatch": 0,
+          "invalidations": 101,
+          "explicitInvalidations": 100,
+          "resumes": 0,
+          "clones": 0,
+          "snapshots": 1,
+          "leaseChecks": 0
+        },
+        "costs": {
+          "modelCloneFreezeMs": 17.550124999999994,
+          "modelCompareMs": 0.9037470000037047,
+          "assignmentCompareMs": 0.2292890000041723,
+          "assignmentCloneFreezeMs": 207.75503600000218,
+          "fullOracleMs": 674.9177570000024,
+          "historyValidationMs": 0,
+          "snapshotCopyMs": 0.0043329999989509815,
+          "verifyTotalMs": 886.3851410000334
+        }
+      },
+      "scope": "Same frozen modernLIVE full selected/admission tape; identical replay/private/fullchangedpublic/eligible/final/checkpoint work. No speculative comparator/clone timing in baseline. Common native generation and IPC not rerun, not quality proof."
+    },
+    {
+      "mode": "range",
+      "selected": 24072,
+      "admissions": 1614,
+      "commits": 100,
+      "objective": [
+        342,
+        645,
+        0,
+        0
+      ],
+      "decisionProvenanceSHA256": "b0339403e606c19c5aec450e99f6670f4a1e16519c84a7c1877e3a103b07d66f",
+      "fullCallerMs": 3776.5847090000007,
+      "checker": {
+        "stats": {
+          "builds": 1,
+          "buildTasks": 1000,
+          "buildOptions": 3000,
+          "buildDependencyIncidences": 936,
+          "buildEvents": 3528,
+          "assessStarted": 24172,
+          "assessCompleted": 24172,
+          "assessInterrupted": 0,
+          "assessErrors": 0,
+          "editedRows": 106926,
+          "localRows": 140812,
+          "dependencyChecks": 137277,
+          "capacityEvents": 750932,
+          "resourceChecks": 48340,
+          "commits": 100,
+          "rollbacks": 0,
+          "commitStarted": 100,
+          "commitCompleted": 100,
+          "commitInterrupted": 0,
+          "commitErrors": 0,
+          "rollbackStarted": 0,
+          "rollbackCompleted": 0,
+          "rollbackInterrupted": 0,
+          "rollbackErrors": 0,
+          "resumes": 0,
+          "maxResidentEvents": 3662
+        },
+        "costs": {
+          "buildMs": 12.640083000000232,
+          "assessmentMs": 354.38833599978534,
+          "commitMs": 14.118380999985675,
+          "resumeMs": 0
+        },
+        "range": {
+          "buildStarted": 233,
+          "buildCompleted": 233,
+          "buildInterrupted": 0,
+          "buildErrors": 0,
+          "buildEvents": 208624,
+          "buildTreeNodes": 7223,
+          "maxResidentEvents": 903,
+          "capacityCalls": 48340,
+          "capacityCompleted": 48340,
+          "capacityInterrupted": 0,
+          "capacityErrors": 0,
+          "deltaEndpoints": 750932,
+          "rangeQueries": 128069,
+          "binarySteps": 1251396,
+          "treeNodes": 139777,
+          "cacheHits": 48107,
+          "snapshots": 1,
+          "resumes": 0,
+          "clones": 0
+        },
+        "rangeCosts": {
+          "buildMs": 11.660842000008415,
+          "capacityMs": 199.70784099999764,
+          "resumeMs": 0
+        }
+      },
+      "frontier": {
+        "stats": {
+          "builds": 1,
+          "oracleCalls": 101,
+          "initialOracleCalls": 1,
+          "stageStarted": 100,
+          "stageCompleted": 100,
+          "stageInterrupted": 0,
+          "stageErrors": 0,
+          "commitStarted": 100,
+          "commitCompleted": 100,
+          "commitInterrupted": 0,
+          "commitErrors": 0,
+          "abortedStages": 0,
+          "invalidations": 100,
+          "resumes": 0,
+          "clones": 0,
+          "snapshots": 1,
+          "compares": 1614,
+          "modelChecks": 100
+        },
+        "costs": {
+          "modelOwnershipMs": 12.422833000000537,
+          "initialOwnershipMs": 2.220000000001164,
+          "initialFullOracleMs": 7.315540999999939,
+          "modelEqualityMs": 223.64550200000303,
+          "stageOwnershipMs": 203.15550500000245,
+          "stageFullOracleMs": 663.0559180000037,
+          "stageTotalMs": 1091.3341239999954,
+          "commitTotalMs": 0.18808800000442716,
+          "snapshotCopyMs": 0.0035420000003796304,
+          "resumeAdminMs": 0
+        }
+      },
+      "certificate": {
+        "stats": {
+          "modelBuilds": 1,
+          "verificationStarted": 1615,
+          "verificationCompleted": 1615,
+          "verificationInterrupted": 0,
+          "verificationErrors": 0,
+          "hits": 1513,
+          "misses": 102,
+          "oracleCalls": 102,
+          "invalidResults": 0,
+          "assignmentMismatch": 0,
+          "versionMismatch": 1,
+          "modelMismatch": 0,
+          "invalidations": 101,
+          "explicitInvalidations": 100,
+          "resumes": 0,
+          "clones": 0,
+          "snapshots": 1,
+          "leaseChecks": 0
+        },
+        "costs": {
+          "modelCloneFreezeMs": 11.515959000000294,
+          "modelCompareMs": 0.2299109999948996,
+          "assignmentCompareMs": 0.14342300000498653,
+          "assignmentCloneFreezeMs": 206.17425200000434,
+          "fullOracleMs": 670.8066249999938,
+          "historyValidationMs": 0,
+          "snapshotCopyMs": 0.0038749999985157046,
+          "verifyTotalMs": 879.1692080000266
+        }
+      },
+      "scope": "Same frozen modernLIVE full selected/admission tape; identical replay/private/fullchangedpublic/eligible/final/checkpoint work. No speculative comparator/clone timing in baseline. Common native generation and IPC not rerun, not quality proof."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "timeChicago": "2026-11-07T13:17:17.290793-06:00",
+  "files": {
+    "native-edit.mjs": "10502f275684b24dfe90641aa1f83e0bbba4a0e96f53d3685d6be847b8ac6503",
+    "native-run.mjs": "e496c9c3c01d3d4d22380f42aaece4173e9408bde382898e7f68f1ea8697ede2",
+    "score-algebra.cjs": "613d07be18ecab89a5f8e237b27b32a16fbb0bd1bb6fde83b6d30e8450e652d8",
+    "jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2",
+    "generate-engine.py": "58b4669dc9b494ca6e28308e50f269c68fdbe6545cdcf1d509e5c72eec7f88a7",
+    "server.mjs": "51c24e4ccdf85619e044bb0fc730bf20d28b04d683bceea4c20601b9e0542e94",
+    "strict-client.mjs": "6535e9ea4d2b560af5cf2d022359c34d1dc1361f3a88b7a2472a5c5e96c788ee",
+    "bench-run.mjs": "6ade882b51750a0214f359ed4ea9a7981e152e1e0fa67bcea9f5c5a243ea935b",
+    "comparison-data.json": "8f6daa00055644ae332f967d511647ca5d98aae2c03e16338b79b708a889e2d3",
+    "neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623",
+    "cost-ablation.mjs": "fff98183910bc323a91756162e4b5951f0a055956b1703d6034a9210ccb7c9ac"
+  },
+  "opponentFreeze": "../scheduler_v29/SELECTION.json cohort-dla-2; DLA/RR and v28/v29 retained byte-exact",
+  "plan": "Prototype TRAINING/observed diagnostic,7families128/384/disrupted128/1000/maintenance160/return144/transfer120,1/5s seed0,6arms. NO new holdout claim. No tuning after outcomes; strict common live seed and pipeline charges copied from v29.",
+  "prototype": true
+}

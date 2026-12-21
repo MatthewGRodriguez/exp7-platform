@@ -1,0 +1,2 @@
+async function layout(root,width){const raw=serializeDOM(root,{width,font:FONT,fontBold:FONTB}),wire=await CORE.call('layout',JSON.stringify(raw.request)),L=JSON.parse(wire);L._wire=wire;for(const n of L.nodes)n.el=n.dom==null?null:raw.refs[n.dom];return L;}
+async function diff(A,B,W,VH){const r=JSON.parse(await CORE.call('layoutPatch',A._wire,B._wire));return{p:Uint8Array.from(r.bytes),ops:r.ops};}

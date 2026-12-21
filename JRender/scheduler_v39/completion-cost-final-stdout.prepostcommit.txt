@@ -1,0 +1,120 @@
+heldout-tight-128 2 1 19.45445799999999 6 exhausted 16.93308300000001 [
+  [ 'native-Best-all', [ 64, 83, 0, 0 ] ],
+  [ 'native-first-only', [ 64, 83, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 64, 83, 0, 0 ] ]
+]
+heldout-tight-128 3 1 3.898167000000001 9 exhausted 2.579250000000002 [
+  [ 'native-Best-all', [ 64, 83, 0, 0 ] ],
+  [ 'native-first-only', [ 64, 83, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 64, 83, 0, 0 ] ]
+]
+heldout-tight-128 2 1 3.959666999999996 12 exhausted 2.297249999999991 [
+  [ 'native-Best-all', [ 64, 83, 0, 0 ] ],
+  [ 'native-first-only', [ 64, 83, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 64, 83, 0, 0 ] ]
+]
+heldout-tight-128 3 1 3.899916999999988 72 exhausted 2.2493749999999864 [
+  [ 'native-Best-all', [ 64, 83, 0, 0 ] ],
+  [ 'native-first-only', [ 64, 83, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 64, 83, 0, 0 ] ]
+]
+v25-observed-tight-family-scaled-1000 2 1 70.309125 12 exhausted 26.978707999999983 [
+  [ 'native-Best-all', [ 474, 658, 0, 0 ] ],
+  [ 'native-first-only', [ 474, 658, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 474, 658, 0, 0 ] ]
+]
+v25-observed-tight-family-scaled-1000 3 1 51.563125000000014 18 exhausted 20.04095799999999 [
+  [ 'native-Best-all', [ 474, 658, 0, 0 ] ],
+  [ 'native-first-only', [ 474, 658, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 474, 658, 0, 0 ] ]
+]
+v25-observed-tight-family-scaled-1000 2 1 53.93729200000007 30 exhausted 21.170458000000053 [
+  [ 'native-Best-all', [ 474, 658, 0, 0 ] ],
+  [ 'native-first-only', [ 474, 658, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 474, 658, 0, 0 ] ]
+]
+v25-observed-tight-family-scaled-1000 3 1 61.02058299999999 170 exhausted 23.020375000000058 [
+  [ 'native-Best-all', [ 474, 658, 0, 0 ] ],
+  [ 'native-first-only', [ 474, 658, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 474, 658, 0, 0 ] ]
+]
+v27-maintenance-forkjoin-160 2 4 5.89549999999997 8 first4 3.609124999999949 [
+  [ 'native-Best-all', [ 319, 108, 1, 30 ] ],
+  [ 'native-first-only', [ 319, 108, 1, 30 ] ],
+  [ 'same-individual-primitives', [ 319, 108, 1, 30 ] ]
+]
+v27-maintenance-forkjoin-160 3 15 4.534708000000023 36 first4 3.0071249999999736 [
+  [ 'native-Best-all', [ 319, 108, 2, 90 ] ],
+  [ 'native-first-only', [ 319, 108, 2, 90 ] ],
+  [ 'same-individual-primitives', [ 319, 108, 1, 30 ] ]
+]
+v27-maintenance-forkjoin-160 2 43 4.189750000000004 220 first4 2.9600000000000364 [
+  [ 'native-Best-all', [ 317, 108, 2, 30 ] ],
+  [ 'native-first-only', [ 317, 108, 2, 30 ] ],
+  [ 'same-individual-primitives', [ 317, 108, 2, 30 ] ]
+]
+v27-maintenance-forkjoin-160 3 129 4.428040999999894 723 first4 3.1996659999999792 [
+  [ 'native-Best-all', [ 316, 108, 3, 30 ] ],
+  [ 'native-first-only', [ 316, 108, 3, 30 ] ],
+  [ 'same-individual-primitives', [ 316, 108, 3, 30 ] ]
+]
+v33-preregistered-conditional-expander96-730021 2 3 3.6008750000000873 4 exhausted 1.8127079999999296 [
+  [ 'native-Best-all', [ 77, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 77, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 77, 0, 0, 0 ] ]
+]
+v33-preregistered-conditional-expander96-730021 3 60 3.2538750000001073 84 first4 1.531582999999955 [
+  [ 'native-Best-all', [ 77, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 77, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 77, 0, 0, 0 ] ]
+]
+v33-preregistered-conditional-expander96-730021 2 7 2.4877919999998994 14 first4 1.4246249999998781 [
+  [ 'native-Best-all', [ 76, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 77, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 76, 0, 0, 0 ] ]
+]
+v33-preregistered-conditional-expander96-730021 3 14 2.284458000000086 35 first4 1.2348750000001019 [
+  [ 'native-Best-all', [ 76, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 77, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 76, 0, 0, 0 ] ]
+]
+v37-frozen-layered96-371003 2 4 3.945499999999811 385 first4 2.3226669999999103 [
+  [ 'native-Best-all', [ 87, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 87, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 87, 0, 0, 0 ] ]
+]
+v37-frozen-layered96-371003 3 4 3.173958000000084 389 first4 1.8846659999999247 [
+  [ 'native-Best-all', [ 87, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 87, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 87, 0, 0, 0 ] ]
+]
+v37-frozen-layered96-371003 2 54 2.8530419999999594 108 first4 1.8268339999999625 [
+  [ 'native-Best-all', [ 87, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 87, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 87, 0, 0, 0 ] ]
+]
+v37-frozen-layered96-371003 3 4905 9.554791000000023 12012 first4 8.259207999999944 [
+  [ 'native-Best-all', [ 87, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 87, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 87, 0, 0, 0 ] ]
+]
+v38-frozen-bipartite4key96-381007 2 390 6.323499999999967 591 first4 2.590249999999969 [
+  [ 'native-Best-all', [ 187, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 187, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 187, 0, 0, 0 ] ]
+]
+v38-frozen-bipartite4key96-381007 3 44960 34.96529200000009 82624 first4 33.60479200000009 [
+  [ 'native-Best-all', [ 187, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 187, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 187, 0, 0, 0 ] ]
+]
+v38-frozen-bipartite4key96-381007 2 49 3.5864579999999933 101 first4 2.316874999999982 [
+  [ 'native-Best-all', [ 187, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 187, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 187, 0, 0, 0 ] ]
+]
+v38-frozen-bipartite4key96-381007 3 49 3.670417000000043 152 first4 2.2324169999999413 [
+  [ 'native-Best-all', [ 187, 0, 0, 0 ] ],
+  [ 'native-first-only', [ 187, 0, 0, 0 ] ],
+  [ 'same-individual-primitives', [ 187, 0, 0, 0 ] ]
+]

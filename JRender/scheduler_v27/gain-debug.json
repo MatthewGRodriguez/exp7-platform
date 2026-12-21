@@ -1,0 +1,238 @@
+{
+  "r": {
+    "assign": {
+      "t0": {
+        "id": "t0",
+        "ref": "item:t0_0",
+        "start": 1800000,
+        "end": 7200000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "t1": {
+        "id": "t1",
+        "ref": "item:t1_0",
+        "start": 0,
+        "end": 1800000,
+        "resources": {
+          "person": 1
+        }
+      }
+    },
+    "objective": [
+      0,
+      0,
+      1,
+      30
+    ],
+    "complete": true,
+    "status": "feasible-budget",
+    "ms": 84.53066599999966,
+    "revision": 0,
+    "firstFeasibleMs": 2.5924999999997453,
+    "stats": {
+      "generated": 428,
+      "constructionAttempts": 89,
+      "outerBestCalls": 50,
+      "nestedSimulatedBestCalls": 800,
+      "actionValidateCalls": 3750,
+      "globalObjectiveCalls": 365,
+      "nativeImprovements": 1,
+      "seedImprovements": 0,
+      "broadReconstructionAttempts": 88,
+      "adaptiveAttempts": 44,
+      "adaptiveComplete": 44,
+      "broadReconstructionMs": 1.5644160000028933,
+      "repackAttempts": 66,
+      "repackGeneratorMs": 0.28883099999620754,
+      "indexedReadinessCalls": null,
+      "readinessIndexBuilds": null,
+      "readinessIndexAppends": null,
+      "evaluatedScenarios": 365,
+      "identityLeavesEliminated": 400,
+      "maxResidentCandidates": 8,
+      "completedBestCalls": 50,
+      "interruptedBestCalls": 0,
+      "interruptedBeforeBest": 0,
+      "connectedTwinLeavesEliminated": 0,
+      "completedBestImprovements": 1
+    },
+    "snapshot": {
+      "schema": 3,
+      "fingerprint": "a5a5c7cb208bc71af703d4f665fd36a145331f2609632e30edb5d7fc6141aa9e",
+      "revision": 0,
+      "rng": 2507944578,
+      "cursor": "428",
+      "batches": 50,
+      "elapsedTotal": 84.51237499999934,
+      "best": {
+        "t0": {
+          "id": "t0",
+          "ref": "item:t0_0",
+          "start": 1800000,
+          "end": 7200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "t1": {
+          "id": "t1",
+          "ref": "item:t1_0",
+          "start": 0,
+          "end": 1800000,
+          "resources": {
+            "person": 1
+          }
+        }
+      },
+      "current": {
+        "t0": {
+          "id": "t0",
+          "ref": "item:t0_0",
+          "start": 1800000,
+          "end": 7200000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "t1": {
+          "id": "t1",
+          "ref": "item:t1_0",
+          "start": 0,
+          "end": 1800000,
+          "resources": {
+            "person": 1
+          }
+        }
+      },
+      "bestObjective": [
+        0,
+        0,
+        1,
+        30
+      ],
+      "nativeCertified": true,
+      "stats": {
+        "generated": 428,
+        "constructionAttempts": 89,
+        "outerBestCalls": 50,
+        "nestedSimulatedBestCalls": 800,
+        "actionValidateCalls": 3750,
+        "globalObjectiveCalls": 365,
+        "nativeImprovements": 1,
+        "seedImprovements": 0,
+        "broadReconstructionAttempts": 88,
+        "adaptiveAttempts": 44,
+        "adaptiveComplete": 44,
+        "broadReconstructionMs": 1.5644160000028933,
+        "repackAttempts": 66,
+        "repackGeneratorMs": 0.28883099999620754,
+        "indexedReadinessCalls": null,
+        "readinessIndexBuilds": null,
+        "readinessIndexAppends": null,
+        "evaluatedScenarios": 365,
+        "identityLeavesEliminated": 400,
+        "maxResidentCandidates": 8,
+        "completedBestCalls": 50,
+        "interruptedBestCalls": 0,
+        "interruptedBeforeBest": 0,
+        "connectedTwinLeavesEliminated": 0,
+        "completedBestImprovements": 1
+      },
+      "curve": [
+        {
+          "candidateOrigin": null,
+          "ms": 2.612082999999984,
+          "objective": [
+            0,
+            0,
+            1,
+            90
+          ],
+          "source": "external greedy constructive seed; NOT JFactor",
+          "native": false
+        },
+        {
+          "candidateOrigin": "unscreened adjacent interval order exchange",
+          "ms": 4.771665999999641,
+          "objective": [
+            0,
+            0,
+            1,
+            30
+          ],
+          "source": "actual original non-atomic JGroup simulation",
+          "native": true
+        }
+      ],
+      "firstFeasibleMs": 2.5924999999997453
+    },
+    "curve": [
+      {
+        "candidateOrigin": null,
+        "ms": 2.612082999999984,
+        "objective": [
+          0,
+          0,
+          1,
+          90
+        ],
+        "source": "external greedy constructive seed; NOT JFactor",
+        "native": false
+      },
+      {
+        "candidateOrigin": "unscreened adjacent interval order exchange",
+        "ms": 4.771665999999641,
+        "objective": [
+          0,
+          0,
+          1,
+          30
+        ],
+        "source": "actual original non-atomic JGroup simulation",
+        "native": true
+      }
+    ],
+    "receipt": {
+      "method": "external joint feasibility construction + dynamic retention/exchange proposals + original Best",
+      "totalCandidateCeiling": null,
+      "batchMemoryLimit": 8,
+      "nativeCertified": true,
+      "search": "Dynamically generated restricted heuristic trajectory; finite discretized domains; NO completeness/optimality proof",
+      "cursor": "428",
+      "priorElapsedMs": 0
+    }
+  },
+  "oracle": {
+    "best": [
+      0,
+      0,
+      1,
+      30
+    ],
+    "bestAssign": {
+      "t0": {
+        "id": "t0",
+        "ref": "item:t0_0",
+        "start": 1800000,
+        "end": 7200000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "t1": {
+        "id": "t1",
+        "ref": "item:t1_0",
+        "start": 0,
+        "end": 1800000,
+        "resources": {
+          "person": 1
+        }
+      }
+    },
+    "leaves": 12,
+    "nodes": 17,
+    "proof": "full Cartesian enumeration with independent hard-feasibility prefix pruning"
+  }
+}

@@ -1,0 +1,1871 @@
+{
+  "measured": 120,
+  "summary": [
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 1000,
+      "variant": "v20",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 852.88,
+      "minSolveMs": 848.7722920000006,
+      "maxSolveMs": 864.1677500000005,
+      "medianBuildMs": 0.54,
+      "medianRpcMs": 853.84,
+      "maxOverrunMs": 0,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 1000,
+      "variant": "v22-selected",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 1001.23,
+      "minSolveMs": 1001.1904579999973,
+      "maxSolveMs": 1001.3021669999998,
+      "medianBuildMs": 0.49,
+      "medianRpcMs": 1001.97,
+      "maxOverrunMs": 1.3021669999998267,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 1000,
+      "variant": "timefold-dla",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 1002.18,
+      "minSolveMs": 1001.57725,
+      "maxSolveMs": 1002.451458,
+      "medianBuildMs": 3.65,
+      "medianRpcMs": 1008.15,
+      "maxOverrunMs": 2.4514580000000024,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 1000,
+      "variant": "timefold-joint-tabu",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 1002.16,
+      "minSolveMs": 1001.683625,
+      "maxSolveMs": 1002.616458,
+      "medianBuildMs": 3.35,
+      "medianRpcMs": 1007.95,
+      "maxOverrunMs": 2.616457999999966,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 1000,
+      "variant": "timefold-joint-la",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 1002.46,
+      "minSolveMs": 1002.137375,
+      "maxSolveMs": 1002.686625,
+      "medianBuildMs": 3.66,
+      "medianRpcMs": 1008.31,
+      "maxOverrunMs": 2.686625000000049,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "budgetMs": 1000,
+      "variant": "v22-selected",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 1003.52,
+      "minSolveMs": 1002.9392920000028,
+      "maxSolveMs": 1004.4986669999998,
+      "medianBuildMs": 1.46,
+      "medianRpcMs": 1006.02,
+      "maxOverrunMs": 4.498666999999841,
+      "firstFeasibleMs": [
+        6.755041000000347,
+        8.071667000000161,
+        6.720499999995809
+      ]
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "budgetMs": 1000,
+      "variant": "timefold-dla",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 1009.52,
+      "minSolveMs": 1009.083917,
+      "maxSolveMs": 1009.61475,
+      "medianBuildMs": 4.42,
+      "medianRpcMs": 1023.36,
+      "maxOverrunMs": 9.614749999999958,
+      "firstFeasibleMs": [
+        305.214333,
+        290.076333,
+        290.716917
+      ]
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "budgetMs": 1000,
+      "variant": "timefold-joint-tabu",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 1008.98,
+      "minSolveMs": 1008.626125,
+      "maxSolveMs": 1009.362208,
+      "medianBuildMs": 3.87,
+      "medianRpcMs": 1022.08,
+      "maxOverrunMs": 9.36220800000001,
+      "firstFeasibleMs": [
+        291.075458,
+        291.148166,
+        287.615
+      ]
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "budgetMs": 1000,
+      "variant": "timefold-joint-la",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 1009.33,
+      "minSolveMs": 1008.793167,
+      "maxSolveMs": 1009.874791,
+      "medianBuildMs": 4.1,
+      "medianRpcMs": 1023.65,
+      "maxOverrunMs": 9.87479099999996,
+      "firstFeasibleMs": [
+        291.876166,
+        290.636292,
+        292.27775
+      ]
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "budgetMs": 1000,
+      "variant": "v20",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 990.25,
+      "minSolveMs": 990.1835410000022,
+      "maxSolveMs": 990.2920830000003,
+      "medianBuildMs": 1.54,
+      "medianRpcMs": 992.37,
+      "maxOverrunMs": 0,
+      "firstFeasibleMs": [
+        302.95237500000076,
+        285.9282080000012,
+        263.1307500000039
+      ]
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "budgetMs": 1000,
+      "variant": "timefold-dla",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 1022.04,
+      "minSolveMs": 1020.045167,
+      "maxSolveMs": 1023.044834,
+      "medianBuildMs": 5.49,
+      "medianRpcMs": 1052.53,
+      "maxOverrunMs": 23.044834000000037,
+      "firstFeasibleMs": [
+        531.09275,
+        530.333959,
+        524.722417
+      ]
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "budgetMs": 1000,
+      "variant": "timefold-joint-tabu",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 1022.88,
+      "minSolveMs": 1022.734416,
+      "maxSolveMs": 1042.589958,
+      "medianBuildMs": 5.24,
+      "medianRpcMs": 1053.09,
+      "maxOverrunMs": 42.589958000000024,
+      "firstFeasibleMs": [
+        546.238083,
+        530.906916,
+        562.019083
+      ]
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "budgetMs": 1000,
+      "variant": "timefold-joint-la",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 1023.05,
+      "minSolveMs": 1021.776,
+      "maxSolveMs": 1024.676166,
+      "medianBuildMs": 5.19,
+      "medianRpcMs": 1052.51,
+      "maxOverrunMs": 24.676165999999967,
+      "firstFeasibleMs": [
+        543.491708,
+        529.707459,
+        552.747666
+      ]
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "budgetMs": 1000,
+      "variant": "v20",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 957.73,
+      "minSolveMs": 956.7665830000042,
+      "maxSolveMs": 957.9026670000021,
+      "medianBuildMs": 3.82,
+      "medianRpcMs": 962.57,
+      "maxOverrunMs": 0,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "budgetMs": 1000,
+      "variant": "v22-selected",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 1006.66,
+      "minSolveMs": 1005.6807919999992,
+      "maxSolveMs": 1007.0589580000014,
+      "medianBuildMs": 3.73,
+      "medianRpcMs": 1011.54,
+      "maxOverrunMs": 7.058958000001439,
+      "firstFeasibleMs": [
+        35.86975000000166,
+        35.71425000000454,
+        35.91033400000015
+      ]
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "budgetMs": 1000,
+      "variant": "timefold-joint-tabu",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          234,
+          150,
+          44370
+        ],
+        [
+          0,
+          228,
+          156,
+          43800
+        ],
+        [
+          0,
+          230,
+          154,
+          51000
+        ]
+      ],
+      "medianSolveMs": 1011.92,
+      "minSolveMs": 1009.210542,
+      "maxSolveMs": 1013.271667,
+      "medianBuildMs": 11.63,
+      "medianRpcMs": 1031.64,
+      "maxOverrunMs": 13.27166699999998,
+      "firstFeasibleMs": [
+        35.297583,
+        29.773834,
+        32.880417
+      ]
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "budgetMs": 1000,
+      "variant": "timefold-joint-la",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          50,
+          371,
+          554010
+        ],
+        [
+          0,
+          55,
+          372,
+          564960
+        ],
+        [
+          0,
+          52,
+          373,
+          595230
+        ]
+      ],
+      "medianSolveMs": 1010.08,
+      "minSolveMs": 1009.573459,
+      "maxSolveMs": 1010.883,
+      "medianBuildMs": 10.98,
+      "medianRpcMs": 1030.58,
+      "maxOverrunMs": 10.883000000000038,
+      "firstFeasibleMs": [
+        31.246375,
+        31.266,
+        35.387541
+      ]
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "budgetMs": 1000,
+      "variant": "v20",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          10,
+          374,
+          177540
+        ],
+        [
+          0,
+          10,
+          374,
+          177540
+        ],
+        [
+          0,
+          10,
+          374,
+          177540
+        ]
+      ],
+      "medianSolveMs": 990.2,
+      "minSolveMs": 990.1839170000021,
+      "maxSolveMs": 990.4804579999982,
+      "medianBuildMs": 1.6,
+      "medianRpcMs": 992.75,
+      "maxOverrunMs": 0,
+      "firstFeasibleMs": [
+        80.9277089999996,
+        94.28879199999938,
+        108.31462499999907
+      ]
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "budgetMs": 1000,
+      "variant": "v22-selected",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          10,
+          374,
+          13260
+        ],
+        [
+          0,
+          10,
+          374,
+          13260
+        ],
+        [
+          0,
+          10,
+          374,
+          13260
+        ]
+      ],
+      "medianSolveMs": 1003.16,
+      "minSolveMs": 1000.0182499999974,
+      "maxSolveMs": 1012.6127080000006,
+      "medianBuildMs": 1.48,
+      "medianRpcMs": 1005.23,
+      "maxOverrunMs": 12.612708000000566,
+      "firstFeasibleMs": [
+        8.493499999996857,
+        7.236209000002418,
+        7.022832999995444
+      ]
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "budgetMs": 1000,
+      "variant": "timefold-dla",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          10,
+          374,
+          221670
+        ],
+        [
+          0,
+          10,
+          374,
+          226680
+        ],
+        [
+          0,
+          10,
+          374,
+          223110
+        ]
+      ],
+      "medianSolveMs": 1010.94,
+      "minSolveMs": 1009.399542,
+      "maxSolveMs": 1011.441667,
+      "medianBuildMs": 13.33,
+      "medianRpcMs": 1034.42,
+      "maxOverrunMs": 11.441667000000052,
+      "firstFeasibleMs": [
+        34.103375,
+        35.959459,
+        35.472459
+      ]
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 5000,
+      "variant": "v20",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 868.27,
+      "minSolveMs": 865.8692500000034,
+      "maxSolveMs": 910.3164589999942,
+      "medianBuildMs": 0.65,
+      "medianRpcMs": 869.21,
+      "maxOverrunMs": 0,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 5000,
+      "variant": "v22-selected",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 5001.22,
+      "minSolveMs": 5000.6321249999455,
+      "maxSolveMs": 5001.348167000018,
+      "medianBuildMs": 0.52,
+      "medianRpcMs": 5002.02,
+      "maxOverrunMs": 1.348167000018293,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 5000,
+      "variant": "timefold-dla",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 5002.5,
+      "minSolveMs": 5001.98775,
+      "maxSolveMs": 5010.565708,
+      "medianBuildMs": 3.35,
+      "medianRpcMs": 5008.35,
+      "maxOverrunMs": 10.565708000000086,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 5000,
+      "variant": "timefold-joint-tabu",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 5003.04,
+      "minSolveMs": 5001.42475,
+      "maxSolveMs": 5003.217458,
+      "medianBuildMs": 3.2,
+      "medianRpcMs": 5009.42,
+      "maxOverrunMs": 3.2174580000000788,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "budgetMs": 5000,
+      "variant": "timefold-joint-la",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 5001.98,
+      "minSolveMs": 5001.931708,
+      "maxSolveMs": 5002.847167,
+      "medianBuildMs": 3.41,
+      "medianRpcMs": 5008.02,
+      "maxOverrunMs": 2.8471669999998994,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "budgetMs": 5000,
+      "variant": "v22-selected",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 5004.52,
+      "minSolveMs": 5004.388208000004,
+      "maxSolveMs": 5005.213541999983,
+      "medianBuildMs": 2.02,
+      "medianRpcMs": 5007.77,
+      "maxOverrunMs": 5.213541999983136,
+      "firstFeasibleMs": [
+        13.669458000003942,
+        14.828166999999667,
+        7.765583000029437
+      ]
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "budgetMs": 5000,
+      "variant": "timefold-dla",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 5014.32,
+      "minSolveMs": 5009.563708,
+      "maxSolveMs": 5019.766916,
+      "medianBuildMs": 8.25,
+      "medianRpcMs": 5033.87,
+      "maxOverrunMs": 19.766915999999583,
+      "firstFeasibleMs": [
+        292.121875,
+        340.924708,
+        307.63
+      ]
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "budgetMs": 5000,
+      "variant": "timefold-joint-tabu",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 5011.41,
+      "minSolveMs": 5009.446333,
+      "maxSolveMs": 5012.405167,
+      "medianBuildMs": 4.15,
+      "medianRpcMs": 5027.85,
+      "maxOverrunMs": 12.405166999999892,
+      "firstFeasibleMs": [
+        293.391667,
+        291.537,
+        305.425583
+      ]
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "budgetMs": 5000,
+      "variant": "timefold-joint-la",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 5009.83,
+      "minSolveMs": 5009.561375,
+      "maxSolveMs": 5011.059291,
+      "medianBuildMs": 3.73,
+      "medianRpcMs": 5022.52,
+      "maxOverrunMs": 11.059290999999575,
+      "firstFeasibleMs": [
+        290.742209,
+        295.270458,
+        291.114292
+      ]
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "budgetMs": 5000,
+      "variant": "v20",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ],
+        [
+          0,
+          256,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 4990.2,
+      "minSolveMs": 4990.1317500000005,
+      "maxSolveMs": 4990.236583000005,
+      "medianBuildMs": 1.86,
+      "medianRpcMs": 4993.19,
+      "maxOverrunMs": 0,
+      "firstFeasibleMs": [
+        303.415834000014,
+        283.5213749999821,
+        257.7305420000339
+      ]
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "budgetMs": 5000,
+      "variant": "timefold-dla",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 5023.8,
+      "minSolveMs": 5021.469625,
+      "maxSolveMs": 5052.716083,
+      "medianBuildMs": 8.58,
+      "medianRpcMs": 5057.13,
+      "maxOverrunMs": 52.71608300000025,
+      "firstFeasibleMs": [
+        526.910583,
+        595.351875,
+        552.8555
+      ]
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "budgetMs": 5000,
+      "variant": "timefold-joint-tabu",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 5022.95,
+      "minSolveMs": 5021.187292,
+      "maxSolveMs": 5024.726542,
+      "medianBuildMs": 4.3,
+      "medianRpcMs": 5051.73,
+      "maxOverrunMs": 24.726542000000336,
+      "firstFeasibleMs": [
+        540.251792,
+        555.396042,
+        544.91675
+      ]
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "budgetMs": 5000,
+      "variant": "timefold-joint-la",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 5022.99,
+      "minSolveMs": 5020.447833,
+      "maxSolveMs": 5023.856875,
+      "medianBuildMs": 3.49,
+      "medianRpcMs": 5051.09,
+      "maxOverrunMs": 23.8568750000004,
+      "firstFeasibleMs": [
+        535.000167,
+        539.2075,
+        532.961833
+      ]
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "budgetMs": 5000,
+      "variant": "v20",
+      "n": 3,
+      "valid": 0,
+      "objectives": [
+        null,
+        null,
+        null
+      ],
+      "medianSolveMs": 4960.4,
+      "minSolveMs": 4959.13058300002,
+      "maxSolveMs": 4961.263834000012,
+      "medianBuildMs": 6.32,
+      "medianRpcMs": 4967.94,
+      "maxOverrunMs": 0,
+      "firstFeasibleMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "budgetMs": 5000,
+      "variant": "v22-selected",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ],
+        [
+          0,
+          666,
+          0,
+          0
+        ]
+      ],
+      "medianSolveMs": 5004.24,
+      "minSolveMs": 5003.9331250000105,
+      "maxSolveMs": 5005.040667000023,
+      "medianBuildMs": 3.87,
+      "medianRpcMs": 5009.68,
+      "maxOverrunMs": 5.04066700002295,
+      "firstFeasibleMs": [
+        38.220541000016965,
+        41.67012500000419,
+        37.01229100005003
+      ]
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "budgetMs": 5000,
+      "variant": "timefold-joint-tabu",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          10,
+          374,
+          30810
+        ],
+        [
+          0,
+          10,
+          374,
+          29520
+        ],
+        [
+          0,
+          10,
+          374,
+          28830
+        ]
+      ],
+      "medianSolveMs": 5018.52,
+      "minSolveMs": 5014.06175,
+      "maxSolveMs": 5019.961125,
+      "medianBuildMs": 27.38,
+      "medianRpcMs": 5053.85,
+      "maxOverrunMs": 19.96112499999981,
+      "firstFeasibleMs": [
+        41.698042,
+        54.557083,
+        53.399541
+      ]
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "budgetMs": 5000,
+      "variant": "timefold-joint-la",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          10,
+          374,
+          278790
+        ],
+        [
+          0,
+          10,
+          374,
+          259890
+        ],
+        [
+          0,
+          10,
+          374,
+          250920
+        ]
+      ],
+      "medianSolveMs": 5010.4,
+      "minSolveMs": 5008.928375,
+      "maxSolveMs": 5025.164625,
+      "medianBuildMs": 10.5,
+      "medianRpcMs": 5035.38,
+      "maxOverrunMs": 25.164625000000342,
+      "firstFeasibleMs": [
+        31.751375,
+        31.083208,
+        30.957708
+      ]
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "budgetMs": 5000,
+      "variant": "v20",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          10,
+          374,
+          177540
+        ],
+        [
+          0,
+          10,
+          374,
+          177540
+        ],
+        [
+          0,
+          10,
+          374,
+          177540
+        ]
+      ],
+      "medianSolveMs": 4990.24,
+      "minSolveMs": 4990.230084000039,
+      "maxSolveMs": 4990.407666999992,
+      "medianBuildMs": 2.02,
+      "medianRpcMs": 4995.66,
+      "maxOverrunMs": 0,
+      "firstFeasibleMs": [
+        126.44966700000805,
+        125.60195800001384,
+        92.80629199999385
+      ]
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "budgetMs": 5000,
+      "variant": "v22-selected",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          10,
+          374,
+          13260
+        ],
+        [
+          0,
+          10,
+          374,
+          13260
+        ],
+        [
+          0,
+          10,
+          374,
+          13260
+        ]
+      ],
+      "medianSolveMs": 5002.78,
+      "minSolveMs": 5002.039333000022,
+      "maxSolveMs": 5003.896083,
+      "medianBuildMs": 1.55,
+      "medianRpcMs": 5005.0,
+      "maxOverrunMs": 3.896082999999635,
+      "firstFeasibleMs": [
+        16.34995900001377,
+        8.258707999979379,
+        7.414583000005223
+      ]
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "budgetMs": 5000,
+      "variant": "timefold-dla",
+      "n": 3,
+      "valid": 3,
+      "objectives": [
+        [
+          0,
+          10,
+          374,
+          75840
+        ],
+        [
+          0,
+          10,
+          374,
+          74250
+        ],
+        [
+          0,
+          10,
+          374,
+          76530
+        ]
+      ],
+      "medianSolveMs": 5016.41,
+      "minSolveMs": 5013.57325,
+      "maxSolveMs": 5021.092167,
+      "medianBuildMs": 19.79,
+      "medianRpcMs": 5046.26,
+      "maxOverrunMs": 21.09216699999979,
+      "firstFeasibleMs": [
+        108.077042,
+        43.782792,
+        40.42725
+      ]
+    }
+  ],
+  "v22Comparisons": {
+    "timefold-dla": {
+      "both-no-valid": 6,
+      "tie": 12,
+      "win": 6
+    },
+    "timefold-joint-la": {
+      "both-no-valid": 6,
+      "tie": 12,
+      "win": 6
+    },
+    "timefold-joint-tabu": {
+      "both-no-valid": 6,
+      "tie": 12,
+      "win": 6
+    },
+    "v20": {
+      "both-no-valid": 6,
+      "tie": 6,
+      "win": 12
+    }
+  },
+  "v22Valid": 18,
+  "v22NativeCertified": 15,
+  "v22NativeImprovedRuns": 0,
+  "stats": {
+    "generated": [
+      0,
+      23,
+      8,
+      41,
+      18,
+      8,
+      48,
+      0,
+      8,
+      48,
+      0,
+      23,
+      0,
+      55,
+      32,
+      200,
+      45,
+      32,
+      224,
+      0,
+      32,
+      224,
+      0,
+      46
+    ],
+    "constructionAttempts": [
+      267,
+      15,
+      6,
+      24,
+      11,
+      6,
+      28,
+      274,
+      6,
+      28,
+      274,
+      15,
+      1375,
+      32,
+      19,
+      115,
+      27,
+      19,
+      129,
+      1364,
+      19,
+      129,
+      1295,
+      27
+    ],
+    "outerBestCalls": [
+      0,
+      2,
+      1,
+      5,
+      2,
+      1,
+      5,
+      0,
+      1,
+      6,
+      0,
+      2,
+      0,
+      5,
+      4,
+      25,
+      4,
+      4,
+      28,
+      0,
+      4,
+      28,
+      0,
+      4
+    ],
+    "nestedSimulatedBestCalls": [
+      0,
+      22,
+      6,
+      80,
+      20,
+      6,
+      80,
+      0,
+      6,
+      83,
+      0,
+      22,
+      0,
+      68,
+      51,
+      389,
+      50,
+      51,
+      435,
+      0,
+      51,
+      441,
+      0,
+      53
+    ],
+    "actionValidateCalls": [
+      0,
+      862487,
+      2833472,
+      2555798,
+      945278,
+      2828736,
+      2556981,
+      0,
+      2796032,
+      2734776,
+      0,
+      929125,
+      0,
+      2829993,
+      15339457,
+      12695142,
+      2090711,
+      15140443,
+      14009948,
+      0,
+      15221294,
+      14478013,
+      0,
+      2128221
+    ],
+    "globalObjectiveCalls": [
+      0,
+      4,
+      2,
+      25,
+      5,
+      2,
+      24,
+      0,
+      2,
+      28,
+      0,
+      5,
+      0,
+      14,
+      15,
+      120,
+      11,
+      14,
+      137,
+      0,
+      15,
+      137,
+      0,
+      11
+    ],
+    "nativeImprovements": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "seedImprovements": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "errors": [],
+  "timefoldScoreMismatch": 0,
+  "long": [
+    {
+      "dataset": "heldout-disruption-384",
+      "variant": "v22-resumed",
+      "seed": 0,
+      "budgetMs": 15000,
+      "cumulativeBudget": 30000,
+      "solveMs": 15003.309667000001,
+      "totalSolve": 30019.873042000003,
+      "rpcMs": 15007.77825,
+      "totalRpc": 30036.858084,
+      "firstFeasibleMs": 9.671125000000302,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          10,
+          374,
+          13260
+        ]
+      },
+      "stats": {
+        "generated": 1352,
+        "constructionAttempts": 774,
+        "outerBestCalls": 167,
+        "nestedSimulatedBestCalls": 2654,
+        "actionValidateCalls": 85556853,
+        "globalObjectiveCalls": 816,
+        "nativeImprovements": 0,
+        "seedImprovements": 0
+      },
+      "receipt": {
+        "method": "resumable external constructive/exploratory generator + unchanged original non-atomic JGroup.Best microbatches",
+        "totalCandidateCeiling": null,
+        "batchMemoryLimit": 8,
+        "nativeCertified": true,
+        "search": "Dynamically generated restricted heuristic trajectory; finite discretized domains; NO completeness/optimality proof",
+        "cursor": "1352",
+        "priorElapsedMs": 15016.450874999999
+      }
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "variant": "timefold-dla",
+      "seed": 0,
+      "budgetMs": 30000,
+      "cumulativeBudget": null,
+      "solveMs": 30022.802416,
+      "totalSolve": null,
+      "rpcMs": 30070.705208,
+      "totalRpc": null,
+      "firstFeasibleMs": 64.476333,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          10,
+          374,
+          28890
+        ]
+      },
+      "stats": null,
+      "receipt": null
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "variant": "v22-resumed",
+      "seed": 0,
+      "budgetMs": 15000,
+      "cumulativeBudget": 30000,
+      "solveMs": 15007.163457999995,
+      "totalSolve": 30027.813209999993,
+      "rpcMs": 15016.126290999993,
+      "totalRpc": 30064.651999999995,
+      "firstFeasibleMs": 34.74725000000035,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          666,
+          0,
+          0
+        ]
+      },
+      "stats": {
+        "generated": 176,
+        "constructionAttempts": 102,
+        "outerBestCalls": 22,
+        "nestedSimulatedBestCalls": 313,
+        "actionValidateCalls": 94195000,
+        "globalObjectiveCalls": 101,
+        "nativeImprovements": 0,
+        "seedImprovements": 0,
+        "exploratoryWorseSteps": 14
+      },
+      "receipt": {
+        "method": "resumable external constructive/exploratory generator + unchanged original non-atomic JGroup.Best microbatches",
+        "totalCandidateCeiling": null,
+        "batchMemoryLimit": 8,
+        "nativeCertified": true,
+        "search": "Dynamically generated restricted heuristic trajectory; finite discretized domains; NO completeness/optimality proof",
+        "cursor": "176",
+        "priorElapsedMs": 15020.568208999997
+      }
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "variant": "timefold-dla",
+      "seed": 0,
+      "budgetMs": 30000,
+      "cumulativeBudget": null,
+      "solveMs": 30043.810916,
+      "totalSolve": null,
+      "rpcMs": 30084.802958,
+      "totalRpc": null,
+      "firstFeasibleMs": 606.603458,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          666,
+          0,
+          0
+        ]
+      },
+      "stats": null,
+      "receipt": null
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "variant": "timefold-dla",
+      "seed": 1,
+      "budgetMs": 30000,
+      "cumulativeBudget": null,
+      "solveMs": 30016.077917,
+      "totalSolve": null,
+      "rpcMs": 30055.135916999992,
+      "totalRpc": null,
+      "firstFeasibleMs": 34.694959,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          10,
+          374,
+          27660
+        ]
+      },
+      "stats": null,
+      "receipt": null
+    },
+    {
+      "dataset": "heldout-disruption-384",
+      "variant": "v22-resumed",
+      "seed": 1,
+      "budgetMs": 15000,
+      "cumulativeBudget": 30000,
+      "solveMs": 15003.172457999986,
+      "totalSolve": 30012.487790999992,
+      "rpcMs": 15007.458374999987,
+      "totalRpc": 30042.734499999962,
+      "firstFeasibleMs": 32.15587499999674,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          10,
+          374,
+          13260
+        ]
+      },
+      "stats": {
+        "generated": 1320,
+        "constructionAttempts": 755,
+        "outerBestCalls": 165,
+        "nestedSimulatedBestCalls": 2605,
+        "actionValidateCalls": 84463553,
+        "globalObjectiveCalls": 802,
+        "nativeImprovements": 0,
+        "seedImprovements": 0
+      },
+      "receipt": {
+        "method": "resumable external constructive/exploratory generator + unchanged original non-atomic JGroup.Best microbatches",
+        "totalCandidateCeiling": null,
+        "batchMemoryLimit": 8,
+        "nativeCertified": true,
+        "search": "Dynamically generated restricted heuristic trajectory; finite discretized domains; NO completeness/optimality proof",
+        "cursor": "1320",
+        "priorElapsedMs": 15009.171249999985
+      }
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "variant": "timefold-dla",
+      "seed": 1,
+      "budgetMs": 30000,
+      "cumulativeBudget": null,
+      "solveMs": 30049.942708,
+      "totalSolve": null,
+      "rpcMs": 30088.852500000008,
+      "totalRpc": null,
+      "firstFeasibleMs": 622.961833,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          666,
+          0,
+          0
+        ]
+      },
+      "stats": null,
+      "receipt": null
+    },
+    {
+      "dataset": "heldout-capacity-1000",
+      "variant": "v22-resumed",
+      "seed": 1,
+      "budgetMs": 15000,
+      "cumulativeBudget": 30000,
+      "solveMs": 15006.705958000006,
+      "totalSolve": 30020.922374000016,
+      "rpcMs": 15015.323375000007,
+      "totalRpc": 30058.627125000028,
+      "firstFeasibleMs": 34.463458000012906,
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          666,
+          0,
+          0
+        ]
+      },
+      "stats": {
+        "generated": 180,
+        "constructionAttempts": 103,
+        "outerBestCalls": 22,
+        "nestedSimulatedBestCalls": 321,
+        "actionValidateCalls": 95447598,
+        "globalObjectiveCalls": 104,
+        "nativeImprovements": 0,
+        "seedImprovements": 0,
+        "exploratoryWorseSteps": 8
+      },
+      "receipt": {
+        "method": "resumable external constructive/exploratory generator + unchanged original non-atomic JGroup.Best microbatches",
+        "totalCandidateCeiling": null,
+        "batchMemoryLimit": 8,
+        "nativeCertified": true,
+        "search": "Dynamically generated restricted heuristic trajectory; finite discretized domains; NO completeness/optimality proof",
+        "cursor": "180",
+        "priorElapsedMs": 15014.125166999991
+      }
+    }
+  ],
+  "longMetadata": {
+    "ok": true,
+    "sampledPeakRssKiB": {
+      "98382": 354336,
+      "98392": 305968
+    },
+    "peakDefinition": "1Hz sampled process RSS, not exact peak RSS; shared process across all cases. Observer overhead included in actual wall time.",
+    "elapsedMs": 243188.85450000002
+  }
+}

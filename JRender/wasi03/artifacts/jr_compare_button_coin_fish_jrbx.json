@@ -1,0 +1,81 @@
+{
+  "jrb": "/Users/user-rodri/Home/Dev/JRender/wasi03/artifacts/button_coin_fish.jrbx",
+  "component": "/Users/user-rodri/Home/Dev/JRender/wasi03/artifacts/jrender_runtime_wasip3.wasm",
+  "core": "/Users/user-rodri/Home/Dev/JRender/wasi03/artifacts/jrender_core_twin.wasm",
+  "wasi": "0.3 (wasm32-wasip3; wasi:clocks@0.3.0 + wasi:cli@0.3.0)",
+  "export": "jrender:runtime/runtime@0.1.0",
+  "equal": true,
+  "mismatches": [],
+  "component_side": {
+    "kind": "wasip3-component",
+    "aspect": 1.5238096,
+    "flags_frame": [
+      144,
+      144,
+      144,
+      144
+    ],
+    "buf": {
+      "0": {
+        "len": 325468,
+        "sha256": "eb02ffee63f818f0225585d63108f676b716c58e43aaa6c0e9d40b2ee27a04e2"
+      },
+      "1": {
+        "len": 1824,
+        "sha256": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      },
+      "2": {
+        "len": 37120,
+        "sha256": "af58067c570c89fdd520ce396f629fd91d82416c40edc220fd561dab83052b51"
+      },
+      "3": {
+        "len": 16,
+        "sha256": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      },
+      "5": {
+        "len": 9200,
+        "sha256": "c3304c572f5d81b0491f66975199e8150ade9dbc88b7e4d65b0bcd345669c957"
+      },
+      "6": {
+        "len": 4288,
+        "sha256": "adac2867b1f7d1cf7c8b8968c6f2790e9ac99bb28f1dac89a822898e112a8abf"
+      }
+    }
+  },
+  "core_side": {
+    "kind": "core-wasm-twin",
+    "aspect": 1.5238096,
+    "flags_frame": [
+      144,
+      144,
+      144,
+      144
+    ],
+    "buf": {
+      "0": {
+        "len": 325468,
+        "sha256": "eb02ffee63f818f0225585d63108f676b716c58e43aaa6c0e9d40b2ee27a04e2"
+      },
+      "1": {
+        "len": 1824,
+        "sha256": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      },
+      "2": {
+        "len": 37120,
+        "sha256": "af58067c570c89fdd520ce396f629fd91d82416c40edc220fd561dab83052b51"
+      },
+      "3": {
+        "len": 16,
+        "sha256": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      },
+      "5": {
+        "len": 9200,
+        "sha256": "c3304c572f5d81b0491f66975199e8150ade9dbc88b7e4d65b0bcd345669c957"
+      },
+      "6": {
+        "len": 4288,
+        "sha256": "adac2867b1f7d1cf7c8b8968c6f2790e9ac99bb28f1dac89a822898e112a8abf"
+      }
+    }
+  }
+}

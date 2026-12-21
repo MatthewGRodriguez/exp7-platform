@@ -1,0 +1,5 @@
+{
+  "timeChicago": "2026-11-07T09:57:45.465783-06:00",
+  "sourceSHA256": "e0c8d999b1c94ca5d7e5af35b1cf8f755676073f9aadc3517bfd75d73d376eda",
+  "note": "BEFORE any strong batch outcomes: fixed prior jointTabu AND rare Ruin/Recreate LA, no parameter tuning or percase hindsight. Both relevant to coordinated alternative escape; all7samefrozeninputs seed0/1 5s, matchedfreshv25. Sequential rotatingorder/warmups. Separate from DLA primary; no percase winner portfolio."
+}

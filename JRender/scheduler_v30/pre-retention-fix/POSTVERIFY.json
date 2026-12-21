@@ -1,0 +1,1231 @@
+{
+  "ok": true,
+  "rows": 126,
+  "valid": 123,
+  "allRows": [
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "v28",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "v29",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "v30",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "timefold-dla",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "timefold-ruin-la",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "v28",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "v29",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "v30",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "timefold-dla",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "timefold-ruin-la",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "v28",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "v29",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "v30",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "timefold-dla",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "timefold-ruin-la",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v28",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v29",
+      "phase": "warmup",
+      "complete": false,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v30",
+      "phase": "warmup",
+      "complete": false,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-dla",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-ruin-la",
+      "phase": "warmup",
+      "complete": false,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "v28",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "v29",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "v30",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "timefold-dla",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "timefold-ruin-la",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "v28",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "v29",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "v30",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "timefold-dla",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "timefold-ruin-la",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "v28",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "v29",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "v30",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "timefold-dla",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "timefold-ruin-la",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "warmup",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-tight-128",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "heldout-branch-384",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v27-maintenance-forkjoin-160",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-exclusive-return144",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "v28",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "v29",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "v30",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "timefold-dla",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "timefold-ruin-la",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    },
+    {
+      "dataset": "v29-holdout-compensating-transfer120",
+      "variant": "timefold-cohort-dla-2",
+      "phase": "measured",
+      "complete": true,
+      "error": null
+    }
+  ],
+  "nativeExactAuditRequests": [
+    {
+      "request": 6,
+      "dataset": "heldout-tight-128",
+      "phase": "warmup",
+      "budgetMs": 500,
+      "objective": [
+        62,
+        86,
+        0,
+        0
+      ],
+      "calls": 336,
+      "completed": 336,
+      "interrupted": 0,
+      "commits": 0,
+      "replayed": 0
+    },
+    {
+      "request": 15,
+      "dataset": "heldout-branch-384",
+      "phase": "warmup",
+      "budgetMs": 500,
+      "objective": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "calls": 296,
+      "completed": 296,
+      "interrupted": 0,
+      "commits": 0,
+      "replayed": 0
+    },
+    {
+      "request": 24,
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "phase": "warmup",
+      "budgetMs": 500,
+      "objective": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "calls": 336,
+      "completed": 335,
+      "interrupted": 1,
+      "commits": 0,
+      "replayed": 0
+    },
+    {
+      "request": 40,
+      "dataset": "v27-maintenance-forkjoin-160",
+      "phase": "warmup",
+      "budgetMs": 500,
+      "objective": [
+        227,
+        104,
+        73,
+        30
+      ],
+      "calls": 338,
+      "completed": 338,
+      "interrupted": 0,
+      "commits": 80,
+      "replayed": 80
+    },
+    {
+      "request": 49,
+      "dataset": "v29-holdout-exclusive-return144",
+      "phase": "warmup",
+      "budgetMs": 500,
+      "objective": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "calls": 350,
+      "completed": 350,
+      "interrupted": 0,
+      "commits": 0,
+      "replayed": 0
+    },
+    {
+      "request": 58,
+      "dataset": "v29-holdout-compensating-transfer120",
+      "phase": "warmup",
+      "budgetMs": 500,
+      "objective": [
+        40,
+        40,
+        20,
+        0
+      ],
+      "calls": 356,
+      "completed": 356,
+      "interrupted": 0,
+      "commits": 26,
+      "replayed": 26
+    },
+    {
+      "request": 67,
+      "dataset": "heldout-tight-128",
+      "phase": "measured",
+      "budgetMs": 1000,
+      "objective": [
+        62,
+        83,
+        0,
+        0
+      ],
+      "calls": 720,
+      "completed": 720,
+      "interrupted": 0,
+      "commits": 1,
+      "replayed": 1
+    },
+    {
+      "request": 74,
+      "dataset": "heldout-branch-384",
+      "phase": "measured",
+      "budgetMs": 1000,
+      "objective": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "calls": 636,
+      "completed": 636,
+      "interrupted": 0,
+      "commits": 0,
+      "replayed": 0
+    },
+    {
+      "request": 81,
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "phase": "measured",
+      "budgetMs": 1000,
+      "objective": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "calls": 680,
+      "completed": 680,
+      "interrupted": 0,
+      "commits": 0,
+      "replayed": 0
+    },
+    {
+      "request": 97,
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "phase": "measured",
+      "budgetMs": 1000,
+      "objective": [
+        472,
+        658,
+        0,
+        0
+      ],
+      "calls": 222,
+      "completed": 222,
+      "interrupted": 0,
+      "commits": 1,
+      "replayed": 1
+    },
+    {
+      "request": 105,
+      "dataset": "v27-maintenance-forkjoin-160",
+      "phase": "measured",
+      "budgetMs": 1000,
+      "objective": [
+        219,
+        109,
+        80,
+        150
+      ],
+      "calls": 648,
+      "completed": 648,
+      "interrupted": 0,
+      "commits": 95,
+      "replayed": 95
+    },
+    {
+      "request": 113,
+      "dataset": "v29-holdout-exclusive-return144",
+      "phase": "measured",
+      "budgetMs": 1000,
+      "objective": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "calls": 555,
+      "completed": 555,
+      "interrupted": 0,
+      "commits": 0,
+      "replayed": 0
+    },
+    {
+      "request": 121,
+      "dataset": "v29-holdout-compensating-transfer120",
+      "phase": "measured",
+      "budgetMs": 1000,
+      "objective": [
+        40,
+        40,
+        21,
+        30
+      ],
+      "calls": 590,
+      "completed": 590,
+      "interrupted": 0,
+      "commits": 21,
+      "replayed": 21
+    },
+    {
+      "request": 130,
+      "dataset": "heldout-tight-128",
+      "phase": "measured",
+      "budgetMs": 5000,
+      "objective": [
+        56,
+        84,
+        0,
+        0
+      ],
+      "calls": 3147,
+      "completed": 3147,
+      "interrupted": 0,
+      "commits": 6,
+      "replayed": 6
+    },
+    {
+      "request": 137,
+      "dataset": "heldout-branch-384",
+      "phase": "measured",
+      "budgetMs": 5000,
+      "objective": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "calls": 3099,
+      "completed": 3099,
+      "interrupted": 0,
+      "commits": 0,
+      "replayed": 0
+    },
+    {
+      "request": 144,
+      "dataset": "v25-unseen-disrupted-cross-128",
+      "phase": "measured",
+      "budgetMs": 5000,
+      "objective": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "calls": 3476,
+      "completed": 3476,
+      "interrupted": 0,
+      "commits": 0,
+      "replayed": 0
+    },
+    {
+      "request": 160,
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "phase": "measured",
+      "budgetMs": 5000,
+      "objective": [
+        463,
+        657,
+        0,
+        0
+      ],
+      "calls": 2153,
+      "completed": 2153,
+      "interrupted": 0,
+      "commits": 8,
+      "replayed": 8
+    },
+    {
+      "request": 168,
+      "dataset": "v27-maintenance-forkjoin-160",
+      "phase": "measured",
+      "budgetMs": 5000,
+      "objective": [
+        213,
+        108,
+        84,
+        360
+      ],
+      "calls": 3327,
+      "completed": 3327,
+      "interrupted": 0,
+      "commits": 102,
+      "replayed": 102
+    },
+    {
+      "request": 176,
+      "dataset": "v29-holdout-exclusive-return144",
+      "phase": "measured",
+      "budgetMs": 5000,
+      "objective": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "calls": 3324,
+      "completed": 3324,
+      "interrupted": 0,
+      "commits": 0,
+      "replayed": 0
+    },
+    {
+      "request": 184,
+      "dataset": "v29-holdout-compensating-transfer120",
+      "phase": "measured",
+      "budgetMs": 5000,
+      "objective": [
+        40,
+        40,
+        20,
+        0
+      ],
+      "calls": 3299,
+      "completed": 3299,
+      "interrupted": 0,
+      "commits": 22,
+      "replayed": 22
+    }
+  ]
+}

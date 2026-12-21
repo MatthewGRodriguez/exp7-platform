@@ -1,0 +1,82 @@
+{
+  "matched-native-audit.jsonl": {
+    "ok": true,
+    "requests": 167,
+    "measuredV28": {
+      "nativeEvents": 141,
+      "completedGains": 102,
+      "calls": 851,
+      "outer": 844,
+      "completed": 838,
+      "interrupted": 6,
+      "preBestInterrupted": 7
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 13,
+      "external upstream conditional/cohort choice + resource repack; original Best selection": 41,
+      "external coordinated affected-neighborhood resource repack; original Best selection": 16,
+      "v22 exploratory mode 1": 2,
+      "unscreened multi-step appointment-retention eviction": 43,
+      "unscreened concurrent-start cohort shift": 9,
+      "unscreened one-grid displacement step": 12,
+      "unscreened adjacent interval order exchange": 1,
+      "unscreened previous/window placement": 4
+    },
+    "decidingComponents": {
+      "rank": 67,
+      "preference": 3,
+      "displacement": 22,
+      "changedAppointments": 49
+    }
+  },
+  "long-native-audit.jsonl": {
+    "ok": true,
+    "requests": 71,
+    "measuredV28": {
+      "nativeEvents": 277,
+      "completedGains": 217,
+      "calls": 2712,
+      "outer": 2709,
+      "completed": 2706,
+      "interrupted": 3,
+      "preBestInterrupted": 3
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 11,
+      "external upstream conditional/cohort choice + resource repack; original Best selection": 62,
+      "external coordinated affected-neighborhood resource repack; original Best selection": 46,
+      "unscreened multi-step appointment-retention eviction": 103,
+      "unscreened concurrent-start cohort shift": 18,
+      "unscreened one-grid displacement step": 22,
+      "unscreened previous/window placement": 15
+    },
+    "decidingComponents": {
+      "rank": 113,
+      "preference": 5,
+      "displacement": 32,
+      "changedAppointments": 127
+    }
+  },
+  "replication-native-audit.jsonl": {
+    "ok": true,
+    "requests": 88,
+    "measuredV28": {
+      "nativeEvents": 55,
+      "completedGains": 50,
+      "calls": 344,
+      "outer": 342,
+      "completed": 335,
+      "interrupted": 7,
+      "preBestInterrupted": 2
+    },
+    "nativeOrigins": {
+      "external scarcity-opportunity joint reconstruction; Best selection": 10,
+      "external upstream conditional/cohort choice + resource repack; original Best selection": 33,
+      "external coordinated affected-neighborhood resource repack; original Best selection": 12
+    },
+    "decidingComponents": {
+      "rank": 53,
+      "preference": 2
+    }
+  }
+}

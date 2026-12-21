@@ -1,0 +1,131 @@
+{
+  "candidateSHA256": "ae09dbbbe9486c6c972d4b4071c51906278dca811f2f66e5b15ed6cb195518c4",
+  "sourceScripts": [
+    {
+      "v18Index": 0,
+      "v19Index": 0,
+      "unchanged": true
+    },
+    {
+      "v18Index": 1,
+      "v19Index": 1,
+      "unchanged": true
+    },
+    {
+      "v18Index": 2,
+      "v19Index": 2,
+      "unchanged": true
+    },
+    {
+      "v18Index": 3,
+      "v19Index": 3,
+      "unchanged": true
+    },
+    {
+      "v18Index": 4,
+      "v19Index": 4,
+      "unchanged": true
+    },
+    {
+      "v18Index": 5,
+      "v19Index": 5,
+      "unchanged": true
+    },
+    {
+      "v18Index": 6,
+      "v19Index": 6,
+      "unchanged": true
+    },
+    {
+      "v18Index": 7,
+      "v19Index": 7,
+      "unchanged": true
+    },
+    {
+      "v18Index": 8,
+      "v19Index": 8,
+      "unchanged": true
+    },
+    {
+      "v18Index": 9,
+      "v19Index": 9,
+      "unchanged": true
+    },
+    {
+      "v18Index": 10,
+      "v19Index": 10,
+      "unchanged": true
+    },
+    {
+      "v18Index": 11,
+      "v19Index": 11,
+      "unchanged": true
+    },
+    {
+      "v18Index": 12,
+      "v19Index": 12,
+      "unchanged": true
+    },
+    {
+      "v18Index": 13,
+      "v19Index": 13,
+      "unchanged": true
+    },
+    {
+      "v18Index": 14,
+      "v19Index": 14,
+      "unchanged": true
+    },
+    {
+      "v18Index": 15,
+      "v19Index": 15,
+      "unchanged": true
+    },
+    {
+      "v18Index": 16,
+      "v19Index": 16,
+      "unchanged": true
+    },
+    {
+      "v18Index": 17,
+      "v19Index": 17,
+      "unchanged": true
+    },
+    {
+      "v18Index": 18,
+      "v19Index": 18,
+      "unchanged": true
+    },
+    {
+      "v18Index": 19,
+      "v19Index": 19,
+      "unchanged": true
+    },
+    {
+      "v18Index": 20,
+      "v19Index": 20,
+      "unchanged": true
+    },
+    {
+      "v18Index": 21,
+      "v19Index": 27,
+      "unchanged": true
+    },
+    {
+      "v18Index": 22,
+      "v19Index": 28,
+      "unchanged": true
+    },
+    {
+      "v18Index": 23,
+      "v19Index": 29,
+      "unchanged": true
+    },
+    {
+      "v18Index": 24,
+      "v19Index": 30,
+      "unchanged": false
+    }
+  ],
+  "lastPlannerScriptChange": "only native d.line method/actual-work receipt; all prior behavior untouched"
+}

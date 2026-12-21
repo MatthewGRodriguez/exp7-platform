@@ -1,0 +1,118 @@
+{
+  "ok": true,
+  "checks": 13,
+  "rows": [
+    {
+      "name": "dynamic generated work exceeds old96total pool",
+      "ok": true
+    },
+    {
+      "name": "native provenance is real and incumbent neutral-valid",
+      "ok": true
+    },
+    {
+      "name": "global incumbent retained under nonmonotone walk",
+      "ok": true
+    },
+    {
+      "name": "explicit valid worse exploratory state cannot replace best",
+      "ok": true
+    },
+    {
+      "name": "resume progresses beyond prior cursor without ceiling",
+      "ok": true
+    },
+    {
+      "name": "input snapshot and model unchanged",
+      "ok": true
+    },
+    {
+      "name": "resume never loses better incumbent",
+      "ok": true
+    },
+    {
+      "name": "model/revision SHA256 prevents stale resume",
+      "ok": true
+    },
+    {
+      "name": "recompute snapshot objective prevents forged score",
+      "ok": true
+    },
+    {
+      "name": "cancel retains only independently valid incumbent",
+      "ok": true
+    },
+    {
+      "name": "unsupported input UNKNOWN not false infeasible",
+      "ok": true
+    },
+    {
+      "name": "small exact oracle and original full-space Best agree",
+      "ok": true
+    },
+    {
+      "name": "frozen comparator byte-exact acceptedv20",
+      "ok": true
+    }
+  ],
+  "stats": {
+    "generated": 133,
+    "constructionAttempts": 29,
+    "outerBestCalls": 90,
+    "nestedSimulatedBestCalls": 218,
+    "actionValidateCalls": 1251,
+    "globalObjectiveCalls": 109,
+    "nativeImprovements": 0,
+    "seedImprovements": 0,
+    "broadReconstructionAttempts": 28,
+    "adaptiveAttempts": 14,
+    "adaptiveComplete": 14,
+    "broadReconstructionMs": 2.6314149999999756,
+    "duplicateScenariosEliminated": 71,
+    "originalBatchScenarios": 180,
+    "indexedReadinessCalls": 1033,
+    "readinessIndexBuilds": 218,
+    "readinessIndexAppends": 398,
+    "evaluatedScenarios": 109,
+    "identityLeavesEliminated": 0,
+    "maxResidentCandidates": 2,
+    "maxOfferedCandidates": 2,
+    "completedBestCalls": 90,
+    "interruptedBestCalls": 0,
+    "interruptedBeforeBest": 0,
+    "connectedTwinLeavesEliminated": 0,
+    "repackAttempts": 14,
+    "repackGeneratorMs": 0.46533399999995595,
+    "upstreamAttempts": 7
+  },
+  "continuation": {
+    "generated": 149,
+    "constructionAttempts": 33,
+    "outerBestCalls": 100,
+    "nestedSimulatedBestCalls": 240,
+    "actionValidateCalls": 1380,
+    "globalObjectiveCalls": 120,
+    "nativeImprovements": 0,
+    "seedImprovements": 0,
+    "broadReconstructionAttempts": 32,
+    "adaptiveAttempts": 16,
+    "adaptiveComplete": 16,
+    "broadReconstructionMs": 2.7074149999999975,
+    "duplicateScenariosEliminated": 80,
+    "originalBatchScenarios": 200,
+    "indexedReadinessCalls": 1140,
+    "readinessIndexBuilds": 240,
+    "readinessIndexAppends": 440,
+    "evaluatedScenarios": 120,
+    "identityLeavesEliminated": 0,
+    "maxResidentCandidates": 2,
+    "maxOfferedCandidates": 2,
+    "completedBestCalls": 100,
+    "interruptedBestCalls": 0,
+    "interruptedBeforeBest": 0,
+    "connectedTwinLeavesEliminated": 0,
+    "repackAttempts": 16,
+    "repackGeneratorMs": 0.5006669999999644,
+    "upstreamAttempts": 8
+  }
+}

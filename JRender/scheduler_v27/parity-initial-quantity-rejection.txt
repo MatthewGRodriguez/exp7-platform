@@ -1,0 +1,9 @@
+/Users/user-rodri/Home/Dev/JRender/scheduler_v27/jfactor-calendar.js:10
+function select(input,candidates,opt={}){for(const t of input.tasks)for(const o of t.options)for(const q of Object.values(o.resources))if(!Number.isSafeInteger(q)||q<=0)throw Error("UNSUPPORTED present nonpositive/noninteger resource quantity; absent meanszero");const start=performance.now(),model={...input,byId:input.byId||Object.fromEntries(input.tasks.map(t=>[t.id,t]))},stats={outerBestCalls:0,nestedSimulatedBestCalls:0,actionValidateCalls:0,groupValidateCalls:0,globalObjectiveCalls:0,feasibleScenarioEvaluations:0,offeredScenarios:candidates.length,leafActions:0,joyCount:0,liveResourceWrites:0,activeSimulationDepth:0,maxSimulationDepth:0},deadline=start+(opt.ms??400);let best=null,bestVec=null,bestIndex=null,stopped=null;
+                                                                                                                                                                               ^
+
+Error: UNSUPPORTED present nonpositive/noninteger resource quantity; absent meanszero
+    at Object.select (/Users/user-rodri/Home/Dev/JRender/scheduler_v27/jfactor-calendar.js:10:176)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v27/parity-tests.mjs:1:1946
+
+Node.js v24.13.0

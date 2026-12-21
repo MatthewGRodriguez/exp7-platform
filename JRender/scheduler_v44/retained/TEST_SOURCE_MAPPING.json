@@ -1,0 +1,26 @@
+[
+  {
+    "source": "scheduler_v41/native-tests.mjs",
+    "originalSHA256": "41c34c72f2aeb3f6f296d0c383f8b63f206687733cb60c22ee48803235457dd6",
+    "copy": "scheduler_v44/retained/native-tests.mjs",
+    "change": "Relative imports/Java classpath only, so cwd/output is unique retained directory; original tests unchanged."
+  },
+  {
+    "source": "scheduler_v41/large-parity.mjs",
+    "originalSHA256": "00494d9c958cc09536278b9768fedf20ea22f0559806fde4abc06b3210321015",
+    "copy": "scheduler_v44/retained/large-parity.mjs",
+    "change": "Relative imports/Java classpath only, so cwd/output is unique retained directory; original tests unchanged."
+  },
+  {
+    "source": "scheduler_v41/jvm-parity.mjs",
+    "originalSHA256": "8dd869b14606df0b07d55ae40df637684a4f61bc2e08378a2cf625954539f8fb",
+    "copy": "scheduler_v44/retained/jvm-parity.mjs",
+    "change": "Relative imports/Java classpath only, so cwd/output is unique retained directory; original tests unchanged."
+  },
+  {
+    "source": "scheduler_v41/jvm-v39-observed-fullassert.mjs",
+    "originalSHA256": "73fff23e4caf6ba312cf49c32c95b35d958d017eabd4f60926e8f84fd57fc01d",
+    "copy": "scheduler_v44/retained/jvm-v39-observed-fullassert.mjs",
+    "change": "Relative imports/Java classpath only, so cwd/output is unique retained directory; original tests unchanged."
+  }
+]

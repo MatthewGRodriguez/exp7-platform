@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "checks": 6547,
+  "rows": [
+    {
+      "durations": [
+        15,
+        45,
+        30
+      ],
+      "internalCount": "336",
+      "allUnranked": 336
+    },
+    {
+      "durations": [
+        45,
+        15,
+        60
+      ],
+      "internalCount": "208",
+      "allUnranked": 208
+    }
+  ],
+  "memory": [
+    {
+      "queries": 300,
+      "heapMB": 5.527427673339844,
+      "cache": 4,
+      "signatures": 12,
+      "completedCounts": 300
+    },
+    {
+      "queries": 1200,
+      "heapMB": 5.547279357910156,
+      "cache": 4,
+      "signatures": 12,
+      "completedCounts": 1200
+    },
+    {
+      "queries": 3000,
+      "heapMB": 5.543266296386719,
+      "cache": 4,
+      "signatures": 12,
+      "completedCounts": 3000
+    }
+  ],
+  "infeasibleConditionedCycle": true,
+  "scope": "Positivequantity subset, nonmultiple durations oncommon startgrid; countcache finite-model leakdiagnostic not universalmemoryclaim"
+}

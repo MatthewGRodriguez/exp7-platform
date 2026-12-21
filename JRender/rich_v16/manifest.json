@@ -1,0 +1,12 @@
+{
+  "version": 16,
+  "sha256": "7cc80dd66ab12d3ca7edb98b898f97b589c1737b174e0d193d4a6607e3f437f8",
+  "bytes": 1496976,
+  "inputV15": "9cba227d1af921b1400a632696230823a4bea581bb5ed789073aba341a68030b",
+  "changedScriptIndices": [
+    19
+  ],
+  "originalEngineAndRendererExact": true,
+  "newAuditRecordsAtSeed": 0,
+  "scope": "fresh synthetic sample construction plus revision-cached visible path inspectors (no algorithm changes)"
+}

@@ -1,0 +1,6 @@
+41 v18-live-open [468,664,0,0] nodes 74804 ok
+41 v20-live-open [468,664,0,0] nodes 76930 ok
+42 v20-live-open [472,661,0,0] nodes 75623 ok
+42 v18-live-open [472,661,0,0] nodes 67579 ok
+43 v18-live-open [468,680,0,0] nodes 69542 ok
+43 v20-live-open [468,680,0,0] nodes 68401 ok

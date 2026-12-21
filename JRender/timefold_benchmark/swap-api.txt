@@ -1,0 +1,25 @@
+Compiled from "SwapMoveSelectorConfig.java"
+public final class ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig extends ai.timefold.solver.core.config.heuristic.selector.move.MoveSelectorConfig<ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig> implements ai.timefold.solver.core.config.heuristic.selector.move.NearbyAutoConfigurationEnabled<ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig> {
+  public static final java.lang.String XML_ELEMENT_NAME;
+  public ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig();
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig getEntitySelectorConfig();
+  public void setEntitySelectorConfig(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig);
+  public ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig getSecondaryEntitySelectorConfig();
+  public void setSecondaryEntitySelectorConfig(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig);
+  public java.util.List<java.lang.String> getVariableNameIncludeList();
+  public void setVariableNameIncludeList(java.util.List<java.lang.String>);
+  public ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig withEntitySelectorConfig(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig);
+  public ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig withSecondaryEntitySelectorConfig(ai.timefold.solver.core.config.heuristic.selector.entity.EntitySelectorConfig);
+  public ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig withVariableNameIncludes(java.lang.String...);
+  public ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig inherit(ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig);
+  public ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig copyConfig();
+  public void visitReferencedClasses(java.util.function.Consumer<java.lang.Class<?>>);
+  public ai.timefold.solver.core.config.heuristic.selector.move.generic.SwapMoveSelectorConfig enableNearbySelection(java.lang.Class<? extends ai.timefold.solver.core.impl.heuristic.selector.common.nearby.NearbyDistanceMeter<?, ?>>, java.util.random.RandomGenerator);
+  public boolean hasNearbySelectionConfig();
+  public boolean canEnableNearbyInMixedModels();
+  public java.lang.String toString();
+  public ai.timefold.solver.core.config.heuristic.selector.move.MoveSelectorConfig inherit(ai.timefold.solver.core.config.heuristic.selector.move.MoveSelectorConfig);
+  public ai.timefold.solver.core.config.AbstractConfig copyConfig();
+  public ai.timefold.solver.core.config.AbstractConfig inherit(ai.timefold.solver.core.config.AbstractConfig);
+  public ai.timefold.solver.core.config.heuristic.selector.move.MoveSelectorConfig enableNearbySelection(java.lang.Class, java.util.random.RandomGenerator);
+}

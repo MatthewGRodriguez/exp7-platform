@@ -1,0 +1,1105 @@
+{
+  "ok": true,
+  "models": 9,
+  "rows": [
+    {
+      "id": "calendar-oracle-0",
+      "phase": "oracle score",
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "result": {
+        "dataset": "calendar-oracle-0",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "id": "a",
+            "ref": "item:a_1",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "b": {
+            "id": "b",
+            "ref": "item:b_0",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          }
+        },
+        "buildMs": 245.047084,
+        "solveMs": 30.288291,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 1.09025,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 28043584
+      }
+    },
+    {
+      "id": "calendar-oracle-0",
+      "phase": "actual solver",
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "precedence:b->a"
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "dataset": "calendar-oracle-0",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "id": "a",
+            "ref": "item:a_1",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          },
+          "b": {
+            "id": "b",
+            "ref": "item:b_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 12.238916,
+        "solveMs": 420.460917,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.534125,
+        "score": "[-1]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          -1
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 7263592
+      }
+    },
+    {
+      "id": "calendar-oracle-1",
+      "phase": "oracle score",
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "result": {
+        "dataset": "calendar-oracle-1",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "x": {
+            "id": "x",
+            "ref": "item:x_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "y": {
+            "id": "y",
+            "ref": "item:y_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 11.183875,
+        "solveMs": 0.54325,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.151709,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 8836456
+      }
+    },
+    {
+      "id": "calendar-oracle-1",
+      "phase": "actual solver",
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "dataset": "calendar-oracle-1",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "x": {
+            "id": "x",
+            "ref": "item:x_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "y": {
+            "id": "y",
+            "ref": "item:y_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 10.05725,
+        "solveMs": 403.351375,
+        "firstFeasibleMs": 3.956084,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.073042,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 7267304
+      }
+    },
+    {
+      "id": "calendar-oracle-2",
+      "phase": "oracle score",
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "result": {
+        "dataset": "calendar-oracle-2",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "x": {
+            "id": "x",
+            "ref": "item:x_0",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          },
+          "y": {
+            "id": "y",
+            "ref": "item:y_0",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          }
+        },
+        "buildMs": 6.9885,
+        "solveMs": 0.274209,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.118833,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 8416928
+      }
+    },
+    {
+      "id": "calendar-oracle-2",
+      "phase": "actual solver",
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "dataset": "calendar-oracle-2",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "x": {
+            "id": "x",
+            "ref": "item:x_0",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          },
+          "y": {
+            "id": "y",
+            "ref": "item:y_0",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          }
+        },
+        "buildMs": 6.942542,
+        "solveMs": 401.538417,
+        "firstFeasibleMs": 2.755583,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.068416,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 72348280
+      }
+    },
+    {
+      "id": "calendar-oracle-3",
+      "phase": "actual solver",
+      "oracle": null,
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "resource availability:x:person"
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "dataset": "calendar-oracle-3",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "x": {
+            "id": "x",
+            "ref": "item:x_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "y": {
+            "id": "y",
+            "ref": "item:y_0",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          }
+        },
+        "buildMs": 6.580042,
+        "solveMs": 400.912792,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.054667,
+        "score": "[-1]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          -1
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 17828640
+      }
+    },
+    {
+      "id": "calendar-oracle-4",
+      "phase": "oracle score",
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "result": {
+        "dataset": "calendar-oracle-4",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "u": {
+            "id": "u",
+            "ref": "item:u_0",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          },
+          "v": {
+            "id": "v",
+            "ref": "item:v_1",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 5.91475,
+        "solveMs": 0.614375,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.1065,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 18877216
+      }
+    },
+    {
+      "id": "calendar-oracle-4",
+      "phase": "actual solver",
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "dataset": "calendar-oracle-4",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "u": {
+            "id": "u",
+            "ref": "item:u_1",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "v": {
+            "id": "v",
+            "ref": "item:v_0",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          }
+        },
+        "buildMs": 4.095792,
+        "solveMs": 401.062875,
+        "firstFeasibleMs": 45.767375,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.060459,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 76078928
+      }
+    },
+    {
+      "id": "calendar-oracle-5",
+      "phase": "oracle score",
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "result": {
+        "dataset": "calendar-oracle-5",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "t0": {
+            "id": "t0",
+            "ref": "item:t0_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t1": {
+            "id": "t1",
+            "ref": "item:t1_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t2": {
+            "id": "t2",
+            "ref": "item:t2_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 6.532,
+        "solveMs": 0.163041,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.054584,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 77127504
+      }
+    },
+    {
+      "id": "calendar-oracle-5",
+      "phase": "actual solver",
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "dataset": "calendar-oracle-5",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "t0": {
+            "id": "t0",
+            "ref": "item:t0_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t1": {
+            "id": "t1",
+            "ref": "item:t1_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t2": {
+            "id": "t2",
+            "ref": "item:t2_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 4.621334,
+        "solveMs": 2.551959,
+        "firstFeasibleMs": 2.351042,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.053208,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 79224656
+      }
+    },
+    {
+      "id": "calendar-oracle-6",
+      "phase": "oracle score",
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "result": {
+        "dataset": "calendar-oracle-6",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "t0": {
+            "id": "t0",
+            "ref": "item:t0_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t1": {
+            "id": "t1",
+            "ref": "item:t1_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t2": {
+            "id": "t2",
+            "ref": "item:t2_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t3": {
+            "id": "t3",
+            "ref": "item:t3_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 4.386,
+        "solveMs": 0.151292,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.059916,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 80273232
+      }
+    },
+    {
+      "id": "calendar-oracle-6",
+      "phase": "actual solver",
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "dataset": "calendar-oracle-6",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "t0": {
+            "id": "t0",
+            "ref": "item:t0_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t1": {
+            "id": "t1",
+            "ref": "item:t1_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t2": {
+            "id": "t2",
+            "ref": "item:t2_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t3": {
+            "id": "t3",
+            "ref": "item:t3_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 5.196833,
+        "solveMs": 2.23525,
+        "firstFeasibleMs": 2.037875,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.062834,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 82894672
+      }
+    },
+    {
+      "id": "calendar-oracle-7",
+      "phase": "oracle score",
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "result": {
+        "dataset": "calendar-oracle-7",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "t0": {
+            "id": "t0",
+            "ref": "item:t0_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t1": {
+            "id": "t1",
+            "ref": "item:t1_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t2": {
+            "id": "t2",
+            "ref": "item:t2_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t3": {
+            "id": "t3",
+            "ref": "item:t3_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t4": {
+            "id": "t4",
+            "ref": "item:t4_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 3.974833,
+        "solveMs": 0.165417,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.062208,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 83943248
+      }
+    },
+    {
+      "id": "calendar-oracle-7",
+      "phase": "actual solver",
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "result": {
+        "dataset": "calendar-oracle-7",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "t0": {
+            "id": "t0",
+            "ref": "item:t0_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t1": {
+            "id": "t1",
+            "ref": "item:t1_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t2": {
+            "id": "t2",
+            "ref": "item:t2_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t3": {
+            "id": "t3",
+            "ref": "item:t3_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          },
+          "t4": {
+            "id": "t4",
+            "ref": "item:t4_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 4.148875,
+        "solveMs": 4.067,
+        "firstFeasibleMs": 3.857834,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.062,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 86564688
+      }
+    },
+    {
+      "id": "calendar-oracle-8",
+      "phase": "oracle score",
+      "oracle": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "result": {
+        "dataset": "calendar-oracle-8",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "rank": {
+            "id": "rank",
+            "ref": "item:rank_1",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          },
+          "other": {
+            "id": "other",
+            "ref": "item:other_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 4.071666,
+        "solveMs": 0.163084,
+        "firstFeasibleMs": null,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.063875,
+        "score": "[0]hard/[-1099511627775/0/-1/-34359738338]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1099511627775,
+          0,
+          1,
+          34359738338
+        ],
+        "complete": true,
+        "heapUsed": 87613264
+      }
+    },
+    {
+      "id": "calendar-oracle-8",
+      "phase": "actual solver",
+      "oracle": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          1099511627775,
+          0,
+          1,
+          34359738338
+        ]
+      },
+      "result": {
+        "dataset": "calendar-oracle-8",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "rank": {
+            "id": "rank",
+            "ref": "item:rank_1",
+            "start": 1800000,
+            "resources": {
+              "person": 1
+            },
+            "end": 3600000
+          },
+          "other": {
+            "id": "other",
+            "ref": "item:other_0",
+            "start": 0,
+            "resources": {
+              "person": 1
+            },
+            "end": 1800000
+          }
+        },
+        "buildMs": 3.227166,
+        "solveMs": 401.288125,
+        "firstFeasibleMs": 1.979542,
+        "variant": "timefold-tabu-joint",
+        "scoreCheckMs": 0.067541,
+        "score": "[0]hard/[-1099511627775/0/-1/-34359738338]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1099511627775,
+          0,
+          1,
+          34359738338
+        ],
+        "complete": true,
+        "heapUsed": 73766816
+      }
+    }
+  ]
+}

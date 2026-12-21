@@ -1,0 +1,55 @@
+{
+  "error": "Error: independent oracle family 2\n    at check (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v19/planner_tests.mjs:2:367)\n    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v19/planner_tests.mjs:7:1064",
+  "results": [
+    {
+      "name": "15 real tabs preserve all14 original/experimental views",
+      "ok": true
+    },
+    {
+      "name": "new native planner and collab panels no initialization error",
+      "ok": true
+    },
+    {
+      "name": "Chicago DST spring gap rejected",
+      "ok": true
+    },
+    {
+      "name": "Chicago DST fall ambiguity rejected",
+      "ok": true
+    },
+    {
+      "name": "explicit DST offsets distinguish repeated local hour",
+      "ok": true
+    },
+    {
+      "name": "April Chicago correct CDT offset",
+      "ok": true
+    },
+    {
+      "name": "joint alternative/sequencing finds feasible non-top choice",
+      "ok": true
+    },
+    {
+      "name": "tiny exhaustive independent oracle matches proven objective",
+      "ok": true,
+      "enumerated": 40,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "true greedy first fit fails where combinatorial repair succeeds",
+      "ok": true
+    },
+    {
+      "name": "independent oracle family 2",
+      "ok": false
+    }
+  ],
+  "timings": [],
+  "Qerrors": [],
+  "COerrors": []
+}

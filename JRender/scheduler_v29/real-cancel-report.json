@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "checks": 3,
+  "rows": [
+    {
+      "variant": "cache-only",
+      "immediate": false,
+      "model": "heldout-tight-128",
+      "complete": true,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "apiResponseMs": 57.34325000000001,
+      "cleanupMs": 60.580291999999986,
+      "pids": [
+        46849,
+        46859
+      ],
+      "errorExpectedFromKilledService": "serviceexit null SIGTERM"
+    },
+    {
+      "variant": "timefold-dla",
+      "immediate": false,
+      "model": "heldout-tight-128",
+      "complete": true,
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "apiResponseMs": 55.31104200000004,
+      "cleanupMs": 73.277917,
+      "pids": [
+        46864,
+        46874
+      ],
+      "errorExpectedFromKilledService": "serviceexit 143 null"
+    },
+    {
+      "variant": "v27",
+      "immediate": true,
+      "model": "v25-observed-tight-family-scaled-1000",
+      "complete": false,
+      "objective": null,
+      "apiResponseMs": 2.0572499999999536,
+      "cleanupMs": 5.124459000000002,
+      "pids": [
+        46879,
+        46889
+      ],
+      "errorExpectedFromKilledService": "IPC EPIPE"
+    }
+  ],
+  "note": "Explicit manualcancel hard-stops owned services inclpendinglargeIPC. Cached external certifiedsnapshot retained. Services must be re-created afterwards. Deadline cancellation instead cooperative and keeps warm services."
+}

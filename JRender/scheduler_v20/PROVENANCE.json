@@ -1,0 +1,12 @@
+{
+  "timeChicago": "2026-11-07T07:27:16.938401-06:00",
+  "engineUnchanged": true,
+  "timefold": {
+    "../scheduler_v18/target/dependency/timefold-solver-core-2.8.0.jar": "64f3b1bd4fa65807b799a87beddb8d7ff46cd1b16b2e78f8f5bd1f1f008788d4",
+    "../scheduler_v18/target/classes/bench/Main.class": "0738e2cffa8b8b2f526376f7463e613d755ad59ebc585cc992a07a5ad4d12d69"
+  },
+  "java": "java version \"22.0.2\" 2024-07-16\nJava(TM) SE Runtime Environment (build 22.0.2+9-70)\nJava HotSpot(TM) 64-Bit Server VM (build 22.0.2+9-70, mixed mode, sharing)\n",
+  "candidateSHA256": "f26730740137cc020ff545f8401375bb7aa86a97f89f597ab0bb1fa081235014",
+  "datasetSHA256": "eea49792a85124b5aa4ee3022d7914f9ac05d684f8611bd6a629f2a08918fcb3",
+  "sourceFreezeExact": true
+}

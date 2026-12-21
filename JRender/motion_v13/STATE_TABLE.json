@@ -1,0 +1,44 @@
+{
+  "baseMotion": "original-edge-state-config.json (all21 original edges; all18 v12 script bodies unchanged)",
+  "depth": "slab-config.json",
+  "states": [
+    {
+      "name": "ready/ambient",
+      "front": "stationary unless input",
+      "side": "original pxRo/pxRi69s linear source keyframes"
+    },
+    {
+      "name": "pointer tracking",
+      "front": "outer +.9676px, inner -.7697px per unit view",
+      "side": "source back-front differential .6421/.9035px plus ambient"
+    },
+    {
+      "name": "scroll tilt",
+      "front": "clamp(pointerY + velocity), velocity += dy*.012,260ms decay, stop .004",
+      "side": "same view + original ring-only ambient"
+    },
+    {
+      "name": "drag frozen",
+      "front": "last view held",
+      "side": "phase paused; no ambient RAF"
+    },
+    {
+      "name": "form rest",
+      "front": "identity parallax; original TextField/IME ownership",
+      "side": "off while original authoring fields exist"
+    },
+    {
+      "name": "hidden/inactive/loading",
+      "front": "no animation work",
+      "side": "one union pause clock, resume same phase"
+    },
+    {
+      "name": "reduced",
+      "front": "no parallax; v12 reduced zero transforms/transitions",
+      "side": "off; no ambient RAF"
+    }
+  ],
+  "light": "unchanged original single AREA DISK az90/elev50 size300 distance600; original traced per-side RGBA",
+  "geometry": "existing rounded panels/rows + logical month/plan union of existing drawn bounds, side-only card1 model, no new background fill",
+  "backdrop": "fixed; no tiger graphic or platter transplanted"
+}

@@ -1,0 +1,7200 @@
+[
+  {
+    "id": "heldout-30-202611071",
+    "tasks": [
+      {
+        "id": "node_4nwk54_0",
+        "name": "Heldout branch 0",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "node_aufagi_1",
+        "name": "Heldout branch 1",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [
+              "item:node_4nwk54_0#activeCliff"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_4nwk54_0",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_4nwk54_0"
+        ]
+      },
+      {
+        "id": "node_6ejftf_2",
+        "name": "Heldout branch 2",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_4nwk54_0",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_4nwk54_0"
+        ]
+      },
+      {
+        "id": "node_dbc5sv_3",
+        "name": "Heldout branch 3",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [
+              "item:node_4nwk54_0#publicBeach"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_4nwk54_0",
+        "userPick": null,
+        "pref": "item:mobility_walk",
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_4nwk54_0"
+        ]
+      },
+      {
+        "id": "node_8l9h1p_4",
+        "name": "Heldout branch 4",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_aufagi_1",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_aufagi_1"
+        ]
+      },
+      {
+        "id": "node_fr838r_5",
+        "name": "Heldout branch 5",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [
+              "item:node_aufagi_1#privateCab"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_aufagi_1",
+        "userPick": null,
+        "pref": "item:car_share",
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_aufagi_1"
+        ]
+      },
+      {
+        "id": "node_ebmhkp_6",
+        "name": "Heldout branch 6",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_aufagi_1",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_aufagi_1"
+        ]
+      },
+      {
+        "id": "node_6xdhip_7",
+        "name": "Heldout branch 7",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_6ejftf_2",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_6ejftf_2"
+        ]
+      },
+      {
+        "id": "node_37vnkk_8",
+        "name": "Heldout branch 8",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_6ejftf_2",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_6ejftf_2"
+        ]
+      },
+      {
+        "id": "node_8olrrl_9",
+        "name": "Heldout branch 9",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_6ejftf_2",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_6ejftf_2"
+        ]
+      },
+      {
+        "id": "node_gcb3ok_10",
+        "name": "Heldout branch 10",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_dbc5sv_3",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_dbc5sv_3"
+        ]
+      },
+      {
+        "id": "node_d50yv2_11",
+        "name": "Heldout branch 11",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [
+              "item:node_dbc5sv_3#activeBike"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_dbc5sv_3",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_dbc5sv_3"
+        ]
+      },
+      {
+        "id": "node_bv8uul_12",
+        "name": "Heldout branch 12",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_dbc5sv_3",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_dbc5sv_3"
+        ]
+      },
+      {
+        "id": "node_anywf8_13",
+        "name": "Heldout branch 13",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_8l9h1p_4",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_8l9h1p_4"
+        ]
+      },
+      {
+        "id": "node_6fddpz_14",
+        "name": "Heldout branch 14",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_8l9h1p_4",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_8l9h1p_4"
+        ]
+      },
+      {
+        "id": "node_fcmne3_15",
+        "name": "Heldout branch 15",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [
+              "item:node_8l9h1p_4#earlyMusic"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_8l9h1p_4",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_8l9h1p_4"
+        ]
+      },
+      {
+        "id": "node_1li1z2_16",
+        "name": "Heldout branch 16",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "node_3jt5kz_17",
+        "name": "Heldout branch 17",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_1li1z2_16",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_1li1z2_16"
+        ]
+      },
+      {
+        "id": "node_6s2tc3_18",
+        "name": "Heldout branch 18",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_1li1z2_16",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_1li1z2_16"
+        ]
+      },
+      {
+        "id": "node_acj8gx_19",
+        "name": "Heldout branch 19",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_1li1z2_16",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_1li1z2_16"
+        ]
+      },
+      {
+        "id": "node_3n76mp_20",
+        "name": "Heldout branch 20",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [
+              "item:node_3jt5kz_17#publicScenic"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_3jt5kz_17",
+        "userPick": null,
+        "pref": "item:car_share",
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_3jt5kz_17"
+        ]
+      },
+      {
+        "id": "node_bwaefx_21",
+        "name": "Heldout branch 21",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_3jt5kz_17",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_3jt5kz_17"
+        ]
+      },
+      {
+        "id": "node_572lv6_22",
+        "name": "Heldout branch 22",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_3jt5kz_17",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_3jt5kz_17"
+        ]
+      },
+      {
+        "id": "node_bid82i_23",
+        "name": "Heldout branch 23",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_6s2tc3_18",
+        "userPick": null,
+        "pref": "item:stay_spa",
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_6s2tc3_18"
+        ]
+      },
+      {
+        "id": "node_jenfy_24",
+        "name": "Heldout branch 24",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_6s2tc3_18",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_6s2tc3_18"
+        ]
+      },
+      {
+        "id": "node_dlxmrn_25",
+        "name": "Heldout branch 25",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_6s2tc3_18",
+        "userPick": null,
+        "pref": "item:stay_spa",
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_6s2tc3_18"
+        ]
+      },
+      {
+        "id": "node_44dzt4_26",
+        "name": "Heldout branch 26",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_acj8gx_19",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_acj8gx_19"
+        ]
+      },
+      {
+        "id": "node_az8cz4_27",
+        "name": "Heldout branch 27",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_acj8gx_19",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_acj8gx_19"
+        ]
+      },
+      {
+        "id": "node_bu0p8z_28",
+        "name": "Heldout branch 28",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_acj8gx_19",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_acj8gx_19"
+        ]
+      },
+      {
+        "id": "node_gdvik2_29",
+        "name": "Heldout branch 29",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_3n76mp_20",
+        "userPick": null,
+        "pref": "item:keepsakes_postcard",
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_3n76mp_20"
+        ]
+      }
+    ],
+    "resources": {
+      "person": {
+        "capacity": 1,
+        "availability": [
+          [
+            1807160400000,
+            1807196400000
+          ],
+          [
+            1807246800000,
+            1807282800000
+          ],
+          [
+            1807333200000,
+            1807369200000
+          ],
+          [
+            1807419600000,
+            1807455600000
+          ],
+          [
+            1807506000000,
+            1807542000000
+          ],
+          [
+            1807592400000,
+            1807628400000
+          ],
+          [
+            1807678800000,
+            1807714800000
+          ],
+          [
+            1807765200000,
+            1807801200000
+          ]
+        ]
+      },
+      "workshop": {
+        "capacity": 2,
+        "availability": [
+          [
+            1807160400000,
+            1807196400000
+          ],
+          [
+            1807246800000,
+            1807282800000
+          ],
+          [
+            1807333200000,
+            1807369200000
+          ],
+          [
+            1807419600000,
+            1807455600000
+          ],
+          [
+            1807506000000,
+            1807542000000
+          ],
+          [
+            1807592400000,
+            1807628400000
+          ],
+          [
+            1807678800000,
+            1807714800000
+          ],
+          [
+            1807765200000,
+            1807801200000
+          ]
+        ]
+      }
+    },
+    "horizon": [
+      1807160400000,
+      1807851600000
+    ],
+    "step": 30,
+    "revision": 7,
+    "diagnostics": [],
+    "heldoutSeed": 202611071
+  },
+  {
+    "id": "heldout-60-202611072",
+    "tasks": [
+      {
+        "id": "node_65wnm5_0",
+        "name": "Heldout branch 0",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "node_5bui6c_1",
+        "name": "Heldout branch 1",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_65wnm5_0",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_65wnm5_0"
+        ]
+      },
+      {
+        "id": "node_ivxds_2",
+        "name": "Heldout branch 2",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_65wnm5_0",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_65wnm5_0"
+        ]
+      },
+      {
+        "id": "node_38n0e7_3",
+        "name": "Heldout branch 3",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_65wnm5_0",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_65wnm5_0"
+        ]
+      },
+      {
+        "id": "node_dvxpiw_4",
+        "name": "Heldout branch 4",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_5bui6c_1",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_5bui6c_1"
+        ]
+      },
+      {
+        "id": "node_4v2emh_5",
+        "name": "Heldout branch 5",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_5bui6c_1",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_5bui6c_1"
+        ]
+      },
+      {
+        "id": "node_2fbk33_6",
+        "name": "Heldout branch 6",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [
+              "item:node_5bui6c_1#privateCab"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_5bui6c_1",
+        "userPick": null,
+        "pref": "item:stay_spa",
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_5bui6c_1"
+        ]
+      },
+      {
+        "id": "node_7wvyjl_7",
+        "name": "Heldout branch 7",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_ivxds_2",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_ivxds_2"
+        ]
+      },
+      {
+        "id": "node_4kk8z5_8",
+        "name": "Heldout branch 8",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [
+              "item:node_ivxds_2#guided"
+            ],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_ivxds_2",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_ivxds_2"
+        ]
+      },
+      {
+        "id": "node_aouux9_9",
+        "name": "Heldout branch 9",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_ivxds_2",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_ivxds_2"
+        ]
+      },
+      {
+        "id": "node_52r1oy_10",
+        "name": "Heldout branch 10",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_38n0e7_3",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_38n0e7_3"
+        ]
+      },
+      {
+        "id": "node_418d64_11",
+        "name": "Heldout branch 11",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_38n0e7_3",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_38n0e7_3"
+        ]
+      },
+      {
+        "id": "node_ahis4u_12",
+        "name": "Heldout branch 12",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_38n0e7_3",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_38n0e7_3"
+        ]
+      },
+      {
+        "id": "node_73gwgg_13",
+        "name": "Heldout branch 13",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_dvxpiw_4",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_dvxpiw_4"
+        ]
+      },
+      {
+        "id": "node_e32pe8_14",
+        "name": "Heldout branch 14",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [
+              "item:node_dvxpiw_4#handsPottery"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_dvxpiw_4",
+        "userPick": null,
+        "pref": "item:discovery_sketch",
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_dvxpiw_4"
+        ]
+      },
+      {
+        "id": "node_2xrgqe_15",
+        "name": "Heldout branch 15",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_dvxpiw_4",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807160400000,
+            1807506000000
+          ]
+        ],
+        "deadline": 1807506000000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_dvxpiw_4"
+        ]
+      },
+      {
+        "id": "node_5ijbrw_16",
+        "name": "Heldout branch 16",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "node_8sosub_17",
+        "name": "Heldout branch 17",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_5ijbrw_16",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_5ijbrw_16"
+        ]
+      },
+      {
+        "id": "node_kifx6_18",
+        "name": "Heldout branch 18",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_5ijbrw_16",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_5ijbrw_16"
+        ]
+      },
+      {
+        "id": "node_7yrpbi_19",
+        "name": "Heldout branch 19",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_5ijbrw_16",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_5ijbrw_16"
+        ]
+      },
+      {
+        "id": "node_e3vnao_20",
+        "name": "Heldout branch 20",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_8sosub_17",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_8sosub_17"
+        ]
+      },
+      {
+        "id": "node_dbs9sk_21",
+        "name": "Heldout branch 21",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_8sosub_17",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_8sosub_17"
+        ]
+      },
+      {
+        "id": "node_w7mit_22",
+        "name": "Heldout branch 22",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_8sosub_17",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_8sosub_17"
+        ]
+      },
+      {
+        "id": "node_fcll5p_23",
+        "name": "Heldout branch 23",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_kifx6_18",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_kifx6_18"
+        ]
+      },
+      {
+        "id": "node_ekbqii_24",
+        "name": "Heldout branch 24",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_kifx6_18",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_kifx6_18"
+        ]
+      },
+      {
+        "id": "node_fs8fft_25",
+        "name": "Heldout branch 25",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_kifx6_18",
+        "userPick": null,
+        "pref": "item:learning_talk",
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_kifx6_18"
+        ]
+      },
+      {
+        "id": "node_7we8ue_26",
+        "name": "Heldout branch 26",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_7yrpbi_19",
+        "userPick": null,
+        "pref": "item:food_tasting",
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_7yrpbi_19"
+        ]
+      },
+      {
+        "id": "node_8bbsah_27",
+        "name": "Heldout branch 27",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_7yrpbi_19",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_7yrpbi_19"
+        ]
+      },
+      {
+        "id": "node_cgia61_28",
+        "name": "Heldout branch 28",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_7yrpbi_19",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_7yrpbi_19"
+        ]
+      },
+      {
+        "id": "node_1l8n5q_29",
+        "name": "Heldout branch 29",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_e3vnao_20",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_e3vnao_20"
+        ]
+      },
+      {
+        "id": "node_da06kw_30",
+        "name": "Heldout branch 30",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_e3vnao_20",
+        "userPick": null,
+        "pref": "item:mobility_walk",
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_e3vnao_20"
+        ]
+      },
+      {
+        "id": "node_1xxoee_31",
+        "name": "Heldout branch 31",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_e3vnao_20",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807506000000,
+            1807851600000
+          ]
+        ],
+        "deadline": 1807851600000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_e3vnao_20"
+        ]
+      },
+      {
+        "id": "node_esuc3f_32",
+        "name": "Heldout branch 32",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "node_bu73xz_33",
+        "name": "Heldout branch 33",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [
+              "item:node_esuc3f_32#publicRail"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_esuc3f_32",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_esuc3f_32"
+        ]
+      },
+      {
+        "id": "node_c82b7_34",
+        "name": "Heldout branch 34",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_esuc3f_32",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_esuc3f_32"
+        ]
+      },
+      {
+        "id": "node_flhe32_35",
+        "name": "Heldout branch 35",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_esuc3f_32",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_esuc3f_32"
+        ]
+      },
+      {
+        "id": "node_2dni5_36",
+        "name": "Heldout branch 36",
+        "options": [
+          {
+            "ref": "item:return_route_rail",
+            "duration": 240,
+            "rank": 1,
+            "score": 8.13809523809524,
+            "key": "publicRail",
+            "needs": [
+              "item:node_bu73xz_33#handsCeramic"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_coach",
+            "duration": 420,
+            "rank": 3,
+            "score": 5.067460317460317,
+            "key": "publicCoach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_scenic",
+            "duration": 360,
+            "rank": 0,
+            "score": 8.936507936507937,
+            "key": "publicScenic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_share",
+            "duration": 240,
+            "rank": 2,
+            "score": 7.113492063492063,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:return_route_flight",
+            "duration": 120,
+            "rank": 4,
+            "score": 3.3777777777777764,
+            "key": "privateFlight",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_bu73xz_33",
+        "userPick": null,
+        "pref": "item:return_route_flight",
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_bu73xz_33"
+        ]
+      },
+      {
+        "id": "node_g24958_37",
+        "name": "Heldout branch 37",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [
+              "item:node_bu73xz_33#handsJournal"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_bu73xz_33",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_bu73xz_33"
+        ]
+      },
+      {
+        "id": "node_ewh4x0_38",
+        "name": "Heldout branch 38",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_bu73xz_33",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_bu73xz_33"
+        ]
+      },
+      {
+        "id": "node_e6ldge_39",
+        "name": "Heldout branch 39",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_c82b7_34",
+        "userPick": null,
+        "pref": "item:mobility_walk",
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_c82b7_34"
+        ]
+      },
+      {
+        "id": "node_1bmvq_40",
+        "name": "Heldout branch 40",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_c82b7_34",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_c82b7_34"
+        ]
+      },
+      {
+        "id": "node_apo2ak_41",
+        "name": "Heldout branch 41",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_c82b7_34",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_c82b7_34"
+        ]
+      },
+      {
+        "id": "node_2h79k8_42",
+        "name": "Heldout branch 42",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_flhe32_35",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_flhe32_35"
+        ]
+      },
+      {
+        "id": "node_1m4w43_43",
+        "name": "Heldout branch 43",
+        "options": [
+          {
+            "ref": "item:stay_courtyard",
+            "duration": 60,
+            "rank": 2,
+            "score": 7.490170940170941,
+            "key": "sharedCourtyard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_harbor",
+            "duration": 60,
+            "rank": 1,
+            "score": 8.070085470085468,
+            "key": "privateHarbor",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_bunk",
+            "duration": 60,
+            "rank": 4,
+            "score": 1.9521367521367519,
+            "key": "sharedBunk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_farm",
+            "duration": 120,
+            "rank": 0,
+            "score": 8.573076923076924,
+            "key": "sharedFarm",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:stay_spa",
+            "duration": 60,
+            "rank": 3,
+            "score": 5.111111111111111,
+            "key": "privateSpa",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_flhe32_35",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_flhe32_35"
+        ]
+      },
+      {
+        "id": "node_c8wk2t_44",
+        "name": "Heldout branch 44",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_flhe32_35",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_flhe32_35"
+        ]
+      },
+      {
+        "id": "node_4srv0l_45",
+        "name": "Heldout branch 45",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [
+              "item:node_2dni5_36#publicCoach"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_2dni5_36",
+        "userPick": null,
+        "pref": "item:car_share",
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_2dni5_36"
+        ]
+      },
+      {
+        "id": "node_cxanfd_46",
+        "name": "Heldout branch 46",
+        "options": [
+          {
+            "ref": "item:keepsakes_journal",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.341269841269842,
+            "key": "handsJournal",
+            "needs": [
+              "item:node_2dni5_36#publicRail"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_print",
+            "duration": 120,
+            "rank": 4,
+            "score": 6.555555555555555,
+            "key": "handsPrint",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_recipe",
+            "duration": 60,
+            "rank": 1,
+            "score": 10.126984126984127,
+            "key": "sharedRecipe",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_ceramic",
+            "duration": 60,
+            "rank": 0,
+            "score": 10.134920634920634,
+            "key": "handsCeramic",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:keepsakes_postcard",
+            "duration": 120,
+            "rank": 3,
+            "score": 8.325396825396824,
+            "key": "handsPostcard",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_2dni5_36",
+        "userPick": null,
+        "pref": "item:keepsakes_postcard",
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_2dni5_36"
+        ]
+      },
+      {
+        "id": "node_sh4cc_47",
+        "name": "Heldout branch 47",
+        "options": [
+          {
+            "ref": "item:mobility_tram",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.052287581699346,
+            "key": "publicTram",
+            "needs": [
+              "item:node_2dni5_36#privateFlight"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bus",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.238562091503268,
+            "key": "publicBus",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_bike",
+            "duration": 180,
+            "rank": 2,
+            "score": 7.9183006535947715,
+            "key": "activeBike",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_cab",
+            "duration": 60,
+            "rank": 4,
+            "score": 4.388888888888889,
+            "key": "privateCab",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:mobility_walk",
+            "duration": 240,
+            "rank": 1,
+            "score": 7.944444444444444,
+            "key": "activeWalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_2dni5_36",
+        "userPick": null,
+        "pref": "item:mobility_walk",
+        "windows": [
+          [
+            1807851600000,
+            1808197200000
+          ]
+        ],
+        "deadline": 1808197200000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_2dni5_36"
+        ]
+      },
+      {
+        "id": "node_1if3ls_48",
+        "name": "Heldout branch 48",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": null,
+        "userPick": null,
+        "pref": "item:evening_rest",
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": []
+      },
+      {
+        "id": "node_6iix57_49",
+        "name": "Heldout branch 49",
+        "options": [
+          {
+            "ref": "item:coast_ferry",
+            "duration": 240,
+            "rank": 1,
+            "score": 9.88888888888889,
+            "key": "publicIsland",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_cliff",
+            "duration": 300,
+            "rank": 3,
+            "score": 8.016666666666667,
+            "key": "activeCliff",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_beach",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.216666666666665,
+            "key": "publicBeach",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:coast_hide",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.908333333333335,
+            "key": "quietBirds",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_1if3ls_48",
+        "userPick": null,
+        "pref": "item:coast_hide",
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_1if3ls_48"
+        ]
+      },
+      {
+        "id": "node_5f9v8j_50",
+        "name": "Heldout branch 50",
+        "options": [
+          {
+            "ref": "item:food_market",
+            "duration": 180,
+            "rank": 0,
+            "score": 9.505555555555555,
+            "key": "sharedCooking",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_seafood",
+            "duration": 120,
+            "rank": 2,
+            "score": 8.100000000000001,
+            "key": "restaurantSeafood",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_picnic",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.738888888888889,
+            "key": "outdoorPicnic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_bistro",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.127777777777776,
+            "key": "restaurantVeg",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:food_tasting",
+            "duration": 180,
+            "rank": 3,
+            "score": 8,
+            "key": "restaurantTasting",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_1if3ls_48",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_1if3ls_48"
+        ]
+      },
+      {
+        "id": "node_32p4bi_51",
+        "name": "Heldout branch 51",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_1if3ls_48",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_1if3ls_48"
+        ]
+      },
+      {
+        "id": "node_81mjk4_52",
+        "name": "Heldout branch 52",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_6iix57_49",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_6iix57_49"
+        ]
+      },
+      {
+        "id": "node_9gwz34_53",
+        "name": "Heldout branch 53",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_6iix57_49",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_6iix57_49"
+        ]
+      },
+      {
+        "id": "node_3cmbwq_54",
+        "name": "Heldout branch 54",
+        "options": [
+          {
+            "ref": "item:evening_music",
+            "duration": 120,
+            "rank": 3,
+            "score": 7.4,
+            "key": "earlyMusic",
+            "needs": [
+              "item:node_6iix57_49#quietBirds"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_cinema",
+            "duration": 120,
+            "rank": 2,
+            "score": 7.6,
+            "key": "earlyCinema",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stars",
+            "duration": 240,
+            "rank": 4,
+            "score": 4.1,
+            "key": "lateStars",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_stories",
+            "duration": 120,
+            "rank": 0,
+            "score": 9.4,
+            "key": "earlyStories",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:evening_rest",
+            "duration": 60,
+            "rank": 1,
+            "score": 9.1,
+            "key": "earlyRest",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_6iix57_49",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_6iix57_49"
+        ]
+      },
+      {
+        "id": "node_7mxi32_55",
+        "name": "Heldout branch 55",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [
+              "item:node_5f9v8j_50#restaurantTasting"
+            ],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_5f9v8j_50",
+        "userPick": null,
+        "pref": "item:learning_talk",
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_5f9v8j_50"
+        ]
+      },
+      {
+        "id": "node_9excuq_56",
+        "name": "Heldout branch 56",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_5f9v8j_50",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_5f9v8j_50"
+        ]
+      },
+      {
+        "id": "node_5lp18v_57",
+        "name": "Heldout branch 57",
+        "options": [
+          {
+            "ref": "item:discovery_guide",
+            "duration": 180,
+            "rank": 4,
+            "score": 6.375,
+            "key": "guided",
+            "needs": [
+              "item:node_5f9v8j_50#restaurantVeg"
+            ],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_audio",
+            "duration": 120,
+            "rank": 2,
+            "score": 9.631944444444445,
+            "key": "selfAudio",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_archive",
+            "duration": 120,
+            "rank": 0,
+            "score": 10.277777777777777,
+            "key": "indoorArchive",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_ferry",
+            "duration": 120,
+            "rank": 1,
+            "score": 9.666666666666668,
+            "key": "publicFerry",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:discovery_sketch",
+            "duration": 180,
+            "rank": 3,
+            "score": 8.951388888888888,
+            "key": "selfSketch",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_5f9v8j_50",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_5f9v8j_50"
+        ]
+      },
+      {
+        "id": "node_2tdotl_58",
+        "name": "Heldout branch 58",
+        "options": [
+          {
+            "ref": "item:fl_direct",
+            "duration": 120,
+            "rank": 3,
+            "score": 4.388888888888889,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:fl_layover",
+            "duration": 360,
+            "rank": 4,
+            "score": 3.7658730158730163,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:train_bus",
+            "duration": 660,
+            "rank": 1,
+            "score": 8.776785714285714,
+            "key": "",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:rail_day",
+            "duration": 420,
+            "rank": 0,
+            "score": 9.143849206349206,
+            "key": "publicRail",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:car_share",
+            "duration": 300,
+            "rank": 2,
+            "score": 7.79563492063492,
+            "key": "privateShare",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_32p4bi_51",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_32p4bi_51"
+        ]
+      },
+      {
+        "id": "node_2ro8ub_59",
+        "name": "Heldout branch 59",
+        "options": [
+          {
+            "ref": "item:learning_pottery",
+            "duration": 180,
+            "rank": 3,
+            "score": 7.277777777777777,
+            "key": "handsPottery",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_bread",
+            "duration": 180,
+            "rank": 2,
+            "score": 8.047008547008545,
+            "key": "handsBread",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_photo",
+            "duration": 120,
+            "rank": 4,
+            "score": 7.081196581196581,
+            "key": "fieldPhoto",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          },
+          {
+            "ref": "item:learning_weaving",
+            "duration": 120,
+            "rank": 1,
+            "score": 8.14102564102564,
+            "key": "handsWeaving",
+            "needs": [],
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          {
+            "ref": "item:learning_talk",
+            "duration": 60,
+            "rank": 0,
+            "score": 9.188034188034187,
+            "key": "indoorTalk",
+            "needs": [],
+            "resources": {
+              "person": 1
+            }
+          }
+        ],
+        "needs": [],
+        "predecessor": "node_32p4bi_51",
+        "userPick": null,
+        "pref": null,
+        "windows": [
+          [
+            1808197200000,
+            1808456400000
+          ]
+        ],
+        "deadline": 1808456400000,
+        "pin": null,
+        "previous": null,
+        "orderDeps": [
+          "node_32p4bi_51"
+        ]
+      }
+    ],
+    "resources": {
+      "person": {
+        "capacity": 1,
+        "availability": [
+          [
+            1807160400000,
+            1807196400000
+          ],
+          [
+            1807246800000,
+            1807282800000
+          ],
+          [
+            1807333200000,
+            1807369200000
+          ],
+          [
+            1807419600000,
+            1807455600000
+          ],
+          [
+            1807506000000,
+            1807542000000
+          ],
+          [
+            1807592400000,
+            1807628400000
+          ],
+          [
+            1807678800000,
+            1807714800000
+          ],
+          [
+            1807765200000,
+            1807801200000
+          ],
+          [
+            1807851600000,
+            1807887600000
+          ],
+          [
+            1807938000000,
+            1807974000000
+          ],
+          [
+            1808024400000,
+            1808060400000
+          ],
+          [
+            1808110800000,
+            1808146800000
+          ],
+          [
+            1808197200000,
+            1808233200000
+          ],
+          [
+            1808283600000,
+            1808319600000
+          ],
+          [
+            1808370000000,
+            1808406000000
+          ]
+        ]
+      },
+      "workshop": {
+        "capacity": 2,
+        "availability": [
+          [
+            1807160400000,
+            1807196400000
+          ],
+          [
+            1807246800000,
+            1807282800000
+          ],
+          [
+            1807333200000,
+            1807369200000
+          ],
+          [
+            1807419600000,
+            1807455600000
+          ],
+          [
+            1807506000000,
+            1807542000000
+          ],
+          [
+            1807592400000,
+            1807628400000
+          ],
+          [
+            1807678800000,
+            1807714800000
+          ],
+          [
+            1807765200000,
+            1807801200000
+          ],
+          [
+            1807851600000,
+            1807887600000
+          ],
+          [
+            1807938000000,
+            1807974000000
+          ],
+          [
+            1808024400000,
+            1808060400000
+          ],
+          [
+            1808110800000,
+            1808146800000
+          ],
+          [
+            1808197200000,
+            1808233200000
+          ],
+          [
+            1808283600000,
+            1808319600000
+          ],
+          [
+            1808370000000,
+            1808406000000
+          ]
+        ]
+      }
+    },
+    "horizon": [
+      1807160400000,
+      1808456400000
+    ],
+    "step": 30,
+    "revision": 7,
+    "diagnostics": [],
+    "heldoutSeed": 202611072
+  }
+]

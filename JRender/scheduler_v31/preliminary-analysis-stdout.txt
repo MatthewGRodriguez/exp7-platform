@@ -1,0 +1,213 @@
+{
+  "phase": "v31short",
+  "rows": 150,
+  "measuredRows": 120,
+  "warmupFailures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v30",
+      "error": null,
+      "objective": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-cohort-dla-2",
+      "error": null,
+      "objective": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-ruin-la",
+      "error": null,
+      "objective": null
+    }
+  ],
+  "comparisons": {
+    "constructor": {
+      "pipelineWLT": {
+        "T": 9,
+        "L": 1,
+        "W": 10
+      },
+      "matchedLiveSeedWLT": {
+        "T": 9,
+        "W": 10
+      },
+      "unmatched": [
+        {
+          "cell": [
+            "v25-observed-tight-family-scaled-1000",
+            1000,
+            0
+          ],
+          "v31Seed": null,
+          "opponentSeed": [
+            474,
+            658,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "v30": {
+      "pipelineWLT": {
+        "L": 16,
+        "T": 2,
+        "W": 2
+      },
+      "matchedLiveSeedWLT": {
+        "L": 15,
+        "T": 2,
+        "W": 2
+      },
+      "unmatched": [
+        {
+          "cell": [
+            "v25-observed-tight-family-scaled-1000",
+            1000,
+            0
+          ],
+          "v31Seed": null,
+          "opponentSeed": [
+            474,
+            658,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "timefold-cohort-dla-2": {
+      "pipelineWLT": {
+        "L": 20
+      },
+      "matchedLiveSeedWLT": {
+        "L": 19
+      },
+      "unmatched": [
+        {
+          "cell": [
+            "v25-observed-tight-family-scaled-1000",
+            1000,
+            0
+          ],
+          "v31Seed": null,
+          "opponentSeed": [
+            474,
+            658,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "timefold-dla": {
+      "pipelineWLT": {
+        "L": 16,
+        "T": 2,
+        "W": 2
+      },
+      "matchedLiveSeedWLT": {
+        "L": 15,
+        "T": 2,
+        "W": 2
+      },
+      "unmatched": [
+        {
+          "cell": [
+            "v25-observed-tight-family-scaled-1000",
+            1000,
+            0
+          ],
+          "v31Seed": null,
+          "opponentSeed": [
+            474,
+            658,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "timefold-ruin-la": {
+      "pipelineWLT": {
+        "L": 16,
+        "T": 2,
+        "W": 2
+      },
+      "matchedLiveSeedWLT": {
+        "L": 15,
+        "T": 2,
+        "W": 2
+      },
+      "unmatched": [
+        {
+          "cell": [
+            "v25-observed-tight-family-scaled-1000",
+            1000,
+            0
+          ],
+          "v31Seed": null,
+          "opponentSeed": [
+            474,
+            658,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "initializationOutsidePipelineMs": {
+    "node": 90.902083,
+    "java": 165.262291
+  },
+  "sampledPeakRssKiB": {
+    "61483": 248896,
+    "61493": 282720,
+    "controller": 172512
+  },
+  "nativeTotals": {
+    "workspaceBestStarted": 31363,
+    "workspaceBestCompleted": 31363,
+    "workspaceBestInterrupted": 0,
+    "workspaceProbes": 2919937,
+    "selectedWorkspaceFactors": 31363,
+    "generatedWorkspaceFactors": 104705,
+    "rootSeeds": 258,
+    "calendarAttempts": 2861,
+    "outerStarted": 2861,
+    "outerCompleted": 2860,
+    "outerInterrupted": 1,
+    "nestedStarted": 0,
+    "nestedCompleted": 0,
+    "nativeImprovedGoals": 54,
+    "invalidDeltas": 0
+  },
+  "failures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "budgetMs": 1000,
+      "seed": 0,
+      "variant": "v31",
+      "objective": null,
+      "seedObjective": null,
+      "decidingComponentVsSeed": null,
+      "seedSHA256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sameLiveSeed": false,
+      "nativePublicImprovements": 0,
+      "timeToValidMs": null,
+      "anytime": [],
+      "certifiedAtMs": null,
+      "apiOverrunMs": 0,
+      "cleanupOverrunMs": 0,
+      "discardedLate": [],
+      "stats": {},
+      "error": null
+    }
+  ],
+  "nativeImprovedCells": 10,
+  "maxApiOverrunMs": 1.8311249999969732,
+  "maxCleanupOverrunMs": 6.864250000013271
+}

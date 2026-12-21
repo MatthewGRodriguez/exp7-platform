@@ -1,0 +1,27 @@
+[package]
+name = "jrender-runtime-component"
+version = "0.1.0"
+edition = "2021"
+description = "WASI 0.3 WIT export of JRender jr_* Host ABI (tessellation/load/frame/buffers)"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+ryu-js = "1.0.3"
+wit-bindgen-rt = { version = "0.44.0", features = ["bitflags"] }
+jrender = { path = "../../runtime" }
+
+[lib]
+crate-type = ["cdylib"]
+name = "jrender_runtime"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[package.metadata.component]
+package = "jrender:runtime"
+
+[package.metadata.component.dependencies]

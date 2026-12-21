@@ -1,0 +1,220 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "mode": "generic",
+      "msIncludingConstructionBuildRestartUnrankSnapshot": 2829.759208,
+      "count": "13824000",
+      "resumes": 2,
+      "stats": {
+        "compileStarted": 3,
+        "compileCompleted": 3,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 1.607042000000547,
+        "probeStarted": 139,
+        "probeCompleted": 139,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 2814.691041999999,
+        "buildCandidateAttempts": 13881840,
+        "dependencyChecks": 0,
+        "resourceChecks": 0,
+        "completedCounts": 1,
+        "partialCalls": 138,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 3,
+        "unrankCompleted": 3,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 57844,
+        "unrankMs": 12.280543000000762,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 147,
+        "maxResidentCells": 0,
+        "maxResidentCounts": 240
+      },
+      "algebra": null,
+      "snapshotBytes": 3853,
+      "offers": [
+        [
+          {
+            "id": "a",
+            "ref": "a0",
+            "start": 0
+          },
+          {
+            "id": "b",
+            "ref": "b0",
+            "start": 0
+          },
+          {
+            "id": "c",
+            "ref": "c0",
+            "start": 0
+          }
+        ],
+        [
+          {
+            "id": "a",
+            "ref": "a1",
+            "start": 36000000
+          },
+          {
+            "id": "b",
+            "ref": "b0",
+            "start": 0
+          },
+          {
+            "id": "c",
+            "ref": "c0",
+            "start": 0
+          }
+        ],
+        [
+          {
+            "id": "a",
+            "ref": "a3",
+            "start": 106200000
+          },
+          {
+            "id": "b",
+            "ref": "b3",
+            "start": 106200000
+          },
+          {
+            "id": "c",
+            "ref": "c3",
+            "start": 106200000
+          }
+        ]
+      ]
+    },
+    {
+      "mode": "factorized",
+      "msIncludingConstructionBuildRestartUnrankSnapshot": 10.572540999999546,
+      "count": "13824000",
+      "resumes": 0,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.32062499999938154,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.4149999999999636,
+        "buildCandidateAttempts": 0,
+        "dependencyChecks": 0,
+        "resourceChecks": 0,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 3,
+        "unrankCompleted": 3,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 57844,
+        "unrankMs": 10.029709999999795,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 49,
+        "maxResidentCells": 0,
+        "maxResidentCounts": 240
+      },
+      "algebra": {
+        "classifications": 1,
+        "dependencyIncidences": 0,
+        "resourceIncidences": 0,
+        "independent": 1,
+        "started": 1,
+        "completed": 1,
+        "interrupted": 0,
+        "errors": 0,
+        "rowWrites": 240,
+        "productOperations": 2,
+        "elapsedMs": 0.08091700000022684
+      },
+      "snapshotBytes": 4098,
+      "offers": [
+        [
+          {
+            "id": "a",
+            "ref": "a0",
+            "start": 0
+          },
+          {
+            "id": "b",
+            "ref": "b0",
+            "start": 0
+          },
+          {
+            "id": "c",
+            "ref": "c0",
+            "start": 0
+          }
+        ],
+        [
+          {
+            "id": "a",
+            "ref": "a1",
+            "start": 36000000
+          },
+          {
+            "id": "b",
+            "ref": "b0",
+            "start": 0
+          },
+          {
+            "id": "c",
+            "ref": "c0",
+            "start": 0
+          }
+        ],
+        [
+          {
+            "id": "a",
+            "ref": "a3",
+            "start": 106200000
+          },
+          {
+            "id": "b",
+            "ref": "b3",
+            "start": 106200000
+          },
+          {
+            "id": "c",
+            "ref": "c3",
+            "start": 106200000
+          }
+        ]
+      ]
+    }
+  ],
+  "scope": "Independent240cubed closed-boundary algebra diagnostic, deliberately trivial/no globalquality claim. Fullenumeration vs provenconditionalproduct, NOT ETH asymptotic theorem transfer or newalgorithmnoveltyclaim."
+}

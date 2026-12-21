@@ -1,0 +1,89 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   assessedInvalid: 84,
+-   assessedInvalid: 83,
+    assessedValid: 13,
+    assessmentErrors: 0,
++   assessments: 97,
+-   assessments: 96,
+    assessmentsInterrupted: 0,
+    binarySupportChecks: 0,
+    capacityIncidences: 58,
++   certificates: 132,
+-   certificates: 131,
+    domainBuilds: 2,
+    maxSupportResidentValues: 0,
+    occupancyBuilds: 1,
+    reasonCounts: {
+      capacity: 29,
+      precedence: 30,
++     unary: 63
+-     unary: 62
+    },
+    staleInvalidations: 0,
+    supportBuildCompleted: 0,
+    supportBuildInterrupted: 0,
+    supportBuildStarted: 0,
+
+    at equal (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v49/owned-tests.mjs:2:406)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v49/owned-tests.mjs:2:1349
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    domainBuilds: 2,
+    unaryValues: 5,
+    assessments: 97,
+    certificates: 132,
+    occupancyBuilds: 1,
+    staleInvalidations: 0,
+    capacityIncidences: 58,
+    assessedValid: 13,
+    assessedInvalid: 84,
+    reasonCounts: { unary: 63, precedence: 30, capacity: 29 },
+    binarySupportChecks: 0,
+    supportBuildStarted: 0,
+    supportBuildCompleted: 0,
+    supportBuildInterrupted: 0,
+    supportCacheHits: 0,
+    supportCandidatesPruned: 0,
+    supportResidentValues: 0,
+    maxSupportResidentValues: 0,
+    assessmentsInterrupted: 0,
+    assessmentErrors: 0
+  },
+  expected: {
+    domainBuilds: 2,
+    unaryValues: 5,
+    assessments: 96,
+    certificates: 131,
+    occupancyBuilds: 1,
+    staleInvalidations: 0,
+    capacityIncidences: 58,
+    assessedValid: 13,
+    assessedInvalid: 83,
+    reasonCounts: { unary: 62, precedence: 30, capacity: 29 },
+    binarySupportChecks: 0,
+    supportBuildStarted: 0,
+    supportBuildCompleted: 0,
+    supportBuildInterrupted: 0,
+    supportCacheHits: 0,
+    supportCandidatesPruned: 0,
+    supportResidentValues: 0,
+    maxSupportResidentValues: 0,
+    assessmentsInterrupted: 0,
+    assessmentErrors: 0
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.13.0

@@ -1,0 +1,1302 @@
+{
+  "ok": true,
+  "checks": 199,
+  "details": [
+    {
+      "name": "strict twin fullchoice/objective/tie parity 0",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 0",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 0",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 1",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 1",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 1",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 2",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 2",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 2",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 3",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 3",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 3",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 4",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 4",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 4",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 5",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 5",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 5",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 6",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 6",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 6",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 7",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 7",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 7",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 8",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 8",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 8",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 9",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 9",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 9",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 10",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 10",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 10",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 11",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 11",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 11",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 12",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 12",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 12",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 13",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 13",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 13",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 14",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 14",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 14",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 15",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 15",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 15",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 16",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 16",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 16",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 17",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 17",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 17",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 18",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 18",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 18",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 19",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 19",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 19",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 20",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 20",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 20",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 21",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 21",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 21",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 22",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 22",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 22",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 23",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 23",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 23",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 24",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 24",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 24",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 25",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 25",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 25",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 26",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 26",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 26",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 27",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 27",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 27",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 28",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 28",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 28",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 29",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 29",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 29",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 30",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 30",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 30",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 31",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 31",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 31",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 32",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 32",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 32",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 33",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 33",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 33",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 34",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 34",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 34",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 35",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 35",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 35",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 36",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 36",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 36",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 37",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 37",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 37",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 38",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 38",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 38",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 39",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 39",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 39",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 40",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 40",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 40",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 41",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 41",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 41",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 42",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 42",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 42",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 43",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 43",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 43",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 44",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 44",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 44",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 45",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 45",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 45",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 46",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 46",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 46",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 47",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 47",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 47",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 48",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 48",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 48",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 49",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 49",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 49",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 50",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 50",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 50",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 51",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 51",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 51",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 52",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 52",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 52",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 53",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 53",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 53",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 54",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 54",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 54",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 55",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 55",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 55",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 56",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 56",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 56",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 57",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 57",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 57",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 58",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 58",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 58",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 59",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 59",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 59",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 60",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 60",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 60",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 61",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 61",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 61",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 62",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 62",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 62",
+      "ok": true
+    },
+    {
+      "name": "strict twin fullchoice/objective/tie parity 63",
+      "ok": true
+    },
+    {
+      "name": "input/rollback/neutral 63",
+      "ok": true
+    },
+    {
+      "name": "projected actual oldidentity 63",
+      "ok": true
+    },
+    {
+      "name": "dense native objective parity",
+      "ok": true
+    },
+    {
+      "name": "real connected native edges remain and reducedprobes",
+      "ok": true
+    },
+    {
+      "name": "multistep native retention beatsconstructor",
+      "ok": true
+    },
+    {
+      "name": "unbounded caller audit exceedsring and exactcompletioncounter",
+      "ok": true
+    },
+    {
+      "name": "JSON snapshotrestart preserves firstfeasible afterdisplayringloss",
+      "ok": true
+    },
+    {
+      "name": "smallretention exactoracle globalBest",
+      "ok": true
+    },
+    {
+      "name": "connected quotient cancellation/source-safe",
+      "ok": true
+    }
+  ],
+  "profiles": [
+    {
+      "repeat": 0,
+      "tag": "old",
+      "ms": 165.84887500000002,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 120009,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 872,
+        "joyCount": 166,
+        "liveResourceWrites": 39,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4
+      }
+    },
+    {
+      "repeat": 0,
+      "tag": "new",
+      "ms": 1.693125000000009,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 204,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 32,
+        "joyCount": 34,
+        "liveResourceWrites": 9,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 120,
+        "identityBundleActions": 24,
+        "connectedTwinLeavesEliminated": 120,
+        "quotientDependencyEdges": 20,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4,
+        "readinessIndexBuilds": 8,
+        "indexedReadinessCalls": 196,
+        "readinessIndexAppends": 35
+      }
+    },
+    {
+      "repeat": 1,
+      "tag": "new",
+      "ms": 1.581707999999992,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 204,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 32,
+        "joyCount": 34,
+        "liveResourceWrites": 9,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 120,
+        "identityBundleActions": 24,
+        "connectedTwinLeavesEliminated": 120,
+        "quotientDependencyEdges": 20,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4,
+        "readinessIndexBuilds": 8,
+        "indexedReadinessCalls": 196,
+        "readinessIndexAppends": 35
+      }
+    },
+    {
+      "repeat": 1,
+      "tag": "old",
+      "ms": 182.06216700000004,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 120009,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 872,
+        "joyCount": 166,
+        "liveResourceWrites": 39,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4
+      }
+    },
+    {
+      "repeat": 2,
+      "tag": "old",
+      "ms": 165.82891700000005,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 120009,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 872,
+        "joyCount": 166,
+        "liveResourceWrites": 39,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4
+      }
+    },
+    {
+      "repeat": 2,
+      "tag": "new",
+      "ms": 1.7726249999999482,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 204,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 32,
+        "joyCount": 34,
+        "liveResourceWrites": 9,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 120,
+        "identityBundleActions": 24,
+        "connectedTwinLeavesEliminated": 120,
+        "quotientDependencyEdges": 20,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4,
+        "readinessIndexBuilds": 8,
+        "indexedReadinessCalls": 196,
+        "readinessIndexAppends": 35
+      }
+    },
+    {
+      "repeat": 3,
+      "tag": "new",
+      "ms": 1.4676660000000084,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 204,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 32,
+        "joyCount": 34,
+        "liveResourceWrites": 9,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 120,
+        "identityBundleActions": 24,
+        "connectedTwinLeavesEliminated": 120,
+        "quotientDependencyEdges": 20,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4,
+        "readinessIndexBuilds": 8,
+        "indexedReadinessCalls": 196,
+        "readinessIndexAppends": 35
+      }
+    },
+    {
+      "repeat": 3,
+      "tag": "old",
+      "ms": 167.30616699999996,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 120009,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 872,
+        "joyCount": 166,
+        "liveResourceWrites": 39,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4
+      }
+    },
+    {
+      "repeat": 4,
+      "tag": "old",
+      "ms": 166.62300000000005,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 120009,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 872,
+        "joyCount": 166,
+        "liveResourceWrites": 39,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4
+      }
+    },
+    {
+      "repeat": 4,
+      "tag": "new",
+      "ms": 1.3117910000000848,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 204,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 32,
+        "joyCount": 34,
+        "liveResourceWrites": 9,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 120,
+        "identityBundleActions": 24,
+        "connectedTwinLeavesEliminated": 120,
+        "quotientDependencyEdges": 20,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4,
+        "readinessIndexBuilds": 8,
+        "indexedReadinessCalls": 196,
+        "readinessIndexAppends": 35
+      }
+    },
+    {
+      "repeat": 5,
+      "tag": "new",
+      "ms": 1.2225409999998647,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 204,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 32,
+        "joyCount": 34,
+        "liveResourceWrites": 9,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "identityLeavesEliminated": 120,
+        "identityBundleActions": 24,
+        "connectedTwinLeavesEliminated": 120,
+        "quotientDependencyEdges": 20,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4,
+        "readinessIndexBuilds": 8,
+        "indexedReadinessCalls": 196,
+        "readinessIndexAppends": 35
+      }
+    },
+    {
+      "repeat": 5,
+      "tag": "old",
+      "ms": 165.084875,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "complete": true,
+      "budgetExhausted": false,
+      "stats": {
+        "outerBestCalls": 1,
+        "nestedSimulatedBestCalls": 8,
+        "actionValidateCalls": 120009,
+        "groupValidateCalls": 7,
+        "globalObjectiveCalls": 4,
+        "feasibleScenarioEvaluations": 4,
+        "offeredScenarios": 4,
+        "leafActions": 872,
+        "joyCount": 166,
+        "liveResourceWrites": 39,
+        "activeSimulationDepth": 0,
+        "maxSimulationDepth": 1,
+        "projectedGridSlots": 24,
+        "compressedResourceCuts": 4
+      }
+    }
+  ],
+  "tiny": {
+    "objective": [
+      0,
+      0,
+      1,
+      90
+    ],
+    "oracle": [
+      0,
+      0,
+      1,
+      90
+    ],
+    "stats": {
+      "generated": 2559,
+      "constructionAttempts": 513,
+      "outerBestCalls": 300,
+      "nestedSimulatedBestCalls": 2062,
+      "actionValidateCalls": 10158,
+      "globalObjectiveCalls": 864,
+      "nativeImprovements": 4,
+      "seedImprovements": 0,
+      "broadReconstructionAttempts": 512,
+      "adaptiveAttempts": 256,
+      "adaptiveComplete": 256,
+      "broadReconstructionMs": 5.678047999999308,
+      "repackAttempts": 256,
+      "repackGeneratorMs": 0.9907190000005812,
+      "upstreamAttempts": 128,
+      "duplicateScenariosEliminated": 1369,
+      "originalBatchScenarios": 2400,
+      "indexedReadinessCalls": 8096,
+      "readinessIndexBuilds": 2062,
+      "readinessIndexAppends": 2648,
+      "evaluatedScenarios": 864,
+      "identityLeavesEliminated": 2062,
+      "maxResidentCandidates": 5,
+      "completedBestCalls": 300,
+      "interruptedBestCalls": 0,
+      "interruptedBeforeBest": 0,
+      "connectedTwinLeavesEliminated": 0,
+      "completedBestImprovements": 4,
+      "exploratoryWorseSteps": 1
+    },
+    "events": [
+      {
+        "candidateOrigin": null,
+        "ms": 1.0177499999999782,
+        "objective": [
+          0,
+          0,
+          2,
+          180
+        ],
+        "source": "external greedy constructive seed; NOT JFactor",
+        "native": false
+      },
+      {
+        "candidateOrigin": "unscreened multi-step appointment-retention eviction",
+        "ms": 4.958208000000013,
+        "objective": [
+          0,
+          0,
+          1,
+          180
+        ],
+        "source": "actual original non-atomic JGroup simulation",
+        "native": true
+      },
+      {
+        "candidateOrigin": "unscreened concurrent-start cohort shift",
+        "ms": 18.104916000000003,
+        "objective": [
+          0,
+          0,
+          1,
+          150
+        ],
+        "source": "actual original non-atomic JGroup simulation",
+        "native": true
+      },
+      {
+        "candidateOrigin": "unscreened concurrent-start cohort shift",
+        "ms": 19.533124999999927,
+        "objective": [
+          0,
+          0,
+          1,
+          120
+        ],
+        "source": "actual original non-atomic JGroup simulation",
+        "native": true
+      },
+      {
+        "candidateOrigin": "unscreened concurrent-start cohort shift",
+        "ms": 20.96029099999987,
+        "objective": [
+          0,
+          0,
+          1,
+          90
+        ],
+        "source": "actual original non-atomic JGroup simulation",
+        "native": true
+      }
+    ],
+    "firstFeasibleMs": 0.9967079999998987
+  }
+}

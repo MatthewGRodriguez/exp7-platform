@@ -1,0 +1,14 @@
+{
+  "version": 17,
+  "sha256": "0d724f91de1ae242951262fdf9b5a0d8163c986ca5df9d079348f3d2891629fc",
+  "bytes": 1532837,
+  "inputV16": "7cc80dd66ab12d3ca7edb98b898f97b589c1737b174e0d193d4a6607e3f437f8",
+  "originalEngineRendererAndExperimentalModulesExact": true,
+  "changedOriginalScript": 19,
+  "newModules": [
+    "scheduler.js",
+    "collaboration.js",
+    "planner_ui.js"
+  ],
+  "scope": "bounded planner + localized two-writer concurrency vertical slice, not production complete"
+}

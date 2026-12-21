@@ -1,0 +1,9 @@
+OFFLINE REPLAY 4660 [
+  {
+    round: 'final',
+    privateN: 45562,
+    publicN: 2177,
+    componentValid: 144,
+    componentInvalid: 4091
+  }
+] 102

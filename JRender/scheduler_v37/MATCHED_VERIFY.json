@@ -1,0 +1,701 @@
+{
+  "ok": true,
+  "checks": 938,
+  "rows": [
+    {
+      "phase": "short",
+      "key": "heldout-tight-128|500|98|warmup",
+      "arms": [
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "8a7b812ecf208c39f55719ccceb00ac4f20eb31233faeb5bd9b1825ff1b21d6c",
+      "commonPrefixCostMs": 36.20979199999999,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v25-unseen-disrupted-cross-128|500|98|warmup",
+      "arms": [
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla"
+      ],
+      "seedSHA256": "388fbe6e0fb66c8de7a3497a5cdd769fceecca6f8d230df3475fa9748a61489a",
+      "commonPrefixCostMs": 9.151499999999942,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v25-observed-tight-family-scaled-1000|500|98|warmup",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2"
+      ],
+      "seedSHA256": "efad55deb6c76cea22155886c1628cd38cc81bc3b0e063bd54c0ac800229fe8b",
+      "commonPrefixCostMs": 388.4229999999998,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v27-maintenance-forkjoin-160|500|98|warmup",
+      "arms": [
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst"
+      ],
+      "seedSHA256": "26c16a85ac6a88c866197eb95f4112c6805700eaf9646b028bc9728b8690f4ba",
+      "commonPrefixCostMs": 7.895166999999674,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v28-dualgate-cohort-chain96|500|98|warmup",
+      "arms": [
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch"
+      ],
+      "seedSHA256": "6097bbc458bdddf4be326d4cbb07e87b860e18462d4d39bc5b45ffabf57e3f96",
+      "commonPrefixCostMs": 4.882625000000189,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v33-preregistered-conditional-expander96-730021|500|98|warmup",
+      "arms": [
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "4fc1417e3091f98a20164ef585e7d58423f2ce729af03660e2151384aa75c46c",
+      "commonPrefixCostMs": 5.438208999999915,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v33-preregistered-conditional-expander96-730033|500|98|warmup",
+      "arms": [
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla"
+      ],
+      "seedSHA256": "e140efeab294d71226708484cbaae0e397f9055e14bf55055b2ad84f86dfd800",
+      "commonPrefixCostMs": 8.88891700000022,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-layered96-371003|500|98|warmup",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2"
+      ],
+      "seedSHA256": "31aa56e950e90b7e520ac93413e784c86b7977cba21c07963844666b6b7ef1e9",
+      "commonPrefixCostMs": 7.578207999998995,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-staggered128-371009|500|98|warmup",
+      "arms": [
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst"
+      ],
+      "seedSHA256": "e9d099f86ce0b7a868ac5951826edf23e4d4db1010ad42a20b2d2ac5b180a4ab",
+      "commonPrefixCostMs": 7.799709000002622,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-cyclebridge96-371017|500|98|warmup",
+      "arms": [
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch"
+      ],
+      "seedSHA256": "8fcc9d79d462ba690d0b5a3ee7741e07a76332bb4d6eb505f3519e37982bde30",
+      "commonPrefixCostMs": 6.824917000001733,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-disruption128-371023|500|98|warmup",
+      "arms": [
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "ca50be97527bb180f416ec08a9d1e1c76a943eeeedbe81ee3f6c707475b7fdf7",
+      "commonPrefixCostMs": 7.988584000002447,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "heldout-tight-128|1000|0|measured",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2"
+      ],
+      "seedSHA256": "bb257e16d4db3535d3436e99ef97cce6fed59e9e943230c8a7b55cce38fcb94e",
+      "commonPrefixCostMs": 19.414249999997992,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v25-unseen-disrupted-cross-128|1000|0|measured",
+      "arms": [
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst"
+      ],
+      "seedSHA256": "388fbe6e0fb66c8de7a3497a5cdd769fceecca6f8d230df3475fa9748a61489a",
+      "commonPrefixCostMs": 9.672709000002214,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v25-observed-tight-family-scaled-1000|1000|0|measured",
+      "arms": [
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch"
+      ],
+      "seedSHA256": "8d517265174ae3904ff5bf96051f8ff992ce75710a6c49f067c52eaa4ad6196e",
+      "commonPrefixCostMs": 456.89400000000023,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v27-maintenance-forkjoin-160|1000|0|measured",
+      "arms": [
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "26c16a85ac6a88c866197eb95f4112c6805700eaf9646b028bc9728b8690f4ba",
+      "commonPrefixCostMs": 7.633874999999534,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v28-dualgate-cohort-chain96|1000|0|measured",
+      "arms": [
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla"
+      ],
+      "seedSHA256": "6097bbc458bdddf4be326d4cbb07e87b860e18462d4d39bc5b45ffabf57e3f96",
+      "commonPrefixCostMs": 5.747208000000683,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v33-preregistered-conditional-expander96-730021|1000|0|measured",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2"
+      ],
+      "seedSHA256": "4fc1417e3091f98a20164ef585e7d58423f2ce729af03660e2151384aa75c46c",
+      "commonPrefixCostMs": 7.374749999995402,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v33-preregistered-conditional-expander96-730033|1000|0|measured",
+      "arms": [
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst"
+      ],
+      "seedSHA256": "e140efeab294d71226708484cbaae0e397f9055e14bf55055b2ad84f86dfd800",
+      "commonPrefixCostMs": 12.39549999999872,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-layered96-371003|1000|0|measured",
+      "arms": [
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch"
+      ],
+      "seedSHA256": "31aa56e950e90b7e520ac93413e784c86b7977cba21c07963844666b6b7ef1e9",
+      "commonPrefixCostMs": 5.902042000001529,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-staggered128-371009|1000|0|measured",
+      "arms": [
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "e9d099f86ce0b7a868ac5951826edf23e4d4db1010ad42a20b2d2ac5b180a4ab",
+      "commonPrefixCostMs": 7.6782079999975394,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-cyclebridge96-371017|1000|0|measured",
+      "arms": [
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla"
+      ],
+      "seedSHA256": "8fcc9d79d462ba690d0b5a3ee7741e07a76332bb4d6eb505f3519e37982bde30",
+      "commonPrefixCostMs": 7.296916999999667,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-disruption128-371023|1000|0|measured",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2"
+      ],
+      "seedSHA256": "ca50be97527bb180f416ec08a9d1e1c76a943eeeedbe81ee3f6c707475b7fdf7",
+      "commonPrefixCostMs": 6.837415999994846,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v25-unseen-disrupted-cross-128|1000|1|measured",
+      "arms": [
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst"
+      ],
+      "seedSHA256": "388fbe6e0fb66c8de7a3497a5cdd769fceecca6f8d230df3475fa9748a61489a",
+      "commonPrefixCostMs": 9.031499999997322,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v25-observed-tight-family-scaled-1000|1000|1|measured",
+      "arms": [
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch"
+      ],
+      "seedSHA256": "ec65368e640199365bb074d32283b316897a3b815732f6ad77d5d8c0657cc3ad",
+      "commonPrefixCostMs": 510.56050000000687,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v27-maintenance-forkjoin-160|1000|1|measured",
+      "arms": [
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "26c16a85ac6a88c866197eb95f4112c6805700eaf9646b028bc9728b8690f4ba",
+      "commonPrefixCostMs": 7.308916999987559,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v28-dualgate-cohort-chain96|1000|1|measured",
+      "arms": [
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla"
+      ],
+      "seedSHA256": "6097bbc458bdddf4be326d4cbb07e87b860e18462d4d39bc5b45ffabf57e3f96",
+      "commonPrefixCostMs": 6.221166000002995,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v33-preregistered-conditional-expander96-730021|1000|1|measured",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2"
+      ],
+      "seedSHA256": "4fc1417e3091f98a20164ef585e7d58423f2ce729af03660e2151384aa75c46c",
+      "commonPrefixCostMs": 7.766625000003842,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v33-preregistered-conditional-expander96-730033|1000|1|measured",
+      "arms": [
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst"
+      ],
+      "seedSHA256": "e140efeab294d71226708484cbaae0e397f9055e14bf55055b2ad84f86dfd800",
+      "commonPrefixCostMs": 6.070082999998704,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-layered96-371003|1000|1|measured",
+      "arms": [
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch"
+      ],
+      "seedSHA256": "31aa56e950e90b7e520ac93413e784c86b7977cba21c07963844666b6b7ef1e9",
+      "commonPrefixCostMs": 7.584708000009414,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-staggered128-371009|1000|1|measured",
+      "arms": [
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "e9d099f86ce0b7a868ac5951826edf23e4d4db1010ad42a20b2d2ac5b180a4ab",
+      "commonPrefixCostMs": 9.580082999993465,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-cyclebridge96-371017|1000|1|measured",
+      "arms": [
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla"
+      ],
+      "seedSHA256": "8fcc9d79d462ba690d0b5a3ee7741e07a76332bb4d6eb505f3519e37982bde30",
+      "commonPrefixCostMs": 5.557958999997936,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "v37-frozen-disruption128-371023|1000|1|measured",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2"
+      ],
+      "seedSHA256": "ca50be97527bb180f416ec08a9d1e1c76a943eeeedbe81ee3f6c707475b7fdf7",
+      "commonPrefixCostMs": 7.418916000009631,
+      "commonFailure": false
+    },
+    {
+      "phase": "short",
+      "key": "heldout-tight-128|1000|1|measured",
+      "arms": [
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst"
+      ],
+      "seedSHA256": "e9702524dba7e680629c02a12c844dd2ce4a0cd68173fe68ccea245108050f77",
+      "commonPrefixCostMs": 27.70983399999386,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v27-maintenance-forkjoin-160|500|98|warmup",
+      "arms": [
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "26c16a85ac6a88c866197eb95f4112c6805700eaf9646b028bc9728b8690f4ba",
+      "commonPrefixCostMs": 13.828665999999998,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v28-dualgate-cohort-chain96|500|98|warmup",
+      "arms": [
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla"
+      ],
+      "seedSHA256": "6097bbc458bdddf4be326d4cbb07e87b860e18462d4d39bc5b45ffabf57e3f96",
+      "commonPrefixCostMs": 9.227082999999766,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v37-frozen-layered96-371003|500|98|warmup",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2"
+      ],
+      "seedSHA256": "31aa56e950e90b7e520ac93413e784c86b7977cba21c07963844666b6b7ef1e9",
+      "commonPrefixCostMs": 8.215791000000536,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v37-frozen-staggered128-371009|500|98|warmup",
+      "arms": [
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst"
+      ],
+      "seedSHA256": "e9d099f86ce0b7a868ac5951826edf23e4d4db1010ad42a20b2d2ac5b180a4ab",
+      "commonPrefixCostMs": 8.754084000000148,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v37-frozen-cyclebridge96-371017|500|98|warmup",
+      "arms": [
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch"
+      ],
+      "seedSHA256": "8fcc9d79d462ba690d0b5a3ee7741e07a76332bb4d6eb505f3519e37982bde30",
+      "commonPrefixCostMs": 6.846749999998792,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v37-frozen-disruption128-371023|500|98|warmup",
+      "arms": [
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "ca50be97527bb180f416ec08a9d1e1c76a943eeeedbe81ee3f6c707475b7fdf7",
+      "commonPrefixCostMs": 6.081040999999459,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v27-maintenance-forkjoin-160|5000|0|measured",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2"
+      ],
+      "seedSHA256": "26c16a85ac6a88c866197eb95f4112c6805700eaf9646b028bc9728b8690f4ba",
+      "commonPrefixCostMs": 7.612250000000131,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v28-dualgate-cohort-chain96|5000|0|measured",
+      "arms": [
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst"
+      ],
+      "seedSHA256": "6097bbc458bdddf4be326d4cbb07e87b860e18462d4d39bc5b45ffabf57e3f96",
+      "commonPrefixCostMs": 7.23279100000218,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v37-frozen-layered96-371003|5000|0|measured",
+      "arms": [
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch"
+      ],
+      "seedSHA256": "31aa56e950e90b7e520ac93413e784c86b7977cba21c07963844666b6b7ef1e9",
+      "commonPrefixCostMs": 7.2352089999985765,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v37-frozen-staggered128-371009|5000|0|measured",
+      "arms": [
+        "timefold-dla",
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "e9d099f86ce0b7a868ac5951826edf23e4d4db1010ad42a20b2d2ac5b180a4ab",
+      "commonPrefixCostMs": 11.146416000003228,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v37-frozen-cyclebridge96-371017|5000|0|measured",
+      "arms": [
+        "timefold-cohort-dla-2",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla"
+      ],
+      "seedSHA256": "8fcc9d79d462ba690d0b5a3ee7741e07a76332bb4d6eb505f3519e37982bde30",
+      "commonPrefixCostMs": 5.309416000003694,
+      "commonFailure": false
+    },
+    {
+      "phase": "medium",
+      "key": "v37-frozen-disruption128-371023|5000|0|measured",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "timefold-cohort-dla-2"
+      ],
+      "seedSHA256": "ca50be97527bb180f416ec08a9d1e1c76a943eeeedbe81ee3f6c707475b7fdf7",
+      "commonPrefixCostMs": 6.038292000012007,
+      "commonFailure": false
+    },
+    {
+      "phase": "long",
+      "key": "v25-observed-tight-family-scaled-1000|500|98|warmup",
+      "arms": [
+        "v37-dispatch",
+        "timefold-dla",
+        "v33-burst",
+        "v36-branch"
+      ],
+      "seedSHA256": "efad55deb6c76cea22155886c1628cd38cc81bc3b0e063bd54c0ac800229fe8b",
+      "commonPrefixCostMs": 381.335833,
+      "commonFailure": false
+    },
+    {
+      "phase": "long",
+      "key": "v25-observed-tight-family-scaled-1000|30000|0|measured",
+      "arms": [
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla"
+      ],
+      "seedSHA256": "8d517265174ae3904ff5bf96051f8ff992ce75710a6c49f067c52eaa4ad6196e",
+      "commonPrefixCostMs": 1283.4226250000002,
+      "commonFailure": false
+    },
+    {
+      "phase": "long",
+      "key": "v25-observed-tight-family-scaled-1000|30000|1|measured",
+      "arms": [
+        "v36-branch",
+        "v37-dispatch",
+        "timefold-dla",
+        "v33-burst"
+      ],
+      "seedSHA256": "ec65368e640199365bb074d32283b316897a3b815732f6ad77d5d8c0657cc3ad",
+      "commonPrefixCostMs": 1276.5003339999967,
+      "commonFailure": false
+    },
+    {
+      "phase": "long",
+      "key": "v25-observed-tight-family-scaled-1000|30000|2|measured",
+      "arms": [
+        "v37-dispatch",
+        "timefold-dla",
+        "v33-burst",
+        "v36-branch"
+      ],
+      "seedSHA256": "edf0b6beb2c6a142ee919ac05c11deddeaf825f66460c80e99ebcbb400455492",
+      "commonPrefixCostMs": 1340.430874999991,
+      "commonFailure": false
+    },
+    {
+      "phase": "long",
+      "key": "v25-observed-tight-family-scaled-1000|30000|3|measured",
+      "arms": [
+        "timefold-dla",
+        "v33-burst",
+        "v36-branch",
+        "v37-dispatch"
+      ],
+      "seedSHA256": "424745d96e3259f3396995bead6b24654d3261f15d155ebad8f1e4e60019fcb3",
+      "commonPrefixCostMs": 1292.4710419999901,
+      "commonFailure": false
+    }
+  ]
+}

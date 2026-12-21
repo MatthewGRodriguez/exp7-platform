@@ -1,0 +1,34 @@
+{
+  "timeCST": "2026-11-07T18:53:41.149191",
+  "ownedJobsObservedComplete": [
+    "962505",
+    "962506",
+    "962507",
+    "962508",
+    "962509",
+    "962510",
+    "962511",
+    "962512"
+  ],
+  "rootPidsVerifiedAbsent": [
+    55208,
+    55304,
+    55540,
+    55914,
+    56164,
+    56308,
+    56366,
+    56449
+  ],
+  "orphanJobs": false,
+  "noServicesStarted": true,
+  "otherWorkersUntouched": true,
+  "referenceHashes": {
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "native-temporal.mjs": "9718d39d82fb4e1cd4b1f893b9276a748de6b1784becdb56711b3a682901e267",
+    "native-burst.mjs": "65d0ccb36f6e116f522bd6390996598974d00998fe823f196da102540dfd3f81",
+    "native-dispatch.mjs": "327da492aa0c84fb0de7235cd4c26fa512e537ac3118b1b55a8d308a117ccdfb",
+    "jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2",
+    "provenance/JFactor_exp6.js": "c65acb90525ad8f502d785d0dc3b90dc319be0d16dbbb56b194d9023e246b87a"
+  }
+}

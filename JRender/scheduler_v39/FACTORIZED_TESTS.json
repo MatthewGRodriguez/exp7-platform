@@ -1,0 +1,248 @@
+{
+  "ok": true,
+  "checks": 45,
+  "rows": [
+    {
+      "n": "alltiny exact generic/algebra count calendar-oracle-0",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-0",
+      "ok": true
+    },
+    {
+      "n": "factorized clone exactproducer calendar-oracle-0",
+      "ok": true
+    },
+    {
+      "n": "alltiny exact generic/algebra count calendar-oracle-1",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-1",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-1",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-1",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-1",
+      "ok": true
+    },
+    {
+      "n": "factorized clone exactproducer calendar-oracle-1",
+      "ok": true
+    },
+    {
+      "n": "alltiny exact generic/algebra count calendar-oracle-2",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-2",
+      "ok": true
+    },
+    {
+      "n": "factorized clone exactproducer calendar-oracle-2",
+      "ok": true
+    },
+    {
+      "n": "alltiny exact generic/algebra count calendar-oracle-4",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-4",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-4",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-4",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-4",
+      "ok": true
+    },
+    {
+      "n": "factorized clone exactproducer calendar-oracle-4",
+      "ok": true
+    },
+    {
+      "n": "alltiny exact generic/algebra count calendar-oracle-5",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-5",
+      "ok": true
+    },
+    {
+      "n": "factorized clone exactproducer calendar-oracle-5",
+      "ok": true
+    },
+    {
+      "n": "alltiny exact generic/algebra count calendar-oracle-6",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-6",
+      "ok": true
+    },
+    {
+      "n": "factorized clone exactproducer calendar-oracle-6",
+      "ok": true
+    },
+    {
+      "n": "alltiny exact generic/algebra count calendar-oracle-7",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-7",
+      "ok": true
+    },
+    {
+      "n": "factorized clone exactproducer calendar-oracle-7",
+      "ok": true
+    },
+    {
+      "n": "alltiny exact generic/algebra count calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "alltiny identical unranking calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "factorized clone exactproducer calendar-oracle-8",
+      "ok": true
+    },
+    {
+      "n": "analytic exact13.824million",
+      "ok": true
+    },
+    {
+      "n": "no Cartesian enumeration hidden",
+      "ok": true
+    },
+    {
+      "n": "analytic unranking validshape",
+      "ok": true
+    },
+    {
+      "n": "analytic unranking validshape",
+      "ok": true
+    },
+    {
+      "n": "analytic unranking validshape",
+      "ok": true
+    },
+    {
+      "n": "analytic JSON retains exactcount",
+      "ok": true
+    },
+    {
+      "n": "algebra cancellation before atomicpublication",
+      "ok": true
+    },
+    {
+      "n": "algebra cancelledtable resumesexact",
+      "ok": true
+    }
+  ],
+  "analytic": {
+    "count": "13824000",
+    "ms": 1.0963749999999948,
+    "stats": {
+      "compileStarted": 1,
+      "compileCompleted": 1,
+      "compileInterrupted": 0,
+      "compileErrors": 0,
+      "compileMs": 1.036582999999979,
+      "probeStarted": 1,
+      "probeCompleted": 1,
+      "probeInterrupted": 0,
+      "probeErrors": 0,
+      "probeMs": 1.0955419999999947,
+      "buildCandidateAttempts": 0,
+      "dependencyChecks": 0,
+      "resourceChecks": 0,
+      "completedCounts": 1,
+      "partialCalls": 0,
+      "cacheHits": 0,
+      "cacheEvictions": 0,
+      "staleInvalidations": 0,
+      "abandonedPartial": 0,
+      "unrankStarted": 3,
+      "unrankCompleted": 3,
+      "unrankInterrupted": 0,
+      "unrankErrors": 0,
+      "unrankCandidateAttempts": 57844,
+      "unrankMs": 26.75200000000001,
+      "actionsCreated": 0,
+      "actionValidateStarted": 0,
+      "actionValidateCompleted": 0,
+      "actionValidateInterrupted": 0,
+      "actionValidateErrors": 0,
+      "actionProbeCloneValidations": 0,
+      "actionScoreStarted": 0,
+      "actionScoreCompleted": 0,
+      "actionScoreInterrupted": 0,
+      "actionScoreErrors": 0,
+      "exactBoundaryBytes": 49,
+      "maxResidentCells": 0,
+      "maxResidentCounts": 240
+    },
+    "algebra": {
+      "classifications": 1,
+      "dependencyIncidences": 0,
+      "resourceIncidences": 0,
+      "independent": 1,
+      "started": 1,
+      "completed": 1,
+      "interrupted": 0,
+      "errors": 0,
+      "rowWrites": 240,
+      "productOperations": 2,
+      "elapsedMs": 0.053124999999994316
+    },
+    "domainSizes": [
+      240,
+      240,
+      240
+    ]
+  }
+}

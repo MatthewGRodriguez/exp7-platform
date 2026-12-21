@@ -1,0 +1,836 @@
+{
+  "ok": true,
+  "checks": 196,
+  "rows": [
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "tiny infeasible no bootstrap invent",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "complete unary domain independent bound",
+      "ok": true
+    },
+    {
+      "name": "certificate/full oracle boundary",
+      "ok": true
+    },
+    {
+      "name": "certificate objective exact",
+      "ok": true
+    },
+    {
+      "name": "certificate assessment never changes live root",
+      "ok": true
+    },
+    {
+      "name": "single-ready filter cannot solve swap",
+      "ok": true
+    },
+    {
+      "name": "joint unary domains retain both alternatives",
+      "ok": true
+    },
+    {
+      "name": "native conflict propagation finds joint swap without witness",
+      "ok": true,
+      "stats": {
+        "workspaceBestStarted": 2,
+        "workspaceBestCompleted": 2,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 2,
+        "selectedWorkspaceFactors": 2,
+        "generatedWorkspaceFactors": 2,
+        "discardedFrontier": 0,
+        "staleFrontierDiscarded": 0,
+        "rootSeeds": 1,
+        "rootTasksVisited": 1,
+        "completedValidGoals": 1,
+        "nonImprovingValidGoals": 0,
+        "calendarAttempts": 1,
+        "nativeImprovedGoals": 1,
+        "maxResidentNodes": 2,
+        "domainValuesOffered": 4,
+        "truncatedTaskChoices": 0,
+        "maxResidentSeen": 2
+      }
+    },
+    {
+      "name": "actual native workspace Best participates",
+      "ok": true
+    },
+    {
+      "name": "all live outputs valid after propagation",
+      "ok": true
+    },
+    {
+      "name": "private worse/tied prefix crosses conditional cohort trap",
+      "ok": true,
+      "objective": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "stats": {
+        "workspaceBestStarted": 4,
+        "workspaceBestCompleted": 4,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 8,
+        "selectedWorkspaceFactors": 4,
+        "generatedWorkspaceFactors": 5,
+        "discardedFrontier": 0,
+        "staleFrontierDiscarded": 1,
+        "rootSeeds": 1,
+        "rootTasksVisited": 2,
+        "completedValidGoals": 3,
+        "nonImprovingValidGoals": 2,
+        "calendarAttempts": 3,
+        "nativeImprovedGoals": 1,
+        "maxResidentNodes": 3,
+        "domainValuesOffered": 12,
+        "truncatedTaskChoices": 0,
+        "maxResidentSeen": 5
+      }
+    },
+    {
+      "name": "cohort global lex rank preserved",
+      "ok": true
+    },
+    {
+      "name": "intermediate workspace never leaks infeasibility",
+      "ok": true
+    },
+    {
+      "name": "intermediate workspace never leaks infeasibility",
+      "ok": true
+    },
+    {
+      "name": "intermediate workspace never leaks infeasibility",
+      "ok": true
+    },
+    {
+      "name": "intermediate workspace never leaks infeasibility",
+      "ok": true
+    },
+    {
+      "name": "occupancy bound to actual current version",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "resume deterministic choices/objective",
+      "ok": true
+    },
+    {
+      "name": "stale model cannot resume workspace",
+      "ok": true
+    },
+    {
+      "name": "cancel preserves best valid root 1",
+      "ok": true
+    },
+    {
+      "name": "cancel preserves best valid root 2",
+      "ok": true
+    },
+    {
+      "name": "cancel preserves best valid root 10",
+      "ok": true
+    },
+    {
+      "name": "cancel preserves best valid root 40",
+      "ok": true
+    },
+    {
+      "name": "cancel preserves best valid root 100",
+      "ok": true
+    },
+    {
+      "name": "bounded frontier and rolling seen, no total cap",
+      "ok": true
+    }
+  ]
+}

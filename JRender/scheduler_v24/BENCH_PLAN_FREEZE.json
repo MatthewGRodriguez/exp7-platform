@@ -1,0 +1,12 @@
+{
+  "timeChicago": "2026-11-07T09:25:02.142410-06:00",
+  "files": {
+    "FREEZE.json": "944787fa5d99e0d5e9d068aa570b9df3f541dddea722200eb5e5f9481f4ba6e3",
+    "experiment.mjs": "bbe6236a5a11069ffd350ebb074dcb7bb1999df4fe362a0505238b7ab6fd9172",
+    "long-run.mjs": "4445c64318dabf1c4bbef7949968e37662c20b7b7c40ee4997dbb16346198e2b",
+    "server.mjs": "2107cfea8c3d69ab82778347acaac580719b17fc5d8ca9c1f9374272c8447f8e",
+    "SELECTION.json": "7af4a12ab7b0a98d537f773675fe147461c65783af706dda1753ecf2eac72878"
+  },
+  "plan": "8families x1/5s x2seeds xconstructor/v23/v24/DLA/jointTabu:160measured+40warmup. Then prechosen3replanfamilies\u00d72seeds\u00d730s eachconstructor/v23/v24/DLA; bothExp7cumulative1+4+10+15s. 512MiBheaps sequential alternating. No new TFtuning; priorobserved globalDLA +strongTabu exact. AllauditIOincluded; fullsourcefreeze beforeoutcomes.",
+  "preBenchmarkNote": "Final exact counters distinguish interrupted originalBest from interrupted compiler. Dense unit320 uncompressed timed out; kept failurelog, parity profile now36tasks to finish both. Newdense family is observed structural compilerstress; only maintenance-routing256 truly unseen benchmarkfamily. NO benchmark outcomes viewed yet."
+}

@@ -1,0 +1,42 @@
+{
+  "classSHA256": {
+    "target/classes/bench/Main$Use.class": "72559055656ffb3e3433b562cd2531f204333e32f52c5cc9e476453031c12428",
+    "target/classes/bench/Main$Constraints.class": "f22735ed1fbbd4738b98c309b85e1b2cd93e33c7f95d0da09331a8335bcb6b42",
+    "target/classes/bench/Main$Dependency.class": "dfd653cd4a3505c63eb7b5e795ab3fce37e4632a91ae328c5e52a0df304d5a89",
+    "target/classes/bench/Main$Model.class": "210893ef5eb0b6b525cb74542538ae6066e127a85366a91a70f34405e4cc8bde",
+    "target/classes/bench/Main$Resource.class": "66330e4acea4ea66decf55cd34ac27c773fdf6b3a44b61d50936ae37e5f5f5c7",
+    "target/classes/bench/Main$Slot.class": "bdf95f3312750018758801733e4e2e53d8aa6be9d0bfa9069fa9fe87e6ad39a9",
+    "target/classes/bench/Main$Assignment.class": "3cb809037569db5e700f4b69df1d1a65542dde37434eeaf1abf334252b063cfa",
+    "target/classes/bench/Main$Task.class": "d40b4a98301cf5ee6c212005a25d0901af3c1a4cc402bbde14f9f100c1096510",
+    "target/classes/bench/Main$Plan.class": "d03e705827f00740b6446392dd5eddb728d3759e147bbece2b9d2ded8a4df7f4",
+    "target/classes/bench/Main$Opt.class": "5c84588069ac13b4623654919e07a3a5b8ee3c74294c91347f53e2bdfbfadd39",
+    "target/classes/bench/Main.class": "0738e2cffa8b8b2f526376f7463e613d755ad59ebc585cc992a07a5ad4d12d69"
+  },
+  "dependencySHA256": {
+    "jboss-logging-3.6.0.Final.jar": "924529a679ad76a4665115c47f053e47c6fd272f59a632ba70db481c925ef7a2",
+    "smallrye-common-resource-2.16.0.jar": "00fefb18cf87306ad8427d444c8f098de5c64c82183579b0b7d7c14f28308413",
+    "jdk-classfile-backport-26.jar": "2eb2741b04c632ca361fb7dc947e993785639e76233129e84b2c85d618ae12ca",
+    "jaxb-core-4.0.9.jar": "6b014df25d22c8446cc2df0a378c5b2137747f197a731d99eb24c756b26f7e8d",
+    "micrometer-core-1.17.1.jar": "9ca47dfa831409b40253c8dc98c17b9d3e050ebbde4d1543c5521dca2b95ad56",
+    "jaxb-runtime-4.0.9.jar": "93e09b7316b6af68d6e2083e4c297daf28e8957f45d725077af812c0b12c39ab",
+    "jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+    "slf4j-api-2.0.18.jar": "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55",
+    "HdrHistogram-2.2.2.jar": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8",
+    "micrometer-observation-1.17.1.jar": "eb34f0cd84a879393ae5c21160fc06385ccdc74f36a4d1e31b199f59acfdaf71",
+    "gizmo2-2.1.1.jar": "777af2f3b98bbc238938e95c0679c5a1473ec86513e1b88c36901a30c58c9b8e",
+    "jackson-databind-2.19.2.jar": "0a1bd4e9b0d670e632d40ee8c625ad376233502f03c2f5889baea95d025b47a7",
+    "jackson-annotations-2.19.2.jar": "e516743a316dcf83c572ffc9cb6e8c5e8c134880c8c5155b02f7b34e9c5dc3cf",
+    "timefold-solver-core-2.8.0.jar": "64f3b1bd4fa65807b799a87beddb8d7ff46cd1b16b2e78f8f5bd1f1f008788d4",
+    "slf4j-simple-2.0.17.jar": "ddfea59ac074c6d3e24ac2c38622d2d963895e17f70b38ed4bdae4d780be6964",
+    "smallrye-common-constraint-2.16.0.jar": "9ce104ceb2284024fcf8d427ad2abcbb533e6afedf517a2b8727269f6a5920a6",
+    "jakarta.activation-api-2.1.4.jar": "c9db52100ce6c8aac95cc39075f95720d2e561b11f8051b81c121ad4effd7004",
+    "micrometer-commons-1.17.1.jar": "f2cee6ef046e72eec8128474c7f58c6217173b45ae373c30de0289f2a56ab0fd",
+    "jackson-core-2.19.2.jar": "aa77eaf29293a868c47372194f7c5287d77d9370b04ea25d3fffc1e4904b5880",
+    "jakarta.xml.bind-api-4.0.5.jar": "5e489b6c874c4119e003ff1403db523ee3a8959ec499f3de29e77245efccf216",
+    "txw2-4.0.9.jar": "d6343e5945d87266ca4e8974a0a2a876e1bd147a00fb65ed3f2e1a3a00f3a82a",
+    "istack-commons-runtime-4.1.2.jar": "7fd6792361f4dd00f8c56af4a20cecc0066deea4a8f3dec38348af23fc2296ee",
+    "angus-activation-2.0.3.jar": "a6bd35c538cf90fff941ad6258c40c08fca0b5c9c3f536c657114f27ce0527a7"
+  },
+  "observedV17SHA256": "726d2856b1c010977b686d77c8f69e7b4572d0978a03e619ea1dc120bc2427d2",
+  "candidateSHA256": "da26e8909d2ab044009e501bf7c5c9ca52c598040f6a450eaf20f01fd9bd3f48"
+}

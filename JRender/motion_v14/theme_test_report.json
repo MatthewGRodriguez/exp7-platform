@@ -1,0 +1,281 @@
+{
+  "ok": true,
+  "checks": 45,
+  "results": [
+    {
+      "name": "actual GPU canvas configs are premultiplied",
+      "ok": true,
+      "configs": [
+        "premultiplied",
+        "premultiplied",
+        "premultiplied",
+        "premultiplied",
+        "premultiplied",
+        "premultiplied",
+        "premultiplied",
+        "premultiplied",
+        "premultiplied",
+        "premultiplied"
+      ]
+    },
+    {
+      "name": "actual GPU command passes clear transparent black",
+      "ok": true,
+      "passes": 44
+    },
+    {
+      "name": "actual pipelines retain premultiplied source-over blend",
+      "ok": true
+    },
+    {
+      "name": "actual embedded core shader produces premultiplied fragment",
+      "ok": true,
+      "shaderTail": "ni{s:vec4f,d:vec4f} @group(0) @binding(0)var<uniform>u:Uni;struct Gp{o:vec4f,c:vec4f} @group(0) @binding(1)var<storage,read>G:array<Gp>;struct VO{ @builtin(position)pos:vec4f, @location(0)sp:vec2f, @location(1)col:vec4f, @location(2) @interpolate(flat)g:u32} @vertex fn vs(@location(0)p:vec2f, @location(1)c:vec4f, @location(2)g:u32) ->VO{let q=p+G[g].o.xy;var o:VO;o.pos=vec4f(q*u.s.xy+u.s.zw,0.0,1.0);o.sp=q;o.col=c;o.g=g;return o; } @fragment fn fs(i:VO) -> @location(0)vec4f{let c=G[i.g].c;if(i.sp.x<c.x||i.sp.y<c.y||i.sp.x>=c.z||i.sp.y>=c.w) {discard; }return vec4f(i.col.rgb*i.col.a,i.col.a); }"
+    },
+    {
+      "name": "transparent root node no fullcanvas fill rv-alice",
+      "ok": true
+    },
+    {
+      "name": "real view clear alpha0 rv-alice",
+      "ok": true
+    },
+    {
+      "name": "light opaque readable content panel retained rv-alice",
+      "ok": true
+    },
+    {
+      "name": "transparent root node no fullcanvas fill rv-bob",
+      "ok": true
+    },
+    {
+      "name": "real view clear alpha0 rv-bob",
+      "ok": true
+    },
+    {
+      "name": "light opaque readable content panel retained rv-bob",
+      "ok": true
+    },
+    {
+      "name": "transparent root node no fullcanvas fill vf-cal",
+      "ok": true
+    },
+    {
+      "name": "real view clear alpha0 vf-cal",
+      "ok": true
+    },
+    {
+      "name": "light opaque readable content panel retained vf-cal",
+      "ok": true
+    },
+    {
+      "name": "transparent root node no fullcanvas fill vf-brd",
+      "ok": true
+    },
+    {
+      "name": "real view clear alpha0 vf-brd",
+      "ok": true
+    },
+    {
+      "name": "light opaque readable content panel retained vf-brd",
+      "ok": true
+    },
+    {
+      "name": "transparent root node no fullcanvas fill vf-plan",
+      "ok": true
+    },
+    {
+      "name": "real view clear alpha0 vf-plan",
+      "ok": true
+    },
+    {
+      "name": "light opaque readable content panel retained vf-plan",
+      "ok": true
+    },
+    {
+      "name": "no opaque full viewport rectangle rv-alice",
+      "ok": true
+    },
+    {
+      "name": "no opaque full viewport rectangle rv-bob",
+      "ok": true
+    },
+    {
+      "name": "no opaque full viewport rectangle vf-cal",
+      "ok": true
+    },
+    {
+      "name": "no opaque full viewport rectangle vf-brd",
+      "ok": true
+    },
+    {
+      "name": "no opaque full viewport rectangle vf-plan",
+      "ok": true
+    },
+    {
+      "name": "real authoring native text/placeholder/caret are dark",
+      "ok": true
+    },
+    {
+      "name": "analytical text contrast all defined light/selected/hover surfaces text",
+      "ok": true,
+      "min": 11.415424485247895
+    },
+    {
+      "name": "analytical text contrast all defined light/selected/hover surfaces muted",
+      "ok": true,
+      "min": 5.471223570222426
+    },
+    {
+      "name": "analytical text contrast all defined light/selected/hover surfaces accent",
+      "ok": true,
+      "min": 5.193151989476222
+    },
+    {
+      "name": "analytical text contrast all defined light/selected/hover surfaces selection",
+      "ok": true,
+      "min": 5.053444014827184
+    },
+    {
+      "name": "analytical text contrast all defined light/selected/hover surfaces anchor",
+      "ok": true,
+      "min": 5.27366104282398
+    },
+    {
+      "name": "analytical text contrast all defined light/selected/hover surfaces criticalText",
+      "ok": true,
+      "min": 5.777744549777001
+    },
+    {
+      "name": "analytical text contrast all defined light/selected/hover surfaces moderateText",
+      "ok": true,
+      "min": 6.288729187585353
+    },
+    {
+      "name": "analytical text contrast all defined light/selected/hover surfaces lowText",
+      "ok": true,
+      "min": 5.086081580411975
+    },
+    {
+      "name": "actual live view text color analytical contrast 4281541404",
+      "ok": true,
+      "rgb": [
+        28,
+        35,
+        51
+      ],
+      "min": 10.287481752248071
+    },
+    {
+      "name": "actual live view text color analytical contrast 4285158729",
+      "ok": true,
+      "rgb": [
+        73,
+        85,
+        106
+      ],
+      "min": 4.930619331227653
+    },
+    {
+      "name": "actual live view text color analytical contrast 4278204044",
+      "ok": true,
+      "rgb": [
+        140,
+        54,
+        0
+      ],
+      "min": 5.206853385241495
+    },
+    {
+      "name": "actual live view text color analytical contrast 4279193973",
+      "ok": true,
+      "rgb": [
+        117,
+        81,
+        15
+      ],
+      "min": 4.6800236292069215
+    },
+    {
+      "name": "native Create control exists",
+      "ok": true
+    },
+    {
+      "name": "real Create proposal makes new item",
+      "ok": true
+    },
+    {
+      "name": "new item rerender remains light and transparent",
+      "ok": true
+    },
+    {
+      "name": "day back restores original month",
+      "ok": true
+    },
+    {
+      "name": "month calendar equal cells and full text preserved",
+      "ok": true
+    },
+    {
+      "name": "real year navigation still works",
+      "ok": true
+    },
+    {
+      "name": "year variant remains transparent and dark-text themed",
+      "ok": true
+    },
+    {
+      "name": "year month navigation returns correct month",
+      "ok": true
+    }
+  ],
+  "contrast": [
+    {
+      "role": "text",
+      "min": 11.415424485247895
+    },
+    {
+      "role": "muted",
+      "min": 5.471223570222426
+    },
+    {
+      "role": "accent",
+      "min": 5.193151989476222
+    },
+    {
+      "role": "selection",
+      "min": 5.053444014827184
+    },
+    {
+      "role": "anchor",
+      "min": 5.27366104282398
+    },
+    {
+      "role": "criticalText",
+      "min": 5.777744549777001
+    },
+    {
+      "role": "moderateText",
+      "min": 6.288729187585353
+    },
+    {
+      "role": "lowText",
+      "min": 5.086081580411975
+    }
+  ],
+  "actualBackgroundColors": [
+    4294967295,
+    4290368499,
+    4290301160,
+    4294768886,
+    4294372839
+  ],
+  "actualForegroundColors": [
+    4281541404,
+    4285158729,
+    4278204044,
+    4279193973
+  ],
+  "candidateSHA256": "019f0dcdf84b28663aa4110387384fb9f9a7f0aac89ec5114e972da69fce9763",
+  "GPU": "NOT TESTED: CPU executes exact payload; GPU API command recorder and analytical color contracts only"
+}

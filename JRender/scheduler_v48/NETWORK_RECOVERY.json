@@ -1,0 +1,11 @@
+{
+  "atCST": "2026-11-07T22:13:46.649348-06:00",
+  "authorization": "Matthew pt1689u confirms Mac online after standalone test",
+  "sameSanctionedJob": "962571",
+  "originalMacPid": 67646,
+  "observedLiveWorkerPid": 67660,
+  "completedReceiptsAtFirstRecovery": 33,
+  "actualMatrixWasNotRestarted": true,
+  "status": "Same Mac LIVE worker observed running, existing valid receipts continue; no duplicate matrix/source/log edits. Controller connection gap does not by itself prove worker pause or invalidate a completed independently validated row. All strict actualcaller charges remain authoritative. No box performance substituted.",
+  "connectionGap": "First unavailable control calls around22:08 CST; samejob recovered22:13 CST. User said offlineonlyforstandalonetest; concurrent host activity/environment not controlled or benchmarked away."
+}

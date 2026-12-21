@@ -1,0 +1,506 @@
+{
+  "candidateSHA256": "0d724f91de1ae242951262fdf9b5a0d8163c986ca5df9d079348f3d2891629fc",
+  "datasetsSHA256": "e2af68eff738cf72cf15b290556553201850e36f912349839e07a1074719520e",
+  "actualEngineOrder": [
+    {
+      "id": "packing",
+      "options": [
+        {
+          "ref": "item:packing",
+          "rank": 0,
+          "duration": 60,
+          "key": ""
+        }
+      ]
+    },
+    {
+      "id": "getthere",
+      "options": [
+        {
+          "ref": "item:fl_direct",
+          "rank": 3,
+          "duration": 120,
+          "key": ""
+        },
+        {
+          "ref": "item:fl_layover",
+          "rank": 4,
+          "duration": 360,
+          "key": ""
+        },
+        {
+          "ref": "item:train_bus",
+          "rank": 1,
+          "duration": 660,
+          "key": ""
+        },
+        {
+          "ref": "item:rail_day",
+          "rank": 0,
+          "duration": 420,
+          "key": "publicRail"
+        },
+        {
+          "ref": "item:car_share",
+          "rank": 2,
+          "duration": 300,
+          "key": "privateShare"
+        }
+      ]
+    },
+    {
+      "id": "hotel",
+      "options": [
+        {
+          "ref": "item:hotel",
+          "rank": 0,
+          "duration": 60,
+          "key": ""
+        }
+      ]
+    },
+    {
+      "id": "museum",
+      "options": [
+        {
+          "ref": "item:museum",
+          "rank": 0,
+          "duration": 120,
+          "key": ""
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "options": [
+        {
+          "ref": "item:stay_courtyard",
+          "rank": 2,
+          "duration": 60,
+          "key": "sharedCourtyard"
+        },
+        {
+          "ref": "item:stay_harbor",
+          "rank": 1,
+          "duration": 60,
+          "key": "privateHarbor"
+        },
+        {
+          "ref": "item:stay_bunk",
+          "rank": 4,
+          "duration": 60,
+          "key": "sharedBunk"
+        },
+        {
+          "ref": "item:stay_farm",
+          "rank": 0,
+          "duration": 120,
+          "key": "sharedFarm"
+        },
+        {
+          "ref": "item:stay_spa",
+          "rank": 3,
+          "duration": 60,
+          "key": "privateSpa"
+        }
+      ]
+    },
+    {
+      "id": "mobility",
+      "options": [
+        {
+          "ref": "item:mobility_tram",
+          "rank": 0,
+          "duration": 60,
+          "key": "publicTram"
+        },
+        {
+          "ref": "item:mobility_bus",
+          "rank": 3,
+          "duration": 120,
+          "key": "publicBus"
+        },
+        {
+          "ref": "item:mobility_bike",
+          "rank": 2,
+          "duration": 180,
+          "key": "activeBike"
+        },
+        {
+          "ref": "item:mobility_cab",
+          "rank": 4,
+          "duration": 60,
+          "key": "privateCab"
+        },
+        {
+          "ref": "item:mobility_walk",
+          "rank": 1,
+          "duration": 240,
+          "key": "activeWalk"
+        }
+      ]
+    },
+    {
+      "id": "discovery",
+      "options": [
+        {
+          "ref": "item:discovery_guide",
+          "rank": 4,
+          "duration": 180,
+          "key": "guided"
+        },
+        {
+          "ref": "item:discovery_audio",
+          "rank": 2,
+          "duration": 120,
+          "key": "selfAudio"
+        },
+        {
+          "ref": "item:discovery_archive",
+          "rank": 0,
+          "duration": 120,
+          "key": "indoorArchive"
+        },
+        {
+          "ref": "item:discovery_ferry",
+          "rank": 1,
+          "duration": 120,
+          "key": "publicFerry"
+        },
+        {
+          "ref": "item:discovery_sketch",
+          "rank": 3,
+          "duration": 180,
+          "key": "selfSketch"
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "options": [
+        {
+          "ref": "item:food_market",
+          "rank": 0,
+          "duration": 180,
+          "key": "sharedCooking"
+        },
+        {
+          "ref": "item:food_seafood",
+          "rank": 2,
+          "duration": 120,
+          "key": "restaurantSeafood"
+        },
+        {
+          "ref": "item:food_picnic",
+          "rank": 4,
+          "duration": 120,
+          "key": "outdoorPicnic"
+        },
+        {
+          "ref": "item:food_bistro",
+          "rank": 1,
+          "duration": 120,
+          "key": "restaurantVeg"
+        },
+        {
+          "ref": "item:food_tasting",
+          "rank": 3,
+          "duration": 180,
+          "key": "restaurantTasting"
+        }
+      ]
+    },
+    {
+      "id": "learning",
+      "options": [
+        {
+          "ref": "item:learning_pottery",
+          "rank": 3,
+          "duration": 180,
+          "key": "handsPottery"
+        },
+        {
+          "ref": "item:learning_bread",
+          "rank": 2,
+          "duration": 180,
+          "key": "handsBread"
+        },
+        {
+          "ref": "item:learning_photo",
+          "rank": 4,
+          "duration": 120,
+          "key": "fieldPhoto"
+        },
+        {
+          "ref": "item:learning_weaving",
+          "rank": 1,
+          "duration": 120,
+          "key": "handsWeaving"
+        },
+        {
+          "ref": "item:learning_talk",
+          "rank": 0,
+          "duration": 60,
+          "key": "indoorTalk"
+        }
+      ]
+    },
+    {
+      "id": "coast",
+      "options": [
+        {
+          "ref": "item:coast_ferry",
+          "rank": 1,
+          "duration": 240,
+          "key": "publicIsland"
+        },
+        {
+          "ref": "item:coast_cliff",
+          "rank": 3,
+          "duration": 300,
+          "key": "activeCliff"
+        },
+        {
+          "ref": "item:coast_beach",
+          "rank": 0,
+          "duration": 120,
+          "key": "publicBeach"
+        },
+        {
+          "ref": "item:coast_hide",
+          "rank": 2,
+          "duration": 180,
+          "key": "quietBirds"
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "options": [
+        {
+          "ref": "item:evening_music",
+          "rank": 3,
+          "duration": 120,
+          "key": "earlyMusic"
+        },
+        {
+          "ref": "item:evening_cinema",
+          "rank": 2,
+          "duration": 120,
+          "key": "earlyCinema"
+        },
+        {
+          "ref": "item:evening_stars",
+          "rank": 4,
+          "duration": 240,
+          "key": "lateStars"
+        },
+        {
+          "ref": "item:evening_stories",
+          "rank": 0,
+          "duration": 120,
+          "key": "earlyStories"
+        },
+        {
+          "ref": "item:evening_rest",
+          "rank": 1,
+          "duration": 60,
+          "key": "earlyRest"
+        }
+      ]
+    },
+    {
+      "id": "return_route",
+      "options": [
+        {
+          "ref": "item:return_route_rail",
+          "rank": 1,
+          "duration": 240,
+          "key": "publicRail"
+        },
+        {
+          "ref": "item:return_route_coach",
+          "rank": 3,
+          "duration": 420,
+          "key": "publicCoach"
+        },
+        {
+          "ref": "item:return_route_scenic",
+          "rank": 0,
+          "duration": 360,
+          "key": "publicScenic"
+        },
+        {
+          "ref": "item:return_route_share",
+          "rank": 2,
+          "duration": 240,
+          "key": "privateShare"
+        },
+        {
+          "ref": "item:return_route_flight",
+          "rank": 4,
+          "duration": 120,
+          "key": "privateFlight"
+        }
+      ]
+    },
+    {
+      "id": "keepsakes",
+      "options": [
+        {
+          "ref": "item:keepsakes_journal",
+          "rank": 2,
+          "duration": 120,
+          "key": "handsJournal"
+        },
+        {
+          "ref": "item:keepsakes_print",
+          "rank": 4,
+          "duration": 120,
+          "key": "handsPrint"
+        },
+        {
+          "ref": "item:keepsakes_recipe",
+          "rank": 1,
+          "duration": 60,
+          "key": "sharedRecipe"
+        },
+        {
+          "ref": "item:keepsakes_ceramic",
+          "rank": 0,
+          "duration": 60,
+          "key": "handsCeramic"
+        },
+        {
+          "ref": "item:keepsakes_postcard",
+          "rank": 3,
+          "duration": 120,
+          "key": "handsPostcard"
+        }
+      ]
+    }
+  ],
+  "baselineStatus": "feasible-budget",
+  "baseline": {
+    "packing": {
+      "id": "packing",
+      "ref": "item:packing",
+      "start": 1807189200000,
+      "end": 1807192800000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "getthere": {
+      "id": "getthere",
+      "ref": "item:fl_direct",
+      "start": 1807275600000,
+      "end": 1807282800000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "hotel": {
+      "id": "hotel",
+      "ref": "item:hotel",
+      "start": 1807362000000,
+      "end": 1807365600000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "museum": {
+      "id": "museum",
+      "ref": "item:museum",
+      "start": 1807448400000,
+      "end": 1807455600000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "stay": {
+      "id": "stay",
+      "ref": "item:stay_bunk",
+      "start": 1807455600000,
+      "end": 1807459200000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "learning": {
+      "id": "learning",
+      "ref": "item:learning_pottery",
+      "start": 1807542000000,
+      "end": 1807552800000,
+      "resources": {
+        "person": 1,
+        "workshop": 1
+      }
+    },
+    "mobility": {
+      "id": "mobility",
+      "ref": "item:mobility_tram",
+      "start": 1807534800000,
+      "end": 1807538400000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "coast": {
+      "id": "coast",
+      "ref": "item:coast_beach",
+      "start": 1807621200000,
+      "end": 1807628400000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "discovery": {
+      "id": "discovery",
+      "ref": "item:discovery_archive",
+      "start": 1807628400000,
+      "end": 1807635600000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "evening": {
+      "id": "evening",
+      "ref": "item:evening_music",
+      "start": 1807707600000,
+      "end": 1807714800000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "keepsakes": {
+      "id": "keepsakes",
+      "ref": "item:keepsakes_ceramic",
+      "start": 1807635600000,
+      "end": 1807639200000,
+      "resources": {
+        "person": 1,
+        "workshop": 1
+      }
+    },
+    "food": {
+      "id": "food",
+      "ref": "item:food_market",
+      "start": 1807714800000,
+      "end": 1807725600000,
+      "resources": {
+        "person": 1
+      }
+    },
+    "return_route": {
+      "id": "return_route",
+      "ref": "item:return_route_scenic",
+      "start": 1807794000000,
+      "end": 1807815600000,
+      "resources": {
+        "person": 1
+      }
+    }
+  },
+  "generated": "Synthetic cloned live engine option domains; generated branching/availability, no rescoring or claim these clones are original atlas worlds"
+}

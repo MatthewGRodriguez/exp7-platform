@@ -1,0 +1,106 @@
+{
+  "ok": false,
+  "error": "Error: explicitfactorAction genuine nativecommit\n    at check (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v34/choice-tests.mjs:1:375)\n    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v34/choice-tests.mjs:7:1503\n    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)",
+  "rows": [
+    {
+      "name": "trap seed independently valid",
+      "ok": true
+    },
+    {
+      "name": "every feasible improving choice mask needsALL5flips",
+      "ok": true
+    },
+    {
+      "name": "independent full Cartesian temporal oracle optimum2",
+      "ok": true
+    },
+    {
+      "name": "nativeBest reaches5choice coordination optimum",
+      "ok": true
+    },
+    {
+      "name": "native operator ancestry selected real improvement",
+      "ok": true
+    },
+    {
+      "name": "actual committed final containsall5choiceflips",
+      "ok": true
+    },
+    {
+      "name": "all15stabletargets offered within3calls",
+      "ok": true
+    },
+    {
+      "name": "failed rawassessments countednotignored",
+      "ok": true
+    },
+    {
+      "name": "targetcursor JSON continuity",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 0",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 0",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 1",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 1",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 2",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 2",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 3",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 3",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 4",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 4",
+      "ok": true
+    },
+    {
+      "name": "ANDgateproposalexists 5",
+      "ok": true
+    },
+    {
+      "name": "rootexactvaluepreserved 5",
+      "ok": true
+    },
+    {
+      "name": "all2x3compatibleoptionvectors offered",
+      "ok": true
+    },
+    {
+      "name": "factorclonecountercache independent",
+      "ok": true
+    },
+    {
+      "name": "probe no live mutation",
+      "ok": true
+    },
+    {
+      "name": "explicitfactorAction genuine nativecommit",
+      "ok": false
+    }
+  ]
+}

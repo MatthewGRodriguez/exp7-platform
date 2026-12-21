@@ -1,0 +1,17 @@
+# v35 decision: reject naive forced private walk, preserve sparse native state backend
+
+Falsified: merely retainingprivateworkingstate improvesgenerally. Retainvsreset2W3T17L/22; v34beatsretain18/18; actualDLA2W3T17L/22. Four1000/30sretainpublic474/476/476/480 areconstructorseeds, zeronativepublicgain. Strong33ranks312/330/324/315, actualDLA297/294/308/309. Privatehard212/204/195/203 consistsmostly211/204/194/192precedence violations, resourceunits1/0/1/11, gates0. This is temporalcoordination failure/debt, not primarilykey-gate/resource packing. Allpublicincumbents stay independentlyvalid.
+
+Oldv33 ALREADYexpands validnonimproving frames; investigationdisproved blanketreset explanation. Newretain/reset isolatestatepolicy withinidenticalnewstream/Best/tabu/budget, not all differencesfromv33. Thev33comparison alsochangesproposalpolicy/temporalcomposition/branchfrontier/scorepriority, so cannot causallycondemn private representation fromthose losses. Exact tinyhard/softvalley/plateauprove retention CANcrosspaths resetloses, notwhy previousbenchmarkslose.
+
+Next designinvestigation:
+A. Branch-versioned native workspace: preserve strongv33 temporal/raw candidate policy, fairrootagenda and priority/certificate semantics, but eachnodeholds persistentprivateparentstate andscoresonlyone localdelta. Avoidreassessingentireincumbent-relative edits. BoundresidentstateDAG/metadata; retainpublicindependently. NativeBest selects/clones/simulates/commits versionedbranchfactors, not externally solvedcalendars. Needfullnodecertificate parityincl resourcecontributors/conditionalactivations; exactv33proposal/selection fixed-call parity beforecostclaims. Rawescapes retained, no unsoundpruning.
+B. Alternatively test nativeconditional-temporal multi-task factors and explicitstay/controlled-excursion acceptance while HOLDINGcandidatecoverage same acrossretain/reset. Currentforcedleastbad8unary/2taskmoves accumulatesprecedencedebt; no-oponly wouldtrapvalleys, so do not arbitrarilyaddfilters. Chosenmechanismmust follow measureddebt/continuation evidence. Trainacceptance/movecontrol onobservedsets, freeze beforegenuineheldouts, compareagainst strongest33/32 andtrainedactualDLA/cohort.
+
+Sparseexacteffects arecorrect andcheapin1/3/8editwarmmicrobenchmark, butnotgeneralalgorithm-speed proof. Keepoptin5componentexactscorearity; originalengine/v30/v32/v33/v34unchanged. Noexternaloptimizerinscore, nowholecalendarconstructor/nativeclaim, nohardcodedwitnesses. Keepactualprivate/publicauditsseparate, originalpublicobjectivehardconstraintsunchanged.
+
+Correct standalonecumulativeresume boundary BEFOREcalling it fullyself-contained: finalreturntailoutsideactiveledger currentlyrequirescallerchargedPrefixMs; strictmatchedpipelinealreadychargesactualwall. ResumevalidationalsoO(n^2)duecanonicalassignmentmaterializationinloop (~134–144ms1000taskzero-searchrebuild). Optimizeonlywithparity/invalidsnapshot/alias/canceltests. Callbackobserverreadonly/nonthrowing/protocolpreconditionsremainprototypeboundaries.
+
+Allv35inputsOBSERVED. Fourpairedconstructorseeds, nativeRNGzeroaliases1; do notcallfourindependentRNGsamples. RRnotrerun, Enterprise/GPUuntested, no universalclaim. NoUIpromotion. Parentcontinuesautonomouslyunder1674/1675, nobackgroundroutine.
+
+Eachboundedstage: exactsourcecommit/hash+rawalllosses+independentoracles+matchedsameLIVEseed/strictchargedpipeline+processcleanup. Nextarchitecture mustbeablatedagainst strongestfrozen33/32, not failed35 asonlybaseline. No paidresources/push/publish/unrelatededits.

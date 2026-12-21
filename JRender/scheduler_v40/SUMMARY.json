@@ -1,0 +1,674 @@
+{
+  "atCST": "2026-11-07T18:28:14.157667 CST",
+  "goalMet": false,
+  "promoted": false,
+  "finalRows": 156,
+  "warmupRows": 36,
+  "finalFailures": [],
+  "initialRowsPreserved": 156,
+  "initialFailures": [],
+  "comparisons": {
+    "measured-short": {
+      "v33-burst": {
+        "off": {
+          "W": 1,
+          "T": 17,
+          "L": 0,
+          "matched": 18,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "stream": {
+          "W": 4,
+          "T": 3,
+          "L": 11,
+          "matched": 18,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "count": {
+          "W": 0,
+          "T": 9,
+          "L": 9,
+          "matched": 18,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "first": {
+          "W": 5,
+          "T": 5,
+          "L": 8,
+          "matched": 18,
+          "excludedRuntimeFailuresNotVictories": 0
+        }
+      },
+      "v37-rule4": {
+        "off": {
+          "W": 2,
+          "T": 11,
+          "L": 5,
+          "matched": 18,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "stream": {
+          "W": 1,
+          "T": 3,
+          "L": 14,
+          "matched": 18,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "count": {
+          "W": 0,
+          "T": 4,
+          "L": 14,
+          "matched": 18,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "first": {
+          "W": 2,
+          "T": 4,
+          "L": 12,
+          "matched": 18,
+          "excludedRuntimeFailuresNotVictories": 0
+        }
+      }
+    },
+    "measured-long": {
+      "v33-burst": {
+        "off": {
+          "W": 0,
+          "T": 0,
+          "L": 0,
+          "matched": 0,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "stream": {
+          "W": 0,
+          "T": 1,
+          "L": 2,
+          "matched": 3,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "count": {
+          "W": 0,
+          "T": 3,
+          "L": 0,
+          "matched": 3,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "first": {
+          "W": 0,
+          "T": 0,
+          "L": 0,
+          "matched": 0,
+          "excludedRuntimeFailuresNotVictories": 0
+        }
+      },
+      "v37-rule4": {
+        "off": {
+          "W": 0,
+          "T": 0,
+          "L": 0,
+          "matched": 0,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "stream": {
+          "W": 0,
+          "T": 1,
+          "L": 2,
+          "matched": 3,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "count": {
+          "W": 0,
+          "T": 3,
+          "L": 0,
+          "matched": 3,
+          "excludedRuntimeFailuresNotVictories": 0
+        },
+        "first": {
+          "W": 0,
+          "T": 0,
+          "L": 0,
+          "matched": 0,
+          "excludedRuntimeFailuresNotVictories": 0
+        }
+      }
+    }
+  },
+  "work": {
+    "v33-burst": {
+      "cells": 21,
+      "selectedPrivateAudited": 8473,
+      "publicTransactionsReplayed": 369,
+      "allPrivateAssessments": 180441,
+      "allPrivateCompletedInvalid": 176089,
+      "invalidPercentOfStartedAssessments": 97.5881313005359,
+      "assessmentReasons": {
+        "precedence": 152324,
+        "capacity": 124068,
+        "gate": 61323
+      },
+      "maxCallerOverrunMs": 17.292874999999185,
+      "lateNotifications": 1,
+      "componentAncestryGainsNotCausalProof": 0,
+      "firstGainMedianMsAmongGaining": 68.55716699999903,
+      "firstComponentAncestryGainTimes": [],
+      "workspaceBestStarted": 8484,
+      "workspaceBestCompleted": 8483,
+      "workspaceBestInterrupted": 1,
+      "workspaceProbes": 287178,
+      "componentBranches": 0,
+      "componentSelected": 0,
+      "componentLineageSelected": 0,
+      "candidateAttempts": 0,
+      "completedCounts": 0,
+      "partialEvictions": 0,
+      "probeStarted": 0,
+      "probeCompleted": 0,
+      "probeInterrupted": 0,
+      "compileStarted": 0,
+      "compileCompleted": 0,
+      "compileInterrupted": 0,
+      "streamStarted": 0,
+      "streamCompleted": 0,
+      "streamInterrupted": 0,
+      "unrankStarted": 0,
+      "unrankCompleted": 0,
+      "unrankInterrupted": 0,
+      "bindStarted": 0,
+      "bindCompleted": 0,
+      "bindInterrupted": 0,
+      "nativeCalendar_outerStarted": 1088,
+      "nativeCalendar_outerCompleted": 1088,
+      "nativeCalendar_outerInterrupted": 0,
+      "nativeCalendar_nestedStarted": 0,
+      "nativeCalendar_nestedCompleted": 0,
+      "nativeCalendar_nestedInterrupted": 0,
+      "nativeCalendar_validateCalls": 1088,
+      "nativeCalendar_deltaEvaluations": 1088,
+      "nativeCalendar_invalidDeltas": 0
+    },
+    "v37-rule4": {
+      "cells": 21,
+      "selectedPrivateAudited": 9032,
+      "publicTransactionsReplayed": 377,
+      "allPrivateAssessments": 199093,
+      "allPrivateCompletedInvalid": 193653,
+      "invalidPercentOfStartedAssessments": 97.26760860502378,
+      "assessmentReasons": {
+        "precedence": 165529,
+        "capacity": 134580,
+        "gate": 73260
+      },
+      "maxCallerOverrunMs": 21.599667000002228,
+      "lateNotifications": 0,
+      "componentAncestryGainsNotCausalProof": 0,
+      "firstGainMedianMsAmongGaining": 66.88020800000231,
+      "firstComponentAncestryGainTimes": [],
+      "workspaceBestStarted": 9038,
+      "workspaceBestCompleted": 9038,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 322390,
+      "componentBranches": 0,
+      "componentSelected": 0,
+      "componentLineageSelected": 0,
+      "candidateAttempts": 0,
+      "completedCounts": 0,
+      "partialEvictions": 0,
+      "probeStarted": 0,
+      "probeCompleted": 0,
+      "probeInterrupted": 0,
+      "compileStarted": 0,
+      "compileCompleted": 0,
+      "compileInterrupted": 0,
+      "streamStarted": 0,
+      "streamCompleted": 0,
+      "streamInterrupted": 0,
+      "unrankStarted": 0,
+      "unrankCompleted": 0,
+      "unrankInterrupted": 0,
+      "bindStarted": 0,
+      "bindCompleted": 0,
+      "bindInterrupted": 0,
+      "nativeCalendar_outerStarted": 1245,
+      "nativeCalendar_outerCompleted": 1245,
+      "nativeCalendar_outerInterrupted": 0,
+      "nativeCalendar_nestedStarted": 0,
+      "nativeCalendar_nestedCompleted": 0,
+      "nativeCalendar_nestedInterrupted": 0,
+      "nativeCalendar_validateCalls": 1245,
+      "nativeCalendar_deltaEvaluations": 1245,
+      "nativeCalendar_invalidDeltas": 0
+    },
+    "off": {
+      "cells": 18,
+      "selectedPrivateAudited": 6688,
+      "publicTransactionsReplayed": 367,
+      "allPrivateAssessments": 142487,
+      "allPrivateCompletedInvalid": 138157,
+      "invalidPercentOfStartedAssessments": 96.96112627818678,
+      "assessmentReasons": {
+        "precedence": 116130,
+        "capacity": 88929,
+        "gate": 60514
+      },
+      "maxCallerOverrunMs": 16.54991599999994,
+      "lateNotifications": 0,
+      "componentAncestryGainsNotCausalProof": 0,
+      "firstGainMedianMsAmongGaining": 63.01929099999688,
+      "firstComponentAncestryGainTimes": [],
+      "workspaceBestStarted": 6697,
+      "workspaceBestCompleted": 6697,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 244997,
+      "componentBranches": 0,
+      "componentSelected": 0,
+      "componentLineageSelected": 0,
+      "candidateAttempts": 0,
+      "completedCounts": 0,
+      "partialEvictions": 0,
+      "probeStarted": 0,
+      "probeCompleted": 0,
+      "probeInterrupted": 0,
+      "compileStarted": 0,
+      "compileCompleted": 0,
+      "compileInterrupted": 0,
+      "streamStarted": 0,
+      "streamCompleted": 0,
+      "streamInterrupted": 0,
+      "unrankStarted": 0,
+      "unrankCompleted": 0,
+      "unrankInterrupted": 0,
+      "bindStarted": 0,
+      "bindCompleted": 0,
+      "bindInterrupted": 0,
+      "nativeCalendar_outerStarted": 1075,
+      "nativeCalendar_outerCompleted": 1074,
+      "nativeCalendar_outerInterrupted": 1,
+      "nativeCalendar_nestedStarted": 0,
+      "nativeCalendar_nestedCompleted": 0,
+      "nativeCalendar_nestedInterrupted": 0,
+      "nativeCalendar_validateCalls": 1075,
+      "nativeCalendar_deltaEvaluations": 1074,
+      "nativeCalendar_invalidDeltas": 0
+    },
+    "stream": {
+      "cells": 21,
+      "selectedPrivateAudited": 6918,
+      "publicTransactionsReplayed": 313,
+      "allPrivateAssessments": 160676,
+      "allPrivateCompletedInvalid": 157925,
+      "invalidPercentOfStartedAssessments": 98.28785879658443,
+      "assessmentReasons": {
+        "precedence": 137477,
+        "capacity": 126504,
+        "gate": 54705
+      },
+      "maxCallerOverrunMs": 20.449917000001733,
+      "lateNotifications": 2,
+      "componentAncestryGainsNotCausalProof": 11,
+      "firstGainMedianMsAmongGaining": 98.12558399999762,
+      "firstComponentAncestryGainTimes": [
+        125.32329200000004,
+        318.7353329999996,
+        464.50587500000074,
+        98.12558399999762,
+        93.19537500000297,
+        96.61554099999921,
+        445.5798330000034
+      ],
+      "workspaceBestStarted": 6925,
+      "workspaceBestCompleted": 6925,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 229089,
+      "componentBranches": 11295,
+      "componentSelected": 873,
+      "componentLineageSelected": 2787,
+      "candidateAttempts": 66720,
+      "completedCounts": 0,
+      "partialEvictions": 6443,
+      "probeStarted": 0,
+      "probeCompleted": 0,
+      "probeInterrupted": 0,
+      "compileStarted": 6528,
+      "compileCompleted": 6527,
+      "compileInterrupted": 1,
+      "streamStarted": 6590,
+      "streamCompleted": 6589,
+      "streamInterrupted": 1,
+      "unrankStarted": 0,
+      "unrankCompleted": 0,
+      "unrankInterrupted": 0,
+      "bindStarted": 12657,
+      "bindCompleted": 12656,
+      "bindInterrupted": 1,
+      "nativeCalendar_outerStarted": 682,
+      "nativeCalendar_outerCompleted": 682,
+      "nativeCalendar_outerInterrupted": 0,
+      "nativeCalendar_nestedStarted": 0,
+      "nativeCalendar_nestedCompleted": 0,
+      "nativeCalendar_nestedInterrupted": 0,
+      "nativeCalendar_validateCalls": 682,
+      "nativeCalendar_deltaEvaluations": 682,
+      "nativeCalendar_invalidDeltas": 0
+    },
+    "count": {
+      "cells": 21,
+      "selectedPrivateAudited": 6346,
+      "publicTransactionsReplayed": 304,
+      "allPrivateAssessments": 137563,
+      "allPrivateCompletedInvalid": 134850,
+      "invalidPercentOfStartedAssessments": 98.02781271126683,
+      "assessmentReasons": {
+        "precedence": 116466,
+        "capacity": 101016,
+        "gate": 46650
+      },
+      "maxCallerOverrunMs": 24.5726250000007,
+      "lateNotifications": 1,
+      "componentAncestryGainsNotCausalProof": 0,
+      "firstGainMedianMsAmongGaining": 122.71974999999657,
+      "firstComponentAncestryGainTimes": [],
+      "workspaceBestStarted": 6355,
+      "workspaceBestCompleted": 6355,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 222067,
+      "componentBranches": 4,
+      "componentSelected": 0,
+      "componentLineageSelected": 0,
+      "candidateAttempts": 385959,
+      "completedCounts": 2,
+      "partialEvictions": 5876,
+      "probeStarted": 6034,
+      "probeCompleted": 6030,
+      "probeInterrupted": 4,
+      "compileStarted": 5963,
+      "compileCompleted": 5962,
+      "compileInterrupted": 1,
+      "streamStarted": 0,
+      "streamCompleted": 0,
+      "streamInterrupted": 0,
+      "unrankStarted": 4,
+      "unrankCompleted": 4,
+      "unrankInterrupted": 0,
+      "bindStarted": 4,
+      "bindCompleted": 4,
+      "bindInterrupted": 0,
+      "nativeCalendar_outerStarted": 702,
+      "nativeCalendar_outerCompleted": 702,
+      "nativeCalendar_outerInterrupted": 0,
+      "nativeCalendar_nestedStarted": 0,
+      "nativeCalendar_nestedCompleted": 0,
+      "nativeCalendar_nestedInterrupted": 0,
+      "nativeCalendar_validateCalls": 702,
+      "nativeCalendar_deltaEvaluations": 702,
+      "nativeCalendar_invalidDeltas": 0
+    },
+    "first": {
+      "cells": 18,
+      "selectedPrivateAudited": 5300,
+      "publicTransactionsReplayed": 319,
+      "allPrivateAssessments": 119814,
+      "allPrivateCompletedInvalid": 116365,
+      "invalidPercentOfStartedAssessments": 97.12137145909493,
+      "assessmentReasons": {
+        "precedence": 97968,
+        "capacity": 80540,
+        "gate": 51483
+      },
+      "maxCallerOverrunMs": 16.839583000000857,
+      "lateNotifications": 0,
+      "componentAncestryGainsNotCausalProof": 1,
+      "firstGainMedianMsAmongGaining": 88.06162500000028,
+      "firstComponentAncestryGainTimes": [
+        486.2987919999996
+      ],
+      "workspaceBestStarted": 5311,
+      "workspaceBestCompleted": 5309,
+      "workspaceBestInterrupted": 2,
+      "workspaceProbes": 198028,
+      "componentBranches": 4327,
+      "componentSelected": 291,
+      "componentLineageSelected": 1225,
+      "candidateAttempts": 54622,
+      "completedCounts": 0,
+      "partialEvictions": 4791,
+      "probeStarted": 0,
+      "probeCompleted": 0,
+      "probeInterrupted": 0,
+      "compileStarted": 4864,
+      "compileCompleted": 4863,
+      "compileInterrupted": 1,
+      "streamStarted": 4946,
+      "streamCompleted": 4945,
+      "streamInterrupted": 1,
+      "unrankStarted": 0,
+      "unrankCompleted": 0,
+      "unrankInterrupted": 0,
+      "bindStarted": 4684,
+      "bindCompleted": 4684,
+      "bindInterrupted": 0,
+      "nativeCalendar_outerStarted": 818,
+      "nativeCalendar_outerCompleted": 818,
+      "nativeCalendar_outerInterrupted": 0,
+      "nativeCalendar_nestedStarted": 0,
+      "nativeCalendar_nestedCompleted": 0,
+      "nativeCalendar_nestedInterrupted": 0,
+      "nativeCalendar_validateCalls": 818,
+      "nativeCalendar_deltaEvaluations": 818,
+      "nativeCalendar_invalidDeltas": 0
+    }
+  },
+  "cost": {
+    "queries": 24,
+    "failures": [],
+    "completeCounts": 20,
+    "interruptedCounts": 4,
+    "fullyKnownSignatureMaps": 3,
+    "knownExactMaps": [
+      {
+        "dataset": "v27-maintenance-forkjoin-160",
+        "group": [
+          "v27-0",
+          "v27-2"
+        ],
+        "internalCount": "14",
+        "distinctSignatures": 14
+      },
+      {
+        "dataset": "v27-maintenance-forkjoin-160",
+        "group": [
+          "v27-0",
+          "v27-2",
+          "v27-3"
+        ],
+        "internalCount": "196",
+        "distinctSignatures": 196
+      },
+      {
+        "dataset": "v27-maintenance-forkjoin-160",
+        "group": [
+          "v27-53",
+          "v27-49"
+        ],
+        "internalCount": "147",
+        "distinctSignatures": 147
+      }
+    ],
+    "provenInjectiveSuppliesAmongComplete": 9,
+    "admission": {
+      "scan": {
+        "samples": 72,
+        "medianMs": 4.3446045000000595,
+        "sumMs": 606.9342509999997
+      },
+      "indexed": {
+        "samples": 72,
+        "medianMs": 3.3217505000001637,
+        "sumMs": 431.27283499999965
+      }
+    },
+    "countMedianMsAllIncludingInterrupts": 30.15587500000001,
+    "streamFirst4MedianMs": 1.8871875000001808
+  },
+  "totalPrivateAudited": 45562,
+  "totalPublicTransactionsReplayed": 2177,
+  "longVectors": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "v33-burst",
+      "objective": [
+        473,
+        656,
+        0,
+        0
+      ],
+      "firstGainMs": 3566.8725829999967,
+      "callerOverrunMs": 15.647707999996783
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "v37-rule4",
+      "objective": [
+        473,
+        656,
+        0,
+        0
+      ],
+      "firstGainMs": 3557.2254170000015,
+      "callerOverrunMs": 12.440458000004583
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "stream",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "callerOverrunMs": 13.862000000008265
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 41,
+      "arm": "count",
+      "objective": [
+        473,
+        656,
+        0,
+        0
+      ],
+      "firstGainMs": 3685.8442919999943,
+      "callerOverrunMs": 17.580291999998735
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "v37-rule4",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "callerOverrunMs": 14.195374999995693
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "stream",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "callerOverrunMs": 16.479375000009895
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "count",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "callerOverrunMs": 24.5726250000007
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 42,
+      "arm": "v33-burst",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "callerOverrunMs": 17.292874999999185
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "stream",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "firstGainMs": null,
+      "callerOverrunMs": 14.294292000005953
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "count",
+      "objective": [
+        474,
+        654,
+        0,
+        0
+      ],
+      "firstGainMs": 2984.0095839999994,
+      "callerOverrunMs": 18.75900000000547
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "v33-burst",
+      "objective": [
+        474,
+        654,
+        0,
+        0
+      ],
+      "firstGainMs": 2726.0395829999907,
+      "callerOverrunMs": 14.253958000001148
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "seed": 43,
+      "arm": "v37-rule4",
+      "objective": [
+        474,
+        654,
+        0,
+        0
+      ],
+      "firstGainMs": 2807.173542000004,
+      "callerOverrunMs": 21.599667000002228
+    }
+  ],
+  "scope": "Observed-source architectural diagnostics only; not fullLIVEconstructor/IPC/Timefoldbenchmark; alleligible public outputs independentlyvalidated+encoded beforecaller cutoff. Initialsourcecost detailretentionlimitation separate.",
+  "preDepthFixRowsPreserved": 156
+}

@@ -1,0 +1,12 @@
+{
+  "atCST": "2026-11-07T22:46:36.331064-06:00",
+  "finalStatus": "REJECT qualification; actualfrozenv48remainsworkingnative",
+  "beforeCausalFreezeSHA256": "dab050451f41ce0ea72e795ce4a48a61ae3eb215c7615a2feae69821c32c99b3",
+  "timingSourcesStillExact": true,
+  "serviceSupplementalConformanceAddedAfterRejectedGate": true,
+  "noNewQualityMatrix": true,
+  "noOutcomeTuningOrPolicyChange": true,
+  "allOwnedJobsObservedCompleted": true,
+  "possibleConcurrentHostActivity": true,
+  "stageScopeOnly": "scheduler_v49/"
+}

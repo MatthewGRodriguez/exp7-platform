@@ -1,0 +1,740 @@
+{
+  "ok": true,
+  "checks": 30,
+  "results": [
+    {
+      "name": "oracle feasible joint-ranked-duration",
+      "ok": true
+    },
+    {
+      "name": "exact oracle joint-ranked-duration exp7",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "oracle optimum actual Timefold score joint-ranked-duration",
+      "ok": true,
+      "forced": {
+        "dataset": "joint-ranked-duration",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "end": 1807164000000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:stay_harbor",
+            "id": "a"
+          },
+          "b": {
+            "end": 1807167600000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807164000000,
+            "ref": "item:packing",
+            "id": "b"
+          }
+        },
+        "buildMs": 10.786916,
+        "solveMs": 0.752458,
+        "scoreCheckMs": 0.488417,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 43281632
+      }
+    },
+    {
+      "name": "score parity joint-ranked-duration",
+      "ok": true
+    },
+    {
+      "name": "oracle feasible conditional-gate",
+      "ok": true
+    },
+    {
+      "name": "exact oracle conditional-gate exp7",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "oracle optimum actual Timefold score conditional-gate",
+      "ok": true,
+      "forced": {
+        "dataset": "conditional-gate",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "end": 1807164000000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:stay_harbor",
+            "id": "a"
+          },
+          "b": {
+            "end": 1807167600000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807164000000,
+            "ref": "item:packing",
+            "id": "b"
+          }
+        },
+        "buildMs": 6.504084,
+        "solveMs": 0.563625,
+        "scoreCheckMs": 0.433917,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 52516744
+      }
+    },
+    {
+      "name": "score parity conditional-gate",
+      "ok": true
+    },
+    {
+      "name": "oracle feasible capacity-two",
+      "ok": true
+    },
+    {
+      "name": "exact oracle capacity-two exp7",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "oracle optimum actual Timefold score capacity-two",
+      "ok": true,
+      "forced": {
+        "dataset": "capacity-two",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "end": 1807164000000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "a"
+          },
+          "b": {
+            "end": 1807164000000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "b"
+          }
+        },
+        "buildMs": 6.333958,
+        "solveMs": 0.498292,
+        "scoreCheckMs": 0.44075,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 67787736
+      }
+    },
+    {
+      "name": "score parity capacity-two",
+      "ok": true
+    },
+    {
+      "name": "oracle feasible workshop-availability",
+      "ok": true
+    },
+    {
+      "name": "exact oracle workshop-availability exp7",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "oracle optimum actual Timefold score workshop-availability",
+      "ok": true,
+      "forced": {
+        "dataset": "workshop-availability",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "end": 1807164000000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "a"
+          },
+          "b": {
+            "end": 1807164000000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:packing",
+            "id": "b"
+          }
+        },
+        "buildMs": 7.195167,
+        "solveMs": 0.431209,
+        "scoreCheckMs": 0.412083,
+        "score": "[0]hard/[0/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 64105648
+      }
+    },
+    {
+      "name": "score parity workshop-availability",
+      "ok": true
+    },
+    {
+      "name": "oracle feasible lex-preference-stability",
+      "ok": true
+    },
+    {
+      "name": "exact oracle lex-preference-stability exp7",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "oracle optimum actual Timefold score lex-preference-stability",
+      "ok": true,
+      "forced": {
+        "dataset": "lex-preference-stability",
+        "solver": "timefold2.8.0",
+        "assign": {
+          "a": {
+            "end": 1807164000000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807160400000,
+            "ref": "item:harbor_equivalent",
+            "id": "a"
+          },
+          "b": {
+            "end": 1807167600000,
+            "resources": {
+              "person": 1
+            },
+            "start": 1807164000000,
+            "ref": "item:packing",
+            "id": "b"
+          }
+        },
+        "buildMs": 4.928667,
+        "solveMs": 0.504333,
+        "scoreCheckMs": 0.281541,
+        "score": "[0]hard/[-1/0/0/0]soft",
+        "scoreRecomputeEqual": true,
+        "hard": [
+          0
+        ],
+        "objective": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "heapUsed": 82445536
+      }
+    },
+    {
+      "name": "score parity lex-preference-stability",
+      "ok": true
+    },
+    {
+      "name": "in-range forced hard/soft mapping joint-ranked-duration",
+      "ok": true,
+      "hard": [
+        -3
+      ],
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "precedence:b->a",
+          "capacity:person"
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "fixture expected joint-ranked-duration",
+      "ok": true
+    },
+    {
+      "name": "in-range forced hard/soft mapping conditional-gate",
+      "ok": true,
+      "hard": [
+        -4
+      ],
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "gate:b->a",
+          "precedence:b->a",
+          "capacity:person"
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "fixture expected conditional-gate",
+      "ok": true
+    },
+    {
+      "name": "in-range forced hard/soft mapping capacity-two",
+      "ok": true,
+      "hard": [
+        0
+      ],
+      "neutral": {
+        "valid": true,
+        "complete": true,
+        "missing": [],
+        "errors": [],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "fixture expected capacity-two",
+      "ok": true
+    },
+    {
+      "name": "in-range forced hard/soft mapping workshop-availability",
+      "ok": true,
+      "hard": [
+        -1
+      ],
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "resource availability:a:workshop"
+        ],
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "fixture expected workshop-availability",
+      "ok": true
+    },
+    {
+      "name": "in-range forced hard/soft mapping lex-preference-stability",
+      "ok": true,
+      "hard": [
+        -3
+      ],
+      "neutral": {
+        "valid": false,
+        "complete": true,
+        "missing": [],
+        "errors": [
+          "precedence:b->a",
+          "capacity:person"
+        ],
+        "objective": [
+          1,
+          0,
+          1,
+          60
+        ]
+      }
+    },
+    {
+      "name": "fixture expected lex-preference-stability",
+      "ok": true
+    }
+  ],
+  "oracles": {
+    "joint-ranked-duration": {
+      "best": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "bestAssign": {
+        "a": {
+          "id": "a",
+          "ref": "item:stay_harbor",
+          "start": 1807160400000,
+          "end": 1807164000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "b": {
+          "id": "b",
+          "ref": "item:packing",
+          "start": 1807164000000,
+          "end": 1807167600000,
+          "resources": {
+            "person": 1
+          }
+        }
+      },
+      "leaves": 1,
+      "nodes": 6,
+      "proof": "full Cartesian enumeration with independent hard-feasibility prefix pruning"
+    },
+    "conditional-gate": {
+      "best": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "bestAssign": {
+        "a": {
+          "id": "a",
+          "ref": "item:stay_harbor",
+          "start": 1807160400000,
+          "end": 1807164000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "b": {
+          "id": "b",
+          "ref": "item:packing",
+          "start": 1807164000000,
+          "end": 1807167600000,
+          "resources": {
+            "person": 1
+          }
+        }
+      },
+      "leaves": 1,
+      "nodes": 6,
+      "proof": "full Cartesian enumeration with independent hard-feasibility prefix pruning"
+    },
+    "capacity-two": {
+      "best": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bestAssign": {
+        "a": {
+          "id": "a",
+          "ref": "item:packing",
+          "start": 1807160400000,
+          "end": 1807164000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "b": {
+          "id": "b",
+          "ref": "item:packing",
+          "start": 1807160400000,
+          "end": 1807164000000,
+          "resources": {
+            "person": 1
+          }
+        }
+      },
+      "leaves": 9,
+      "nodes": 13,
+      "proof": "full Cartesian enumeration with independent hard-feasibility prefix pruning"
+    },
+    "workshop-availability": {
+      "best": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "bestAssign": {
+        "a": {
+          "id": "a",
+          "ref": "item:packing",
+          "start": 1807160400000,
+          "end": 1807164000000,
+          "resources": {
+            "person": 1,
+            "workshop": 1
+          }
+        },
+        "b": {
+          "id": "b",
+          "ref": "item:packing",
+          "start": 1807160400000,
+          "end": 1807164000000,
+          "resources": {
+            "person": 1
+          }
+        }
+      },
+      "leaves": 3,
+      "nodes": 5,
+      "proof": "full Cartesian enumeration with independent hard-feasibility prefix pruning"
+    },
+    "lex-preference-stability": {
+      "best": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "bestAssign": {
+        "a": {
+          "id": "a",
+          "ref": "item:harbor_equivalent",
+          "start": 1807160400000,
+          "end": 1807164000000,
+          "resources": {
+            "person": 1
+          }
+        },
+        "b": {
+          "id": "b",
+          "ref": "item:packing",
+          "start": 1807164000000,
+          "end": 1807167600000,
+          "resources": {
+            "person": 1
+          }
+        }
+      },
+      "leaves": 2,
+      "nodes": 5,
+      "proof": "full Cartesian enumeration with independent hard-feasibility prefix pruning"
+    }
+  },
+  "heuristicOutcomes": [
+    {
+      "dataset": "joint-ranked-duration",
+      "feasible": false,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        -1
+      ],
+      "solveMs": 539.469792,
+      "optimalObserved": false
+    },
+    {
+      "dataset": "conditional-gate",
+      "feasible": false,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        -2
+      ],
+      "solveMs": 502.336167,
+      "optimalObserved": false
+    },
+    {
+      "dataset": "capacity-two",
+      "feasible": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ],
+      "solveMs": 502.158625,
+      "optimalObserved": true
+    },
+    {
+      "dataset": "workshop-availability",
+      "feasible": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ],
+      "solveMs": 501.33725,
+      "optimalObserved": true
+    },
+    {
+      "dataset": "lex-preference-stability",
+      "feasible": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "hard": [
+        0
+      ],
+      "solveMs": 501.54225,
+      "optimalObserved": true
+    }
+  ],
+  "note": "PASS means score/validity contract matches forced independent oracle and validator; does NOT mean timed heuristic found every oracle optimum. All heuristic misses recorded explicitly."
+}

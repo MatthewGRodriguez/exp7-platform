@@ -1,0 +1,13 @@
+stateDiagram-v2
+  ready --> tracking: pointer
+  tracking --> ready: pointer still (ring ambient only)
+  ready --> scroll_tilt: scroll velocity
+  scroll_tilt --> ready: decay to zero
+  tracking --> drag_frozen: native DRAGSTART
+  drag_frozen --> tracking: native DRAGEND / cancel
+  ready --> form_rest: original authoring fields
+  form_rest --> ready: original form close
+  ready --> paused: hidden / inactive / loading
+  paused --> ready: visible / active / ready
+  ready --> reduced: preference reduce
+  reduced --> ready: preference restore

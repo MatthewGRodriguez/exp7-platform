@@ -1,0 +1,234 @@
+{
+  "ok": true,
+  "checks": 12,
+  "rows": [
+    {
+      "name": "actual v19 host wired",
+      "ok": true
+    },
+    {
+      "name": "worker executes exact original engine and globally chooses non-top duration",
+      "ok": true
+    },
+    {
+      "name": "full finite pool alone supports optimal proof",
+      "ok": true
+    },
+    {
+      "name": "missing Worker explicit unknown, never quiet v18 fallback",
+      "ok": true
+    },
+    {
+      "name": "explicit frozen v18 mode remains available and labelled0Best",
+      "ok": true
+    },
+    {
+      "name": "already cancelled job never launches live engine",
+      "ok": true
+    },
+    {
+      "name": "real model worker result independent validator accepts",
+      "ok": true
+    },
+    {
+      "name": "preview worker leaves original atlas/log/audit untouched",
+      "ok": true
+    },
+    {
+      "name": "native JRender renders actual original-method receipt",
+      "ok": true
+    },
+    {
+      "name": "explicit apply still original ownership/proposal authority",
+      "ok": true
+    },
+    {
+      "name": "UI comparison selector switches solver explicitly",
+      "ok": true
+    },
+    {
+      "name": "no application errors",
+      "ok": true
+    }
+  ],
+  "realResult": {
+    "assign": {
+      "packing": {
+        "id": "packing",
+        "ref": "item:packing",
+        "start": 1807189200000,
+        "end": 1807192800000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "getthere": {
+        "id": "getthere",
+        "ref": "item:fl_direct",
+        "start": 1807275600000,
+        "end": 1807282800000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "hotel": {
+        "id": "hotel",
+        "ref": "item:hotel",
+        "start": 1807362000000,
+        "end": 1807365600000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "museum": {
+        "id": "museum",
+        "ref": "item:museum",
+        "start": 1807448400000,
+        "end": 1807455600000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "stay": {
+        "id": "stay",
+        "ref": "item:stay_bunk",
+        "start": 1807455600000,
+        "end": 1807459200000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "mobility": {
+        "id": "mobility",
+        "ref": "item:mobility_tram",
+        "start": 1807534800000,
+        "end": 1807538400000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "discovery": {
+        "id": "discovery",
+        "ref": "item:discovery_archive",
+        "start": 1807632000000,
+        "end": 1807639200000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "food": {
+        "id": "food",
+        "ref": "item:food_market",
+        "start": 1807714800000,
+        "end": 1807725600000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "learning": {
+        "id": "learning",
+        "ref": "item:learning_pottery",
+        "start": 1807542000000,
+        "end": 1807552800000,
+        "resources": {
+          "person": 1,
+          "workshop": 1
+        }
+      },
+      "coast": {
+        "id": "coast",
+        "ref": "item:coast_beach",
+        "start": 1807621200000,
+        "end": 1807628400000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "evening": {
+        "id": "evening",
+        "ref": "item:evening_music",
+        "start": 1807707600000,
+        "end": 1807714800000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "return_route": {
+        "id": "return_route",
+        "ref": "item:return_route_scenic",
+        "start": 1807794000000,
+        "end": 1807815600000,
+        "resources": {
+          "person": 1
+        }
+      },
+      "keepsakes": {
+        "id": "keepsakes",
+        "ref": "item:keepsakes_ceramic",
+        "start": 1807628400000,
+        "end": 1807632000000,
+        "resources": {
+          "person": 1,
+          "workshop": 1
+        }
+      }
+    },
+    "objective": [
+      13,
+      0,
+      0,
+      0
+    ],
+    "complete": true,
+    "status": "pool-optimal",
+    "revision": 1002,
+    "ms": 68.57929100000001,
+    "budgetExhausted": false,
+    "validation": {
+      "ok": true,
+      "errors": []
+    },
+    "stats": {
+      "outerBestCalls": 1,
+      "nestedSimulatedBestCalls": 16,
+      "actionValidateCalls": 22272,
+      "groupValidateCalls": 15,
+      "globalObjectiveCalls": 1,
+      "feasibleScenarioEvaluations": 1,
+      "offeredScenarios": 8,
+      "leafActions": 742,
+      "joyCount": 457,
+      "liveResourceWrites": 107,
+      "activeSimulationDepth": 0,
+      "maxSimulationDepth": 1
+    },
+    "receipt": {
+      "method": "original JGroup.Best, non-atomic root / atomic complete-calendar transactions",
+      "search": "HYBRID: frozen v18 seed + unscreened calendar pool; NOT full-space JFactor search",
+      "objectiveEncoding": "exact finite-pool lex ordinal from actual completed placement leaves; no mixed-radix float",
+      "bestPoolIndex": 0,
+      "outerBestCompleted": true,
+      "liveScratchCommitted": true,
+      "scratchDiscarded": true,
+      "sourceAtlasMutated": false,
+      "v18SeedCalls": 1,
+      "seedMs": 3.0619580000002316,
+      "seedObjective": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "poolCompleteSpace": false,
+      "workerIsolated": true,
+      "hostWallMs": 68.57929100000001
+    },
+    "nodes": 23,
+    "unscheduled": [],
+    "diagnostics": [
+      "HYBRID: frozen v18 seed + unscreened calendar pool; NOT full-space JFactor search"
+    ]
+  },
+  "candidateSHA256": "e37ac3f493c1caeb4d02ff8cbe2d436d3e680abe806b8c626d2ee0e3e8ce9466",
+  "GPU": "NOT TESTED; exact JS worker via Node worker_threads, native core-wasm GPU command recorder"
+}

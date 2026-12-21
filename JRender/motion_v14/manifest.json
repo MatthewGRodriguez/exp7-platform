@@ -1,0 +1,33 @@
+{
+  "version": 14,
+  "sha256": "019f0dcdf84b28663aa4110387384fb9f9a7f0aac89ec5114e972da69fce9763",
+  "bytes": 1451169,
+  "baselineSHA256": "429a745d77f78fbdf1bedddc372dde0effb49baac3fe15c62dae33851f175ec7",
+  "unchangedScriptIndices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16
+  ],
+  "presentationChangedScriptIndices": [
+    8,
+    9,
+    15,
+    17,
+    18
+  ],
+  "embeddedWasmFontPayloadsByteExact": true,
+  "coreAlgorithmsByteExact": true,
+  "WASI": false,
+  "Boa": false
+}

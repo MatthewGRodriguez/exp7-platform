@@ -1,0 +1,4 @@
+WARM 8
+heldout-tight-128 30000 0 12
+v25-observed-tight-family-scaled-1000 30000 0 16
+COMPLETE 16

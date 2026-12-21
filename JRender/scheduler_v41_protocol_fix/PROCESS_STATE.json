@@ -1,0 +1,15 @@
+{
+  "timeCST": "2026-11-07T18:56:50.604826",
+  "jobsObservedComplete": [
+    "962513",
+    "962514",
+    "962515"
+  ],
+  "pidsVerifiedAbsent": [
+    56673,
+    56736,
+    56900
+  ],
+  "orphanJobs": false,
+  "noServicesStarted": true
+}

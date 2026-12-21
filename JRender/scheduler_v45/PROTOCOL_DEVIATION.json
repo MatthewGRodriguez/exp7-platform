@@ -1,0 +1,7 @@
+{
+  "atCST": "2026-11-07T20:39:04.289463-06:00",
+  "finding": "Inherited testclient computes watchdog from missing deadline, NaN=>1ms, killed strict-test service. Negative request hit client watchdog rather than stable service prevalidation. Runtime service/checker/proposal code did not fail; exhaustive and native matched-work tests passed.",
+  "correction": "Test-only wire serialization preserves missing deadline sent to server while testclient watchdog uses finite independent deadline; rejects watchdog/service-exit errors as proof of prevalidation. Source/failure retained.",
+  "orchestration": "A newline after shell AND-chain caused LIVE001 to start although strict tests failed, skipping final-cost003. Earlier fixed-cost001 had already shown23-30x tight audit speed and source-independent exacttraces; only guard/counter additions afterward, no search changes. This is a declared gate-order deviation, NOT a preregistered gate success.",
+  "interpretation": "LIVE001 remains immutable measured pipeline evidence with frozen configs and holdouts before outcomes; disclose premature launch. No configuration/outcome tuning. Rerun final strict tests and exactfinalcost after timed job ends; do not call initial matrix a perfectly gated protocol or intrinsic solvercomparison."
+}

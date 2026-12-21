@@ -1,0 +1,281 @@
+{
+  "ok": true,
+  "checks": 55,
+  "results": [
+    {
+      "name": "15 real tabs preserve all14 original/experimental views",
+      "ok": true
+    },
+    {
+      "name": "new native planner and collab panels no initialization error",
+      "ok": true
+    },
+    {
+      "name": "Chicago DST spring gap rejected",
+      "ok": true
+    },
+    {
+      "name": "Chicago DST fall ambiguity rejected",
+      "ok": true
+    },
+    {
+      "name": "explicit DST offsets distinguish repeated local hour",
+      "ok": true
+    },
+    {
+      "name": "April Chicago correct CDT offset",
+      "ok": true
+    },
+    {
+      "name": "joint alternative/sequencing finds feasible non-top choice",
+      "ok": true
+    },
+    {
+      "name": "tiny exhaustive independent oracle matches proven objective",
+      "ok": true,
+      "enumerated": 40,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "true greedy first fit fails where combinatorial repair succeeds",
+      "ok": true
+    },
+    {
+      "name": "independent oracle family 2",
+      "ok": true
+    },
+    {
+      "name": "independent oracle family 3",
+      "ok": true
+    },
+    {
+      "name": "independent oracle family 4",
+      "ok": true
+    },
+    {
+      "name": "exhausted supported empty domain proves infeasible",
+      "ok": true
+    },
+    {
+      "name": "budget exhaustion is unknown, never infeasible",
+      "ok": true
+    },
+    {
+      "name": "independent validator rejects precedence/overlap tampering",
+      "ok": true
+    },
+    {
+      "name": "cumulative capacity2 allows two simultaneous tasks",
+      "ok": true
+    },
+    {
+      "name": "capacity1 rejects same schedule",
+      "ok": true
+    },
+    {
+      "name": "real planner uses actual original-engine complete-calendar worker",
+      "ok": true
+    },
+    {
+      "name": "real seed returns independently valid complete calendar",
+      "ok": true,
+      "status": "pool-optimal",
+      "unscheduled": []
+    },
+    {
+      "name": "real solve preview source/log/audit untouched",
+      "ok": true
+    },
+    {
+      "name": "hard sample user picks remain selected, independent Best not replaced",
+      "ok": true
+    },
+    {
+      "name": "real Apply commits concrete start/end through original proposals",
+      "ok": true
+    },
+    {
+      "name": "original calendar shares concrete scheduled day and same items",
+      "ok": true
+    },
+    {
+      "name": "native concrete calendar row hit",
+      "ok": true
+    },
+    {
+      "name": "native concrete row selects real constraint editor",
+      "ok": true
+    },
+    {
+      "name": "native day mode displays explicit start/end subset",
+      "ok": true
+    },
+    {
+      "name": "incremental replan retains valid previous slots",
+      "ok": true
+    },
+    {
+      "name": "no unchanged appointment metadata writes",
+      "ok": true
+    },
+    {
+      "name": "resource competitor included beyond dependency cone",
+      "ok": true
+    },
+    {
+      "name": "packing fixed pin preserved during repair",
+      "ok": true
+    },
+    {
+      "name": "stale preview cannot commit",
+      "ok": true
+    },
+    {
+      "name": "latest-wins solve generation",
+      "ok": true
+    },
+    {
+      "name": "concurrent same-position inserts converge, out-of-order anchors retained",
+      "ok": true
+    },
+    {
+      "name": "concurrent insert/delete converge",
+      "ok": true
+    },
+    {
+      "name": "duplicates idempotent",
+      "ok": true
+    },
+    {
+      "name": "undo own insert preserves other writer inserts",
+      "ok": true
+    },
+    {
+      "name": "undo own delete converges without deleting remote text",
+      "ok": true
+    },
+    {
+      "name": "LWW register deterministic tie, not claimed multi-value",
+      "ok": true
+    },
+    {
+      "name": "concurrent same-item moves converge without duplicates",
+      "ok": true
+    },
+    {
+      "name": "remove wins concurrent move without resurrection",
+      "ok": true
+    },
+    {
+      "name": "own move undo converges without duplicates",
+      "ok": true
+    },
+    {
+      "name": "undo own removal preserves concurrent remote deletion",
+      "ok": true
+    },
+    {
+      "name": "nonempty base text never silently wiped",
+      "ok": true
+    },
+    {
+      "name": "base text + operations survive restart exactly",
+      "ok": true
+    },
+    {
+      "name": "actual binary snapshot restart retains text/order/clock",
+      "ok": true
+    },
+    {
+      "name": "actual atlas1 binary operation envelope roundtrip",
+      "ok": true
+    },
+    {
+      "name": "legacy binary segments still recognized separately",
+      "ok": true
+    },
+    {
+      "name": "structural path cannot masquerade as low-stakes",
+      "ok": true
+    },
+    {
+      "name": "protected scope rejects another writer",
+      "ok": true
+    },
+    {
+      "name": "offline edits do not overwrite live notes before exchange",
+      "ok": true
+    },
+    {
+      "name": "both new native views alpha0 no root backdrop",
+      "ok": true
+    },
+    {
+      "name": "UI two-writer quiet merge materializes both intents through original authority",
+      "ok": true
+    },
+    {
+      "name": "real audit identifies quiet merge, not fabricated conflicts",
+      "ok": true
+    },
+    {
+      "name": "original structural dependency edits still use real checker",
+      "ok": true
+    },
+    {
+      "name": "no new application errors",
+      "ok": true,
+      "planner": [],
+      "collab": []
+    }
+  ],
+  "timings": [
+    {
+      "action": "real13-task joint solve preview",
+      "ms": 251.42374999999993,
+      "status": "pool-optimal",
+      "nodes": 23,
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "action": "validated explicit schedule delta apply",
+      "ms": 400.2725419999997,
+      "ops": 52
+    },
+    {
+      "action": "real constraint-change incremental replan",
+      "ms": 321.40045800000007,
+      "status": "pool-optimal",
+      "impact": [
+        "learning",
+        "mobility",
+        "discovery",
+        "food",
+        "coast",
+        "evening",
+        "return_route",
+        "keepsakes"
+      ]
+    }
+  ],
+  "candidateSHA256": "ae09dbbbe9486c6c972d4b4071c51906278dca811f2f66e5b15ed6cb195518c4",
+  "memory": {
+    "rss": 528695296,
+    "heapTotal": 241188864,
+    "heapUsed": 141767736,
+    "external": 179189847,
+    "arrayBuffers": 65515320
+  },
+  "Timefold": "real2.8.0 benchmark artifacts separate; this file only validates exact embedded application",
+  "GPU": "NOT TESTED: exact embedded app/native wasm + command recorder"
+}

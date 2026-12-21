@@ -1,0 +1,217 @@
+{
+  "ok": true,
+  "candidateSHA256": "e37ac3f493c1caeb4d02ff8cbe2d436d3e680abe806b8c626d2ee0e3e8ce9466",
+  "checks": 20,
+  "results": [
+    {
+      "name": "actual renderer shader supplied",
+      "ok": true
+    },
+    {
+      "name": "original proposal selftest executed",
+      "ok": true,
+      "text": "17/17 checks pass on a scratch synthetic atlas: empty batch succeeds; empty batch leaves atlas byte-identical; rejected batch names failing op and is all-or-nothing; first set takes ownership …"
+    },
+    {
+      "name": "real circuit response",
+      "ok": true
+    },
+    {
+      "name": "original Best stays independent of Selected",
+      "ok": true
+    },
+    {
+      "name": "real calendar hit target exists",
+      "ok": true
+    },
+    {
+      "name": "native hit/event -> original JS selection",
+      "ok": true
+    },
+    {
+      "name": "original day navigation via native renderer events",
+      "ok": true
+    },
+    {
+      "name": "real board authoring hit target",
+      "ok": true
+    },
+    {
+      "name": "original board form creates real component text fields",
+      "ok": true
+    },
+    {
+      "name": "original JS TextEdit and form callback preserved",
+      "ok": true
+    },
+    {
+      "name": "original binary two-writer merge converges",
+      "ok": true
+    },
+    {
+      "name": "original calendar equal-cell/full-text audit",
+      "ok": true
+    },
+    {
+      "name": "actual app scene rv-alice",
+      "ok": true,
+      "draws": 4,
+      "nodes": 222,
+      "error": ""
+    },
+    {
+      "name": "actual app scene rv-bob",
+      "ok": true,
+      "draws": 4,
+      "nodes": 222,
+      "error": ""
+    },
+    {
+      "name": "actual app scene vf-cal",
+      "ok": true,
+      "draws": 4,
+      "nodes": 6,
+      "error": ""
+    },
+    {
+      "name": "actual app scene vf-brd",
+      "ok": true,
+      "draws": 4,
+      "nodes": 118,
+      "error": ""
+    },
+    {
+      "name": "actual app scene vf-plan",
+      "ok": true,
+      "draws": 3,
+      "nodes": 169,
+      "error": ""
+    },
+    {
+      "name": "ten original plus four experimental tabs plus planner remain",
+      "ok": true
+    },
+    {
+      "name": "host GPU recorder received native bytes",
+      "ok": true
+    },
+    {
+      "name": "no network used",
+      "ok": true
+    }
+  ],
+  "timings": [
+    {
+      "action": "initial full app",
+      "ms": 488.69116700000006
+    },
+    {
+      "action": "tab atlas",
+      "ms": 36.419374999999945
+    },
+    {
+      "action": "tab console",
+      "ms": 84.55595800000003
+    },
+    {
+      "action": "tab sync",
+      "ms": 315.83787500000005
+    },
+    {
+      "action": "tab storage",
+      "ms": 93.34266600000012
+    },
+    {
+      "action": "tab circuit",
+      "ms": 53.95745800000009
+    },
+    {
+      "action": "tab paths",
+      "ms": 136.53383299999996
+    },
+    {
+      "action": "tab cal",
+      "ms": 83.57570800000008
+    },
+    {
+      "action": "tab brd",
+      "ms": 83.50612500000011
+    },
+    {
+      "action": "tab plan",
+      "ms": 84.9169579999998
+    },
+    {
+      "action": "tab xmatrix",
+      "ms": 101.18204199999991
+    },
+    {
+      "action": "tab xdelta",
+      "ms": 88.94883299999992
+    },
+    {
+      "action": "tab xgraph",
+      "ms": 98.03016699999989
+    },
+    {
+      "action": "tab xaudit",
+      "ms": 153.162333
+    },
+    {
+      "action": "tab planner",
+      "ms": 92.29391599999985
+    },
+    {
+      "action": "tab about",
+      "ms": 96.9643329999999
+    },
+    {
+      "action": "real circuit fire",
+      "ms": 311.46216700000014
+    },
+    {
+      "action": "native pointer calendar selection",
+      "ms": 6.991333000000395
+    },
+    {
+      "action": "native pointer open day",
+      "ms": 95.69391600000017
+    }
+  ],
+  "renderer": "accepted original core wasm",
+  "errors": [],
+  "network": 0,
+  "views": {
+    "rv-alice": {
+      "n": 4,
+      "err": "",
+      "nodes": 222,
+      "ms": 4.9019170000001395
+    },
+    "rv-bob": {
+      "n": 4,
+      "err": "",
+      "nodes": 222,
+      "ms": 4.548833000000741
+    },
+    "vf-cal": {
+      "n": 4,
+      "err": "",
+      "nodes": 6,
+      "ms": 0.4920000000001892
+    },
+    "vf-brd": {
+      "n": 4,
+      "err": "",
+      "nodes": 118,
+      "ms": 1.3971670000000813
+    },
+    "vf-plan": {
+      "n": 3,
+      "err": "",
+      "nodes": 169,
+      "ms": 3.0854589999999007
+    }
+  },
+  "gpu": "NOT TESTED: CPU command recorder only"
+}

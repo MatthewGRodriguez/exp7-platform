@@ -1,0 +1,19 @@
+{
+  "sha256": "429a745d77f78fbdf1bedddc372dde0effb49baac3fe15c62dae33851f175ec7",
+  "bytes": 1450228,
+  "baselineV12SHA256": "b98f16510a27bdb78faa8cad357164f8c8f56ad3fe07b63af659ae87ea358a21",
+  "baselineV12Bytes": 1435493,
+  "deltaBytes": 14735,
+  "allV12ScriptBodiesPreserved": 18,
+  "block": {
+    "characters": 14716,
+    "bytes": 14716,
+    "lines": 36,
+    "sha256": "3af955a39a10e742de357e7f04793c3f0b19df961246cae9c7621a87e0ec2e4a"
+  },
+  "WASI": false,
+  "Boa": false,
+  "renderer": "original core-wasm, GPU-native geometry and patches",
+  "productionSlabMapping": true,
+  "ambient": "original PX2 ring-only69s keys, backdrop fixed; native persistent scene frames"
+}

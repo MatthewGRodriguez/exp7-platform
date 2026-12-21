@@ -1,0 +1,18 @@
+node:fs:439
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/Users/user-rodri/Home/Dev/JRender/scheduler_v37/provenance/JFactor_exp6.js'
+    at Object.readFileSync (node:fs:439:20)
+    at loadEngine (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v37/native-edit.mjs:2:140)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v37/large-parity.mjs:1:225
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/Users/user-rodri/Home/Dev/JRender/scheduler_v37/provenance/JFactor_exp6.js'
+}
+
+Node.js v24.13.0

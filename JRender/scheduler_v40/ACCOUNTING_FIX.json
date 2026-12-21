@@ -1,0 +1,7 @@
+{
+  "atCST": "2026-11-07T18:15:05.445102 CST",
+  "reproduced": "Negative cumulative snapshotEncodingMs accepted; scope structuralschema notauthentication. First2ms coldrepro startup deadline interrupted before snapshot, retained terminal; explicitprebuiltgroup reproduced actualgap.",
+  "fix": "Requireall5 cumulative accounting fields including persistedcallerChargedMs, finite nonnegative values and nullablebudget; ownproducer roundtrip tested. No searchpolicy/config changes.",
+  "evidence": "ACCOUNTING_GAP_REPRODUCED.json",
+  "reruns": "Entire156cellinitialmatrix preserved, finalsource all156 rerun. Harness now savesfinalsnapshots+allassessment ledgers; no qualityselection or mechanismthresholdchange."
+}

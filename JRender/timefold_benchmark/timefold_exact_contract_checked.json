@@ -1,0 +1,97 @@
+{
+  "ok": true,
+  "checks": 5,
+  "results": [
+    {
+      "dataset": "joint-ranked-duration",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "score": "[0]hard/[-1/0/0/0]soft",
+      "buildAndSolveMs": 97.153083
+    },
+    {
+      "dataset": "conditional-gate",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "score": "[0]hard/[-1/0/0/0]soft",
+      "buildAndSolveMs": 20.0445
+    },
+    {
+      "dataset": "capacity-two",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "score": "[0]hard/[0/0/0/0]soft",
+      "buildAndSolveMs": 9.265208
+    },
+    {
+      "dataset": "workshop-availability",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "score": "[0]hard/[0/0/0/0]soft",
+      "buildAndSolveMs": 9.555917
+    },
+    {
+      "dataset": "lex-preference-stability",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "score": "[0]hard/[-1/0/0/0]soft",
+      "buildAndSolveMs": 6.51775
+    }
+  ],
+  "note": "Actual Timefold built-in exhaustive search verifies mapping on tiny adversarial fixtures only; primary competitor remains CH+local-search."
+}

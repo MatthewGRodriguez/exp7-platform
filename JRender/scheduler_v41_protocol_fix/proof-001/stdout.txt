@@ -1,0 +1,17 @@
+WORKING BEST 1449 [
+  {
+    model: 'heldout-tight-128',
+    matchedCompletedBest: 300,
+    final: [ 64, 81, 0, 0 ]
+  },
+  {
+    model: 'v25-observed-tight-family-scaled-1000',
+    matchedCompletedBest: 300,
+    final: [ 474, 658, 0, 0 ]
+  },
+  {
+    model: 'v33-preregistered-conditional-expander96-730021',
+    matchedCompletedBest: 300,
+    final: [ 69, 0, 0, 0 ]
+  }
+]

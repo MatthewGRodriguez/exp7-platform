@@ -1,0 +1,69 @@
+{
+  "matched-native-audit.jsonl": {
+    "ok": true,
+    "requests": 225,
+    "measuredV26": {
+      "nativeEvents": 232,
+      "completedGains": 122,
+      "calls": 1115,
+      "outer": 1111,
+      "completed": 1098,
+      "interrupted": 13,
+      "preBestInterrupted": 4
+    },
+    "nativeOrigins": {
+      "external unscreened joint alternative/start": 88,
+      "unscreened adjacent interval order exchange": 4,
+      "unscreened multi-step appointment-retention eviction": 92,
+      "external unscreened joint alternative/start + selected-descendant propagation": 38,
+      "unscreened previous/window placement": 4,
+      "unscreened one-grid displacement step": 4,
+      "unscreened concurrent-start cohort shift": 2
+    },
+    "decidingComponents": {
+      "rank": 88,
+      "changedAppointments": 60,
+      "preference": 25,
+      "displacement": 59
+    }
+  },
+  "long-native-audit.jsonl": {
+    "ok": true,
+    "requests": 36,
+    "measuredV26": {
+      "nativeEvents": 8,
+      "completedGains": 8,
+      "calls": 2669,
+      "outer": 2669,
+      "completed": 2665,
+      "interrupted": 4,
+      "preBestInterrupted": 0
+    },
+    "nativeOrigins": {
+      "external unscreened joint alternative/start": 8
+    },
+    "decidingComponents": {
+      "rank": 8
+    }
+  },
+  "replication-native-audit.jsonl": {
+    "ok": true,
+    "requests": 77,
+    "measuredV26": {
+      "nativeEvents": 17,
+      "completedGains": 16,
+      "calls": 398,
+      "outer": 396,
+      "completed": 388,
+      "interrupted": 8,
+      "preBestInterrupted": 2
+    },
+    "nativeOrigins": {
+      "external unscreened joint alternative/start": 15,
+      "external unscreened joint alternative/start + selected-descendant propagation": 2
+    },
+    "decidingComponents": {
+      "rank": 17
+    }
+  }
+}

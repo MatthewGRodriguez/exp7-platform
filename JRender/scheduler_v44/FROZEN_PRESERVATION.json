@@ -1,0 +1,12 @@
+{
+  "scheduler_v42": {
+    "unchangedManifestFiles": 102,
+    "manifestSHA256": "f9628d035fda47064f52b468837afdc98e7284025b8835e5a351ee9bb5684ca3"
+  },
+  "scheduler_v43": {
+    "unchangedManifestFiles": 164,
+    "manifestSHA256": "8aed07f49cf960b3eaaf695c8f5a231aa143899b71fa3f152afa7805c4687c5b"
+  },
+  "scheduler_v41_protocol_fix/native-working-best.mjs": "5aac9c34ce754f0681db176b531a657bdb2f518ecbc7d140f6e2b8f5191f1bd8",
+  "trackedRepositoryChangesOutsideNewStage": []
+}

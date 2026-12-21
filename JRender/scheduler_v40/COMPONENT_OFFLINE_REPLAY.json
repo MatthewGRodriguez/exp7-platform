@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "checks": 96508,
+  "rows": [
+    {
+      "round": "initial",
+      "privateN": 43472,
+      "publicN": 2117,
+      "componentValid": 139,
+      "componentInvalid": 3882
+    },
+    {
+      "round": "final",
+      "privateN": 44053,
+      "publicN": 2145,
+      "componentValid": 148,
+      "componentInvalid": 3869
+    }
+  ],
+  "resumedFinalComponentSnapshots": 102,
+  "scope": "Independent offline secondimplementation full public/private log replay includingallinitial warmups/losses and allfinal snapshots; eligiblepublictimes verified; no latefinalsnapshotqualitycredit"
+}

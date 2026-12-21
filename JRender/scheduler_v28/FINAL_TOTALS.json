@@ -1,0 +1,99 @@
+{
+  "timeChicago": "2026-11-07T11:59:17.588612-06:00",
+  "requestCells": 30,
+  "notIndependentFamilies": true,
+  "allComparisons": {
+    "cache-only": {
+      "win": 22,
+      "tie": 5,
+      "loss": 3
+    },
+    "v27": {
+      "win": 17,
+      "tie": 9,
+      "loss": 4
+    },
+    "timefold-dla": {
+      "loss": 24,
+      "tie": 3,
+      "win": 3
+    },
+    "timefold-ruin-la": {
+      "loss": 17,
+      "tie": 3,
+      "win": 10
+    }
+  },
+  "v28ExactCallCounts": {
+    "nativeEvents": 473,
+    "completedGains": 369,
+    "interruptedGains": 1,
+    "calls": 3907,
+    "outer": 3895,
+    "completed": 3879,
+    "interrupted": 16,
+    "preBestInterrupted": 12
+  },
+  "v28FullStreamWork": {
+    "wallMs": 109588.47646600097,
+    "offeredScenarios": 31201,
+    "nestedSimulatedBestCalls": 61831,
+    "actionValidateCalls": 305382960,
+    "groupValidateCalls": 57990,
+    "globalObjectiveCalls": 15564,
+    "feasibleScenarioEvaluations": 15564,
+    "indexedReadinessCalls": 305321115,
+    "readinessIndexBuilds": 61830,
+    "readinessIndexAppends": 2989293
+  },
+  "eligibleNativeGainEvents": 473,
+  "externalUpstreamOriginEligibleGains": 136,
+  "decidingComponents": {
+    "rank": 233,
+    "preference": 10,
+    "displacement": 54,
+    "movements": 176
+  },
+  "targeted1sTight128RankDistribution": {
+    "cache-only": {
+      "n": 10,
+      "median": 58.0,
+      "range": [
+        56,
+        59
+      ]
+    },
+    "timefold-dla": {
+      "n": 10,
+      "median": 40.0,
+      "range": [
+        40,
+        42
+      ]
+    },
+    "timefold-ruin-la": {
+      "n": 10,
+      "median": 48.5,
+      "range": [
+        48,
+        52
+      ]
+    },
+    "v27": {
+      "n": 10,
+      "median": 53.0,
+      "range": [
+        48,
+        58
+      ]
+    },
+    "v28": {
+      "n": 10,
+      "median": 50.5,
+      "range": [
+        44,
+        56
+      ]
+    }
+  }
+}

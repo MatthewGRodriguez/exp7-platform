@@ -1,0 +1,221 @@
+{
+  "ok": true,
+  "checks": 27,
+  "rows": [
+    {
+      "n": "conditional infeasible exactzero",
+      "ok": true
+    },
+    {
+      "n": "condition single exactone",
+      "ok": true
+    },
+    {
+      "n": "offgrid conditioned domain exactzero",
+      "ok": true
+    },
+    {
+      "n": "unconditional unchanged exacttwo",
+      "ok": true
+    },
+    {
+      "n": "second group exacttwo",
+      "ok": true
+    },
+    {
+      "n": "snapshot no alias",
+      "ok": true
+    },
+    {
+      "n": "one group actualimprovement",
+      "ok": true
+    },
+    {
+      "n": "NO optimizer/countbuilder in actualscore callbacks",
+      "ok": true
+    },
+    {
+      "n": "original nonatomicBest composes both local factors",
+      "ok": true
+    },
+    {
+      "n": "every actual compoundtransaction fullreplay",
+      "ok": true
+    },
+    {
+      "n": "every actual compoundtransaction fullreplay",
+      "ok": true
+    },
+    {
+      "n": "clone sibling public stateisolated",
+      "ok": true
+    },
+    {
+      "n": "stale completed tables invalidated",
+      "ok": true
+    },
+    {
+      "n": "foreign/stale action identity rejected",
+      "ok": true
+    },
+    {
+      "n": "outside conditional key forbids otherwise feasible localnew",
+      "ok": true
+    },
+    {
+      "n": "outside endpoint signature present",
+      "ok": true
+    },
+    {
+      "n": "midbuild actualcancel",
+      "ok": true
+    },
+    {
+      "n": "partial cache notpublished",
+      "ok": true
+    },
+    {
+      "n": "cancel resume exactcount",
+      "ok": true
+    },
+    {
+      "n": "failed unrank rankcursorrollback",
+      "ok": true
+    },
+    {
+      "n": "complete JSON rowcounts survive",
+      "ok": true
+    },
+    {
+      "n": "dynamic cache eviction no totalpoolstop",
+      "ok": true
+    },
+    {
+      "n": "real callbackreentry guarded",
+      "ok": true
+    },
+    {
+      "n": "reentry retry valid",
+      "ok": true
+    },
+    {
+      "n": "actualpostcommitcancel preserves one transaction",
+      "ok": true
+    },
+    {
+      "n": "actualpostcommitcancel ledger",
+      "ok": true
+    },
+    {
+      "n": "postcommitcancel producerJSON resumes",
+      "ok": true
+    }
+  ],
+  "actualComposition": [
+    {
+      "from": 2,
+      "to": 4,
+      "edits": [
+        {
+          "id": "a",
+          "ref": "anew",
+          "start": 0
+        },
+        {
+          "id": "b",
+          "ref": "bnew",
+          "start": 0
+        }
+      ],
+      "objective": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "from": 4,
+      "to": 8,
+      "edits": [
+        {
+          "id": "c",
+          "ref": "cnew",
+          "start": 0
+        },
+        {
+          "id": "d",
+          "ref": "dnew",
+          "start": 0
+        }
+      ],
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "nativeCounters": {
+    "validateCalls": 6,
+    "deltaEvaluations": 5,
+    "invalidDeltas": 0,
+    "staleRejected": 0,
+    "unaryChecks": 10,
+    "dependencyChecks": 0,
+    "slotUpdates": 10,
+    "chunksCopied": 5,
+    "objectiveDeltaTasks": 10,
+    "outerStarted": 1,
+    "outerCompleted": 1,
+    "outerInterrupted": 0,
+    "nestedStarted": 1,
+    "nestedCompleted": 1,
+    "nestedInterrupted": 0,
+    "versionsCreated": 7,
+    "maxResidentVersions": 6,
+    "resumeBuilds": 1,
+    "committedTransactions": 2
+  },
+  "factorCounters": {
+    "compileStarted": 9,
+    "compileCompleted": 9,
+    "compileInterrupted": 0,
+    "compileErrors": 0,
+    "compileMs": 1.392749999999996,
+    "probeStarted": 10,
+    "probeCompleted": 10,
+    "probeInterrupted": 0,
+    "probeErrors": 0,
+    "probeMs": 1.5223750000000038,
+    "buildCandidateAttempts": 17,
+    "dependencyChecks": 0,
+    "resourceChecks": 49,
+    "completedCounts": 5,
+    "partialCalls": 5,
+    "cacheHits": 0,
+    "cacheEvictions": 1,
+    "staleInvalidations": 1,
+    "abandonedPartial": 0,
+    "unrankStarted": 3,
+    "unrankCompleted": 2,
+    "unrankInterrupted": 0,
+    "unrankErrors": 1,
+    "unrankCandidateAttempts": 4,
+    "unrankMs": 0.049292000000001224,
+    "actionsCreated": 2,
+    "actionValidateStarted": 6,
+    "actionValidateCompleted": 6,
+    "actionValidateInterrupted": 0,
+    "actionValidateErrors": 0,
+    "actionProbeCloneValidations": 6,
+    "actionScoreStarted": 6,
+    "actionScoreCompleted": 6,
+    "actionScoreInterrupted": 0,
+    "actionScoreErrors": 0,
+    "exactBoundaryBytes": 1031,
+    "maxResidentCells": 2,
+    "maxResidentCounts": 2
+  }
+}

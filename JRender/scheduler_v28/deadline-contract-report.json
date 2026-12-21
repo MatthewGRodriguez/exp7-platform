@@ -1,0 +1,362 @@
+{
+  "ok": true,
+  "checks": 15,
+  "rows": [
+    {
+      "dataset": "contract",
+      "variant": "v27",
+      "budgetMs": 35,
+      "seed": 0,
+      "complete": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "assign": {
+        "x": {
+          "id": "x",
+          "ref": "r1",
+          "start": 0,
+          "end": 1800000,
+          "resources": {
+            "r": 1
+          }
+        }
+      },
+      "certifiedAtMs": 9.705250000000001,
+      "deliveryMs": 35.322083,
+      "deliveryOverrunMs": 0.32208299999999923,
+      "cleanupMs": 59.484708,
+      "cleanupOverrunMs": 24.484707999999998,
+      "seedEndMs": 5.024624999999999,
+      "seedObjective": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "seedAssign": {
+        "x": {
+          "id": "x",
+          "ref": "r2",
+          "start": 0,
+          "end": 1800000,
+          "resources": {
+            "r": 1
+          }
+        }
+      },
+      "seedSnapshotFingerprint": "contract",
+      "guardMs": 8,
+      "audit": {
+        "received": 6,
+        "accepted": 2,
+        "late": 2,
+        "lateBetter": 2,
+        "rejectedLate": [
+          {
+            "arrivalMs": 59.469125000000005,
+            "objective": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "claimedBetter": true,
+            "source": "v27 stream"
+          },
+          {
+            "arrivalMs": 59.480875,
+            "objective": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "claimedBetter": true,
+            "source": "v27 final"
+          }
+        ],
+        "invalid": 1,
+        "validationMs": 0.18799999999999883,
+        "snapshotEncodingMs": 0.01725100000000168,
+        "events": [
+          {
+            "arrivalMs": 2.5072080000000003,
+            "certifiedAtMs": 2.6948749999999997,
+            "objective": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "source": "common live constructor stream",
+            "native": false,
+            "candidateOrigin": null
+          },
+          {
+            "arrivalMs": 9.676792,
+            "certifiedAtMs": 9.705250000000001,
+            "objective": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "source": "v27 stream",
+            "native": true,
+            "candidateOrigin": null
+          }
+        ]
+      },
+      "server": {
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "native": true
+      },
+      "seedServer": {
+        "objective": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "native": true
+      },
+      "error": null,
+      "contract": "Only independently valid, objective-recomputed, JSON-encoded checkpoints completed before strict pipeline cutoff are eligible; actual timer delivery/cleanup overruns explicit. Warm services initialized outside pipeline; request/modelencoding/build/IPC/seed/solve/neutral/snapshotencoding inside. No real-time OS guarantee.",
+      "apiResponseMs": 35.352083,
+      "apiResponseOverrunMs": 0.35208300000000037,
+      "checkpointPublishedAtMs": 9.706833000000001
+    },
+    {
+      "dataset": "contract",
+      "variant": "v27",
+      "budgetMs": 35,
+      "seed": 0,
+      "complete": true,
+      "objective": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "assign": {
+        "x": {
+          "id": "x",
+          "ref": "r2",
+          "start": 0,
+          "end": 1800000,
+          "resources": {
+            "r": 1
+          }
+        }
+      },
+      "certifiedAtMs": 2.4287080000000003,
+      "deliveryMs": 53.40412500000001,
+      "deliveryOverrunMs": 18.404125000000008,
+      "cleanupMs": 103.012,
+      "cleanupOverrunMs": 68.012,
+      "seedEndMs": 3.649000000000001,
+      "seedObjective": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "seedAssign": {
+        "x": {
+          "id": "x",
+          "ref": "r2",
+          "start": 0,
+          "end": 1800000,
+          "resources": {
+            "r": 1
+          }
+        }
+      },
+      "seedSnapshotFingerprint": "contract",
+      "guardMs": 8,
+      "audit": {
+        "received": 6,
+        "accepted": 1,
+        "late": 4,
+        "lateBetter": 4,
+        "rejectedLate": [
+          {
+            "arrivalMs": 8.265167000000005,
+            "validationEndedMs": 53.362875,
+            "objective": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "claimedBetter": true,
+            "source": "v27 stream"
+          },
+          {
+            "arrivalMs": 56.8905,
+            "objective": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "claimedBetter": true,
+            "source": "v27 stream"
+          },
+          {
+            "arrivalMs": 102.99375,
+            "objective": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "claimedBetter": true,
+            "source": "v27 stream"
+          },
+          {
+            "arrivalMs": 103.007792,
+            "objective": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "claimedBetter": true,
+            "source": "v27 final"
+          }
+        ],
+        "invalid": 0,
+        "validationMs": 45.123543,
+        "snapshotEncodingMs": 0.009957999999997469,
+        "events": [
+          {
+            "arrivalMs": 2.3745420000000053,
+            "certifiedAtMs": 2.4287080000000003,
+            "objective": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "source": "common live constructor stream",
+            "native": false,
+            "candidateOrigin": null
+          }
+        ]
+      },
+      "server": {
+        "objective": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "native": true
+      },
+      "seedServer": {
+        "objective": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "native": true
+      },
+      "error": null,
+      "contract": "Only independently valid, objective-recomputed, JSON-encoded checkpoints completed before strict pipeline cutoff are eligible; actual timer delivery/cleanup overruns explicit. Warm services initialized outside pipeline; request/modelencoding/build/IPC/seed/solve/neutral/snapshotencoding inside. No real-time OS guarantee.",
+      "apiResponseMs": 53.418791999999996,
+      "apiResponseOverrunMs": 18.418791999999996,
+      "checkpointPublishedAtMs": 2.4304580000000016
+    },
+    {
+      "dataset": "contract",
+      "variant": "v27",
+      "budgetMs": 10,
+      "seed": 0,
+      "complete": false,
+      "objective": null,
+      "assign": {},
+      "certifiedAtMs": null,
+      "deliveryMs": 10.121624999999995,
+      "deliveryOverrunMs": 0.12162499999999454,
+      "cleanupMs": 26.195290999999997,
+      "cleanupOverrunMs": 16.195290999999997,
+      "seedEndMs": 26.190832999999998,
+      "seedObjective": null,
+      "seedAssign": null,
+      "guardMs": 8,
+      "audit": {
+        "received": 0,
+        "accepted": 0,
+        "late": 0,
+        "lateBetter": 0,
+        "rejectedLate": [],
+        "invalid": 0,
+        "validationMs": 0,
+        "snapshotEncodingMs": 0,
+        "events": []
+      },
+      "server": null,
+      "seedServer": {
+        "complete": false,
+        "error": null
+      },
+      "error": null,
+      "contract": "Only independently valid, objective-recomputed, JSON-encoded checkpoints completed before strict pipeline cutoff are eligible; actual timer delivery/cleanup overruns explicit. Warm services initialized outside pipeline; request/modelencoding/build/IPC/seed/solve/neutral/snapshotencoding inside. No real-time OS guarantee.",
+      "apiResponseMs": 10.145416000000012,
+      "apiResponseOverrunMs": 0.14541600000001154,
+      "checkpointPublishedAtMs": null
+    },
+    {
+      "dataset": "contract",
+      "variant": "v27",
+      "budgetMs": 100,
+      "seed": 0,
+      "complete": false,
+      "objective": null,
+      "assign": {},
+      "certifiedAtMs": null,
+      "deliveryMs": 0.5265420000000063,
+      "deliveryOverrunMs": 0,
+      "cleanupMs": 0.5528340000000185,
+      "cleanupOverrunMs": 0,
+      "seedEndMs": null,
+      "seedObjective": null,
+      "seedAssign": null,
+      "guardMs": 8,
+      "audit": {
+        "received": 0,
+        "accepted": 0,
+        "late": 0,
+        "lateBetter": 0,
+        "rejectedLate": [],
+        "invalid": 0,
+        "validationMs": 0,
+        "snapshotEncodingMs": 0,
+        "events": []
+      },
+      "server": null,
+      "seedServer": {},
+      "error": "Error: UNSUPPORTED present nonpositive/noninteger resource quantities\n    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v28/strict-client.mjs:19:334\n    at startPipeline (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v28/strict-client.mjs:36:3)\n    at pipeline (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v28/strict-client.mjs:40:49)\n    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v28/deadline-tests.mjs:7:110",
+      "contract": "Only independently valid, objective-recomputed, JSON-encoded checkpoints completed before strict pipeline cutoff are eligible; actual timer delivery/cleanup overruns explicit. Warm services initialized outside pipeline; request/modelencoding/build/IPC/seed/solve/neutral/snapshotencoding inside. No real-time OS guarantee.",
+      "apiResponseMs": 0.5647090000000219,
+      "apiResponseOverrunMs": 0,
+      "checkpointPublishedAtMs": null
+    }
+  ],
+  "note": "Includes deliberately blocking validator: snapshot cutoff strict, timer/response is not hard-real-time; overrun reported."
+}

@@ -1,0 +1,5 @@
+{
+  "timeChicago": "2026-11-07T09:56:41.374581-06:00",
+  "sourceSHA256": "8d148958d5ed73720cf3f8706a64ca4d1f3b717eb75150768c6fc6d1260053eb",
+  "note": "Targeted construction reliability replication; observed tight128 + newly frozen maintenance128 (now observed once primary runs). 10seeds,1s,constructor/v24/v25/DLA. No tuning. Separate batch, not new holdouts. After all other jobs. Full failures retained."
+}

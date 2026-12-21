@@ -1,0 +1,88 @@
+{
+  "ok": true,
+  "checks": 20,
+  "trace": [
+    {
+      "edits": [
+        {
+          "id": "a",
+          "ref": "a8",
+          "start": 0
+        }
+      ],
+      "dlaWorking": [
+        18,
+        0,
+        0,
+        0
+      ],
+      "dlaPublic": [
+        18,
+        0,
+        0,
+        0
+      ],
+      "greedy": [
+        18,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "edits": [
+        {
+          "id": "a",
+          "ref": "a9",
+          "start": 0
+        }
+      ],
+      "dlaWorking": [
+        19,
+        0,
+        0,
+        0
+      ],
+      "dlaPublic": [
+        18,
+        0,
+        0,
+        0
+      ],
+      "greedy": [
+        18,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "edits": [
+        {
+          "id": "b",
+          "ref": "b0",
+          "start": 60000
+        }
+      ],
+      "dlaWorking": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "dlaPublic": [
+        9,
+        0,
+        0,
+        0
+      ],
+      "greedy": [
+        18,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "scope": "Genuine nativeBest DLA valid-worse conditionalvalley versus identicalgreedytape; nativejointfactor control ALSOsolves trap, so NOT addedcapability versus v33globalbaseline. Callbackreentry/counterexhaustion/fullrollback/scoreunit boundaries."
+}

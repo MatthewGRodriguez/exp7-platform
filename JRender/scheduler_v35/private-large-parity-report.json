@@ -1,0 +1,83 @@
+{
+  "ok": true,
+  "checks": 2296,
+  "rows": [
+    {
+      "model": "heldout-tight-128",
+      "transitions": 62,
+      "privateHard": "170",
+      "publicObjective": [
+        64,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v25-unseen-disrupted-cross-128",
+      "transitions": 62,
+      "privateHard": "176",
+      "publicObjective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "model": "v27-maintenance-forkjoin-160",
+      "transitions": 64,
+      "privateHard": "98",
+      "publicObjective": [
+        320,
+        107,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v28-dualgate-cohort-chain96",
+      "transitions": 63,
+      "privateHard": "60",
+      "publicObjective": [
+        60,
+        42,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "transitions": 63,
+      "privateHard": "147",
+      "publicObjective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "transitions": 64,
+      "privateHard": "207",
+      "publicObjective": [
+        78,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v25-observed-tight-family-scaled-1000",
+      "transitions": 64,
+      "privateHard": "295",
+      "publicObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    }
+  ]
+}

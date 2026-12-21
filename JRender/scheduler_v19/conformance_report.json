@@ -1,0 +1,313 @@
+{
+  "ok": true,
+  "checks": 38,
+  "rows": [
+    {
+      "name": "independent exhaustive oracle joint-ranked-duration",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "leaves": 1,
+      "nodes": 10
+    },
+    {
+      "name": "input immutable joint-ranked-duration",
+      "ok": true
+    },
+    {
+      "name": "solver never claims original JFactor calls joint-ranked-duration",
+      "ok": true
+    },
+    {
+      "name": "independent exhaustive oracle conditional-gate",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "leaves": 1,
+      "nodes": 10
+    },
+    {
+      "name": "input immutable conditional-gate",
+      "ok": true
+    },
+    {
+      "name": "solver never claims original JFactor calls conditional-gate",
+      "ok": true
+    },
+    {
+      "name": "independent exhaustive oracle capacity-two",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "leaves": 9,
+      "nodes": 3
+    },
+    {
+      "name": "input immutable capacity-two",
+      "ok": true
+    },
+    {
+      "name": "solver never claims original JFactor calls capacity-two",
+      "ok": true
+    },
+    {
+      "name": "independent exhaustive oracle workshop-availability",
+      "ok": true,
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "leaves": 3,
+      "nodes": 3
+    },
+    {
+      "name": "input immutable workshop-availability",
+      "ok": true
+    },
+    {
+      "name": "solver never claims original JFactor calls workshop-availability",
+      "ok": true
+    },
+    {
+      "name": "independent exhaustive oracle lex-preference-stability",
+      "ok": true,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "leaves": 2,
+      "nodes": 1
+    },
+    {
+      "name": "input immutable lex-preference-stability",
+      "ok": true
+    },
+    {
+      "name": "solver never claims original JFactor calls lex-preference-stability",
+      "ok": true
+    },
+    {
+      "name": "independent exhaustive oracle oracle2",
+      "ok": true,
+      "objective": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "leaves": 112,
+      "nodes": 3
+    },
+    {
+      "name": "input immutable oracle2",
+      "ok": true
+    },
+    {
+      "name": "solver never claims original JFactor calls oracle2",
+      "ok": true
+    },
+    {
+      "name": "independent exhaustive oracle oracle3",
+      "ok": true,
+      "objective": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "leaves": 560,
+      "nodes": 4
+    },
+    {
+      "name": "input immutable oracle3",
+      "ok": true
+    },
+    {
+      "name": "solver never claims original JFactor calls oracle3",
+      "ok": true
+    },
+    {
+      "name": "independent exhaustive oracle oracle4",
+      "ok": true,
+      "objective": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "leaves": 720,
+      "nodes": 5
+    },
+    {
+      "name": "input immutable oracle4",
+      "ok": true
+    },
+    {
+      "name": "solver never claims original JFactor calls oracle4",
+      "ok": true
+    },
+    {
+      "name": "independent exhaustive oracle oracle5",
+      "ok": true,
+      "objective": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "leaves": 256,
+      "nodes": 6
+    },
+    {
+      "name": "input immutable oracle5",
+      "ok": true
+    },
+    {
+      "name": "solver never claims original JFactor calls oracle5",
+      "ok": true
+    },
+    {
+      "name": "zero budget retains validated previous complete incumbent",
+      "ok": true,
+      "status": "feasible-budget",
+      "firstFeasibleMs": 0.11295800000002032
+    },
+    {
+      "name": "duration-change repair respects real capacity and hard pin",
+      "ok": true
+    },
+    {
+      "name": "resource competitors propagate beyond dependency-only cone",
+      "ok": true
+    },
+    {
+      "name": "unaffected independent appointment genuinely anchored",
+      "ok": true,
+      "stats": {
+        "nodes": 8,
+        "capacityChecks": 14,
+        "placementChecks": 17,
+        "objectiveCalls": 1,
+        "validationCalls": 4,
+        "incumbentUpdates": 1,
+        "firstFeasibleMs": 0.17062500000000114,
+        "staticStarts": 14,
+        "repairAnchors": 1,
+        "lnsAttempts": 0,
+        "repairResourceCompetitors": [
+          "a",
+          "b"
+        ],
+        "constructionNodes": 3,
+        "globalNodes": 5,
+        "maxSliceMs": 0,
+        "jfactorBestCalls": 0,
+        "globalLowerBound": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "proof": "global supported domains enumerated with admissible pruning"
+      }
+    },
+    {
+      "name": "repair does not mutate caller or old appointments",
+      "ok": true
+    },
+    {
+      "name": "cooperative cancellation no false infeasibility",
+      "ok": true
+    },
+    {
+      "name": "node exhaustion remains unknown, not infeasible",
+      "ok": true
+    },
+    {
+      "name": "unsupported conditional union cycle explicitly unknown",
+      "ok": true
+    },
+    {
+      "name": "neutral validator rejects duration/window/capacity tamper",
+      "ok": true
+    },
+    {
+      "name": "supported unary empty domain proves infeasibility",
+      "ok": true
+    },
+    {
+      "name": "exact small search deterministic",
+      "ok": true
+    }
+  ]
+}

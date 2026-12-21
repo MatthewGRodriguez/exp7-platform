@@ -1,0 +1,92 @@
+{
+  "phase": "v31replication",
+  "rows": 243,
+  "measuredRows": 216,
+  "warmupFailures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v30",
+      "error": null,
+      "objective": null
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "variant": "v31",
+      "error": null,
+      "objective": null
+    }
+  ],
+  "comparisons": {
+    "constructor": {
+      "pipelineWLT": {},
+      "matchedLiveSeedWLT": {},
+      "unmatched": []
+    },
+    "v30": {
+      "pipelineWLT": {
+        "W": 33,
+        "L": 10,
+        "T": 29
+      },
+      "matchedLiveSeedWLT": {
+        "W": 33,
+        "L": 10,
+        "T": 29
+      },
+      "unmatched": []
+    },
+    "timefold-cohort-dla-2": {
+      "pipelineWLT": {
+        "W": 17,
+        "L": 40,
+        "T": 15
+      },
+      "matchedLiveSeedWLT": {
+        "W": 17,
+        "L": 40,
+        "T": 15
+      },
+      "unmatched": []
+    },
+    "timefold-dla": {
+      "pipelineWLT": {},
+      "matchedLiveSeedWLT": {},
+      "unmatched": []
+    },
+    "timefold-ruin-la": {
+      "pipelineWLT": {},
+      "matchedLiveSeedWLT": {},
+      "unmatched": []
+    }
+  },
+  "initializationOutsidePipelineMs": {
+    "node": 128.540792,
+    "java": 320.850792
+  },
+  "sampledPeakRssKiB": {
+    "84040": 275584,
+    "84050": 296016,
+    "controller": 209488
+  },
+  "nativeTotals": {
+    "workspaceBestStarted": 33169,
+    "workspaceBestCompleted": 33169,
+    "workspaceBestInterrupted": 0,
+    "workspaceProbes": 1075161,
+    "selectedWorkspaceFactors": 33169,
+    "generatedWorkspaceFactors": 589005,
+    "rootSeeds": 10165,
+    "calendarAttempts": 12666,
+    "outerStarted": 12666,
+    "outerCompleted": 12666,
+    "outerInterrupted": 0,
+    "nestedStarted": 0,
+    "nestedCompleted": 0,
+    "nativeImprovedGoals": 2552,
+    "invalidDeltas": 0
+  },
+  "failures": [],
+  "nativeImprovedCells": 36,
+  "maxApiOverrunMs": 21.246624999999767,
+  "maxCleanupOverrunMs": 32.72900000002119
+}

@@ -1,0 +1,622 @@
+{
+  "ok": true,
+  "checks": 56,
+  "rows": [
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-0",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-1",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-2",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-4",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-5",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-6",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-7",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-tabu",
+      "id": "calendar-oracle-8",
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-0",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-1",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-2",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-4",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-5",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-6",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-7",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "joint-la",
+      "id": "calendar-oracle-8",
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "ok": true
+    },
+    {
+      "profile": "salted-la",
+      "id": "calendar-oracle-0",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "salted-la",
+      "id": "calendar-oracle-1",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "salted-la",
+      "id": "calendar-oracle-2",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "salted-la",
+      "id": "calendar-oracle-4",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "salted-la",
+      "id": "calendar-oracle-5",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "salted-la",
+      "id": "calendar-oracle-6",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "salted-la",
+      "id": "calendar-oracle-7",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "salted-la",
+      "id": "calendar-oracle-8",
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "ok": true
+    },
+    {
+      "profile": "strategic-tabu",
+      "id": "calendar-oracle-0",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "strategic-tabu",
+      "id": "calendar-oracle-1",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "strategic-tabu",
+      "id": "calendar-oracle-2",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "strategic-tabu",
+      "id": "calendar-oracle-4",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "strategic-tabu",
+      "id": "calendar-oracle-5",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "strategic-tabu",
+      "id": "calendar-oracle-6",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "strategic-tabu",
+      "id": "calendar-oracle-7",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "strategic-tabu",
+      "id": "calendar-oracle-8",
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ruin-la",
+      "id": "calendar-oracle-0",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ruin-la",
+      "id": "calendar-oracle-1",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ruin-la",
+      "id": "calendar-oracle-2",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ruin-la",
+      "id": "calendar-oracle-4",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ruin-la",
+      "id": "calendar-oracle-5",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ruin-la",
+      "id": "calendar-oracle-6",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ruin-la",
+      "id": "calendar-oracle-7",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ruin-la",
+      "id": "calendar-oracle-8",
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "ok": true
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-0",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-1",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-2",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-4",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-5",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-6",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-7",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "dla",
+      "id": "calendar-oracle-8",
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ffd-la",
+      "id": "calendar-oracle-0",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ffd-la",
+      "id": "calendar-oracle-1",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ffd-la",
+      "id": "calendar-oracle-2",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ffd-la",
+      "id": "calendar-oracle-4",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ffd-la",
+      "id": "calendar-oracle-5",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ffd-la",
+      "id": "calendar-oracle-6",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ffd-la",
+      "id": "calendar-oracle-7",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ok": true
+    },
+    {
+      "profile": "ffd-la",
+      "id": "calendar-oracle-8",
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "ok": true
+    }
+  ]
+}

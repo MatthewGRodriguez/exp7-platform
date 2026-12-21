@@ -1,0 +1,22 @@
+WARM 30
+heldout-tight-128 1000 0 36
+heldout-branch-384 1000 0 42
+v25-unseen-disrupted-cross-128 1000 0 48
+v25-observed-tight-family-scaled-1000 1000 0 54
+v26-unseen-braided-160 1000 0 60
+heldout-branch-384 1000 1 66
+v25-unseen-disrupted-cross-128 1000 1 72
+v25-observed-tight-family-scaled-1000 1000 1 78
+v26-unseen-braided-160 1000 1 84
+heldout-tight-128 1000 1 90
+heldout-tight-128 5000 0 96
+heldout-branch-384 5000 0 102
+v25-unseen-disrupted-cross-128 5000 0 108
+v25-observed-tight-family-scaled-1000 5000 0 114
+v26-unseen-braided-160 5000 0 120
+heldout-branch-384 5000 1 126
+v25-unseen-disrupted-cross-128 5000 1 132
+v25-observed-tight-family-scaled-1000 5000 1 138
+v26-unseen-braided-160 5000 1 144
+heldout-tight-128 5000 1 150
+COMPLETE 150

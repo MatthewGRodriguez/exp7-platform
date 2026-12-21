@@ -1,0 +1,12 @@
+{
+  "atCST": "2026-11-07T17:42:44.439344 CST",
+  "files": {
+    "native-completion.mjs": "fe682fbc7912ab6234daaf861cdd8a51b6746a1b796733bafb242192c20176b5",
+    "native-completion-stream.mjs": "e2ea828cabc727431f12c3f272c70f850f4505c31c9a54801e26ee279c8819c4",
+    "native-continuation-strict.mjs": "0d91f97a164b261c52b175f805f59c7a153c360e17ab2a038340f54072338359",
+    "native-strict-run.mjs": "29dfebf1ce9aadb1b5d7ad71073edf366cf26d09ed41d9c6154743bc9a64941a",
+    "completion-cost.mjs": "fe00c7598de61b0a769024ac1bfccdbee0e6b3aadf2990b7dfd21b7d157e33f9",
+    "bench-data.json": "2dcfe1e0cc4899d6f68605e8b68d5bf26682fe60a620abe7dd39e2ee5505a28e"
+  },
+  "protocol": "24observedneighborhoods,6models*2roots*2sizes, deterministic dependency/resource adjacency,500ms build watchdog, count-vs-first4stream rotatingorder, identical counted4rank plans for nativeBest-all/first-only/individualprimitives. NO freshholdouts/deploymentclaim/Timefold qualitybenchmark. Stopscostlycounts honestly."
+}

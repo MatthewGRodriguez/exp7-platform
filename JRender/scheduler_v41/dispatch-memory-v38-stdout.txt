@@ -1,0 +1,5 @@
+BRANCH WeakMap/COMPILED-LRU RETENTION AND STALE PASS [
+  { k: 4999, heapUsed: 7125384, residentCells: 128 },
+  { k: 14999, heapUsed: 7178600, residentCells: 128 },
+  { k: 29999, heapUsed: 7171400, residentCells: 128 }
+]

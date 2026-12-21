@@ -1,0 +1,11 @@
+{
+  "timeCST": "2026-11-07T19:51:38.471322",
+  "files": {
+    "native-dla-history.mjs": "ff12f03842667e8efe02029c8549a7aa23faf5aae2564a62891f5cd82dc27b28",
+    "native-dla-calendar.mjs": "2eddb61a035d8c65afe9b5b29fe54e79e95d9466a154f08ecdb315f264b0c0bf",
+    "native-dla-search.mjs": "c94c806684ce925079ed698a1995e50e44db6a22c53bff5a81e7510dc50ec9a4",
+    "fixed-move-cost.mjs": "f67d9a45c0d6d20a1e8d255065cbfa154b0e05aeaca007af986e687e04ab706f",
+    "checked-working-service.mjs": "93a977316e3f4bc3677f549cbdbe7f741238a7521af6f74a0639149d22d45bcf"
+  },
+  "policy": "ActualDLA5formula, originalnativeBest1, TF-inspired types4 xorshift not wholeTFfaithful. Costs fixed256sameeditstape streams41/42/43, before outcomes; no newholdouts or strictdeadlinequalityclaims."
+}

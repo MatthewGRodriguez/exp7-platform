@@ -1,0 +1,135 @@
+{
+  "ok": true,
+  "suiteChecks": 16053,
+  "suites": {
+    "native-test-report.json": {
+      "ok": true,
+      "checks": 6961
+    },
+    "large-parity-report.json": {
+      "ok": true,
+      "checks": 1349
+    },
+    "legacy-original-report.json": {
+      "ok": true,
+      "checks": 57
+    },
+    "legacy-experimental-report.json": {
+      "ok": true,
+      "checks": 57
+    },
+    "legacy-private-report.json": {
+      "ok": true,
+      "checks": 57
+    },
+    "jvm-parity-report.json": {
+      "ok": true,
+      "checks": 45
+    },
+    "temporal-test-report.json": {
+      "ok": true,
+      "checks": 479
+    },
+    "domain-test-report.json": {
+      "ok": true,
+      "checks": 196
+    },
+    "domain-parity-extra-report.json": {
+      "ok": true,
+      "checks": 374
+    },
+    "domain-boundary-report.json": {
+      "ok": true,
+      "checks": 384
+    },
+    "coupled-test-report.json": {
+      "ok": true,
+      "checks": 239
+    },
+    "coupled-adversarial-report.json": {
+      "ok": true,
+      "checks": 21
+    },
+    "fair-eligibility-budget-report.json": {
+      "ok": true,
+      "checks": 12
+    },
+    "matched-boundary-report.json": {
+      "ok": true,
+      "checks": 14
+    },
+    "burst-test-report.json": {
+      "ok": true,
+      "checks": 16
+    },
+    "choice-test-report.json": {
+      "ok": true,
+      "checks": 53
+    },
+    "choice-adversarial-report.json": {
+      "ok": true,
+      "checks": 21
+    },
+    "choice-boundary-report.json": {
+      "ok": true,
+      "checks": 11
+    },
+    "choice-composition-report.json": {
+      "ok": true,
+      "checks": 17
+    },
+    "jvm-fresh-parity-report.json": {
+      "ok": true,
+      "checks": 28
+    },
+    "real-cancel-choice-report.json": {
+      "ok": true,
+      "checks": 3
+    },
+    "private-test-report.json": {
+      "ok": true,
+      "checks": 2394
+    },
+    "private-large-parity-report.json": {
+      "ok": true,
+      "checks": 2296
+    },
+    "private-soft-valley-report.json": {
+      "ok": true,
+      "checks": 73
+    },
+    "independent-replay-test-report.json": {
+      "ok": true,
+      "checks": 887
+    },
+    "resume-boundary-report.json": {
+      "ok": true,
+      "checks": 5
+    },
+    "real-cancel-private-report.json": {
+      "ok": true,
+      "checks": 4
+    }
+  },
+  "privateIndependentReplay": {
+    "ok": true,
+    "method": "ALL transitions independently replayed with dynamic selected-edge watchers/plain load arrays; full independent event-sweep checkpoints first3/every1000 and ALLpublicgains; native production caches/state not imported",
+    "checks": 9678462,
+    "privateTransitions": 1069167,
+    "publicImprovements": 750,
+    "worse": 787342,
+    "plateau": 86957,
+    "infeasible": 879278,
+    "resets": 580121
+  },
+  "referenceIndependentReplay": {
+    "ok": true,
+    "checks": 281284,
+    "transactions": 1926,
+    "temporalTransactions": 433,
+    "conditionalTransactions": 41,
+    "exchangeTransactions": 27
+  },
+  "matchedChecks": 808,
+  "verificationBoundary": "ALL actual private transitions independently replayed with dynamic-selected-edge/plainarray machine; full independent event-sweep state checks first3/every1000 and ALLpublicgains, not a claim fullcalendar recomputed at eachprivate transition. Initial fullrecompute verifier intentionally terminated for runtime, exit143 retained; replacement passed."
+}

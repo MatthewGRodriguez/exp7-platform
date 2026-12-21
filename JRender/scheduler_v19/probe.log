@@ -1,0 +1,69 @@
+real13 true [ 13, 0, 0, 0 ] 23.483875000000005 {
+  outerBestCalls: 1,
+  nestedSimulatedBestCalls: 16,
+  actionValidateCalls: 22272,
+  groupValidateCalls: 15,
+  globalObjectiveCalls: 1,
+  feasibleScenarioEvaluations: 1,
+  offeredScenarios: 8,
+  leafActions: 742,
+  joyCount: 457,
+  liveResourceWrites: 107,
+  activeSimulationDepth: 0,
+  maxSimulationDepth: 1
+} {
+  method: 'original JGroup.Best, non-atomic root / atomic complete-calendar transactions',
+  search: 'POOL-RESTRICTED; caller supplies calendars, not full calendar-space search',
+  objectiveEncoding: 'exact finite-pool lex ordinal from actual completed placement leaves; no mixed-radix float',
+  bestPoolIndex: 0,
+  outerBestCompleted: true,
+  liveScratchCommitted: true,
+  scratchDiscarded: true,
+  sourceAtlasMutated: false
+}
+real13-replan true [ 13, 0, 0, 0 ] 23.062208 {
+  outerBestCalls: 1,
+  nestedSimulatedBestCalls: 16,
+  actionValidateCalls: 22629,
+  groupValidateCalls: 15,
+  globalObjectiveCalls: 1,
+  feasibleScenarioEvaluations: 1,
+  offeredScenarios: 8,
+  leafActions: 750,
+  joyCount: 459,
+  liveResourceWrites: 109,
+  activeSimulationDepth: 0,
+  maxSimulationDepth: 1
+} {
+  method: 'original JGroup.Best, non-atomic root / atomic complete-calendar transactions',
+  search: 'POOL-RESTRICTED; caller supplies calendars, not full calendar-space search',
+  objectiveEncoding: 'exact finite-pool lex ordinal from actual completed placement leaves; no mixed-radix float',
+  bestPoolIndex: 0,
+  outerBestCompleted: true,
+  liveScratchCommitted: true,
+  scratchDiscarded: true,
+  sourceAtlasMutated: false
+}
+generated24-replan true [ 7, 4, 15, 16080 ] 134.20362500000002 {
+  outerBestCalls: 1,
+  nestedSimulatedBestCalls: 16,
+  actionValidateCalls: 94879,
+  groupValidateCalls: 15,
+  globalObjectiveCalls: 3,
+  feasibleScenarioEvaluations: 3,
+  offeredScenarios: 8,
+  leafActions: 1252,
+  joyCount: 724,
+  liveResourceWrites: 190,
+  activeSimulationDepth: 0,
+  maxSimulationDepth: 1
+} {
+  method: 'original JGroup.Best, non-atomic root / atomic complete-calendar transactions',
+  search: 'POOL-RESTRICTED; caller supplies calendars, not full calendar-space search',
+  objectiveEncoding: 'exact finite-pool lex ordinal from actual completed placement leaves; no mixed-radix float',
+  bestPoolIndex: 0,
+  outerBestCompleted: true,
+  liveScratchCommitted: true,
+  scratchDiscarded: true,
+  sourceAtlasMutated: false
+}

@@ -1,0 +1,469 @@
+{
+  "ok": true,
+  "checks": 20894,
+  "rows": [
+    {
+      "id": "random-open-0",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "180",
+      "distinctSignatures": 44,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-1",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "19",
+      "distinctSignatures": 19,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-2",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "216",
+      "distinctSignatures": 96,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-3",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "36",
+      "distinctSignatures": 24,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-4",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "126",
+      "distinctSignatures": 28,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-5",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "19",
+      "distinctSignatures": 5,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-6",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "96",
+      "distinctSignatures": 15,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-7",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "30",
+      "distinctSignatures": 30,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-8",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "180",
+      "distinctSignatures": 48,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-9",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "36",
+      "distinctSignatures": 24,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-10",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "72",
+      "distinctSignatures": 20,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-11",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "36",
+      "distinctSignatures": 16,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-12",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "59",
+      "distinctSignatures": 16,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-13",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "21",
+      "distinctSignatures": 7,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-14",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "90",
+      "distinctSignatures": 11,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-15",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "36",
+      "distinctSignatures": 10,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-16",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "63",
+      "distinctSignatures": 21,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-17",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "12",
+      "distinctSignatures": 12,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-18",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "55",
+      "distinctSignatures": 6,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-19",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "36",
+      "distinctSignatures": 24,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-20",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "180",
+      "distinctSignatures": 72,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-21",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "30",
+      "distinctSignatures": 20,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-22",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "126",
+      "distinctSignatures": 24,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-23",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "36",
+      "distinctSignatures": 24,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-24",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "180",
+      "distinctSignatures": 72,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-25",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "21",
+      "distinctSignatures": 15,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-26",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "216",
+      "distinctSignatures": 64,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-27",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "30",
+      "distinctSignatures": 30,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-28",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "180",
+      "distinctSignatures": 30,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-29",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "19",
+      "distinctSignatures": 7,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-30",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "72",
+      "distinctSignatures": 15,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-31",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "36",
+      "distinctSignatures": 16,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-32",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "180",
+      "distinctSignatures": 30,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-33",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "30",
+      "distinctSignatures": 12,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-34",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "114",
+      "distinctSignatures": 28,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-35",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "21",
+      "distinctSignatures": 9,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-36",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "95",
+      "distinctSignatures": 14,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-37",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "36",
+      "distinctSignatures": 24,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-38",
+      "group": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "internalCount": "81",
+      "distinctSignatures": 15,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    },
+    {
+      "id": "random-open-39",
+      "group": [
+        "t0",
+        "t1"
+      ],
+      "internalCount": "36",
+      "distinctSignatures": 24,
+      "fiberMapExact": true,
+      "scope": "Tiny randomly generated positive/commonstartgrid; observed now, not qualityholdout"
+    }
+  ],
+  "auditedPrivate": 105,
+  "auditedPublic": 0,
+  "scope": "Independent exhaustive internal/fiber sufficiency/scan-indexed parity and cancelprefix/privatepublicproducer audits; not deploymentbenchmark"
+}

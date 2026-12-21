@@ -1,0 +1,16 @@
+warm 21
+heldout-tight-128 5000 0 24
+heldout-branch-384 5000 0 27
+heldout-capacity-1000 5000 0 30
+heldout-disruption-384 5000 0 33
+v25-unseen-maintenance-cross-128 5000 0 36
+v25-unseen-cross-window-160 5000 0 39
+v25-unseen-disrupted-cross-128 5000 0 42
+heldout-branch-384 5000 1 45
+heldout-capacity-1000 5000 1 48
+heldout-disruption-384 5000 1 51
+v25-unseen-maintenance-cross-128 5000 1 54
+v25-unseen-cross-window-160 5000 1 57
+v25-unseen-disrupted-cross-128 5000 1 60
+heldout-tight-128 5000 1 63
+COMPLETE 63

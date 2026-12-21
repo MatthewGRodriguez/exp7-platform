@@ -1,0 +1,12 @@
+{
+  "ratios": {
+    "heldout-tight-128": 0.8939080843533793,
+    "v25-observed-tight-family-scaled-1000": 0.9654057337934923,
+    "v33-preregistered-conditional-expander96-730021": 0.6210098698759258
+  },
+  "geomean": 0.8122700005884728,
+  "accepted": true,
+  "ruleAlreadyFixed": 4,
+  "noFreshOutcomes": true,
+  "criterion": "same10%geometric gain/no>10%familyregression; otherwise reject, no retuning"
+}

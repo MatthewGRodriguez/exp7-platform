@@ -1,0 +1,13 @@
+{
+  "atCST": "2026-11-07T22:34:07.436144-06:00",
+  "candidate": "both ONLY, predeclared global. baseline-wrapper/membership/copy diagnosticablations NOT percase or postoutcome deploymentselection. No policy/RNG/routingthreshold changes.",
+  "gate": "Median at least1.05 actualv48/both fullfixednativecaller across3streams + pairedrepetition and no severe crossfamily regression; otherwise reject or labelinconclusive, no bigmatrix. Hosttests possible, retainallwarm/cold/error rows.",
+  "timingSources": {
+    "scheduler_v49/owned-domains.mjs": "ddc9941349a88d1d9786b2a1b427e17c797a7596a65f7ad135e697def480ff03",
+    "scheduler_v49/runner.mjs": "b3287816db639db0e404bfca1f775e1f347e5e0da09d3d9937e7e018b468f766",
+    "scheduler_v49/causal-cost.mjs": "841c880beadc13bc75f2964ebd844f0eb0bb695e0dd2af603b51736177343b2b",
+    "scheduler_v49/owned-tests.mjs": "5d097f488996fbf17ac3fd2e0fc4a885e46e939f49280db413aa535a9b4c090e",
+    "scheduler_v49/runner-tests.mjs": "d0a4357338876dd612afddec120efdebe129e6f34b4f270d84112775ea341d09"
+  },
+  "proof": "runs/proof-002/OWNED_TESTS.json; full4096profilecounter/provenance confirmation runs/profile-002. Runnerproofmustpass failfast BEFORE cost."
+}

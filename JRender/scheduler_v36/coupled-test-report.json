@@ -1,0 +1,962 @@
+{
+  "ok": true,
+  "checks": 239,
+  "rows": [
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "binary support never removes a feasible joint complete assignment",
+      "ok": true
+    },
+    {
+      "name": "cached complete support domain equals exact binary factor",
+      "ok": true
+    },
+    {
+      "name": "fair full cyclic root coverage 12",
+      "ok": true
+    },
+    {
+      "name": "fair full cyclic root coverage 24",
+      "ok": true
+    },
+    {
+      "name": "fair full cyclic root coverage 36",
+      "ok": true
+    },
+    {
+      "name": "fair full cyclic root coverage 60",
+      "ok": true
+    },
+    {
+      "name": "fair full cyclic root coverage 120",
+      "ok": true
+    },
+    {
+      "name": "JSON restart cumulative runtime and segments",
+      "ok": true
+    },
+    {
+      "name": "all completed native call counters cumulative",
+      "ok": true
+    },
+    {
+      "name": "domain assessment/rebuild counters cumulative",
+      "ok": true
+    },
+    {
+      "name": "resume best-valid incumbent monotone",
+      "ok": true
+    },
+    {
+      "name": "assessment accounting exact",
+      "ok": true
+    },
+    {
+      "name": "JSON restart cumulative runtime and segments",
+      "ok": true
+    },
+    {
+      "name": "all completed native call counters cumulative",
+      "ok": true
+    },
+    {
+      "name": "domain assessment/rebuild counters cumulative",
+      "ok": true
+    },
+    {
+      "name": "resume best-valid incumbent monotone",
+      "ok": true
+    },
+    {
+      "name": "assessment accounting exact",
+      "ok": true
+    },
+    {
+      "name": "JSON restart cumulative runtime and segments",
+      "ok": true
+    },
+    {
+      "name": "all completed native call counters cumulative",
+      "ok": true
+    },
+    {
+      "name": "domain assessment/rebuild counters cumulative",
+      "ok": true
+    },
+    {
+      "name": "resume best-valid incumbent monotone",
+      "ok": true
+    },
+    {
+      "name": "assessment accounting exact",
+      "ok": true
+    },
+    {
+      "name": "exhausted cumulative budget executes NO new Best",
+      "ok": true
+    },
+    {
+      "name": "exhausted rebuild/admin overrun disclosed not hidden",
+      "ok": true
+    },
+    {
+      "name": "cancelled JSON resume retains valid incumbent and no new Best",
+      "ok": true
+    }
+  ]
+}

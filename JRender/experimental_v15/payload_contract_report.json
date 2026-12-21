@@ -1,0 +1,415 @@
+{
+  "ok": true,
+  "checks": 66,
+  "candidateSHA256": "9cba227d1af921b1400a632696230823a4bea581bb5ed789073aba341a68030b",
+  "results": [
+    {
+      "name": "pinned v14 input",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 0",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 1",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 2",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 3",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 4",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 5",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 6",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 7",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 8",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 9",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 10",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 11",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 12",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 13",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 14",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 16",
+      "ok": true
+    },
+    {
+      "name": "original embedded script exact 17",
+      "ok": true
+    },
+    {
+      "name": "unique approved instrumentation 15 if(k==='rect') b.rect",
+      "ok": true
+    },
+    {
+      "name": "entire original script restored after documented wrappers 15",
+      "ok": true
+    },
+    {
+      "name": "unique approved instrumentation 18 window.exp7=Object.assign(window.exp7,{W:()=>",
+      "ok": true
+    },
+    {
+      "name": "unique approved instrumentation 18 res.push({e,r:P.check(A,p)});",
+      "ok": true
+    },
+    {
+      "name": "unique approved instrumentation 18 function resetSync(){ WR=",
+      "ok": true
+    },
+    {
+      "name": "unique approved instrumentation 18 notePaths(p,r); renderAtlas(); renderLog(); r",
+      "ok": true
+    },
+    {
+      "name": "unique approved instrumentation 18 return {ok:true,errors:[],graph,fn:ref=>",
+      "ok": true
+    },
+    {
+      "name": "unique approved instrumentation 18 ['about','About']",
+      "ok": true
+    },
+    {
+      "name": "entire original script restored after documented wrappers 18",
+      "ok": true
+    },
+    {
+      "name": "ASCII shipped addition audit.js",
+      "ok": true
+    },
+    {
+      "name": "no banned words audit.js",
+      "ok": true
+    },
+    {
+      "name": "ASCII shipped addition experiments.js",
+      "ok": true
+    },
+    {
+      "name": "no banned words experiments.js",
+      "ok": true
+    },
+    {
+      "name": "ASCII shipped addition hosts.html",
+      "ok": true
+    },
+    {
+      "name": "no banned words hosts.html",
+      "ok": true
+    },
+    {
+      "name": "text contrast text on #ffffff",
+      "ok": true
+    },
+    {
+      "name": "text contrast text on #f4f6fa",
+      "ok": true
+    },
+    {
+      "name": "text contrast text on #e7eefb",
+      "ok": true
+    },
+    {
+      "name": "text contrast text on #f2eefa",
+      "ok": true
+    },
+    {
+      "name": "text contrast text on #fff0e7",
+      "ok": true
+    },
+    {
+      "name": "text contrast text on #fff6dc",
+      "ok": true
+    },
+    {
+      "name": "text contrast text on #e8f5ef",
+      "ok": true
+    },
+    {
+      "name": "text contrast muted on #ffffff",
+      "ok": true
+    },
+    {
+      "name": "text contrast muted on #f4f6fa",
+      "ok": true
+    },
+    {
+      "name": "text contrast muted on #e7eefb",
+      "ok": true
+    },
+    {
+      "name": "text contrast muted on #f2eefa",
+      "ok": true
+    },
+    {
+      "name": "text contrast muted on #fff0e7",
+      "ok": true
+    },
+    {
+      "name": "text contrast muted on #fff6dc",
+      "ok": true
+    },
+    {
+      "name": "text contrast muted on #e8f5ef",
+      "ok": true
+    },
+    {
+      "name": "text contrast blue on #ffffff",
+      "ok": true
+    },
+    {
+      "name": "text contrast blue on #f4f6fa",
+      "ok": true
+    },
+    {
+      "name": "text contrast blue on #e7eefb",
+      "ok": true
+    },
+    {
+      "name": "text contrast blue on #f2eefa",
+      "ok": true
+    },
+    {
+      "name": "text contrast blue on #fff0e7",
+      "ok": true
+    },
+    {
+      "name": "text contrast blue on #fff6dc",
+      "ok": true
+    },
+    {
+      "name": "text contrast blue on #e8f5ef",
+      "ok": true
+    },
+    {
+      "name": "text contrast error on #ffffff",
+      "ok": true
+    },
+    {
+      "name": "text contrast error on #f4f6fa",
+      "ok": true
+    },
+    {
+      "name": "text contrast error on #e7eefb",
+      "ok": true
+    },
+    {
+      "name": "text contrast error on #f2eefa",
+      "ok": true
+    },
+    {
+      "name": "text contrast error on #fff0e7",
+      "ok": true
+    },
+    {
+      "name": "text contrast error on #fff6dc",
+      "ok": true
+    },
+    {
+      "name": "text contrast error on #e8f5ef",
+      "ok": true
+    },
+    {
+      "name": "native transparent GPU clear contract",
+      "ok": true
+    },
+    {
+      "name": "no opaque root node",
+      "ok": true
+    },
+    {
+      "name": "checker-valid isolated preview ID",
+      "ok": true
+    },
+    {
+      "name": "fork previews not globally instrumented",
+      "ok": true
+    },
+    {
+      "name": "real timeline not persistent invented data",
+      "ok": true
+    }
+  ],
+  "minimumTextContrast": 5.9640512398249035,
+  "contrast": [
+    {
+      "text": "#1c2333",
+      "surface": "#ffffff",
+      "ratio": 15.69986344141381
+    },
+    {
+      "text": "#1c2333",
+      "surface": "#f4f6fa",
+      "ratio": 14.510674823749085
+    },
+    {
+      "text": "#1c2333",
+      "surface": "#e7eefb",
+      "ratio": 13.47243114885849
+    },
+    {
+      "text": "#1c2333",
+      "surface": "#f2eefa",
+      "ratio": 13.745371656452434
+    },
+    {
+      "text": "#1c2333",
+      "surface": "#fff0e7",
+      "ratio": 14.10740358510037
+    },
+    {
+      "text": "#1c2333",
+      "surface": "#fff6dc",
+      "ratio": 14.554347791131352
+    },
+    {
+      "text": "#1c2333",
+      "surface": "#e8f5ef",
+      "ratio": 14.009154964375904
+    },
+    {
+      "text": "#49556a",
+      "surface": "#ffffff",
+      "ratio": 7.524684081695038
+    },
+    {
+      "text": "#49556a",
+      "surface": "#f4f6fa",
+      "ratio": 6.954725706269266
+    },
+    {
+      "text": "#49556a",
+      "surface": "#e7eefb",
+      "ratio": 6.4571127376900765
+    },
+    {
+      "text": "#49556a",
+      "surface": "#f2eefa",
+      "ratio": 6.5879285948092114
+    },
+    {
+      "text": "#49556a",
+      "surface": "#fff0e7",
+      "ratio": 6.761444491984248
+    },
+    {
+      "text": "#49556a",
+      "surface": "#fff6dc",
+      "ratio": 6.9756574349870375
+    },
+    {
+      "text": "#49556a",
+      "surface": "#e8f5ef",
+      "ratio": 6.71435555804717
+    },
+    {
+      "text": "#2458a6",
+      "surface": "#ffffff",
+      "ratio": 6.950103436288803
+    },
+    {
+      "text": "#2458a6",
+      "surface": "#f4f6fa",
+      "ratio": 6.423666761927332
+    },
+    {
+      "text": "#2458a6",
+      "surface": "#e7eefb",
+      "ratio": 5.9640512398249035
+    },
+    {
+      "text": "#2458a6",
+      "surface": "#f2eefa",
+      "ratio": 6.084878071651171
+    },
+    {
+      "text": "#2458a6",
+      "surface": "#fff0e7",
+      "ratio": 6.245144392484577
+    },
+    {
+      "text": "#2458a6",
+      "surface": "#fff6dc",
+      "ratio": 6.443000155609964
+    },
+    {
+      "text": "#2458a6",
+      "surface": "#e8f5ef",
+      "ratio": 6.201651143065188
+    },
+    {
+      "text": "#8a3100",
+      "surface": "#ffffff",
+      "ratio": 8.333400118751447
+    },
+    {
+      "text": "#8a3100",
+      "surface": "#f4f6fa",
+      "ratio": 7.702185420315021
+    },
+    {
+      "text": "#8a3100",
+      "surface": "#e7eefb",
+      "ratio": 7.151091457242494
+    },
+    {
+      "text": "#8a3100",
+      "surface": "#f2eefa",
+      "ratio": 7.295966759303759
+    },
+    {
+      "text": "#8a3100",
+      "surface": "#fff0e7",
+      "ratio": 7.488131291717988
+    },
+    {
+      "text": "#8a3100",
+      "surface": "#fff6dc",
+      "ratio": 7.725366788288552
+    },
+    {
+      "text": "#8a3100",
+      "surface": "#e8f5ef",
+      "ratio": 7.435981470755041
+    }
+  ],
+  "GPU": "NOT TESTED: numerical color contracts, not rendered pixels"
+}

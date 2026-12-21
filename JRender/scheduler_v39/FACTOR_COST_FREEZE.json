@@ -1,0 +1,13 @@
+{
+  "atCST": "2026-11-07T17:53:11.191198 CST",
+  "files": {
+    "native-completion.mjs": "4360c8bcc868586d9f29ac87ade114cfbb5872df9136aae1ccc2625956657732",
+    "native-completion-stream.mjs": "90f737b966cc613a2d35a7bd9fe65cfc2eef796b66099b768fb269826cfc83d9",
+    "native-completion-factorized.mjs": "93f53913d41821be154901892244f72dbacd74b679332e1c3518e51ee35f8a05",
+    "native-strict-run.mjs": "d1e5ee47652a03477e7e795156d5b39cd8ba33f25248dcd5a084428127b7c586",
+    "native-continuation-strict.mjs": "0d91f97a164b261c52b175f805f59c7a153c360e17ab2a038340f54072338359",
+    "factorization-cost.mjs": "d8f11d853c0cbc3f10e3039a879754a94306fe679a4dfea80d23430e79d6734d",
+    "COMPLETION_COST.json": "62b9d4f1cf3ff206286cdf46c8ead67ccc8324f4f8461658d0bb7edf74670c06"
+  },
+  "protocol": "All24observedqueries unchanged,pairedgeneric/factorized3reps+warmup; same4rank plans; analytic240cubed separately not qualityaggregate. No newheldouts/deploymentTFclaim."
+}

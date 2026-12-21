@@ -1,0 +1,35 @@
+{
+  "parity": [
+    {
+      "id": "rv-alice",
+      "packetEqual": true,
+      "oldHeight": 696,
+      "newHeight": 696
+    },
+    {
+      "id": "rv-bob",
+      "packetEqual": true,
+      "oldHeight": 696,
+      "newHeight": 696
+    },
+    {
+      "id": "vf-cal",
+      "packetEqual": true,
+      "oldHeight": 628,
+      "newHeight": 628
+    },
+    {
+      "id": "vf-brd",
+      "packetEqual": true,
+      "oldHeight": 459,
+      "newHeight": 459
+    },
+    {
+      "id": "vf-plan",
+      "packetEqual": true,
+      "oldHeight": 385,
+      "newHeight": 385
+    }
+  ],
+  "scope": "Actual component and accepted renderer core on exact same full-app inputs. Original-layout packet equality reported separately; not GPU pixels."
+}

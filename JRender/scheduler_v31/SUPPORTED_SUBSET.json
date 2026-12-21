@@ -1,0 +1,16 @@
+{
+  "status": "explicit experimental v31 prototype subset; unchanged final v30 constraints/objective",
+  "requirements": [
+    "complete feasible live incumbent required; does not bootstrap or prove general infeasibility",
+    "unique task and option identities; all option-union dependency identities declared; directed selected dependencies may change; inactive union cycles permitted",
+    "positive integer-minute task durations and grid step; finite integer-millisecond horizon; grid<=1000000slots",
+    "resource capacities nonnegative int32; each PRESENT quantity positive int32; empty resource maps permitted",
+    "declared resource identities and availability intervals, fixed windows/deadlines/pins/user picks",
+    "benchmark exported objective totals safely representable; measured previous timestamps/minute displacement are grid aligned"
+  ],
+  "unsupported": [
+    "zero/nonpositive present resource quantities rejected; canonical zero-quantity contract unresolved",
+    "unknown dependency identities and invalid diagnostic models rejected",
+    "prototype local search incomplete:8edited tasks,depth16,64frontier,12offered values and6repair targets; no optimality or infeasibility implication"
+  ]
+}

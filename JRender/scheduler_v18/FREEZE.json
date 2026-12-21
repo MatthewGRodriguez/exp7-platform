@@ -1,0 +1,20 @@
+{
+  "schedulerV17SHA256": "a611518436043193c39831cbc55a5ea73171e4b00c8a4fd07417369910a85210",
+  "schedulerV18SHA256": "4017ddf488af5a9f2c6b2e4d7bdac9a74005d354c9a2a6f95c2fe3e2ad4bb5bc",
+  "originalDatasetSHA256": "e2af68eff738cf72cf15b290556553201850e36f912349839e07a1074719520e",
+  "combinedDatasetSHA256": "eea49792a85124b5aa4ee3022d7914f9ac05d684f8611bd6a629f2a08918fcb3",
+  "training": [
+    "real13",
+    "real13-replan",
+    "generated24",
+    "generated48",
+    "generated24-replan",
+    "generated48-replan"
+  ],
+  "heldout": [
+    "heldout-30-202611071",
+    "heldout-60-202611072"
+  ],
+  "v17Instrumentation": "exactly one opt.onIncumbent?.() after actual incumbent assignment; no algorithm/constraint changes; frozen source retained",
+  "timefoldTuned": "predeclared standard entity Tabu ratio0.1, acceptedCount1000, same-entity option/start Cartesian move, start swap and standalone changes; no parameter sweep"
+}

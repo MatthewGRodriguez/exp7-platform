@@ -1,0 +1,6 @@
+{
+  "atCST": "2026-11-07T18:05:43.806785 CST",
+  "failure": "Unit manually inserted component before inherited resetBase initialization; first Best correctly discarded pre-initialized frontier, so selected undefined.",
+  "fix": "Initialize inherited public base before test-only frontier insertion. No engine or productionpolicy change.",
+  "raw": "open-component-initial-failure.txt"
+}

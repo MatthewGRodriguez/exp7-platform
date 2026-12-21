@@ -1,0 +1,71 @@
+TEST:native-tests
+NATIVE CONTRACT PASS 6961 infeasible 3
+TEST:additional-contract-tests
+ADDITIONAL IDENTITY/LEX/REENTRY 9
+TEST:large-parity
+LARGE/SCALAR PARITY PASS 1349
+TEST:domain-tests
+DOMAIN/NATIVE PROPAGATION PASS 196
+TEST:coupled-tests
+COUPLED SUPPORT/COVERAGE/RESUME PASS 239
+TEST:coupled-adversarial
+COUPLED ADVERSARIAL PASS 21
+TEST:domain-parity-extra
+EXTRA DOMAIN/CONNECTED/CANCEL PASS 374
+TEST:domain-boundaries
+DOMAIN BOUNDARIES PASS 384
+TEST:resume-boundary-tests
+LARGE EXHAUSTED RESUME/RETURN TAIL/QUANTITY BOUNDARIES PASS
+TEST:temporal-tests
+TEMPORAL EXHAUSTIVE/TRANSACTION/CANCEL/RESUME PASS 479
+TEST:temporal-boundary-tests
+TEMPORAL COMPLETENESS BOUNDARY/IDENTITY/ACTUAL-CLOSURE CANCEL PASS 11
+TEST:temporal-adversarial
+COUPLED ADVERSARIAL PASS 21
+TEST:temporal-postcommit-cancel
+POST-COMMIT CANCEL/AUDIT PASS
+TEST:burst-tests
+BURST TRACE/JSONMODE/CUMULATIVEBUDGET/ACTUALCANCEL PASS 16
+TEST:choice-tests
+NATIVE JOINTCONDITIONAL/COVERAGE/ORACLE/JSON/CANCEL PASS 53
+TEST:choice-composition-tests
+NATIVE MULTIFACTOR/CANCELREWIND/PARITY/POSTCONDITIONALCOMMIT PASS 17
+TEST:choice-boundaries
+TEMPORAL COMPLETENESS BOUNDARY/IDENTITY/ACTUAL-CLOSURE CANCEL PASS 11
+TEST:choice-adversarial
+COUPLED ADVERSARIAL PASS 21
+TEST:retention-adversarial
+{"ok":true,"requiredBestRank":1,"actualRank":1,"valid":true,"selectedTransactions":[{"from":1,"to":2,"edits":[{"id":"a","ref":"a1","start":0}],"objective":[1,0,0,0]},{"from":2,"to":4,"edits":[{"id":"a","ref":"a2","start":0}],"objective":[2,0,0,0]}],"incumbentRollback":true}
+TEST:private-tests
+PRIVATE NATIVE ORACLE/RETENTION/TRANSACTION/CANCEL/JSON PASS 2394
+TEST:private-large-parity
+ARBITRARY CONNECTED LARGE PRIVATE PARITY PASS 2296
+TEST:private-soft-valley-tests
+VALID SOFTVALLEY / EXACT CONDITIONAL OPTIMUM PASS 73
+TEST:independent-replay-tests
+INDEPENDENT DYNAMIC-EDGE REPLAY/FULL/UNDO PASS 887
+TEST:matched-boundary-tests
+MATCHED PREFIX/DEADLINE/CANCEL PASS 14
+TEST:fair-eligibility-budget-tests
+FAIR ELIGIBILITY/CALLER CHARGE PASS 12
+TEST:jvm-parity
+ACTUAL JVM PARITY 45
+TEST:jvm-new-parity
+node:fs:559
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open 'new-holdouts.json'
+    at Object.openSync (node:fs:559:18)
+    at Object.readFileSync (node:fs:443:35)
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v36/jvm-new-parity.mjs:1:134
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'new-holdouts.json'
+}
+
+Node.js v24.13.0

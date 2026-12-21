@@ -1,0 +1,26 @@
+---
+pid: 89778
+cwd: "/Users/user-rodri/Home/Dev/JRender/scheduler_v35"
+command: "node private-soft-valley-tests.mjs > private-soft-valley-stdout.txt 2>&1; printf 'softvalley=%s\\n' \"$?\"; node resume-boundary-tests.mjs > resume-boundary-stdout.txt 2>&1; printf 'resume=%s\\n' \"$?\"; node private-cost.mjs > private-cost-stdout.txt 2>&1; printf 'cost=%s\\n' \"$?\"; node verify-private-evidence.mjs short medium long > verify-private-evidence-stdout.txt 2>&1; printf 'privateaudit=%s\\n' \"$?\"; node verify-reference-evidence.mjs short medium long > verify-reference-evidence-stdout.txt 2>&1; printf 'referenceaudit=%s\\n' \"$?\"; node verify-choice-groups.mjs short medium long > verify-choice-groups-stdout.txt 2>&1; printf 'matched=%s\\n' \"$?\"; node jvm-observed-three-key-parity.mjs > jvm-three-key-stdout.txt 2>&1; printf 'actualJVM=%s\\n' \"$?\"; node real-cancel-choice.mjs > real-cancel-choice-stdout.txt 2>&1; printf 'oldcancel=%s\\n' \"$?\"; node real-cancel-private.mjs > real-cancel-private-stdout.txt 2>&1; printf 'privatecancel=%s\\n' \"$?\"; python3 analyze-private.py > analysis-stdout.txt 2>&1; printf 'analysis=%s\\n' \"$?\"; python3 causal-analysis.py > causal-analysis-stdout.txt 2>&1; printf 'pairs=%s\\n' \"$?\""
+title: "Run final-source private/public full audit, exact oracle and return-boundary checks, JVM assertions and real process cancellation after isolated benchmarking"
+status: succeeded
+started_at: 2026-11-07T21:58:22.197Z
+running_for_ms: 80564    
+---
+softvalley=0
+resume=0
+cost=0
+privateaudit=143
+referenceaudit=0
+matched=0
+actualJVM=0
+oldcancel=0
+privatecancel=0
+analysis=0
+pairs=0
+
+---
+exit_code: 0
+elapsed_ms: 80564
+ended_at: 2026-11-07T21:59:42.761Z
+---

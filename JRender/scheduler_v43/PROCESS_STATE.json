@@ -1,0 +1,18 @@
+{
+  "timeCST": "2026-11-07T19:59:09.687871",
+  "allOwnedJobsObservedExited": true,
+  "ownedRootsAndServicePIDsAbsent": [
+    58853,
+    58901,
+    59008,
+    59269,
+    59364,
+    59523,
+    59595,
+    59800,
+    59904,
+    59921
+  ],
+  "v42ManifestFilesVerified": 102,
+  "noActiveOwnedJob": true
+}

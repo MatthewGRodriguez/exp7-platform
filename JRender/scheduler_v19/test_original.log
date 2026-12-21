@@ -1,0 +1,39 @@
+MOTION CPU APP PASS 20 [
+  { action: 'initial full app', ms: 456.665416 },
+  { action: 'tab atlas', ms: 34.67837499999996 },
+  { action: 'tab console', ms: 76.99404200000004 },
+  { action: 'tab sync', ms: 289.20287499999995 },
+  { action: 'tab storage', ms: 61.70429200000001 },
+  { action: 'tab circuit', ms: 49.16025000000013 },
+  { action: 'tab paths', ms: 121.8637920000001 },
+  { action: 'tab cal', ms: 65.23637499999995 },
+  { action: 'tab brd', ms: 65.53383299999996 },
+  { action: 'tab plan', ms: 64.6863330000001 },
+  { action: 'tab xmatrix', ms: 77.1695830000001 },
+  { action: 'tab xdelta', ms: 68.89245800000003 },
+  { action: 'tab xgraph', ms: 76.00412499999993 },
+  { action: 'tab xaudit', ms: 123.20445799999993 },
+  { action: 'tab planner', ms: 63.227499999999964 },
+  { action: 'tab about', ms: 62.683249999999816 },
+  { action: 'real circuit fire', ms: 272.08954200000016 },
+  {
+    action: 'native pointer calendar selection',
+    ms: 6.988458000000264
+  },
+  { action: 'native pointer open day', ms: 93.49649999999974 }
+]
+{"name":"hit_order_hover","pass":true,"got":[1,2,2,null,5,6,null],"seq":"enter:1,leave:1,enter:2,leave:2,enter:2,down:2,up:2,click:2,down:2,leave:2,enter:1,up:2,leave:1","want":"enter:1,leave:1,enter:2,leave:2,enter:2,down:2,up:2,click:2,down:2,leave:2,enter:1,up:2,leave:1","afterHide":1}
+{"name":"scroll_clip_logic","pass":true,"top":100,"after":[0,130],"hit":107,"outside":null,"max":800,"min":0,"unconsumed":"wheel:1","drag":98,"dragEv":"down,cancel,scroll,scroll,up","prog":[0,400],"patch":20,"clip":[20,50,220,250],"hitIn":101}
+{"name":"patch_equals_rebuild","pass":true,"rounds":400,"mismatches":0,"afterCompactMismatch":0,"skipped":0,"firstBad":null,"arenaVerts":78657,"ranges":1}
+{"name":"dirty_range_upload","pass":true,"dirty":[0,66],"totalVerts":78657,"flags":1}
+{"name":"patch_errors","pass":true,"malformedRejected":true,"duplicateSkipped":1}
+{"name":"text_measure_fit","pass":true,"width":40.5546875,"fit":5,"metrics":{"upm":2048,"asc":1901,"desc":-483,"glyphs":243},"vertsEllipsis":573,"vertsFull":2853}
+{"name":"hit_patch_property","pass":true,"rounds":500,"ops":1222,"gridPoints":2916,"hitMismatches":0,"vertexMismatches":0,"firstBad":null}
+{"name":"replace_with_flags","pass":true,"h":[5,null,5,null,null]}
+{"name":"color_item","pass":true,"equalsFresh":true,"dirty":[66,1341],"totalVerts":1617,"badIndexSkipped":1}
+{"name":"text_wrap","pass":true,"det":true,"c1":true,"c2":true,"c3":true,"c4":true,"c5":true,"c6":true,"lines":["The quick","brown fox","jumps over","the lazy dog"],"r4":["alpha beta","gamma d"],"wrap1000LinesMs":2.52,"wrappedLines":3000,"chars":55889,"bl":[9.7109375,107.1953125,17.84375,93.328125],"br":[31.78125,130,17.84375,93.328125],"bc":[56.58203125,83.38671875,17.84375,30.2265625],"bm":[9.953125,123.5546875,17.84375,55.328125]}
+{"name":"missing_glyphs_coverage","pass":true,"notdefWidth":12,"glyphs":243,"coverageLen":243,"drawn":true,"ctrl":true,"agree":true,"has":true,"latin1":96}
+{"name":"drag_events","pass":true,"c1":true,"c2":true,"c3":true,"c4":true,"c5":true,"c6":true,"c7":true,"c8":true,"c9":true,"seq":"enter:1,down:1,dragstart:1,drag:1,drag:1,leave:1,up:1,dragend:1"}
+{"name":"rich_text","pass":true,"det":true,"fit":true,"textOk":true,"bigTaller":true,"hardOk":true,"mono":true,"inBox":true,"hitChip":77,"hitOther":null,"ell":true,"al":true,"bold":true,"boldReal":null,"lines":4,"height":97.5,"verts":11286}
+{"name":"text_edit","pass":true,"gOk":true,"gb":"[0,1,9,13,17,19,21,22]","back":true,"bs":true,"bs2":true,"sn":true,"lone":0,"undoOk":true,"mlOk":true,"nlOk":true,"wordOk":true,"wl":[3,11,13,4],"wa":[4,11],"wd":true,"compOk":true,"segmenter":"function"}
+ORIGINAL PUBLIC CPU PASS 14

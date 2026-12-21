@@ -1,0 +1,640 @@
+{
+  "ok": true,
+  "checks": 76,
+  "results": [
+    {
+      "name": "production controllers exist on all five real scenes",
+      "ok": true,
+      "count": 5
+    },
+    {
+      "name": "production real native slabs are bound",
+      "ok": true,
+      "counts": [
+        [
+          "vf-cal",
+          2,
+          3
+        ],
+        [
+          "vf-brd",
+          25,
+          117
+        ],
+        [
+          "rv-alice",
+          17,
+          221
+        ],
+        [
+          "rv-bob",
+          17,
+          221
+        ],
+        [
+          "vf-plan",
+          1,
+          168
+        ]
+      ]
+    },
+    {
+      "name": "existing board authoring locks front/textfield coordinates",
+      "ok": true
+    },
+    {
+      "name": "real existing cancel authoring action",
+      "ok": true
+    },
+    {
+      "name": "real cancel point native hit",
+      "ok": true,
+      "px": 382.0927734375,
+      "py": 587.4500007629395,
+      "hit": 84551191,
+      "id": 84551191
+    },
+    {
+      "name": "real original cancel closes form without replacement model",
+      "ok": true
+    },
+    {
+      "name": "reuses controller across real original rerender",
+      "ok": true
+    },
+    {
+      "name": "actual calendar month has mapped original inner glass and outer panel",
+      "ok": true,
+      "month": {
+        "slabs": [
+          {
+            "id": 1640798676,
+            "owner": 2679849418,
+            "kind": "outer",
+            "b": [
+              16,
+              16,
+              868,
+              595.75,
+              10
+            ]
+          },
+          {
+            "id": 1839628237,
+            "owner": 3771076798,
+            "kind": "inner",
+            "b": [
+              27,
+              135.43,
+              846,
+              426.32,
+              10
+            ]
+          }
+        ],
+        "nodes": 130,
+        "formsLocked": false,
+        "active": true,
+        "view": [
+          0,
+          0
+        ],
+        "ambient": true,
+        "paused": false
+      }
+    },
+    {
+      "name": "logical calendar glass remains inside original canvas bounds",
+      "ok": true,
+      "bounds": [
+        {
+          "id": 1640798676,
+          "owner": 2679849418,
+          "kind": "outer",
+          "b": [
+            16,
+            16,
+            868,
+            595.75,
+            10
+          ]
+        },
+        {
+          "id": 1839628237,
+          "owner": 3771076798,
+          "kind": "inner",
+          "b": [
+            27,
+            135.43,
+            846,
+            426.32,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "name": "two actual production depth classes",
+      "ok": true,
+      "slabs": [
+        {
+          "id": 1687704197,
+          "owner": 3976191395,
+          "kind": "outer",
+          "b": [
+            16,
+            16,
+            868,
+            777.6000003814697,
+            10
+          ]
+        },
+        {
+          "id": 1644002122,
+          "owner": 2400822072,
+          "kind": "inner",
+          "b": [
+            27,
+            81.75,
+            846,
+            115.85000038146973,
+            6
+          ]
+        },
+        {
+          "id": 1831891865,
+          "owner": 2294258151,
+          "kind": "inner",
+          "b": [
+            27,
+            204.60000038146973,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1815114246,
+          "owner": 2277480532,
+          "kind": "inner",
+          "b": [
+            27,
+            243.60000038146973,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1798336627,
+          "owner": 2327813389,
+          "kind": "inner",
+          "b": [
+            27,
+            282.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1781559008,
+          "owner": 2311035770,
+          "kind": "inner",
+          "b": [
+            27,
+            321.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1630566885,
+          "owner": 2227147675,
+          "kind": "inner",
+          "b": [
+            27,
+            360.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1613789266,
+          "owner": 2210370056,
+          "kind": "inner",
+          "b": [
+            27,
+            399.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1865447103,
+          "owner": 2260702913,
+          "kind": "inner",
+          "b": [
+            27,
+            438.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1848669484,
+          "owner": 2243925294,
+          "kind": "inner",
+          "b": [
+            27,
+            477.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1697677361,
+          "owner": 2160037199,
+          "kind": "inner",
+          "b": [
+            27,
+            516.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1680899742,
+          "owner": 2143259580,
+          "kind": "inner",
+          "b": [
+            27,
+            555.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1715718914,
+          "owner": 805306372,
+          "kind": "inner",
+          "b": [
+            27,
+            594.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1732496533,
+          "owner": 805306374,
+          "kind": "inner",
+          "b": [
+            27,
+            633.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1682163676,
+          "owner": 805306376,
+          "kind": "inner",
+          "b": [
+            27,
+            672.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1698941295,
+          "owner": 805306378,
+          "kind": "inner",
+          "b": [
+            27,
+            711.6000003814697,
+            846,
+            32,
+            6
+          ]
+        },
+        {
+          "id": 1648608438,
+          "owner": 805306380,
+          "kind": "inner",
+          "b": [
+            27,
+            750.6000003814697,
+            846,
+            32,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "name": "native ring IDs avoid all original hit/field bands",
+      "ok": true
+    },
+    {
+      "name": "real pointer event normalizes view vector",
+      "ok": true
+    },
+    {
+      "name": "ambient patches real native ring vertices",
+      "ok": true,
+      "ringReplaces": 1121
+    },
+    {
+      "name": "front depths visibly distinct and bounded by original text budget",
+      "ok": true,
+      "fronts": {
+        "outer": 0.9676,
+        "inner": -0.7697
+      }
+    },
+    {
+      "name": "source69s ring phase closure outer",
+      "ok": true
+    },
+    {
+      "name": "exact emitted phase outer/0",
+      "ok": true
+    },
+    {
+      "name": "exact emitted phase outer/0.0278",
+      "ok": true
+    },
+    {
+      "name": "exact emitted phase outer/0.25",
+      "ok": true
+    },
+    {
+      "name": "exact emitted phase outer/0.5",
+      "ok": true
+    },
+    {
+      "name": "exact emitted phase outer/0.75",
+      "ok": true
+    },
+    {
+      "name": "source69s ring phase closure inner",
+      "ok": true
+    },
+    {
+      "name": "exact emitted phase inner/0",
+      "ok": true
+    },
+    {
+      "name": "exact emitted phase inner/0.0278",
+      "ok": true
+    },
+    {
+      "name": "exact emitted phase inner/0.25",
+      "ok": true
+    },
+    {
+      "name": "exact emitted phase inner/0.5",
+      "ok": true
+    },
+    {
+      "name": "exact emitted phase inner/0.75",
+      "ok": true
+    },
+    {
+      "name": "fresh scene maps same original geometry and IDs",
+      "ok": true
+    },
+    {
+      "name": "actual pointer position -1,-1/0",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native draw -1,-1/0",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native hit -1,-1/0",
+      "ok": true,
+      "bad": 0
+    },
+    {
+      "name": "actual pointer position -1,-1/40",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native draw -1,-1/40",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native hit -1,-1/40",
+      "ok": true,
+      "bad": 0
+    },
+    {
+      "name": "actual pointer position -1,1/0",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native draw -1,1/0",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native hit -1,1/0",
+      "ok": true,
+      "bad": 0
+    },
+    {
+      "name": "actual pointer position -1,1/40",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native draw -1,1/40",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native hit -1,1/40",
+      "ok": true,
+      "bad": 0
+    },
+    {
+      "name": "actual pointer position 0,0/0",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native draw 0,0/0",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native hit 0,0/0",
+      "ok": true,
+      "bad": 0
+    },
+    {
+      "name": "actual pointer position 0,0/40",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native draw 0,0/40",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native hit 0,0/40",
+      "ok": true,
+      "bad": 0
+    },
+    {
+      "name": "actual pointer position 1,-1/0",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native draw 1,-1/0",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native hit 1,-1/0",
+      "ok": true,
+      "bad": 0
+    },
+    {
+      "name": "actual pointer position 1,-1/40",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native draw 1,-1/40",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native hit 1,-1/40",
+      "ok": true,
+      "bad": 0
+    },
+    {
+      "name": "actual pointer position 1,1/0",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native draw 1,1/0",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native hit 1,1/0",
+      "ok": true,
+      "bad": 0
+    },
+    {
+      "name": "actual pointer position 1,1/40",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native draw 1,1/40",
+      "ok": true
+    },
+    {
+      "name": "patched vs fresh native hit 1,1/40",
+      "ok": true,
+      "bad": 0
+    },
+    {
+      "name": "ambient does not rewrite stable front/text geometry",
+      "ok": true
+    },
+    {
+      "name": "bounded1000frame native CPU stress",
+      "ok": true,
+      "ms": 251.15012500000012,
+      "msPerFrame": 0.2511501250000001,
+      "wasmBytesBefore": 62652416,
+      "wasmBytesAfter": 62652416,
+      "arenaBefore": 3644400,
+      "arenaAfter": 3644400
+    },
+    {
+      "name": "native geometry memory bounded after1000 ring updates",
+      "ok": true
+    },
+    {
+      "name": "actual scroll event drives source velocity tilt",
+      "ok": true
+    },
+    {
+      "name": "native scroll produces original bounded velocity tilt",
+      "ok": true
+    },
+    {
+      "name": "scroll tilt decays exactly to pointer rest",
+      "ok": true
+    },
+    {
+      "name": "drag freezes original view vector",
+      "ok": true
+    },
+    {
+      "name": "actual media-query change disables every ambient frame",
+      "ok": true
+    },
+    {
+      "name": "reduced motion preserves original exact drawn geometry",
+      "ok": true
+    },
+    {
+      "name": "actual media-query restoration resumes eligible ambient",
+      "ok": true
+    },
+    {
+      "name": "hidden cancels native ambient and does not draw",
+      "ok": true
+    },
+    {
+      "name": "visible resumes actual ambient only when active",
+      "ok": true
+    },
+    {
+      "name": "inactive scenes have no native ambient RAF",
+      "ok": true
+    },
+    {
+      "name": "real native DRAGSTART pauses ring phase and cancels RAF",
+      "ok": true
+    },
+    {
+      "name": "real native DRAGEND resumes original view/ambient",
+      "ok": true
+    },
+    {
+      "name": "12 real renderer rerenders preserve controller and slab IDs",
+      "ok": true,
+      "ms": 26.700917000000118
+    },
+    {
+      "name": "no reentry controller/listener accumulation",
+      "ok": true
+    },
+    {
+      "name": "new block is ASCII",
+      "ok": true
+    },
+    {
+      "name": "no pipeline banned words",
+      "ok": true
+    }
+  ],
+  "candidateSHA256": "f26730740137cc020ff545f8401375bb7aa86a97f89f597ab0bb1fa081235014",
+  "nativeHitSamples": 13200,
+  "stressFrames": 1000,
+  "stressMs": 251.15012500000012,
+  "frameMeanMs": 0.2511501250000001,
+  "sourceGeometry": "Real original Exp7 board + original PX2/PX2b coefficients/shades/keyframes",
+  "GPU": "NOT TESTED: native CPU geometry/hit and GPU command recorder only"
+}

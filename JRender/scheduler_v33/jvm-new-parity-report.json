@@ -1,0 +1,451 @@
+{
+  "ok": true,
+  "checks": 28,
+  "skippedModels": 0,
+  "rows": [
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 0,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 1,
+      "valid": false,
+      "hard": [
+        -8
+      ],
+      "objective": [
+        76,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 2,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 3,
+      "valid": false,
+      "hard": [
+        -8
+      ],
+      "objective": [
+        76,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 4,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 5,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        76,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 6,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 7,
+      "valid": false,
+      "hard": [
+        -5
+      ],
+      "objective": [
+        76,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 8,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        78,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 9,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 10,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "scoreOnly": true,
+      "k": 11,
+      "valid": false,
+      "hard": [
+        -7
+      ],
+      "objective": [
+        76,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "FULL_ASSERT": true,
+      "profile": "dla",
+      "valid": true,
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "failed": 0,
+        "generationMs": 0,
+        "choiceRounds": 0,
+        "changedEntitiesGenerated": 0,
+        "attempted": 0,
+        "executeInvocations": 0,
+        "complete": 0
+      }
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730021",
+      "FULL_ASSERT": true,
+      "profile": "cohort-dla-2",
+      "valid": true,
+      "objective": [
+        76,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "failed": 0,
+        "generationMs": 9.225041,
+        "choiceRounds": 1,
+        "changedEntitiesGenerated": 7,
+        "attempted": 1,
+        "executeInvocations": 2,
+        "complete": 1
+      }
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 0,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        78,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 1,
+      "valid": false,
+      "hard": [
+        -9
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 2,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        78,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 3,
+      "valid": false,
+      "hard": [
+        -7
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 4,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        78,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 5,
+      "valid": false,
+      "hard": [
+        -3
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 6,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        78,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 7,
+      "valid": false,
+      "hard": [
+        -7
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 8,
+      "valid": false,
+      "hard": [
+        -2
+      ],
+      "objective": [
+        78,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 9,
+      "valid": false,
+      "hard": [
+        -8
+      ],
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 10,
+      "valid": true,
+      "hard": [
+        0
+      ],
+      "objective": [
+        79,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "scoreOnly": true,
+      "k": 11,
+      "valid": false,
+      "hard": [
+        -1
+      ],
+      "objective": [
+        78,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "FULL_ASSERT": true,
+      "profile": "dla",
+      "valid": true,
+      "objective": [
+        78,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "failed": 0,
+        "generationMs": 0,
+        "choiceRounds": 0,
+        "changedEntitiesGenerated": 0,
+        "attempted": 0,
+        "executeInvocations": 0,
+        "complete": 0
+      }
+    },
+    {
+      "model": "v33-preregistered-conditional-expander96-730033",
+      "FULL_ASSERT": true,
+      "profile": "cohort-dla-2",
+      "valid": true,
+      "objective": [
+        75,
+        0,
+        0,
+        0
+      ],
+      "coordinatedMoveWork": {
+        "failed": 0,
+        "generationMs": 6.920958,
+        "choiceRounds": 7,
+        "changedEntitiesGenerated": 19,
+        "attempted": 3,
+        "executeInvocations": 4,
+        "complete": 3
+      }
+    }
+  ]
+}

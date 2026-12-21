@@ -1,0 +1,22 @@
+warm 8
+heldout-tight-128 1000 0 12
+v25-unseen-maintenance-cross-128 1000 0 16
+v25-unseen-maintenance-cross-128 1000 1 20
+heldout-tight-128 1000 1 24
+heldout-tight-128 1000 2 28
+v25-unseen-maintenance-cross-128 1000 2 32
+v25-unseen-maintenance-cross-128 1000 3 36
+heldout-tight-128 1000 3 40
+heldout-tight-128 1000 4 44
+v25-unseen-maintenance-cross-128 1000 4 48
+v25-unseen-maintenance-cross-128 1000 5 52
+heldout-tight-128 1000 5 56
+heldout-tight-128 1000 6 60
+v25-unseen-maintenance-cross-128 1000 6 64
+v25-unseen-maintenance-cross-128 1000 7 68
+heldout-tight-128 1000 7 72
+heldout-tight-128 1000 8 76
+v25-unseen-maintenance-cross-128 1000 8 80
+v25-unseen-maintenance-cross-128 1000 9 84
+heldout-tight-128 1000 9 88
+COMPLETE 88

@@ -1,0 +1,6 @@
+{
+  "atCST": "2026-11-07T18:37:50.098725 CST",
+  "failure": "Compile started counter lacked success increment; ownpartial producer correctlyrejected conservation.",
+  "sourceSHA256": "8d0e5a9eabac5d298c4a3b72f087d38d5fc85a214dc1d342e0213bbbc23a201a",
+  "fix": "Add actual compileCompleted increment immediately before successfulentryreturn. No score/constraint/policychange."
+}

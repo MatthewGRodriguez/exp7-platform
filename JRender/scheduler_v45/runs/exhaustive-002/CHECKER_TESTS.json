@@ -1,0 +1,68 @@
+{
+  "ok": true,
+  "checks": 250727,
+  "comparisons": 122809,
+  "rows": [
+    {
+      "model": "calendar-oracle-0",
+      "validBaselines": 1,
+      "completeCandidateAssignments": 32,
+      "exhaustivePairs": 96
+    },
+    {
+      "model": "calendar-oracle-1",
+      "validBaselines": 4,
+      "completeCandidateAssignments": 16,
+      "exhaustivePairs": 192
+    },
+    {
+      "model": "calendar-oracle-2",
+      "validBaselines": 1,
+      "completeCandidateAssignments": 16,
+      "exhaustivePairs": 48
+    },
+    {
+      "model": "calendar-oracle-3",
+      "validBaselines": 0,
+      "completeCandidateAssignments": 16,
+      "exhaustivePairs": 0
+    },
+    {
+      "model": "calendar-oracle-4",
+      "validBaselines": 4,
+      "completeCandidateAssignments": 64,
+      "exhaustivePairs": 768
+    },
+    {
+      "model": "calendar-oracle-5",
+      "validBaselines": 1,
+      "completeCandidateAssignments": 27,
+      "exhaustivePairs": 189
+    },
+    {
+      "model": "calendar-oracle-6",
+      "validBaselines": 1,
+      "completeCandidateAssignments": 81,
+      "exhaustivePairs": 1215
+    },
+    {
+      "model": "calendar-oracle-7",
+      "validBaselines": 1,
+      "completeCandidateAssignments": 243,
+      "exhaustivePairs": 7533
+    },
+    {
+      "model": "calendar-oracle-8",
+      "validBaselines": 8,
+      "completeCandidateAssignments": 32,
+      "exhaustivePairs": 768
+    },
+    {
+      "model": "independent-conditional-resource-identity3",
+      "validBaselines": 16,
+      "completeCandidateAssignments": 1000,
+      "exhaustivePairs": 112000
+    }
+  ],
+  "scope": "ALL valid baseline assignments × ALL canonical complete option/start candidate assignments on ten tiny models, every nonempty sparse edit subset (including extra past-horizon and negative-grid starts). Scores/validity versus FULL independent neutral oracle. Exactlast-write overlap/reverseorder, dependencyconditionalidentity/resourceinterval, stagedstale/clone/rollback/deepJSON/cumulativecancel checks. No solver imports in checker."
+}

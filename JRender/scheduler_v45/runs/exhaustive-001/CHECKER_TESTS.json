@@ -1,0 +1,68 @@
+{
+  "ok": true,
+  "checks": 34703,
+  "comparisons": 16975,
+  "rows": [
+    {
+      "model": "calendar-oracle-0",
+      "validBaselines": 1,
+      "completeCandidateAssignments": 32,
+      "exhaustivePairs": 32
+    },
+    {
+      "model": "calendar-oracle-1",
+      "validBaselines": 4,
+      "completeCandidateAssignments": 16,
+      "exhaustivePairs": 64
+    },
+    {
+      "model": "calendar-oracle-2",
+      "validBaselines": 1,
+      "completeCandidateAssignments": 16,
+      "exhaustivePairs": 16
+    },
+    {
+      "model": "calendar-oracle-3",
+      "validBaselines": 0,
+      "completeCandidateAssignments": 16,
+      "exhaustivePairs": 0
+    },
+    {
+      "model": "calendar-oracle-4",
+      "validBaselines": 4,
+      "completeCandidateAssignments": 64,
+      "exhaustivePairs": 256
+    },
+    {
+      "model": "calendar-oracle-5",
+      "validBaselines": 1,
+      "completeCandidateAssignments": 27,
+      "exhaustivePairs": 27
+    },
+    {
+      "model": "calendar-oracle-6",
+      "validBaselines": 1,
+      "completeCandidateAssignments": 81,
+      "exhaustivePairs": 81
+    },
+    {
+      "model": "calendar-oracle-7",
+      "validBaselines": 1,
+      "completeCandidateAssignments": 243,
+      "exhaustivePairs": 243
+    },
+    {
+      "model": "calendar-oracle-8",
+      "validBaselines": 8,
+      "completeCandidateAssignments": 32,
+      "exhaustivePairs": 256
+    },
+    {
+      "model": "independent-conditional-resource-identity3",
+      "validBaselines": 16,
+      "completeCandidateAssignments": 1000,
+      "exhaustivePairs": 16000
+    }
+  ],
+  "scope": "ALL valid baseline assignments × ALL canonical complete option/start candidate assignments on nine tiny models (including extra past-horizon and negative-grid starts). Scores/validity versus FULL independent neutral oracle. Exactlast-write overlap/reverseorder, dependencyconditionalidentity/resourceinterval, stagedstale/clone/rollback/deepJSON/cumulativecancel checks. No solver imports in checker."
+}

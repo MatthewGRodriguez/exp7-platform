@@ -1,0 +1,36 @@
+{
+  "42": {
+    "files": 102,
+    "manifestSHA256": "f9628d035fda47064f52b468837afdc98e7284025b8835e5a351ee9bb5684ca3",
+    "allMatch": true
+  },
+  "43": {
+    "files": 164,
+    "manifestSHA256": "8aed07f49cf960b3eaaf695c8f5a231aa143899b71fa3f152afa7805c4687c5b",
+    "allMatch": true
+  },
+  "44": {
+    "files": 258,
+    "manifestSHA256": "e5708ea13017375899f6f4d98efe34538d50a93a328ea1d1c98d108fba20b739",
+    "allMatch": true
+  },
+  "45": {
+    "files": 141,
+    "manifestSHA256": "f9b4cf5db38a46a727a6483b8e75a00a6ac5da8d9be60318e71c0607fd7f08f6",
+    "allMatch": true
+  },
+  "46": {
+    "files": 153,
+    "manifestSHA256": "dda73b5135b030140477bb5b29d73e14216822484bef7ea5bf7647e21b73be8b",
+    "allMatch": true
+  },
+  "dependencies": 59,
+  "001-final-before-live.json": "all frozen runtime/driver hashes match",
+  "002-predeclared-repeat.json": "all frozen runtime/driver hashes match",
+  "acceptedBoxArtifacts": {
+    "verifiedByBoxShell": true,
+    "count": 25,
+    "mainSHA256": "f26730740137cc020ff545f8401375bb7aa86a97f89f597ab0bb1fa081235014"
+  },
+  "atCST": "2026-11-07T21:54:06.508920-06:00"
+}

@@ -1,0 +1,1812 @@
+{
+  "kind": "Prototype observed/TRAINING comparison, NOT fresh heldout conclusion",
+  "measured": 84,
+  "valid": 84,
+  "warmups": 42,
+  "warmupUnknownOrErrors": [
+    {
+      "model": "v25-observed-tight-family-scaled-1000",
+      "variant": "v29",
+      "error": null
+    },
+    {
+      "model": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-dla",
+      "error": null
+    },
+    {
+      "model": "v25-observed-tight-family-scaled-1000",
+      "variant": "timefold-ruin-la",
+      "error": null
+    }
+  ],
+  "comparisons": {
+    "timefold-cohort-dla-2": {
+      "loss": 10,
+      "tie": 4
+    },
+    "timefold-dla": {
+      "loss": 8,
+      "tie": 6
+    },
+    "timefold-ruin-la": {
+      "loss": 8,
+      "tie": 6
+    },
+    "v28": {
+      "loss": 5,
+      "tie": 5,
+      "win": 4
+    },
+    "v29": {
+      "loss": 5,
+      "tie": 5,
+      "win": 4
+    }
+  },
+  "details": [
+    {
+      "family": "heldout-tight-128",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        62,
+        83,
+        0,
+        0
+      ],
+      "otherObjective": [
+        46,
+        87,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "heldout-branch-384",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "otherObjective": [
+        0,
+        256,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v25-unseen-disrupted-cross-128",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "otherObjective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "family": "v25-observed-tight-family-scaled-1000",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        472,
+        658,
+        0,
+        0
+      ],
+      "otherObjective": [
+        457,
+        657,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v27-maintenance-forkjoin-160",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        219,
+        109,
+        80,
+        150
+      ],
+      "otherObjective": [
+        210,
+        94,
+        126,
+        3600
+      ]
+    },
+    {
+      "family": "v29-holdout-exclusive-return144",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "otherObjective": [
+        58,
+        65,
+        100,
+        13110
+      ]
+    },
+    {
+      "family": "v29-holdout-compensating-transfer120",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        40,
+        40,
+        21,
+        30
+      ],
+      "otherObjective": [
+        1,
+        39,
+        75,
+        2910
+      ]
+    },
+    {
+      "family": "heldout-tight-128",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        56,
+        84,
+        0,
+        0
+      ],
+      "otherObjective": [
+        40,
+        79,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "heldout-branch-384",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "otherObjective": [
+        0,
+        256,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v25-unseen-disrupted-cross-128",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "otherObjective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "family": "v25-observed-tight-family-scaled-1000",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        460,
+        657,
+        0,
+        0
+      ],
+      "otherObjective": [
+        440,
+        642,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v27-maintenance-forkjoin-160",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        214,
+        110,
+        83,
+        300
+      ],
+      "otherObjective": [
+        183,
+        93,
+        123,
+        3180
+      ]
+    },
+    {
+      "family": "v29-holdout-exclusive-return144",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "otherObjective": [
+        52,
+        66,
+        76,
+        4980
+      ]
+    },
+    {
+      "family": "v29-holdout-compensating-transfer120",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-cohort-dla-2",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        40,
+        40,
+        20,
+        0
+      ],
+      "otherObjective": [
+        1,
+        39,
+        60,
+        1830
+      ]
+    },
+    {
+      "family": "heldout-tight-128",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        62,
+        83,
+        0,
+        0
+      ],
+      "otherObjective": [
+        40,
+        83,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "heldout-branch-384",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "otherObjective": [
+        0,
+        256,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v25-unseen-disrupted-cross-128",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "otherObjective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "family": "v25-observed-tight-family-scaled-1000",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        472,
+        658,
+        0,
+        0
+      ],
+      "otherObjective": [
+        469,
+        660,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v27-maintenance-forkjoin-160",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        219,
+        109,
+        80,
+        150
+      ],
+      "otherObjective": [
+        182,
+        87,
+        126,
+        3210
+      ]
+    },
+    {
+      "family": "v29-holdout-exclusive-return144",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "otherObjective": [
+        72,
+        72,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v29-holdout-compensating-transfer120",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        40,
+        40,
+        21,
+        30
+      ],
+      "otherObjective": [
+        0,
+        40,
+        60,
+        1860
+      ]
+    },
+    {
+      "family": "heldout-tight-128",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        56,
+        84,
+        0,
+        0
+      ],
+      "otherObjective": [
+        40,
+        79,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "heldout-branch-384",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "otherObjective": [
+        0,
+        256,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v25-unseen-disrupted-cross-128",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "otherObjective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "family": "v25-observed-tight-family-scaled-1000",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        460,
+        657,
+        0,
+        0
+      ],
+      "otherObjective": [
+        403,
+        655,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v27-maintenance-forkjoin-160",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        214,
+        110,
+        83,
+        300
+      ],
+      "otherObjective": [
+        181,
+        85,
+        116,
+        2250
+      ]
+    },
+    {
+      "family": "v29-holdout-exclusive-return144",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "otherObjective": [
+        72,
+        72,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v29-holdout-compensating-transfer120",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-dla",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        40,
+        40,
+        20,
+        0
+      ],
+      "otherObjective": [
+        0,
+        40,
+        60,
+        1800
+      ]
+    },
+    {
+      "family": "heldout-tight-128",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        62,
+        83,
+        0,
+        0
+      ],
+      "otherObjective": [
+        50,
+        87,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "heldout-branch-384",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "otherObjective": [
+        0,
+        256,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v25-unseen-disrupted-cross-128",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "otherObjective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "family": "v25-observed-tight-family-scaled-1000",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        472,
+        658,
+        0,
+        0
+      ],
+      "otherObjective": [
+        469,
+        661,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v27-maintenance-forkjoin-160",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        219,
+        109,
+        80,
+        150
+      ],
+      "otherObjective": [
+        216,
+        115,
+        114,
+        2760
+      ]
+    },
+    {
+      "family": "v29-holdout-exclusive-return144",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "otherObjective": [
+        72,
+        72,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v29-holdout-compensating-transfer120",
+      "ms": 1000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        40,
+        40,
+        21,
+        30
+      ],
+      "otherObjective": [
+        28,
+        43,
+        57,
+        1650
+      ]
+    },
+    {
+      "family": "heldout-tight-128",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        56,
+        84,
+        0,
+        0
+      ],
+      "otherObjective": [
+        46,
+        84,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "heldout-branch-384",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "otherObjective": [
+        0,
+        256,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v25-unseen-disrupted-cross-128",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "otherObjective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "family": "v25-observed-tight-family-scaled-1000",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        460,
+        657,
+        0,
+        0
+      ],
+      "otherObjective": [
+        443,
+        650,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v27-maintenance-forkjoin-160",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        214,
+        110,
+        83,
+        300
+      ],
+      "otherObjective": [
+        191,
+        114,
+        105,
+        1620
+      ]
+    },
+    {
+      "family": "v29-holdout-exclusive-return144",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "otherObjective": [
+        72,
+        72,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v29-holdout-compensating-transfer120",
+      "ms": 5000,
+      "seed": 0,
+      "other": "timefold-ruin-la",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        40,
+        40,
+        20,
+        0
+      ],
+      "otherObjective": [
+        2,
+        39,
+        68,
+        2280
+      ]
+    },
+    {
+      "family": "heldout-tight-128",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v28",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        62,
+        83,
+        0,
+        0
+      ],
+      "otherObjective": [
+        54,
+        88,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "heldout-branch-384",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v28",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "otherObjective": [
+        0,
+        256,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v25-unseen-disrupted-cross-128",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v28",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "otherObjective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "family": "v25-observed-tight-family-scaled-1000",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v28",
+      "result": "win",
+      "sameSeed": true,
+      "v30": [
+        472,
+        658,
+        0,
+        0
+      ],
+      "otherObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v27-maintenance-forkjoin-160",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v28",
+      "result": "win",
+      "sameSeed": true,
+      "v30": [
+        219,
+        109,
+        80,
+        150
+      ],
+      "otherObjective": [
+        311,
+        105,
+        124,
+        7890
+      ]
+    },
+    {
+      "family": "v29-holdout-exclusive-return144",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v28",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "otherObjective": [
+        72,
+        72,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v29-holdout-compensating-transfer120",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v28",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        40,
+        40,
+        21,
+        30
+      ],
+      "otherObjective": [
+        0,
+        40,
+        60,
+        1800
+      ]
+    },
+    {
+      "family": "heldout-tight-128",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v28",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        56,
+        84,
+        0,
+        0
+      ],
+      "otherObjective": [
+        42,
+        88,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "heldout-branch-384",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v28",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "otherObjective": [
+        0,
+        256,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v25-unseen-disrupted-cross-128",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v28",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "otherObjective": [
+        0,
+        86,
+        122,
+        24570
+      ]
+    },
+    {
+      "family": "v25-observed-tight-family-scaled-1000",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v28",
+      "result": "win",
+      "sameSeed": true,
+      "v30": [
+        460,
+        657,
+        0,
+        0
+      ],
+      "otherObjective": [
+        472,
+        665,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v27-maintenance-forkjoin-160",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v28",
+      "result": "win",
+      "sameSeed": true,
+      "v30": [
+        214,
+        110,
+        83,
+        300
+      ],
+      "otherObjective": [
+        289,
+        104,
+        70,
+        3150
+      ]
+    },
+    {
+      "family": "v29-holdout-exclusive-return144",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v28",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "otherObjective": [
+        72,
+        72,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v29-holdout-compensating-transfer120",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v28",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        40,
+        40,
+        20,
+        0
+      ],
+      "otherObjective": [
+        0,
+        40,
+        60,
+        1800
+      ]
+    },
+    {
+      "family": "heldout-tight-128",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v29",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        62,
+        83,
+        0,
+        0
+      ],
+      "otherObjective": [
+        54,
+        84,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "heldout-branch-384",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v29",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "otherObjective": [
+        0,
+        256,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v25-unseen-disrupted-cross-128",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v29",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "otherObjective": [
+        0,
+        86,
+        123,
+        24570
+      ]
+    },
+    {
+      "family": "v25-observed-tight-family-scaled-1000",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v29",
+      "result": "win",
+      "sameSeed": true,
+      "v30": [
+        472,
+        658,
+        0,
+        0
+      ],
+      "otherObjective": [
+        474,
+        658,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v27-maintenance-forkjoin-160",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v29",
+      "result": "win",
+      "sameSeed": true,
+      "v30": [
+        219,
+        109,
+        80,
+        150
+      ],
+      "otherObjective": [
+        311,
+        105,
+        138,
+        8730
+      ]
+    },
+    {
+      "family": "v29-holdout-exclusive-return144",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v29",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "otherObjective": [
+        72,
+        72,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v29-holdout-compensating-transfer120",
+      "ms": 1000,
+      "seed": 0,
+      "other": "v29",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        40,
+        40,
+        21,
+        30
+      ],
+      "otherObjective": [
+        1,
+        39,
+        61,
+        1800
+      ]
+    },
+    {
+      "family": "heldout-tight-128",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v29",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        56,
+        84,
+        0,
+        0
+      ],
+      "otherObjective": [
+        54,
+        81,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "heldout-branch-384",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v29",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        0,
+        256,
+        0,
+        0
+      ],
+      "otherObjective": [
+        0,
+        256,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v25-unseen-disrupted-cross-128",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v29",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        0,
+        86,
+        123,
+        24570
+      ],
+      "otherObjective": [
+        0,
+        86,
+        122,
+        24570
+      ]
+    },
+    {
+      "family": "v25-observed-tight-family-scaled-1000",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v29",
+      "result": "win",
+      "sameSeed": true,
+      "v30": [
+        460,
+        657,
+        0,
+        0
+      ],
+      "otherObjective": [
+        472,
+        665,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v27-maintenance-forkjoin-160",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v29",
+      "result": "win",
+      "sameSeed": true,
+      "v30": [
+        214,
+        110,
+        83,
+        300
+      ],
+      "otherObjective": [
+        296,
+        104,
+        60,
+        2430
+      ]
+    },
+    {
+      "family": "v29-holdout-exclusive-return144",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v29",
+      "result": "tie",
+      "sameSeed": true,
+      "v30": [
+        72,
+        72,
+        0,
+        0
+      ],
+      "otherObjective": [
+        72,
+        72,
+        0,
+        0
+      ]
+    },
+    {
+      "family": "v29-holdout-compensating-transfer120",
+      "ms": 5000,
+      "seed": 0,
+      "other": "v29",
+      "result": "loss",
+      "sameSeed": true,
+      "v30": [
+        40,
+        40,
+        20,
+        0
+      ],
+      "otherObjective": [
+        1,
+        39,
+        61,
+        1800
+      ]
+    }
+  ],
+  "stats": {
+    "timefold-cohort-dla-2": {
+      "n": 14,
+      "valid": 14,
+      "errors": [],
+      "seedRetained": 4,
+      "improvedSeed": 10,
+      "maxApiOverrunMs": 1.095999999990454,
+      "maxCleanupOverrunMs": 4.306125000002794,
+      "nativeEligibleEvents": 0,
+      "latePackets": 2,
+      "lateBetter": 0,
+      "invalidBetter": 0,
+      "nativeCompileMs": 0,
+      "work": {
+        "validateCalls": 0,
+        "deltaEvaluations": 0,
+        "invalidDeltas": 0,
+        "unaryChecks": 0,
+        "dependencyChecks": 0,
+        "slotUpdates": 0,
+        "chunksCopied": 0,
+        "objectiveDeltaTasks": 0,
+        "outerStarted": 0,
+        "outerCompleted": 0,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "committedTransactions": 0,
+        "versionsCreated": 0,
+        "generatedEdits": 0,
+        "batches": 0,
+        "generationInterrupted": 0,
+        "actionValidateCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "outerBestCalls": 0
+      },
+      "maxResidentVersions": 0,
+      "seedEndMs": {
+        "n": 14,
+        "p50": 10.555604000008316,
+        "p95": 602.1883329999982
+      },
+      "apiResponseMs": {
+        "n": 14,
+        "p50": 2989.147979000001,
+        "p95": 5001.09599999999
+      },
+      "checkpointPublishedAtMs": {
+        "n": 14,
+        "p50": 972.7195625000022,
+        "p95": 4979.4800000000105
+      }
+    },
+    "timefold-dla": {
+      "n": 14,
+      "valid": 14,
+      "errors": [],
+      "seedRetained": 6,
+      "improvedSeed": 8,
+      "maxApiOverrunMs": 58.260708000001614,
+      "maxCleanupOverrunMs": 60.236417000000074,
+      "nativeEligibleEvents": 0,
+      "latePackets": 3,
+      "lateBetter": 2,
+      "invalidBetter": 0,
+      "nativeCompileMs": 0,
+      "work": {
+        "validateCalls": 0,
+        "deltaEvaluations": 0,
+        "invalidDeltas": 0,
+        "unaryChecks": 0,
+        "dependencyChecks": 0,
+        "slotUpdates": 0,
+        "chunksCopied": 0,
+        "objectiveDeltaTasks": 0,
+        "outerStarted": 0,
+        "outerCompleted": 0,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "committedTransactions": 0,
+        "versionsCreated": 0,
+        "generatedEdits": 0,
+        "batches": 0,
+        "generationInterrupted": 0,
+        "actionValidateCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "outerBestCalls": 0
+      },
+      "maxResidentVersions": 0,
+      "seedEndMs": {
+        "n": 14,
+        "p50": 13.03966649999711,
+        "p95": 519.4375419999997
+      },
+      "apiResponseMs": {
+        "n": 14,
+        "p50": 3014.5337705000056,
+        "p95": 5000.112167000014
+      },
+      "checkpointPublishedAtMs": {
+        "n": 14,
+        "p50": 748.7287290000004,
+        "p95": 4958.087124999991
+      }
+    },
+    "timefold-ruin-la": {
+      "n": 14,
+      "valid": 14,
+      "errors": [],
+      "seedRetained": 6,
+      "improvedSeed": 8,
+      "maxApiOverrunMs": 0.6215419999789447,
+      "maxCleanupOverrunMs": 2.833541999978479,
+      "nativeEligibleEvents": 0,
+      "latePackets": 1,
+      "lateBetter": 0,
+      "invalidBetter": 0,
+      "nativeCompileMs": 0,
+      "work": {
+        "validateCalls": 0,
+        "deltaEvaluations": 0,
+        "invalidDeltas": 0,
+        "unaryChecks": 0,
+        "dependencyChecks": 0,
+        "slotUpdates": 0,
+        "chunksCopied": 0,
+        "objectiveDeltaTasks": 0,
+        "outerStarted": 0,
+        "outerCompleted": 0,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "committedTransactions": 0,
+        "versionsCreated": 0,
+        "generatedEdits": 0,
+        "batches": 0,
+        "generationInterrupted": 0,
+        "actionValidateCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "outerBestCalls": 0
+      },
+      "maxResidentVersions": 0,
+      "seedEndMs": {
+        "n": 14,
+        "p50": 10.159645999985514,
+        "p95": 552.3828330000033
+      },
+      "apiResponseMs": {
+        "n": 14,
+        "p50": 2986.6265420000127,
+        "p95": 5000.621541999979
+      },
+      "checkpointPublishedAtMs": {
+        "n": 14,
+        "p50": 951.8570830000026,
+        "p95": 4921.504000000015
+      }
+    },
+    "v28": {
+      "n": 14,
+      "valid": 14,
+      "errors": [],
+      "seedRetained": 6,
+      "improvedSeed": 8,
+      "maxApiOverrunMs": 0,
+      "maxCleanupOverrunMs": 0,
+      "nativeEligibleEvents": 100,
+      "latePackets": 0,
+      "lateBetter": 0,
+      "invalidBetter": 0,
+      "nativeCompileMs": 0,
+      "work": {
+        "validateCalls": 0,
+        "deltaEvaluations": 0,
+        "invalidDeltas": 0,
+        "unaryChecks": 0,
+        "dependencyChecks": 0,
+        "slotUpdates": 0,
+        "chunksCopied": 0,
+        "objectiveDeltaTasks": 0,
+        "outerStarted": 0,
+        "outerCompleted": 0,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "committedTransactions": 0,
+        "versionsCreated": 0,
+        "generatedEdits": 0,
+        "batches": 0,
+        "generationInterrupted": 0,
+        "actionValidateCalls": 52839289,
+        "nestedSimulatedBestCalls": 11187,
+        "outerBestCalls": 712
+      },
+      "maxResidentVersions": 0,
+      "seedEndMs": {
+        "n": 14,
+        "p50": 7.918478999999934,
+        "p95": 591.2483749999956
+      },
+      "apiResponseMs": {
+        "n": 14,
+        "p50": 2984.1198329999934,
+        "p95": 4997.446709000011
+      },
+      "checkpointPublishedAtMs": {
+        "n": 14,
+        "p50": 335.95231299999796,
+        "p95": 4981.584582999989
+      }
+    },
+    "v29": {
+      "n": 14,
+      "valid": 14,
+      "errors": [],
+      "seedRetained": 6,
+      "improvedSeed": 8,
+      "maxApiOverrunMs": 0.4057909999974072,
+      "maxCleanupOverrunMs": 6.376124999980675,
+      "nativeEligibleEvents": 95,
+      "latePackets": 1,
+      "lateBetter": 0,
+      "invalidBetter": 0,
+      "nativeCompileMs": 0,
+      "work": {
+        "validateCalls": 0,
+        "deltaEvaluations": 0,
+        "invalidDeltas": 0,
+        "unaryChecks": 0,
+        "dependencyChecks": 0,
+        "slotUpdates": 0,
+        "chunksCopied": 0,
+        "objectiveDeltaTasks": 0,
+        "outerStarted": 0,
+        "outerCompleted": 0,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "committedTransactions": 0,
+        "versionsCreated": 0,
+        "generatedEdits": 0,
+        "batches": 0,
+        "generationInterrupted": 0,
+        "actionValidateCalls": 44480715,
+        "nestedSimulatedBestCalls": 9882,
+        "outerBestCalls": 847
+      },
+      "maxResidentVersions": 0,
+      "seedEndMs": {
+        "n": 14,
+        "p50": 7.6430619999991904,
+        "p95": 578.1366249999846
+      },
+      "apiResponseMs": {
+        "n": 14,
+        "p50": 2985.7229374999915,
+        "p95": 5000.405790999997
+      },
+      "checkpointPublishedAtMs": {
+        "n": 14,
+        "p50": 691.6164795000004,
+        "p95": 4965.786499999987
+      }
+    },
+    "v30": {
+      "n": 14,
+      "valid": 14,
+      "errors": [],
+      "seedRetained": 6,
+      "improvedSeed": 8,
+      "maxApiOverrunMs": 0.2570420000120066,
+      "maxCleanupOverrunMs": 0.26983400000608526,
+      "nativeEligibleEvents": 224,
+      "latePackets": 1,
+      "lateBetter": 0,
+      "invalidBetter": 0,
+      "nativeCompileMs": 68.3569979999993,
+      "work": {
+        "validateCalls": 607064,
+        "deltaEvaluations": 607064,
+        "invalidDeltas": 575332,
+        "unaryChecks": 855602,
+        "dependencyChecks": 728058,
+        "slotUpdates": 279463,
+        "chunksCopied": 140081,
+        "objectiveDeltaTasks": 449150,
+        "outerStarted": 25051,
+        "outerCompleted": 25051,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "committedTransactions": 256,
+        "versionsCreated": 31746,
+        "generatedEdits": 601239,
+        "batches": 25051,
+        "generationInterrupted": 2,
+        "actionValidateCalls": 0,
+        "nestedSimulatedBestCalls": 0,
+        "outerBestCalls": 0
+      },
+      "maxResidentVersions": 17,
+      "seedEndMs": {
+        "n": 14,
+        "p50": 8.315521000002263,
+        "p95": 568.5727910000132
+      },
+      "apiResponseMs": {
+        "n": 14,
+        "p50": 2979.829729000001,
+        "p95": 5000.257042000012
+      },
+      "checkpointPublishedAtMs": {
+        "n": 14,
+        "p50": 201.10947900000065,
+        "p95": 4848.894082999992
+      }
+    }
+  },
+  "cost": {
+    "heldout-tight-128": {
+      "n": 8,
+      "nativeInitMedianMs": 1.7562084999999996,
+      "nativeBestMedianMs": 0.10956200000001104,
+      "nativeTotalMedianMs": 1.8648335000000174,
+      "referenceMedianMs": 18.87529149999999,
+      "allReferenceCompleted": true
+    },
+    "heldout-branch-384": {
+      "n": 8,
+      "nativeInitMedianMs": 4.717104499999948,
+      "nativeBestMedianMs": 0.17160400000005893,
+      "nativeTotalMedianMs": 4.948583499999984,
+      "referenceMedianMs": 128.06479150000004,
+      "allReferenceCompleted": true
+    },
+    "v25-observed-tight-family-scaled-1000": {
+      "n": 8,
+      "nativeInitMedianMs": 15.077103999999963,
+      "nativeBestMedianMs": 0.22160400000029767,
+      "nativeTotalMedianMs": 15.311749999999847,
+      "referenceMedianMs": 765.1827920000001,
+      "allReferenceCompleted": true
+    },
+    "v27-maintenance-forkjoin-160": {
+      "n": 8,
+      "nativeInitMedianMs": 1.8586669999995138,
+      "nativeBestMedianMs": 0.06570800000008603,
+      "nativeTotalMedianMs": 1.9273959999991348,
+      "referenceMedianMs": 39.901583500000925,
+      "allReferenceCompleted": true
+    }
+  },
+  "startupOutsidePipelineMs": {
+    "node": 60.170125000000006,
+    "java": 186.572125
+  },
+  "sampledPeakRssKiB": {
+    "54637": 323728,
+    "54647": 314496,
+    "controller": 191840
+  }
+}

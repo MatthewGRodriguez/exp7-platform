@@ -1,0 +1,4 @@
+# v42 checkpoint 2026-11-07T19:26:54.728332 CST
+Completed bounded working-reference integration and 7-arm strictLIVE selection stage, not a quality upgrade. See FINDINGS.md, CONTRACT.md, DLA_ACTUAL_SEMANTICS.md, RESEARCH_QUEUE.md, ANALYSIS.json and raw runs.
+Finalchecked runner SHA 0554ae88004df3d645d483a4908bae43122f01f2cc58324f843e21ed0c431c5e; imports corrected facade49eb7d7 (SHA5aac9c34ce754f0681db176b531a657bdb2f518ecbc7d140f6e2b8f5191f1bd8). Frozen main runtime001 not modified; finalchecked source only fixedwork tested, no invented exactsource timing.
+All owned benchmark/test roots exited, all stdiochildren explicitly closed. Sourcecommit in REVISION.json created after manifest. Acceptedv20 and backups boxverification separately. No remotes/push/browser/GPU/UI/paid/ports/unrelated edits.

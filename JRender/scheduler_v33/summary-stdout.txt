@@ -1,0 +1,32 @@
+{
+  "measured": 170,
+  "warmup": 90,
+  "comparisons": {
+    "v32": {
+      "W": 12,
+      "T": 4,
+      "L": 13
+    },
+    "v32-coverage": {
+      "W": 10,
+      "T": 8,
+      "L": 9
+    },
+    "v33-wide": {
+      "L": 12,
+      "T": 6,
+      "W": 9
+    },
+    "timefold-dla": {
+      "L": 21,
+      "T": 4,
+      "W": 4
+    },
+    "timefold-cohort-dla-2": {
+      "L": 17,
+      "T": 2,
+      "W": 10
+    }
+  },
+  "failures": 0
+}

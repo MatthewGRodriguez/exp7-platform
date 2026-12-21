@@ -1,0 +1,86 @@
+{
+  "scope": "ISOLATED fixed512completedBest operations, same immutable live seed, compile separately reported, no Timefold/strict-pipeline quality claim; audit token stringify identical in both. Explicit timer wait and process CPU measured; no runtime monkeypatch or frozen source change.",
+  "rows": [
+    {
+      "kind": "v32",
+      "yieldEach": false,
+      "compileMs": 30.111334,
+      "elapsedMs": 244.29395899999997,
+      "processCpuMs": 370.703,
+      "explicitAwaitMs": 0,
+      "checksum": "9aa1d115dd94d95952dbb4f9e0295dbb2b9d18a42dc9b5c0978fb92f82996065",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "Best": 512,
+      "probes": 12050
+    },
+    {
+      "kind": "v32",
+      "yieldEach": true,
+      "compileMs": 18.30779100000001,
+      "elapsedMs": 971.6410000000001,
+      "processCpuMs": 482.076,
+      "explicitAwaitMs": 647.7150899999991,
+      "checksum": "9aa1d115dd94d95952dbb4f9e0295dbb2b9d18a42dc9b5c0978fb92f82996065",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "Best": 512,
+      "probes": 12050
+    },
+    {
+      "kind": "v33",
+      "yieldEach": false,
+      "compileMs": 20.530083999999988,
+      "elapsedMs": 300.2116249999999,
+      "processCpuMs": 413.726,
+      "explicitAwaitMs": 0,
+      "checksum": "bb5762b3b0d749a43a8f9e4daff321e90b6b9b9069a87a7a884828dafa01523d",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "Best": 512,
+      "probes": 12152
+    },
+    {
+      "kind": "v33",
+      "yieldEach": true,
+      "compileMs": 17.690999999999804,
+      "elapsedMs": 1014.8195409999998,
+      "processCpuMs": 461.129,
+      "explicitAwaitMs": 647.0965359999952,
+      "checksum": "bb5762b3b0d749a43a8f9e4daff321e90b6b9b9069a87a7a884828dafa01523d",
+      "objective": [
+        474,
+        658,
+        0,
+        0
+      ],
+      "Best": 512,
+      "probes": 12152
+    }
+  ],
+  "traceParity": [
+    {
+      "kind": "v32",
+      "identical": true,
+      "firstDifference": -1
+    },
+    {
+      "kind": "v33",
+      "identical": true,
+      "firstDifference": -1
+    }
+  ],
+  "ok": true
+}

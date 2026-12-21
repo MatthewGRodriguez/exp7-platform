@@ -1,0 +1,9 @@
+{
+  "timeChicago": "2026-11-07T09:58:52.869819-06:00",
+  "files": {
+    "make-scale.py": "1fd30f90e4b489c26121bfc7bf366f2560b059e82cd919da214e790a271f7bfa",
+    "scale-data.json": "43912fcca4277136824ef9f077faa3fe150ab9404d7c00fee3de80d1ab906004",
+    "scale-run.mjs": "0e47c2c9342f7d5e45ddd82997805c51b4de66371471cdeab9494f7f8f9fcdeb"
+  },
+  "plan": "Fresh tight1000 constructor/v24/v25/DLA seed0/1,30s with1+4+10+15native resume checkpoints. No tuning/newobjective; memory/OOM/timeouts retained. After all other batches."
+}

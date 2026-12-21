@@ -1,0 +1,159 @@
+{
+  "ok": true,
+  "checks": 37,
+  "candidateSHA256": "0d724f91de1ae242951262fdf9b5a0d8163c986ca5df9d079348f3d2891629fc",
+  "sourceV16SHA256": "7cc80dd66ab12d3ca7edb98b898f97b589c1737b174e0d193d4a6607e3f437f8",
+  "results": [
+    {
+      "name": "pinned v16 bytes",
+      "ok": true
+    },
+    {
+      "name": "exact added module count",
+      "ok": true
+    },
+    {
+      "name": "original script 0 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 1 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 2 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 3 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 4 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 5 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 6 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 7 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 8 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 9 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 10 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 11 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 12 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 13 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 14 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 15 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 16 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 17 exact",
+      "ok": true
+    },
+    {
+      "name": "original script 18 exact",
+      "ok": true
+    },
+    {
+      "name": "original experimental views exact",
+      "ok": true
+    },
+    {
+      "name": "reversible unique app patch 22",
+      "ok": true
+    },
+    {
+      "name": "reversible unique app patch 23",
+      "ok": true
+    },
+    {
+      "name": "reversible unique app patch 24",
+      "ok": true
+    },
+    {
+      "name": "reversible unique app patch 25",
+      "ok": true
+    },
+    {
+      "name": "only declared original app edits",
+      "ok": true
+    },
+    {
+      "name": "embedded module exact scheduler.js",
+      "ok": true
+    },
+    {
+      "name": "embedded module exact collaboration.js",
+      "ok": true
+    },
+    {
+      "name": "embedded module exact planner_ui.js",
+      "ok": true
+    },
+    {
+      "name": "final candidate evidence planner_concurrency_report.json",
+      "ok": true
+    },
+    {
+      "name": "final candidate evidence experimental_test_report.json",
+      "ok": true
+    },
+    {
+      "name": "final candidate evidence motion_test_report.json",
+      "ok": true
+    },
+    {
+      "name": "final candidate evidence slab_test_report.json",
+      "ok": true
+    },
+    {
+      "name": "final candidate evidence original_cpu_regression_report.json",
+      "ok": true
+    },
+    {
+      "name": "final candidate evidence cpu_app_motion_allowed_report.json",
+      "ok": true
+    },
+    {
+      "name": "final candidate evidence cpu_app_no_matchmedia_report.json",
+      "ok": true
+    }
+  ],
+  "originalScripts": 21,
+  "candidateScripts": 24,
+  "GPU": "Not tested: byte identity and exact CPU regressions are not pixel proof"
+}

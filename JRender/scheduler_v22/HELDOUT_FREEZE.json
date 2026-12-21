@@ -1,0 +1,30 @@
+{
+  "timeChicago": "2026-11-07T08:17:26.685527-06:00",
+  "generatorSHA256": "c988b0ada52331b7c56eb993f18116eff79d61b65ef8bf0f2aa7ce0f9c7447e5",
+  "datasetSHA256": "069fa4d225df5d335c4ca275b4f7a8c2ef6e828431aa65abd4bd21b256893851",
+  "selectionSHA256": "7af4a12ab7b0a98d537f773675fe147461c65783af706dda1753ecf2eac72878",
+  "models": [
+    {
+      "id": "heldout-tight-128",
+      "tasks": 128,
+      "kind": "tight"
+    },
+    {
+      "id": "heldout-branch-384",
+      "tasks": 384,
+      "kind": "layered"
+    },
+    {
+      "id": "heldout-capacity-1000",
+      "tasks": 1000,
+      "kind": "capacity"
+    },
+    {
+      "id": "heldout-disruption-384",
+      "tasks": 384,
+      "kind": "replan"
+    }
+  ],
+  "ranks": "Declared synthetic ordinal fixture inputs, same for all implementations; not live-atlas criteria output. No hidden witness. Previous inputs supplied identically.",
+  "policy": "Frozen after observed-only training selection, BEFORE any heldout outcome. No heldout tuning."
+}

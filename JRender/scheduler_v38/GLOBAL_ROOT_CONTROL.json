@@ -1,0 +1,168 @@
+{
+  "ok": true,
+  "checks": 4,
+  "rows": [
+    {
+      "mode": "hardened-global-control",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "reachedOracle": true,
+      "events": [
+        {
+          "step": 1,
+          "objective": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "root": "r",
+          "edits": [
+            {
+              "id": "r",
+              "ref": "rB",
+              "start": 1800000
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "objective": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "root": "s",
+          "edits": [
+            {
+              "id": "s",
+              "ref": "sB",
+              "start": 3600000
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "workspaceBestStarted": 2,
+        "workspaceBestCompleted": 2,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 16,
+        "selectedWorkspaceFactors": 2,
+        "agendaTurns": 2,
+        "rootInjections": 2,
+        "generatedWorkspaceFactors": 9,
+        "discardedFrontier": 0,
+        "staleFrontierDiscarded": 7,
+        "rootSeeds": 2,
+        "rootTasksVisited": 2,
+        "completedValidGoals": 2,
+        "nonImprovingValidGoals": 0,
+        "calendarAttempts": 2,
+        "nativeImprovedGoals": 2,
+        "maxResidentNodes": 6,
+        "domainValuesOffered": 15,
+        "truncatedTaskChoices": 0,
+        "closureBranches": 0,
+        "closureSelected": 0,
+        "temporalLineageSelected": 0,
+        "temporalNativeGains": 0,
+        "maxResidentSeen": 6
+      }
+    },
+    {
+      "mode": "root-global",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "reachedOracle": true,
+      "events": [
+        {
+          "step": 1,
+          "objective": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "root": "r",
+          "edits": [
+            {
+              "id": "r",
+              "ref": "rB",
+              "start": 1800000
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "objective": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "root": "s",
+          "edits": [
+            {
+              "id": "s",
+              "ref": "sB",
+              "start": 3600000
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "workspaceBestStarted": 2,
+        "workspaceBestCompleted": 2,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 16,
+        "selectedWorkspaceFactors": 2,
+        "agendaTurns": 2,
+        "rootInjections": 2,
+        "generatedWorkspaceFactors": 9,
+        "discardedFrontier": 0,
+        "staleFrontierDiscarded": 7,
+        "rootSeeds": 2,
+        "rootTasksVisited": 2,
+        "completedValidGoals": 2,
+        "nonImprovingValidGoals": 0,
+        "calendarAttempts": 2,
+        "nativeImprovedGoals": 2,
+        "maxResidentNodes": 6,
+        "domainValuesOffered": 15,
+        "truncatedTaskChoices": 0,
+        "closureBranches": 0,
+        "closureSelected": 0,
+        "temporalLineageSelected": 0,
+        "temporalNativeGains": 0,
+        "continuationBranches": 0,
+        "continuationSelected": 0,
+        "continuationNativeGains": 0,
+        "rootLineageGains": 0,
+        "laterLineageGains": 0,
+        "maxResidentSeen": 6
+      }
+    }
+  ],
+  "scope": "Same tiny conditional jointtrap, now natural broad rootinjection ENABLED, no handseeded branch. Distinguishes branchlocal root exclusion from global native incompleteness. Fixedwork causal diagnostic only, not a strict walltime benchmark."
+}

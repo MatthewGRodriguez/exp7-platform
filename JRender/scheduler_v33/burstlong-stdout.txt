@@ -1,0 +1,4 @@
+WARM 4
+v25-observed-tight-family-scaled-1000 30000 0 8
+v25-observed-tight-family-scaled-1000 30000 1 12
+COMPLETE 12

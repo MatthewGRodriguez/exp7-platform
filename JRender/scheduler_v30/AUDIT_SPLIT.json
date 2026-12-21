@@ -1,0 +1,8 @@
+{
+  "reason": "Frozen harness opens audit append; full final rerun appended to same filename. Verified exact prefix equals preserved first matrix. Both combined and original prefix retained; final audit extracted byte-exact suffix, not filtered outcomes.",
+  "combinedSHA256": "3b7540e8e2f2f78f593670a65b3089cc63c0cd5b5da83833a21de44f130dc977",
+  "initialPrefixSHA256": "bb6f233da579e901475a01af1bbcd1e53d5574a8c0d2354f3140870029ec0a36",
+  "finalSuffixSHA256": "b9012a24ce82bce5d0acd3c1bb7e6cd556cad8b2c37841badd5c1bb11c1ad47c",
+  "initialPrefixBytes": 22216897,
+  "finalSuffixBytes": 21841862
+}

@@ -1,0 +1,16 @@
+{
+  "atCST": "2026-11-07T18:10:47.799277 CST",
+  "files": {
+    "native-open-components.mjs": "3dedbe04512cf74a7b1c59470b36d5bf65efcdbc708bab854674eda712c9ecc6",
+    "native-component-group.mjs": "97d80b946b4420600f5948004b95afd83a14788383b5757b1c288a678cd33042",
+    "component-cost.mjs": "73313f0829e8ad7a600ea44e4197cd21d209d2982a346fa0ef697e16bed57798",
+    "component-bench.mjs": "31522a39a7b519df4347d6715e2fa6033279196d78d6621dc8e046d5220eb433",
+    "native-temporal.mjs": "9718d39d82fb4e1cd4b1f893b9276a748de6b1784becdb56711b3a682901e267",
+    "native-burst.mjs": "65d0ccb36f6e116f522bd6390996598974d00998fe823f196da102540dfd3f81",
+    "native-dispatch.mjs": "327da492aa0c84fb0de7235cd4c26fa512e537ac3118b1b55a8d308a117ccdfb",
+    "native-dispatch-run.mjs": "9d2dadb0f52dc48d899609b77bb9c27b206e22d78beab3a98451a313a3048fcf",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "bench-data.json": "2dcfe1e0cc4899d6f68605e8b68d5bf26682fe60a620abe7dd39e2ee5505a28e"
+  },
+  "protocol": "Allobserved24sourcequeries; sourcecount500ms vsfirst4stream, actualsame32offers repeatedadmission scan/indexed1warmup+3reps. Quality6observedfamilies\u00d73RNG\u00d76arms\u00d7500ms and3tight1000\u00d74arms\u00d75s;100mswarmups retained. Allprivate/publicindependentlyaudited, actualcaller cutoff. No percaseconfigs/tuning/freshholdout/Timefoldclaim. Native/source mechanisms frozen BEFORE outcomes."
+}

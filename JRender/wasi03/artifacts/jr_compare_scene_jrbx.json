@@ -1,0 +1,81 @@
+{
+  "jrb": "/Users/user-rodri/Home/Dev/JRender/web/scene.jrbx",
+  "component": "/Users/user-rodri/Home/Dev/JRender/wasi03/artifacts/jrender_runtime_wasip3.wasm",
+  "core": "/Users/user-rodri/Home/Dev/JRender/wasi03/artifacts/jrender_core_twin.wasm",
+  "wasi": "0.3 (wasm32-wasip3; wasi:clocks@0.3.0 + wasi:cli@0.3.0)",
+  "export": "jrender:runtime/runtime@0.1.0",
+  "equal": true,
+  "mismatches": [],
+  "component_side": {
+    "kind": "wasip3-component",
+    "aspect": 1.7948718,
+    "flags_frame": [
+      144,
+      144,
+      144,
+      144
+    ],
+    "buf": {
+      "0": {
+        "len": 1085528,
+        "sha256": "e785a1a698055376d5476d9be33cbe1ca045acafc2b2f842d2e910a63b0b6f1a"
+      },
+      "1": {
+        "len": 1824,
+        "sha256": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      },
+      "2": {
+        "len": 40000,
+        "sha256": "cefdb3938fe0a6c02896e02d2ac680fe7b5a10963536f592e6ea55c37f0330d1"
+      },
+      "3": {
+        "len": 16,
+        "sha256": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      },
+      "5": {
+        "len": 9200,
+        "sha256": "a0bf1dc4cbbc7faffa2fae412cf19206bf5a9afae000d9fe941d49e71168250c"
+      },
+      "6": {
+        "len": 4288,
+        "sha256": "1dc9825b25220286c280f4d5f2be8dc1db0bfe6f21fa1b12a524d5b0d436fdad"
+      }
+    }
+  },
+  "core_side": {
+    "kind": "core-wasm-twin",
+    "aspect": 1.7948718,
+    "flags_frame": [
+      144,
+      144,
+      144,
+      144
+    ],
+    "buf": {
+      "0": {
+        "len": 1085528,
+        "sha256": "e785a1a698055376d5476d9be33cbe1ca045acafc2b2f842d2e910a63b0b6f1a"
+      },
+      "1": {
+        "len": 1824,
+        "sha256": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      },
+      "2": {
+        "len": 40000,
+        "sha256": "cefdb3938fe0a6c02896e02d2ac680fe7b5a10963536f592e6ea55c37f0330d1"
+      },
+      "3": {
+        "len": 16,
+        "sha256": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      },
+      "5": {
+        "len": 9200,
+        "sha256": "a0bf1dc4cbbc7faffa2fae412cf19206bf5a9afae000d9fe941d49e71168250c"
+      },
+      "6": {
+        "len": 4288,
+        "sha256": "1dc9825b25220286c280f4d5f2be8dc1db0bfe6f21fa1b12a524d5b0d436fdad"
+      }
+    }
+  }
+}

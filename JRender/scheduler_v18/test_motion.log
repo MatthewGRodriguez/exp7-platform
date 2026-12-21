@@ -1,0 +1,25 @@
+MOTION CPU APP PASS 20 [
+  { action: 'initial full app', ms: 479.61362499999996 },
+  { action: 'tab atlas', ms: 34.54879200000005 },
+  { action: 'tab console', ms: 81.21137499999998 },
+  { action: 'tab sync', ms: 294.147375 },
+  { action: 'tab storage', ms: 58.58520800000008 },
+  { action: 'tab circuit', ms: 48.20558299999993 },
+  { action: 'tab paths', ms: 121.82779200000004 },
+  { action: 'tab cal', ms: 64.76258299999995 },
+  { action: 'tab brd', ms: 64.290209 },
+  { action: 'tab plan', ms: 64.05049999999983 },
+  { action: 'tab xmatrix', ms: 76.24162499999989 },
+  { action: 'tab xdelta', ms: 69.034584 },
+  { action: 'tab xgraph', ms: 77.4799579999999 },
+  { action: 'tab xaudit', ms: 123.32499999999982 },
+  { action: 'tab planner', ms: 64.93950000000018 },
+  { action: 'tab about', ms: 63.36808399999995 },
+  { action: 'real circuit fire', ms: 272.06220899999994 },
+  {
+    action: 'native pointer calendar selection',
+    ms: 6.316417000000001
+  },
+  { action: 'native pointer open day', ms: 98.04704200000015 }
+]
+MOTION TARGETED PASS 147

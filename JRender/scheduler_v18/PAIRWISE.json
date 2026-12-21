@@ -1,0 +1,187 @@
+{
+  "counts": {
+    "v17": {
+      "qualityOrFeasibilityWins": 180,
+      "qualityOrFeasibilityLosses": 0,
+      "qualityTies": 80,
+      "neitherFeasible": 0
+    },
+    "timefold-original-LA": {
+      "qualityOrFeasibilityWins": 173,
+      "qualityOrFeasibilityLosses": 7,
+      "qualityTies": 80,
+      "neitherFeasible": 0
+    },
+    "timefold-tabu-joint": {
+      "qualityOrFeasibilityWins": 178,
+      "qualityOrFeasibilityLosses": 2,
+      "qualityTies": 80,
+      "neitherFeasible": 0
+    }
+  },
+  "losses": [
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "seed": 3,
+      "against": "timefold-original-LA",
+      "v18": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "other": [
+        8,
+        3,
+        18,
+        9390
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 400,
+      "seed": 8,
+      "against": "timefold-original-LA",
+      "v18": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "other": [
+        8,
+        4,
+        21,
+        19440
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "seed": 1,
+      "against": "timefold-original-LA",
+      "v18": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "other": [
+        8,
+        4,
+        19,
+        15810
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "seed": 3,
+      "against": "timefold-original-LA",
+      "v18": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "other": [
+        8,
+        3,
+        18,
+        9390
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 500,
+      "seed": 8,
+      "against": "timefold-original-LA",
+      "v18": [
+        9,
+        4,
+        15,
+        17280
+      ],
+      "other": [
+        8,
+        4,
+        21,
+        15300
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "seed": 1,
+      "against": "timefold-original-LA",
+      "v18": [
+        7,
+        4,
+        16,
+        18840
+      ],
+      "other": [
+        6,
+        4,
+        19,
+        11910
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 2000,
+      "seed": 5,
+      "against": "timefold-original-LA",
+      "v18": [
+        7,
+        4,
+        16,
+        18840
+      ],
+      "other": [
+        7,
+        4,
+        16,
+        11280
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "seed": 3,
+      "against": "timefold-tabu-joint",
+      "v18": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        11,
+        4,
+        12,
+        7590
+      ]
+    },
+    {
+      "dataset": "generated24-replan",
+      "budgetMs": 100,
+      "seed": 4,
+      "against": "timefold-tabu-joint",
+      "v18": [
+        12,
+        4,
+        12,
+        13980
+      ],
+      "other": [
+        12,
+        4,
+        10,
+        5940
+      ]
+    }
+  ],
+  "warning": "260paired dataset/budget/seed outputs per opponent; not independent datasets or universal categories. Lex objective unchanged. Both valid quality ties do not imply identical latency."
+}

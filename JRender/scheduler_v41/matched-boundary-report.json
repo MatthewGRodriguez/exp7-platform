@@ -1,0 +1,62 @@
+{
+  "ok": true,
+  "checks": 14,
+  "rows": [
+    {
+      "name": "same live prefix cost charged every arm",
+      "ok": true
+    },
+    {
+      "name": "valid improvement published before charged cutoff",
+      "ok": true
+    },
+    {
+      "name": "same live prefix cost charged every arm",
+      "ok": true
+    },
+    {
+      "name": "valid improvement published before charged cutoff",
+      "ok": true
+    },
+    {
+      "name": "same live prefix cost charged every arm",
+      "ok": true
+    },
+    {
+      "name": "valid improvement published before charged cutoff",
+      "ok": true
+    },
+    {
+      "name": "one actual constructor invocation across all arms",
+      "ok": true
+    },
+    {
+      "name": "same exact seed passed to native and actual JVM interface",
+      "ok": true
+    },
+    {
+      "name": "late improvement never replaces published seed",
+      "ok": true
+    },
+    {
+      "name": "remaining physical budget subtracts prefix cost",
+      "ok": true
+    },
+    {
+      "name": "validation overrun cannot adopt late quality",
+      "ok": true
+    },
+    {
+      "name": "manual cancellation retains certified prefix and freezes packet",
+      "ok": true
+    },
+    {
+      "name": "common bootstrap failure cannot be algorithm win",
+      "ok": true
+    },
+    {
+      "name": "exhausted common cost grants no optimizer runtime",
+      "ok": true
+    }
+  ]
+}

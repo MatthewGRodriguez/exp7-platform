@@ -1,0 +1,33 @@
+{
+  "all24ExistingScriptsByteExact": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "newScriptIndex": 20,
+  "candidateSHA256": "da26e8909d2ab044009e501bf7c5c9ca52c598040f6a450eaf20f01fd9bd3f48",
+  "schedulerSHA256": "4017ddf488af5a9f2c6b2e4d7bdac9a74005d354c9a2a6f95c2fe3e2ad4bb5bc",
+  "v17SHA256": "0d724f91de1ae242951262fdf9b5a0d8163c986ca5df9d079348f3d2891629fc",
+  "embeddedV18ExactAfterWrapperWhitespace": true
+}

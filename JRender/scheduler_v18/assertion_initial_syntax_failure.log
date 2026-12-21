@@ -1,0 +1,17 @@
+file:///Users/user-rodri/Home/Dev/JRender/scheduler_v18/assertion_test.mjs:1
+import fs from'node:fs';import{spawn}from'node:child_process';import readline from'node:readline';import{oracle,validate,lex}from'./neutral.mjs';const models=JSON.parse(fs.readFileSync('correctness-datasets.json')),root=JSON.parse(fs.readFileSync('datasets.json')),ids=new Set(root.map(m=>m.id));fs.writeFileSync('assertion-datasets.json',JSON.stringify(root.concat(models.filter(m=>!ids.has(m.id))))));const p=spawn('java',['-Dbench.tabu=true','-Dbench.datasets=assertion-datasets.json','-Xms128m','-Xmx512m','-XX:ActiveProcessorCount=2','-cp','target/test-classes:target/classes:target/dependency/*','bench.AssertTuned'],{stdio:['pipe','pipe',fs.openSync('timefold_tabu_assert.log','w')]});const queue=[];readline.createInterface({input:p.stdout}).on('line',line=>{const done=queue.shift();if(done)done(JSON.parse(line))});const request=q=>new Promise(r=>{queue.push(r);p.stdin.write(JSON.stringify(q)+'\n')});const rows=[];try{for(const m of models){const o=oracle(m),r=await request({dataset:m.id,budgetMs:500,seed:19,scoreOnly:true,assignment:o.bestAssign});if(r.error)throw Error(r.error);if(r.hard[0]<0||lex(r.objective,o.best)!==0||!r.scoreRecomputeEqual)throw Error('oracle score mapping '+m.id);rows.push({id:m.id,phase:'oracle-score',objective:o.best,response:r});const s=await request({dataset:m.id,budgetMs:500,seed:19});if(s.error)throw Error(s.error);const v=validate(m,s.assign);if(s.complete&&(!v.valid||lex(s.objective,v.objective)!==0||!s.scoreRecomputeEqual))throw Error('FULL_ASSERT mapping '+m.id);rows.push({id:m.id,phase:'actual-FULL_ASSERT-solve',neutral:v,response:s});}fs.writeFileSync('timefold_tabu_assert_report.json',JSON.stringify({ok:true,rows},null,2));console.log('TIMEFOLD FULL_ASSERT PASS',models.length,'actual solves +oracle score checks')}finally{p.stdin.end();setTimeout(()=>{if(p.exitCode==null)p.kill()},3000).unref()}
+                                                                                                                                                                                                                                                                                                                                                                                                                 ^
+
+SyntaxError: Unexpected token ')'
+    at compileSourceTextModule (node:internal/modules/esm/utils:318:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:111:18)
+    at #translate (node:internal/modules/esm/loader:473:20)
+    at afterLoad (node:internal/modules/esm/loader:529:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:534:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:571:36)
+    at afterResolve (node:internal/modules/esm/loader:624:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:630:12)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:649:32)
+    at TracingChannel.tracePromise (node:diagnostics_channel:350:14)
+
+Node.js v24.13.0

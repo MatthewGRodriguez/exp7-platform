@@ -1,0 +1,1701 @@
+{
+  "scope": "post-benchmark observation only, not matrix timings; wrapper counts frozen v18 seed return and delegates unchanged",
+  "rows": [
+    {
+      "id": "real13",
+      "result": {
+        "assign": {
+          "packing": {
+            "id": "packing",
+            "ref": "item:packing",
+            "start": 1807189200000,
+            "end": 1807192800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "getthere": {
+            "id": "getthere",
+            "ref": "item:fl_direct",
+            "start": 1807275600000,
+            "end": 1807282800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "hotel": {
+            "id": "hotel",
+            "ref": "item:hotel",
+            "start": 1807362000000,
+            "end": 1807365600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "museum": {
+            "id": "museum",
+            "ref": "item:museum",
+            "start": 1807448400000,
+            "end": 1807455600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "stay": {
+            "id": "stay",
+            "ref": "item:stay_bunk",
+            "start": 1807455600000,
+            "end": 1807459200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "mobility": {
+            "id": "mobility",
+            "ref": "item:mobility_tram",
+            "start": 1807534800000,
+            "end": 1807538400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "discovery": {
+            "id": "discovery",
+            "ref": "item:discovery_archive",
+            "start": 1807632000000,
+            "end": 1807639200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "food": {
+            "id": "food",
+            "ref": "item:food_market",
+            "start": 1807714800000,
+            "end": 1807725600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "learning": {
+            "id": "learning",
+            "ref": "item:learning_pottery",
+            "start": 1807542000000,
+            "end": 1807552800000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "coast": {
+            "id": "coast",
+            "ref": "item:coast_beach",
+            "start": 1807621200000,
+            "end": 1807628400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "evening": {
+            "id": "evening",
+            "ref": "item:evening_music",
+            "start": 1807707600000,
+            "end": 1807714800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "return_route": {
+            "id": "return_route",
+            "ref": "item:return_route_scenic",
+            "start": 1807794000000,
+            "end": 1807815600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "keepsakes": {
+            "id": "keepsakes",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807628400000,
+            "end": 1807632000000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          }
+        },
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "complete": true,
+        "status": "pool-optimal",
+        "revision": 1002,
+        "ms": 17.580416,
+        "budgetExhausted": false,
+        "validation": {
+          "ok": true,
+          "errors": []
+        },
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 16,
+          "actionValidateCalls": 22272,
+          "groupValidateCalls": 15,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 8,
+          "leafActions": 742,
+          "joyCount": 457,
+          "liveResourceWrites": 107,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1
+        },
+        "receipt": {
+          "method": "original JGroup.Best + custom calendar lex jmethod; non-atomic root / atomic whole-calendar transactions",
+          "search": "HYBRID: frozen v18 seed + unscreened calendar pool; NOT full-space JFactor search",
+          "objectiveEncoding": "exact finite-pool lex ordinal from actual completed placement leaves; no mixed-radix float",
+          "bestPoolIndex": 0,
+          "outerBestCompleted": true,
+          "liveScratchCommitted": true,
+          "scratchDiscarded": true,
+          "sourceAtlasMutated": false,
+          "v18SeedCalls": 1,
+          "seedMs": 3.317999999999998,
+          "seedObjective": [
+            13,
+            0,
+            0,
+            0
+          ],
+          "poolCompleteSpace": false
+        },
+        "nodes": 23,
+        "unscheduled": [],
+        "diagnostics": [
+          "HYBRID: frozen v18 seed + unscreened calendar pool; NOT full-space JFactor search"
+        ]
+      },
+      "seed": {
+        "stats": {
+          "nodes": 23,
+          "capacityChecks": 37,
+          "placementChecks": 50,
+          "objectiveCalls": 3,
+          "validationCalls": 4,
+          "incumbentUpdates": 3,
+          "firstFeasibleMs": 2.372,
+          "staticStarts": 737,
+          "repairAnchors": 0,
+          "lnsAttempts": 5,
+          "repairResourceCompetitors": [],
+          "constructionNodes": 23,
+          "globalNodes": 0,
+          "maxSliceMs": 0.7715829999999997,
+          "jfactorBestCalls": 0,
+          "globalLowerBound": [
+            13,
+            0,
+            0,
+            0
+          ],
+          "proof": "attains componentwise global lower bound"
+        },
+        "ms": 3.317999999999998,
+        "objective": [
+          13,
+          0,
+          0,
+          0
+        ]
+      },
+      "unvalidatedEncodingVectorPasses": 8,
+      "totalCalendarVectorPasses": 9
+    },
+    {
+      "id": "generated24-replan",
+      "result": {
+        "assign": {
+          "task0": {
+            "id": "task0",
+            "ref": "item:fl_direct",
+            "start": 1807160400000,
+            "end": 1807167600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task1": {
+            "id": "task1",
+            "ref": "item:stay_farm",
+            "start": 1807174800000,
+            "end": 1807182000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task2": {
+            "id": "task2",
+            "ref": "item:mobility_tram",
+            "start": 1807171200000,
+            "end": 1807174800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task3": {
+            "id": "task3",
+            "ref": "item:discovery_archive",
+            "start": 1807182000000,
+            "end": 1807189200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task4": {
+            "id": "task4",
+            "ref": "item:food_market",
+            "start": 1807264800000,
+            "end": 1807275600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task5": {
+            "id": "task5",
+            "ref": "item:learning_talk",
+            "start": 1807189200000,
+            "end": 1807192800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task6": {
+            "id": "task6",
+            "ref": "item:coast_beach",
+            "start": 1807246800000,
+            "end": 1807254000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task7": {
+            "id": "task7",
+            "ref": "item:evening_stories",
+            "start": 1807275600000,
+            "end": 1807282800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task8": {
+            "id": "task8",
+            "ref": "item:return_route_scenic",
+            "start": 1807347600000,
+            "end": 1807369200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task9": {
+            "id": "task9",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807444800000,
+            "end": 1807448400000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "task10": {
+            "id": "task10",
+            "ref": "item:rail_day",
+            "start": 1807419600000,
+            "end": 1807444800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task11": {
+            "id": "task11",
+            "ref": "item:stay_farm",
+            "start": 1807448400000,
+            "end": 1807455600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task12": {
+            "id": "task12",
+            "ref": "item:mobility_tram",
+            "start": 1807336800000,
+            "end": 1807340400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task13": {
+            "id": "task13",
+            "ref": "item:discovery_archive",
+            "start": 1807340400000,
+            "end": 1807347600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task14": {
+            "id": "task14",
+            "ref": "item:food_market",
+            "start": 1807254000000,
+            "end": 1807264800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task15": {
+            "id": "task15",
+            "ref": "item:learning_talk",
+            "start": 1807333200000,
+            "end": 1807336800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task16": {
+            "id": "task16",
+            "ref": "item:coast_beach",
+            "start": 1807506000000,
+            "end": 1807513200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task17": {
+            "id": "task17",
+            "ref": "item:evening_rest",
+            "start": 1807534800000,
+            "end": 1807538400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task18": {
+            "id": "task18",
+            "ref": "item:return_route_share",
+            "start": 1807513200000,
+            "end": 1807527600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task19": {
+            "id": "task19",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807538400000,
+            "end": 1807542000000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "task20": {
+            "id": "task20",
+            "ref": "item:rail_day",
+            "start": 1807592400000,
+            "end": 1807617600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task21": {
+            "id": "task21",
+            "ref": "item:stay_harbor",
+            "start": 1807527600000,
+            "end": 1807531200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task22": {
+            "id": "task22",
+            "ref": "item:mobility_tram",
+            "start": 1807531200000,
+            "end": 1807534800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task23": {
+            "id": "task23",
+            "ref": "item:discovery_archive",
+            "start": 1807617600000,
+            "end": 1807626600000,
+            "resources": {
+              "person": 1
+            }
+          }
+        },
+        "objective": [
+          7,
+          4,
+          15,
+          16080
+        ],
+        "complete": true,
+        "status": "pool-optimal",
+        "revision": 1,
+        "ms": 180.39874999999998,
+        "budgetExhausted": false,
+        "validation": {
+          "ok": true,
+          "errors": []
+        },
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 16,
+          "actionValidateCalls": 94879,
+          "groupValidateCalls": 15,
+          "globalObjectiveCalls": 3,
+          "feasibleScenarioEvaluations": 3,
+          "offeredScenarios": 8,
+          "leafActions": 1252,
+          "joyCount": 724,
+          "liveResourceWrites": 190,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1
+        },
+        "receipt": {
+          "method": "original JGroup.Best + custom calendar lex jmethod; non-atomic root / atomic whole-calendar transactions",
+          "search": "HYBRID: frozen v18 seed + unscreened calendar pool; NOT full-space JFactor search",
+          "objectiveEncoding": "exact finite-pool lex ordinal from actual completed placement leaves; no mixed-radix float",
+          "bestPoolIndex": 0,
+          "outerBestCompleted": true,
+          "liveScratchCommitted": true,
+          "scratchDiscarded": true,
+          "sourceAtlasMutated": false,
+          "v18SeedCalls": 1,
+          "seedMs": 101.04700000000001,
+          "seedObjective": [
+            7,
+            4,
+            15,
+            16080
+          ],
+          "poolCompleteSpace": false
+        },
+        "nodes": 1943,
+        "unscheduled": [],
+        "diagnostics": [
+          "HYBRID: frozen v18 seed + unscreened calendar pool; NOT full-space JFactor search"
+        ]
+      },
+      "seed": {
+        "stats": {
+          "nodes": 1943,
+          "capacityChecks": 28026,
+          "placementChecks": 86016,
+          "objectiveCalls": 188,
+          "validationCalls": 190,
+          "incumbentUpdates": 11,
+          "firstFeasibleMs": 4.965667000000003,
+          "staticStarts": 17446,
+          "repairAnchors": 23,
+          "lnsAttempts": 15,
+          "repairResourceCompetitors": [],
+          "constructionNodes": 1533,
+          "globalNodes": 410,
+          "maxSliceMs": 13.01700000000001,
+          "jfactorBestCalls": 0,
+          "globalLowerBound": [
+            3,
+            1,
+            0,
+            0
+          ]
+        },
+        "ms": 101.04700000000001,
+        "objective": [
+          7,
+          4,
+          15,
+          16080
+        ]
+      },
+      "unvalidatedEncodingVectorPasses": 8,
+      "totalCalendarVectorPasses": 11
+    },
+    {
+      "id": "generated48",
+      "result": {
+        "assign": {
+          "task0": {
+            "id": "task0",
+            "ref": "item:rail_day",
+            "start": 1807160400000,
+            "end": 1807185600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task1": {
+            "id": "task1",
+            "ref": "item:stay_farm",
+            "start": 1807272000000,
+            "end": 1807279200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task2": {
+            "id": "task2",
+            "ref": "item:mobility_tram",
+            "start": 1807185600000,
+            "end": 1807189200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task3": {
+            "id": "task3",
+            "ref": "item:discovery_archive",
+            "start": 1807333200000,
+            "end": 1807340400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task4": {
+            "id": "task4",
+            "ref": "item:food_market",
+            "start": 1807419600000,
+            "end": 1807430400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task5": {
+            "id": "task5",
+            "ref": "item:learning_talk",
+            "start": 1807264800000,
+            "end": 1807268400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task6": {
+            "id": "task6",
+            "ref": "item:coast_beach",
+            "start": 1807189200000,
+            "end": 1807196400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task7": {
+            "id": "task7",
+            "ref": "item:evening_stories",
+            "start": 1807362000000,
+            "end": 1807369200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task8": {
+            "id": "task8",
+            "ref": "item:return_route_scenic",
+            "start": 1807340400000,
+            "end": 1807362000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task9": {
+            "id": "task9",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807452000000,
+            "end": 1807455600000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "task10": {
+            "id": "task10",
+            "ref": "item:car_share",
+            "start": 1807430400000,
+            "end": 1807448400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task11": {
+            "id": "task11",
+            "ref": "item:stay_harbor",
+            "start": 1807279200000,
+            "end": 1807282800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task12": {
+            "id": "task12",
+            "ref": "item:mobility_tram",
+            "start": 1807268400000,
+            "end": 1807272000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task13": {
+            "id": "task13",
+            "ref": "item:discovery_archive",
+            "start": 1807246800000,
+            "end": 1807254000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task14": {
+            "id": "task14",
+            "ref": "item:food_market",
+            "start": 1807254000000,
+            "end": 1807264800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task15": {
+            "id": "task15",
+            "ref": "item:learning_talk",
+            "start": 1807448400000,
+            "end": 1807452000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task16": {
+            "id": "task16",
+            "ref": "item:coast_beach",
+            "start": 1807506000000,
+            "end": 1807513200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task17": {
+            "id": "task17",
+            "ref": "item:evening_stories",
+            "start": 1807534800000,
+            "end": 1807542000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task18": {
+            "id": "task18",
+            "ref": "item:return_route_scenic",
+            "start": 1807513200000,
+            "end": 1807534800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task19": {
+            "id": "task19",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807707600000,
+            "end": 1807711200000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "task20": {
+            "id": "task20",
+            "ref": "item:rail_day",
+            "start": 1807592400000,
+            "end": 1807617600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task21": {
+            "id": "task21",
+            "ref": "item:stay_harbor",
+            "start": 1807783200000,
+            "end": 1807786800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task22": {
+            "id": "task22",
+            "ref": "item:mobility_tram",
+            "start": 1807624800000,
+            "end": 1807628400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task23": {
+            "id": "task23",
+            "ref": "item:discovery_archive",
+            "start": 1807765200000,
+            "end": 1807772400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task24": {
+            "id": "task24",
+            "ref": "item:food_market",
+            "start": 1807772400000,
+            "end": 1807783200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task25": {
+            "id": "task25",
+            "ref": "item:learning_talk",
+            "start": 1807704000000,
+            "end": 1807707600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task26": {
+            "id": "task26",
+            "ref": "item:coast_beach",
+            "start": 1807617600000,
+            "end": 1807624800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task27": {
+            "id": "task27",
+            "ref": "item:evening_rest",
+            "start": 1807794000000,
+            "end": 1807797600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task28": {
+            "id": "task28",
+            "ref": "item:return_route_flight",
+            "start": 1807786800000,
+            "end": 1807794000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task29": {
+            "id": "task29",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807711200000,
+            "end": 1807714800000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "task30": {
+            "id": "task30",
+            "ref": "item:rail_day",
+            "start": 1807678800000,
+            "end": 1807704000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task31": {
+            "id": "task31",
+            "ref": "item:stay_harbor",
+            "start": 1807797600000,
+            "end": 1807801200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task32": {
+            "id": "task32",
+            "ref": "item:mobility_tram",
+            "start": 1807851600000,
+            "end": 1807855200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task33": {
+            "id": "task33",
+            "ref": "item:discovery_archive",
+            "start": 1807855200000,
+            "end": 1807862400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task34": {
+            "id": "task34",
+            "ref": "item:food_market",
+            "start": 1807869600000,
+            "end": 1807880400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task35": {
+            "id": "task35",
+            "ref": "item:learning_talk",
+            "start": 1807884000000,
+            "end": 1807887600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task36": {
+            "id": "task36",
+            "ref": "item:coast_beach",
+            "start": 1807862400000,
+            "end": 1807869600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task37": {
+            "id": "task37",
+            "ref": "item:evening_stories",
+            "start": 1807966800000,
+            "end": 1807974000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task38": {
+            "id": "task38",
+            "ref": "item:return_route_scenic",
+            "start": 1807938000000,
+            "end": 1807959600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task39": {
+            "id": "task39",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1808121600000,
+            "end": 1808125200000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "task40": {
+            "id": "task40",
+            "ref": "item:rail_day",
+            "start": 1808024400000,
+            "end": 1808049600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task41": {
+            "id": "task41",
+            "ref": "item:stay_farm",
+            "start": 1808132400000,
+            "end": 1808139600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task42": {
+            "id": "task42",
+            "ref": "item:mobility_tram",
+            "start": 1807880400000,
+            "end": 1807884000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task43": {
+            "id": "task43",
+            "ref": "item:discovery_archive",
+            "start": 1808049600000,
+            "end": 1808056800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task44": {
+            "id": "task44",
+            "ref": "item:food_market",
+            "start": 1808110800000,
+            "end": 1808121600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task45": {
+            "id": "task45",
+            "ref": "item:learning_talk",
+            "start": 1808056800000,
+            "end": 1808060400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task46": {
+            "id": "task46",
+            "ref": "item:coast_beach",
+            "start": 1807959600000,
+            "end": 1807966800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "task47": {
+            "id": "task47",
+            "ref": "item:evening_stories",
+            "start": 1808125200000,
+            "end": 1808132400000,
+            "resources": {
+              "person": 1
+            }
+          }
+        },
+        "objective": [
+          10,
+          5,
+          0,
+          0
+        ],
+        "complete": true,
+        "status": "feasible-budget",
+        "revision": 1,
+        "ms": 403.0025,
+        "budgetExhausted": true,
+        "validation": {
+          "ok": true,
+          "errors": []
+        },
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 3,
+          "actionValidateCalls": 142912,
+          "groupValidateCalls": 3,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 8,
+          "leafActions": 2497,
+          "joyCount": 1432,
+          "liveResourceWrites": 0,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1
+        },
+        "receipt": {
+          "method": "original JGroup.Best + custom calendar lex jmethod; non-atomic root / atomic whole-calendar transactions",
+          "search": "HYBRID: frozen v18 seed + unscreened calendar pool; NOT full-space JFactor search",
+          "objectiveEncoding": "exact finite-pool lex ordinal from actual completed placement leaves; no mixed-radix float",
+          "bestPoolIndex": 0,
+          "outerBestCompleted": false,
+          "liveScratchCommitted": false,
+          "scratchDiscarded": true,
+          "sourceAtlasMutated": false,
+          "v18SeedCalls": 1,
+          "seedMs": 100.08666699999998,
+          "seedObjective": [
+            10,
+            5,
+            0,
+            0
+          ],
+          "poolCompleteSpace": false
+        },
+        "nodes": 3137,
+        "unscheduled": [],
+        "diagnostics": [
+          "HYBRID: frozen v18 seed + unscreened calendar pool; NOT full-space JFactor search"
+        ]
+      },
+      "seed": {
+        "stats": {
+          "nodes": 3137,
+          "capacityChecks": 13829,
+          "placementChecks": 36982,
+          "objectiveCalls": 92,
+          "validationCalls": 93,
+          "incumbentUpdates": 10,
+          "firstFeasibleMs": 12.983499999999992,
+          "staticStarts": 44027,
+          "repairAnchors": 0,
+          "lnsAttempts": 12,
+          "repairResourceCompetitors": [],
+          "constructionNodes": 1993,
+          "globalNodes": 1144,
+          "maxSliceMs": 10.601875000000007,
+          "jfactorBestCalls": 0,
+          "globalLowerBound": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "ms": 100.08666699999998,
+        "objective": [
+          10,
+          5,
+          0,
+          0
+        ]
+      },
+      "unvalidatedEncodingVectorPasses": 8,
+      "totalCalendarVectorPasses": 9
+    },
+    {
+      "id": "heldout-60-202611072",
+      "result": {
+        "assign": {
+          "node_65wnm5_0": {
+            "id": "node_65wnm5_0",
+            "ref": "item:coast_beach",
+            "start": 1807160400000,
+            "end": 1807167600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_5bui6c_1": {
+            "id": "node_5bui6c_1",
+            "ref": "item:mobility_tram",
+            "start": 1807250400000,
+            "end": 1807254000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_ivxds_2": {
+            "id": "node_ivxds_2",
+            "ref": "item:discovery_archive",
+            "start": 1807167600000,
+            "end": 1807174800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_38n0e7_3": {
+            "id": "node_38n0e7_3",
+            "ref": "item:learning_talk",
+            "start": 1807182000000,
+            "end": 1807185600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_dvxpiw_4": {
+            "id": "node_dvxpiw_4",
+            "ref": "item:learning_talk",
+            "start": 1807264800000,
+            "end": 1807268400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_4v2emh_5": {
+            "id": "node_4v2emh_5",
+            "ref": "item:learning_talk",
+            "start": 1807254000000,
+            "end": 1807257600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_2fbk33_6": {
+            "id": "node_2fbk33_6",
+            "ref": "item:stay_harbor",
+            "start": 1807333200000,
+            "end": 1807336800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_7wvyjl_7": {
+            "id": "node_7wvyjl_7",
+            "ref": "item:discovery_archive",
+            "start": 1807174800000,
+            "end": 1807182000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_4kk8z5_8": {
+            "id": "node_4kk8z5_8",
+            "ref": "item:learning_talk",
+            "start": 1807192800000,
+            "end": 1807196400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_aouux9_9": {
+            "id": "node_aouux9_9",
+            "ref": "item:mobility_tram",
+            "start": 1807261200000,
+            "end": 1807264800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_52r1oy_10": {
+            "id": "node_52r1oy_10",
+            "ref": "item:mobility_tram",
+            "start": 1807246800000,
+            "end": 1807250400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_418d64_11": {
+            "id": "node_418d64_11",
+            "ref": "item:food_bistro",
+            "start": 1807185600000,
+            "end": 1807192800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_ahis4u_12": {
+            "id": "node_ahis4u_12",
+            "ref": "item:learning_talk",
+            "start": 1807257600000,
+            "end": 1807261200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_73gwgg_13": {
+            "id": "node_73gwgg_13",
+            "ref": "item:learning_talk",
+            "start": 1807275600000,
+            "end": 1807279200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_e32pe8_14": {
+            "id": "node_e32pe8_14",
+            "ref": "item:discovery_archive",
+            "start": 1807268400000,
+            "end": 1807275600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_2xrgqe_15": {
+            "id": "node_2xrgqe_15",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807279200000,
+            "end": 1807282800000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "node_5ijbrw_16": {
+            "id": "node_5ijbrw_16",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807506000000,
+            "end": 1807509600000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "node_8sosub_17": {
+            "id": "node_8sosub_17",
+            "ref": "item:evening_rest",
+            "start": 1807599600000,
+            "end": 1807603200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_kifx6_18": {
+            "id": "node_kifx6_18",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807610400000,
+            "end": 1807614000000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "node_7yrpbi_19": {
+            "id": "node_7yrpbi_19",
+            "ref": "item:return_route_coach",
+            "start": 1807509600000,
+            "end": 1807534800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_e3vnao_20": {
+            "id": "node_e3vnao_20",
+            "ref": "item:return_route_scenic",
+            "start": 1807678800000,
+            "end": 1807700400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_dbs9sk_21": {
+            "id": "node_dbs9sk_21",
+            "ref": "item:fl_direct",
+            "start": 1807603200000,
+            "end": 1807610400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_w7mit_22": {
+            "id": "node_w7mit_22",
+            "ref": "item:discovery_archive",
+            "start": 1807614000000,
+            "end": 1807621200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_fcll5p_23": {
+            "id": "node_fcll5p_23",
+            "ref": "item:stay_farm",
+            "start": 1807772400000,
+            "end": 1807779600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_ekbqii_24": {
+            "id": "node_ekbqii_24",
+            "ref": "item:mobility_tram",
+            "start": 1807621200000,
+            "end": 1807624800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_fs8fft_25": {
+            "id": "node_fs8fft_25",
+            "ref": "item:learning_talk",
+            "start": 1807624800000,
+            "end": 1807628400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_7we8ue_26": {
+            "id": "node_7we8ue_26",
+            "ref": "item:food_bistro",
+            "start": 1807534800000,
+            "end": 1807542000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_8bbsah_27": {
+            "id": "node_8bbsah_27",
+            "ref": "item:stay_farm",
+            "start": 1807765200000,
+            "end": 1807772400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_cgia61_28": {
+            "id": "node_cgia61_28",
+            "ref": "item:food_bistro",
+            "start": 1807592400000,
+            "end": 1807599600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_1l8n5q_29": {
+            "id": "node_1l8n5q_29",
+            "ref": "item:mobility_tram",
+            "start": 1807700400000,
+            "end": 1807704000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_da06kw_30": {
+            "id": "node_da06kw_30",
+            "ref": "item:mobility_tram",
+            "start": 1807704000000,
+            "end": 1807707600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_1xxoee_31": {
+            "id": "node_1xxoee_31",
+            "ref": "item:stay_harbor",
+            "start": 1807707600000,
+            "end": 1807711200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_esuc3f_32": {
+            "id": "node_esuc3f_32",
+            "ref": "item:fl_direct",
+            "start": 1807851600000,
+            "end": 1807858800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_bu73xz_33": {
+            "id": "node_bu73xz_33",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1807948800000,
+            "end": 1807952400000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "node_c82b7_34": {
+            "id": "node_c82b7_34",
+            "ref": "item:fl_direct",
+            "start": 1807858800000,
+            "end": 1807866000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_flhe32_35": {
+            "id": "node_flhe32_35",
+            "ref": "item:food_bistro",
+            "start": 1807880400000,
+            "end": 1807887600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_2dni5_36": {
+            "id": "node_2dni5_36",
+            "ref": "item:return_route_scenic",
+            "start": 1807952400000,
+            "end": 1807974000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_g24958_37": {
+            "id": "node_g24958_37",
+            "ref": "item:mobility_cab",
+            "start": 1808049600000,
+            "end": 1808053200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_ewh4x0_38": {
+            "id": "node_ewh4x0_38",
+            "ref": "item:food_bistro",
+            "start": 1808042400000,
+            "end": 1808049600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_e6ldge_39": {
+            "id": "node_e6ldge_39",
+            "ref": "item:mobility_tram",
+            "start": 1807945200000,
+            "end": 1807948800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_1bmvq_40": {
+            "id": "node_1bmvq_40",
+            "ref": "item:coast_beach",
+            "start": 1807866000000,
+            "end": 1807873200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_apo2ak_41": {
+            "id": "node_apo2ak_41",
+            "ref": "item:food_bistro",
+            "start": 1807873200000,
+            "end": 1807880400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_2h79k8_42": {
+            "id": "node_2h79k8_42",
+            "ref": "item:discovery_archive",
+            "start": 1807938000000,
+            "end": 1807945200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_1m4w43_43": {
+            "id": "node_1m4w43_43",
+            "ref": "item:stay_harbor",
+            "start": 1808125200000,
+            "end": 1808128800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_c8wk2t_44": {
+            "id": "node_c8wk2t_44",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1808053200000,
+            "end": 1808056800000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "node_4srv0l_45": {
+            "id": "node_4srv0l_45",
+            "ref": "item:car_share",
+            "start": 1808024400000,
+            "end": 1808042400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_cxanfd_46": {
+            "id": "node_cxanfd_46",
+            "ref": "item:keepsakes_ceramic",
+            "start": 1808056800000,
+            "end": 1808060400000,
+            "resources": {
+              "person": 1,
+              "workshop": 1
+            }
+          },
+          "node_sh4cc_47": {
+            "id": "node_sh4cc_47",
+            "ref": "item:mobility_walk",
+            "start": 1808110800000,
+            "end": 1808125200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_1if3ls_48": {
+            "id": "node_1if3ls_48",
+            "ref": "item:evening_rest",
+            "start": 1808197200000,
+            "end": 1808200800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_6iix57_49": {
+            "id": "node_6iix57_49",
+            "ref": "item:coast_beach",
+            "start": 1808200800000,
+            "end": 1808208000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_5f9v8j_50": {
+            "id": "node_5f9v8j_50",
+            "ref": "item:food_bistro",
+            "start": 1808208000000,
+            "end": 1808215200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_32p4bi_51": {
+            "id": "node_32p4bi_51",
+            "ref": "item:evening_rest",
+            "start": 1808229600000,
+            "end": 1808233200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_81mjk4_52": {
+            "id": "node_81mjk4_52",
+            "ref": "item:evening_rest",
+            "start": 1808308800000,
+            "end": 1808312400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_9gwz34_53": {
+            "id": "node_9gwz34_53",
+            "ref": "item:discovery_archive",
+            "start": 1808283600000,
+            "end": 1808290800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_3cmbwq_54": {
+            "id": "node_3cmbwq_54",
+            "ref": "item:evening_rest",
+            "start": 1808301600000,
+            "end": 1808305200000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_7mxi32_55": {
+            "id": "node_7mxi32_55",
+            "ref": "item:learning_talk",
+            "start": 1808305200000,
+            "end": 1808308800000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_9excuq_56": {
+            "id": "node_9excuq_56",
+            "ref": "item:fl_direct",
+            "start": 1808215200000,
+            "end": 1808222400000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_5lp18v_57": {
+            "id": "node_5lp18v_57",
+            "ref": "item:discovery_archive",
+            "start": 1808222400000,
+            "end": 1808229600000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_2tdotl_58": {
+            "id": "node_2tdotl_58",
+            "ref": "item:fl_direct",
+            "start": 1808290800000,
+            "end": 1808298000000,
+            "resources": {
+              "person": 1
+            }
+          },
+          "node_2ro8ub_59": {
+            "id": "node_2ro8ub_59",
+            "ref": "item:learning_talk",
+            "start": 1808298000000,
+            "end": 1808301600000,
+            "resources": {
+              "person": 1
+            }
+          }
+        },
+        "objective": [
+          40,
+          8,
+          0,
+          0
+        ],
+        "complete": true,
+        "status": "feasible-budget",
+        "revision": 7,
+        "ms": 402.94404199999997,
+        "budgetExhausted": true,
+        "validation": {
+          "ok": true,
+          "errors": []
+        },
+        "stats": {
+          "outerBestCalls": 1,
+          "nestedSimulatedBestCalls": 3,
+          "actionValidateCalls": 147456,
+          "groupValidateCalls": 3,
+          "globalObjectiveCalls": 1,
+          "feasibleScenarioEvaluations": 1,
+          "offeredScenarios": 8,
+          "leafActions": 2820,
+          "joyCount": 1704,
+          "liveResourceWrites": 0,
+          "activeSimulationDepth": 0,
+          "maxSimulationDepth": 1
+        },
+        "receipt": {
+          "method": "original JGroup.Best + custom calendar lex jmethod; non-atomic root / atomic whole-calendar transactions",
+          "search": "HYBRID: frozen v18 seed + unscreened calendar pool; NOT full-space JFactor search",
+          "objectiveEncoding": "exact finite-pool lex ordinal from actual completed placement leaves; no mixed-radix float",
+          "bestPoolIndex": 0,
+          "outerBestCompleted": false,
+          "liveScratchCommitted": false,
+          "scratchDiscarded": true,
+          "sourceAtlasMutated": false,
+          "v18SeedCalls": 1,
+          "seedMs": 100.10941700000001,
+          "seedObjective": [
+            40,
+            8,
+            0,
+            0
+          ],
+          "poolCompleteSpace": false
+        },
+        "nodes": 1626,
+        "unscheduled": [],
+        "diagnostics": [
+          "HYBRID: frozen v18 seed + unscreened calendar pool; NOT full-space JFactor search"
+        ]
+      },
+      "seed": {
+        "stats": {
+          "nodes": 1626,
+          "capacityChecks": 10260,
+          "placementChecks": 36799,
+          "objectiveCalls": 35,
+          "validationCalls": 36,
+          "incumbentUpdates": 5,
+          "firstFeasibleMs": 22.975791999999956,
+          "staticStarts": 52897,
+          "repairAnchors": 0,
+          "lnsAttempts": 7,
+          "repairResourceCompetitors": [],
+          "constructionNodes": 1498,
+          "globalNodes": 128,
+          "maxSliceMs": 12.602625000000103,
+          "jfactorBestCalls": 0,
+          "globalLowerBound": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "ms": 100.10941700000001,
+        "objective": [
+          40,
+          8,
+          0,
+          0
+        ]
+      },
+      "unvalidatedEncodingVectorPasses": 8,
+      "totalCalendarVectorPasses": 9
+    }
+  ]
+}

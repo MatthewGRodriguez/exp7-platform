@@ -1,0 +1,29 @@
+{
+  "timeChicago": "2026-11-07T07:35:30.331901-06:00",
+  "generatorSHA256": "320644c5094dbe33e61e7200e8a491f42956a9be20ff1adaca89f0c1ab2fb54c",
+  "oldDatasetsSHA256": "eea49792a85124b5aa4ee3022d7914f9ac05d684f8611bd6a629f2a08918fcb3",
+  "combinedSHA256": "5998143a24e6973e952dafb27cf2c6cd1487faee8e029cf511b0c1699ae4a62c",
+  "families": [
+    {
+      "id": "unseen-parallel-capacity16",
+      "kind": "parallel",
+      "tasks": 16
+    },
+    {
+      "id": "unseen-fragmented-deadlines12",
+      "kind": "fragmented",
+      "tasks": 12
+    },
+    {
+      "id": "unseen-diamond-conditional20",
+      "kind": "diamond",
+      "tasks": 20
+    },
+    {
+      "id": "unseen-pinned-rolling16",
+      "kind": "rolling",
+      "tasks": 16
+    }
+  ],
+  "policy": "Frozen before any solver outcome; no tuning on these heldout families; no witness fields or solved schedules (rolling previous slots are explicit legitimate input for all solvers)."
+}

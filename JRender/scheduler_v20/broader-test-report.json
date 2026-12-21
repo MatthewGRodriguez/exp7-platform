@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "checks": 9,
+  "rows": [
+    {
+      "name": "broader fixed-work proposal order deterministic",
+      "ok": true
+    },
+    {
+      "name": "conditional-key reconciliation really changes both identities",
+      "ok": true
+    },
+    {
+      "name": "actual non-atomic Best produces strict coupled improvement",
+      "ok": true
+    },
+    {
+      "name": "new generator no atlas/model writes",
+      "ok": true
+    },
+    {
+      "name": "original dependency identity readiness AND valid",
+      "ok": true
+    },
+    {
+      "name": "unvalidated alternatives remain genuine native constraint probes",
+      "ok": true
+    },
+    {
+      "name": "unsupported model not silently solved as reduced task set",
+      "ok": true
+    },
+    {
+      "name": "zero budget is not a false infeasible proof",
+      "ok": true
+    },
+    {
+      "name": "cancel unwinds and discloses source mode",
+      "ok": true
+    }
+  ],
+  "pool": {
+    "generated": 12,
+    "kept": 4,
+    "keyRepairs": 2,
+    "retimed": 6,
+    "joint": 3
+  },
+  "selected": [
+    1,
+    0,
+    0,
+    0
+  ],
+  "stats": {
+    "outerBestCalls": 1,
+    "nestedSimulatedBestCalls": 8,
+    "actionValidateCalls": 80,
+    "groupValidateCalls": 7,
+    "globalObjectiveCalls": 3,
+    "feasibleScenarioEvaluations": 3,
+    "offeredScenarios": 4,
+    "leafActions": 20,
+    "joyCount": 13,
+    "liveResourceWrites": 6,
+    "activeSimulationDepth": 0,
+    "maxSimulationDepth": 1,
+    "projectedGridSlots": 16,
+    "compressedResourceCuts": 4
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "atCST": "2026-11-07T17:09:55.327696 CST",
+  "training": {
+    "v38-root": {
+      "W": 3,
+      "L": 5
+    },
+    "v38-agenda": {
+      "L": 5,
+      "W": 1,
+      "T": 2
+    },
+    "v38-joint": {
+      "L": 7,
+      "W": 1
+    },
+    "v38-joint-no-project": {
+      "L": 5,
+      "T": 2,
+      "W": 1
+    }
+  },
+  "deployment": "No quality improvement accepted from single-pass training. Hardenedrule4/v33 remain controls; root/agenda/joint are separately frozen RESEARCH arms, not hindsightportfolio. Primarymechanistic hypothesis=rootfreedom anchoredjointtrap/earlylargegain; ALL ablations retained. No newdeploymentclaimed.",
+  "variants": [
+    "v38-root",
+    "v38-agenda",
+    "v38-joint"
+  ],
+  "batch": 4,
+  "projectContinuation": true,
+  "rule": 4,
+  "paper": "separate offlineexactboundarydiagnostic; nativecontinuation NOT claimed paperfaithful or asymptotic transfer"
+}

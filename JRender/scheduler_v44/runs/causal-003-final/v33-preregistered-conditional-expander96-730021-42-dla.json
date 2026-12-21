@@ -1,0 +1,178 @@
+{
+  "dataset": "v33-preregistered-conditional-expander96-730021",
+  "seed": 42,
+  "policy": "dla",
+  "objective": [
+    69,
+    0,
+    0,
+    0
+  ],
+  "privateObjective": [
+    70,
+    0,
+    0,
+    0
+  ],
+  "nativeBestObjective": [
+    69,
+    0,
+    0,
+    0
+  ],
+  "actualCallerMs": 5430.0378749999945,
+  "chargedPrefixMs": 12.852708999998868,
+  "chargedFullMs": 5442.890583999993,
+  "moduleMs": 5424.710667000007,
+  "auditMs": 845.915659000093,
+  "stats": {
+    "scheduler": {
+      "workspaceBestStarted": 2048,
+      "workspaceBestCompleted": 2048,
+      "workspaceBestInterrupted": 0,
+      "workspaceProbes": 164482,
+      "selectedWorkspaceFactors": 2048,
+      "agendaTurns": 2048,
+      "rootInjections": 627,
+      "generatedWorkspaceFactors": 82706,
+      "discardedFrontier": 73214,
+      "staleFrontierDiscarded": 7380,
+      "rootSeeds": 627,
+      "rootTasksVisited": 722,
+      "completedValidGoals": 1128,
+      "nonImprovingValidGoals": 1122,
+      "calendarAttempts": 1128,
+      "nativeImprovedGoals": 6,
+      "maxResidentNodes": 65,
+      "domainValuesOffered": 97824,
+      "truncatedTaskChoices": 22645,
+      "closureBranches": 165,
+      "closureSelected": 38,
+      "temporalLineageSelected": 328,
+      "temporalNativeGains": 3,
+      "maxResidentSeen": 2048,
+      "propagationCalls": 1590,
+      "reliefValuesOffered": 9346
+    },
+    "boundary": {
+      "nextStarted": 2048,
+      "nextCompleted": 2048,
+      "nextInterrupted": 0,
+      "nextErrors": 0,
+      "offers": 1128,
+      "admissionStarted": 1128,
+      "admissionCompleted": 1128,
+      "admissionInterrupted": 0,
+      "admissionErrors": 0,
+      "probes": 0,
+      "aborted": 0,
+      "continuationStarted": 1128,
+      "continuationCompleted": 1128,
+      "continuationInterrupted": 0,
+      "continuationErrors": 0,
+      "publicGains": 6,
+      "privateChanges": 152
+    },
+    "calendar": {
+      "validateCalls": 1128,
+      "deltaEvaluations": 1128,
+      "invalidDeltas": 0,
+      "staleRejected": 0,
+      "unaryChecks": 30238,
+      "dependencyChecks": 97126,
+      "slotUpdates": 38399,
+      "chunksCopied": 5688,
+      "objectiveDeltaTasks": 30238,
+      "outerStarted": 1128,
+      "outerCompleted": 1128,
+      "outerInterrupted": 0,
+      "nestedStarted": 0,
+      "nestedCompleted": 0,
+      "nestedInterrupted": 0,
+      "versionsCreated": 1129,
+      "maxResidentVersions": 3,
+      "committedTransactions": 152,
+      "resumeBuilds": 0
+    },
+    "dispatch": {
+      "started": 83832,
+      "completed": 83832,
+      "interrupted": 0,
+      "errors": 0,
+      "overlayStarted": 16970,
+      "overlayCompleted": 16970,
+      "branchStarted": 66862,
+      "branchCompleted": 66862,
+      "featureReads": 83832
+    },
+    "runner": {
+      "segments": 1,
+      "stepsStarted": 2048,
+      "stepsCompleted": 2048,
+      "stepsInterrupted": 0,
+      "stepsErrors": 0,
+      "selectedAudits": 2048,
+      "admissionAudits": 1128,
+      "publications": 6,
+      "yields": 844
+    }
+  },
+  "curve": [
+    {
+      "ms": 66.45875000000524,
+      "objective": [
+        74,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "ms": 146.62683300000208,
+      "objective": [
+        73,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "ms": 152.3617499999964,
+      "objective": [
+        72,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "ms": 202.73150000000896,
+      "objective": [
+        71,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "ms": 204.60454099999333,
+      "objective": [
+        70,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "ms": 3131.9225409999926,
+      "objective": [
+        69,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "peakHeap": 210708800,
+  "scope": "Fixed2048 completed strong native workspace steps (not identicalpolicydecisiontape); observed priorvalidLIVEseed receipt reused, NOT new LIVE IPC/wallquality/Timefoldcomparison; allnative/private/public transitions fully inline independently audited, allcosts charged."
+}

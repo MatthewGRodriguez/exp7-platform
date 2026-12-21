@@ -1,0 +1,32 @@
+{
+  "timeChicago": "2026-11-07T11:01:03.273420-06:00",
+  "files": {
+    "anytime.js": "ca6640542a9cc6f9ddf156aa5b86083a79158595efde1df4b15d7cd9bfe1e852",
+    "jfactor-calendar.js": "f6c09251b8aa58514c3ac38915a5613606a68c59d4d126e7074e658294a83302",
+    "jfactor-calendar-index-frozen.js": "f6c09251b8aa58514c3ac38915a5613606a68c59d4d126e7074e658294a83302",
+    "anytime-v25-frozen.js": "80ee4df62980a21a216e75a24d01cce9fd0c137f5187e9b2b01ab0360f652994",
+    "strict-client.mjs": "e176d4d0d5fbee04a95c6e959b6fb2ef209e603ee9f57f6d416d903f48bad0f1",
+    "strict-run.mjs": "b50063bd0fed0cd78eec4bad62191cb50df3f764c5bf641df0d33e171f75522f",
+    "server.mjs": "ac4eae07fe5e7d1677368ec3d1d6bb73356a0a7bbe9237916c1ab31700e75441",
+    "src/bench/HighQuality.java": "4d536faa9d676c19b66202d3908a3af275722ef4adfb973c2c3da4a7a1e6eb7a",
+    "comparison-data.json": "94c4d89916c24e58780223a88ddec3966d175391f9b8195d7493a27cc1c7f2ec",
+    "new-heldout.json": "e1c562a4ff516881153d94ce59915c31eb4b08a410575d1aaea79ae86c093305",
+    "HOLDOUT_FREEZE.json": "fdec3876911b55672344a8c09c27c56f159ba4376c2f24a862904530b1aac9b8",
+    "neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623",
+    "target/classes/bench/HighQuality$Constraints.class": "80ab5a87736c2b166829dbc9a5229411e5d1f9a48d1ccafe71ec65b9347b128a",
+    "target/classes/bench/HighQuality$Dependency.class": "45b3ef1e1f20fd31832465db2bb8958419841f353518d3494711e441db1221ae",
+    "target/classes/bench/HighQuality$Opt.class": "f8ce4910f4f351702f9faeb2590dd0aad3218ce034331d9c54a87b9def64ee4b",
+    "target/classes/bench/HighQuality$Difficulty.class": "3f2db20758e7b819b1660ca1dc9180ecd2c2708e620c8da810e15624946a991c",
+    "target/classes/bench/HighQuality$Task.class": "b5cab3d93b29503b84d2749fffbaa3408d5a31c3bc52d374cf9c4209d873030c",
+    "target/classes/bench/HighQuality$Plan.class": "ff9c94b3eb2a6acc7b98105d7c1e938683bf83e4a218832ee33d5a6281097b4e",
+    "target/classes/bench/HighQuality$Model.class": "a0c800fde4d859f4982287a7b03b83ea50029050d2b1191423bbb71320981692",
+    "target/classes/bench/HighQuality$Assignment.class": "f00ea8ea1838a213c320d5b9ed1263f8157bf90e03097b6df1af25153cdaadee",
+    "target/classes/bench/HighQuality$Slot.class": "100b430ace1b9dd53567622d02f4db79009da4cceae868729353f38e3d410db7",
+    "target/classes/bench/HighQuality$Resource.class": "67edaa4c4d1b34bafdf4007c3a49a385067c0aaee40c9f2eb0b9f8cb5073d765",
+    "target/classes/bench/HighQuality$Use.class": "c049e2b0c011b7ad4446a6ea0983ab1aaa305d025c3b439a10178c24d4b37616",
+    "target/classes/bench/HighQuality.class": "35f67c23093882b59f30dc852040c912710566f90cb0a0d9dbb17acf894a1ae7",
+    "target/classes/bench/HighQuality$1.class": "baa13cad37f6ab2d6998ade20bf4fe57519c3e14c79403173eee1305cd3e9c8a"
+  },
+  "plan": "6families1/5s2seeds4arms; tight128+1000continuous30sONEseed4arms; tight1281s10seeds4arms. UniformlongseedcountreducedforboundedcheckpointafterpublicAPI correctnessfix, NOT qualityselection. Public checkpoint accessible as sooncertified; publication promise independentfromcleanup. No generator/objective/config changes after initialfreeze, initialpartialrun preserved (not finalsource comparison).",
+  "baseline": "frozenv25generator+exactv26readinessindex. ActualDLA/rareRR constraint/neighborhood/factory text unchanged; onlymodelguard/protocol/watchdog instrumentation."
+}

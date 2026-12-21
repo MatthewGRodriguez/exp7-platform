@@ -1,0 +1,14 @@
+{
+  "label": "heldout-tight-128 5000 0",
+  "rows": 76,
+  "elapsedMs": 79513.711542,
+  "pids": [
+    72260,
+    72270
+  ],
+  "sampledPeakRssKiB": {
+    "72260": 296512,
+    "72270": 257136,
+    "controller": 183120
+  }
+}

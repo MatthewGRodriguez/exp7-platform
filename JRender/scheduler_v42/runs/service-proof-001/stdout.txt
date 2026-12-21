@@ -1,0 +1,21 @@
+(node:57841) TimeoutNaNWarning: NaN is not a number.
+Timeout duration was set to 1.
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(r2.complete&&r2.snapshot.accounting.segments===2&&validate(m.model,r2.assign).valid)
+
+    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v42/service-tests.mjs:1:1247 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.13.0

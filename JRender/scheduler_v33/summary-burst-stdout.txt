@@ -1,0 +1,90 @@
+{
+  "measuredCells": 25,
+  "warmupCells": 21,
+  "comparisons": {
+    "v32-burst": {
+      "total": {
+        "L": 2,
+        "W": 2
+      },
+      "perPhase": {
+        "burst5": {
+          "L": 2
+        },
+        "burstlong": {
+          "W": 2
+        }
+      }
+    },
+    "v33": {
+      "total": {
+        "W": 3
+      },
+      "perPhase": {
+        "burstablation": {
+          "W": 3
+        }
+      }
+    },
+    "timefold-dla": {
+      "total": {
+        "L": 5,
+        "W": 2
+      },
+      "perPhase": {
+        "burst5": {
+          "L": 1,
+          "W": 1
+        },
+        "burstlong": {
+          "L": 2
+        },
+        "burstablation": {
+          "L": 2,
+          "W": 1
+        }
+      }
+    },
+    "timefold-cohort-dla-2": {
+      "total": {
+        "L": 1,
+        "W": 3
+      },
+      "perPhase": {
+        "burst5": {
+          "L": 1,
+          "W": 1
+        },
+        "burstlong": {
+          "W": 2
+        }
+      }
+    }
+  },
+  "failures": [],
+  "warmupFailures": [
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "phaseFile": "burstablation",
+      "variant": "v33",
+      "error": null,
+      "commonFailure": true
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "phaseFile": "burstablation",
+      "variant": "v33-burst",
+      "error": null,
+      "commonFailure": true
+    },
+    {
+      "dataset": "v25-observed-tight-family-scaled-1000",
+      "phaseFile": "burstablation",
+      "variant": "timefold-dla",
+      "error": null,
+      "commonFailure": true
+    }
+  ],
+  "maxApiOverrunMs": 3.7081250000046566,
+  "maxCleanupOverrunMs": 6.630916000009165
+}

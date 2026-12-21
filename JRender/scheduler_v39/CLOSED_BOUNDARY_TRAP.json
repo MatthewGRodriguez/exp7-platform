@@ -1,0 +1,1019 @@
+{
+  "ok": true,
+  "checks": 25,
+  "oracle": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "baseline": [
+    8,
+    0,
+    0,
+    0
+  ],
+  "model": {
+    "id": "fourtask-open-boundary-needed-unit-only",
+    "step": 30,
+    "horizon": [
+      0,
+      3600000
+    ],
+    "diagnostics": [],
+    "resources": {
+      "R": {
+        "capacity": 1,
+        "availability": [
+          [
+            0,
+            3600000
+          ]
+        ]
+      },
+      "S": {
+        "capacity": 1,
+        "availability": [
+          [
+            0,
+            3600000
+          ]
+        ]
+      }
+    },
+    "tasks": [
+      {
+        "id": "b",
+        "needs": [],
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "options": [
+          {
+            "ref": "bold",
+            "key": "old",
+            "rank": 2,
+            "duration": 30,
+            "resources": {
+              "R": 1
+            },
+            "needs": []
+          },
+          {
+            "ref": "bnew",
+            "key": "new",
+            "rank": 0,
+            "duration": 30,
+            "resources": {
+              "S": 1
+            },
+            "needs": []
+          }
+        ]
+      },
+      {
+        "id": "a",
+        "needs": [],
+        "windows": [
+          [
+            1800000,
+            3600000
+          ]
+        ],
+        "options": [
+          {
+            "ref": "aold",
+            "key": "old",
+            "rank": 2,
+            "duration": 30,
+            "resources": {
+              "R": 1
+            },
+            "needs": [
+              "item:b#old"
+            ]
+          },
+          {
+            "ref": "anew",
+            "key": "new",
+            "rank": 0,
+            "duration": 30,
+            "resources": {
+              "S": 1
+            },
+            "needs": [
+              "item:b#new"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "d",
+        "needs": [],
+        "windows": [
+          [
+            0,
+            1800000
+          ]
+        ],
+        "options": [
+          {
+            "ref": "dold",
+            "key": "old",
+            "rank": 2,
+            "duration": 30,
+            "resources": {
+              "S": 1
+            },
+            "needs": []
+          },
+          {
+            "ref": "dnew",
+            "key": "new",
+            "rank": 0,
+            "duration": 30,
+            "resources": {
+              "R": 1
+            },
+            "needs": []
+          }
+        ]
+      },
+      {
+        "id": "c",
+        "needs": [],
+        "windows": [
+          [
+            1800000,
+            3600000
+          ]
+        ],
+        "options": [
+          {
+            "ref": "cold",
+            "key": "old",
+            "rank": 2,
+            "duration": 30,
+            "resources": {
+              "S": 1
+            },
+            "needs": [
+              "item:d#old"
+            ]
+          },
+          {
+            "ref": "cnew",
+            "key": "new",
+            "rank": 0,
+            "duration": 30,
+            "resources": {
+              "R": 1
+            },
+            "needs": [
+              "item:d#new"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "assignment": {
+    "b": {
+      "id": "b",
+      "ref": "bold",
+      "start": 0,
+      "end": 1800000,
+      "resources": {
+        "R": 1
+      }
+    },
+    "a": {
+      "id": "a",
+      "ref": "aold",
+      "start": 1800000,
+      "end": 3600000,
+      "resources": {
+        "R": 1
+      }
+    },
+    "d": {
+      "id": "d",
+      "ref": "dold",
+      "start": 0,
+      "end": 1800000,
+      "resources": {
+        "S": 1
+      }
+    },
+    "c": {
+      "id": "c",
+      "ref": "cold",
+      "start": 1800000,
+      "end": 3600000,
+      "resources": {
+        "S": 1
+      }
+    }
+  },
+  "closedLocalNeighborhoods": [
+    {
+      "group": [
+        "b",
+        "a"
+      ],
+      "count": "1",
+      "domainSizes": [
+        1,
+        1
+      ],
+      "boundaryBytes": 113,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.3454580000000078,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.6587499999999977,
+        "buildCandidateAttempts": 2,
+        "dependencyChecks": 2,
+        "resourceChecks": 7,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 1,
+        "unrankCompleted": 1,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 1,
+        "unrankMs": 0.22749999999999204,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 113,
+        "maxResidentCells": 4,
+        "maxResidentCounts": 1
+      }
+    },
+    {
+      "group": [
+        "b",
+        "d"
+      ],
+      "count": "1",
+      "domainSizes": [
+        1,
+        1
+      ],
+      "boundaryBytes": 183,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 16.874957999999992,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 16.936915999999997,
+        "buildCandidateAttempts": 2,
+        "dependencyChecks": 4,
+        "resourceChecks": 5,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 1,
+        "unrankCompleted": 1,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 1,
+        "unrankMs": 0.06766700000000014,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 183,
+        "maxResidentCells": 4,
+        "maxResidentCounts": 1
+      }
+    },
+    {
+      "group": [
+        "a",
+        "d"
+      ],
+      "count": "1",
+      "domainSizes": [
+        1,
+        1
+      ],
+      "boundaryBytes": 177,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.11504099999999085,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.13812500000000227,
+        "buildCandidateAttempts": 2,
+        "dependencyChecks": 4,
+        "resourceChecks": 5,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 1,
+        "unrankCompleted": 1,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 1,
+        "unrankMs": 0.01216600000000767,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 177,
+        "maxResidentCells": 4,
+        "maxResidentCounts": 1
+      }
+    },
+    {
+      "group": [
+        "b",
+        "a",
+        "d"
+      ],
+      "count": "1",
+      "domainSizes": [
+        2,
+        1,
+        1
+      ],
+      "boundaryBytes": 141,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.07237499999999386,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.10291599999999335,
+        "buildCandidateAttempts": 5,
+        "dependencyChecks": 7,
+        "resourceChecks": 11,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 1,
+        "unrankCompleted": 1,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 2,
+        "unrankMs": 0.015708999999986872,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 141,
+        "maxResidentCells": 4,
+        "maxResidentCounts": 2
+      }
+    },
+    {
+      "group": [
+        "b",
+        "c"
+      ],
+      "count": "1",
+      "domainSizes": [
+        1,
+        1
+      ],
+      "boundaryBytes": 177,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.06112500000000409,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.07995900000000233,
+        "buildCandidateAttempts": 2,
+        "dependencyChecks": 4,
+        "resourceChecks": 5,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 1,
+        "unrankCompleted": 1,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 1,
+        "unrankMs": 0.05558300000001282,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 177,
+        "maxResidentCells": 4,
+        "maxResidentCounts": 1
+      }
+    },
+    {
+      "group": [
+        "a",
+        "c"
+      ],
+      "count": "1",
+      "domainSizes": [
+        1,
+        1
+      ],
+      "boundaryBytes": 171,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.04220900000001393,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.05391700000001265,
+        "buildCandidateAttempts": 2,
+        "dependencyChecks": 4,
+        "resourceChecks": 5,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 1,
+        "unrankCompleted": 1,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 1,
+        "unrankMs": 0.007958999999999605,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 171,
+        "maxResidentCells": 4,
+        "maxResidentCounts": 1
+      }
+    },
+    {
+      "group": [
+        "b",
+        "a",
+        "c"
+      ],
+      "count": "1",
+      "domainSizes": [
+        1,
+        2,
+        1
+      ],
+      "boundaryBytes": 135,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.03345799999999599,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.05016599999999016,
+        "buildCandidateAttempts": 4,
+        "dependencyChecks": 7,
+        "resourceChecks": 10,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 1,
+        "unrankCompleted": 1,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 2,
+        "unrankMs": 0.01229200000000219,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 135,
+        "maxResidentCells": 4,
+        "maxResidentCounts": 1
+      }
+    },
+    {
+      "group": [
+        "d",
+        "c"
+      ],
+      "count": "1",
+      "domainSizes": [
+        1,
+        1
+      ],
+      "boundaryBytes": 113,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.026250000000004547,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.03516700000000128,
+        "buildCandidateAttempts": 2,
+        "dependencyChecks": 2,
+        "resourceChecks": 7,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 1,
+        "unrankCompleted": 1,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 1,
+        "unrankMs": 0.010625000000004547,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 113,
+        "maxResidentCells": 4,
+        "maxResidentCounts": 1
+      }
+    },
+    {
+      "group": [
+        "b",
+        "d",
+        "c"
+      ],
+      "count": "1",
+      "domainSizes": [
+        1,
+        2,
+        1
+      ],
+      "boundaryBytes": 141,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.030291000000005397,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.04249999999998977,
+        "buildCandidateAttempts": 4,
+        "dependencyChecks": 4,
+        "resourceChecks": 11,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 1,
+        "unrankCompleted": 1,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 2,
+        "unrankMs": 0.009791000000006989,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 141,
+        "maxResidentCells": 4,
+        "maxResidentCounts": 1
+      }
+    },
+    {
+      "group": [
+        "a",
+        "d",
+        "c"
+      ],
+      "count": "1",
+      "domainSizes": [
+        1,
+        1,
+        2
+      ],
+      "boundaryBytes": 135,
+      "stats": {
+        "compileStarted": 1,
+        "compileCompleted": 1,
+        "compileInterrupted": 0,
+        "compileErrors": 0,
+        "compileMs": 0.11466699999999719,
+        "probeStarted": 1,
+        "probeCompleted": 1,
+        "probeInterrupted": 0,
+        "probeErrors": 0,
+        "probeMs": 0.14995799999999804,
+        "buildCandidateAttempts": 4,
+        "dependencyChecks": 5,
+        "resourceChecks": 10,
+        "completedCounts": 1,
+        "partialCalls": 0,
+        "cacheHits": 0,
+        "cacheEvictions": 0,
+        "staleInvalidations": 0,
+        "abandonedPartial": 0,
+        "unrankStarted": 1,
+        "unrankCompleted": 1,
+        "unrankInterrupted": 0,
+        "unrankErrors": 0,
+        "unrankCandidateAttempts": 2,
+        "unrankMs": 0.01604199999999878,
+        "actionsCreated": 0,
+        "actionValidateStarted": 0,
+        "actionValidateCompleted": 0,
+        "actionValidateInterrupted": 0,
+        "actionValidateErrors": 0,
+        "actionProbeCloneValidations": 0,
+        "actionScoreStarted": 0,
+        "actionScoreCompleted": 0,
+        "actionScoreInterrupted": 0,
+        "actionScoreErrors": 0,
+        "exactBoundaryBytes": 135,
+        "maxResidentCells": 4,
+        "maxResidentCounts": 1
+      }
+    }
+  ],
+  "controls": [
+    {
+      "variant": "v33-burst",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "foundOracle": true,
+      "actualTransactions": 1,
+      "ms": 4.971709000000004,
+      "stats": {
+        "validateCalls": 1,
+        "deltaEvaluations": 1,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 4,
+        "dependencyChecks": 4,
+        "slotUpdates": 4,
+        "chunksCopied": 1,
+        "objectiveDeltaTasks": 4,
+        "outerStarted": 1,
+        "outerCompleted": 1,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 2,
+        "maxResidentVersions": 2,
+        "committedTransactions": 1,
+        "workspaceBestStarted": 4,
+        "workspaceBestCompleted": 4,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 6,
+        "selectedWorkspaceFactors": 4,
+        "agendaTurns": 4,
+        "rootInjections": 1,
+        "generatedWorkspaceFactors": 5,
+        "discardedFrontier": 0,
+        "staleFrontierDiscarded": 1,
+        "rootSeeds": 1,
+        "rootTasksVisited": 1,
+        "completedValidGoals": 1,
+        "nonImprovingValidGoals": 0,
+        "calendarAttempts": 1,
+        "nativeImprovedGoals": 1,
+        "maxResidentNodes": 3,
+        "domainValuesOffered": 10,
+        "truncatedTaskChoices": 0,
+        "closureBranches": 0,
+        "closureSelected": 0,
+        "temporalLineageSelected": 0,
+        "temporalNativeGains": 0,
+        "maxResidentSeen": 5,
+        "propagationCalls": 4,
+        "reliefValuesOffered": 4,
+        "domains": {
+          "domainBuilds": 4,
+          "unaryValues": 8,
+          "assessments": 5,
+          "certificates": 8,
+          "occupancyBuilds": 1,
+          "staleInvalidations": 0,
+          "capacityIncidences": 12,
+          "assessedValid": 1,
+          "assessedInvalid": 4,
+          "reasonCounts": {
+            "gate": 2,
+            "capacity": 4
+          },
+          "binarySupportChecks": 0,
+          "supportBuildStarted": 0,
+          "supportBuildCompleted": 0,
+          "supportBuildInterrupted": 0,
+          "supportCacheHits": 0,
+          "supportCandidatesPruned": 0,
+          "supportResidentValues": 0,
+          "maxSupportResidentValues": 0,
+          "assessmentsInterrupted": 0,
+          "assessmentErrors": 0
+        },
+        "temporal": {
+          "started": 3,
+          "completed": 3,
+          "interrupted": 0,
+          "errors": 0,
+          "failed": 2,
+          "changed": 0,
+          "unchanged": 1,
+          "edgeVisits": 6,
+          "taskVisits": 7,
+          "valueComparisons": 0,
+          "domainsIndexed": 3,
+          "valuesIndexed": 6,
+          "projectedTasks": 2,
+          "maxProjectedTasks": 2,
+          "elapsedMs": 0.5834570000000099,
+          "failReasons": {
+            "gate": 2
+          }
+        },
+        "generationInterrupted": 0,
+        "steps": 4,
+        "scheduler": {
+          "nativeVariant": "v33-burst",
+          "quantumMs": 4,
+          "yields": 1,
+          "completedSteps": 4,
+          "awaitMs": 0.4378329999999835,
+          "maxUnyieldedMs": 3.2925419999999974
+        }
+      }
+    },
+    {
+      "variant": "v37-dispatch",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "foundOracle": true,
+      "actualTransactions": 1,
+      "ms": 2.2138339999999914,
+      "stats": {
+        "validateCalls": 1,
+        "deltaEvaluations": 1,
+        "invalidDeltas": 0,
+        "staleRejected": 0,
+        "unaryChecks": 4,
+        "dependencyChecks": 4,
+        "slotUpdates": 4,
+        "chunksCopied": 1,
+        "objectiveDeltaTasks": 4,
+        "outerStarted": 1,
+        "outerCompleted": 1,
+        "outerInterrupted": 0,
+        "nestedStarted": 0,
+        "nestedCompleted": 0,
+        "nestedInterrupted": 0,
+        "versionsCreated": 2,
+        "maxResidentVersions": 2,
+        "committedTransactions": 1,
+        "workspaceBestStarted": 4,
+        "workspaceBestCompleted": 4,
+        "workspaceBestInterrupted": 0,
+        "workspaceProbes": 6,
+        "selectedWorkspaceFactors": 4,
+        "agendaTurns": 4,
+        "rootInjections": 1,
+        "generatedWorkspaceFactors": 5,
+        "discardedFrontier": 0,
+        "staleFrontierDiscarded": 1,
+        "rootSeeds": 1,
+        "rootTasksVisited": 1,
+        "completedValidGoals": 1,
+        "nonImprovingValidGoals": 0,
+        "calendarAttempts": 1,
+        "nativeImprovedGoals": 1,
+        "maxResidentNodes": 3,
+        "domainValuesOffered": 10,
+        "truncatedTaskChoices": 0,
+        "closureBranches": 0,
+        "closureSelected": 0,
+        "temporalLineageSelected": 0,
+        "temporalNativeGains": 0,
+        "maxResidentSeen": 5,
+        "propagationCalls": 4,
+        "reliefValuesOffered": 4,
+        "domains": {
+          "domainBuilds": 4,
+          "unaryValues": 8,
+          "assessments": 5,
+          "certificates": 8,
+          "occupancyBuilds": 1,
+          "staleInvalidations": 0,
+          "capacityIncidences": 12,
+          "assessedValid": 1,
+          "assessedInvalid": 4,
+          "reasonCounts": {
+            "gate": 2,
+            "capacity": 4
+          },
+          "binarySupportChecks": 0,
+          "supportBuildStarted": 0,
+          "supportBuildCompleted": 0,
+          "supportBuildInterrupted": 0,
+          "supportCacheHits": 0,
+          "supportCandidatesPruned": 0,
+          "supportResidentValues": 0,
+          "maxSupportResidentValues": 0,
+          "assessmentsInterrupted": 0,
+          "assessmentErrors": 0
+        },
+        "representation": {
+          "started": 0,
+          "completed": 0,
+          "interrupted": 0,
+          "errors": 0,
+          "fallbacks": 0,
+          "parentHits": 0,
+          "parentMisses": 0,
+          "frames": 0,
+          "deltaTasks": 0,
+          "dependencyRechecks": 0,
+          "dependencyReused": 0,
+          "orderedTaskVisits": 0,
+          "orderedSlotVisits": 0,
+          "slotUpdates": 0,
+          "chunksCopied": 0,
+          "cellBuilds": 0,
+          "cellHits": 0,
+          "cellEvictions": 0,
+          "maxResidentCells": 0,
+          "invalidations": 0,
+          "effectiveHits": 0,
+          "residentCells": 0,
+          "unaryIndexTasks": 0,
+          "frameRetention": "WeakMap keyed only by live immutable node.edits; no parent-chain references; shared persistent immutable chunks",
+          "dispatch": {
+            "started": 5,
+            "completed": 5,
+            "interrupted": 0,
+            "errors": 0,
+            "overlayStarted": 5,
+            "overlayCompleted": 5,
+            "branchStarted": 0,
+            "branchCompleted": 0,
+            "featureReads": 5,
+            "overlayThreshold": 4,
+            "rule": "original overlay iff actual edit cardinality<=globally frozen threshold; otherwise branch; no family/objective features"
+          }
+        },
+        "temporal": {
+          "started": 3,
+          "completed": 3,
+          "interrupted": 0,
+          "errors": 0,
+          "failed": 2,
+          "changed": 0,
+          "unchanged": 1,
+          "edgeVisits": 6,
+          "taskVisits": 7,
+          "valueComparisons": 0,
+          "domainsIndexed": 3,
+          "valuesIndexed": 6,
+          "projectedTasks": 2,
+          "maxProjectedTasks": 2,
+          "elapsedMs": 0.08616599999999153,
+          "failReasons": {
+            "gate": 2
+          }
+        },
+        "generationInterrupted": 0,
+        "steps": 4,
+        "scheduler": {
+          "nativeVariant": "v37-dispatch",
+          "quantumMs": 4,
+          "yields": 1,
+          "completedSteps": 4,
+          "awaitMs": 1.2023329999999817,
+          "maxUnyieldedMs": 0.7203330000000108
+        }
+      }
+    }
+  ],
+  "conclusion": "All10 proper2–3task fixedoutside neighborhoods cannot improve, while full4task joint can. Exact local counting cannot remove this coordination barrier. Test is NOT production familywitness; no globalquality/performance claim. Native baseline controls show whether preserved broader private topology can cross the boundary."
+}

@@ -1,0 +1,33 @@
+{
+  "version": 15,
+  "sha256": "9cba227d1af921b1400a632696230823a4bea581bb5ed789073aba341a68030b",
+  "bytes": 1486031,
+  "baselineV14": "019f0dcdf84b28663aa4110387384fb9f9a7f0aac89ec5114e972da69fce9763",
+  "unchangedOriginalScriptIndices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17
+  ],
+  "changedOriginalScripts": [
+    15,
+    18
+  ],
+  "originalEngineScripts0through7Exact": true,
+  "wasmFontExact": true,
+  "WASI": false,
+  "Boa": false
+}

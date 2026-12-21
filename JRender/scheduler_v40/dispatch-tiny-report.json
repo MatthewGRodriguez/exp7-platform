@@ -1,0 +1,99 @@
+{
+  "ok": true,
+  "checks": 153,
+  "rows": [
+    {
+      "model": "calendar-oracle-0",
+      "completeUnaryCartesian": 6,
+      "evaluated": 6,
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-1",
+      "completeUnaryCartesian": 4,
+      "evaluated": 4,
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-2",
+      "completeUnaryCartesian": 1,
+      "evaluated": 1,
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-3",
+      "infeasible": true,
+      "rejected": 2
+    },
+    {
+      "model": "calendar-oracle-4",
+      "completeUnaryCartesian": 16,
+      "evaluated": 16,
+      "oracle": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-5",
+      "completeUnaryCartesian": 1,
+      "evaluated": 1,
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-6",
+      "completeUnaryCartesian": 1,
+      "evaluated": 1,
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-7",
+      "completeUnaryCartesian": 1,
+      "evaluated": 1,
+      "oracle": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "calendar-oracle-8",
+      "completeUnaryCartesian": 8,
+      "evaluated": 8,
+      "oracle": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ]
+    }
+  ]
+}

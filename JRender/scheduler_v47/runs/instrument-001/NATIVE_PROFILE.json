@@ -1,0 +1,189 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "steps": 64,
+      "objective": [
+        472,
+        664,
+        0,
+        0
+      ],
+      "profile": {
+        "exclusiveMs": {
+          "runnerOther": 27.040871999999865,
+          "nativeConstructResume": 16.96645799999999,
+          "initialEligibleFullOracle": 8.815083000000016,
+          "privateIndexBuild": 15.509500000000003,
+          "nativeBestExclusive": 34.59058800000071,
+          "selectedOther": 0.17357799999911094,
+          "privateSelectedCheck": 15.528423000000373,
+          "auditLogging": 0.04174800000015466,
+          "yieldWait": 12.470456999999953,
+          "publicCertificateCheckpoint": 0.04179199999998673,
+          "privateIndexCheckpoint": 0.16920900000002348,
+          "nativeCheckpointBuild": 0.29870799999997644,
+          "checkpointEncoding": 1.9036249999999768,
+          "finalFullOracle": 8.038666999999975
+        },
+        "totalMs": 141.5887080000001,
+        "scope": "Explicit exclusive nested wall categories, no module-minus-audit attribution. nativeBestExclusive includes native topology/kernel/framework outside observer callbacks, not pure arithmetic-only kernel. Process load/import/IPC/service/caller outside this function separately unmeasured here."
+      }
+    },
+    {
+      "id": "v33-preregistered-conditional-expander96-730021",
+      "steps": 64,
+      "objective": [
+        77,
+        0,
+        0,
+        0
+      ],
+      "profile": {
+        "exclusiveMs": {
+          "runnerOther": 2.0547499999997854,
+          "nativeConstructResume": 1.1418750000000273,
+          "initialEligibleFullOracle": 0.330332999999996,
+          "privateIndexBuild": 1.0506670000000895,
+          "nativeBestExclusive": 17.75341400000002,
+          "selectedOther": 0.08046100000001388,
+          "privateSelectedCheck": 3.3416679999999133,
+          "auditLogging": 0.039290000000050895,
+          "yieldWait": 6.393334000000095,
+          "publicCertificateCheckpoint": 0.03558299999997416,
+          "privateIndexCheckpoint": 0.057999999999992724,
+          "nativeCheckpointBuild": 0.08716600000002472,
+          "checkpointEncoding": 0.36037499999997635,
+          "finalFullOracle": 0.4207499999999982
+        },
+        "totalMs": 33.14766599999996,
+        "scope": "Explicit exclusive nested wall categories, no module-minus-audit attribution. nativeBestExclusive includes native topology/kernel/framework outside observer callbacks, not pure arithmetic-only kernel. Process load/import/IPC/service/caller outside this function separately unmeasured here."
+      }
+    },
+    {
+      "id": "v27-maintenance-forkjoin-160",
+      "steps": 64,
+      "objective": [
+        300,
+        109,
+        23,
+        990
+      ],
+      "profile": {
+        "exclusiveMs": {
+          "runnerOther": 3.0663289999994277,
+          "nativeConstructResume": 2.0731660000000147,
+          "initialEligibleFullOracle": 0.26470900000003894,
+          "privateIndexBuild": 2.7027080000000296,
+          "nativeBestExclusive": 22.600584000000026,
+          "selectedOther": 0.09162800000194693,
+          "privateSelectedCheck": 3.648582999999576,
+          "auditLogging": 0.04170599999940805,
+          "admissionOther": 0.5119180000001506,
+          "transactionReplayClone": 1.8899579999994103,
+          "changedTransactionFullOracle": 3.5694590000000517,
+          "privateIndexPublicAssess": 1.0690019999998412,
+          "privateIndexCommit": 0.5953319999998712,
+          "exactReplayNativeEquality": 1.9637940000001208,
+          "publicCertificateVerify": 8.25512300000014,
+          "eligibleFullOracle": 4.326790999999844,
+          "publicationEncoding": 0.9279549999998835,
+          "publicationCallback": 4.361667999999895,
+          "eligibleCloneOnGain": 2.1105850000003556,
+          "yieldWait": 14.076501000000007,
+          "publicCertificateCheckpoint": 0.010416999999961263,
+          "privateIndexCheckpoint": 0.03662499999995816,
+          "nativeCheckpointBuild": 0.06974999999999909,
+          "checkpointEncoding": 0.09729200000003857,
+          "finalFullOracle": 0.18887499999993906
+        },
+        "totalMs": 78.55045799999994,
+        "scope": "Explicit exclusive nested wall categories, no module-minus-audit attribution. nativeBestExclusive includes native topology/kernel/framework outside observer callbacks, not pure arithmetic-only kernel. Process load/import/IPC/service/caller outside this function separately unmeasured here."
+      }
+    },
+    {
+      "id": "v25-unseen-disrupted-cross-128",
+      "steps": 64,
+      "objective": [
+        0,
+        86,
+        121,
+        24570
+      ],
+      "profile": {
+        "exclusiveMs": {
+          "runnerOther": 2.7721270000000686,
+          "nativeConstructResume": 1.481416999999965,
+          "initialEligibleFullOracle": 0.24591700000007677,
+          "privateIndexBuild": 1.7614159999999401,
+          "nativeBestExclusive": 34.30399900000009,
+          "selectedOther": 0.07283500000016829,
+          "privateSelectedCheck": 3.249085999999693,
+          "auditLogging": 0.023291000000199347,
+          "yieldWait": 10.670415999999932,
+          "admissionOther": 0.091120999999589,
+          "exactReplayNativeEquality": 0.8855830000002243,
+          "publicCertificateVerify": 1.096416999999974,
+          "eligibleFullOracle": 2.2100829999999405,
+          "transactionReplayClone": 0.2943750000000591,
+          "changedTransactionFullOracle": 0.442250999999942,
+          "privateIndexPublicAssess": 0.08625000000006366,
+          "privateIndexCommit": 0.0752500000000964,
+          "publicationEncoding": 0.13858400000003712,
+          "publicationCallback": 0.6004159999999956,
+          "eligibleCloneOnGain": 0.20408400000007987,
+          "publicCertificateCheckpoint": 0.01291599999990467,
+          "privateIndexCheckpoint": 0.03787499999998545,
+          "nativeCheckpointBuild": 0.09041600000000471,
+          "checkpointEncoding": 0.23545799999999417,
+          "finalFullOracle": 0.27337499999998727
+        },
+        "totalMs": 61.35495800000001,
+        "scope": "Explicit exclusive nested wall categories, no module-minus-audit attribution. nativeBestExclusive includes native topology/kernel/framework outside observer callbacks, not pure arithmetic-only kernel. Process load/import/IPC/service/caller outside this function separately unmeasured here."
+      }
+    },
+    {
+      "id": "v25-observed-tight-family-scaled-1000",
+      "steps": 4096,
+      "objective": [
+        416,
+        651,
+        0,
+        0
+      ],
+      "profile": {
+        "exclusiveMs": {
+          "runnerOther": 36.29785600001924,
+          "nativeConstructResume": 18.61141699999996,
+          "initialEligibleFullOracle": 9.193208000000027,
+          "privateIndexBuild": 12.542957999999999,
+          "nativeBestExclusive": 1900.8320429999667,
+          "selectedOther": 4.858033000012256,
+          "privateSelectedCheck": 943.9561590000358,
+          "auditLogging": 0.41980399998465145,
+          "yieldWait": 900.9742119999964,
+          "admissionOther": 3.264762000018891,
+          "exactReplayNativeEquality": 156.28571200000442,
+          "publicCertificateVerify": 410.504952999996,
+          "eligibleFullOracle": 1726.5309199999947,
+          "transactionReplayClone": 46.035376999999244,
+          "changedTransactionFullOracle": 352.4064210000024,
+          "privateIndexPublicAssess": 11.555953999994927,
+          "privateIndexCommit": 6.145956999996088,
+          "publicationEncoding": 22.566751999999724,
+          "publicationCallback": 326.2424119999969,
+          "eligibleCloneOnGain": 33.81204899999466,
+          "publicCertificateCheckpoint": 0.031792000000677945,
+          "privateIndexCheckpoint": 0.2027909999997064,
+          "nativeCheckpointBuild": 0.34158300000035524,
+          "checkpointEncoding": 2.0450000000000728,
+          "finalFullOracle": 8.057874999999513
+        },
+        "totalMs": 6933.716000000013,
+        "scope": "Explicit exclusive nested wall categories, no module-minus-audit attribution. nativeBestExclusive includes native topology/kernel/framework outside observer callbacks, not pure arithmetic-only kernel. Process load/import/IPC/service/caller outside this function separately unmeasured here."
+      },
+      "scope": "Actual nativeBest fixedwork exclusive timings, native decisions parity64work established; not the full30s trace and not pure kernel arithmetic. IPC/callertransport not inside module profiler."
+    }
+  ]
+}

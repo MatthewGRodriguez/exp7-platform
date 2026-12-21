@@ -1,0 +1,16 @@
+{
+  "positiveQuantityFieldsVerified": 9256,
+  "files": [
+    "comparison-data.json"
+  ],
+  "scope": "Finite input grid domains, positive integer quantities when resource field present; absent meanszero. Runtime harness checks everycase; none dropped. Final outputs independently neutral-validated; actual Timefold incremental score recomputed.",
+  "newBoundaryFromSourceAudit": "Actual JVM boundary-test reproduces shippingv17 skipping availability for PRESENTzero field outside availability, while frozenneutral+Timefold reject. Boundary fixture reported not in headtohead. Positive-field sharedsubset only; full zero-field contract reconciliation remains futurework. See BOUNDARY_REPORT.json.",
+  "otherLimits": "Selected conditional cycles may require different construction choices and remain UNKNOWN; no infeasibility claim. JFactor algorithm exact; no UI integration.",
+  "caseIds": [
+    "heldout-tight-128",
+    "heldout-branch-384",
+    "v25-unseen-disrupted-cross-128",
+    "v25-observed-tight-family-scaled-1000",
+    "v26-unseen-braided-160"
+  ]
+}

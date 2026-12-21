@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "checks": 12,
+  "rows": [
+    {
+      "name": "every non-noop static value eventually ELIGIBLE, not just offered 24",
+      "ok": true
+    },
+    {
+      "name": "independent exploration cursor JSON resumes 24",
+      "ok": true
+    },
+    {
+      "name": "caller parse/encoding prefix cost debited cumulatively 24",
+      "ok": true
+    },
+    {
+      "name": "caller overhead can exhaust budget before any native Best 24",
+      "ok": true
+    },
+    {
+      "name": "every non-noop static value eventually ELIGIBLE, not just offered 60",
+      "ok": true
+    },
+    {
+      "name": "independent exploration cursor JSON resumes 60",
+      "ok": true
+    },
+    {
+      "name": "caller parse/encoding prefix cost debited cumulatively 60",
+      "ok": true
+    },
+    {
+      "name": "caller overhead can exhaust budget before any native Best 60",
+      "ok": true
+    },
+    {
+      "name": "every non-noop static value eventually ELIGIBLE, not just offered 120",
+      "ok": true
+    },
+    {
+      "name": "independent exploration cursor JSON resumes 120",
+      "ok": true
+    },
+    {
+      "name": "caller parse/encoding prefix cost debited cumulatively 120",
+      "ok": true
+    },
+    {
+      "name": "caller overhead can exhaust budget before any native Best 120",
+      "ok": true
+    }
+  ]
+}

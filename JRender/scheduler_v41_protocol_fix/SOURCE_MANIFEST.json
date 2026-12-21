@@ -1,0 +1,59 @@
+{
+  "timeCST": "2026-11-07T18:56:50.606139",
+  "files": {
+    "CHECKPOINT.md": {
+      "sha256": "bdd6d39228b85bcce0a61734ddc1ab56bef812c95270e7f9b7bcb2283e27881b",
+      "bytes": 3049
+    },
+    "PROCESS_STATE.json": {
+      "sha256": "afd80dc659906e3f026ad97ff96e2f84e439d460bddaf0ea1256dd71b810e157",
+      "bytes": 234
+    },
+    "lease-parity.mjs": {
+      "sha256": "9748593088e13c042fc8fd3b7df2a8d5c109731e0415bbff6306f47ef012956b",
+      "bytes": 2093
+    },
+    "native-working-best.mjs": {
+      "sha256": "5aac9c34ce754f0681db176b531a657bdb2f518ecbc7d140f6e2b8f5191f1bd8",
+      "bytes": 8878
+    },
+    "proof-001/LEASE_PARITY.json": {
+      "sha256": "04fe8379aa872387f2111bffd2fbec7366fea346be4840a651d9ccddebde5c16",
+      "bytes": 502
+    },
+    "proof-001/WORKING_BEST_TESTS.json": {
+      "sha256": "7e01c3a08da231f0e32c2223e9882b41f4733db0ec3dc9237d75da4dca8932c9",
+      "bytes": 882
+    },
+    "proof-001/lease-stdout.txt": {
+      "sha256": "f6aaaa7c100a22ebe4aa89e84c3eb67be51e5253999203cd61a3e59b3014365e",
+      "bytes": 248
+    },
+    "proof-001/stdout.txt": {
+      "sha256": "81722297a0319b96f4a95300934ff236eb3d8432565f42e4f84a7860a786f380",
+      "bytes": 372
+    },
+    "proof-002/LEASE_PARITY.json": {
+      "sha256": "04fe8379aa872387f2111bffd2fbec7366fea346be4840a651d9ccddebde5c16",
+      "bytes": 502
+    },
+    "proof-002/WORKING_BEST_TESTS.json": {
+      "sha256": "ecb6706f224eb196b9d3fb3e56bb603c00364ba9771e8f4367a4b136b126cb18",
+      "bytes": 882
+    },
+    "proof-002/lease-stdout.txt": {
+      "sha256": "f6aaaa7c100a22ebe4aa89e84c3eb67be51e5253999203cd61a3e59b3014365e",
+      "bytes": 248
+    },
+    "proof-002/stdout.txt": {
+      "sha256": "e596cdf3449c5ade509bcba4e05163729e65d53ddb58b15acd7eb9a28abd2efa",
+      "bytes": 372
+    },
+    "working-best-tests.mjs": {
+      "sha256": "ab1853e1664ce9854da95e67de6db8da18ab3926a4732b3239e961e8f039b9ba",
+      "bytes": 5233
+    }
+  },
+  "dependencyCommit": "8a3a57ee2fc27963b82f995a145f5b410369da70",
+  "dependencyManifestSHA256": "d860ac7d3f035cb8e7050ab1033bdc15f8c7ae37644abf1175bd3caa3695aa3d"
+}

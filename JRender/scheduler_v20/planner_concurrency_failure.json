@@ -1,0 +1,100 @@
+{
+  "error": "Error: real planner uses actual original-engine complete-calendar worker\n    at check (file:///Users/user-rodri/Home/Dev/JRender/scheduler_v20/planner_tests.mjs:2:370)\n    at file:///Users/user-rodri/Home/Dev/JRender/scheduler_v20/planner_tests.mjs:9:308",
+  "results": [
+    {
+      "name": "15 real tabs preserve all14 original/experimental views",
+      "ok": true
+    },
+    {
+      "name": "new native planner and collab panels no initialization error",
+      "ok": true
+    },
+    {
+      "name": "Chicago DST spring gap rejected",
+      "ok": true
+    },
+    {
+      "name": "Chicago DST fall ambiguity rejected",
+      "ok": true
+    },
+    {
+      "name": "explicit DST offsets distinguish repeated local hour",
+      "ok": true
+    },
+    {
+      "name": "April Chicago correct CDT offset",
+      "ok": true
+    },
+    {
+      "name": "joint alternative/sequencing finds feasible non-top choice",
+      "ok": true
+    },
+    {
+      "name": "tiny exhaustive independent oracle matches proven objective",
+      "ok": true,
+      "enumerated": 40,
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "true greedy first fit fails where combinatorial repair succeeds",
+      "ok": true
+    },
+    {
+      "name": "independent oracle family 2",
+      "ok": true
+    },
+    {
+      "name": "independent oracle family 3",
+      "ok": true
+    },
+    {
+      "name": "independent oracle family 4",
+      "ok": true
+    },
+    {
+      "name": "exhausted supported empty domain proves infeasible",
+      "ok": true
+    },
+    {
+      "name": "budget exhaustion is unknown, never infeasible",
+      "ok": true
+    },
+    {
+      "name": "independent validator rejects precedence/overlap tampering",
+      "ok": true
+    },
+    {
+      "name": "cumulative capacity2 allows two simultaneous tasks",
+      "ok": true
+    },
+    {
+      "name": "capacity1 rejects same schedule",
+      "ok": true
+    },
+    {
+      "name": "real planner uses actual original-engine complete-calendar worker",
+      "ok": false
+    }
+  ],
+  "timings": [
+    {
+      "action": "real13-task joint solve preview",
+      "ms": 213.9031670000004,
+      "status": "optimal-proven",
+      "nodes": 23,
+      "objective": [
+        13,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "Qerrors": [],
+  "COerrors": []
+}

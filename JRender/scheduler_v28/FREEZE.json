@@ -1,0 +1,33 @@
+{
+  "timeChicago": "2026-11-07T11:37:56.640230-06:00",
+  "files": {
+    "anytime.js": "45bc49aab455044bbb0a76ec7f01b96e38e1eb64448f9c20e1e118dfe93efc16",
+    "anytime-v27-frozen.js": "ca6640542a9cc6f9ddf156aa5b86083a79158595efde1df4b15d7cd9bfe1e852",
+    "anytime-v25-frozen.js": "80ee4df62980a21a216e75a24d01cce9fd0c137f5187e9b2b01ab0360f652994",
+    "jfactor-calendar.js": "f6c09251b8aa58514c3ac38915a5613606a68c59d4d126e7074e658294a83302",
+    "jfactor-calendar-index-frozen.js": "f6c09251b8aa58514c3ac38915a5613606a68c59d4d126e7074e658294a83302",
+    "strict-client.mjs": "eaccc861fa79a1423b9cf668241ba764317d2b5b503b71a58d7803e5d70c11d4",
+    "strict-run.mjs": "bcfd47622fb7925639d83e2ac37c9a0589b582ada024c4bea391a2405f1a6bbc",
+    "server.mjs": "f881e849bc50f5519f9e78565a93143dd6cf8aaf6c7dcf030719fbb34c49ecb4",
+    "neutral.mjs": "20e5e0ad43d5515df8c67d240fe51cf6549f9658ae3e4651e66ea5b0dc7f1623",
+    "src/bench/HighQuality.java": "4d536faa9d676c19b66202d3908a3af275722ef4adfb973c2c3da4a7a1e6eb7a",
+    "comparison-data.json": "bd3df8b4aafd8d065a15ebff4c3e96e67167e5b77bbb211858b28f6b98a02928",
+    "new-heldout.json": "cf5223d54acd0617bdff309a5197012dc540e1f9a9c3ab65f2a86d616dec7fb6",
+    "HOLDOUT_FREEZE.json": "a5a64055d275c5757c5ff4b2b363352f3e1971625ce0ed787f4dfef99316e223",
+    "target/classes/bench/HighQuality$Constraints.class": "80ab5a87736c2b166829dbc9a5229411e5d1f9a48d1ccafe71ec65b9347b128a",
+    "target/classes/bench/HighQuality$Dependency.class": "45b3ef1e1f20fd31832465db2bb8958419841f353518d3494711e441db1221ae",
+    "target/classes/bench/HighQuality$Opt.class": "f8ce4910f4f351702f9faeb2590dd0aad3218ce034331d9c54a87b9def64ee4b",
+    "target/classes/bench/HighQuality$Difficulty.class": "3f2db20758e7b819b1660ca1dc9180ecd2c2708e620c8da810e15624946a991c",
+    "target/classes/bench/HighQuality$Task.class": "b5cab3d93b29503b84d2749fffbaa3408d5a31c3bc52d374cf9c4209d873030c",
+    "target/classes/bench/HighQuality$Plan.class": "ff9c94b3eb2a6acc7b98105d7c1e938683bf83e4a218832ee33d5a6281097b4e",
+    "target/classes/bench/HighQuality$Model.class": "a0c800fde4d859f4982287a7b03b83ea50029050d2b1191423bbb71320981692",
+    "target/classes/bench/HighQuality$Assignment.class": "f00ea8ea1838a213c320d5b9ed1263f8157bf90e03097b6df1af25153cdaadee",
+    "target/classes/bench/HighQuality$Slot.class": "100b430ace1b9dd53567622d02f4db79009da4cceae868729353f38e3d410db7",
+    "target/classes/bench/HighQuality$Resource.class": "67edaa4c4d1b34bafdf4007c3a49a385067c0aaee40c9f2eb0b9f8cb5073d765",
+    "target/classes/bench/HighQuality$Use.class": "c049e2b0c011b7ad4446a6ea0983ab1aaa305d025c3b439a10178c24d4b37616",
+    "target/classes/bench/HighQuality.class": "35f67c23093882b59f30dc852040c912710566f90cb0a0d9dbb17acf894a1ae7",
+    "target/classes/bench/HighQuality$1.class": "baa13cad37f6ab2d6998ade20bf4fe57519c3e14c79403173eee1305cd3e9c8a"
+  },
+  "plan": "7families1/5sONEseed5arms; tight128+tight1000+maintenance160 continuous30sTWOseeds5arms; tight1281sTENseeds5arms. SameLIVEconstructor/strictpublicationAPI/modelIPC/heap/validation/latecutoff. Priorconfigs frozenDLA/RR. No tuningafterheldoutoutcomes.",
+  "originalEngineSHA256": "c65acb90525ad8f502d785d0dc3b90dc319be0d16dbbb56b194d9023e246b87a"
+}

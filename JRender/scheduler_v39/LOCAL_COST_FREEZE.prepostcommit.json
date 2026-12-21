@@ -1,0 +1,13 @@
+{
+  "atCST": "2026-11-07T17:45:05.806526 CST",
+  "files": {
+    "native-completion.mjs": "8795f91da3cf2340d737be19287141327c71ff9e49fb1bd992a4dce4696ce045",
+    "native-completion-stream.mjs": "e2ea828cabc727431f12c3f272c70f850f4505c31c9a54801e26ee279c8819c4",
+    "native-continuation-strict.mjs": "0d91f97a164b261c52b175f805f59c7a153c360e17ab2a038340f54072338359",
+    "native-strict-run.mjs": "d1e5ee47652a03477e7e795156d5b39cd8ba33f25248dcd5a084428127b7c586",
+    "completion-cost.mjs": "310eba547cafb7186efee14115cff6a62659ffc48018bd21c13b485a6d579701",
+    "bench-data.json": "2dcfe1e0cc4899d6f68605e8b68d5bf26682fe60a620abe7dd39e2ee5505a28e"
+  },
+  "round": "finalsource rerun; previousraw/freeze preserved. No policy/query/config tuning, metadata exactCount field repaired and actual score/Validate completed/interrupted ledgers added, config schema strengthened. Allobserved profiling, no heldoutclaim.",
+  "protocol": "same24observedqueries,rotatedcount/streamorder,500ms watchdog, native-all/first-only/primitive same4ranks, allcosts explicit NOT strictIPC/globalTimefold benchmark"
+}

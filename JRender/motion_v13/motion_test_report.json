@@ -1,0 +1,584 @@
+{
+  "ok": true,
+  "checks": 140,
+  "candidateSHA256": "429a745d77f78fbdf1bedddc372dde0effb49baac3fe15c62dae33851f175ec7",
+  "results": [
+    {
+      "name": "source edge idle>hover",
+      "ok": true
+    },
+    {
+      "name": "source edge hover>idle",
+      "ok": true
+    },
+    {
+      "name": "source edge hover>pressed",
+      "ok": true
+    },
+    {
+      "name": "source edge idle>pressed",
+      "ok": true
+    },
+    {
+      "name": "source edge pressed>hover",
+      "ok": true
+    },
+    {
+      "name": "source edge pressed>idle",
+      "ok": true
+    },
+    {
+      "name": "source edge idle>focus",
+      "ok": true
+    },
+    {
+      "name": "source edge focus>idle",
+      "ok": true
+    },
+    {
+      "name": "source edge focus>pressed",
+      "ok": true
+    },
+    {
+      "name": "source edge hover>selected",
+      "ok": true
+    },
+    {
+      "name": "source edge selected>idle",
+      "ok": true
+    },
+    {
+      "name": "source edge pressed>dragging",
+      "ok": true
+    },
+    {
+      "name": "source edge dragging>invalid",
+      "ok": true
+    },
+    {
+      "name": "source edge invalid>dragging",
+      "ok": true
+    },
+    {
+      "name": "source edge dragging>drop-pending",
+      "ok": true
+    },
+    {
+      "name": "source edge drop-pending>settling",
+      "ok": true
+    },
+    {
+      "name": "source edge settling>idle",
+      "ok": true
+    },
+    {
+      "name": "source edge dragging>settling",
+      "ok": true
+    },
+    {
+      "name": "source edge invalid>settling",
+      "ok": true
+    },
+    {
+      "name": "source edge *>disabled",
+      "ok": true
+    },
+    {
+      "name": "source edge disabled>idle",
+      "ok": true
+    },
+    {
+      "name": "easing endpoints out",
+      "ok": true
+    },
+    {
+      "name": "finite curve out/0.01",
+      "ok": true
+    },
+    {
+      "name": "finite curve out/0.1",
+      "ok": true
+    },
+    {
+      "name": "finite curve out/0.25",
+      "ok": true
+    },
+    {
+      "name": "finite curve out/0.5",
+      "ok": true
+    },
+    {
+      "name": "finite curve out/0.75",
+      "ok": true
+    },
+    {
+      "name": "finite curve out/0.99",
+      "ok": true
+    },
+    {
+      "name": "easing endpoints inout",
+      "ok": true
+    },
+    {
+      "name": "finite curve inout/0.01",
+      "ok": true
+    },
+    {
+      "name": "finite curve inout/0.1",
+      "ok": true
+    },
+    {
+      "name": "finite curve inout/0.25",
+      "ok": true
+    },
+    {
+      "name": "finite curve inout/0.5",
+      "ok": true
+    },
+    {
+      "name": "finite curve inout/0.75",
+      "ok": true
+    },
+    {
+      "name": "finite curve inout/0.99",
+      "ok": true
+    },
+    {
+      "name": "easing endpoints soft",
+      "ok": true
+    },
+    {
+      "name": "finite curve soft/0.01",
+      "ok": true
+    },
+    {
+      "name": "finite curve soft/0.1",
+      "ok": true
+    },
+    {
+      "name": "finite curve soft/0.25",
+      "ok": true
+    },
+    {
+      "name": "finite curve soft/0.5",
+      "ok": true
+    },
+    {
+      "name": "finite curve soft/0.75",
+      "ok": true
+    },
+    {
+      "name": "finite curve soft/0.99",
+      "ok": true
+    },
+    {
+      "name": "easing endpoints overshoot",
+      "ok": true
+    },
+    {
+      "name": "finite curve overshoot/0.01",
+      "ok": true
+    },
+    {
+      "name": "finite curve overshoot/0.1",
+      "ok": true
+    },
+    {
+      "name": "finite curve overshoot/0.25",
+      "ok": true
+    },
+    {
+      "name": "finite curve overshoot/0.5",
+      "ok": true
+    },
+    {
+      "name": "finite curve overshoot/0.75",
+      "ok": true
+    },
+    {
+      "name": "finite curve overshoot/0.99",
+      "ok": true
+    },
+    {
+      "name": "easing endpoints linear",
+      "ok": true
+    },
+    {
+      "name": "finite curve linear/0.01",
+      "ok": true
+    },
+    {
+      "name": "finite curve linear/0.1",
+      "ok": true
+    },
+    {
+      "name": "finite curve linear/0.25",
+      "ok": true
+    },
+    {
+      "name": "finite curve linear/0.5",
+      "ok": true
+    },
+    {
+      "name": "finite curve linear/0.75",
+      "ok": true
+    },
+    {
+      "name": "finite curve linear/0.99",
+      "ok": true
+    },
+    {
+      "name": "intended overshoot retained",
+      "ok": true
+    },
+    {
+      "name": "no initial idle frames",
+      "ok": true
+    },
+    {
+      "name": "source hover120",
+      "ok": true
+    },
+    {
+      "name": "interrupt continuity",
+      "ok": true
+    },
+    {
+      "name": "press visual60",
+      "ok": true
+    },
+    {
+      "name": "pressed endpoint exact",
+      "ok": true
+    },
+    {
+      "name": "release source120",
+      "ok": true
+    },
+    {
+      "name": "leave source180 soft",
+      "ok": true
+    },
+    {
+      "name": "no transform drift after leave",
+      "ok": true
+    },
+    {
+      "name": "no settled frame work",
+      "ok": true
+    },
+    {
+      "name": "hidden pauses frames",
+      "ok": true
+    },
+    {
+      "name": "resume preserves elapsed edge",
+      "ok": true
+    },
+    {
+      "name": "reduced identity no loop",
+      "ok": true
+    },
+    {
+      "name": "reduced input no parallax",
+      "ok": true
+    },
+    {
+      "name": "finite shake ends",
+      "ok": true
+    },
+    {
+      "name": "same semantic state no reentry loop",
+      "ok": true
+    },
+    {
+      "name": "explicit reentry supported",
+      "ok": true
+    },
+    {
+      "name": "source depth projection",
+      "ok": true
+    },
+    {
+      "name": "ambient explicitly bound only",
+      "ok": true
+    },
+    {
+      "name": "ambient hidden pause",
+      "ok": true
+    },
+    {
+      "name": "ambient phase resumes without jump",
+      "ok": true
+    },
+    {
+      "name": "ambient off reduced",
+      "ok": true
+    },
+    {
+      "name": "ambient off loading",
+      "ok": true
+    },
+    {
+      "name": "no absent-layer ambient RAF",
+      "ok": true
+    },
+    {
+      "name": "untransformed hit boundary",
+      "ok": true
+    },
+    {
+      "name": "real core hit follows parallax xform",
+      "ok": true
+    },
+    {
+      "name": "reduced clears real hit xform",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 0 @0",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 1 @0",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 2 @0",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 3 @0",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 0 @16",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 1 @16",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 2 @16",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 3 @16",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 0 @60",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 1 @60",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 2 @60",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 3 @60",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 0 @100",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 1 @100",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 2 @100",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 3 @100",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 0 @120",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 1 @120",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 2 @120",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 3 @120",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 0 @200",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 1 @200",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 2 @200",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 3 @200",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 0 @399",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 1 @399",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 2 @399",
+      "ok": true
+    },
+    {
+      "name": "unchanged cue native buffer parity 3 @399",
+      "ok": true
+    },
+    {
+      "name": "intended shake endpoint clears final subpixel offset",
+      "ok": true
+    },
+    {
+      "name": "real core action fires before visual frame",
+      "ok": true
+    },
+    {
+      "name": "exact lifecycle settles with zero idle RAF",
+      "ok": true
+    },
+    {
+      "name": "leave starts bounded source edge",
+      "ok": true
+    },
+    {
+      "name": "exact lifecycle cancels hidden RAF",
+      "ok": true
+    },
+    {
+      "name": "exact lifecycle resumes unfinished edge",
+      "ok": true
+    },
+    {
+      "name": "resumed lifecycle has no idle RAF",
+      "ok": true
+    },
+    {
+      "name": "drag source edge160",
+      "ok": true
+    },
+    {
+      "name": "drag cancel240 inout with continuity",
+      "ok": true
+    },
+    {
+      "name": "cancel restores identity without residual work",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 0",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 1",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 2",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 3",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 4",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 5",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 6",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 7",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 8",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 10",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 11",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 12",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 13",
+      "ok": true
+    },
+    {
+      "name": "exact preserved script 14",
+      "ok": true
+    },
+    {
+      "name": "no pipeline banned words",
+      "ok": true
+    },
+    {
+      "name": "ASCII engine block",
+      "ok": true
+    },
+    {
+      "name": "real app retains no ambient substitute",
+      "ok": true
+    },
+    {
+      "name": "all original controller algorithms exact outside motion scheduler",
+      "ok": true
+    },
+    {
+      "name": "original proposal selftest17",
+      "ok": true
+    }
+  ],
+  "realCoreWasm": true,
+  "originalAppCPU": 20,
+  "ambient": "Legacy adapter parity plus separate slab suite: production rings visibly connected",
+  "parallax": "Legacy inverse-hit test plus separate original PX2 mapped-slab suite",
+  "unverified": [
+    "GPU pixels",
+    "hardware browser timings/style recalc",
+    "IME/composition",
+    "Blender/Moho new renders, GIFs and contrast/clipcheck on candidate"
+  ],
+  "gates": {
+    "clickEdgeMax120": true,
+    "actionNeverWaits": "Original scene callback invoked before visual transition",
+    "idleNoRAF": "Legacy ViewStates settle without frames; separate native slab ambient explicitly requires active scene frames",
+    "hiddenPause": true,
+    "reducedZeroMotion": true
+  }
+}

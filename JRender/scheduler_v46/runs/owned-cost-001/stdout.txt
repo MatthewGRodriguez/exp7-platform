@@ -1,0 +1,24 @@
+{
+  selected: 14263,
+  admissions: 947,
+  transactions: 86,
+  sameModel: 947,
+  sameAssignmentVersion: 795,
+  assignmentSameVersionDifferent: 0,
+  changedAssignment: 152
+} {
+  initialFullOracle: 8.88516700000001,
+  privateIndexBuild: 17.366625000000013,
+  lineDecode: 83.83159099975455,
+  privateIncrementalAssess: 2884.218698999941,
+  wholeModelExactEquality: 0.13945700000112993,
+  publicAssignmentExactEquality: 0.13956399998096458,
+  publicCertificateVerify: 747.2681640000101,
+  eligibleFullOracle: 5953.384,
+  transactionReconstruction: 67.43841499999871,
+  transactionFullOracle: 547.2879209999992,
+  transactionIncrementalAssessCommit: 31.310045000000173,
+  eligibleCloneOnGain: 64.22212699999727,
+  checkpointEncode: 2.4787909999995463,
+  finalFullOracle: 6.8790420000004815
+} 10509.556208

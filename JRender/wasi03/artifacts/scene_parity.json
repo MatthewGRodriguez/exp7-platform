@@ -1,0 +1,1632 @@
+{
+  "ok": true,
+  "checks": 150,
+  "format": "3 raw JRB scenes + original scene.jrbx + proper button/coin/fish JRBX roles 0/1/2",
+  "jrbxContainer": {
+    "file": "web/scene.jrbx",
+    "rc": 0,
+    "accepted": true
+  },
+  "results": [
+    {
+      "name": "ui_slab load",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "ui_slab resize",
+      "ok": true,
+      "component": 159,
+      "core": 159
+    },
+    {
+      "name": "ui_slab frame 0",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "ui_slab t=0 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 4056,
+        "sha": "44b3fef0fe40a28392c5d94de60bb0fcde03a42901cbe731c7bf93b0202d59e6"
+      },
+      "core": {
+        "len": 4056,
+        "sha": "44b3fef0fe40a28392c5d94de60bb0fcde03a42901cbe731c7bf93b0202d59e6"
+      }
+    },
+    {
+      "name": "ui_slab t=0 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      }
+    },
+    {
+      "name": "ui_slab t=0 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 3520,
+        "sha": "71f30657c2c4f2ac4c07febb21d3531e53858abfe6dfa56123dba51216847035"
+      },
+      "core": {
+        "len": 3520,
+        "sha": "71f30657c2c4f2ac4c07febb21d3531e53858abfe6dfa56123dba51216847035"
+      }
+    },
+    {
+      "name": "ui_slab t=0 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      },
+      "core": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      }
+    },
+    {
+      "name": "ui_slab t=0 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "ui_slab t=0 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 64,
+        "sha": "37baef99d6410dc5b6018edb8f4f7b525541364b69735d1f6d8846d72099be0d"
+      },
+      "core": {
+        "len": 64,
+        "sha": "37baef99d6410dc5b6018edb8f4f7b525541364b69735d1f6d8846d72099be0d"
+      }
+    },
+    {
+      "name": "ui_slab frame 16",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "ui_slab t=16 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 4056,
+        "sha": "44b3fef0fe40a28392c5d94de60bb0fcde03a42901cbe731c7bf93b0202d59e6"
+      },
+      "core": {
+        "len": 4056,
+        "sha": "44b3fef0fe40a28392c5d94de60bb0fcde03a42901cbe731c7bf93b0202d59e6"
+      }
+    },
+    {
+      "name": "ui_slab t=16 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      }
+    },
+    {
+      "name": "ui_slab t=16 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 3520,
+        "sha": "71f30657c2c4f2ac4c07febb21d3531e53858abfe6dfa56123dba51216847035"
+      },
+      "core": {
+        "len": 3520,
+        "sha": "71f30657c2c4f2ac4c07febb21d3531e53858abfe6dfa56123dba51216847035"
+      }
+    },
+    {
+      "name": "ui_slab t=16 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      },
+      "core": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      }
+    },
+    {
+      "name": "ui_slab t=16 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "ui_slab t=16 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 64,
+        "sha": "37baef99d6410dc5b6018edb8f4f7b525541364b69735d1f6d8846d72099be0d"
+      },
+      "core": {
+        "len": 64,
+        "sha": "37baef99d6410dc5b6018edb8f4f7b525541364b69735d1f6d8846d72099be0d"
+      }
+    },
+    {
+      "name": "ui_slab frame 100",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "ui_slab t=100 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 4056,
+        "sha": "44b3fef0fe40a28392c5d94de60bb0fcde03a42901cbe731c7bf93b0202d59e6"
+      },
+      "core": {
+        "len": 4056,
+        "sha": "44b3fef0fe40a28392c5d94de60bb0fcde03a42901cbe731c7bf93b0202d59e6"
+      }
+    },
+    {
+      "name": "ui_slab t=100 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      }
+    },
+    {
+      "name": "ui_slab t=100 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 3520,
+        "sha": "71f30657c2c4f2ac4c07febb21d3531e53858abfe6dfa56123dba51216847035"
+      },
+      "core": {
+        "len": 3520,
+        "sha": "71f30657c2c4f2ac4c07febb21d3531e53858abfe6dfa56123dba51216847035"
+      }
+    },
+    {
+      "name": "ui_slab t=100 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      },
+      "core": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      }
+    },
+    {
+      "name": "ui_slab t=100 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "ui_slab t=100 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 64,
+        "sha": "37baef99d6410dc5b6018edb8f4f7b525541364b69735d1f6d8846d72099be0d"
+      },
+      "core": {
+        "len": 64,
+        "sha": "37baef99d6410dc5b6018edb8f4f7b525541364b69735d1f6d8846d72099be0d"
+      }
+    },
+    {
+      "name": "ui_slab frame 1000",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "ui_slab t=1000 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 4056,
+        "sha": "44b3fef0fe40a28392c5d94de60bb0fcde03a42901cbe731c7bf93b0202d59e6"
+      },
+      "core": {
+        "len": 4056,
+        "sha": "44b3fef0fe40a28392c5d94de60bb0fcde03a42901cbe731c7bf93b0202d59e6"
+      }
+    },
+    {
+      "name": "ui_slab t=1000 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      }
+    },
+    {
+      "name": "ui_slab t=1000 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 3520,
+        "sha": "71f30657c2c4f2ac4c07febb21d3531e53858abfe6dfa56123dba51216847035"
+      },
+      "core": {
+        "len": 3520,
+        "sha": "71f30657c2c4f2ac4c07febb21d3531e53858abfe6dfa56123dba51216847035"
+      }
+    },
+    {
+      "name": "ui_slab t=1000 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      },
+      "core": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      }
+    },
+    {
+      "name": "ui_slab t=1000 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "ui_slab t=1000 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 64,
+        "sha": "37baef99d6410dc5b6018edb8f4f7b525541364b69735d1f6d8846d72099be0d"
+      },
+      "core": {
+        "len": 64,
+        "sha": "37baef99d6410dc5b6018edb8f4f7b525541364b69735d1f6d8846d72099be0d"
+      }
+    },
+    {
+      "name": "fish load",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "fish resize",
+      "ok": true,
+      "component": 159,
+      "core": 159
+    },
+    {
+      "name": "fish frame 0",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "fish t=0 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      },
+      "core": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      }
+    },
+    {
+      "name": "fish t=0 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "fish t=0 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 28160,
+        "sha": "4f994ba2312253cd331fec8565d4f43102b881a85de5c96a2010efaa9b2d28be"
+      },
+      "core": {
+        "len": 28160,
+        "sha": "4f994ba2312253cd331fec8565d4f43102b881a85de5c96a2010efaa9b2d28be"
+      }
+    },
+    {
+      "name": "fish t=0 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "6cd71e5fbee0725eb4f5d3deb8fc9fbda48cc14140eeb8ff53895fed1677ecc0"
+      },
+      "core": {
+        "len": 16,
+        "sha": "6cd71e5fbee0725eb4f5d3deb8fc9fbda48cc14140eeb8ff53895fed1677ecc0"
+      }
+    },
+    {
+      "name": "fish t=0 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "fish t=0 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      },
+      "core": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      }
+    },
+    {
+      "name": "fish frame 16",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "fish t=16 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      },
+      "core": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      }
+    },
+    {
+      "name": "fish t=16 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "fish t=16 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 28160,
+        "sha": "4f994ba2312253cd331fec8565d4f43102b881a85de5c96a2010efaa9b2d28be"
+      },
+      "core": {
+        "len": 28160,
+        "sha": "4f994ba2312253cd331fec8565d4f43102b881a85de5c96a2010efaa9b2d28be"
+      }
+    },
+    {
+      "name": "fish t=16 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "6cd71e5fbee0725eb4f5d3deb8fc9fbda48cc14140eeb8ff53895fed1677ecc0"
+      },
+      "core": {
+        "len": 16,
+        "sha": "6cd71e5fbee0725eb4f5d3deb8fc9fbda48cc14140eeb8ff53895fed1677ecc0"
+      }
+    },
+    {
+      "name": "fish t=16 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "fish t=16 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      },
+      "core": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      }
+    },
+    {
+      "name": "fish frame 100",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "fish t=100 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      },
+      "core": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      }
+    },
+    {
+      "name": "fish t=100 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "fish t=100 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 28160,
+        "sha": "4f994ba2312253cd331fec8565d4f43102b881a85de5c96a2010efaa9b2d28be"
+      },
+      "core": {
+        "len": 28160,
+        "sha": "4f994ba2312253cd331fec8565d4f43102b881a85de5c96a2010efaa9b2d28be"
+      }
+    },
+    {
+      "name": "fish t=100 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "6cd71e5fbee0725eb4f5d3deb8fc9fbda48cc14140eeb8ff53895fed1677ecc0"
+      },
+      "core": {
+        "len": 16,
+        "sha": "6cd71e5fbee0725eb4f5d3deb8fc9fbda48cc14140eeb8ff53895fed1677ecc0"
+      }
+    },
+    {
+      "name": "fish t=100 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "fish t=100 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      },
+      "core": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      }
+    },
+    {
+      "name": "fish frame 1000",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "fish t=1000 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      },
+      "core": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      }
+    },
+    {
+      "name": "fish t=1000 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "fish t=1000 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 28160,
+        "sha": "4f994ba2312253cd331fec8565d4f43102b881a85de5c96a2010efaa9b2d28be"
+      },
+      "core": {
+        "len": 28160,
+        "sha": "4f994ba2312253cd331fec8565d4f43102b881a85de5c96a2010efaa9b2d28be"
+      }
+    },
+    {
+      "name": "fish t=1000 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "6cd71e5fbee0725eb4f5d3deb8fc9fbda48cc14140eeb8ff53895fed1677ecc0"
+      },
+      "core": {
+        "len": 16,
+        "sha": "6cd71e5fbee0725eb4f5d3deb8fc9fbda48cc14140eeb8ff53895fed1677ecc0"
+      }
+    },
+    {
+      "name": "fish t=1000 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "fish t=1000 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      },
+      "core": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      }
+    },
+    {
+      "name": "coin load",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "coin resize",
+      "ok": true,
+      "component": 159,
+      "core": 159
+    },
+    {
+      "name": "coin frame 0",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "coin t=0 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      },
+      "core": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      }
+    },
+    {
+      "name": "coin t=0 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "coin t=0 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 8000,
+        "sha": "e44469fa5db0d080baaf7bde4f49f9a5e48e366e491c90836d37a7baf2f2bcbc"
+      },
+      "core": {
+        "len": 8000,
+        "sha": "e44469fa5db0d080baaf7bde4f49f9a5e48e366e491c90836d37a7baf2f2bcbc"
+      }
+    },
+    {
+      "name": "coin t=0 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "a652d1795e8e41331445295e990ff7d835a1961e929ef5c46c3a33a103e38ef0"
+      },
+      "core": {
+        "len": 16,
+        "sha": "a652d1795e8e41331445295e990ff7d835a1961e929ef5c46c3a33a103e38ef0"
+      }
+    },
+    {
+      "name": "coin t=0 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "coin t=0 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      },
+      "core": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      }
+    },
+    {
+      "name": "coin frame 16",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "coin t=16 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      },
+      "core": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      }
+    },
+    {
+      "name": "coin t=16 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "coin t=16 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 8000,
+        "sha": "e44469fa5db0d080baaf7bde4f49f9a5e48e366e491c90836d37a7baf2f2bcbc"
+      },
+      "core": {
+        "len": 8000,
+        "sha": "e44469fa5db0d080baaf7bde4f49f9a5e48e366e491c90836d37a7baf2f2bcbc"
+      }
+    },
+    {
+      "name": "coin t=16 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "a652d1795e8e41331445295e990ff7d835a1961e929ef5c46c3a33a103e38ef0"
+      },
+      "core": {
+        "len": 16,
+        "sha": "a652d1795e8e41331445295e990ff7d835a1961e929ef5c46c3a33a103e38ef0"
+      }
+    },
+    {
+      "name": "coin t=16 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "coin t=16 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      },
+      "core": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      }
+    },
+    {
+      "name": "coin frame 100",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "coin t=100 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      },
+      "core": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      }
+    },
+    {
+      "name": "coin t=100 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "coin t=100 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 8000,
+        "sha": "e44469fa5db0d080baaf7bde4f49f9a5e48e366e491c90836d37a7baf2f2bcbc"
+      },
+      "core": {
+        "len": 8000,
+        "sha": "e44469fa5db0d080baaf7bde4f49f9a5e48e366e491c90836d37a7baf2f2bcbc"
+      }
+    },
+    {
+      "name": "coin t=100 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "a652d1795e8e41331445295e990ff7d835a1961e929ef5c46c3a33a103e38ef0"
+      },
+      "core": {
+        "len": 16,
+        "sha": "a652d1795e8e41331445295e990ff7d835a1961e929ef5c46c3a33a103e38ef0"
+      }
+    },
+    {
+      "name": "coin t=100 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "coin t=100 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      },
+      "core": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      }
+    },
+    {
+      "name": "coin frame 1000",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "coin t=1000 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      },
+      "core": {
+        "len": 152,
+        "sha": "0761debf2204c267b050b8f66d3f9694abe84eab0e1f5c2fcb3fadae44a8efd1"
+      }
+    },
+    {
+      "name": "coin t=1000 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "core": {
+        "len": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "coin t=1000 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 8000,
+        "sha": "e44469fa5db0d080baaf7bde4f49f9a5e48e366e491c90836d37a7baf2f2bcbc"
+      },
+      "core": {
+        "len": 8000,
+        "sha": "e44469fa5db0d080baaf7bde4f49f9a5e48e366e491c90836d37a7baf2f2bcbc"
+      }
+    },
+    {
+      "name": "coin t=1000 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "a652d1795e8e41331445295e990ff7d835a1961e929ef5c46c3a33a103e38ef0"
+      },
+      "core": {
+        "len": 16,
+        "sha": "a652d1795e8e41331445295e990ff7d835a1961e929ef5c46c3a33a103e38ef0"
+      }
+    },
+    {
+      "name": "coin t=1000 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      },
+      "core": {
+        "len": 80,
+        "sha": "06df25f1ec8e3b9dca88457c1a8c98ac3859b95cd18a33c7e57da29be7182de0"
+      }
+    },
+    {
+      "name": "coin t=1000 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      },
+      "core": {
+        "len": 32,
+        "sha": "d4675e4198ffee91e6318858714f6833845d983fb9e3ddbfbd349c246a5f6605"
+      }
+    },
+    {
+      "name": "scene-jrbx load",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "scene-jrbx resize",
+      "ok": true,
+      "component": 159,
+      "core": 159
+    },
+    {
+      "name": "scene-jrbx frame 0",
+      "ok": true,
+      "component": 144,
+      "core": 144
+    },
+    {
+      "name": "scene-jrbx t=0 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 1085528,
+        "sha": "e785a1a698055376d5476d9be33cbe1ca045acafc2b2f842d2e910a63b0b6f1a"
+      },
+      "core": {
+        "len": 1085528,
+        "sha": "e785a1a698055376d5476d9be33cbe1ca045acafc2b2f842d2e910a63b0b6f1a"
+      }
+    },
+    {
+      "name": "scene-jrbx t=0 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      }
+    },
+    {
+      "name": "scene-jrbx t=0 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 40000,
+        "sha": "cefdb3938fe0a6c02896e02d2ac680fe7b5a10963536f592e6ea55c37f0330d1"
+      },
+      "core": {
+        "len": 40000,
+        "sha": "cefdb3938fe0a6c02896e02d2ac680fe7b5a10963536f592e6ea55c37f0330d1"
+      }
+    },
+    {
+      "name": "scene-jrbx t=0 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      },
+      "core": {
+        "len": 16,
+        "sha": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      }
+    },
+    {
+      "name": "scene-jrbx t=0 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 9200,
+        "sha": "f7d9e643013f10e21d01042d8e3ad6605bce6a39746b8794f47aefd2e0179440"
+      },
+      "core": {
+        "len": 9200,
+        "sha": "f7d9e643013f10e21d01042d8e3ad6605bce6a39746b8794f47aefd2e0179440"
+      }
+    },
+    {
+      "name": "scene-jrbx t=0 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 4288,
+        "sha": "1dc9825b25220286c280f4d5f2be8dc1db0bfe6f21fa1b12a524d5b0d436fdad"
+      },
+      "core": {
+        "len": 4288,
+        "sha": "1dc9825b25220286c280f4d5f2be8dc1db0bfe6f21fa1b12a524d5b0d436fdad"
+      }
+    },
+    {
+      "name": "scene-jrbx frame 16",
+      "ok": true,
+      "component": 144,
+      "core": 144
+    },
+    {
+      "name": "scene-jrbx t=16 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 1085528,
+        "sha": "e785a1a698055376d5476d9be33cbe1ca045acafc2b2f842d2e910a63b0b6f1a"
+      },
+      "core": {
+        "len": 1085528,
+        "sha": "e785a1a698055376d5476d9be33cbe1ca045acafc2b2f842d2e910a63b0b6f1a"
+      }
+    },
+    {
+      "name": "scene-jrbx t=16 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      }
+    },
+    {
+      "name": "scene-jrbx t=16 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 40000,
+        "sha": "cefdb3938fe0a6c02896e02d2ac680fe7b5a10963536f592e6ea55c37f0330d1"
+      },
+      "core": {
+        "len": 40000,
+        "sha": "cefdb3938fe0a6c02896e02d2ac680fe7b5a10963536f592e6ea55c37f0330d1"
+      }
+    },
+    {
+      "name": "scene-jrbx t=16 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      },
+      "core": {
+        "len": 16,
+        "sha": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      }
+    },
+    {
+      "name": "scene-jrbx t=16 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 9200,
+        "sha": "ce5b5f61c6ed366f762a54a1699ce14d87ab2f788a979589a306bb6388458648"
+      },
+      "core": {
+        "len": 9200,
+        "sha": "ce5b5f61c6ed366f762a54a1699ce14d87ab2f788a979589a306bb6388458648"
+      }
+    },
+    {
+      "name": "scene-jrbx t=16 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 4288,
+        "sha": "1dc9825b25220286c280f4d5f2be8dc1db0bfe6f21fa1b12a524d5b0d436fdad"
+      },
+      "core": {
+        "len": 4288,
+        "sha": "1dc9825b25220286c280f4d5f2be8dc1db0bfe6f21fa1b12a524d5b0d436fdad"
+      }
+    },
+    {
+      "name": "scene-jrbx frame 100",
+      "ok": true,
+      "component": 144,
+      "core": 144
+    },
+    {
+      "name": "scene-jrbx t=100 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 1085528,
+        "sha": "e785a1a698055376d5476d9be33cbe1ca045acafc2b2f842d2e910a63b0b6f1a"
+      },
+      "core": {
+        "len": 1085528,
+        "sha": "e785a1a698055376d5476d9be33cbe1ca045acafc2b2f842d2e910a63b0b6f1a"
+      }
+    },
+    {
+      "name": "scene-jrbx t=100 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      }
+    },
+    {
+      "name": "scene-jrbx t=100 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 40000,
+        "sha": "cefdb3938fe0a6c02896e02d2ac680fe7b5a10963536f592e6ea55c37f0330d1"
+      },
+      "core": {
+        "len": 40000,
+        "sha": "cefdb3938fe0a6c02896e02d2ac680fe7b5a10963536f592e6ea55c37f0330d1"
+      }
+    },
+    {
+      "name": "scene-jrbx t=100 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      },
+      "core": {
+        "len": 16,
+        "sha": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      }
+    },
+    {
+      "name": "scene-jrbx t=100 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 9200,
+        "sha": "72a24d7ff7cda63e6bef175e2b7807bcc8c5272842eb77fc8fabe17dfdc4fd04"
+      },
+      "core": {
+        "len": 9200,
+        "sha": "72a24d7ff7cda63e6bef175e2b7807bcc8c5272842eb77fc8fabe17dfdc4fd04"
+      }
+    },
+    {
+      "name": "scene-jrbx t=100 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 4288,
+        "sha": "1dc9825b25220286c280f4d5f2be8dc1db0bfe6f21fa1b12a524d5b0d436fdad"
+      },
+      "core": {
+        "len": 4288,
+        "sha": "1dc9825b25220286c280f4d5f2be8dc1db0bfe6f21fa1b12a524d5b0d436fdad"
+      }
+    },
+    {
+      "name": "scene-jrbx frame 1000",
+      "ok": true,
+      "component": 144,
+      "core": 144
+    },
+    {
+      "name": "scene-jrbx t=1000 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 1085528,
+        "sha": "e785a1a698055376d5476d9be33cbe1ca045acafc2b2f842d2e910a63b0b6f1a"
+      },
+      "core": {
+        "len": 1085528,
+        "sha": "e785a1a698055376d5476d9be33cbe1ca045acafc2b2f842d2e910a63b0b6f1a"
+      }
+    },
+    {
+      "name": "scene-jrbx t=1000 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "a206b122dc89a7d1d3fe80a840bc6438840b1d0219109fb108fa4dd3554e095e"
+      }
+    },
+    {
+      "name": "scene-jrbx t=1000 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 40000,
+        "sha": "cefdb3938fe0a6c02896e02d2ac680fe7b5a10963536f592e6ea55c37f0330d1"
+      },
+      "core": {
+        "len": 40000,
+        "sha": "cefdb3938fe0a6c02896e02d2ac680fe7b5a10963536f592e6ea55c37f0330d1"
+      }
+    },
+    {
+      "name": "scene-jrbx t=1000 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      },
+      "core": {
+        "len": 16,
+        "sha": "13852a0b584d333002b8c28f5265f4a53fbc7b4b46a1358060e5b8afd0cc2234"
+      }
+    },
+    {
+      "name": "scene-jrbx t=1000 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 9200,
+        "sha": "a0bf1dc4cbbc7faffa2fae412cf19206bf5a9afae000d9fe941d49e71168250c"
+      },
+      "core": {
+        "len": 9200,
+        "sha": "a0bf1dc4cbbc7faffa2fae412cf19206bf5a9afae000d9fe941d49e71168250c"
+      }
+    },
+    {
+      "name": "scene-jrbx t=1000 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 4288,
+        "sha": "1dc9825b25220286c280f4d5f2be8dc1db0bfe6f21fa1b12a524d5b0d436fdad"
+      },
+      "core": {
+        "len": 4288,
+        "sha": "1dc9825b25220286c280f4d5f2be8dc1db0bfe6f21fa1b12a524d5b0d436fdad"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx load",
+      "ok": true,
+      "component": 0,
+      "core": 0
+    },
+    {
+      "name": "button-coin-fish-jrbx resize",
+      "ok": true,
+      "component": 159,
+      "core": 159
+    },
+    {
+      "name": "button-coin-fish-jrbx frame 0",
+      "ok": true,
+      "component": 144,
+      "core": 144
+    },
+    {
+      "name": "button-coin-fish-jrbx t=0 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 325468,
+        "sha": "eb02ffee63f818f0225585d63108f676b716c58e43aaa6c0e9d40b2ee27a04e2"
+      },
+      "core": {
+        "len": 325468,
+        "sha": "eb02ffee63f818f0225585d63108f676b716c58e43aaa6c0e9d40b2ee27a04e2"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=0 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=0 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 37120,
+        "sha": "af58067c570c89fdd520ce396f629fd91d82416c40edc220fd561dab83052b51"
+      },
+      "core": {
+        "len": 37120,
+        "sha": "af58067c570c89fdd520ce396f629fd91d82416c40edc220fd561dab83052b51"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=0 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      },
+      "core": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=0 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 9200,
+        "sha": "64a51c619ca31f681195d4dc4fa0eac25201ff147d3c89679068c4f3645905d6"
+      },
+      "core": {
+        "len": 9200,
+        "sha": "64a51c619ca31f681195d4dc4fa0eac25201ff147d3c89679068c4f3645905d6"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=0 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 4288,
+        "sha": "adac2867b1f7d1cf7c8b8968c6f2790e9ac99bb28f1dac89a822898e112a8abf"
+      },
+      "core": {
+        "len": 4288,
+        "sha": "adac2867b1f7d1cf7c8b8968c6f2790e9ac99bb28f1dac89a822898e112a8abf"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx frame 16",
+      "ok": true,
+      "component": 144,
+      "core": 144
+    },
+    {
+      "name": "button-coin-fish-jrbx t=16 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 325468,
+        "sha": "eb02ffee63f818f0225585d63108f676b716c58e43aaa6c0e9d40b2ee27a04e2"
+      },
+      "core": {
+        "len": 325468,
+        "sha": "eb02ffee63f818f0225585d63108f676b716c58e43aaa6c0e9d40b2ee27a04e2"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=16 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=16 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 37120,
+        "sha": "af58067c570c89fdd520ce396f629fd91d82416c40edc220fd561dab83052b51"
+      },
+      "core": {
+        "len": 37120,
+        "sha": "af58067c570c89fdd520ce396f629fd91d82416c40edc220fd561dab83052b51"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=16 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      },
+      "core": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=16 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 9200,
+        "sha": "ac8fe897db7759b5c945733cd501e8386bd7b08b734a58ad31df1c2d03425476"
+      },
+      "core": {
+        "len": 9200,
+        "sha": "ac8fe897db7759b5c945733cd501e8386bd7b08b734a58ad31df1c2d03425476"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=16 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 4288,
+        "sha": "adac2867b1f7d1cf7c8b8968c6f2790e9ac99bb28f1dac89a822898e112a8abf"
+      },
+      "core": {
+        "len": 4288,
+        "sha": "adac2867b1f7d1cf7c8b8968c6f2790e9ac99bb28f1dac89a822898e112a8abf"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx frame 100",
+      "ok": true,
+      "component": 144,
+      "core": 144
+    },
+    {
+      "name": "button-coin-fish-jrbx t=100 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 325468,
+        "sha": "eb02ffee63f818f0225585d63108f676b716c58e43aaa6c0e9d40b2ee27a04e2"
+      },
+      "core": {
+        "len": 325468,
+        "sha": "eb02ffee63f818f0225585d63108f676b716c58e43aaa6c0e9d40b2ee27a04e2"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=100 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=100 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 37120,
+        "sha": "af58067c570c89fdd520ce396f629fd91d82416c40edc220fd561dab83052b51"
+      },
+      "core": {
+        "len": 37120,
+        "sha": "af58067c570c89fdd520ce396f629fd91d82416c40edc220fd561dab83052b51"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=100 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      },
+      "core": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=100 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 9200,
+        "sha": "9e8560986ba44516139598b7892e31a7d9511621e8894e656330a130018ef01d"
+      },
+      "core": {
+        "len": 9200,
+        "sha": "9e8560986ba44516139598b7892e31a7d9511621e8894e656330a130018ef01d"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=100 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 4288,
+        "sha": "adac2867b1f7d1cf7c8b8968c6f2790e9ac99bb28f1dac89a822898e112a8abf"
+      },
+      "core": {
+        "len": 4288,
+        "sha": "adac2867b1f7d1cf7c8b8968c6f2790e9ac99bb28f1dac89a822898e112a8abf"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx frame 1000",
+      "ok": true,
+      "component": 144,
+      "core": 144
+    },
+    {
+      "name": "button-coin-fish-jrbx t=1000 buffer 0",
+      "ok": true,
+      "component": {
+        "len": 325468,
+        "sha": "eb02ffee63f818f0225585d63108f676b716c58e43aaa6c0e9d40b2ee27a04e2"
+      },
+      "core": {
+        "len": 325468,
+        "sha": "eb02ffee63f818f0225585d63108f676b716c58e43aaa6c0e9d40b2ee27a04e2"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=1000 buffer 1",
+      "ok": true,
+      "component": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      },
+      "core": {
+        "len": 1824,
+        "sha": "b65057e3a17ddf35f19ed4d56307213bdfa4d8924e1b2e1e4c8657ec13ea483f"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=1000 buffer 2",
+      "ok": true,
+      "component": {
+        "len": 37120,
+        "sha": "af58067c570c89fdd520ce396f629fd91d82416c40edc220fd561dab83052b51"
+      },
+      "core": {
+        "len": 37120,
+        "sha": "af58067c570c89fdd520ce396f629fd91d82416c40edc220fd561dab83052b51"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=1000 buffer 3",
+      "ok": true,
+      "component": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      },
+      "core": {
+        "len": 16,
+        "sha": "46d8aaed7ffcbd52b3bd096234638546b1dfb33795623f6c6e9a66356c63c271"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=1000 buffer 5",
+      "ok": true,
+      "component": {
+        "len": 9200,
+        "sha": "c3304c572f5d81b0491f66975199e8150ade9dbc88b7e4d65b0bcd345669c957"
+      },
+      "core": {
+        "len": 9200,
+        "sha": "c3304c572f5d81b0491f66975199e8150ade9dbc88b7e4d65b0bcd345669c957"
+      }
+    },
+    {
+      "name": "button-coin-fish-jrbx t=1000 buffer 6",
+      "ok": true,
+      "component": {
+        "len": 4288,
+        "sha": "adac2867b1f7d1cf7c8b8968c6f2790e9ac99bb28f1dac89a822898e112a8abf"
+      },
+      "core": {
+        "len": 4288,
+        "sha": "adac2867b1f7d1cf7c8b8968c6f2790e9ac99bb28f1dac89a822898e112a8abf"
+      }
+    }
+  ]
+}

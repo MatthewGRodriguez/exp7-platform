@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "checks": 3,
+  "rows": [
+    {
+      "variant": "v34",
+      "immediate": false,
+      "pids": [
+        89983,
+        89993
+      ],
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "errorExpectedFromKilledService": "serviceexit null SIGTERM",
+      "apiResponseMs": 81.07987500000002
+    },
+    {
+      "variant": "timefold-cohort-dla-2",
+      "immediate": false,
+      "pids": [
+        89998,
+        90008
+      ],
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "errorExpectedFromKilledService": "serviceexit 143 null",
+      "apiResponseMs": 74.82137499999999
+    },
+    {
+      "variant": "v34",
+      "immediate": true,
+      "pids": [
+        90013,
+        90023
+      ],
+      "objective": [
+        64,
+        83,
+        0,
+        0
+      ],
+      "errorExpectedFromKilledService": "serviceexit null SIGTERM",
+      "apiResponseMs": 52.829791000000114
+    }
+  ]
+}

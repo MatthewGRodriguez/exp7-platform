@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "atCST": "2026-11-07T17:58:49.776304 CST",
+  "amendments": [
+    {
+      "freeze": "LOCAL_COST_FREEZE.json",
+      "file": "native-strict-run.mjs",
+      "old": "d1e5ee47652a03477e7e795156d5b39cd8ba33f25248dcd5a084428127b7c586",
+      "new": "511915b595ad3fefb99b60756435a7775fc409f9142638c0347448573bbb2769",
+      "reason": "Make hardened-only scope string accurately distinguish no newpolicy. No counting/profile/searchdecision code changed; native-strict-run not imported by cost profilers. Fixedwork strictschema tests rerun. Not a performance-dependent tuning amendment."
+    },
+    {
+      "freeze": "FACTOR_COST_FREEZE.json",
+      "file": "native-strict-run.mjs",
+      "old": "d1e5ee47652a03477e7e795156d5b39cd8ba33f25248dcd5a084428127b7c586",
+      "new": "511915b595ad3fefb99b60756435a7775fc409f9142638c0347448573bbb2769",
+      "reason": "Make hardened-only scope string accurately distinguish no newpolicy. No counting/profile/searchdecision code changed; native-strict-run not imported by cost profilers. Fixedwork strictschema tests rerun. Not a performance-dependent tuning amendment."
+    }
+  ],
+  "referenceHashes": {
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2",
+    "native-dispatch.mjs": "327da492aa0c84fb0de7235cd4c26fa512e537ac3118b1b55a8d308a117ccdfb",
+    "native-continuation.mjs": "bf8f6c25bc50ebd11e09dec181937b097198632f0612e9f4d1a6d23417236f55"
+  },
+  "frozenTrackedDirsUnchanged": [
+    "scheduler_v38",
+    "scheduler_v37",
+    "scheduler_v33",
+    "scheduler_v30"
+  ]
+}

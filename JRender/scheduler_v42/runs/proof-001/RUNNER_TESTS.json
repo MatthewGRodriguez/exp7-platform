@@ -1,0 +1,111 @@
+{
+  "ok": true,
+  "checks": 704,
+  "rows": [
+    {
+      "model": "calendar-oracle-0",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "completedCalls": 64,
+      "callerMs": 21.072708000000006,
+      "moduleMs": 20.902915999999976,
+      "resumeAdministrativeMs": 0.21333400000000324
+    },
+    {
+      "model": "calendar-oracle-1",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "completedCalls": 64,
+      "callerMs": 1.4926670000000115,
+      "moduleMs": 1.481459000000001,
+      "resumeAdministrativeMs": 0.1353330000000028
+    },
+    {
+      "model": "calendar-oracle-2",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "completedCalls": 64,
+      "callerMs": 0.6770000000000209,
+      "moduleMs": 0.6673750000000211,
+      "resumeAdministrativeMs": 0.10883400000000165
+    },
+    {
+      "model": "calendar-oracle-4",
+      "objective": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "completedCalls": 64,
+      "callerMs": 3.5010830000000226,
+      "moduleMs": 3.493249999999989,
+      "resumeAdministrativeMs": 0.13150000000001683
+    },
+    {
+      "model": "calendar-oracle-5",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "completedCalls": 64,
+      "callerMs": 0.5847919999999931,
+      "moduleMs": 0.578125,
+      "resumeAdministrativeMs": 0.1230419999999981
+    },
+    {
+      "model": "calendar-oracle-6",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "completedCalls": 64,
+      "callerMs": 0.6351669999999956,
+      "moduleMs": 0.6295420000000149,
+      "resumeAdministrativeMs": 0.11679199999997536
+    },
+    {
+      "model": "calendar-oracle-7",
+      "objective": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "completedCalls": 64,
+      "callerMs": 0.6835000000000093,
+      "moduleMs": 0.678416999999996,
+      "resumeAdministrativeMs": 0.12699999999998113
+    },
+    {
+      "model": "calendar-oracle-8",
+      "objective": [
+        1099511627775,
+        0,
+        1,
+        34359738338
+      ],
+      "completedCalls": 64,
+      "callerMs": 1.1815420000000074,
+      "moduleMs": 1.1680839999999932,
+      "resumeAdministrativeMs": 0.11608300000000327
+    }
+  ],
+  "scope": "512samecompletedcall trace parity on8tinyfixtures, malformedmissing/negative histories, requiredactualcallercharge, JSONrestarts/deep131, cancellation/incumbent/noalias/rawlease/reentry/unsupporteddependency"
+}

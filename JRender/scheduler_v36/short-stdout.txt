@@ -1,0 +1,16 @@
+WARM 42
+heldout-tight-128 1000 0 48
+v25-unseen-disrupted-cross-128 1000 0 54
+v25-observed-tight-family-scaled-1000 1000 0 60
+v27-maintenance-forkjoin-160 1000 0 66
+v28-dualgate-cohort-chain96 1000 0 72
+v33-preregistered-conditional-expander96-730021 1000 0 78
+v33-preregistered-conditional-expander96-730033 1000 0 84
+v25-unseen-disrupted-cross-128 1000 1 90
+v25-observed-tight-family-scaled-1000 1000 1 96
+v27-maintenance-forkjoin-160 1000 1 102
+v28-dualgate-cohort-chain96 1000 1 108
+v33-preregistered-conditional-expander96-730021 1000 1 114
+v33-preregistered-conditional-expander96-730033 1000 1 120
+heldout-tight-128 1000 1 126
+COMPLETE 126

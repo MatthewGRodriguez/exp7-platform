@@ -1,0 +1,14 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< local.exp7:timefold-benchmark >--------------------
+[INFO] Building timefold-benchmark 1
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ timefold-benchmark ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.508 s
+[INFO] Finished at: 2026-11-07T01:44:17-06:00
+[INFO] ------------------------------------------------------------------------

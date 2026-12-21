@@ -1,0 +1,7 @@
+smoke heldout-tight-128 71 working-best [58,83,0,0] ok
+smoke heldout-tight-128 71 v37-dispatch [58,83,0,0] ok
+smoke heldout-tight-128 71 v33-burst [58,83,0,0] ok
+smoke heldout-tight-128 71 v18-live [50,88,0,0] ok
+smoke heldout-tight-128 71 v20-live [50,88,0,0] ok
+smoke heldout-tight-128 71 timefold-dla [54,88,0,0] ok
+smoke heldout-tight-128 71 timefold-cohort-dla-2 [49,85,0,0] ok

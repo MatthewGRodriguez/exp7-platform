@@ -1,0 +1,18 @@
+{
+  "timeCST": "2026-11-07T18:43:15.765933",
+  "files": {
+    "native-relational-query.mjs": "5ca2c8d21e181872838ac8624763f963e4818f4c815954d00dbd3871ffac3dd6",
+    "native-relational-group.mjs": "728be70a2ad8f88ca5ed32dbbb0ba41554afa80a9dee9861c91d14b266247145",
+    "relational-tests.mjs": "ce3ea1cbab0f7746d3e3c54b9cd1a57ef123e0f98efc3090823460fcd67a66c7",
+    "relational-extra.mjs": "c44964e6d94c3d3745060ba5a5b30811b17aa3ce5d33d43e7620750a92bcae38",
+    "relational-cost.mjs": "d5202955df953ebf6d8d780c2321d0aa932883f86065ee5574c7a830597d9317",
+    "relational-bench.mjs": "3e5363df72335711754c664cb19962dd489ed73a791bbae341ed9e8f514ab4db",
+    "runs/cases-001/QUERY_CASES.json": "f4987c05e40fca262016b43bd59c41a426e454b7284ad55ace34e03f9333df24",
+    "native-edit.mjs": "167e1785ee9a4601220fb734f7dc884e054485da2e737a0e75c51b78b046272b",
+    "native-temporal.mjs": "9718d39d82fb4e1cd4b1f893b9276a748de6b1784becdb56711b3a682901e267",
+    "native-burst.mjs": "65d0ccb36f6e116f522bd6390996598974d00998fe823f196da102540dfd3f81",
+    "native-dispatch.mjs": "327da492aa0c84fb0de7235cd4c26fa512e537ac3118b1b55a8d308a117ccdfb",
+    "jfactor-lex.experimental.cjs": "7e0c87841de336861f0f0726d15d78f8cbae5ea5df49bd3137512850b07bcfe2"
+  },
+  "protocol": "40 actual selectedprivate frames; fixed64attempt/first2 support;1warmup+3costreps; frozen6arms/6observedfamilies/3RNG41,42,43 short500ms and tight1000 5s; allwarmups/errors/losses charged; NOT finalLIVEIPC/Timefold. pairCachetrue frozen primary, false strong traceparity costcontrol; no eager counts."
+}

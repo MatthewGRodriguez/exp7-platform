@@ -1,0 +1,68 @@
+{
+  "ok": true,
+  "rows": [
+    {
+      "mode": "incremental",
+      "selected": 14263,
+      "admissions": 947,
+      "commits": 86,
+      "objective": [
+        360,
+        643,
+        0,
+        0
+      ],
+      "decisionProvenanceSHA256": "8780cfdebb1e9bb5a21edc06f40ee5c064ec50d1deeedc516958b041d711cb67",
+      "fullCallerMs": 15485.259833,
+      "certificate": null,
+      "scope": "Same frozen modernLIVE full selected/admission tape; identical replay/private/fullchangedpublic/eligible/final/checkpoint work. No speculative comparator/clone timing in baseline. Common native generation and IPC not rerun, not quality proof."
+    },
+    {
+      "mode": "certified",
+      "selected": 14263,
+      "admissions": 947,
+      "commits": 86,
+      "objective": [
+        360,
+        643,
+        0,
+        0
+      ],
+      "decisionProvenanceSHA256": "8780cfdebb1e9bb5a21edc06f40ee5c064ec50d1deeedc516958b041d711cb67",
+      "fullCallerMs": 10694.175500000001,
+      "certificate": {
+        "stats": {
+          "modelBuilds": 1,
+          "verificationStarted": 948,
+          "verificationCompleted": 948,
+          "verificationInterrupted": 0,
+          "verificationErrors": 0,
+          "hits": 860,
+          "misses": 88,
+          "oracleCalls": 88,
+          "invalidResults": 0,
+          "assignmentMismatch": 0,
+          "versionMismatch": 1,
+          "modelMismatch": 0,
+          "invalidations": 87,
+          "explicitInvalidations": 86,
+          "resumes": 0,
+          "clones": 0,
+          "snapshots": 1,
+          "leaseChecks": 0
+        },
+        "costs": {
+          "modelCloneFreezeMs": 12.968874999998661,
+          "modelCompareMs": 0.6635099999657541,
+          "assignmentCompareMs": 0.5069120000262046,
+          "assignmentCloneFreezeMs": 179.4652499999902,
+          "fullOracleMs": 571.1557110000231,
+          "historyValidationMs": 0,
+          "snapshotCopyMs": 0.00450000000273576,
+          "verifyTotalMs": 754.6465039999966
+        }
+      },
+      "scope": "Same frozen modernLIVE full selected/admission tape; identical replay/private/fullchangedpublic/eligible/final/checkpoint work. No speculative comparator/clone timing in baseline. Common native generation and IPC not rerun, not quality proof."
+    }
+  ]
+}

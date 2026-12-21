@@ -1,0 +1,22 @@
+WARM 30
+heldout-tight-128 1000 0 36
+v25-observed-tight-family-scaled-1000 1000 0 42
+v27-maintenance-forkjoin-160 1000 0 48
+v29-holdout-exclusive-return144 1000 0 54
+v29-holdout-compensating-transfer120 1000 0 60
+v25-observed-tight-family-scaled-1000 1000 1 66
+v27-maintenance-forkjoin-160 1000 1 72
+v29-holdout-exclusive-return144 1000 1 78
+v29-holdout-compensating-transfer120 1000 1 84
+heldout-tight-128 1000 1 90
+heldout-tight-128 5000 0 96
+v25-observed-tight-family-scaled-1000 5000 0 102
+v27-maintenance-forkjoin-160 5000 0 108
+v29-holdout-exclusive-return144 5000 0 114
+v29-holdout-compensating-transfer120 5000 0 120
+v25-observed-tight-family-scaled-1000 5000 1 126
+v27-maintenance-forkjoin-160 5000 1 132
+v29-holdout-exclusive-return144 5000 1 138
+v29-holdout-compensating-transfer120 5000 1 144
+heldout-tight-128 5000 1 150
+COMPLETE 150

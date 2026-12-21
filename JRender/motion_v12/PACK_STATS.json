@@ -1,0 +1,19 @@
+{
+  "candidateBytes": 1435493,
+  "baselineBytes": 1417860,
+  "candidateDeltaBytes": 17633,
+  "motionBlock": {
+    "characters": 14191,
+    "lines": 27,
+    "bytes": 14191,
+    "sha256": "45cd5990af6c40d209ab97226789c5811458ebcf412e20a25b1f76dddb6b36aa"
+  },
+  "lifecycleBlock": {
+    "characters": 3266,
+    "lines": 14,
+    "bytes": 3266,
+    "sha256": "f23019aaf0a03949dfb47e3a60b15dc8c4f22b9ecb90541b2083bbf5004b518e"
+  },
+  "replacement": "calVsKick only; all other original scripts and controller text preserved by targeted hash test",
+  "minification": "New engine uses compact statements; inline config is compact JSON; no external dependency/network."
+}
