@@ -314,8 +314,12 @@ int32 SExp7View::OnPaint(const FPaintArgs&, const FGeometry& AllottedGeometry, c
 		Frame->Ranges = TArray<uint32>(reinterpret_cast<const uint32*>(jrd_ptr(Scene, 3)), jrd_len(Scene, 3) / sizeof(uint32));
 		jrd_clean(Scene);
 	}
+	// Whole pixels, as Slate snaps the boxes around the view (round half up): the top left rounded, and the size the scene's
+	// own size in pixels, so the view lands exactly where its black backing does and the draw maps one to one, never
+	// partway into a pixel of the frame around it (seen 2026-12-21: a 569.5-point-tall tab gave one row of the frame).
 	const FSlateRect R = AllottedGeometry.GetRenderBoundingRect();
-	DrawRect = FIntRect(FMath::FloorToInt(R.Left), FMath::FloorToInt(R.Top), FMath::CeilToInt(R.Right), FMath::CeilToInt(R.Bottom));
+	const FIntPoint Min(FMath::FloorToInt(R.Left + 0.5f), FMath::FloorToInt(R.Top + 0.5f));
+	DrawRect = FIntRect(Min, Min + FIntPoint(FMath::RoundToInt(Size.X * Dpr), FMath::RoundToInt(Size.Y * Dpr)));
 	Element->SetFrame(Frame, DrawRect);
 	FSlateDrawElement::MakeCustom(OutDrawElements, LayerId, Element);
 	return LayerId + 1;

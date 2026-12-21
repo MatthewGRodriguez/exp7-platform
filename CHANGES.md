@@ -1046,3 +1046,9 @@
   to transparent, resolved, laid over Slate premultiplied); `Exp7.CaptureView` saves exactly the rect the view drew into
   and its size in points and scale beside it, for the Chrome half. The editor's 30-second wait before it can take 47807
   again after a stop is kept (no port reuse, so two editors never share it).
+- Second Mac run (2026-12-21) [MEAS]: uecomposer 60 passed, ueskill 12 passed, uebridge 14 passed 2 failed (no Host, and a
+  PUT with no length: Unreal's HTTP server answers or fills these before Exp7's code). The MSAA view crashed Metal: a pooled
+  render-pass descriptor kept a default raster sample count of 1. At Matthew's "Fix Metal and rerun", a one-line fix in the
+  fork's MetalRHI (local commit, not pushed) stopped it; the view drew with 4x MSAA and matched Chrome but for one grey row
+  of the tab's frame (the view 569.5 points tall). At his "Fix both and rerun": the view now sits on whole pixels as Slate
+  snaps, and uebridge checks those two hand-made requests for Unreal's own answers (400; written) instead of the script's.

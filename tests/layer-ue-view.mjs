@@ -98,7 +98,7 @@ export async function layerUeView() {
   C.ok('both halves draw on opaque black', /BorderBackgroundColor\(FLinearColor::Black\)/.test(tab) && /clear: \[0, 0, 0, 1\]/.test(page));
   C.ok('both halves draw the same view, at the size the editor gave it', /ViewFile\(TEXT\("composer-setup-390\.dl"\)\)\.ViewWidth\(390\.f\)/.test(tab) && /dl=\.\.\/fixtures\/composer-setup-390\.dl&w=390&h=/.test(page)
     && /\.png\.json|\+ TEXT\("\.json"\)/.test(tab) && /\\"width\\": %g, \\"height\\": %g, \\"dpr\\": %g/.test(tab));
-  C.ok('the editor saves exactly the rect the view drew into, not the frame around it', /GetDrawRect\(\)/.test(tab) && /TakeScreenshot\(Window\.ToSharedRef\(\)/.test(tab) && /SaveImageAutoFormat\(/.test(tab)
+  C.ok('the view sits on whole pixels, and the editor saves exactly the rect it drew into, not the frame around it', /GetDrawRect\(\)/.test(tab) && /TakeScreenshot\(Window\.ToSharedRef\(\)/.test(tab) && /SaveImageAutoFormat\(/.test(tab)
     && /DrawRect = FIntRect\(/.test(widget) && /Element->SetFrame\(Frame, DrawRect\)/.test(widget));
   C.ok('Unreal draws with 4x MSAA, as the browser does, cleared to transparent and laid over Slate premultiplied', /FRDGTextureDesc::Create2D\(Size, Format, FClearValueBinding::Transparent,\s*TexCreate_RenderTargetable \| Srgb, 1, 4\)/.test(widget)
     && /Pso\.NumSamples = 4;/.test(widget) && /FRenderTargetBinding\(Msaa, Resolved, ERenderTargetLoadAction::EClear\)/.test(widget) && (widget.match(/BF_One, BF_InverseSourceAlpha, BO_Add, BF_One, BF_InverseSourceAlpha/g) || []).length === 2

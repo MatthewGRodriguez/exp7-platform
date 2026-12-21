@@ -255,9 +255,20 @@ export async function layerUeBridge() {
     if (okFolder) {
       const code = fs.readFileSync(path.join(f, '.exp7-bridge-code'), 'utf8').trim();
       const liveOut = await runScript(steps, f, code, req => overHttp(req, false));
-      const d2 = pyOut.map((p, i) => ({ name: p.name, py: p.r, ue: liveOut[i] && liveOut[i].r })).filter(d => JSON.stringify(d.py) !== JSON.stringify(d.ue));
-      C.ok('the editor answers every request as the bridge script does', liveOut.length === pyOut.length && d2.length === 0, JSON.stringify(d2.slice(0, 4)).slice(0, 1500));
-      C.ok('and its folder ends as the script\'s did', JSON.stringify(tree(f)) === JSON.stringify(tree(fPy2)));
+      /* Two hand-made requests, which no browser sends, are answered by Unreal's HTTP server before Exp7's code sees them
+       * (Matthew, 2026-12-21: "Fix both and rerun"): with no Host header it answers 400 itself; a PUT with no length
+       * arrives with the length the server worked out from the chunked body, so the draft is written (still within 1 MiB).
+       * These two are checked for exactly those answers; every other answer must be the script's. */
+      const KNOWN = { 'no Host': r => r.status === 400, 'no length given': r => r.status === 200 };
+      const d2 = pyOut.map((p, i) => ({ name: p.name, py: p.r, ue: liveOut[i] && liveOut[i].r })).filter(d => !KNOWN[d.name] && JSON.stringify(d.py) !== JSON.stringify(d.ue));
+      C.ok('the editor answers every other request as the bridge script does', liveOut.length === pyOut.length && d2.length === 0, JSON.stringify(d2.slice(0, 4)).slice(0, 1500));
+      const known = Object.keys(KNOWN).map(n => ({ n, py: (pyOut.find(p => p.name === n) || {}).r, ue: (liveOut.find(p => p.name === n) || {}).r }));
+      C.ok('the two requests Unreal answers itself get its known answers (no Host: 400; no length: written), and the script refuses both', known.every(k => k.ue && KNOWN[k.n](k.ue) && k.py && k.py.status === (k.n === 'no Host' ? 403 : 413)),
+        JSON.stringify(known.map(k => [k.n, k.py && k.py.status, k.ue && k.ue.status])));
+      const extra = path.join('view10.json');
+      const liveTree = tree(f), pyTree = tree(fPy2);
+      C.ok('and its folder ends as the script\'s did, plus only the draft the no-length upload wrote', JSON.stringify(liveTree.filter(e => !e.startsWith(extra + ' '))) === JSON.stringify(pyTree)
+        && liveTree.filter(e => e.startsWith(extra + ' ')).length === 1, JSON.stringify(liveTree.filter(e => !pyTree.includes(e))));
     }
   }
   fs.rmSync(tmp, { recursive: true, force: true });
