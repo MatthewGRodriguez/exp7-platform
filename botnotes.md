@@ -613,6 +613,14 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (1.8.204: Budget's data names, the last gap of the cash list)
+
+- Matthew, 2026-12-20, his words: "Start data names". Versions read first: `ue6-main` is 1.8.203 (fork PR #9, `0b0d3e0`), so this is 1.8.204. Exp7 files only; no engine or licence file changed. Composer 11 and language 15 stay; the paused file is unchanged.
+- The gap: the paused Budget still claimed `items`, `joys` and `components`, so an app made in the composer couldn't use Budget's names ("claims items, which a built-in app owns").
+- Now a paused built-in app is not loaded and claims nothing (`Exp7AtlasApps.load`'s `paused`, from the shell's `PAUSED_APPS`), so a person's app may own those parts, one owner each as ever. Budget's id stays the platform's; a copy or instance of it, an app using it or one listing its functions is left out alone, saying it is paused (they couldn't open while it is paused anyway). If Budget comes back it claims its parts again. The shell tells the composer (`Exp7Composer.pause`), so its checks pass a result owning those names; the prompt says so.
+- Chrome on his Mac: a made-up "Budget remade" app owning `items` and `joys`, approved in the composer, owners `items` and `joys` to it, an item added ($12.50, backed up); a seeded old copy of Budget showed as left out, saying Budget is paused. Nothing else failed.
+- Tests: composer layer 636 checks (9 new); full jrender suite 31 layers, 0 failed (one static check, a `||` in a message, failed first and was fixed).
+- All six gaps from the cash list are now done (1.8.196 to 1.8.204). Next on the long goal: Matthew makes Budget in the composer, then moving his ranking_ui data into it.
 ### 2026-12-20 CT, Claude (1.8.203: money formatting, a gap of the cash list)
 
 - Matthew, 2026-12-20, his words: "Money formatting". Versions read first: `ue6-main` is 1.8.202 (fork PR #8, then Ash's upstream merge `ec360ec`), so this is 1.8.203. Exp7 files only; no engine or licence file changed. Composer 11 and language 15 stay; the paused file is unchanged.
