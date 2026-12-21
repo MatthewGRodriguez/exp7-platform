@@ -123,7 +123,9 @@ function script() {
   add('no id', ok('PUT', '/drafts/', { body: draft('x') }));
   add('a deeper path', ok('PUT', '/drafts/x/y', { body: draft('x') }));
   add('a query', ok('PUT', '/drafts/view1?x=1', { body: draft('view1') }));
-  add('no length given', ok('PUT', '/drafts/view10', { body: draft('view10'), chunked: true }));
+  // To view1 with the bytes it already holds: the script refuses it (413), and Unreal, which writes it (see KNOWN below),
+  // then leaves the folder as the script does, so no later answer (listings, the 64-draft limit) depends on it.
+  add('no length given', ok('PUT', '/drafts/view1', { body: draft('view1'), chunked: true }));
   add('over 1 MiB', ok('PUT', '/drafts/big', { body: 'x'.repeat((1 << 20) + 1) }));
   add('a length with leading zeros', ok('PUT', '/drafts/view11', { body: draft('view11'), length: '000' + Buffer.byteLength(draft('view11')) }));
   add('a draft read back', ok('GET', '/drafts/view1'));
@@ -257,7 +259,8 @@ export async function layerUeBridge() {
       const liveOut = await runScript(steps, f, code, req => overHttp(req, false));
       /* Two hand-made requests, which no browser sends, are answered by Unreal's HTTP server before Exp7's code sees them
        * (Matthew, 2026-12-21: "Fix both and rerun"): with no Host header it answers 400 itself; a PUT with no length
-       * arrives with the length the server worked out from the chunked body, so the draft is written (still within 1 MiB).
+       * arrives with the length the server worked out from the chunked body, so the draft is written (still within 1 MiB); it
+       * rewrites view1 with the bytes view1 already holds, so the folder still ends as the script's.
        * These two are checked for exactly those answers; every other answer must be the script's. */
       const KNOWN = { 'no Host': r => r.status === 400, 'no length given': r => r.status === 200 };
       const d2 = pyOut.map((p, i) => ({ name: p.name, py: p.r, ue: liveOut[i] && liveOut[i].r })).filter(d => !KNOWN[d.name] && JSON.stringify(d.py) !== JSON.stringify(d.ue));
@@ -265,10 +268,9 @@ export async function layerUeBridge() {
       const known = Object.keys(KNOWN).map(n => ({ n, py: (pyOut.find(p => p.name === n) || {}).r, ue: (liveOut.find(p => p.name === n) || {}).r }));
       C.ok('the two requests Unreal answers itself get its known answers (no Host: 400; no length: written), and the script refuses both', known.every(k => k.ue && KNOWN[k.n](k.ue) && k.py && k.py.status === (k.n === 'no Host' ? 403 : 413)),
         JSON.stringify(known.map(k => [k.n, k.py && k.py.status, k.ue && k.ue.status])));
-      const extra = path.join('view10.json');
       const liveTree = tree(f), pyTree = tree(fPy2);
-      C.ok('and its folder ends as the script\'s did, plus only the draft the no-length upload wrote', JSON.stringify(liveTree.filter(e => !e.startsWith(extra + ' '))) === JSON.stringify(pyTree)
-        && liveTree.filter(e => e.startsWith(extra + ' ')).length === 1, JSON.stringify(liveTree.filter(e => !pyTree.includes(e))));
+      C.ok('and its folder ends as the script\'s did', JSON.stringify(liveTree) === JSON.stringify(pyTree),
+        JSON.stringify({ onlyLive: liveTree.filter(e => !pyTree.includes(e)), onlyScript: pyTree.filter(e => !liveTree.includes(e)) }));
     }
   }
   fs.rmSync(tmp, { recursive: true, force: true });
