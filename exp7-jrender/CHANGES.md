@@ -1076,3 +1076,12 @@
 - `tests/layer-composer.mjs` (a 1.8.206 block, 5 checks): at 390 and 1240 the title and a row placed inside the room; room that
   is not four numbers 0 or more, or leaves no space, failing alone, recorded, with the parts on the whole box; a growing layer
   keeping its room; the prompt.
+
+## 2026-12-21 — 1.8.207: Buttons that look like buttons on a layer (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the third gap Streaks showed (Buttons on a layer drew as
+  bold text). A Button placed among other lines draws the app's Button art and shadow, centred, as wide as its label, and only
+  it is pressed (`Exp7VM` placeBox, `placedBtnH`).
+- `tests/layer-composer.mjs` (a 1.8.207 block, 5 checks): at 390 and 1240, the art and its shadow made before it, narrower than
+  the layer, the two buttons centred on one line down the card, the label inside, the hit the button alone; a layer whose only
+  part is a Button unchanged; the same height in placeBox and placedNeed.

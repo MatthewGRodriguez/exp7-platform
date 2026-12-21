@@ -1835,6 +1835,18 @@ the date line, and the streak column touched the paper's edge).
 {"component":"Layer","slot":"layer.art","viewBox":[0,0,320,640],"fit":"stretch","room":[76,24,64,24],"variants":{"layer":{"idle":[]}}}
 ```
 
+**Buttons that look like buttons (1.8.207).** Matthew, 2026-12-21: "Do all of them before we try and make our app". The third
+gap Streaks showed: Buttons placed on a layer among other lines (Done today, Remove) drew as bold text, hard to tell from the
+labels round them.
+
+- A Button placed on a layer **among other lines** draws the app's Button art, its face and its shadow, the same look a Button
+  has under the art (so it changes with the app's pack, as every part's look does). It is as wide as its label and padding, at
+  most the box, centred across it, and as tall as a button with a gap round it; its label is plain text. Only the button is
+  pressed, not the whole line.
+- A layer whose **only** part is a Button is still that Button: the whole box is pressed and the layer's own art is its look.
+- In a layer that shrinks its parts to fit, a Button shrinks with the rest by the same factor; in one that grows (1.8.205) it
+  keeps its size.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

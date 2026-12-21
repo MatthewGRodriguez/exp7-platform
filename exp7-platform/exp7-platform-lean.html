@@ -6299,7 +6299,9 @@ window.x7 = window.x7 || function (t) {
        stacks them (a field T.fieldH, any other line its text size times 1.45), or 0 for a box whose only line is a Button or a
        field (that box is the part: it never needs more room) */
     function placedNeed(lines) { var L = vmLs(lines).filter(Boolean); if (!L.length || (L.length === 1 && (L[0].t === 'btn' || L[0].t === 'field'))) return 0;
-      return L.reduce(function (a, l) { return a + (l.t === 'field' ? T.fieldH : (l.t === 'btn' ? FS : size(l.s)) * 1.45); }, 0); }
+      return L.reduce(function (a, l) { return a + (l.t === 'field' ? T.fieldH : l.t === 'btn' ? placedBtnH() : size(l.s) * 1.45); }, 0); }
+    /* placedBtnH() (1.8.207): the room a Button takes among the lines of a placed box: a button's height and a gap round it */
+    function placedBtnH() { return Math.round(T.btnH * D) + 8 * D; }
     function placeBox(pl, key, owner) { var b = pl.box, L = vmLs(pl.lines).filter(Boolean); if (!L.length || !Array.isArray(b) || !(b[2] > 0) || !(b[3] > 0)) return;
       function sz0(l) { return l.t === 'btn' ? FS : size(l.s); }
       function heavy(l) { return l.t === 'btn' || l.s === 'h'; }
@@ -6315,13 +6317,18 @@ window.x7 = window.x7 || function (t) {
         setHit(n0, b[0], b[1], b[2], b[3], NF.HIT); n0.mo = 'free'; if (!s0) return;
         var z0 = fitW(s0, Math.min(FS, b[3] / 1.45), b[2] - 2 * pad0, true), w0 = tw(s0, z0, true);
         textItem(n0, b[0] + (b[2] - w0) / 2, b[1] + b[3] / 2 + z0 * 0.36, z0, T.ink, s0, 0, true); counts.items++; return; }
-      var nat = L.map(function (l) { return l.t === 'field' ? T.fieldH : sz0(l) * 1.45; }), sum = nat.reduce(function (a, q) { return a + q; }, 0), k = Math.min(1, b[3] / sum), cy = b[1];
-      L.forEach(function (l, i) { var lh = nat[i] * k, z = sz0(l) * k, n = nd(key + '/' + l.k, l, owner), base = cy + lh / 2;
+      var nat = L.map(function (l) { return l.t === 'field' ? T.fieldH : l.t === 'btn' ? placedBtnH() : sz0(l) * 1.45; }), sum = nat.reduce(function (a, q) { return a + q; }, 0), k = Math.min(1, b[3] / sum), cy = b[1];
+      L.forEach(function (l, i) { var lh = nat[i] * k, z = sz0(l) * k, shn = l.t === 'btn' && drawn('Button', 'button.shadow', 'ctl', key + '/' + l.k + ':sh') ? nd(key + '/' + l.k + ':sh', l, owner) : null, n = nd(key + '/' + l.k, l, owner), base = cy + lh / 2;
         if (l.t === 'line') { var a = words(l.start), e = words(l.end), gap = z, tot = tw(a, z, false) + gap + tw(e, z, false); if (tot > b[2]) z = z * b[2] / tot;
           textItem(n, b[0], base + z * 0.36, z, inkL(l), a, 0, false); textItem(n, b[0] + b[2] - tw(e, z, false), base + z * 0.36, z, inkL(l), e, 0, false); }
         else if (l.t === 'field') fieldIn(l, n, b[0], cy, b[2], lh, T.fieldSize * k, T.fieldPad * k);
-        else if (l.t === 'btn') { var t = words(l.label); setHit(n, b[0], cy, b[2], lh, NF.HIT); n.mo = 'free';
-          if (t) { z = fitW(t, z, b[2], true); textItem(n, b[0] + (b[2] - tw(t, z, true)) / 2, base + z * 0.36, z, T.ink, t, 0, true); } }
+        /* 1.8.207: a Button among other lines looks like a button: the app's Button art (button.face ctl-plain, its shadow),
+           as wide as its label and padding (at most the box), centred, as tall as a button, all shrunk by the box's factor;
+           only the button is pressed */
+        else if (l.t === 'btn') { var t = words(l.label), bh = Math.round(T.btnH * D) * k, pd = T.btnPad * D * k, bw = Math.min(b[2], (t ? tw(t, z, false) : 0) + pd), bx = b[0] + (b[2] - bw) / 2, by = base - bh / 2;
+          if (shn) art(shn, 'Button', 'button.shadow', 'ctl', [bx, by + 1, bw, bh + 0.5]);
+          art(n, 'Button', 'button.face', 'ctl-plain', [bx, by, bw, bh], 0); setHit(n, bx, by, bw, bh, NF.HIT); n.mo = 'free';
+          if (t) { z = fitW(t, z, bw - pd / 2, false); textItem(n, bx + (bw - tw(t, z, false)) / 2, base + z * 0.36, z, T.ink, t, 0, false); } }
         else { var x = words(l.text), bold = heavy(l); z = fitW(x, z, b[2], bold); var xw = tw(x, z, bold);
           textItem(n, l.align === 'end' ? b[0] + b[2] - xw : l.align === 'center' ? b[0] + (b[2] - xw) / 2 : b[0], base + z * 0.36, z, inkL(l), x, 0, bold); }
         counts.items++; cy += lh; }); }
@@ -15425,7 +15432,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.206",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.207",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which

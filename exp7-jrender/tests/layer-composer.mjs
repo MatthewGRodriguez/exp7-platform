@@ -2419,5 +2419,29 @@ Break.Subscribe(Broken)
     const rp = CO.steps().replace(/\s+/g, ' ');
     C.ok('1.8.206: the prompt tells the agent a Layer piece may have room, the space between the layer\'s edge and the parts placed on it', /The Layer piece may have room, \[top, right, bottom, left\] in view pixels, each 0 or more: the space the art keeps between the layer's edge and the parts an app places on it/.test(rp));
   }
+
+  /* 1.8.207 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the third gap Streaks showed: Buttons placed on
+   * a layer among other lines drew as bold text, hard to tell from the labels round them): such a Button draws the app's Button
+   * art (face and shadow), as wide as its label and padding, centred, and only the button is pressed. Made-up data. */
+  { const LB = (id, x, y, w, h) => ({ id: id, name: id, box: { x: x, y: y, w: w, h: h, turn: 0 }, depth: 1, art: JS(id) });
+    const bv = { name: 'Home', layers: [LB('card', 0, 0, 300, 400), LB('solo', 0, 420, 300, 40)] };
+    const bparts = [{ c: 'Line', key: 'row', start: 'Walk', end: '1 day', on: 'card' }, { c: 'Button', key: 'done', label: 'Done today', fires: 'Done', on: 'card' },
+      { c: 'Button', key: 'remove', label: 'Remove', fires: 'Remove', on: 'card' }, { c: 'Button', key: 'add', label: 'Add habit', fires: 'Add', on: 'solo' }];
+    const bu = { id: 'streaks', name: 'Streaks', views: ['home'], names: {}, view: 'home', v: bv, why: null, art: {}, groups: null, parts: bparts };
+    for (const w of [390, 1240]) {
+      const sh = await show(bu, w), nn = sh.failed ? [] : sh.L.nodes, at = k => nn.findIndex(n => typeof n.key === 'string' && n.key.endsWith('/' + k)), nod = k => nn[at(k)];
+      const done = nod('part1:done'), rem = nod('part2:remove'), solo = nod('part3:add'), dsh = at('part1:done:sh'), row = nod('part0:row');
+      const art = n => !!n && n.items.some(it => it[0] !== 'text' && it[0] !== 'rich'), txt = n => n.items.filter(it => it[0] === 'text');
+      const card = row ? [row.items[0][1], 0] : [0, 0], rowEnd = row ? row.items[1][1] : 0;
+      C.ok('1.8.207: at ' + w + ': a Button among other lines on a layer draws the app\'s Button art and its shadow (made before it), narrower than the layer, centred on it; its hit is the button alone, its label plain text in it; nothing recorded',
+        !sh.failed && sh.records.length === 0 && art(done) && art(rem) && dsh >= 0 && dsh < at('part1:done') && done.hit[2] < (rowEnd - card[0]) && Math.abs((done.hit[0] + done.hit[2] / 2) - (rem.hit[0] + rem.hit[2] / 2)) < 0.75
+        && txt(done).length === 1 && txt(done)[0][1] > done.hit[0] && txt(done)[0][1] < done.hit[0] + done.hit[2] && done.hit[1] + done.hit[3] <= rem.hit[1] + 0.5 && done.vm.act === 'userapp:fire:Done' && sh.hits.includes('userapp:fire:Remove'),
+        JSON.stringify(sh.failed ? sh.records : [done && done.hit, rem && rem.hit, dsh, at('part1:done'), card, rowEnd]));
+      C.ok('...at ' + w + ': a layer whose only part is a Button is still that Button, its layer\'s art its look (no Button art drawn)', !!solo && !art(solo) && solo.vm.act === 'userapp:fire:Add' && at('part3:add:sh') < 0);
+    }
+    const vsrc = W.__blocks.find(b => b.key === 'exp7-vm' || /function placeBox\(pl, key, owner\)/.test(b.code)).code;
+    C.ok('1.8.207: a placed Button takes a button\'s height and a gap among the lines (placedBtnH), in placeBox and in placedNeed alike', /function placedBtnH\(\) \{ return Math\.round\(T\.btnH \* D\) \+ 8 \* D; \}/.test(vsrc)
+      && (vsrc.match(/l\.t === 'btn' \? placedBtnH\(\)/g) || []).length === 2);
+  }
   return C;
 }

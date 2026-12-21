@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.206 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.207 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -99,6 +99,10 @@ with nothing drawn on top of anything else at 390.
 ## 10. Room inside a layer (1.8.206)
 In Mac Safari and iPhone Safari, open an app of your own whose card art gives room (any made-up one): the parts on the card
 should sit inside its margins, clear of its rules, the same as in Chrome at 390.
+
+## 11. Buttons on a layer (1.8.207)
+In Mac Safari and iPhone Safari, open an app of your own with two Buttons on a card among other lines (any made-up one): each
+should look like a button, centred, and a tap beside a button (on the card but off the button) should do nothing.
 
 ## What to send back
 
