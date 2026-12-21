@@ -613,6 +613,20 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-21 CT, Claude (1.8.205 to 1.8.211: the seven gaps Streaks found, each its own release)
+
+- Matthew, 2026-12-21, his words: "Do all of them before we try and make our app". Versions read first and again before the PR: `ue6-main` is 1.8.204 (`19a2a27`), so these are 1.8.205 to 1.8.211, composer 11, language 15, no Rust change, the paused file unchanged. Each release has its own lean, tests in exp7-jrender, docs, build manifest and provenance commits, on `claude/project-thread-7s7k90` (fork PR #14, which also holds the Streaks notes).
+- **1.8.205, layers that grow (gap 4):** a screen's `grow` names layers that grow to their parts at their own size; layers below move down and the view gets as tall as that makes it (64 at most; past the box bound it records BOUNDS_UNSAT).
+- **1.8.206, room inside a layer (gap 2):** a Layer art piece may have `room` [top, right, bottom, left]; parts sit inside the box less its room. Bad room fails (ART_INVALID or BOUNDS_UNSAT) and the layer shows no parts.
+- **1.8.207, buttons that look like buttons (gap 3):** a Button placed among other lines on a layer draws the app's Button art (face and shadow), as wide as its label, and only the button is pressed.
+- **1.8.208, a refused press says why (gap 5):** under the parts, "Done today did nothing: its circuit refused it (line 44, col 10: FALSE, the comparison is false)." and the same for busy, no data and data not kept.
+- **1.8.209, apps shown full width (gap 6):** a person's app has its stage outside the panel with no margin, its name shown once; at a phone's width its page has no side padding. The view is never grown: Streaks' 320-wide view shows at 320.
+- **1.8.210, stage files you can open (gap 1):** Open on a stage's file reads it from the bridge, checks its sha256 and shows its text, the first 200 lines (240 characters a line) and a line saying what is not shown; a picture says it is not text; a file that fails shows why (`composer:file`).
+- **1.8.211, the setup prompt lists only usable components (gap 7):** step 10 is for an instance of a built-in only and lists the screens components; the platform's own and the art pieces' components are named as not parts, and a screens file naming one fails. The UE editor skill (`SKILL.md`) and `ue/fixtures/composer-setup-390.dl` are made again: the prompt changed from 1.8.205, so `ueskill` and `ueview` fail on 1.8.205 to 1.8.210 and pass from 1.8.211. On Matthew's Mac, copy both into the editor again (`ue/tools/setup_mac.sh`).
+- **Tests:** the composer layer passes on each lean (647, 652, 657, 660, 665, 681, 684 checks, none failed); `ueskill`, `uecomposer`, `uebridge` and `ueview` pass on 1.8.211. The full suite runs on 1.8.211 (result in the PR).
+- **Chrome check (his Mac, 1.8.211 at `40242df`, sha256 checked, same stand-in bridge and atlas repo as the Streaks run, made-up data):** step 10 reads as above; Open showed references.md (234 lines, the first 200 and "34 more lines are not shown"), refs/card.png said it is a picture, a changed file said its sha256 differs. All eight stages approved, the view established, app1 saved, the app change approved by a click. At 390: the card's room kept the parts 20 in and 24 down, Done today and Remove drew as buttons, five habits grew the card at their own size with Add habit under the last, the name showed once, and the second Done today showed the line saying why. Records: only the changed file and the refused press. The frame, its IndexedDB and storage were cleared and the tab closed.
+- **Open, for Matthew:** merge PR #14; then make "our app".
+
 ### 2026-12-21 CT, Claude (a new app made in the composer alone: Streaks, and the gaps it found)
 
 - Matthew, 2026-12-21, his words: "let's try making a new app together using the project", then "Well let the composer turn it into something, let's just get it running". No release: nothing in the lean changed, so this takes no version number. Versions read first: `ue6-main` is 1.8.204 (`19a2a27`), composer 11, language 15.
