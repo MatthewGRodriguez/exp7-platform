@@ -1779,6 +1779,23 @@ from views has three formatters that take an amount, a number, rounded to the ce
 {"each":"rows","as":"r","parts":[{"c":"Line","key":"row","start":{"$":"r.name"},"end":{"$":"r.amount","fmt":"dollars"}}]}
 ```
 
+**Budget's data names (1.8.204).** Matthew, 2026-12-20: "Start data names", the last gap the cash list showed: the paused
+Budget still claimed `items`, `joys` and `components`, so an app made in the composer could not use Budget's names for its data
+(`claims items, which a built-in app owns`).
+
+- **A paused built-in owns nothing.** `Exp7AtlasApps.load({ builtIn, atlas, paused })` takes the ids of the built-in apps the
+  platform has paused (the shell's `PAUSED_APPS`, Budget and the old demo). A paused built-in is not loaded and makes no claim, so
+  a person's app may own the parts it claimed, one owner each as ever (two of a person's apps claiming `items`: neither owns it).
+- **Its id stays the platform's.** A person's app named `budget` is left out (`budget is a built-in app (paused)`), and so,
+  alone and saying why, is a copy or an instance of it (`its base budget is paused, so a copy of it opens nowhere until it is
+  back`), the use of it by an app that uses it (`uses budget, which is paused`; the app loads without that use) and a listing of
+  its functions (`lists /budget/Budget.Rename, but budget is paused`). These could not open while it is paused anyway.
+- **The composer's checks** load a result with the same paused apps: the shell tells the composer when it starts
+  (`Exp7Composer.pause(PAUSED_APPS)`; the composer on its own pauses nothing). Its prompt says the names are free.
+- **When Budget comes back** it claims its parts again, and a person's app claiming one is refused it, as any claim on a
+  built-in's part is. An app remade in the composer under Budget's names is what Budget's data moves into (the long goal's next
+  steps); moving the data is not part of this release.
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

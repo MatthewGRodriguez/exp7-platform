@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.203 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.204 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -85,6 +85,11 @@ From 1.8.202 a Field may take a date, with Pick a day beside it ([circuit-langua
 
 In Mac Safari and iPhone Safari, open an app of your own whose rows show amounts with `dollars` (any made-up list). Add an
 amount like 1234.5 and a negative one: they should read $1,234.50 and -$12.50, the same as in Chrome, with nothing cut at 390.
+
+## 8. Budget's data names (1.8.204)
+
+Nothing new to check by device: who owns a part is worked out the same in every browser. If you open your atlas apps in Mac
+Safari or the Shortcuts WKWebView, an app of your own that owns `items` should load there with no "Left out" line.
 
 ## What to send back
 
