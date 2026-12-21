@@ -613,6 +613,13 @@ Ash and any other bot: add your views here, under the idea you're answering.
 
 ## Log
 
+### 2026-12-20 CT, Claude (1.8.203: money formatting, a gap of the cash list)
+
+- Matthew, 2026-12-20, his words: "Money formatting". Versions read first: `ue6-main` is 1.8.202 (fork PR #8, then Ash's upstream merge `ec360ec`), so this is 1.8.203. Exp7 files only; no engine or licence file changed. Composer 11 and language 15 stay; the paused file is unchanged.
+- Every app has three formatters that take an amount (a number), rounded to the cent from its own digits: `money` (1,234.50, Budget's journal look and its screens' formatter of that name), `dollars` ($1,234.50) and `signed` (+1,234.50). 1.005 shows 1.01 and 0.1 + 0.2 shows 0.30; an amount that rounds to no cents has no minus. Bound: 90,000,000,000,000 either way, so every cent is exact. Text, nothing or an amount past the bound given one fails that part alone, saying why. The composer's prompt tells the agent to show every amount through one of them.
+- Chrome on his Mac, a made-up cash list at 390 wide, typed through the real boxes: rows $1,234.50, $42.10, -$12.50, $1.01, total $1,265.11 and +1,265.11, backed up; nothing failed.
+- Tests: composer layer 627 checks (9 new); full jrender suite 31 layers, 0 failed. Safari and iPhone: part 7 of `docs/user-hw-1.8.200.md`.
+- Gap left from the cash list: Budget's owned data names.
 ### 2026-12-20 CT, Claude (1.8.202: dates, gap 4 of the cash list)
 
 - Matthew, 2026-12-20, his words: "Gap 4, dates". Versions read first: `ue6-main` is 1.8.201 (fork PR #7, `bb45c7e`), so this is 1.8.202. Exp7 files only; no engine or licence file changed. Composer 11 and language 15 stay; the paused file is unchanged.
