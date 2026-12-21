@@ -6372,7 +6372,8 @@ window.x7 = window.x7 || function (t) {
       var pad = T.dayPad * D, ix = x + pad + 4, iw = Math.max(8, w - 2 * pad - 4), num = String(c.num);
       textItem(n, ix, y + pad + 11, FS - 1, c.today ? T.accent : T.ink, num, 0, true);
       if (c.badge) { var bs = FS - 3, bw2 = tw(c.badge, bs, true); textItem(n, x + w - pad - bw2 - 2, y + pad + 10, bs, c.badgeInk ? ink(c.badgeInk) : T.muted, c.badge, 0, true); }
-      if (c.sel) { var ms = FS - 2; textItem(n, x + w - pad - tw('✓', ms) - (c.badge ? tw(c.badge, FS - 3, true) + 6 : 2), y + pad + 11, ms, T.select, '✓', 0, true); }
+      /* 1.8.202: the mark is drawn only where it clears the number; a narrower cell shows it is held by its art alone */
+      if (c.sel) { var ms = FS - 2, mx = x + w - pad - tw('✓', ms) - (c.badge ? tw(c.badge, FS - 3, true) + 6 : 2); if (mx >= ix + tw(num, FS - 1, true) + 2) textItem(n, mx, y + pad + 11, ms, T.select, '✓', 0, true); }
       if (c.count) textItem(n, ix, y + pad + 19, Math.max(6, FS - 5), T.muted, c.count + (c.count === 1 ? ' item' : ' items'), 0);
       /* 1.8.52: plain lines stack; steps are boxes tinted by kind that flow side by side with a small gap and move to the next
          row only at the cell edge. Text shrinks (to 3px) until all of it fits the fixed cell; nothing is dropped or cut. */

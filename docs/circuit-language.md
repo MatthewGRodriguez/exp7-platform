@@ -1732,6 +1732,8 @@ proleptic Gregorian calendar, from 0000-01-01 to 9999-12-31. Nothing in the lang
   (bound driven: six weeks at most, shrink to fit). A day pressed is written into the box and closes the month; a Field with an
   event fires it with that day, as Enter would. Pick a day again, or another view, closes it. A date Field placed on a layer
   keeps the layer's art as its box; its Pick a day is a line under the art.
+  The held day's check mark is drawn only where it clears its number; in a narrower cell (the month at 390 wide) the
+  cell's held art alone shows it (the Chrome check found the mark over the number).
 - **today.** Every app made from views has `today` in its scope: the person's own day where they are (their computer's date),
   an int. `{ "$": "today" }` works wherever a value does: a facts arg, a Button's `with`, a date Field's `value`. So a
   screen's facts never give a field named `today` (`Facts gives today, which the screen has already` fails the screen).

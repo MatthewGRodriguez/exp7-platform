@@ -2,10 +2,10 @@
  "format": "exp7-build-manifest/1",
  "lean": {
   "version": "1.8.202",
-  "bytes": 2614217,
-  "sha256": "5bfbf01e19e6a8bf19b25e0f54204f80232f847e1497bf10f51bb4025f4d21a6"
+  "bytes": 2614390,
+  "sha256": "4b06df61e969d4b6b4fdb2c120e1a4bbda6c4c930044c98c9537c1533295c751"
  },
- "exp7_jrender_commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
+ "exp7_jrender_commit": "d8cca4aa21348151d96325390c1722eee1aac2e8",
  "exp7_jrender_dirty": false,
  "labels": {
   "JR_WASM_BYTES": {
@@ -110,7 +110,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/jrender.js",
-    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
+    "commit": "d8cca4aa21348151d96325390c1722eee1aac2e8",
     "dirty": false,
     "file_sha256": "621a886a8ebe6922fe055cd0484f96a496fee6909a0c7d5440a6fdc708843ca3",
     "same": true
@@ -136,7 +136,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/jrender-images.js",
-    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
+    "commit": "d8cca4aa21348151d96325390c1722eee1aac2e8",
     "dirty": false,
     "file_sha256": "64bbfb9881574aed338553452aaa1a03e68164fc3155b8722ed970eb22245ea4",
     "same": true
@@ -164,7 +164,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/jrender.wasm",
-    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
+    "commit": "d8cca4aa21348151d96325390c1722eee1aac2e8",
     "dirty": false,
     "file_sha256": "71558bd4a1cdc7dcb6624d8d4f9b6ab367e6085156690267e4680f27d10b5c7f",
     "same": true
@@ -192,7 +192,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/fonts/jr-font.jrf",
-    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
+    "commit": "d8cca4aa21348151d96325390c1722eee1aac2e8",
     "dirty": false,
     "file_sha256": "0e0d08f8edfae28031fc5425b4918e0659d7356248f070061272df15ee730543",
     "same": true
@@ -208,7 +208,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/fonts/jr-font-bold.jrf",
-    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
+    "commit": "d8cca4aa21348151d96325390c1722eee1aac2e8",
     "dirty": false,
     "file_sha256": "097b5cb8a1173ebb5f53472512d2cf742b36b3a9b9666f32b7a0f7749c5bc6ea",
     "same": true
@@ -236,7 +236,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/fonts/jr-font-ss3.jrf",
-    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
+    "commit": "d8cca4aa21348151d96325390c1722eee1aac2e8",
     "dirty": false,
     "file_sha256": "033108ca25378014f5c5e73844ecc9150727a52045c355ce85174ea898c63910",
     "same": true
@@ -252,7 +252,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "src/fonts/jr-font-ss3-semibold.jrf",
-    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
+    "commit": "d8cca4aa21348151d96325390c1722eee1aac2e8",
     "dirty": false,
     "file_sha256": "f7d4bef21883e2520408a9628ceeabe8f83a6340d23312f06edf403382db8c28",
     "same": true
@@ -321,8 +321,8 @@
   {
    "block": "exp7-vm",
    "type": "text/javascript",
-   "bytes": 53007,
-   "sha256": "98b4a1f9b4f176c336b328c886f3a7cc4ccb0ca8aab7991ac60c1d3b997795f4",
+   "bytes": 53180,
+   "sha256": "9e9b9c02aa6483535474d92f51b3c2aee6442c9315882791d2eb87b4b164da1a",
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-platform",
     "path": "exp7-platform/exp7-platform-lean.html",
@@ -352,7 +352,7 @@
    "upstream": {
     "repo": "MatthewGRodriguez/exp7-jrender",
     "path": "rust/web/circuit.wasm",
-    "commit": "d28c9cb4bc87e775aeac3455563d402d52ff7a57",
+    "commit": "d8cca4aa21348151d96325390c1722eee1aac2e8",
     "dirty": false,
     "file_sha256": "10654cbca08f3ffbc42be1daeb854aa2bd95817ec122ca90ee779b973b386d1f",
     "same": true
