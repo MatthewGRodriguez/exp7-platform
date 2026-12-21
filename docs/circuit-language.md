@@ -1818,6 +1818,23 @@ as rows were added, with no way for the layer to grow.
 {"screens":{"view1":{"grow":["layer1"],"parts":[{"each":"rows","as":"r","parts":[{"c":"Line","key":"row","start":{"$":"r.name"},"end":{"$":"r.streak"},"on":"layer1"}]}]}}}
 ```
 
+**Room inside a layer (1.8.206).** Matthew, 2026-12-21: "Do all of them before we try and make our app". The second gap Streaks
+showed: parts placed on a layer sat flush to its edges, and its art could not say where they should go (the card's rule crossed
+the date line, and the streak column touched the paper's edge).
+
+- **room.** A layer's art piece (`Layer` / `layer.art`) may have `room`, `[top, right, bottom, left]` in view pixels, each 0 or
+  more: the space the art keeps between the layer's edge and the parts an app places on it (a margin, a band to keep clear of).
+  The parts sit in the layer's box less its room. Art is swappable: a pack with other room moves the parts with it.
+- A layer that grows (1.8.205) keeps its room: it grows by what its parts need plus its top and bottom room.
+- A layer whose art gives no room has its parts on the whole box, as before.
+- **Strict fail and carry on.** Room that is not four numbers 0 or more, or that leaves no space in the box, fails alone,
+  recorded (`composer.app:ID:room:LAYER`), and that layer's parts sit on the whole box as if its art gave no room.
+- The composer's prompt tells the agent to give `room` whenever the art has an edge or a band the parts should not cover.
+
+```json
+{"component":"Layer","slot":"layer.art","viewBox":[0,0,320,640],"fit":"stretch","room":[76,24,64,24],"variants":{"layer":{"idle":[]}}}
+```
+
 ### Budget in the app format (1.8.139, phase A7)
 
 Matthew decided in the apps talk (2026-11-29) that Budget and the other built-in apps use the same app format as a

@@ -11662,7 +11662,10 @@ if __name__ == '__main__':
       '7. The live view. The composer draws each layer in its box from its art pack: one .json file among the layer\'s files,',
       '   exp7-art-pack/1, with a piece for component ' + ART.component + ', slot ' + ART.slot + ', variant ' + ART.variant + ', state ' + ART.state + ' (its',
       '   items in the piece\'s viewBox, fit stretch). It shows the latest stage that made files until the art is released. Nothing is drawn behind the',
-      '   layers: leave the background out of the art unless the layer is meant to have one.',
+      '   layers: leave the background out of the art unless the layer is meant to have one. The Layer piece may have room,',
+      '   [top, right, bottom, left] in view pixels, each 0 or more: the space the art keeps between the layer\'s edge and the',
+      '   parts an app places on it (its margin, a band its title sits above, a rule to keep clear of). Give it whenever the art',
+      '   has an edge or a band the parts should not cover; with none, parts sit on the whole box.',
       '8. Apps. The person can have you change an app of theirs: an app made from their views, or an instance of a built-in',
       '   app. Each is an app draft, ~/Exp7/drafts/apps/ID.json, ' + BRIDGE.app + ', exactly { format, id, name, run }, run exactly',
       '   { id, brief, section, from, asked, result }. The composer writes id, brief, section and from ({ circuit, owns, screens,',
@@ -12589,8 +12592,8 @@ if __name__ == '__main__':
         var stg = { t: 'stage', k: 'stage', aspect: aspect({ win: null, view: null }, v), maxH: STAGE_MAX_H, draw: function (rect, S) { return viewItems(vv(), u.art, rect, S, u.groups, u.fit); },
           /* 1.8.199: the parts placed on its layers, each layer's box where it shows on the stage */
           places: function (rect) { var cur = vv(), f = frameOf(cur, rect, u.fit); if (f === null) return [];
-            return oa.on.map(function (a) { var b = cur.layers.filter(function (l) { return l.id === a.id; })[0].box;
-              return { k: 'on:' + a.id, box: [f.ox + b.x * f.s, f.oy + b.y * f.s, b.w * f.s, b.h * f.s], lines: a.list.map(function (q) { return placedLine(q.p, q.i); }) }; }); } };
+            return oa.on.map(function (a) { var b = cur.layers.filter(function (l) { return l.id === a.id; })[0].box, rm = roomOf(u, a.id, a.box), q0 = rm === null ? [0, 0, 0, 0] : rm; /* 1.8.206: less its art's room */
+              return { k: 'on:' + a.id, box: [f.ox + (b.x + q0[3]) * f.s, f.oy + (b.y + q0[0]) * f.s, (b.w - q0[1] - q0[3]) * f.s, (b.h - q0[0] - q0[2]) * f.s], lines: a.list.map(function (q) { return placedLine(q.p, q.i); }) }; }); } };
         if (grows) stg.height = function (w, need) { var g = grownView(u, oa, w, need); gv = g === null ? null : g.v; return g === null ? null : g.h; };
         kids.push(stg);
         v.layers.forEach(function (l) {
@@ -12853,6 +12856,25 @@ if __name__ == '__main__':
     }
     return '';
   }
+  /* ---------------- room inside a layer (1.8.206) ----------------
+   * Matthew 2026-12-21, "Do all of them before we try and make our app", the second gap Streaks showed: parts placed on a layer
+   * sat flush to its edges, and its art could not say where they should go (the card's rule crossed the date; the streak
+   * column touched the paper's edge). A layer's art piece (Layer / layer.art) may have room, [top, right, bottom, left] in
+   * view pixels, each 0 or more: the space the art keeps between the layer's edge and the parts placed on it. The parts sit in
+   * the box less its room, and a layer that grows (1.8.205) keeps its room. Art is swappable: a pack with other room moves the
+   * parts with it. A layer whose art has no room has its parts on the whole box, as before. Strict fail and carry on: room
+   * that is not four numbers 0 or more, or that leaves no space in the box, fails alone, recorded
+   * (composer.app:ID:room:LAYER), and that layer's parts sit on the whole box as if its art gave no room. */
+  /* roomOf(u, id, box) -> [top, right, bottom, left] for layer id's art in u.art, or null: none given, or room that fails */
+  function roomOf(u, id, box) {
+    var a = own(u.art, id) ? u.art[id] : null, pc = a !== null && a.piece ? a.piece : null; if (pc === null || !own(pc, 'room')) return null;
+    var r = pc.room, got = F.context('composer.app:' + u.id + ':room:' + id, function () {
+      if (!Array.isArray(r) || r.length !== 4 || !r.every(function (x) { return typeof x === 'number' && isFinite(x) && x >= 0; })) return F.with('ART_INVALID', { app: u.id, component: ART.component, slot: ART.slot, detail: 'room is [top, right, bottom, left], each a number 0 or more: ' + JSON.stringify(r) });
+      if (r[1] + r[3] >= box.w || r[0] + r[2] >= box.h) return F.with('BOUNDS_UNSAT', { app: u.id, screen: u.view, detail: 'layer ' + id + '\'s room ' + JSON.stringify(r) + ' leaves no space in its box ' + box.w + ' x ' + box.h });
+      return r.slice();
+    }, function (f) { F.record(f); });
+    return got === FAIL ? null : got;
+  }
   /* grownView(u, oa, w, need) -> { v, h } (1.8.205): view u.v with the layers u.grow names that have parts on them (oa.on) grown
    * to what their parts need at the scale the view shows at in a column w wide (frameOf's, the stage as tall as it must be),
    * the layers below each moved down by its growth, and h the stage's height for it; need(lines) gives the placed lines'
@@ -12862,7 +12884,7 @@ if __name__ == '__main__':
     var m = Math.min(PAD, w / 4), s = Math.min(1, (w - 2 * m) / (r[2] - r[0])); if (!(s > 0)) return null;
     var add = {};
     oa.on.forEach(function (a) { if (u.grow.indexOf(a.id) < 0) return;
-      var g = need(a.list.map(function (q) { return placedLine(q.p, q.i); })) / s - a.box.h; if (!(g > 0)) return;
+      var rm = roomOf(u, a.id, a.box), g = need(a.list.map(function (q) { return placedLine(q.p, q.i); })) / s + (rm === null ? 0 : rm[0] + rm[2]) - a.box.h; if (!(g > 0)) return; /* 1.8.206: it keeps its room */
       var ok = F.context('composer.app:' + u.id + ':grow:' + a.id, function () {
         return a.box.y + a.box.h + g <= BOX.max ? true : F.with('BOUNDS_UNSAT', { app: u.id, screen: u.view, detail: 'layer ' + a.id + ' would grow to ' + Math.ceil(a.box.y + a.box.h + g) + ', past the view\'s bound ' + BOX.max });
       }, function (f) { F.record(f); });
@@ -13516,7 +13538,7 @@ if __name__ == '__main__':
     BOX: BOX, ART: ART, GRID: GRID, boxWhy: boxWhy, depthWhy: depthWhy, apart: apart, clash: clash, settled: settled, snap: snap, gridItems: gridItems, newBox: newBox, frameOf: frameOf, reach: reach, kept: kept, fitWin: fitWin, aspect: aspect, hitBox: hitBox, moveBox: moveBox, scaleBox: scaleBox, turnBox: turnBox,
     layout: layout, appView: appView, onStage: onStage, grab: grab, drag: drag, drop: drop, cancel: cancel, place: place, moved: moved, artSource: artSource, artWant: artWant, artTake: artTake,
     app: app, BASES: BASES, fromBase: fromBase, pieceOf: pieceOf, viewArt: viewArt, viewItems: viewItems, show: show,
-    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX,
+    pause: pause, paused: function () { return PAUSED; }, PARTS: PARTS, LEFT_OUT: LEFT_OUT, FIELD_MAX: FIELD_MAX, FIELD_KINDS: FIELD_KINDS, APP_FMT: APP_FMT, MONEY_MAX: MONEY_MAX, moneyText: moneyText, dayOf: dayOf, dayText: dayText, isDay: isDay, today: today, fieldText: fieldText, pickerNode: pickerNode, typed: typed, pressArgs: pressArgs, appPartsWhy: appPartsWhy, appScreens: appScreens, appParts: appParts, appOn: appOn, shownView: shownView, showsWhy: showsWhy, growWhy: growWhy, growLayersWhy: growLayersWhy, grownView: grownView, GROW_MAX: GROW_MAX, roomOf: roomOf,
     copyLayer: copyLayer, isCopy: isCopy, fromGroup: fromGroup, readGroups: readGroups, groups: groups, groupWhy: groupWhy, groupArtWant: groupArtWant,
     mine: mine, yours: yours, appGone: appGone, appRepo: appRepo, fromAppDraft: fromAppDraft, appDraft: appDraft, appTake: appTake, appState: appState, checked: checked, canon: canon, canonOf: canonOf, packWhy: packWhy, artChanges: artChanges, changes: changes, appApprove: appApprove, appTry: appTry,
     artIn: artIn, tickedOf: tickedOf, copiedOf: copiedOf, grouping: grouping, gathered: gathered, instanceLayers: instanceLayers, within: within, groupItems: groupItems, groupDraw: groupDraw });
@@ -15403,7 +15425,7 @@ function wireReservedBarLayout(){
 }
 
 // ===== packages / direct mount =====
-const SHELL_VERSION="1.8.205",SHELL_MAJOR=1;
+const SHELL_VERSION="1.8.206",SHELL_MAJOR=1;
 /* 1.8.201 (Matthew, 2026-12-20: "Paused blocks out"): the paused apps' packages (the old Exp7 demo, apppkg, and Budget's page,
    budgetpkg) and Budget's own scripts and data (atlas, eval, budget-rules, runtime-factory, exp7-views, views-host, budget-flows,
    art-budget-journal, screens-budget, journal-views) are not in this file. They are in exp7-platform/exp7-paused-apps.json, which

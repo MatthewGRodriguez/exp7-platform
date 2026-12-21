@@ -1067,3 +1067,12 @@
   `pagesWhy`; at 390 and 1240, forty rows at body size inside a taller stage, the button layer moved below the last row and a
   layer beside it not moved; two rows that fit drawn exactly as without `grow`; a growth past `BOX.max` failing alone,
   recorded, drawn as without `grow`; the prompt and the shell's line.
+
+## 2026-12-21 — 1.8.206: room inside a layer (tests)
+
+- Matthew, 2026-12-21: "Do all of them before we try and make our app", the second gap Streaks showed (parts on a layer flush
+  to its edges). A Layer art piece's `room`, [top, right, bottom, left] in view pixels, keeps the parts placed on the layer
+  inside the box less its room (`Exp7Composer.roomOf`); a layer that grows keeps it.
+- `tests/layer-composer.mjs` (a 1.8.206 block, 5 checks): at 390 and 1240 the title and a row placed inside the room; room that
+  is not four numbers 0 or more, or leaves no space, failing alone, recorded, with the parts on the whole box; a growing layer
+  keeping its room; the prompt.

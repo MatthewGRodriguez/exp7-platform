@@ -2384,5 +2384,40 @@ Break.Subscribe(Broken)
       /Layers that grow: a screen may also have grow, a list of the ids of layers of that view \(1 to 64, each once/.test(gpr) && /so rows never shrink as the list grows/.test(gpr)
       && /u\.parts=on\.parts;u\.grow=on\.grow;/.test((W.__blocks.find(b => !b.key && !b.type && /const SHELL_VERSION=/.test(b.code)) || {}).code || ''));
   }
+
+  /* 1.8.206 (Matthew 2026-12-21, "Do all of them before we try and make our app"; the second gap Streaks showed: parts on a
+   * layer sat flush to its edges, and its art could not say where they go): a Layer piece's room, [top, right, bottom, left] in
+   * view pixels, keeps the parts placed on the layer inside the box less its room; a layer that grows keeps it. Made-up data. */
+  { const pcR = room => Object.assign({ component: 'Layer', slot: 'layer.art', pack: 'p', version: 1, viewBox: [0, 0, 10, 10], fit: 'stretch', supports: { w: [1, 100000], h: [1, 100000] },
+      variants: { layer: { idle: [['rect', 0, 0, 10, 10, '#fbf7ee']] } }, motion: { loop: null, transitions: 'state-table' }, references: ['t'], source: 's.svg' }, room === undefined ? {} : { room: room });
+    const LB = (id, x, y, w, h) => ({ id: id, name: id[0].toUpperCase() + id.slice(1), box: { x: x, y: y, w: w, h: h, turn: 0 }, depth: 1, art: JS(id) });
+    const rv = { name: 'Home', layers: [LB('card', 0, 0, 300, 300), LB('btn', 0, 320, 300, 40)] };
+    const ru = (room, parts, grow) => ({ id: 'streaks', name: 'Streaks', views: ['home'], names: {}, view: 'home', v: rv, why: null, art: { card: { key: 'k', piece: pcR(room) } }, groups: null, parts: parts, grow: grow });
+    const rparts = [{ c: 'Heading', key: 'title', text: 'Streaks', on: 'card' }, { c: 'Line', key: 'row', start: 'Walk', end: '3 days', on: 'card' }];
+    const core = await W.JRViews.core(), wOf = it => it[0] === 'text' ? core.measure(it[7], it[3], it[5]) : core.measure(it[7], it[3][0].size, it[3][0].text);
+    const nodes = sh => sh.failed ? [] : sh.L.nodes, itm = (sh, k) => { const n = nodes(sh).find(x => x.vm && x.vm.k === k); return n ? n.items : []; };
+    for (const w of [390, 1240]) {
+      const a = await show(ru(undefined, rparts), w), b = await show(ru([40, 30, 20, 30], rparts), w), stg = nodes(a).find(n => Array.isArray(n.stage));
+      const ta = itm(a, 'part0:title')[0], tb = itm(b, 'part0:title')[0], la = itm(a, 'part1:row'), lb = itm(b, 'part1:row');
+      const k = ta && la.length ? (la[1][1] + wOf(la[1]) - ta[1]) / 300 : 0;
+      C.ok('1.8.206: at ' + w + ': with room [40, 30, 20, 30] the parts sit inside the box less its room: the title 30 in from the left and 40 down, the row\'s end 30 in from the right; nothing is recorded',
+        !a.failed && !b.failed && b.records.length === 0 && !!ta && !!tb && Math.abs(tb[1] - (ta[1] + 30 * k)) < 0.75 && lb.length === 2 && Math.abs((lb[1][1] + wOf(lb[1])) - (la[1][1] + wOf(la[1]) - 30 * k)) < 0.75
+        && tb[2] - ta[2] > 30 * k && k > 0, JSON.stringify([ta, tb, la, lb, k, b.records]));
+    }
+    const bads = [[[1, 2, 3], /room is \[top, right, bottom, left\], each a number 0 or more/], [[-1, 0, 0, 0], /room is \[top, right, bottom, left\]/], [['4', 0, 0, 0], /room is/], [[0, 150, 0, 150], /room \[0,150,0,150\] leaves no space in its box 300 x 300/], [[200, 0, 100, 0], /leaves no space/]];
+    const a0 = await show(ru(undefined, rparts), 390), t0 = itm(a0, 'part0:title')[0];
+    const res = []; for (const [r, re] of bads) { const sh = await show(ru(r, rparts), 390), t = itm(sh, 'part0:title')[0];
+      res.push(!sh.failed && sh.records.length >= 1 && sh.records.every(x => x.context === 'composer.app:streaks:room:card' && re.test(x.detail)) && !!t && JSON.stringify(t) === JSON.stringify(t0)); }
+    C.ok('...room that is not four numbers 0 or more, or leaves no space in the box, fails alone, recorded (composer.app:ID:room:LAYER), and the parts sit on the whole box as without room', res.every(Boolean), JSON.stringify(res));
+    /* a growing layer keeps its room: forty rows grow the card, and the last row stays its bottom room above the card's bottom */
+    const many = [{ c: 'Heading', key: 'title', text: 'Streaks', on: 'card' }].concat(Array.from({ length: 40 }, (_, i) => ({ c: 'Line', key: 'row', start: 'H' + i, end: i + ' days', on: 'card' })), [{ c: 'Button', key: 'add', label: 'Add', fires: 'Add', on: 'btn' }]);
+    const g0 = await show(ru(undefined, many, ['card']), 390), g1 = await show(ru([40, 30, 60, 30], many, ['card']), 390), sg = sh => nodes(sh).find(n => Array.isArray(n.stage)).stage;
+    const rowsOf = sh => nodes(sh).filter(n => n.vm && /^part[0-9]+:row$/.test(n.vm.k)), bt = sh => nodes(sh).find(n => n.vm && n.vm.k === 'part41:add');
+    const r1 = rowsOf(g1), r0 = rowsOf(g0);
+    C.ok('...a layer that grows keeps its room: with room, forty rows still draw at their own size, the stage is taller by the room, and the button layer below still starts under the last row',
+      !g1.failed && g1.records.length === 0 && r1.length === 40 && r1[0].items[0][3] === r0[0].items[0][3] && sg(g1)[3] > sg(g0)[3] && bt(g1).hit[1] > r1[39].items[0][2], JSON.stringify([sg(g0), sg(g1), g1.records]));
+    const rp = CO.steps().replace(/\s+/g, ' ');
+    C.ok('1.8.206: the prompt tells the agent a Layer piece may have room, the space between the layer\'s edge and the parts placed on it', /The Layer piece may have room, \[top, right, bottom, left\] in view pixels, each 0 or more: the space the art keeps between the layer's edge and the parts an app places on it/.test(rp));
+  }
   return C;
 }

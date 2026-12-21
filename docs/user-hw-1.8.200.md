@@ -1,4 +1,4 @@
-# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.205 [USER-HW] [OPEN]
+# Checks for Matthew: Safari, iPhone and Shortcuts, 1.8.192 to 1.8.206 [USER-HW] [OPEN]
 
 One runbook for everything since 1.8.192 that only your devices can settle. Each part says where to run it: **Mac Safari**,
 **iPhone Safari**, and the **Siri Shortcuts web view** (WKWebView, a null origin: no IndexedDB, no localStorage). Use made-up data
@@ -95,6 +95,10 @@ Safari or the Shortcuts WKWebView, an app of your own that owns `items` should l
 In Mac Safari and iPhone Safari, open an app of your own whose list layer is in `grow` (any made-up list) and add ten or more
 rows: each row should stay at the size of the first, the layers below should move down, and the page should scroll to them,
 with nothing drawn on top of anything else at 390.
+
+## 10. Room inside a layer (1.8.206)
+In Mac Safari and iPhone Safari, open an app of your own whose card art gives room (any made-up one): the parts on the card
+should sit inside its margins, clear of its rules, the same as in Chrome at 390.
 
 ## What to send back
 
