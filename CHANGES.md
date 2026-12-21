@@ -964,3 +964,20 @@
 - Chrome on Matthew's Mac (2026-12-20) [MEAS]: the trace across the composer, a made-up app (real typing and clicks) and the
   viewer (view1, and the Christmas party plan zoomed with its 5 stored levels), the paused file read and Budget's scripts run,
   and load and boot against 1.8.200 (`docs/payload-audit-1.8.201.md` in exp7-platform).
+
+## 2026-12-20 — 1.8.202: dates in an app made with the composer (tests)
+
+- Matthew, 2026-12-20: "Gap 4, dates", the fourth gap the cash list made in the composer showed. A Field may be of kind `date`
+  (its box takes a day written YYYY-MM-DD and gives its event the day, an int as `Day[S]` gives), with Pick a day beside it;
+  every app has `today` in its scope and the day formatters `day`, `longday` and `shortday`.
+- `tests/layer-composer.mjs` (a 1.8.202 block, 28 checks): `dayOf` and `dayText` against the language's `Day` and `DayText`
+  every 977 days from 0000-01-01 to 9999-12-31 and every day from 2023 to 2028, the ends of the range, `today()` against the
+  page's clock; a date Field read, its value from the facts, today as a facts arg and a Field's value, the three formatters
+  (a leap day and 1970-01-01 too), values that are not days and formatters given what is not a day left out alone, facts that
+  give `today` failing the screen; `typed` for dates; a pick kept through the circuit; the composer's handler check (an int,
+  and "as an int ... as a float" otherwise); drawn at 390 and 1240: Pick a day, the month (31 days in December 2026, 29 in
+  February 2028 starting on a Tuesday, the held day and today marked, seven columns within the width, the month above
+  Previous and Next month, and the held day's check mark only where it clears its number: both found in the Chrome check); the shell's
+  `userAppPick` run alone with stand-ins [MOCK] (open on the held day's month or today's, Previous and Next month, a day written
+  in and fired, no event, closing, a Field not shown, a day that is not one); what was typed kept across a draw; the prompt.
+  Two older checks now say "text, number or date". `provenance/manifest.json` from the 1.8.202 commit.
